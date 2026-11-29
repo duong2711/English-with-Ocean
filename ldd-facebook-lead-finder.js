@@ -363,8 +363,9 @@
     if (text.length < 12) { status.textContent = 'Dán thêm nội dung liên quan để chấm điểm.'; return; }
     var result = scoreText(text);
     var list = savedLeads();
-    if (list.some(function (x) { return x.link.replace(/\/+$/,'') === link.replace(/\/+$/,''); })) {
-      status.textContent = 'Bài đăng này đã có trong danh sách.';
+    var duplicate=findDuplicateLead(link,text,list);
+    if (duplicate) {
+      status.textContent = duplicate.type==='link' ? 'Link bài đăng đã tồn tại.' : 'Nội dung rất giống một bài đã lưu; hãy kiểm tra bài cũ trước khi thêm.';
       return;
     }
     var item = {
