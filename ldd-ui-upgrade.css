@@ -57,3 +57,29 @@
 #account-menu.account-menu::-webkit-scrollbar-thumb:hover{background:rgba(120,130,150,.75)}
 #account-menu.account-menu>*{flex-shrink:0}
 @media(max-height:560px){#account-menu.account-menu{max-height:calc(100dvh - 12px)}}
+
+/* Mobile account burger menu: reliable touch scrolling, even with long teacher/admin menu */
+@media (max-width: 768px) {
+  html body #account-menu.account-menu {
+    display: none;
+    position: fixed !important;
+    top: max(72px, calc(env(safe-area-inset-top) + 64px)) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
+    left: auto !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    width: min(340px, calc(100vw - 16px)) !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: scroll !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: contain !important;
+    touch-action: pan-y !important;
+    box-sizing: border-box !important;
+    z-index: 99999 !important;
+  }
+  html body #account-menu.account-menu.open,
+  html body #account-menu.account-menu.active,
+  html body #account-menu.account-menu[aria-hidden="false"] { display: block !important; }
+  html body #account-menu.account-menu > * { flex-shrink: 0; }
+}
