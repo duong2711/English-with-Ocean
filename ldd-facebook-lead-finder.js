@@ -168,7 +168,7 @@
                 '<div class="fblf-row"><button type="button" id="fblf-facebook-search" class="fblf-btn primary">Tìm toàn Facebook</button><button type="button" id="fblf-google-search" class="fblf-btn">Tìm bài công khai trên Google</button></div>' +
                 '<div class="fblf-row"><button type="button" id="fblf-open-group" class="fblf-btn">Tìm trong nhóm đã chọn</button></div>' +
                 '<div id="fblf-search-status" class="fblf-status"></div>' +
-                '<div class="fblf-note">Tìm kiếm mở trực tiếp trong Facebook/Google; công cụ không tự đọc hay thu thập bài đăng. Chọn bài bạn có quyền xem, kiểm tra nội quy nhóm rồi dán link và nội dung vào danh sách để phân loại.</div></div>' +
+                '<div class="fblf-card" style="margin-top:14px"><h3>Bộ truy vấn nhanh theo hội nhóm</h3><p class="fblf-muted">Tạo các truy vấn Google riêng cho hội nhóm đã chọn, mở từng kết quả để tự kiểm tra và lưu bài phù hợp.</p><div class="fblf-row"><button type="button" id="fblf-batch-queries" class="fblf-btn primary">Tạo bộ truy vấn</button></div><div id="fblf-batch-results" class="fblf-list"></div></div><div class="fblf-note">Tìm kiếm mở trực tiếp trong Facebook/Google; công cụ không tự đọc hay thu thập bài đăng. Chọn bài bạn có quyền xem, kiểm tra nội quy nhóm rồi dán link và nội dung vào danh sách để phân loại.</div></div>' +
             '</div>' +
           '</div>' +
           '<div class="fblf-page" data-page="leads">' +
@@ -191,7 +191,7 @@
     overlay.querySelector('#fblf-category').addEventListener('change', setSuggestedQuery);
     overlay.querySelector('#fblf-facebook-search').addEventListener('click', openFacebookSearch);
     overlay.querySelector('#fblf-google-search').addEventListener('click', openGoogleSearch);
-    overlay.querySelector('#fblf-open-group').addEventListener('click', openGroupAndCopy);
+    overlay.querySelector('#fblf-open-group').addEventListener('click', openGroupAndCopy);\n    overlay.querySelector('#fblf-batch-queries').addEventListener('click', generateBatchQueries);
     overlay.querySelector('#fblf-score-lead').addEventListener('click', scoreAndSaveLead);\n    overlay.querySelector('#fblf-bulk-import').addEventListener('click', bulkImportLeads);
     overlay.querySelector('#fblf-lead-filter').addEventListener('change', renderLeads);
     overlay.querySelector('#fblf-lead-search').addEventListener('input', renderLeads);
@@ -280,6 +280,25 @@
         renderCategoryOptions();
       });
     });
+  }
+  function generateBatchQueries() {
+    var index = overlay.querySelector('#fblf-target-group').value;
+    var group = index === '' ? null : savedGroups()[Number(index)];
+    var host = overlay.querySelector('#fblf-batch-results');
+    if (!group) { host.innerHTML = '<p class="fblf-muted">Chọn một hội nhóm đã lưu trước.</p>'; return; }
+    var id = groupIdFromUrl(group.url);
+    if (!id) { host.innerHTML = '<p class="fblf-muted">Link nhóm không hợp lệ.</p>'; return; }
+    var presets = [
+      {name:'Phụ huynh tìm gia sư',q:'tìm gia sư tiếng Anh OR cần gia sư tiếng Anh OR tìm giáo viên tiếng Anh'},
+      {name:'Học sinh mất gốc',q:'mất gốc tiếng Anh OR hổng kiến thức tiếng Anh OR học lại tiếng Anh'},
+      {name:'Tiếng Anh giao tiếp',q:'tiếng Anh giao tiếp OR luyện nói tiếng Anh OR cần luyện speaking'},
+      {name:'Người đi làm',q:'tiếng Anh người đi làm OR tiếng Anh công việc OR học tiếng Anh online'},
+      {name:'Luyện thi / học thêm',q:'ôn thi tiếng Anh OR học thêm tiếng Anh OR tìm lớp tiếng Anh'}
+    ];
+    host.innerHTML = presets.map(function(p) {
+      var url='https://www.google.com/search?q='+encodeURIComponent('site:facebook.com/groups/'+id+' ('+p.q+')');
+      return '<div class="fblf-item"><strong>'+esc(p.name)+'</strong><p><a href="'+esc(url)+'" target="_blank" rel="noopener">Mở truy vấn Google</a></p><span class="fblf-muted">Kết quả công khai được lập chỉ mục; có thể không đầy đủ hoặc đã cũ.</span></div>';
+    }).join('');
   }
   function openGroupAndCopy() {
     var index = overlay.querySelector('#fblf-target-group').value;
