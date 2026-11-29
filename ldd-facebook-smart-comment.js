@@ -18,6 +18,7 @@
   var modal = null;
   var currentGroup = 'parent';
   var currentImages = [];
+  var currentLeadImage = null;
 
   var groups = [
     {id:'basic',name:'Học sinh mất gốc',keywords:['mất gốc','hổng kiến thức','học lại từ đầu','không biết tiếng anh','yếu tiếng anh'],images:['cv','website','zalo1']},
@@ -321,11 +322,15 @@
   function imageStore() { return readJSON(IMAGES_KEY, {}); }
   function renderImages() {
     var saved = imageStore();
+    var catalog = imageCatalog.slice();
+    if (currentLeadImage && currentLeadImage.dataUrl) {
+      catalog.push({id:'lead-imported',name:'Ảnh quảng bá từ extension',caption:'Ảnh gắn với bài đăng đang xử lý'});
+    }
     var selected = currentImages.length ? currentImages.slice() : (groupById(currentGroup).images || []).slice();
     currentImages = selected;
     var host = modal.querySelector('#fbsc-images');
-    host.innerHTML = imageCatalog.map(function (item) {
-      var data = saved[item.id];
+    host.innerHTML = catalog.map(function (item) {
+      var data = item.id === 'lead-imported' ? currentLeadImage.dataUrl : saved[item.id];
       return '<label class="fbsc-pick"><input type="checkbox" data-image="' + item.id + '"' + (selected.indexOf(item.id) >= 0 ? ' checked' : '') + '>' +
         (data ? '<img src="' + data + '" alt="">' : '<span class="fbsc-missing">＋</span>') +
         '<span><strong>' + escapeHTML(item.name) + '</strong><small>' + (data ? 'Đã có ảnh · ' : 'Chưa tải ảnh · ') + escapeHTML(item.caption) + '</small></span></label>';
@@ -438,15 +443,15 @@
 
   function downloadSelectedImages() {
     var saved = imageStore();
-    var chosen = currentImages.filter(function (id) { return !!saved[id]; });
+    var chosen = currentImages.filter(function (id) { return id === 'lead-imported' ? !!(currentLeadImage && currentLeadImage.dataUrl) : !!saved[id]; });
     if (!chosen.length) {
       modal.querySelector('#fbsc-compose-status').textContent = 'Bạn chưa tải ảnh hoặc chưa chọn ảnh nào.';
       return;
     }
     chosen.forEach(function (id, index) {
       var a = document.createElement('a');
-      a.href = saved[id];
-      a.download = 'ldd-facebook-' + id + '.jpg';
+      a.href = id === 'lead-imported' ? currentLeadImage.dataUrl : saved[id];
+      a.download = id === 'lead-imported' ? 'ldd-facebook-promo.jpg' : 'ldd-facebook-' + id + '.jpg';
       document.body.appendChild(a);
       setTimeout(function () { a.click(); a.remove(); }, index * 250);
     });
@@ -477,9 +482,19 @@
     }).join('');
   }
 
+  function blobToDataUrl(blob) {
+    return new Promise(function(resolve,reject){
+      var reader=new FileReader();
+      reader.onload=function(){resolve(String(reader.result||''));};
+      reader.onerror=function(){reject(reader.error||new Error('Không đọc được ảnh đã nhập.'));};
+      reader.readAsDataURL(blob);
+    });
+  }
   async function open() {
-    if (!(await validateTeacher(true))) return;
+    if (!(await validateTeacher(true))) return false;
     var cloudReady = window.LDDFacebookCloud ? await window.LDDFacebookCloud.load() : false;
+    currentLeadImage = null;
+    currentImages = [];
     ensureModal();
     renderImages();
     renderHistory();
@@ -489,6 +504,41 @@
       : 'Chưa kết nối được kho dữ liệu; bộ từ khóa và lịch sử chỉ dùng trên trình duyệt này.';
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
+    return true;
+  }
+  async function openForLead(lead, imageBlob) {
+    if (!(await validateTeacher(true))) return false;
+    var cloudReady = window.LDDFacebookCloud ? await window.LDDFacebookCloud.load() : false;
+    ensureModal();
+    var allowed = ['basic','parent','speaking','worker','longterm'];
+    currentGroup = allowed.indexOf(lead && lead.categoryId) >= 0 ? lead.categoryId : 'parent';
+    currentLeadImage = null;
+    currentImages = [];
+    renderGroupOptions();
+    modal.querySelector('#fbsc-link').value = String(lead && lead.link || '');
+    modal.querySelector('#fbsc-post').value = String(lead && lead.text || '');
+    fillTemplate();
+    if (lead && lead.draftComment) modal.querySelector('#fbsc-main').value = String(lead.draftComment);
+    if (imageBlob) {
+      try {
+        var dataUrl = await blobToDataUrl(imageBlob);
+        if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(dataUrl)) {
+          currentLeadImage = {dataUrl:dataUrl};
+          currentImages = ['lead-imported'];
+        }
+      } catch (_) {}
+    }
+    renderImages();
+    renderHistory();
+    var classifyStatus = modal.querySelector('#fbsc-classify-result');
+    if (classifyStatus) classifyStatus.textContent = 'Đã nạp bài từ hàng tiềm năng · ' + (groups.find(function(g){return g.id===currentGroup;})||groups[1]).name + '. Kiểm tra nội dung và ảnh trước khi đăng.';
+    var composeStatus = modal.querySelector('#fbsc-compose-status');
+    if (composeStatus) composeStatus.textContent = (lead && lead.draftComment ? 'Đã dùng lại bình luận đã soạn từ extension. ' : 'Đã tạo bình luận mẫu theo nhóm nhu cầu. ') +
+      (currentLeadImage ? 'Ảnh quảng bá đã được nạp và chọn sẵn.' : 'Không có ảnh quảng bá trong bản ghi này.') +
+      (cloudReady ? ' Dữ liệu văn bản đã đồng bộ.' : ' Đang dùng dữ liệu trên thiết bị này.');
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+    return true;
   }
   function close() {
     if (!modal) return;
@@ -513,7 +563,7 @@
     if (menu && window.MutationObserver) new MutationObserver(ensureMenuButton).observe(menu, {childList:true});
   }
 
-  window.LDDFacebookSmartComment = {open:open,close:close,isTeacher:function () { return teacherVerified; }};
+  window.LDDFacebookSmartComment = {open:open,openForLead:openForLead,close:close,isTeacher:function () { return teacherVerified; }};
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
