@@ -172,7 +172,7 @@ $("capture").onclick = async () => {
     chrome.tabs.sendMessage(tab.id, { type: "LDD_CAPTURE_SELECTION" }, (result) => {
       if (chrome.runtime.lastError) { $("status").textContent = "Mở lại trang Facebook sau khi cài extension."; return; }
       if (!result || !result.text) { $("status").textContent = "Bạn hãy bôi đen nội dung bài viết trước."; return; }
-      $("url").value = result.postUrl || result.url || "";
+      $("url").value = result.postUrl || "";
       $("text").value = result.text;
       currentId = null;
       const guessed = classify(result.text);
