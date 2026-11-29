@@ -451,7 +451,9 @@
     chosen.forEach(function (id, index) {
       var a = document.createElement('a');
       a.href = id === 'lead-imported' ? currentLeadImage.dataUrl : saved[id];
-      a.download = id === 'lead-imported' ? 'ldd-facebook-promo.jpg' : 'ldd-facebook-' + id + '.jpg';
+      var mime = id === 'lead-imported' ? (currentLeadImage.dataUrl.match(/^data:(image\/[a-z0-9.+-]+);/i)||[])[1] : '';
+      var extension = mime === 'image/webp' ? 'webp' : (mime === 'image/png' ? 'png' : 'jpg');
+      a.download = id === 'lead-imported' ? 'ldd-facebook-promo.' + extension : 'ldd-facebook-' + id + '.jpg';
       document.body.appendChild(a);
       setTimeout(function () { a.click(); a.remove(); }, index * 250);
     });
