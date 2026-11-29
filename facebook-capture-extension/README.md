@@ -34,6 +34,7 @@ A user-assisted Facebook lead review extension for Brave/Chromium. It captures t
 - Promotional images in the import bundle are deduplicated so the same image is included only once.
 - The website stores imported image files in IndexedDB on the current browser/device. Image bytes are not sent to Supabase; the cloud-synced lead record keeps only a local image reference.
 - The browser-local image cache retains the latest 30 imported images. To move to another browser/device, keep the JSON export and import it there again.
+- The website importer accepts JSON files up to 20 MB and no more than 200 lead records per import. Split larger exports into separate files.
 - Facebook still requires you to attach the image in the post composer yourself. The extension and website do not silently publish comments or upload attachments.
 
 ## Current limits
