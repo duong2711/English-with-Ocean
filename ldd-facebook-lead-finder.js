@@ -193,7 +193,7 @@
     overlay.querySelector('#fblf-google-search').addEventListener('click', openGoogleSearch);
     overlay.querySelector('#fblf-open-group').addEventListener('click', openGroupAndCopy);\n    overlay.querySelector('#fblf-batch-queries').addEventListener('click', generateBatchQueries);
     overlay.querySelector('#fblf-score-lead').addEventListener('click', scoreAndSaveLead);\n    overlay.querySelector('#fblf-bulk-import').addEventListener('click', bulkImportLeads);
-    overlay.querySelector('#fblf-lead-filter').addEventListener('change', renderLeads);
+    overlay.querySelector('#fblf-lead-filter').addEventListener('change', renderLeads);\n    overlay.querySelector('#fblf-select-visible').addEventListener('click', selectVisibleLeads);\n    overlay.querySelector('#fblf-clear-selection').addEventListener('click', clearLeadSelection);\n    overlay.querySelector('#fblf-bulk-reject').addEventListener('click', bulkRejectLeads);\n    overlay.querySelector('#fblf-bulk-delete').addEventListener('click', bulkDeleteLeads);
     overlay.querySelector('#fblf-lead-search').addEventListener('input', renderLeads);
     renderCategoryOptions();
     renderGroups();
@@ -359,6 +359,16 @@
     overlay.querySelector('#fblf-lead-text').value = '';
     renderLeads();
   }
+  var selectedLeadIds = new Set();
+  function visibleLeadIds() {
+    var filter=overlay.querySelector('#fblf-lead-filter').value||'all', q=normalize(overlay.querySelector('#fblf-lead-search').value||'');
+    return savedLeads().filter(function(item){var state=item.state||'Mới';var hay=normalize([item.text,item.category,item.link,item.groupName].join(' '));return (filter==='all'||state===filter)&&(!q||hay.indexOf(q)>=0);}).map(function(x){return x.id;});
+  }
+  function updateSelectionCount(){var node=overlay.querySelector('#fblf-selection-count');if(node)node.textContent='Đã chọn '+selectedLeadIds.size;}
+  function selectVisibleLeads(){visibleLeadIds().forEach(function(id){selectedLeadIds.add(id);});renderLeads();}
+  function clearLeadSelection(){selectedLeadIds.clear();renderLeads();}
+  function bulkRejectLeads(){if(!selectedLeadIds.size){alert('Bạn chưa chọn bài.');return;}var rows=savedLeads();rows.forEach(function(x){if(selectedLeadIds.has(x.id))x.state='Không phù hợp';});write(LEADS_KEY,rows);selectedLeadIds.clear();renderLeads();}
+  function bulkDeleteLeads(){if(!selectedLeadIds.size){alert('Bạn chưa chọn bài.');return;}if(!confirm('Xóa '+selectedLeadIds.size+' bài đã chọn?'))return;write(LEADS_KEY,savedLeads().filter(function(x){return !selectedLeadIds.has(x.id);}));selectedLeadIds.clear();renderLeads();}
   function renderLeads() {
     var host = overlay.querySelector('#fblf-lead-list');
     var all = savedLeads().slice().sort(function (a,b) { return b.score-a.score; });
@@ -398,7 +408,7 @@
         '</div>' +
       '</article>';
     }).join('');
-    host.querySelectorAll('[data-compose-lead]').forEach(function (button) {
+    host.querySelectorAll('[data-select-lead]').forEach(function(box){box.addEventListener('change',function(){if(box.checked)selectedLeadIds.add(box.getAttribute('data-select-lead'));else selectedLeadIds.delete(box.getAttribute('data-select-lead'));updateSelectionCount();});});\n    updateSelectionCount();\n    host.querySelectorAll('[data-compose-lead]').forEach(function (button) {
       button.addEventListener('click', async function () {
         var item = savedLeads().find(function (x) { return x.id === button.getAttribute('data-compose-lead'); });
         if (!item) return;
