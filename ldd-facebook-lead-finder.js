@@ -461,6 +461,7 @@
     if(!file){status.textContent='Chọn file JSON trước.';return;}
     try {
       var parsed=JSON.parse(await file.text()), incoming=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.leads)?parsed.leads:null);
+      var bundledImages=parsed&&Array.isArray(parsed.images)?parsed.images:[];
       if(!incoming){status.textContent='File không đúng định dạng danh sách bài.';return;}
       var list=savedLeads(),added=0,duplicateLink=0,duplicateText=0,invalid=0,imageImported=0,imageSkipped=0;
       for(var n=0;n<incoming.length;n++){
@@ -475,6 +476,10 @@
         var category=catById(catId);
         var itemId=String(raw.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7)).slice(0,120);
         var imageData=raw.promoImage||raw.imageData||raw.image||'';
+        if(!imageData&&raw.promoImageKey!==undefined&&raw.promoImageKey!==null){
+          var imageIndex=Number(raw.promoImageKey);
+          if(Number.isInteger(imageIndex)&&imageIndex>=0&&imageIndex<bundledImages.length)imageData=bundledImages[imageIndex];
+        }
         var imageSaved=false;
         if(imageData){
           imageSaved=await saveImportedImage(itemId,String(imageData));
