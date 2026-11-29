@@ -459,10 +459,12 @@
     var input=overlay.querySelector('#fblf-extension-file'), status=overlay.querySelector('#fblf-extension-status');
     var file=input && input.files && input.files[0];
     if(!file){status.textContent='Chọn file JSON trước.';return;}
+    if(file.size>20000000){status.textContent='File JSON vượt quá 20 MB. Hãy xuất lại hoặc chia nhỏ hàng duyệt.';return;}
     try {
       var parsed=JSON.parse(await file.text()), incoming=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.leads)?parsed.leads:null);
       var bundledImages=parsed&&Array.isArray(parsed.images)?parsed.images:[];
       if(!incoming){status.textContent='File không đúng định dạng danh sách bài.';return;}
+      if(incoming.length>200){status.textContent='Một lượt chỉ nhập tối đa 200 bài. Hãy chia file thành nhiều lượt.';return;}
       var list=savedLeads(),added=0,duplicateLink=0,duplicateText=0,invalid=0,imageImported=0,imageSkipped=0;
       for(var n=0;n<incoming.length;n++){
         var raw=incoming[n];
@@ -476,7 +478,7 @@
         var category=catById(catId);
         var itemId=String(raw.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7)).slice(0,120);
         var imageData=raw.promoImage||raw.imageData||raw.image||'';
-        if(!imageData&&raw.promoImageKey!==undefined&&raw.promoImageKey!==null){
+        if(!imageData&&raw.promoImageKey!==undefined&&raw.promoImageKey!==null&&raw.promoImageKey!==''){
           var imageIndex=Number(raw.promoImageKey);
           if(Number.isInteger(imageIndex)&&imageIndex>=0&&imageIndex<bundledImages.length)imageData=bundledImages[imageIndex];
         }
