@@ -13,7 +13,8 @@ This extension captures text explicitly selected by the user on a Facebook page,
 - Capture selected text; manually verify the URL is the permalink for that post.
 - Adjust category and save to the local review queue.
 - Enter the promotional details in the promo field (saved locally in extension storage).
-- Draft a template comment, edit it, copy it, and use it manually if appropriate.
+- Draft a category-specific comment with a description of LDD's self-study features, website and Zalo 0988007529; edit and review it before using.
+- Optionally attach a local promotional image (up to 1.5 MB) to a saved record. The queue preview offers a download link to retrieve the image for manual upload. It does not automatically attach or post the image.
 - Mark a record reviewed/approved for your own tracking; approval does NOT post to Facebook.
 - Open saved records to edit or delete; export the queue as JSON for backup.
 
