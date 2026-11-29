@@ -24,3 +24,12 @@ This extension captures text explicitly selected by the user on a Facebook page,
 - Queue and promotional text are stored locally in the extension's browser storage.
 - Avoid collecting sensitive personal information. Respect group rules, platform policies, and people's privacy.
 - This prototype has not been runtime-tested in the user's browser.
+
+
+## Import into the LDD website lead queue
+1. In the extension popup, choose **Export for LDD website** to save a compatible JSON file.
+2. On the LDD website, sign in as the teacher and open **Dò bài trong hội nhóm**.
+3. Open **Bài tiềm năng**, choose **Nhập hàng từ extension**, select the exported JSON and import.
+4. The website checks duplicate links and similar post text and skips duplicates. Imported records are saved into the existing teacher workspace and cloud sync when available.
+
+The website importer is a separate branch change and has not been browser-tested. Image files are not automatically attached to Facebook comments; review and upload images manually.
