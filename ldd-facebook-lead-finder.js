@@ -475,6 +475,8 @@
           ((item.intents || []).length ? ' · Nhu cầu: ' + esc(item.intents.join(', ')) : '') +
           (item.secondary ? ' · Nhóm phụ: ' + esc(item.secondary) : '') + '</p>' +
         ((item.excluded || []).length ? '<p class="fblf-muted">Cần đọc kỹ: ' + esc(item.excluded.join(', ')) + '</p>' : '') +
+        (item.draftComment ? '<p><strong>Bình luận đã soạn từ extension:</strong></p><p class="fblf-muted">' + esc(item.draftComment.slice(0,350)) + (item.draftComment.length > 350 ? '…' : '') + '</p>' : '') +
+        ((item.importedFromExtension ? '<p class="fblf-muted">Nhập từ extension · hãy kiểm tra lại bình luận và bài gốc.</p>' : '')) +
         '<div class="fblf-row">' +
           '<button type="button" class="fblf-btn primary" data-compose-lead="' + esc(item.id) + '">Duyệt & soạn bình luận</button>' +
           (state === 'Không phù hợp'
