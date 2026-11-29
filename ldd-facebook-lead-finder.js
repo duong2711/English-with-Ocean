@@ -191,9 +191,17 @@
     overlay.querySelector('#fblf-category').addEventListener('change', setSuggestedQuery);
     overlay.querySelector('#fblf-facebook-search').addEventListener('click', openFacebookSearch);
     overlay.querySelector('#fblf-google-search').addEventListener('click', openGoogleSearch);
-    overlay.querySelector('#fblf-open-group').addEventListener('click', openGroupAndCopy);\n    overlay.querySelector('#fblf-batch-queries').addEventListener('click', generateBatchQueries);
-    overlay.querySelector('#fblf-score-lead').addEventListener('click', scoreAndSaveLead);\n    overlay.querySelector('#fblf-bulk-import').addEventListener('click', bulkImportLeads);
-    overlay.querySelector('#fblf-lead-filter').addEventListener('change', renderLeads);\n    overlay.querySelector('#fblf-lead-category-filter').addEventListener('change', renderLeads);\n    overlay.querySelector('#fblf-lead-sort').addEventListener('change', renderLeads);\n    overlay.querySelector('#fblf-select-visible').addEventListener('click', selectVisibleLeads);\n    overlay.querySelector('#fblf-clear-selection').addEventListener('click', clearLeadSelection);\n    overlay.querySelector('#fblf-bulk-reject').addEventListener('click', bulkRejectLeads);\n    overlay.querySelector('#fblf-bulk-delete').addEventListener('click', bulkDeleteLeads);
+    overlay.querySelector('#fblf-open-group').addEventListener('click', openGroupAndCopy);
+    overlay.querySelector('#fblf-batch-queries').addEventListener('click', generateBatchQueries);
+    overlay.querySelector('#fblf-score-lead').addEventListener('click', scoreAndSaveLead);
+    overlay.querySelector('#fblf-bulk-import').addEventListener('click', bulkImportLeads);
+    overlay.querySelector('#fblf-lead-filter').addEventListener('change', renderLeads);
+    overlay.querySelector('#fblf-lead-category-filter').addEventListener('change', renderLeads);
+    overlay.querySelector('#fblf-lead-sort').addEventListener('change', renderLeads);
+    overlay.querySelector('#fblf-select-visible').addEventListener('click', selectVisibleLeads);
+    overlay.querySelector('#fblf-clear-selection').addEventListener('click', clearLeadSelection);
+    overlay.querySelector('#fblf-bulk-reject').addEventListener('click', bulkRejectLeads);
+    overlay.querySelector('#fblf-bulk-delete').addEventListener('click', bulkDeleteLeads);
     overlay.querySelector('#fblf-lead-search').addEventListener('input', renderLeads);
     renderCategoryOptions();
     renderGroups();
@@ -410,8 +418,11 @@
   function bulkDeleteLeads(){if(!selectedLeadIds.size){alert('Bạn chưa chọn bài.');return;}if(!confirm('Xóa '+selectedLeadIds.size+' bài đã chọn?'))return;write(LEADS_KEY,savedLeads().filter(function(x){return !selectedLeadIds.has(x.id);}));selectedLeadIds.clear();renderLeads();}
   function renderLeads() {
     var host = overlay.querySelector('#fblf-lead-list');
-    var all = savedLeads().slice();\n    var sortMode = overlay.querySelector("#fblf-lead-sort").value || "score";\n    all.sort(function(a,b){if(sortMode==="newest")return new Date(b.createdAt||0)-new Date(a.createdAt||0);if(sortMode==="oldest")return new Date(a.createdAt||0)-new Date(b.createdAt||0);if(sortMode==="low")return (a.score||0)-(b.score||0);return (b.score||0)-(a.score||0);});
-    var filter = overlay.querySelector('#fblf-lead-filter').value || 'all';\n    var catFilter = overlay.querySelector('#fblf-lead-category-filter').value || 'all';
+    var all = savedLeads().slice();
+    var sortMode = overlay.querySelector("#fblf-lead-sort").value || "score";
+    all.sort(function(a,b){if(sortMode==="newest")return new Date(b.createdAt||0)-new Date(a.createdAt||0);if(sortMode==="oldest")return new Date(a.createdAt||0)-new Date(b.createdAt||0);if(sortMode==="low")return (a.score||0)-(b.score||0);return (b.score||0)-(a.score||0);});
+    var filter = overlay.querySelector('#fblf-lead-filter').value || 'all';
+    var catFilter = overlay.querySelector('#fblf-lead-category-filter').value || 'all';
     var query = normalize(overlay.querySelector('#fblf-lead-search').value || '');
     var list = all.filter(function (item) {
       var state = item.state || 'Mới';
@@ -447,7 +458,9 @@
         '</div>' +
       '</article>';
     }).join('');
-    host.querySelectorAll('[data-select-lead]').forEach(function(box){box.addEventListener('change',function(){if(box.checked)selectedLeadIds.add(box.getAttribute('data-select-lead'));else selectedLeadIds.delete(box.getAttribute('data-select-lead'));updateSelectionCount();});});\n    updateSelectionCount();\n    host.querySelectorAll('[data-compose-lead]').forEach(function (button) {
+    host.querySelectorAll('[data-select-lead]').forEach(function(box){box.addEventListener('change',function(){if(box.checked)selectedLeadIds.add(box.getAttribute('data-select-lead'));else selectedLeadIds.delete(box.getAttribute('data-select-lead'));updateSelectionCount();});});
+    updateSelectionCount();
+    host.querySelectorAll('[data-compose-lead]').forEach(function (button) {
       button.addEventListener('click', async function () {
         var item = savedLeads().find(function (x) { return x.id === button.getAttribute('data-compose-lead'); });
         if (!item) return;
