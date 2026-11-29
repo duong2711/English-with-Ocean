@@ -1,9 +1,22 @@
 {
   "manifest_version": 3,
   "name": "LDD Facebook Lead Capture",
-  "version": "0.1.0",
-  "description": "Capture user-selected public post text into a local review queue.",
-  "permissions": ["activeTab"],
-  "action": {"default_popup": "popup.html"},
-  "content_scripts": [{"matches": ["https://www.facebook.com/*"], "js": ["capture.js"]}]
+  "version": "0.2.0",
+  "description": "Capture selected Facebook posts, draft contextual LDD replies, and export reviewed leads.",
+  "permissions": [
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.facebook.com/*"
+      ],
+      "js": [
+        "capture.js"
+      ]
+    }
+  ]
 }
