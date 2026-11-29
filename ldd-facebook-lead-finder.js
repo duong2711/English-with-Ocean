@@ -176,7 +176,7 @@
               '<label class="fblf-label" for="fblf-lead-link">Link bài đăng Facebook</label><input id="fblf-lead-link" class="fblf-input" type="url" placeholder="https://www.facebook.com/…">' +
               '<label class="fblf-label" for="fblf-lead-text">Nội dung bài đăng (phần liên quan)</label><textarea id="fblf-lead-text" class="fblf-area" placeholder="Dán phần nội dung công khai có liên quan đến nhu cầu học tiếng Anh…"></textarea>' +
               '<div class="fblf-row"><button type="button" id="fblf-score-lead" class="fblf-btn primary">Chấm điểm & lưu</button><span id="fblf-lead-status" class="fblf-status"></span></div>' +
-              '<div class="fblf-card" style="margin-top:14px"><h3>Nhập nhiều bài cùng lúc</h3><p class="fblf-muted">Dán từng bài theo mẫu: dòng đầu là link Facebook, các dòng sau là nội dung. Ngăn cách các bài bằng một dòng trống. Bạn vẫn cần tự mở và kiểm tra bài gốc.</p><label class="fblf-label" for="fblf-bulk-input">Link + nội dung bài (nhiều bài)</label><textarea id="fblf-bulk-input" class="fblf-area" style="min-height:180px" placeholder="https://www.facebook.com/groups/.../posts/...\nNội dung bài viết...\n\nhttps://www.facebook.com/...\nNội dung bài viết khác..."></textarea><div class="fblf-row"><button type="button" id="fblf-bulk-import" class="fblf-btn primary">Phân loại & lưu tất cả</button><span id="fblf-bulk-status" class="fblf-status"></span></div></div><div class="fblf-row" style="margin-top:14px"><select id="fblf-lead-filter" class="fblf-select" style="max-width:190px"><option value="all">Tất cả bài</option><option value="Mới">Chờ xem</option><option value="Đã duyệt – chờ bạn đăng">Đã duyệt</option><option value="Không phù hợp">Không phù hợp</option></select><select id="fblf-lead-category-filter" class="fblf-select" style="max-width:200px"><option value="all">Tất cả nhu cầu</option><option value="basic">Học sinh mất gốc</option><option value="parent">Phụ huynh tìm gia sư</option><option value="speaking">Người cần giao tiếp</option><option value="worker">Người đi làm bận rộn</option><option value="longterm">Người cần lộ trình dài hạn</option></select><input id="fblf-lead-search" class="fblf-input" style="flex:1;min-width:180px" placeholder="Lọc theo nội dung hoặc nhóm…"><select id="fblf-lead-sort" class="fblf-select" style="max-width:180px"><option value="score">Điểm cao trước</option><option value="newest">Bài mới nhập trước</option><option value="oldest">Bài cũ trước</option><option value="low">Điểm thấp trước</option></select></div><div id="fblf-lead-count" class="fblf-muted" style="margin-top:8px"></div><div class="fblf-row"><button type="button" id="fblf-select-visible" class="fblf-btn">Chọn tất cả bài đang lọc</button><button type="button" id="fblf-clear-selection" class="fblf-btn">Bỏ chọn</button><button type="button" id="fblf-bulk-reject" class="fblf-btn">Đánh dấu không phù hợp</button><button type="button" id="fblf-bulk-delete" class="fblf-btn">Xóa bài đã chọn</button><span id="fblf-selection-count" class="fblf-muted">Đã chọn 0</span></div><div id="fblf-lead-list" class="fblf-list"></div>' +
+              '<div class="fblf-card" style="margin-top:14px"><h3>Nhập nhiều bài cùng lúc</h3><p class="fblf-muted">Dán từng bài theo mẫu: dòng đầu là link Facebook, các dòng sau là nội dung. Ngăn cách các bài bằng một dòng trống. Bạn vẫn cần tự mở và kiểm tra bài gốc.</p><label class="fblf-label" for="fblf-bulk-input">Link + nội dung bài (nhiều bài)</label><textarea id="fblf-bulk-input" class="fblf-area" style="min-height:180px" placeholder="https://www.facebook.com/groups/.../posts/...\nNội dung bài viết...\n\nhttps://www.facebook.com/...\nNội dung bài viết khác..."></textarea><div class="fblf-row"><button type="button" id="fblf-bulk-import" class="fblf-btn primary">Phân loại & lưu tất cả</button><span id="fblf-bulk-status" class="fblf-status"></span></div></div><div class="fblf-card" style="margin-top:14px"><h3>Nhập hàng từ extension</h3><p class="fblf-muted">Chọn file JSON xuất từ extension LDD Facebook Lead Capture. Tự kiểm tra trùng link/nội dung gần giống; không ghi đè bài cũ.</p><label class="fblf-label" for="fblf-extension-file">File JSON</label><input id="fblf-extension-file" class="fblf-input" type="file" accept=".json,application/json"><div class="fblf-row"><button type="button" id="fblf-extension-import" class="fblf-btn primary">Nhập vào hàng bài tiềm năng</button><span id="fblf-extension-status" class="fblf-status"></span></div></div><div class="fblf-row" style="margin-top:14px"><select id="fblf-lead-filter" class="fblf-select" style="max-width:190px"><option value="all">Tất cả bài</option><option value="Mới">Chờ xem</option><option value="Đã duyệt – chờ bạn đăng">Đã duyệt</option><option value="Không phù hợp">Không phù hợp</option></select><select id="fblf-lead-category-filter" class="fblf-select" style="max-width:200px"><option value="all">Tất cả nhu cầu</option><option value="basic">Học sinh mất gốc</option><option value="parent">Phụ huynh tìm gia sư</option><option value="speaking">Người cần giao tiếp</option><option value="worker">Người đi làm bận rộn</option><option value="longterm">Người cần lộ trình dài hạn</option></select><input id="fblf-lead-search" class="fblf-input" style="flex:1;min-width:180px" placeholder="Lọc theo nội dung hoặc nhóm…"><select id="fblf-lead-sort" class="fblf-select" style="max-width:180px"><option value="score">Điểm cao trước</option><option value="newest">Bài mới nhập trước</option><option value="oldest">Bài cũ trước</option><option value="low">Điểm thấp trước</option></select></div><div id="fblf-lead-count" class="fblf-muted" style="margin-top:8px"></div><div class="fblf-row"><button type="button" id="fblf-select-visible" class="fblf-btn">Chọn tất cả bài đang lọc</button><button type="button" id="fblf-clear-selection" class="fblf-btn">Bỏ chọn</button><button type="button" id="fblf-bulk-reject" class="fblf-btn">Đánh dấu không phù hợp</button><button type="button" id="fblf-bulk-delete" class="fblf-btn">Xóa bài đã chọn</button><span id="fblf-selection-count" class="fblf-muted">Đã chọn 0</span></div><div id="fblf-lead-list" class="fblf-list"></div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -195,6 +195,7 @@
     overlay.querySelector('#fblf-batch-queries').addEventListener('click', generateBatchQueries);
     overlay.querySelector('#fblf-score-lead').addEventListener('click', scoreAndSaveLead);
     overlay.querySelector('#fblf-bulk-import').addEventListener('click', bulkImportLeads);
+    overlay.querySelector('#fblf-extension-import').addEventListener('click', importExtensionFile);
     overlay.querySelector('#fblf-lead-filter').addEventListener('change', renderLeads);
     overlay.querySelector('#fblf-lead-category-filter').addEventListener('change', renderLeads);
     overlay.querySelector('#fblf-lead-sort').addEventListener('change', renderLeads);
@@ -382,6 +383,31 @@
     if (added && !write(LEADS_KEY,list.slice(0,200))) { status.textContent = 'Không lưu được dữ liệu.'; return; }
     status.textContent = 'Đã lưu '+added+' bài · trùng link '+skipped+' · nội dung gần giống '+similarSkipped+' · không hợp lệ/thiếu nội dung '+invalid+'.';
     if (added) { overlay.querySelector('#fblf-bulk-input').value=''; renderLeads(); }
+  }
+  async function importExtensionFile() {
+    var input=overlay.querySelector('#fblf-extension-file'), status=overlay.querySelector('#fblf-extension-status');
+    var file=input && input.files && input.files[0];
+    if(!file){status.textContent='Chọn file JSON trước.';return;}
+    try {
+      var parsed=JSON.parse(await file.text()), incoming=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.leads)?parsed.leads:null);
+      if(!incoming){status.textContent='File không đúng định dạng danh sách bài.';return;}
+      var list=savedLeads(),added=0,duplicateLink=0,duplicateText=0,invalid=0;
+      incoming.forEach(function(raw){
+        if(!raw||typeof raw!=='object'){invalid++;return;}
+        var link=String(raw.link||raw.url||'').trim(), body=String(raw.text||raw.postText||'').trim();
+        if(!/^https:\/\/(www\.|m\.)?facebook\.com\//i.test(link)||body.length<12){invalid++;return;}
+        var dup=findDuplicateLead(link,body,list);
+        if(dup){if(dup.type==='link')duplicateLink++;else duplicateText++;return;}
+        var scored=scoreText(body),catId=raw.categoryId||raw.category||scored.category.id;
+        if(!categories.some(function(c){return c.id===catId;}))catId=scored.category.id;
+        var category=catById(catId);
+        list.unshift({id:String(raw.id||Date.now().toString(36)+Math.random().toString(36).slice(2,7)),link:link,text:body.slice(0,2500),score:Number(raw.score)||scored.score,categoryId:category.id,category:category.name,hits:Array.isArray(raw.hits)?raw.hits:scored.hits.slice(0,8),intents:Array.isArray(raw.intents)?raw.intents:scored.intents,excluded:Array.isArray(raw.excluded)?raw.excluded:scored.excluded,secondary:raw.secondary||scored.secondary,createdAt:raw.createdAt||new Date().toISOString(),state:raw.state||raw.status||'Mới',draftComment:raw.comment||raw.draftComment||'',importedFromExtension:true});
+        added++;
+      });
+      if(added&&!write(LEADS_KEY,list.slice(0,200))){status.textContent='Lưu thất bại; bộ nhớ có thể đã đầy.';return;}
+      status.textContent='Nhập '+added+' bài · trùng link '+duplicateLink+' · gần giống '+duplicateText+' · không hợp lệ '+invalid+'.';
+      input.value='';renderLeads();
+    } catch(e){status.textContent='Không đọc được JSON: '+(e&&e.message||'lỗi');}
   }
   function scoreAndSaveLead() {
     var link = overlay.querySelector('#fblf-lead-link').value.trim();
