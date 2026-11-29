@@ -39,3 +39,21 @@
         margin-left: auto;
     }
 }
+
+
+/* Account/profile dropdown: bounded height and internal vertical scrolling */
+#account-menu.account-menu{
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(120,130,150,.55) transparent;
+  box-sizing:border-box;
+}
+#account-menu.account-menu::-webkit-scrollbar{width:6px}
+#account-menu.account-menu::-webkit-scrollbar-track{background:transparent}
+#account-menu.account-menu::-webkit-scrollbar-thumb{background:rgba(120,130,150,.45);border-radius:8px}
+#account-menu.account-menu::-webkit-scrollbar-thumb:hover{background:rgba(120,130,150,.75)}
+#account-menu.account-menu>*{flex-shrink:0}
+@media(max-height:560px){#account-menu.account-menu{max-height:calc(100dvh - 12px)}}
