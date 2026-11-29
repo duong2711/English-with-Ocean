@@ -9856,3 +9856,10 @@ body.about-me-open { overflow: hidden; }
     .thcs-translate-speaking{padding:14px 10px;}
     .thcs-translate-speaking-actions .kid-btn{flex:1 1 136px;min-width:0;}
 }
+
+/* Priority layer: mobile account burger/menu must sit above page content and footer */
+@media(max-width:600px){
+ #site-header{position:relative;z-index:2147483000!important;}
+ #account-burger{position:relative;z-index:2147483646!important;}
+ #account-menu{position:fixed!important;z-index:2147483647!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;}
+}
