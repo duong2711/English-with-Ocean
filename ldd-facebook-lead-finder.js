@@ -334,7 +334,28 @@
     if (excluded.length) score = Math.max(0,score-35);
     return {score:score,category:top.category,hits:top.hits,intents:intents,excluded:excluded,secondary:result[1] && result[1].points ? result[1].category.name : ''};
   }
-  function bulkImportLeads() {\n    var raw = overlay.querySelector('#fblf-bulk-input').value.trim();\n    var status = overlay.querySelector('#fblf-bulk-status');\n    if (!raw) { status.textContent = 'Dán dữ liệu trước.'; return; }\n    var blocks = raw.split(/\\n\\s*\\n/).map(function(x){return x.trim();}).filter(Boolean);\n    var list = savedLeads(), known = new Set(list.map(function(x){return (x.link||'').replace(/\\/+$/,'');}));\n    var added = 0, skipped = 0, invalid = 0;\n    blocks.forEach(function(block){\n      var lines = block.split(/\\r?\\n/).map(function(x){return x.trim();}).filter(Boolean);\n      var link = lines.shift() || '', body = lines.join(' ').trim();\n      if (!/^https:\\/\\/(www\\.|m\\.)?facebook\\.com\\//i.test(link) || body.length < 12) { invalid++; return; }\n      var key = link.replace(/\\/+$/,''); if (known.has(key)) { skipped++; return; }\n      var result = scoreText(body);\n      list.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),link:link,text:body.slice(0,2500),score:result.score,categoryId:result.category.id,category:result.category.name,hits:result.hits.slice(0,8),intents:result.intents,excluded:result.excluded,secondary:result.secondary,createdAt:new Date().toISOString(),state:'Mới'});\n      known.add(key); added++;\n    });\n    if (added && !write(LEADS_KEY,list.slice(0,200))) { status.textContent = 'Không lưu được dữ liệu.'; return; }\n    status.textContent = 'Đã lưu '+added+' bài · trùng '+skipped+' · không hợp lệ/thiếu nội dung '+invalid+'.';\n    if (added) { overlay.querySelector('#fblf-bulk-input').value=''; renderLeads(); }\n  }\n  function scoreAndSaveLead() {
+  function leadLinkKey(value) {
+    try { var u = new URL(value); u.hash=''; u.search=''; return (u.hostname.toLowerCase().replace(/^www\\./,'') + u.pathname.replace(/\\/+$/,'' )).toLowerCase(); }
+    catch (_) { return String(value||'').trim().replace(/[?#].*$/,'').replace(/\\/+$/,'').toLowerCase(); }
+  }
+  function textTokens(value) {
+    return new Set(normalize(value).split(/\\s+/).filter(function(t){return t.length>2;}));
+  }
+  function similarLeadText(a,b) {
+    var x=textTokens(a), y=textTokens(b);
+    if(x.size<6||y.size<6)return false;
+    var intersection=0; x.forEach(function(t){if(y.has(t))intersection++;});
+    return intersection/Math.min(x.size,y.size)>=0.82;
+  }
+  function findDuplicateLead(link,text,list) {
+    var key=leadLinkKey(link);
+    for(var i=0;i<list.length;i++){
+      if(leadLinkKey(list[i].link)===key)return {type:'link',item:list[i]};
+      if(similarLeadText(text,list[i].text||''))return {type:'text',item:list[i]};
+    }
+    return null;
+  }
+  function bulkImportLeads() {\n    var raw = overlay.querySelector('#fblf-bulk-input').value.trim();\n    var status = overlay.querySelector('#fblf-bulk-status');\n    if (!raw) { status.textContent = 'Dán dữ liệu trước.'; return; }\n    var blocks = raw.split(/\\n\\s*\\n/).map(function(x){return x.trim();}).filter(Boolean);\n    var list = savedLeads(), known = new Set(list.map(function(x){return (x.link||'').replace(/\\/+$/,'');}));\n    var added = 0, skipped = 0, invalid = 0;\n    blocks.forEach(function(block){\n      var lines = block.split(/\\r?\\n/).map(function(x){return x.trim();}).filter(Boolean);\n      var link = lines.shift() || '', body = lines.join(' ').trim();\n      if (!/^https:\\/\\/(www\\.|m\\.)?facebook\\.com\\//i.test(link) || body.length < 12) { invalid++; return; }\n      var key = link.replace(/\\/+$/,''); if (known.has(key)) { skipped++; return; }\n      var result = scoreText(body);\n      list.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),link:link,text:body.slice(0,2500),score:result.score,categoryId:result.category.id,category:result.category.name,hits:result.hits.slice(0,8),intents:result.intents,excluded:result.excluded,secondary:result.secondary,createdAt:new Date().toISOString(),state:'Mới'});\n      known.add(key); added++;\n    });\n    if (added && !write(LEADS_KEY,list.slice(0,200))) { status.textContent = 'Không lưu được dữ liệu.'; return; }\n    status.textContent = 'Đã lưu '+added+' bài · trùng link '+skipped+' · nội dung gần giống '+similarSkipped+' · không hợp lệ/thiếu nội dung '+invalid+'.';\n    if (added) { overlay.querySelector('#fblf-bulk-input').value=''; renderLeads(); }\n  }\n  function scoreAndSaveLead() {
     var link = overlay.querySelector('#fblf-lead-link').value.trim();
     var text = overlay.querySelector('#fblf-lead-text').value.trim();
     var status = overlay.querySelector('#fblf-lead-status');
