@@ -1,0 +1,15 @@
+/* LDD selective micro-interactions: lightweight CSS, no GPU-heavy effects */
+:root{--ldd-motion-fast:160ms;--ldd-motion:220ms}
+@media (prefers-reduced-motion: no-preference){
+  #site-header,.header-tab-btn,button,.folder-card,.news-sentence-card,.thcs-translate-card,.kid-topic-card,.roadmap-day-card,.roadmap-nav-btn,.ielts-compare-card,.ielts-type-card,.kid-flashcard,.loto-pick-card,.loto-card-icon,.ldd-entertainment-root-card,.ldd-ent-game-grid,.admin-contact-card,.about-linkbio-gallery-button,.profile-btn-primary,.profile-btn-secondary,.kid-btn,.news-cards-grid>*{
+    transition:transform var(--ldd-motion-fast) ease,box-shadow var(--ldd-motion-fast) ease,filter var(--ldd-motion-fast) ease,border-color var(--ldd-motion-fast) ease;
+  }
+  button:not(:disabled):hover,.header-tab-btn:hover,.roadmap-nav-btn:hover,.kid-btn:hover,.loto-action-btn:hover{transform:translateY(-1px)}
+  .folder-card:hover,.news-sentence-card:hover,.thcs-translate-card:hover,.kid-topic-card:hover,.roadmap-day-card:hover,.ielts-compare-card:hover,.ielts-type-card:hover,.admin-contact-card:hover,.about-linkbio-gallery-button:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.09)}
+  .ldd-vfx-reveal{opacity:0;transform:translateY(8px);transition:opacity 260ms ease,transform 260ms ease}
+  .ldd-vfx-reveal.ldd-vfx-visible{opacity:1;transform:none}
+  .ldd-vfx-pop{animation:ldd-vfx-pop 320ms cubic-bezier(.2,.8,.2,1)}
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #5796f5;outline-offset:3px}
+@keyframes ldd-vfx-pop{0%{transform:scale(.96)}65%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
