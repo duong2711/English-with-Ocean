@@ -444,7 +444,7 @@
    let normalized='',positions=[];
    for(let i=0;i<raw.length;i++){
      const c=raw[i];
-     if(/\\s/.test(c)){
+     if(/\s/.test(c)){
        if(normalized&&!normalized.endsWith(' ')){normalized+=' ';positions.push(i);}
      }else{normalized+=c;positions.push(i);}
    }
@@ -481,8 +481,8 @@
      const mark=document.createElement('span');
      const isNote=entry.kind==='note';
      mark.className='ldd-teacher-inline-mark '+(isNote?'ldd-teacher-inline-note':'ldd-teacher-inline-highlight');
-     mark.appendChild(selected);
      parent.replaceChild(mark,selected);
+     mark.appendChild(selected);
      marks[i]=mark;
    }
    if(entry.kind!=='note'||!entry.note_text)return;
