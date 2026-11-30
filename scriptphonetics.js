@@ -16021,34 +16021,98 @@ function toggleCompletion(symbolElement) {
             } catch (_) { return false; }
         }
 
+        // Danh sách từ Whisper đã bị báo cáo sai. Cache theo từ trong 60 giây;
+        // mọi học viên vẫn dùng chung bảng whisper_word_exclusions trên Supabase.
+        const thcsReportedWhisperWordCache = new Map();
+        function thcsNormalizeReportedWhisperWord(word) {
+            return String(word || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+        }
+        async function thcsIsReportedWhisperWord(word) {
+            const norm = thcsNormalizeReportedWhisperWord(word);
+            if (!norm) return false;
+            const cached = thcsReportedWhisperWordCache.get(norm);
+            if (cached && Date.now() - cached.checkedAt < 60000) return cached.reported;
+            const { data, error } = await sb.from('whisper_word_exclusions')
+                .select('word_norm').eq('word_norm', norm).eq('active', true).maybeSingle();
+            if (error) {
+                throw Object.assign(new Error('Không tải được danh sách từ đã báo cáo. Hãy thử lại, từ này chưa bị gửi qua Whisper.'), {
+                    code: 'REPORTED_WORD_LIST_UNAVAILABLE'
+                });
+            }
+            const reported = !!data;
+            thcsReportedWhisperWordCache.set(norm, { reported, checkedAt: Date.now() });
+            return reported;
+        }
+        function thcsMarkReportedWhisperWord(word) {
+            const norm = thcsNormalizeReportedWhisperWord(word);
+            if (norm) thcsReportedWhisperWordCache.set(norm, { reported: true, checkedAt: Date.now() });
+        }
+
         async function thcsScoreSentenceAudio(blob, word, session, wordRetry = false, decodedAudio = null, onStage = () => {}) {
             const headers = { 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_ANON_KEY };
 
-            // Whisper checks word retries only; Azure scores full sentences directly.
+            // Mặc định, các lượt sửa từng từ dùng Whisper. Nhưng từ nằm trong
+            // danh sách báo cáo phải đi thẳng Azure, tuyệt đối không gọi Whisper nữa.
             if (wordRetry) {
+                const reported = await thcsIsReportedWhisperWord(word);
+                if (reported) {
+                    onStage('⏳ Từ này đã được báo cáo — Azure đang chấm phát âm…');
+                    let upload;
+                    if (decodedAudio) upload = thcsEncodeSentenceWav(decodedAudio);
+                    else {
+                        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtor) throw new Error('Thiết bị chưa hỗ trợ xử lý ghi âm cho Azure.');
+                        const context = new AudioCtor();
+                        try { upload = thcsEncodeSentenceWav(await context.decodeAudioData(await blob.arrayBuffer())); }
+                        finally { await context.close().catch(() => {}); }
+                    }
+                    const bytes = new Uint8Array(await upload.arrayBuffer());
+                    let binary = '';
+                    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+                    const response = await fetch(SUPABASE_URL + '/functions/v1/azure-pronounce-sentence', {
+                        method: 'POST', headers, signal: AbortSignal.timeout(30000),
+                        body: JSON.stringify({ mode: 'word', word, audio: btoa(binary), mimeType: upload.type })
+                    });
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok || data.error || data.code) {
+                        const messages = {
+                            AZURE_NOT_CONFIGURED: 'Azure chưa sẵn sàng. Vui lòng thử lại sau.',
+                            AZURE_LOCAL_MONTHLY_LIMIT: 'Hết hạn mức chấm phát âm Azure tháng này.',
+                            AZURE_RATE_LIMIT: 'Dịch vụ Azure đang bận. Hãy đợi một chút rồi đọc lại.',
+                            UNCERTAIN_SPEECH: 'Azure chưa nghe rõ từ này. Hãy đọc lại gần micro hơn.'
+                        };
+                        throw Object.assign(new Error(messages[data.code] || data.error || 'Azure chưa chấm được từ này. Hãy thử lại.'), {
+                            code: data.code || 'AZURE_WORD_ERROR'
+                        });
+                    }
+                    if (data.scoring !== 'azure-pronunciation-assessment-word-v1' ||
+                        !data.transcript || !Number.isFinite(Number(data.score))) {
+                        throw new Error('Azure chưa trả về kết quả chấm một từ hợp lệ. Hãy thử lại.');
+                    }
+                    const expectedWords = thcsSentenceGateWords(word);
+                    const spokenTokens = String(data.transcript || '').trim().split(/\s+/).filter(Boolean);
+                    data.accepted = expectedWords.length === 1 && spokenTokens.length === 1 && data.accepted === true;
+                    return { data, source: 'azure' };
+                }
+
                 const originalBytes = new Uint8Array(await blob.arrayBuffer());
                 let originalBinary = '';
                 for (let i = 0; i < originalBytes.length; i += 8192) originalBinary += String.fromCharCode(...originalBytes.subarray(i, i + 8192));
-                onStage('⏳ Đang chuyển yêu cầu chấm từ…');
+                onStage('⏳ Whisper đang nhận diện từ…');
                 const recognition = await fetch(SUPABASE_URL + '/functions/v1/cloudflare-pronounce-score', {
                     method: 'POST', headers, signal: AbortSignal.timeout(30000),
                     body: JSON.stringify({ mode: 'word', retry_word: true, word, audio: btoa(originalBinary), mimeType: blob.type })
                 });
                 const recognized = await recognition.json().catch(() => ({}));
-                const azureWordAssessment = recognized.provider === 'azure-pronunciation-assessment' ||
-                    recognized.scoring === 'azure-pronunciation-assessment-word-v1';
-                const whisperWordAssessment = recognized.scoring === 'asr-word-match-v5';
-                if (!recognition.ok || (!azureWordAssessment && !whisperWordAssessment) ||
+                if (!recognition.ok || recognized.scoring !== 'asr-word-match-v5' ||
                     !recognized.transcript || !Number.isFinite(Number(recognized.score)))
-                    throw new Error(recognized.error || 'Chưa nhận diện được từ. Hãy đọc lại.');
-                // Both services must return exactly one spoken word. Azure additionally
-                // performs phoneme-level assessment; its accepted flag remains authoritative.
+                    throw new Error(recognized.error || 'Whisper chưa nhận diện được từ. Hãy đọc lại.');
                 const expectedWords = thcsSentenceGateWords(word);
                 const spokenTokens = String(recognized.transcript || '').trim().split(/\s+/).filter(Boolean);
                 recognized.accepted = expectedWords.length === 1 && spokenTokens.length === 1 &&
                     recognized.accepted === true;
-                return { data: recognized, source: azureWordAssessment ? 'azure' : 'whisper' };
+                return { data: recognized, source: 'whisper' };
             }
 
             // Full sentence: send straight to Azure, without a Whisper preflight.
@@ -16224,6 +16288,7 @@ function toggleCompletion(symbolElement) {
                     // ldd-pronunciation-fix.js updates the shared routing cache after this RPC.
                     // The next retry request still targets the same endpoint, but is sent to Azure.
                     azureRoutedRetryWords.add(key);
+                    thcsMarkReportedWhisperWord(word);
                     reportButton.hidden = true;
                     mic.disabled = false;
                     replay.disabled = false;
