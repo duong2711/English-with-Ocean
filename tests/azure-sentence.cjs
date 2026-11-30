@@ -1,7 +1,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {stripTypeScriptTypes} = require('node:module');
+const vm = require('node:vm');
 const src = fs.readFileSync('scriptphonetics.js','utf8');
+new vm.Script(src, { filename: 'scriptphonetics.js' }); // Parse the complete application script before behavior tests.
 const helpers = src.slice(src.indexOf('        function thcsEncodeSentenceWav('), src.indexOf('        function thcsStartSentenceSpeaking('));
 const gate = src.slice(src.indexOf('        function thcsSentenceGateWords('),src.indexOf('        // Voice Activity Detection:'));
 const text = fs.readFileSync('supabase/functions/azure-pronounce-sentence/index.ts','utf8').replace(/^import.*\n/,'');
