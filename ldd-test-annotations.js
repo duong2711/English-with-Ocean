@@ -493,6 +493,7 @@
      const cls=entry.hasTeacher?'ldd-teacher-inline-teacher':
        (hasNotes?'ldd-teacher-inline-note':'ldd-teacher-inline-highlight');
      mark.className='ldd-teacher-inline-mark '+cls;
+     if(hasNotes)mark.classList.add('ldd-teacher-inline-has-note');
      parent.replaceChild(mark,selected);
      mark.appendChild(selected);
      marks[i]=mark;
@@ -679,7 +680,7 @@
         '.ldd-teacher-inline-highlight{background:rgba(255,211,91,.62);color:inherit}',
         '.ldd-teacher-inline-note{background:rgba(93,201,151,.42);color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}',
         '.ldd-teacher-inline-teacher{background:rgba(70,190,116,.34);color:inherit;border-bottom:2px solid rgba(28,130,70,.8)}',
-        '.ldd-teacher-inline-note:after{content:" 📝";font-size:.72em;vertical-align:super}',
+        '.ldd-teacher-inline-has-note:after{content:" 📝";font-size:.72em;vertical-align:super}',
         '.ldd-teacher-inline-note:focus,.ldd-teacher-inline-teacher:focus{outline:2px solid rgba(27,132,89,.7);outline-offset:2px}',
         '.ldd-teacher-inline-note-popover{display:block;margin:7px 0 10px;padding:10px 12px;max-width:100%;border-left:3px solid #22986c;border-radius:7px;background:var(--surface-2,#edf8f1);color:var(--text,#183b2d);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}',
         '.ldd-teacher-inline-note-popover[hidden]{display:none!important}'
