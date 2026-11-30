@@ -16031,7 +16031,7 @@ function toggleCompletion(symbolElement) {
             const norm = thcsNormalizeReportedWhisperWord(word);
             if (!norm) return false;
             const cached = thcsReportedWhisperWordCache.get(norm);
-            if (cached && Date.now() - cached.checkedAt < 60000) return cached.reported;
+            if (cached && Date.now() - cached.checkedAt < 60000) return true;
             const { data, error } = await sb.from('whisper_word_exclusions')
                 .select('word_norm').eq('word_norm', norm).eq('active', true).maybeSingle();
             if (error) {
@@ -16040,7 +16040,8 @@ function toggleCompletion(symbolElement) {
                 });
             }
             const reported = !!data;
-            thcsReportedWhisperWordCache.set(norm, { reported, checkedAt: Date.now() });
+            if (reported) thcsReportedWhisperWordCache.set(norm, { reported: true, checkedAt: Date.now() });
+            else thcsReportedWhisperWordCache.delete(norm); // không cache âm tính để nhận báo cáo mới từ học viên khác ngay lượt kế tiếp
             return reported;
         }
         function thcsMarkReportedWhisperWord(word) {
@@ -16285,8 +16286,8 @@ function toggleCompletion(symbolElement) {
                 try {
                     const { error } = await sb.rpc('report_whisper_word', { p_word: word });
                     if (error) throw error;
-                    // ldd-pronunciation-fix.js updates the shared routing cache after this RPC.
-                    // The next retry request still targets the same endpoint, but is sent to Azure.
+                    // Cập nhật cache trong phiên hiện tại; các phiên khác đọc cùng danh sách từ Supabase.
+                    // Lượt sửa kế tiếp sẽ gọi Azure trực tiếp, không đi qua Whisper.
                     azureRoutedRetryWords.add(key);
                     thcsMarkReportedWhisperWord(word);
                     reportButton.hidden = true;
