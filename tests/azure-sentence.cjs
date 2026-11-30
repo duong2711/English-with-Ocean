@@ -209,10 +209,14 @@ const audio={duration:1,sampleRate:48000,numberOfChannels:2,getChannelData:()=>n
  assert.equal(retry.source,'azure');
  assert.deepEqual(urls,[azureURL]);
 
- // UI contract: show report only after 3 failed Whisper word attempts and write to shared RPC.
+ // UI contract: show report only after 2 failed Whisper word attempts and write to shared RPC.
  const sentenceUi=src.slice(src.indexOf('        function thcsStartSentenceSpeaking('),src.indexOf('        function thcsInitTranslate('));
  assert.ok(sentenceUi.includes('failedWordRetryAttempts'), 'Sentence repair tracks repeated failed word retries');
- assert.ok(sentenceUi.includes('failedAttempts < 3'), 'Report button stays hidden before the third Whisper failure');
+ assert.ok(sentenceUi.includes('failedAttempts < 2'), 'Report button stays hidden until two Whisper failures'); 
+ assert.ok(src.includes('forceAzureWordRetry = false'), 'Sentence scoring supports the automatic third-attempt Azure route');
+ assert.ok(src.includes('if (reported || forceAzureWordRetry)'), 'Reported words and third attempts bypass Whisper for Azure');
+ assert.ok(sentenceUi.includes('>= 2;') && sentenceUi.includes('forceAzureWordRetry'), 'Third read after two Whisper failures is explicitly forced to Azure');
+
  assert.ok(sentenceUi.includes("sb.rpc('report_whisper_word'"), 'Report action records the word globally');
  assert.ok(sentenceUi.includes('thcsMarkReportedWhisperWord(word)'), 'Successful report immediately marks the word for Azure routing');
  assert.ok(sentenceUi.includes("source === 'azure'"), 'Sentence repair accepts Azure word assessment results');
