@@ -5041,6 +5041,29 @@ h3.news-editable:focus,
    đóng được (Flashcard "Cho bé" / THCS-THPT), ẩn ở mọi nơi khác (mặc định display:none). */
 .word-lookup-pronounce-row{display:none;flex-direction:column;align-items:center;gap:6px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border, #e5e7eb);}
 .word-lookup-pronounce-row .kf-mic-btn{padding:9px 18px;font-size:13px;}
+/* Nút báo cáo máy chấm phát âm sai — luôn nổi bật sau 3 lượt Whisper chấm không đạt. */
+.word-lookup-report-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    align-self:center;
+    margin-top:8px;
+    padding:9px 15px;
+    border:1px solid #d97706;
+    border-radius:10px;
+    background:#fff7ed;
+    color:#9a3412;
+    font-size:13px;
+    font-weight:700;
+    line-height:1.35;
+    cursor:pointer;
+    box-shadow:0 2px 7px rgba(154,52,18,.10);
+}
+.word-lookup-report-btn:hover{background:#ffedd5;}
+.word-lookup-report-btn:disabled{opacity:.65;cursor:wait;}
+.word-lookup-report-btn[hidden]{display:none!important;}
+.word-lookup-report-btn:not([hidden]){display:inline-flex!important;}
+
 .word-lookup-pronounce-status{font-size:12.5px;text-align:center;color:var(--text-muted);min-height:16px;}
 .word-lookup-pronounce-status.word-lookup-pronounce-correct{color:var(--success-dark);font-weight:700;}
 .word-lookup-pronounce-status.word-lookup-pronounce-wrong{color:var(--danger-dark);font-weight:700;}
