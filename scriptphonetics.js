@@ -7058,7 +7058,7 @@ function toggleCompletion(symbolElement) {
             return result; // { score: 0-100, transcript: '...' }
         }
 
-        // Chạy 1 lượt: ghi âm -> gửi Cloudflare Workers AI chấm -> trả { score, transcript }.
+        // Chạy 1 lượt: từ bình thường dùng Whisper; từ đã có báo cáo có thể được chuyển sang Azure.
         // callbacks: onStart, onProcessing, onTechError(code), onDone(score, transcript).
         // "onTechError" CHỈ dùng cho lỗi kỹ thuật (không có mic/mất mạng/lỗi server) — điểm
         // thấp KHÔNG phải lỗi kỹ thuật, luôn đi vào onDone như bình thường.
