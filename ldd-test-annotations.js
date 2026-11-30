@@ -437,9 +437,9 @@
    window.addEventListener('pageshow',()=>ROOTS.forEach(id=>{const root=document.getElementById(id);if(root)schedule(root);}));
  }
 
- function teacherFindInlinePosition(root, selectedText, preferredOffset) {
+ function teacherFindInlineMatches(root, selectedText) {
    const expected=norm(selectedText);
-   if(!expected)return null;
+   if(!expected)return [];
    const raw=root.textContent||'';
    let normalized='',positions=[];
    for(let i=0;i<raw.length;i++){
@@ -448,15 +448,14 @@
        if(normalized&&!normalized.endsWith(' ')){normalized+=' ';positions.push(i);}
      }else{normalized+=c;positions.push(i);}
    }
-   let at=normalized.indexOf(expected),best=null,bestDistance=Infinity;
-   const preferred=Math.max(0,Number(preferredOffset)||0);
+   const matches=[];
+   let at=normalized.indexOf(expected);
    while(at!==-1){
      const start=positions[at],end=positions[at+expected.length-1]+1;
-     const distance=Math.abs(start-preferred);
-     if(end>start&&distance<bestDistance){best={start,end};bestDistance=distance;}
+     if(end>start)matches.push({start,end});
      at=normalized.indexOf(expected,at+1);
    }
-   return best;
+   return matches;
  }
  function teacherWrapInlineAnnotation(root,start,end,entry){
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -470,7 +469,7 @@
      if(!insideMark&&to>from)pieces.push({node,from:from-offset,to:to-offset});
      offset=next;
    }
-   if(!pieces.length)return;
+   if(!pieces.length)return false;
    const marks=new Array(pieces.length);
    for(let i=pieces.length-1;i>=0;i--){
      const piece=pieces[i];
@@ -485,9 +484,9 @@
      mark.appendChild(selected);
      marks[i]=mark;
    }
-   if(entry.kind!=='note'||!entry.note_text)return;
+   if(entry.kind!=='note'||!entry.note_text)return true;
    const lastMark=marks[marks.length-1];
-   if(!lastMark)return;
+   if(!lastMark)return true;
    const popover=document.createElement('span');
    popover.className='ldd-teacher-inline-note-popover';
    popover.hidden=true;
@@ -510,50 +509,91 @@
        if(event.key==='Enter'||event.key===' '){toggle(event);}
      });
    });
+   return true;
  }
- async function renderTeacherInline(testId,studentEmail,targets){
-   if(!testId||!studentEmail||!Array.isArray(targets)||!targets.length||!db())return;
+ function teacherInlineStatus(host,message,isError){
+   if(!host)return;
+   let status=host.querySelector('.ldd-teacher-inline-status');
+   if(!status){
+     status=document.createElement('div');
+     status.className='ldd-teacher-inline-status';
+     const banner=host.querySelector('.ctest-teacher-grading-banner');
+     if(banner)banner.insertAdjacentElement('afterend',status);
+     else host.prepend(status);
+   }
+   status.classList.toggle('is-error',!!isError);
+   status.textContent=message;
+ }
+ async function renderTeacherInline(testId,studentEmail,targets,host){
+   if(!testId||!studentEmail||!Array.isArray(targets)||!targets.length||!db()){
+     teacherInlineStatus(host,'Không thể khởi tạo phần tải highlight/ghi chú của học viên.',true);
+     return;
+   }
+   teacherInlineStatus(host,'Đang tải highlight và ghi chú của học viên...',false);
    try{
      const {data,error}=await db().rpc('get_custom_test_annotations_for_teacher',{
        p_test_id:testId,p_student_email:studentEmail
      });
      if(error)throw error;
      const rows=(data||[]).filter(entry=>entry&&entry.selected_text&&Number.isFinite(Number(entry.start_offset)));
-     if(!rows.length)return;
+     if(!rows.length){
+       teacherInlineStatus(host,'Học viên chưa có highlight hoặc ghi chú được lưu trong bài kiểm tra này.',false);
+       return;
+     }
      if(!document.getElementById('ldd-teacher-inline-annotation-style')){
        const style=document.createElement('style');
        style.id='ldd-teacher-inline-annotation-style';
-       style.textContent=`
-        .ldd-teacher-inline-mark{padding:0 .04em;border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-        .ldd-teacher-inline-highlight{background:rgba(255,211,91,.62);color:inherit}
-        .ldd-teacher-inline-note{background:rgba(93,201,151,.34);color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}
-        .ldd-teacher-inline-note:focus{outline:2px solid rgba(27,132,89,.7);outline-offset:2px}
-        .ldd-teacher-inline-note-popover{display:block;margin:7px 0 10px;padding:10px 12px;max-width:100%;border-left:3px solid #22986c;border-radius:7px;background:var(--surface-2,#edf8f1);color:var(--text,#183b2d);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-        .ldd-teacher-inline-note-popover[hidden]{display:none!important}
-       `;
+       style.textContent=[
+        '.ldd-teacher-inline-status{margin:8px 0 12px;padding:8px 11px;border-radius:8px;background:var(--surface-2,#eef6ff);color:var(--text,#24466b);font-size:13px;line-height:1.45}',
+        '.ldd-teacher-inline-status.is-error{background:#fff0f0;color:#922d2d}',
+        '.ldd-teacher-inline-mark{padding:0 .04em;border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}',
+        '.ldd-teacher-inline-highlight{background:rgba(255,211,91,.62);color:inherit}',
+        '.ldd-teacher-inline-note{background:rgba(93,201,151,.34);color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}',
+        '.ldd-teacher-inline-note:focus{outline:2px solid rgba(27,132,89,.7);outline-offset:2px}',
+        '.ldd-teacher-inline-note-popover{display:block;margin:7px 0 10px;padding:10px 12px;max-width:100%;border-left:3px solid #22986c;border-radius:7px;background:var(--surface-2,#edf8f1);color:var(--text,#183b2d);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}',
+        '.ldd-teacher-inline-note-popover[hidden]{display:none!important}'
+       ].join('');
        document.head.appendChild(style);
      }
      const prepared=[];
+     let unmatched=0;
      rows.forEach(entry=>{
-       const start=Number(entry.start_offset),end=Number(entry.end_offset);
-       const target=targets.find(item=>start>=item.start&&start<item.end&&item.element&&item.element.isConnected);
-       if(!target)return;
-       const preferred=start-target.start;
-       const found=teacherFindInlinePosition(target.element,entry.selected_text,preferred);
-       if(found)prepared.push({entry,target,start:found.start,end:found.end});
+       const preferred=Number(entry.start_offset);
+       let best=null,bestDistance=Infinity;
+       targets.forEach(target=>{
+         if(!target.element||!target.element.isConnected)return;
+         teacherFindInlineMatches(target.element,entry.selected_text).forEach(found=>{
+           const globalStart=Number(target.start)+found.start;
+           const distance=Math.abs(globalStart-preferred);
+           if(distance<bestDistance){
+             best={entry,target,start:found.start,end:found.end};
+             bestDistance=distance;
+           }
+         });
+       });
+       if(best)prepared.push(best);else unmatched++;
      });
      const byTarget=new Map();
      prepared.forEach(item=>{
        if(!byTarget.has(item.target))byTarget.set(item.target,[]);
        byTarget.get(item.target).push(item);
      });
-     byTarget.forEach((items,root)=>{
+     let rendered=0;
+     byTarget.forEach((items,target)=>{
        items.sort((a,b)=>b.start-a.start||b.end-a.end);
        items.forEach(item=>{
-         if(root.isConnected)teacherWrapInlineAnnotation(root,item.start,item.end,item.entry);
+         if(target.element.isConnected&&teacherWrapInlineAnnotation(target.element,item.start,item.end,item.entry))rendered++;
        });
      });
+     if(unmatched){
+       teacherInlineStatus(host,'Đã tìm thấy '+rows.length+' dấu của học viên nhưng chỉ ghép được '+rendered+' dấu vào nội dung câu hỏi; còn '+unmatched+' dấu chưa xác định được vị trí.',true);
+     }else{
+       const highlights=rows.filter(x=>x.kind==='highlight').length;
+       const notes=rows.filter(x=>x.kind==='note').length;
+       teacherInlineStatus(host,'Đã hiển thị '+rendered+' dấu của học viên ('+highlights+' highlight, '+notes+' ghi chú). Bấm vào đoạn xanh để xem ghi chú.',false);
+     }
    }catch(error){
+     teacherInlineStatus(host,'Không tải được highlight/ghi chú: '+(error.message||'Lỗi quyền truy cập hoặc kết nối.'),true);
      console.warn('[LDD annotations] Không thể hiển thị ghi chú trong màn hình chấm lại:',error);
    }
  }
