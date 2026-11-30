@@ -9871,7 +9871,7 @@ body.about-me-open { overflow: hidden; }
 
 /* Priority layer: mobile account burger/menu must sit above page content and footer */
 @media(max-width:600px){
- #site-header{position:relative;z-index:2147483000!important;}
+ #site-header{position:fixed;top:var(--banner-h);left:0;right:0;z-index:2147483000!important;}
  #account-burger{position:relative;z-index:2147483646!important;}
  #account-menu{position:fixed!important;z-index:2147483647!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;}
 }
