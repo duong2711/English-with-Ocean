@@ -22255,6 +22255,46 @@ function toggleCompletion(symbolElement) {
         openResultView(currentTest, currentSubmission);
     }
 
+    // Rebuild the student's original question-text offsets so saved annotations
+    // can be attached to the matching question in the teacher's result screen.
+    // The temporary nodes are detached and all shared state is restored afterwards.
+    function ctestBuildTeacherAnnotationTargets(test, submission, resultElements) {
+        const targets = [];
+        let offset = 0, qNum = 0, resultIndex = 0;
+        const previousAnswers = currentAnswers;
+        const previousNavigation = ctestNavigationEntries;
+        const previousTest = currentTest;
+        try {
+            currentAnswers = Object.assign({}, submission.answers || {});
+            ctestNavigationEntries = [];
+            currentTest = test;
+            const paperMode = (test.sections || []).some(sec => sec.paper_style === 'exam');
+            (test.sections || []).forEach(section => {
+                offset += String(section.title || '').length;
+                if (section.instructions && section.instructions.trim()) {
+                    const instructionText = document.createElement('div');
+                    instructionText.innerHTML = section.instructions;
+                    offset += instructionText.textContent.length;
+                }
+                (section.questions || []).forEach(q => {
+                    qNum++;
+                    const keyBase = keyFor(section.id, q.id);
+                    const label = (paperMode ? String(qNum) : 'Câu ' + qNum) + '. ';
+                    const sourceQuestion = renderTakeQuestion(q, keyBase, label);
+                    const length = sourceQuestion.textContent.length;
+                    const element = resultElements[resultIndex++];
+                    if (element) targets.push({ start: offset, end: offset + length, element });
+                    offset += length;
+                });
+            });
+        } finally {
+            currentAnswers = previousAnswers;
+            ctestNavigationEntries = previousNavigation;
+            currentTest = previousTest;
+        }
+        return targets;
+    }
+
     // [MỚI] opts.editable = true -> mở ở CHẾ ĐỘ GIẢNG VIÊN CHẤM LẠI (chỉ giảng viên gọi, từ
     // renderTeacherList bên dưới): mỗi câu có thêm nút "Đánh dấu Đúng/Sai/Bỏ câu này". Mỗi lần
     // bấm, điểm được tính lại NGAY (tính cả các chỉnh sửa trước đó) và lưu thẳng vào 2 cột
@@ -22281,10 +22321,6 @@ function toggleCompletion(symbolElement) {
                 ' / ' + (submission.score_total != null ? submission.score_total : 0);
         }
         resultSectionsEl.innerHTML = '';
-        if (editable && window.LDDTestAnnotations && typeof window.LDDTestAnnotations.renderTeacherPanel === 'function') {
-            void window.LDDTestAnnotations.renderTeacherPanel(test.id, submission.student_email, resultSectionsEl);
-        }
-
         if (editable) {
             const banner = document.createElement('div');
             banner.className = 'ctest-teacher-grading-banner';
@@ -22321,6 +22357,7 @@ function toggleCompletion(symbolElement) {
 
         ctx.skillRows = [];
         ctx.showSkills = true;
+        const annotationQuestionElements = [];
         let qNum = 0;
         (test.sections || []).forEach(section => {
             ctx.sectionTitle = section.title || '';
@@ -22339,9 +22376,15 @@ function toggleCompletion(symbolElement) {
                 const r = ctestResultQuestion(q, keyBase, submission.answers || {},
                     ((test.sections || []).some(sec => sec.paper_style === 'exam') ? String(qNum) : 'Câu ' + qNum) + '. ', ctx);
                 secEl.appendChild(r.el);
+                annotationQuestionElements.push(r.el);
             });
             resultSectionsEl.appendChild(secEl);
         });
+        if (editable && window.LDDTestAnnotations &&
+            typeof window.LDDTestAnnotations.renderTeacherInline === 'function') {
+            const annotationTargets = ctestBuildTeacherAnnotationTargets(test, submission, annotationQuestionElements);
+            void window.LDDTestAnnotations.renderTeacherInline(test.id, submission.student_email, annotationTargets);
+        }
         resultSectionsEl.prepend(LDDTestSkills.report(ctx.skillRows, 'Kết quả theo điểm kiến thức'));
     }
 
