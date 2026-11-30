@@ -149,7 +149,39 @@ const audio={duration:1,sampleRate:48000,numberOfChannels:2,getChannelData:()=>n
  retryTranscript='a hobby';retryScore=100;retryAccepted=true;
  assert.equal((await score(new Blob(['test']),'hobby',{access_token:'test'},true)).data.accepted,false,
   'Extra words must never pass despite a falsely permissive server response');
+
+ // Reported word retries are transparently routed by ldd-pronunciation-fix.js to Azure.
+ let azureWordAccepted=true;
+ frontendFetch=async(url,options)=>{
+  urls.push(url);assert.equal(url,cloudflareURL,'The caller keeps the existing word-retry endpoint; the router chooses Azure');
+  assert.equal(options.method,'POST');
+  const payload=JSON.parse(options.body);
+  assert.equal(payload.mode,'word');assert.equal(payload.retry_word,true);
+  return Response.json({
+   provider:'azure-pronunciation-assessment',
+   scoring:'azure-pronunciation-assessment-word-v1',
+   transcript:'teacher',score:azureWordAccepted?100:58,accepted:azureWordAccepted,
+   word_feedback:{total:1,heard:1,correct:1,missing:[],wrong:[],extra:[]},
+   word_scores:[{word:'teacher',score:azureWordAccepted?95:58,error_type:azureWordAccepted?'None':'Mispronunciation'}]
+  });
+ };
+ urls=[];
+ retry=await score(new Blob(['test']),'teacher',{access_token:'test'},true);
+ assert.equal(retry.source,'azure','Reported word retries must be tagged as Azure');
+ assert.equal(retry.data.accepted,true,'Azure pass is accepted for the current word repair');
+ azureWordAccepted=false;
+ retry=await score(new Blob(['test']),'teacher',{access_token:'test'},true);
+ assert.equal(retry.source,'azure');
+ assert.equal(retry.data.accepted,false,'Azure rejection must remain a failure; do not treat any response as pass');
+ assert.equal(urls.length,2);
+
+ // Guard the actual Dịch câu UI flow: report after 3 failed Whisper attempts and record the RPC.
+ const sentenceUi=src.slice(src.indexOf('        function thcsStartSentenceSpeaking('),src.indexOf('        function thcsInitTranslate('));
+ assert.ok(sentenceUi.includes('failedWordRetryAttempts'), 'Sentence repair tracks repeated failed word retries');
+ assert.ok(sentenceUi.includes('failedAttempts < 3'), 'Report button stays hidden before the third Whisper failure');
+ assert.ok(sentenceUi.includes("sb.rpc('report_whisper_word'"), 'Report action records the word globally');
+ assert.ok(sentenceUi.includes("source === 'azure'"), 'Sentence repair recognizes Azure word responses');
  frontendFetch=async()=>Response.json({error:'Service unavailable'},{status:503});
  await assert.rejects(()=>score(new Blob(['test']),'teacher',{access_token:'test'},true),/Service unavailable/);
- console.log('PASS: Direct Azure sentences with monthly quota skip, PCM conversion, duration cap, exact words, weak-word rejection, contractions, quota guard, no Azure error fallback, direct Azure request, decoded audio reuse');
+ console.log('PASS: Sentence Azure scoring, per-word retry rescue, 3-failure report escalation, Azure result acceptance, quota guard and no Azure-error fallback');
 })().catch(error=>{console.error(error);process.exitCode=1});
