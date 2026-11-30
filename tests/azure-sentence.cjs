@@ -218,6 +218,16 @@ const audio={duration:1,sampleRate:48000,numberOfChannels:2,getChannelData:()=>n
  assert.ok(sentenceUi.includes("source === 'azure'"), 'Sentence repair accepts Azure word assessment results');
  assert.ok(helpers.includes("/functions/v1/azure-pronounce-sentence"), 'Reported words are sent directly to Azure');
  assert.ok(helpers.includes("/functions/v1/cloudflare-pronounce-score"), 'Unreported words continue to use Whisper');
+
+ // Weekly vocabulary already had a report button; now reported words stay in the step
+ // and the shared Whisper attempt is explicitly allowed to route them to Azure.
+ const weeklyUi=src.slice(src.indexOf('        async function renderVocabWeeklyPronounceStep('),src.indexOf('        async function submitVocabWeeklyAnswer('));
+ assert.ok(src.includes('async function scoreReportedWordWithAzure'), 'Azure word-assessment client exists for shared Whisper call sites');
+ assert.ok(src.includes('routeReportedToAzure && await isReportedWhisperWordForAzure(targetWord)'), 'Opt-in reported-word routing is checked before Whisper');
+ assert.ok(weeklyUi.includes('markReportedWhisperWordForAzure(v.word)'), 'Weekly report immediately updates its local Azure route cache');
+ assert.ok(weeklyUi.includes('runCFPronunciationAttempt(v.word, {') && weeklyUi.includes('}, true);'), 'Weekly vocabulary routes reported words through Azure');
+ assert.ok(weeklyUi.includes('alreadyReported || failedAttempts < 3'), 'Already reported words do not show another report button');
+ assert.ok(!weeklyUi.includes('Từ này đang được miễn chấm phát âm cho toàn bộ học viên.'), 'Reported weekly words are not silently skipped');
  frontendFetch=async()=>Response.json({error:'Service unavailable'},{status:503});
  await assert.rejects(()=>score(new Blob(['test']),'teacher',{access_token:'test'},true),/Service unavailable/);
  console.log('PASS: Sentence Azure scoring, per-word retry rescue, 3-failure report escalation, Azure result acceptance, quota guard and no Azure-error fallback');
