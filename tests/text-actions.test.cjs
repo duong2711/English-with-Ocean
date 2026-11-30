@@ -233,7 +233,7 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(annotations,/async function teacherNote\(data\)/);
  assert.match(annotations,/\.eq\('user_id',uid\)\.eq\('test_key',info\.testKey\)/);
  assert.match(annotations,/ldd-teacher-inline-teacher/);
- assert.match(actions,/data-ldd-teacher-review/);
+ assert.match(annotations,/data-ldd-teacher-review/);
  assert.match(actions,/teacherHighlight\(snapshot\)/);
  assert.match(actions,/teacherNote\(snapshot\)/);
  assert.match(actions,/🟢 Highlight xanh/);
