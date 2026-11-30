@@ -9875,8 +9875,3 @@ body.about-me-open { overflow: hidden; }
  #account-burger{position:relative;z-index:2147483646!important;}
  #account-menu{position:fixed!important;z-index:2147483647!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;}
 }
-
-/* Mobile fix: remove the unexplained offset above the primary tab strip. */
-@media (max-width:599px){
-  #header-tabs-nav{top:0!important;}
-}
