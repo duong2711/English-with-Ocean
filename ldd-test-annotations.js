@@ -441,9 +441,25 @@
    if(!host||!testId||!studentEmail||!db())return;
    const panel=document.createElement('section');
    panel.className='ldd-teacher-annotations';
+   const style=document.createElement('style');
+   style.textContent=`
+    .ldd-teacher-annotations{margin:14px 0;padding:14px;border:1px solid #d5deea;border-radius:14px;background:var(--card-bg,#fff);color:inherit}
+    .ldd-teacher-annotations h3{margin:0 0 12px;font-size:17px}
+    .ldd-teacher-annotation-item{padding:12px 0;border-bottom:1px solid #dbe3ee}
+    .ldd-teacher-annotation-item:last-child{border-bottom:0}
+    .ldd-teacher-annotation-kind{display:inline-block;font-size:12px;font-weight:700;margin:0 0 7px;padding:3px 8px;border-radius:8px;background:#e9eff8;color:#355276}
+    .ldd-teacher-annotation-item blockquote{margin:0;padding:10px 12px;border-left:4px solid #e4b32e;background:#fff9e8;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .ldd-teacher-note-link{display:block;text-align:left;margin-top:8px;padding:10px 12px;width:100%;border:1px solid #c8d7e9;border-radius:9px;background:#f4f8fc;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+    .ldd-teacher-note-link:before{content:'📝 Ghi chú: ';font-weight:700}
+    .ldd-teacher-note-modal{position:fixed;z-index:2147483003;inset:0;background:#07152e94;display:grid;place-items:center;padding:16px}
+    .ldd-teacher-note-modal[hidden]{display:none!important}
+    .ldd-teacher-note-modal>div{width:min(540px,100%);max-height:85vh;overflow:auto;border-radius:16px;padding:18px;background:#fff;color:#183048;box-shadow:0 20px 55px #0003;font:15px/1.55 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+    .ldd-teacher-note-modal button{display:block;margin:12px 0 0 auto;padding:9px 14px;border:0;border-radius:9px;background:#2457a7;color:#fff;font-weight:700}
+    @media(max-width:600px){.ldd-teacher-annotations{padding:10px}.ldd-teacher-annotation-item blockquote,.ldd-teacher-note-link{padding:9px}}
+   `;
    const heading=document.createElement('h3');heading.textContent='🖍️ Highlight và ghi chú của học viên';
    const body=document.createElement('div');body.textContent='Đang tải dữ liệu đánh dấu...';
-   panel.append(heading,body);
+   panel.append(style,heading,body);
    host.prepend(panel);
    try{
      const {data,error}=await db().rpc('get_custom_test_annotations_for_teacher',{
@@ -455,12 +471,26 @@
      if(!rows.length){body.textContent='Học viên chưa có highlight hoặc ghi chú trong bài này.';return;}
      rows.forEach(entry=>{
        const card=document.createElement('article');card.className='ldd-teacher-annotation-item';
-       const quote=document.createElement('blockquote');quote.textContent=entry.selected_text||'';
        const tag=document.createElement('span');tag.className='ldd-teacher-annotation-kind';
-       tag.textContent=entry.kind==='note'?'Ghi chú':'Highlight';
+       tag.textContent=entry.kind==='note'?'Ghi chú trên văn bản':'Highlight văn bản';
+       const quote=document.createElement('blockquote');quote.textContent=entry.selected_text||'(Không có văn bản đã chọn)';
        card.append(tag,quote);
        if(entry.kind==='note'&&entry.note_text){
-         const note=document.createElement('p');note.textContent=entry.note_text;card.appendChild(note);
+         const link=document.createElement('button');link.type='button';link.className='ldd-teacher-note-link';link.textContent=entry.note_text;
+         link.setAttribute('aria-label','Mở nội dung ghi chú của học viên');
+         link.addEventListener('click',()=>{
+           let modal=panel.querySelector('.ldd-teacher-note-modal');
+           if(!modal){
+             modal=document.createElement('div');modal.className='ldd-teacher-note-modal';
+             modal.innerHTML='<div role="dialog" aria-modal="true"><div class="ldd-teacher-note-full"></div><button type="button">Đóng</button></div>';
+             modal.addEventListener('click',ev=>{if(ev.target===modal||ev.target.closest('button'))modal.hidden=true;});
+             document.addEventListener('keydown',ev=>{if(ev.key==='Escape')modal.hidden=true;});
+             panel.appendChild(modal);
+           }
+           modal.querySelector('.ldd-teacher-note-full').textContent=entry.note_text;
+           modal.hidden=false;
+         });
+         card.appendChild(link);
        }
        body.appendChild(card);
      });
