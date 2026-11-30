@@ -27,10 +27,22 @@ let decodeCalls=0;
 class AudioContext {async decodeAudioData(){decodeCalls++;return audio;} async close(){}}
 const storage = new Map();
 const localStorage={getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)};
-const sb={auth:{getSession:async()=>({data:{session:{access_token:'test'}}})}};
+const reportedWhisperWords = new Set();
+const sb={
+ auth:{getSession:async()=>({data:{session:{access_token:'test'}}})},
+ from:table=>({
+  select:()=>({eq:(column,value)=>({eq:(activeColumn,activeValue)=>({
+   maybeSingle:async()=>{
+    assert.equal(table,'whisper_word_exclusions');
+    assert.equal(column,'word_norm');assert.equal(activeColumn,'active');assert.equal(activeValue,true);
+    return {data:reportedWhisperWords.has(value)?{word_norm:value}:null,error:null};
+   }
+  })})})
+ })
+};
 const {encode,score,isCorrect,repairWords,quotaCheck,markQuota,skipActive} = new Function(
  'window','fetch','SUPABASE_URL','SUPABASE_ANON_KEY','sb',helpers+gate+
- ';return {repairWords:thcsSentenceRepairWords,encode:thcsEncodeSentenceWav,score:thcsScoreSentenceAudio,isCorrect:thcsSentenceIsFullyCorrect,quotaCheck:thcsAzureQuotaExhausted,markQuota:thcsMarkAzureQuotaSkipped,skipActive:thcsAzureQuotaSkipActive};')
+ ';return {repairWords:thcsSentenceRepairWords,encode:thcsEncodeSentenceWav,score:thcsScoreSentenceAudio,isCorrect:thcsSentenceIsFullyCorrect,quotaCheck:thcsAzureQuotaExhausted,markQuota:thcsMarkAzureQuotaSkipped,skipActive:thcsAzureQuotaSkipActive,markReported:thcsMarkReportedWhisperWord,isReported:thcsIsReportedWhisperWord};')
  ({AudioContext,localStorage},(...args)=>frontendFetch(...args),'https://example.test','test',sb);
 const audio={duration:1,sampleRate:48000,numberOfChannels:2,getChannelData:()=>new Float32Array(48000).fill(0.25)};
 (async()=>{
@@ -150,37 +162,60 @@ const audio={duration:1,sampleRate:48000,numberOfChannels:2,getChannelData:()=>n
  assert.equal((await score(new Blob(['test']),'hobby',{access_token:'test'},true)).data.accepted,false,
   'Extra words must never pass despite a falsely permissive server response');
 
- // Reported word retries are transparently routed by ldd-pronunciation-fix.js to Azure.
+ // A word reported by a learner is stored in the shared exclusion list and is sent
+ // directly to Azure on the next retry — no Whisper request is made.
  let azureWordAccepted=true;
+ let azureWordCalls=0;
  frontendFetch=async(url,options)=>{
-  urls.push(url);assert.equal(url,cloudflareURL,'The caller keeps the existing word-retry endpoint; the router chooses Azure');
+  urls.push(url);azureWordCalls++;
+  assert.equal(url,azureURL,'Reported words must bypass Cloudflare/Whisper');
   assert.equal(options.method,'POST');
   const payload=JSON.parse(options.body);
-  assert.equal(payload.mode,'word');assert.equal(payload.retry_word,true);
+  assert.equal(payload.mode,'word');assert.equal(payload.word,'teacher');
+  assert.equal(payload.mimeType,'audio/wav');
+  assert.equal(Buffer.from(payload.audio,'base64').toString('ascii',0,4),'RIFF');
   return Response.json({
-   provider:'azure-pronunciation-assessment',
-   scoring:'azure-pronunciation-assessment-word-v1',
+   mode:'word',scoring:'azure-pronunciation-assessment-word-v1',
    transcript:'teacher',score:azureWordAccepted?100:58,accepted:azureWordAccepted,
    word_feedback:{total:1,heard:1,correct:1,missing:[],wrong:[],extra:[]},
    word_scores:[{word:'teacher',score:azureWordAccepted?95:58,error_type:azureWordAccepted?'None':'Mispronunciation'}]
   });
  };
  urls=[];
+ markReported('teacher');
  retry=await score(new Blob(['test']),'teacher',{access_token:'test'},true);
- assert.equal(retry.source,'azure','Reported word retries must be tagged as Azure');
+ assert.equal(retry.source,'azure','Reported word retry must be scored by Azure');
  assert.equal(retry.data.accepted,true,'Azure pass is accepted for the current word repair');
- azureWordAccepted=false;
+ assert.deepEqual(urls,[azureURL]);
+ azureWordAccepted=false;urls=[];
  retry=await score(new Blob(['test']),'teacher',{access_token:'test'},true);
  assert.equal(retry.source,'azure');
  assert.equal(retry.data.accepted,false,'Azure rejection must remain a failure; do not treat any response as pass');
- assert.equal(urls.length,2);
+ assert.deepEqual(urls,[azureURL]);
 
- // Guard the actual Dịch câu UI flow: report after 3 failed Whisper attempts and record the RPC.
+ // Another student's report appears in the shared Supabase list and is picked up by a fresh lookup.
+ reportedWhisperWords.add('student');
+ urls=[];
+ frontendFetch=async(url,options)=>{
+  urls.push(url);assert.equal(url,azureURL);
+  const payload=JSON.parse(options.body);
+  assert.equal(payload.mode,'word');assert.equal(payload.word,'student');
+  return Response.json({mode:'word',scoring:'azure-pronunciation-assessment-word-v1',
+    transcript:'student',score:100,accepted:true});
+ };
+ retry=await score(new Blob(['test']),'student',{access_token:'test'},true);
+ assert.equal(retry.source,'azure');
+ assert.deepEqual(urls,[azureURL]);
+
+ // UI contract: show report only after 3 failed Whisper word attempts and write to shared RPC.
  const sentenceUi=src.slice(src.indexOf('        function thcsStartSentenceSpeaking('),src.indexOf('        function thcsInitTranslate('));
  assert.ok(sentenceUi.includes('failedWordRetryAttempts'), 'Sentence repair tracks repeated failed word retries');
  assert.ok(sentenceUi.includes('failedAttempts < 3'), 'Report button stays hidden before the third Whisper failure');
  assert.ok(sentenceUi.includes("sb.rpc('report_whisper_word'"), 'Report action records the word globally');
- assert.ok(sentenceUi.includes("source === 'azure'"), 'Sentence repair recognizes Azure word responses');
+ assert.ok(sentenceUi.includes('thcsMarkReportedWhisperWord(word)'), 'Successful report immediately marks the word for Azure routing');
+ assert.ok(sentenceUi.includes("source === 'azure'"), 'Sentence repair accepts Azure word assessment results');
+ assert.ok(helpers.includes("/functions/v1/azure-pronounce-sentence"), 'Reported words are sent directly to Azure');
+ assert.ok(helpers.includes("/functions/v1/cloudflare-pronounce-score"), 'Unreported words continue to use Whisper');
  frontendFetch=async()=>Response.json({error:'Service unavailable'},{status:503});
  await assert.rejects(()=>score(new Blob(['test']),'teacher',{access_token:'test'},true),/Service unavailable/);
  console.log('PASS: Sentence Azure scoring, per-word retry rescue, 3-failure report escalation, Azure result acceptance, quota guard and no Azure-error fallback');
