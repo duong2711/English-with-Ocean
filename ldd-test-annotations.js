@@ -457,6 +457,17 @@
    }
    return matches;
  }
+ function clearTeacherInlineMarks(host){
+   if(!host)return;
+   host.querySelectorAll('.ldd-teacher-inline-note-popover').forEach(node=>node.remove());
+   Array.from(host.querySelectorAll('.ldd-teacher-inline-mark')).reverse().forEach(mark=>{
+     const parent=mark.parentNode;
+     if(!parent)return;
+     while(mark.firstChild)parent.insertBefore(mark.firstChild,mark);
+     mark.remove();
+   });
+   (host._lddTeacherAnnotationTargets||[]).forEach(target=>target.element?.normalize?.());
+ }
  function teacherWrapInlineAnnotation(root,start,end,entry){
    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
    const pieces=[];
@@ -471,6 +482,7 @@
    }
    if(!pieces.length)return false;
    const marks=new Array(pieces.length);
+   const hasNotes=Array.isArray(entry.notes)&&entry.notes.length>0;
    for(let i=pieces.length-1;i>=0;i--){
      const piece=pieces[i];
      let selected=piece.node;
@@ -478,32 +490,36 @@
      if(piece.from>0)selected=selected.splitText(piece.from);
      const parent=selected.parentNode;
      const mark=document.createElement('span');
-     const isNote=entry.kind==='note';
-     mark.className='ldd-teacher-inline-mark '+(isNote?'ldd-teacher-inline-note':'ldd-teacher-inline-highlight');
+     const cls=entry.hasTeacher?'ldd-teacher-inline-teacher':
+       (hasNotes?'ldd-teacher-inline-note':'ldd-teacher-inline-highlight');
+     mark.className='ldd-teacher-inline-mark '+cls;
      parent.replaceChild(mark,selected);
      mark.appendChild(selected);
      marks[i]=mark;
    }
-   if(entry.kind!=='note'||!entry.note_text)return true;
+   if(!hasNotes)return true;
    const lastMark=marks[marks.length-1];
    if(!lastMark)return true;
    const popover=document.createElement('span');
    popover.className='ldd-teacher-inline-note-popover';
    popover.hidden=true;
    popover.setAttribute('role','note');
-   popover.textContent='📝 Ghi chú của học viên: '+entry.note_text;
+   popover.textContent=entry.notes.map(note=>
+     (note.author==='teacher'?'🟢 Ghi chú giảng viên: ':'📝 Ghi chú học viên: ')+note.text
+   ).join('\n\n');
    lastMark.insertAdjacentElement('afterend',popover);
    const toggle=event=>{
      if(event){event.preventDefault();event.stopPropagation();}
      const shouldOpen=popover.hidden;
-     root.querySelectorAll('.ldd-teacher-inline-note-popover').forEach(el=>{el.hidden=true;});
+     root.closest('#ctest-result-sections')?.querySelectorAll('.ldd-teacher-inline-note-popover')
+       .forEach(el=>{el.hidden=true;});
      popover.hidden=!shouldOpen;
    };
    marks.forEach(mark=>{
      mark.setAttribute('role','button');
      mark.setAttribute('tabindex','0');
-     mark.setAttribute('aria-label','Đoạn văn bản có ghi chú của học viên. Nhấn để xem ghi chú.');
-     mark.setAttribute('title','Nhấn để xem ghi chú của học viên');
+     mark.setAttribute('aria-label','Đoạn văn bản có ghi chú. Nhấn để xem nội dung.');
+     mark.setAttribute('title','Nhấn để xem ghi chú');
      mark.addEventListener('click',toggle);
      mark.addEventListener('keydown',event=>{
        if(event.key==='Enter'||event.key===' '){toggle(event);}
@@ -524,20 +540,133 @@
    status.classList.toggle('is-error',!!isError);
    status.textContent=message;
  }
+ function teacherReviewScope(data){
+   const range=data?.range||data;
+   if(!range?.startContainer||!range?.endContainer)return null;
+   const node=range.startContainer;
+   const el=node.nodeType===1?node:node.parentElement;
+   const host=el?.closest?.('#ctest-result-sections[data-ldd-teacher-review="true"]');
+   if(!host)return null;
+   const targets=host._lddTeacherAnnotationTargets||[];
+   const target=targets.find(item=>item.element&&
+     item.element.contains(range.startContainer)&&item.element.contains(range.endContainer));
+   if(!target)return null;
+   return {host,target,range,testId:host.dataset.annotationTestId,
+     studentEmail:host.dataset.annotationStudentEmail,
+     testKey:'ctest:'+host.dataset.annotationTestId,
+     rootId:'ctest-take-sections'};
+ }
+ function teacherSelectionLocation(info,data){
+   const selected=norm(data?.text||info.range.toString());
+   if(!selected)return null;
+   const approximate=charOffset(info.target.element,
+     info.range.startContainer,info.range.startOffset);
+   const matches=teacherFindInlineMatches(info.target.element,selected);
+   if(!matches.length)return null;
+   let best=matches[0],distance=Infinity;
+   matches.forEach(match=>{
+     const d=Math.abs(match.start-approximate);
+     if(d<distance){best=match;distance=d;}
+   });
+   return {selected,start:Number(info.target.start)+best.start,
+     end:Number(info.target.start)+best.end};
+ }
+ async function teacherOwnRows(info,uid){
+   const {data,error}=await db().from(TABLE)
+     .select('id,kind,selected_text,start_offset,end_offset,note_text')
+     .eq('user_id',uid).eq('test_key',info.testKey).eq('root_id',info.rootId)
+     .order('created_at',{ascending:true}).limit(500);
+   if(error)throw error;
+   return data||[];
+ }
+ async function refreshTeacherReview(info){
+   if(!info?.host?.isConnected)return;
+   await renderTeacherInline(info.testId,info.studentEmail,
+     info.host._lddTeacherAnnotationTargets||[],info.host);
+ }
+ async function teacherHighlight(data){
+   const info=teacherReviewScope(data);
+   if(!info)return false;
+   try{
+     const loc=teacherSelectionLocation(info,data);
+     if(!loc)throw Error('Không xác định được đoạn chữ trong câu hỏi này. Hãy quét lại đoạn văn.');
+     const uid=await identity();
+     if(!uid)throw Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+     const rows=await teacherOwnRows(info,uid);
+     const old=rows.find(item=>item.kind==='highlight'&&
+       norm(item.selected_text)===loc.selected&&Math.abs(Number(item.start_offset)-loc.start)<=2);
+     if(old){
+       const {error}=await db().from(TABLE).delete().eq('id',old.id).eq('user_id',uid);
+       if(error)throw error;
+       toast('Đã bỏ highlight xanh của giảng viên.');
+     }else{
+       const {error}=await db().from(TABLE).insert({
+         user_id:uid,test_key:info.testKey,root_id:info.rootId,kind:'highlight',
+         selected_text:loc.selected,start_offset:loc.start,end_offset:loc.end,note_text:null
+       });
+       if(error)throw error;
+       toast('Đã lưu highlight xanh của giảng viên.');
+     }
+     await refreshTeacherReview(info);
+   }catch(error){toast(error.message||'Không lưu được highlight của giảng viên.');}
+   return true;
+ }
+ async function teacherNote(data){
+   const info=teacherReviewScope(data);
+   if(!info)return false;
+   try{
+     const loc=teacherSelectionLocation(info,data);
+     if(!loc)throw Error('Không xác định được đoạn chữ trong câu hỏi này. Hãy quét lại đoạn văn.');
+     const uid=await identity();
+     if(!uid)throw Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+     const rows=await teacherOwnRows(info,uid);
+     const old=rows.find(item=>item.kind==='note'&&
+       norm(item.selected_text)===loc.selected&&Math.abs(Number(item.start_offset)-loc.start)<=2);
+     editor(loc.selected,old?.note_text||'',async text=>{
+       if(old){
+         const {error}=await db().from(TABLE).update({note_text:text})
+           .eq('id',old.id).eq('user_id',uid);
+         if(error)throw error;
+       }else{
+         const {error}=await db().from(TABLE).insert({
+           user_id:uid,test_key:info.testKey,root_id:info.rootId,kind:'note',
+           selected_text:loc.selected,start_offset:loc.start,end_offset:loc.end,note_text:text
+         });
+         if(error)throw error;
+       }
+       await refreshTeacherReview(info);
+     },info.range);
+   }catch(error){toast(error.message||'Không mở được ghi chú của giảng viên.');}
+   return true;
+ }
  async function renderTeacherInline(testId,studentEmail,targets,host){
    if(!testId||!studentEmail||!Array.isArray(targets)||!targets.length||!db()){
      teacherInlineStatus(host,'Không thể khởi tạo phần tải highlight/ghi chú của học viên.',true);
      return;
    }
-   teacherInlineStatus(host,'Đang tải highlight và ghi chú của học viên...',false);
+   teacherInlineStatus(host,'Đang tải highlight và ghi chú...',false);
    try{
      const {data,error}=await db().rpc('get_custom_test_annotations_for_teacher',{
        p_test_id:testId,p_student_email:studentEmail
      });
      if(error)throw error;
-     const rows=(data||[]).filter(entry=>entry&&entry.selected_text&&Number.isFinite(Number(entry.start_offset)));
+     const studentRows=(data||[]).map(entry=>Object.assign({},entry,{author:'student'}));
+     let teacherRows=[];
+     const uid=await identity();
+     if(uid){
+       const {data:ownData,error:ownError}=await db().from(TABLE)
+         .select('id,kind,selected_text,start_offset,end_offset,note_text')
+         .eq('user_id',uid).eq('test_key','ctest:'+testId)
+         .eq('root_id','ctest-take-sections')
+         .order('created_at',{ascending:true}).limit(500);
+       if(ownError)throw ownError;
+       teacherRows=(ownData||[]).map(entry=>Object.assign({},entry,{author:'teacher'}));
+     }
+     const rows=studentRows.concat(teacherRows)
+       .filter(entry=>entry&&entry.selected_text&&Number.isFinite(Number(entry.start_offset)));
+     clearTeacherInlineMarks(host);
      if(!rows.length){
-       teacherInlineStatus(host,'Học viên chưa có highlight hoặc ghi chú được lưu trong bài kiểm tra này.',false);
+       teacherInlineStatus(host,'Học viên chưa có highlight/ghi chú. Giảng viên có thể chọn văn bản để tự đánh dấu xanh hoặc ghi chú.',false);
        return;
      }
      if(!document.getElementById('ldd-teacher-inline-annotation-style')){
@@ -548,8 +677,10 @@
         '.ldd-teacher-inline-status.is-error{background:#fff0f0;color:#922d2d}',
         '.ldd-teacher-inline-mark{padding:0 .04em;border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}',
         '.ldd-teacher-inline-highlight{background:rgba(255,211,91,.62);color:inherit}',
-        '.ldd-teacher-inline-note{background:rgba(93,201,151,.34);color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}',
-        '.ldd-teacher-inline-note:focus{outline:2px solid rgba(27,132,89,.7);outline-offset:2px}',
+        '.ldd-teacher-inline-note{background:rgba(93,201,151,.42);color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}',
+        '.ldd-teacher-inline-teacher{background:rgba(70,190,116,.34);color:inherit;border-bottom:2px solid rgba(28,130,70,.8)}',
+        '.ldd-teacher-inline-note:after{content:" 📝";font-size:.72em;vertical-align:super}',
+        '.ldd-teacher-inline-note:focus,.ldd-teacher-inline-teacher:focus{outline:2px solid rgba(27,132,89,.7);outline-offset:2px}',
         '.ldd-teacher-inline-note-popover{display:block;margin:7px 0 10px;padding:10px 12px;max-width:100%;border-left:3px solid #22986c;border-radius:7px;background:var(--surface-2,#edf8f1);color:var(--text,#183b2d);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}',
         '.ldd-teacher-inline-note-popover[hidden]{display:none!important}'
        ].join('');
@@ -580,17 +711,37 @@
      });
      let rendered=0;
      byTarget.forEach((items,target)=>{
-       items.sort((a,b)=>b.start-a.start||b.end-a.end);
+       items.sort((a,b)=>a.start-b.start||a.end-b.end);
+       const groups=[];
        items.forEach(item=>{
-         if(target.element.isConnected&&teacherWrapInlineAnnotation(target.element,item.start,item.end,item.entry))rendered++;
+         const last=groups[groups.length-1];
+         if(last&&item.start<last.end){
+           last.end=Math.max(last.end,item.end);
+           if(item.entry.author==='teacher')last.hasTeacher=true;
+           if(item.entry.kind==='note'&&item.entry.note_text)
+             last.notes.push({author:item.entry.author,text:item.entry.note_text});
+         }else{
+           groups.push({
+             start:item.start,end:item.end,
+             hasTeacher:item.entry.author==='teacher',
+             notes:item.entry.kind==='note'&&item.entry.note_text?
+               [{author:item.entry.author,text:item.entry.note_text}]:[]
+           });
+         }
+       });
+       groups.sort((a,b)=>b.start-a.start);
+       groups.forEach(group=>{
+         if(target.element.isConnected&&teacherWrapInlineAnnotation(target.element,group.start,group.end,group))rendered++;
        });
      });
+     const studentHighlights=studentRows.filter(x=>x.kind==='highlight').length;
+     const studentNotes=studentRows.filter(x=>x.kind==='note'&&x.note_text).length;
+     const teacherHighlights=teacherRows.filter(x=>x.kind==='highlight').length;
+     const teacherNotes=teacherRows.filter(x=>x.kind==='note'&&x.note_text).length;
      if(unmatched){
-       teacherInlineStatus(host,'Đã tìm thấy '+rows.length+' dấu của học viên nhưng chỉ ghép được '+rendered+' dấu vào nội dung câu hỏi; còn '+unmatched+' dấu chưa xác định được vị trí.',true);
+       teacherInlineStatus(host,'Tìm thấy '+rows.length+' dấu, đã hiển thị '+rendered+'. Còn '+unmatched+' dấu chưa khớp với nội dung đang hiển thị.',true);
      }else{
-       const highlights=rows.filter(x=>x.kind==='highlight').length;
-       const notes=rows.filter(x=>x.kind==='note').length;
-       teacherInlineStatus(host,'Đã hiển thị '+rendered+' dấu của học viên ('+highlights+' highlight, '+notes+' ghi chú). Bấm vào đoạn xanh để xem ghi chú.',false);
+       teacherInlineStatus(host,'Đã hiển thị '+rendered+' vị trí: học viên '+studentHighlights+' highlight, '+studentNotes+' ghi chú; giảng viên '+teacherHighlights+' highlight xanh, '+teacherNotes+' ghi chú. Bấm đoạn có 📝 để mở ghi chú.',false);
      }
    }catch(error){
      teacherInlineStatus(host,'Không tải được highlight/ghi chú: '+(error.message||'Lỗi quyền truy cập hoặc kết nối.'),true);
@@ -598,7 +749,7 @@
    }
  }
 
- window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
+ window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope(data),renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
  else boot();
 })();
