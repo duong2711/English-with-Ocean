@@ -6936,6 +6936,108 @@ function toggleCompletion(symbolElement) {
 
         const CLOUDFLARE_PRONOUNCE_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/cloudflare-pronounce-score`;
 
+        // Những từ đã được báo cáo sẽ chuyển sang Azure trong các luồng Whisper.
+        // Chỉ cache dương tính; từ chưa báo cáo luôn được kiểm tra lại để nhận report mới từ học viên khác.
+        const reportedWhisperAzureCache = new Map();
+        function reportedWhisperWordNorm(word) {
+            return String(word || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+        }
+        async function isReportedWhisperWordForAzure(word) {
+            const norm = reportedWhisperWordNorm(word);
+            if (!norm) return false;
+            const cachedAt = reportedWhisperAzureCache.get(norm);
+            if (cachedAt && Date.now() - cachedAt < 60000) return true;
+            const { data, error } = await sb.from('whisper_word_exclusions')
+                .select('word_norm').eq('word_norm', norm).eq('active', true).maybeSingle();
+            if (error) throw new Error('Không tải được danh sách từ báo cáo. Không gửi từ này qua Whisper; hãy thử lại.');
+            if (data) {
+                reportedWhisperAzureCache.set(norm, Date.now());
+                return true;
+            }
+            reportedWhisperAzureCache.delete(norm);
+            return false;
+        }
+        function markReportedWhisperWordForAzure(word) {
+            const norm = reportedWhisperWordNorm(word);
+            if (norm) reportedWhisperAzureCache.set(norm, Date.now());
+        }
+        function encodeAzureWordWav(audio) {
+            if (!audio || !Number.isFinite(audio.duration) || audio.duration < 0.35 || audio.duration > 25)
+                throw new Error('Ghi âm từ quá ngắn hoặc quá dài để Azure chấm.');
+            const rate = 16000, length = Math.floor(audio.duration * rate);
+            const buffer = new ArrayBuffer(44 + length * 2), view = new DataView(buffer);
+            const text = (at, value) => { for (let i = 0; i < value.length; i++) view.setUint8(at + i, value.charCodeAt(i)); };
+            text(0, 'RIFF'); view.setUint32(4, buffer.byteLength - 8, true); text(8, 'WAVE');
+            text(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true); view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true); text(36, 'data');
+            view.setUint32(40, length * 2, true);
+            const channels = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));
+            for (let i = 0; i < length; i++) {
+                const at = i * audio.sampleRate / rate, lo = Math.floor(at), fraction = at - lo;
+                let sample = 0;
+                for (const channel of channels) {
+                    const a = channel[Math.min(lo, channel.length - 1)] || 0;
+                    const b = channel[Math.min(lo + 1, channel.length - 1)] || 0;
+                    sample += a + (b - a) * fraction;
+                }
+                sample = Math.max(-1, Math.min(1, sample / channels.length));
+                view.setInt16(44 + i * 2, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+        async function scoreReportedWordWithAzure(targetWord, audioBase64, mimeType) {
+            const { data: sessionData } = await sb.auth.getSession();
+            const session = sessionData && sessionData.session;
+            if (!session) throw new Error('Vui lòng đăng nhập lại để Azure chấm từ đã báo cáo.');
+            const binary = atob(String(audioBase64 || ''));
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+            const recording = new Blob([bytes], { type: mimeType || 'audio/webm' });
+            const AudioCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtor) throw new Error('Thiết bị chưa hỗ trợ chuyển ghi âm cho Azure.');
+            const context = new AudioCtor();
+            let wav;
+            try {
+                const decoded = await context.decodeAudioData(await recording.arrayBuffer());
+                wav = encodeAzureWordWav(decoded);
+            } finally {
+                await context.close().catch(() => {});
+            }
+            const wavBase64 = await blobToBase64(wav);
+            const response = await fetch(SUPABASE_URL + '/functions/v1/azure-pronounce-sentence', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + session.access_token,
+                    'apikey': SUPABASE_ANON_KEY
+                },
+                body: JSON.stringify({ mode: 'word', word: targetWord, audio: wavBase64, mimeType: 'audio/wav' })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || data.error || data.code) {
+                const messages = {
+                    AZURE_NOT_CONFIGURED: 'Azure chưa sẵn sàng. Vui lòng thử lại sau.',
+                    AZURE_LOCAL_MONTHLY_LIMIT: 'Hết hạn mức chấm phát âm Azure tháng này.',
+                    AZURE_RATE_LIMIT: 'Azure đang bận. Hãy đợi một chút rồi đọc lại.',
+                    UNCERTAIN_SPEECH: 'Azure chưa nghe rõ từ này. Hãy đọc lại gần micro hơn.'
+                };
+                throw Object.assign(new Error(messages[data.code] || data.error || 'Azure chưa chấm được từ này.'), {
+                    code: data.code || 'AZURE_WORD_ERROR'
+                });
+            }
+            if (data.scoring !== 'azure-pronunciation-assessment-word-v1' ||
+                !data.transcript || !Number.isFinite(Number(data.score)))
+                throw new Error('Azure chưa trả kết quả chấm từ hợp lệ.');
+            const rawScore = Math.round(Number(data.pronunciation_score ?? data.score) || 0);
+            return {
+                score: data.accepted === true ? 100 : Math.min(59, Math.max(0, rawScore)),
+                transcript: String(data.transcript || ''),
+                provider: 'azure-pronunciation-assessment',
+                accepted: data.accepted === true
+            };
+        }
+
         async function scorePronunciationCF(targetWord, audioBase64, mimeType) {
             const { data: sessionData } = await sb.auth.getSession();
             const session = sessionData && sessionData.session;
@@ -6960,7 +7062,7 @@ function toggleCompletion(symbolElement) {
         // callbacks: onStart, onProcessing, onTechError(code), onDone(score, transcript).
         // "onTechError" CHỈ dùng cho lỗi kỹ thuật (không có mic/mất mạng/lỗi server) — điểm
         // thấp KHÔNG phải lỗi kỹ thuật, luôn đi vào onDone như bình thường.
-        async function runCFPronunciationAttempt(targetWord, callbacks) {
+        async function runCFPronunciationAttempt(targetWord, callbacks, routeReportedToAzure = false) {
             callbacks = callbacks || {};
             if (!isMicRecordingSupported()) { callbacks.onTechError && callbacks.onTechError('unsupported'); return null; }
             let clip;
@@ -6978,7 +7080,10 @@ function toggleCompletion(symbolElement) {
             try {
                 callbacks.onProcessing && callbacks.onProcessing();
                 const base64 = await blobToBase64(clip.blob);
-                const result = await scorePronunciationCF(targetWord, base64, clip.mimeType);
+                const routeToAzure = routeReportedToAzure && await isReportedWhisperWordForAzure(targetWord);
+                const result = routeToAzure
+                    ? await scoreReportedWordWithAzure(targetWord, base64, clip.mimeType)
+                    : await scorePronunciationCF(targetWord, base64, clip.mimeType);
                 const score = Math.max(0, Math.min(100, Math.round(Number(result.score) || 0)));
                 callbacks.onDone && callbacks.onDone(score, result.transcript || '');
                 return { score, transcript: result.transcript || '' };
@@ -8068,16 +8173,9 @@ function toggleCompletion(symbolElement) {
         // MIỄN LÀ từ này còn thiếu lượt đọc đạt theo hạng (tier) của nó.
         async function renderVocabWeeklyPronounceStep(item, v, idx, total) {
             const { data: excludedWord } = await sb.from('whisper_word_exclusions')
-                .select('word_norm').eq('word_norm', normalizeWord(v.word_norm || v.word)).eq('active', true).maybeSingle();
-            if (excludedWord) {
-                item._examPronDone = true;
-                const skipped = document.createElement('div');
-                skipped.className = 'vocab-weekly-pron-step';
-                skipped.textContent = '⏭️ Từ này đang được miễn chấm phát âm cho toàn bộ học viên.';
-                vocabWeeklyBodyEl.appendChild(skipped);
-                appendVocabWeeklyNextButton(idx, total);
-                return;
-            }
+                .select('word_norm').eq('word_norm', reportedWhisperWordNorm(v.word_norm || v.word)).eq('active', true).maybeSingle();
+            let alreadyReported = !!excludedWord;
+            if (alreadyReported) markReportedWhisperWordForAzure(v.word);
             const progress = vocabWordProgressMap[String(item.vocab_id)] || {};
             const tier = progress.pron_tier_required;
             const passedCount = progress.pron_passed_count || 0;
@@ -8098,19 +8196,21 @@ function toggleCompletion(symbolElement) {
             reportBtn.type = 'button';
             reportBtn.className = 'word-lookup-report-btn';
             reportBtn.textContent = '⚠️ Báo cáo chấm sai';
-            reportBtn.hidden = failedAttempts < 3;
+            reportBtn.hidden = alreadyReported || failedAttempts < 3;
             stepEl.appendChild(reportBtn);
             reportBtn.addEventListener('click', async () => {
-                if (failedAttempts < 3) return;
+                if (failedAttempts < 3 || alreadyReported) return;
                 reportBtn.disabled = true;
                 try {
                     const { error } = await sb.rpc('report_whisper_word', { p_word: v.word });
                     if (error) throw error;
-                    item._examPronDone = true;
-                    statusEl.textContent = '⏭️ Đã báo cáo. Từ này được miễn chấm trên toàn hệ thống.';
+                    alreadyReported = true;
+                    markReportedWhisperWordForAzure(v.word);
+                    statusEl.textContent = '☁️ Đã đưa từ vào danh sách báo cáo. Lần đọc tiếp theo sẽ do Azure chấm thay Whisper.';
                     reportBtn.hidden = true;
-                    micBtn.style.display = 'none';
-                    appendVocabWeeklyNextButton(idx, total);
+                    micBtn.disabled = false;
+                    micBtn.style.display = '';
+                    micBtn.querySelector('.kf-mic-label').textContent = 'Đọc lại bằng Azure';
                 } catch (err) {
                     reportBtn.disabled = false;
                     statusEl.textContent = '⚠️ Chưa gửi được báo cáo: ' + (err.message || 'Lỗi kết nối.');
@@ -8159,11 +8259,11 @@ function toggleCompletion(symbolElement) {
                             statusEl.className = 'vocab-weekly-pron-status word-lookup-pronounce-status word-lookup-pronounce-wrong';
                             micBtn.disabled = false;
                             micBtn.querySelector('.kf-mic-label').textContent = 'Đọc lại';
-                            reportBtn.hidden = failedAttempts < 3;
+                            reportBtn.hidden = alreadyReported || failedAttempts < 3;
                             await recordPronunciationAttempt(item.vocab_id, score);
                         }
                     }
-                });
+                }, true);
             });
         }
 
