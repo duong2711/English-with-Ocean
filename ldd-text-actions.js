@@ -16,7 +16,7 @@
  const LOOKUP_WORD='.tappable-word,.ldd-exam-lookup-word,[data-ldd-lookup-word]';
  const TEXT_BLOCK='p,li,blockquote,.news-paragraph,.pod-line,.kid-story-text,.thcs-story-text,.ldd-story-text,.conj-example';
  const NON_STUDY_UI='.folder-card,[id$="-folder-card"],.news-card,.ldd-wimpy-card,.ldd-comic-card,.ldd-ent-grade-btn,.grammar-panel-header,.ldd-reading-meta,nav,header,footer,[role="navigation"],.nav-item,.nav-link,.tab-btn,.tab-button,.menu-item,.sidebar-item,.bottom-nav-item,.ldd-mlh7-ocr summary,.ldd-mlh7-ocr-warning';
- const BAD_PARENT='input,textarea,select,option,button,a,[contenteditable]:not([contenteditable="false"]),code,pre,script,style,svg,canvas,video,iframe,[role="textbox"],.word-lookup-popup,.ldd-text-action-menu,.ldd-text-action-dialog,.ldd-quick-lookup-overlay';
+ const BAD_PARENT='input,textarea,select,option,button,a,[contenteditable]:not([contenteditable="false"]),code,pre,script,style,svg,canvas,video,iframe,[role="textbox"],.word-lookup-popup,.ldd-text-action-menu,.ldd-text-action-dialog,.ldd-quick-lookup-overlay,.ldd-teacher-inline-note-popover';
  let menu=null, dialog=null, toast=null, active=null, selectionTimer=0, lastTouch=0, sequence=0, menuVersion=0;
  let sharedClient=null;
  function dictionaryClient(){
@@ -493,6 +493,24 @@
      // hijack a click on an answer choice or prevent the student's response.
      if(e.target.closest?.('#ldd-mlh7-text label')){hideMenu();return;}
      const selection=selectionData();
+     const inlineNoteTarget=e.target.closest?.('.ldd-teacher-inline-mark,.ldd-teacher-inline-note-popover');
+     if(inlineNoteTarget){
+       // Clicking a saved note opens its popover even when an older text
+       // selection is still active. A fresh drag selection on the marked
+       // phrase still opens the selection toolbar instead.
+       let selectionTouchesMark=false;
+       if(selection){
+         try{selectionTouchesMark=selection.range.intersectsNode(inlineNoteTarget);}catch(_){}
+       }
+       if(selectionTouchesMark){
+         e.preventDefault();e.stopImmediatePropagation();
+         present(selection);return;
+       }
+       const currentSelection=window.getSelection?.();
+       if(currentSelection&&!currentSelection.isCollapsed)currentSelection.removeAllRanges();
+       hideMenu();
+       return;
+     }
      if(selection){
        // Prevent the old news dictionary from opening behind the choice menu.
        e.preventDefault();e.stopImmediatePropagation();
