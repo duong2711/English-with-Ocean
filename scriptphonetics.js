@@ -22262,9 +22262,24 @@ function toggleCompletion(symbolElement) {
     // Rebuild the student's original question-text offsets so saved annotations
     // can be attached to the matching question in the teacher's result screen.
     // The temporary nodes are detached and all shared state is restored afterwards.
+    function ctestShowTeacherAnnotationStatus(host, message, isError) {
+        if (!host) return;
+        let status = host.querySelector('.ldd-teacher-inline-status');
+        if (!status) {
+            status = document.createElement('div');
+            status.className = 'ldd-teacher-inline-status';
+            const banner = host.querySelector('.ctest-teacher-grading-banner');
+            if (banner) banner.insertAdjacentElement('afterend', status);
+            else host.prepend(status);
+        }
+        status.classList.toggle('is-error', !!isError);
+        status.textContent = message;
+    }
+
     function ctestBuildTeacherAnnotationTargets(test, submission, resultElements) {
         const targets = [];
-        let offset = 0, qNum = 0, resultIndex = 0;
+        const sourceRoot = document.createElement('div');
+        let qNum = 0, resultIndex = 0;
         const previousAnswers = currentAnswers;
         const previousNavigation = ctestNavigationEntries;
         const previousTest = currentTest;
@@ -22274,22 +22289,33 @@ function toggleCompletion(symbolElement) {
             currentTest = test;
             const paperMode = (test.sections || []).some(sec => sec.paper_style === 'exam');
             (test.sections || []).forEach(section => {
-                offset += String(section.title || '').length;
+                const sourceSection = document.createElement('div');
+                sourceSection.className = 'ctest-take-section';
+
+                const title = document.createElement('div');
+                title.className = 'ctest-take-section-title';
+                title.textContent = section.title || '';
+                sourceSection.appendChild(title);
+
                 if (section.instructions && section.instructions.trim()) {
-                    const instructionText = document.createElement('div');
-                    instructionText.innerHTML = section.instructions;
-                    offset += instructionText.textContent.length;
+                    const instructions = document.createElement('div');
+                    instructions.className = 'ctest-take-instructions';
+                    instructions.innerHTML = section.instructions;
+                    sourceSection.appendChild(instructions);
                 }
+
                 (section.questions || []).forEach(q => {
                     qNum++;
                     const keyBase = keyFor(section.id, q.id);
                     const label = (paperMode ? String(qNum) : 'Câu ' + qNum) + '. ';
                     const sourceQuestion = renderTakeQuestion(q, keyBase, label);
-                    const length = sourceQuestion.textContent.length;
+                    const start = sourceRoot.textContent.length + sourceSection.textContent.length;
+                    const end = start + sourceQuestion.textContent.length;
                     const element = resultElements[resultIndex++];
-                    if (element) targets.push({ start: offset, end: offset + length, element });
-                    offset += length;
+                    if (element) targets.push({ start, end, element });
+                    sourceSection.appendChild(sourceQuestion);
                 });
+                sourceRoot.appendChild(sourceSection);
             });
         } finally {
             currentAnswers = previousAnswers;
@@ -22384,10 +22410,17 @@ function toggleCompletion(symbolElement) {
             });
             resultSectionsEl.appendChild(secEl);
         });
-        if (editable && window.LDDTestAnnotations &&
-            typeof window.LDDTestAnnotations.renderTeacherInline === 'function') {
-            const annotationTargets = ctestBuildTeacherAnnotationTargets(test, submission, annotationQuestionElements);
-            void window.LDDTestAnnotations.renderTeacherInline(test.id, submission.student_email, annotationTargets);
+        if (editable) {
+            if (window.LDDTestAnnotations &&
+                typeof window.LDDTestAnnotations.renderTeacherInline === 'function') {
+                const annotationTargets = ctestBuildTeacherAnnotationTargets(test, submission, annotationQuestionElements);
+                void window.LDDTestAnnotations.renderTeacherInline(
+                    test.id, submission.student_email, annotationTargets, resultSectionsEl
+                );
+            } else {
+                ctestShowTeacherAnnotationStatus(resultSectionsEl,
+                    'Không tải được mô-đun highlight/ghi chú. Hãy kiểm tra phiên bản JavaScript của trang.', true);
+            }
         }
         resultSectionsEl.prepend(LDDTestSkills.report(ctx.skillRows, 'Kết quả theo điểm kiến thức'));
     }
