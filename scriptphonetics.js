@@ -16153,7 +16153,7 @@ function toggleCompletion(symbolElement) {
             if (norm) thcsReportedWhisperWordCache.set(norm, { reported: true, checkedAt: Date.now() });
         }
 
-        async function thcsScoreSentenceAudio(blob, word, session, wordRetry = false, decodedAudio = null, onStage = () => {}) {
+        async function thcsScoreSentenceAudio(blob, word, session, wordRetry = false, decodedAudio = null, onStage = () => {}, forceAzureWordRetry = false) {
             const headers = { 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_ANON_KEY };
 
@@ -16161,7 +16161,7 @@ function toggleCompletion(symbolElement) {
             // danh sách báo cáo phải đi thẳng Azure, tuyệt đối không gọi Whisper nữa.
             if (wordRetry) {
                 const reported = await thcsIsReportedWhisperWord(word);
-                if (reported) {
+                if (reported || forceAzureWordRetry) {
                     onStage('⏳ Từ này đã được báo cáo — Azure đang chấm phát âm…');
                     let upload;
                     if (decodedAudio) upload = thcsEncodeSentenceWav(decodedAudio);
@@ -16355,7 +16355,7 @@ function toggleCompletion(symbolElement) {
                 const key = retryWordKey(targetText());
                 const failedAttempts = failedWordRetryAttempts.get(key) || 0;
                 const isAzureRouted = azureRoutedRetryWords.has(key);
-                reportButton.hidden = !repairing || failedAttempts < 3 || isAzureRouted;
+                reportButton.hidden = !repairing || failedAttempts < 2 || isAzureRouted;
                 reportButton.disabled = false;
                 reportButton.textContent = '⚠️ Báo cáo "' + targetText() + '" · chuyển sang Azure';
                 const heardNote = whisperHeard
@@ -16384,7 +16384,7 @@ function toggleCompletion(symbolElement) {
             reportButton.addEventListener('click', async () => {
                 const word = targetText();
                 const key = retryWordKey(word);
-                if (!repairing || token !== thcsSpeechToken || (failedWordRetryAttempts.get(key) || 0) < 3 ||
+                if (!repairing || token !== thcsSpeechToken || (failedWordRetryAttempts.get(key) || 0) < 2 ||
                     azureRoutedRetryWords.has(key)) return;
                 reportButton.disabled = true;
                 try {
@@ -16646,9 +16646,13 @@ function toggleCompletion(symbolElement) {
                             const [decodedAudio, sessionResult] = await Promise.all([validateSentenceAudio(blob), sb.auth.getSession()]);
                             const session = sessionResult.data && sessionResult.data.session;
                             if (!session) throw new Error('Vui lòng đăng nhập lại để chấm phát âm.');
-                            const { data, source } = await thcsScoreSentenceAudio(blob, targetText(), session, repairing, decodedAudio, message => {
-                                if (token === thcsSpeechToken) setStatus(message);
-                            });
+                            const forceAzureWordRetry = repairing &&
+                                (failedWordRetryAttempts.get(retryWordKey(targetText())) || 0) >= 2;
+                            const { data, source } = await thcsScoreSentenceAudio(
+                                blob, targetText(), session, repairing, decodedAudio,
+                                message => { if (token === thcsSpeechToken) setStatus(message); },
+                                forceAzureWordRetry
+                            );
                             if (token !== thcsSpeechToken) return;
                             finishTranscript(data.transcript, data.score, data.word_feedback, source, data);
                         } catch (error) {
