@@ -7219,7 +7219,7 @@ function toggleCompletion(symbolElement) {
                         wordLookupPronounceStatus.textContent = passed
                             ? `✅ Đạt (${score}%)! Giờ bạn có thể đóng hộp thoại này.`
                             : `📝 Điểm: ${score}% (chưa đạt) · Lần sai ${wordLookupFailedAttempts}/3. ` +
-                              (wordLookupFailedAttempts >= 3 ? 'Bạn có thể báo cáo nếu máy chấm sai.' : 'Hãy thử đọc lại.');
+                              (wordLookupFailedAttempts >= 3 ? (wordLookupExcluded ? 'Bạn có thể bỏ qua từ này để học tiếp.' : 'Hãy báo cáo để chuyển từ này sang Azure.') : 'Hãy thử đọc lại.');
                         wordLookupPronounceStatus.className = 'word-lookup-pronounce-status ' + (passed ? 'word-lookup-pronounce-correct' : 'word-lookup-pronounce-wrong');
                         if (wordLookupPronounceVocabId != null) {
                             recordPronunciationAttempt(wordLookupPronounceVocabId, score);
@@ -7229,7 +7229,7 @@ function toggleCompletion(symbolElement) {
                         wordLookupUpdatePronounceUI();
                         if (!passed) {
                             wordLookupPronounceStatus.textContent = `📝 Điểm: ${score}% (chưa đạt) · Lần sai ${wordLookupFailedAttempts}/3. ` +
-                                (wordLookupFailedAttempts >= 3 ? 'Bạn có thể báo cáo nếu máy chấm sai.' : 'Hãy thử đọc lại.');
+                                (wordLookupFailedAttempts >= 3 ? (wordLookupExcluded ? 'Bạn có thể bỏ qua từ này để học tiếp.' : 'Hãy báo cáo để chuyển từ này sang Azure.') : 'Hãy thử đọc lại.');
                         }
                     }
                 });
