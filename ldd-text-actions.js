@@ -133,6 +133,17 @@
      const action=e.target.closest('[data-action]')?.dataset.action;
      if(!action||!active)return;
      const snapshot=active;hideMenu();
+     const teacherMode=!!window.LDDTestAnnotations?.isTeacherReview?.(snapshot);
+     if(teacherMode){
+       if(action==='highlight'){
+         if(window.LDDTestAnnotations?.teacherHighlight)void window.LDDTestAnnotations.teacherHighlight(snapshot);
+         else showToast('Chức năng đánh dấu của giảng viên đang khởi tạo. Hãy thử lại.');
+       }else if(action==='note'){
+         if(window.LDDTestAnnotations?.teacherNote)void window.LDDTestAnnotations.teacherNote(snapshot);
+         else showToast('Chức năng ghi chú của giảng viên đang khởi tạo. Hãy thử lại.');
+       }
+       return;
+     }
      if(action==='highlight'){
        if(window.LDDTestAnnotations?.highlight)
          void window.LDDTestAnnotations.highlight(snapshot).then(handled=>{if(!handled)toggleLocalHighlight(snapshot.range,snapshot.text)});
@@ -176,18 +187,32 @@
    const english= /[A-Za-z]/.test(data.text) && !/[À-ỹĐđ]/u.test(data.text);
    // Workbook exercises intentionally allow only Highlight and Note. No
    // dictionary, translation, or automatic pronunciation is available there.
-   const translationDisabled=!!elementOf(data.range?.commonAncestorContainer)?.closest('[data-ldd-no-translation]');
+   const teacherMode=!!window.LDDTestAnnotations?.isTeacherReview?.(data);
+   const translationDisabled=teacherMode||!!elementOf(data.range?.commonAncestorContainer)?.closest('[data-ldd-no-translation]');
    const translateButton=menu.querySelector('[data-action="translate"]');
+   const highlightButton=menu.querySelector('[data-action="highlight"]');
+   const noteButton=menu.querySelector('[data-action="note"]');
    translateButton.hidden=translationDisabled;
    translateButton.disabled=translationDisabled||!english;
+   if(teacherMode){
+     highlightButton.textContent='🟢 Highlight xanh';
+     highlightButton.title='Giảng viên đánh dấu đoạn này bằng màu xanh';
+     noteButton.textContent='📝 Ghi chú GV';
+     noteButton.title='Thêm hoặc sửa ghi chú của giảng viên';
+   }else{
+     highlightButton.textContent='🖍 Highlight';
+     highlightButton.title='Đánh dấu phần văn bản đã chọn';
+     noteButton.textContent='📝 Ghi chú';
+     noteButton.title='Thêm ghi chú cho phần văn bản đã chọn';
+   }
    active=data;
    const version=++menuVersion;
-   const saved=window.LDDTestAnnotations?.isHighlighted?.(data);
-   updateHighlightLabel(typeof saved==='boolean'?saved:isLocalHighlighted(data.range));
+   const saved=teacherMode?null:window.LDDTestAnnotations?.isHighlighted?.(data);
+   if(!teacherMode)updateHighlightLabel(typeof saved==='boolean'?saved:isLocalHighlighted(data.range));
    positionMenu(data);
    // Saved annotations may still be loading after the article opens.
    // Correct the label asynchronously, but never update an older menu.
-   if(saved!==null&&window.LDDTestAnnotations?.highlightStatus){
+   if(!teacherMode&&saved!==null&&window.LDDTestAnnotations?.highlightStatus){
      void window.LDDTestAnnotations.highlightStatus(data).then(enabled=>{
        if(version!==menuVersion||menu.hidden||active!==data||typeof enabled!=='boolean')return;
        updateHighlightLabel(enabled);positionMenu(data);
