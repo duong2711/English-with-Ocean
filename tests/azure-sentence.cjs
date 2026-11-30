@@ -40,7 +40,7 @@ const sb={
   })})})
  })
 };
-const {encode,score,isCorrect,repairWords,quotaCheck,markQuota,skipActive} = new Function(
+const {encode,score,isCorrect,repairWords,quotaCheck,markQuota,skipActive,markReported,isReported} = new Function(
  'window','fetch','SUPABASE_URL','SUPABASE_ANON_KEY','sb',helpers+gate+
  ';return {repairWords:thcsSentenceRepairWords,encode:thcsEncodeSentenceWav,score:thcsScoreSentenceAudio,isCorrect:thcsSentenceIsFullyCorrect,quotaCheck:thcsAzureQuotaExhausted,markQuota:thcsMarkAzureQuotaSkipped,skipActive:thcsAzureQuotaSkipActive,markReported:thcsMarkReportedWhisperWord,isReported:thcsIsReportedWhisperWord};')
  ({AudioContext,localStorage},(...args)=>frontendFetch(...args),'https://example.test','test',sb);
