@@ -9875,6 +9875,18 @@ body.about-me-open { overflow: hidden; }
 .thcs-translate-speech-status.is-pass{color:#15803d;font-weight:700;}
 .thcs-translate-speech-status.is-retry{color:#b45309;font-weight:700;}
 .thcs-translate-speech-status.is-warning{color:#b45309;}
+.thcs-translate-report-word-btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    margin:12px auto 0;padding:10px 15px;min-height:42px;
+    border:1px solid #d97706;border-radius:10px;
+    background:#fff7ed;color:#9a3412;font-size:13px;font-weight:750;
+    line-height:1.35;cursor:pointer;box-shadow:0 2px 8px rgba(154,52,18,.10);
+}
+.thcs-translate-report-word-btn:hover{background:#ffedd5;}
+.thcs-translate-report-word-btn:disabled{opacity:.65;cursor:wait;}
+.thcs-translate-report-word-btn[hidden]{display:none!important;}
+.thcs-translate-report-word-btn:not([hidden]){display:flex!important;}
+
 @media(max-width:480px){
     .thcs-translate-speaking{padding:14px 10px;}
     .thcs-translate-speaking-actions .kid-btn{flex:1 1 136px;min-width:0;}
