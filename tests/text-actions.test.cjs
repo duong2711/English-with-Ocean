@@ -184,7 +184,7 @@ test('saved highlights are removed from user-owned storage without deleting note
  assert.match(annotations,/const oldIds=overlaps\.map\(o=>o\.entry\.id\)/);
  assert.match(annotations,/\.in\('id',oldIds\)\.select\('id'\)/);
  assert.match(annotations,/s\.items=s\.items\.filter\(item=>!oldIds\.includes\(item\.id\)\)\.concat\(added\)/);
- assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,refresh:/);
+ assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope\(data\),renderTeacherInline,refresh:/);
 });
 
 test('the toolbar only runs on dictionary-enabled learning text, never folder cards or general UI',()=>{
@@ -221,4 +221,24 @@ test('grade-seven workbook shows only Highlight and Note without changing other 
  assert.match(annotations,/view\.dataset\.annotationTestId/);
  assert.match(annotations,/'ldd-mlh7-text'/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261124-mlh7-annotations1/);
+});
+
+
+test('teacher grading merges student notes with matching highlights and supports teacher-owned green annotations',()=>{
+ assert.match(annotations,/function teacherReviewScope\(data\)/);
+ assert.match(annotations,/if\(last&&item\.start<last\.end\)/);
+ assert.match(annotations,/📝 Ghi chú học viên/);
+ assert.match(annotations,/🟢 Ghi chú giảng viên/);
+ assert.match(annotations,/async function teacherHighlight\(data\)/);
+ assert.match(annotations,/async function teacherNote\(data\)/);
+ assert.match(annotations,/\.eq\('user_id',uid\)\.eq\('test_key',info\.testKey\)/);
+ assert.match(annotations,/ldd-teacher-inline-teacher/);
+ assert.match(actions,/data-ldd-teacher-review/);
+ assert.match(actions,/teacherHighlight\(snapshot\)/);
+ assert.match(actions,/teacherNote\(snapshot\)/);
+ assert.match(actions,/🟢 Highlight xanh/);
+ assert.match(actions,/📝 Ghi chú GV/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261201-teacher-review-actions1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261201-teacher-review-actions1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261201-teacher-review-actions1/);
 });
