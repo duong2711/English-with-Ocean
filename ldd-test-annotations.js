@@ -437,69 +437,128 @@
    window.addEventListener('pageshow',()=>ROOTS.forEach(id=>{const root=document.getElementById(id);if(root)schedule(root);}));
  }
 
- async function renderTeacherPanel(testId,studentEmail,host){
-   if(!host||!testId||!studentEmail||!db())return;
-   const panel=document.createElement('section');
-   panel.className='ldd-teacher-annotations';
-   const style=document.createElement('style');
-   style.textContent=`
-    .ldd-teacher-annotations{margin:14px 0;padding:14px;border:1px solid #d5deea;border-radius:14px;background:var(--card-bg,#fff);color:inherit}
-    .ldd-teacher-annotations h3{margin:0 0 12px;font-size:17px}
-    .ldd-teacher-annotation-item{padding:12px 0;border-bottom:1px solid #dbe3ee}
-    .ldd-teacher-annotation-item:last-child{border-bottom:0}
-    .ldd-teacher-annotation-kind{display:inline-block;font-size:12px;font-weight:700;margin:0 0 7px;padding:3px 8px;border-radius:8px;background:#e9eff8;color:#355276}
-    .ldd-teacher-annotation-item blockquote{margin:0;padding:10px 12px;border-left:4px solid #e4b32e;background:#fff9e8;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere}
-    .ldd-teacher-note-link{display:block;text-align:left;margin-top:8px;padding:10px 12px;width:100%;border:1px solid #c8d7e9;border-radius:9px;background:#f4f8fc;color:inherit;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
-    .ldd-teacher-note-link:before{content:'📝 Ghi chú: ';font-weight:700}
-    .ldd-teacher-note-modal{position:fixed;z-index:2147483003;inset:0;background:#07152e94;display:grid;place-items:center;padding:16px}
-    .ldd-teacher-note-modal[hidden]{display:none!important}
-    .ldd-teacher-note-modal>div{width:min(540px,100%);max-height:85vh;overflow:auto;border-radius:16px;padding:18px;background:#fff;color:#183048;box-shadow:0 20px 55px #0003;font:15px/1.55 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
-    .ldd-teacher-note-modal button{display:block;margin:12px 0 0 auto;padding:9px 14px;border:0;border-radius:9px;background:#2457a7;color:#fff;font-weight:700}
-    @media(max-width:600px){.ldd-teacher-annotations{padding:10px}.ldd-teacher-annotation-item blockquote,.ldd-teacher-note-link{padding:9px}}
-   `;
-   const heading=document.createElement('h3');heading.textContent='🖍️ Highlight và ghi chú của học viên';
-   const body=document.createElement('div');body.textContent='Đang tải dữ liệu đánh dấu...';
-   panel.append(style,heading,body);
-   host.prepend(panel);
+ function teacherFindInlinePosition(root, selectedText, preferredOffset) {
+   const expected=norm(selectedText);
+   if(!expected)return null;
+   const raw=root.textContent||'';
+   let normalized='',positions=[];
+   for(let i=0;i<raw.length;i++){
+     const c=raw[i];
+     if(/\\s/.test(c)){
+       if(normalized&&!normalized.endsWith(' ')){normalized+=' ';positions.push(i);}
+     }else{normalized+=c;positions.push(i);}
+   }
+   let at=normalized.indexOf(expected),best=null,bestDistance=Infinity;
+   const preferred=Math.max(0,Number(preferredOffset)||0);
+   while(at!==-1){
+     const start=positions[at],end=positions[at+expected.length-1]+1;
+     const distance=Math.abs(start-preferred);
+     if(end>start&&distance<bestDistance){best={start,end};bestDistance=distance;}
+     at=normalized.indexOf(expected,at+1);
+   }
+   return best;
+ }
+ function teacherWrapInlineAnnotation(root,start,end,entry){
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   const pieces=[];
+   let node,offset=0;
+   while((node=walker.nextNode())){
+     const length=node.nodeValue.length,next=offset+length;
+     const parent=node.parentElement;
+     const insideMark=parent&&parent.closest('.ldd-teacher-inline-mark,.ldd-teacher-inline-note-popover');
+     const from=Math.max(start,offset),to=Math.min(end,next);
+     if(!insideMark&&to>from)pieces.push({node,from:from-offset,to:to-offset});
+     offset=next;
+   }
+   if(!pieces.length)return;
+   const marks=new Array(pieces.length);
+   for(let i=pieces.length-1;i>=0;i--){
+     const piece=pieces[i];
+     let selected=piece.node;
+     if(piece.to<selected.nodeValue.length)selected.splitText(piece.to);
+     if(piece.from>0)selected=selected.splitText(piece.from);
+     const parent=selected.parentNode;
+     const mark=document.createElement('span');
+     const isNote=entry.kind==='note';
+     mark.className='ldd-teacher-inline-mark '+(isNote?'ldd-teacher-inline-note':'ldd-teacher-inline-highlight');
+     mark.appendChild(selected);
+     parent.replaceChild(mark,selected);
+     marks[i]=mark;
+   }
+   if(entry.kind!=='note'||!entry.note_text)return;
+   const lastMark=marks[marks.length-1];
+   if(!lastMark)return;
+   const popover=document.createElement('span');
+   popover.className='ldd-teacher-inline-note-popover';
+   popover.hidden=true;
+   popover.setAttribute('role','note');
+   popover.textContent='📝 Ghi chú của học viên: '+entry.note_text;
+   lastMark.insertAdjacentElement('afterend',popover);
+   const toggle=event=>{
+     if(event){event.preventDefault();event.stopPropagation();}
+     const shouldOpen=popover.hidden;
+     root.querySelectorAll('.ldd-teacher-inline-note-popover').forEach(el=>{el.hidden=true;});
+     popover.hidden=!shouldOpen;
+   };
+   marks.forEach(mark=>{
+     mark.setAttribute('role','button');
+     mark.setAttribute('tabindex','0');
+     mark.setAttribute('aria-label','Đoạn văn bản có ghi chú của học viên. Nhấn để xem ghi chú.');
+     mark.setAttribute('title','Nhấn để xem ghi chú của học viên');
+     mark.addEventListener('click',toggle);
+     mark.addEventListener('keydown',event=>{
+       if(event.key==='Enter'||event.key===' '){toggle(event);}
+     });
+   });
+ }
+ async function renderTeacherInline(testId,studentEmail,targets){
+   if(!testId||!studentEmail||!Array.isArray(targets)||!targets.length||!db())return;
    try{
      const {data,error}=await db().rpc('get_custom_test_annotations_for_teacher',{
        p_test_id:testId,p_student_email:studentEmail
      });
      if(error)throw error;
-     body.replaceChildren();
-     const rows=data||[];
-     if(!rows.length){body.textContent='Học viên chưa có highlight hoặc ghi chú trong bài này.';return;}
+     const rows=(data||[]).filter(entry=>entry&&entry.selected_text&&Number.isFinite(Number(entry.start_offset)));
+     if(!rows.length)return;
+     if(!document.getElementById('ldd-teacher-inline-annotation-style')){
+       const style=document.createElement('style');
+       style.id='ldd-teacher-inline-annotation-style';
+       style.textContent=`
+        .ldd-teacher-inline-mark{padding:0 .04em;border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+        .ldd-teacher-inline-highlight{background:rgba(255,211,91,.62);color:inherit}
+        .ldd-teacher-inline-note{background:rgba(93,201,151,.34);color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}
+        .ldd-teacher-inline-note:focus{outline:2px solid rgba(27,132,89,.7);outline-offset:2px}
+        .ldd-teacher-inline-note-popover{display:block;margin:7px 0 10px;padding:10px 12px;max-width:100%;border-left:3px solid #22986c;border-radius:7px;background:var(--surface-2,#edf8f1);color:var(--text,#183b2d);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+        .ldd-teacher-inline-note-popover[hidden]{display:none!important}
+       `;
+       document.head.appendChild(style);
+     }
+     const prepared=[];
      rows.forEach(entry=>{
-       const card=document.createElement('article');card.className='ldd-teacher-annotation-item';
-       const tag=document.createElement('span');tag.className='ldd-teacher-annotation-kind';
-       tag.textContent=entry.kind==='note'?'Ghi chú trên văn bản':'Highlight văn bản';
-       const quote=document.createElement('blockquote');quote.textContent=entry.selected_text||'(Không có văn bản đã chọn)';
-       card.append(tag,quote);
-       if(entry.kind==='note'&&entry.note_text){
-         const link=document.createElement('button');link.type='button';link.className='ldd-teacher-note-link';link.textContent=entry.note_text;
-         link.setAttribute('aria-label','Mở nội dung ghi chú của học viên');
-         link.addEventListener('click',()=>{
-           let modal=panel.querySelector('.ldd-teacher-note-modal');
-           if(!modal){
-             modal=document.createElement('div');modal.className='ldd-teacher-note-modal';
-             modal.innerHTML='<div role="dialog" aria-modal="true"><div class="ldd-teacher-note-full"></div><button type="button">Đóng</button></div>';
-             modal.addEventListener('click',ev=>{if(ev.target===modal||ev.target.closest('button'))modal.hidden=true;});
-             document.addEventListener('keydown',ev=>{if(ev.key==='Escape')modal.hidden=true;});
-             panel.appendChild(modal);
-           }
-           modal.querySelector('.ldd-teacher-note-full').textContent=entry.note_text;
-           modal.hidden=false;
-         });
-         card.appendChild(link);
-       }
-       body.appendChild(card);
+       const start=Number(entry.start_offset),end=Number(entry.end_offset);
+       const target=targets.find(item=>start>=item.start&&start<item.end&&item.element&&item.element.isConnected);
+       if(!target)return;
+       const preferred=start-target.start;
+       const found=teacherFindInlinePosition(target.element,entry.selected_text,preferred);
+       if(found)prepared.push({entry,target,start:found.start,end:found.end});
      });
-   }catch(e){
-     body.textContent='Không tải được ghi chú/highlight: '+(e.message||'Lỗi quyền truy cập hoặc kết nối.');
+     const byTarget=new Map();
+     prepared.forEach(item=>{
+       if(!byTarget.has(item.target))byTarget.set(item.target,[]);
+       byTarget.get(item.target).push(item);
+     });
+     byTarget.forEach((items,root)=>{
+       items.sort((a,b)=>b.start-a.start||b.end-a.end);
+       items.forEach(item=>{
+         if(root.isConnected)teacherWrapInlineAnnotation(root,item.start,item.end,item.entry);
+       });
+     });
+   }catch(error){
+     console.warn('[LDD annotations] Không thể hiển thị ghi chú trong màn hình chấm lại:',error);
    }
  }
 
- window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,renderTeacherPanel,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
+ window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
  else boot();
 })();
