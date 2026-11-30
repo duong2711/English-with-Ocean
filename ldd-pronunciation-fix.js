@@ -358,6 +358,32 @@
     window.fetch = async function lddPronunciationFetch(input, init) {
         const url = requestUrl(input);
 
+        // Đồng bộ ngay cache của bộ định tuyến sau khi RPC báo cáo thành công.
+        // Nếu không, cache 60 giây có thể khiến chính học viên vừa báo cáo vẫn bị gửi qua Whisper.
+        const isReportRpc = url.includes('/rest/v1/rpc/report_whisper_word');
+        const isTeacherSetRpc = url.includes('/rest/v1/rpc/teacher_set_whisper_word');
+        if (isReportRpc || isTeacherSetRpc) {
+            const rpcBody = parseJsonBody(init);
+            const response = await nativeFetch(input, init);
+            if (response.ok && rpcBody && rpcBody.p_word) {
+                const norm = normalizeWord(rpcBody.p_word);
+                if (norm) {
+                    const words = azureReportedWords || readCachedAzureReportedWords() || new Set();
+                    if (isReportRpc || rpcBody.p_action === 'add') words.add(norm);
+                    else if (rpcBody.p_action === 'remove') words.delete(norm);
+                    azureReportedWords = words;
+                    azureReportedWordsLoadedAt = Date.now();
+                    try {
+                        window.localStorage.setItem(REPORTED_WORDS_CACHE_KEY, JSON.stringify({
+                            at: azureReportedWordsLoadedAt,
+                            words: Array.from(words)
+                        }));
+                    } catch (_) {}
+                }
+            }
+            return response;
+        }
+
         if (shouldSuppressFalseZero(input, init)) {
             blockedFalseZeroWrites++;
             console.info('[LDD pronunciation] Blocked false pron_score=0 after', lastRetryCode || 'retryable error');
