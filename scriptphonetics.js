@@ -7397,7 +7397,7 @@ function toggleCompletion(symbolElement) {
 
         // Mở lại từ trong Kho từ vựng: từ chưa có điểm thì cần đọc một lần;
         // từ đã có điểm chỉ hiện thông tin cũ và cho phép luyện thêm nếu muốn.
-        function openMyVocabPracticePopup(vocabId) {
+        async function openMyVocabPracticePopup(vocabId) {
             if (!wordLookupPopup || !wordLookupBody || !wordLookupWordEl) return;
             const entry = myVocabList.find(v => String(v.id) === String(vocabId));
             if (!entry) return;
@@ -7405,15 +7405,20 @@ function toggleCompletion(symbolElement) {
             const norm = normalizeWord(entry.word_norm || entry.word);
             const entries = myVocabList.filter(v => normalizeWord(v.word_norm || v.word) === norm);
 
-            ++wordLookupSeq;
+            const lookupToken = ++wordLookupSeq;
             wordLookupWordEl.textContent = rawWord;
             wordLookupPopup.style.display = 'flex';
 
             const recorded = recordedPronunciationForWord(norm);
             // Luôn hỏi danh sách toàn hệ thống để từ đã báo cáo tiếp tục được chấm bằng Azure,
             // kể cả khi trước đó Whisper đã lưu một điểm thấp.
-            const { data: excludedRow } = await sb.from('whisper_word_exclusions')
-                .select('word_norm').eq('word_norm', norm).eq('active', true).maybeSingle();
+            let excludedRow = null;
+            try {
+                const { data } = await sb.from('whisper_word_exclusions')
+                    .select('word_norm').eq('word_norm', norm).eq('active', true).maybeSingle();
+                excludedRow = data;
+            } catch (_) {}
+            if (lookupToken !== wordLookupSeq || wordLookupPopup.style.display === 'none') return;
             wordLookupExcluded = !!excludedRow;
             wordLookupPronounceRequired = recorded === null || (wordLookupExcluded && recorded.score < VOCAB_PRON_PASS_THRESHOLD);
             wordLookupPreviousScore = recorded && !(wordLookupExcluded && recorded.score < VOCAB_PRON_PASS_THRESHOLD) ? recorded.score : null;
