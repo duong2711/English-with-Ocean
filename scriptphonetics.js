@@ -8192,6 +8192,10 @@ function toggleCompletion(symbolElement) {
             const micBtn = stepEl.querySelector('.vocab-weekly-pron-mic-btn');
             const statusEl = stepEl.querySelector('.vocab-weekly-pron-status');
             let failedAttempts = Number(item._pronFailCount || 0);
+            if (alreadyReported) {
+                statusEl.textContent = '☁️ Từ này đã được báo cáo — lần đọc này sẽ do Azure chấm thay Whisper.';
+                micBtn.querySelector('.kf-mic-label').textContent = 'Đọc bằng Azure';
+            }
             const reportBtn = document.createElement('button');
             reportBtn.type = 'button';
             reportBtn.className = 'word-lookup-report-btn';
