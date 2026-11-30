@@ -225,10 +225,10 @@ const audio={duration:1,sampleRate:48000,numberOfChannels:2,getChannelData:()=>n
  assert.ok(src.includes('async function scoreReportedWordWithAzure'), 'Azure word-assessment client exists for shared Whisper call sites');
  assert.ok(src.includes('routeReportedToAzure && await isReportedWhisperWordForAzure(targetWord)'), 'Opt-in reported-word routing is checked before Whisper');
  assert.ok(weeklyUi.includes('markReportedWhisperWordForAzure(v.word)'), 'Weekly report immediately updates its local Azure route cache');
- assert.ok(weeklyUi.includes('runCFPronunciationAttempt(v.word, {') && weeklyUi.includes('}, true);'), 'Weekly vocabulary routes reported words through Azure');
- assert.ok(weeklyUi.includes('alreadyReported || failedAttempts < 3'), 'Already reported words do not show another report button');
+ assert.ok(weeklyUi.includes('runCFPronunciationAttempt(v.word, {') && weeklyUi.includes('}, true, failedAttempts >= 2);'), 'Weekly vocabulary routes reported words through Azure');
+ assert.ok(weeklyUi.includes('alreadyReported || failedAttempts < 2'), 'Already reported words do not show another report button');
  assert.ok(!weeklyUi.includes('Từ này đang được miễn chấm phát âm cho toàn bộ học viên.'), 'Reported weekly words are not silently skipped');
  frontendFetch=async()=>Response.json({error:'Service unavailable'},{status:503});
  await assert.rejects(()=>score(new Blob(['test']),'teacher',{access_token:'test'},true),/Service unavailable/);
- console.log('PASS: Sentence Azure scoring, per-word retry rescue, 3-failure report escalation, Azure result acceptance, quota guard and no Azure-error fallback');
+ console.log('PASS: Sentence Azure scoring, per-word retry rescue, 2-failure report escalation, Azure result acceptance, quota guard and no Azure-error fallback');
 })().catch(error=>{console.error(error);process.exitCode=1});
