@@ -29,6 +29,53 @@ async function link(action:string,user:string|null=null,email:string|null=null,h
 }
 async function webhookSecret(){return await hash("lddenglish-webhook-v1:"+bot);}
 function same(a:string,b:string){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
+function normalizeAnswer(value:string){
+ return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
+}
+async function handleQuipAnswer(chatId:string,answerText:string):Promise<"none"|"handled"|"retry">{
+ const cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+ const stale=await admin.from("ldd_zalo_vocab_quip_sessions").update({state:"expired"})
+   .eq("recipient_uid",chatId).eq("state","pending").lt("asked_at",cutoff);
+ if(stale.error)return "retry";
+ const {data:session,error:sessionError}=await admin.from("ldd_zalo_vocab_quip_sessions")
+   .select("id,user_id,question_id,reminder_stage")
+   .eq("recipient_uid",chatId).eq("state","pending")
+   .order("asked_at",{ascending:false}).limit(1).maybeSingle();
+ if(sessionError)return "retry";
+ if(!session)return "none";
+ const {data:q,error:qError}=await admin.from("ldd_zalo_vocab_quip_questions")
+   .select("answer_keyword,accepted_answers,correct_reply,wrong_reply,learning_reminder")
+   .eq("id",session.question_id).eq("enabled",true).maybeSingle();
+ if(qError)return "retry";
+ if(!q){
+   await admin.from("ldd_zalo_vocab_quip_sessions").update({state:"expired"}).eq("id",session.id).eq("state","pending");
+   return "handled";
+ }
+ const normalized=normalizeAnswer(answerText.slice(0,1000));
+ const accepted=[q.answer_keyword,...(Array.isArray(q.accepted_answers)?q.accepted_answers:[])]
+   .map((v)=>normalizeAnswer(String(v||""))).filter(Boolean);
+ const correct=accepted.some((v)=>normalized===v||(" "+normalized+" ").includes(" "+v+" "));
+ const {data:claimed,error:claimError}=await admin.from("ldd_zalo_vocab_quip_sessions")
+   .update({state:"answered",answered_at:new Date().toISOString(),answer_text:answerText.slice(0,1000),is_correct:correct})
+   .eq("id",session.id).eq("state","pending").select("id").maybeSingle();
+ if(claimError)return "retry";
+ if(!claimed)return "handled";
+ const feedback=correct?q.correct_reply:q.wrong_reply;
+ const first=await zalo("sendMessage",{chat_id:chatId,text:feedback});
+ const second=await zalo("sendMessage",{chat_id:chatId,text:q.learning_reminder});
+ let photoSent=false;
+ if(Number(session.reminder_stage)===2){
+   try{
+     const {data,error}=await admin.storage.from("ldd-reminder-media").createSignedUrl("ldd-reminder-2.jpg",300);
+     if(!error&&data?.signedUrl){
+       const media=await zalo("sendPhoto",{chat_id:chatId,photo:data.signedUrl});
+       photoSent=media.ok&&typeof media.result?.message_id==="string";
+     }
+   }catch{}
+ }
+ console.info("ldd_zalo_quip_answer",session.id,correct,first.ok,second.ok,photoSent);
+ return "handled";
+}
 Deno.serve(async(req:Request)=>{
  try{
  if(req.method==="OPTIONS")return new Response(null,{headers:cors(req)});
@@ -56,10 +103,14 @@ Deno.serve(async(req:Request)=>{
   }
   if(event?.event_name!=="message.text.received"||m?.chat?.chat_type!=="PRIVATE"||m?.from?.is_bot!==false||typeof m?.chat?.id!=="string"||m.chat.id!==m?.from?.id||typeof m?.text!=="string")return json(req,{ok:true});
   const code=m.text.trim();
-  if(!/^LDD-[A-F0-9]{24}$/.test(code))return json(req,{ok:true});
-  const status=await link("complete",null,null,await hash(code),m.chat.id);
-  console.info("ldd_bot_link_result",status);
-  if(status==="linked")await zalo("sendMessage",{chat_id:m.chat.id,text:"Đã đăng ký nhận lời nhắc học tập từ LDD English. Tối đa 2 tin mỗi đợt vắng học cho từng học viên. Nếu cần thay đổi việc nhận nhắc nhở, vui lòng liên hệ giảng viên."});
+  if(/^LDD-[A-F0-9]{24}$/.test(code)){
+   const status=await link("complete",null,null,await hash(code),m.chat.id);
+   console.info("ldd_bot_link_result",status);
+   if(status==="linked")await zalo("sendMessage",{chat_id:m.chat.id,text:"Đã đăng ký nhận lời nhắc học tập từ LDD English. Tối đa 2 tin mỗi đợt vắng học cho từng học viên. Nếu cần thay đổi việc nhận nhắc nhở, vui lòng liên hệ giảng viên."});
+   return json(req,{ok:true});
+  }
+  const answered=await handleQuipAnswer(m.chat.id,m.text);
+  if(answered==="retry")return json(req,{ok:false},503);
   return json(req,{ok:true});
  }
  if(req.headers.has("x-ldd-cron-token")){
@@ -96,10 +147,36 @@ Deno.serve(async(req:Request)=>{
    const {data:r,error}=await admin.rpc("ldd_bot_claim_reminder",{p_image_ready:!!photo});
    if(error)return json(req,{status:"claim_failed"},502);
    if(!r)return json(req,{status:"no_eligible_student",sent:0});
-   const result=r.stage===1?await zalo("sendMessage",{chat_id:r.chat_id,text:r.message_text}):photo?await zalo("sendPhoto",{chat_id:r.chat_id,photo}):{ok:false,http:0};
+   if(typeof r.user_id!=="string"||typeof r.chat_id!=="string"||typeof r.id!=="string"){
+    await admin.from("ldd_bot_reminder_attempts").update({state:"failed",reported_at:new Date().toISOString()}).eq("id",r.id).eq("state","claimed");
+    return json(req,{status:"invalid_claim"},502);
+   }
+   const {data:bank,error:bankError}=await admin.from("ldd_zalo_vocab_quip_questions")
+     .select("id,question_text").eq("enabled",true);
+   if(bankError||!Array.isArray(bank)||!bank.length){
+    await admin.from("ldd_bot_reminder_attempts").update({state:"failed",reported_at:new Date().toISOString()}).eq("id",r.id).eq("state","claimed");
+    return json(req,{status:"question_bank_unavailable"},503);
+   }
+   const {data:previous}=await admin.from("ldd_zalo_vocab_quip_sessions")
+     .select("question_id").eq("user_id",r.user_id).order("asked_at",{ascending:false}).limit(1).maybeSingle();
+   const pool=bank.length>1?bank.filter((q)=>q.id!==previous?.question_id):bank;
+   const question=pool[Math.floor(Math.random()*pool.length)];
+   const {data:session,error:insertError}=await admin.from("ldd_zalo_vocab_quip_sessions")
+     .insert({user_id:r.user_id,recipient_uid:r.chat_id,question_id:question.id,reminder_stage:r.stage,reminder_attempt_id:r.id})
+     .select("id").single();
+   if(insertError||!session){
+    await admin.from("ldd_bot_reminder_attempts").update({state:"failed",reported_at:new Date().toISOString()}).eq("id",r.id).eq("state","claimed");
+    return json(req,{status:"session_create_failed"},502);
+   }
+   const result=await zalo("sendMessage",{chat_id:r.chat_id,text:question.question_text});
    const sent=result.ok&&typeof result.result?.message_id==="string";
-   const report=await admin.from("ldd_bot_reminder_attempts").update({state:sent?"sent":"failed",reported_at:new Date().toISOString()}).eq("id",r.id).eq("state","claimed");
-   return json(req,{status:sent?"sent":"send_failed",sent:sent?1:0,recorded:!report.error,stage:r.stage,http:result.http},sent&&!report.error?200:502);
+   if(!sent){
+    await admin.from("ldd_zalo_vocab_quip_sessions").update({state:"send_failed"}).eq("id",session.id).eq("state","pending");
+   }
+   const report=await admin.from("ldd_bot_reminder_attempts")
+     .update({state:sent?"sent":"failed",reported_at:new Date().toISOString()})
+     .eq("id",r.id).eq("state","claimed");
+   return json(req,{status:sent?(report.error?"report_failed":"question_sent"):"send_failed",sent:sent?1:0,recorded:!report.error,stage:r.stage},sent&&!report.error?200:502);
   }
   return json(req,{status:"invalid"},400);
  }
