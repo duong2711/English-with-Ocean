@@ -59,12 +59,12 @@ test('no-lookup tests remain excluded, and phrase translation never invokes pron
 test('shared collocations render in existing vocabulary category and assets load globally',()=>{
  assert.match(grammar,/from\('collocation_bank'\)/);
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261124-mlh7-all12-final2/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261124-mlh7-annotations1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261201-teacher-review-actions1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261201-teacher-review-actions1/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261122-universal-three-actions1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261124-[A-Za-z0-9_-]+/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261124-[A-Za-z0-9_-]+/);
- assert.match(page,/scriptphonetics\.js\?v=20261122-pronunciation-history1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261201-[A-Za-z0-9_-]+/);
+ assert.match(page,/scriptphonetics\.js\?v=20261201-teacher-review-actions1/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
  assert.match(annotations,/student_test_annotations/);
@@ -96,8 +96,8 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/function resolveRange\(root,entry\)/);
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261124-mlh7-annotations1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261124-[A-Za-z0-9_-]+/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261201-teacher-review-actions1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261201-[A-Za-z0-9_-]+/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
@@ -220,7 +220,7 @@ test('grade-seven workbook shows only Highlight and Note without changing other 
  assert.match(annotations,/key:'mlh7:'\+testId/);
  assert.match(annotations,/view\.dataset\.annotationTestId/);
  assert.match(annotations,/'ldd-mlh7-text'/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261124-mlh7-annotations1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261201-teacher-review-actions1/);
 });
 
 
