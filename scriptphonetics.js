@@ -22351,6 +22351,18 @@ function toggleCompletion(symbolElement) {
                 ' / ' + (submission.score_total != null ? submission.score_total : 0);
         }
         resultSectionsEl.innerHTML = '';
+        resultSectionsEl._lddTeacherAnnotationTargets = [];
+        if (editable) {
+            resultSectionsEl.setAttribute('data-ldd-text-actions', '');
+            resultSectionsEl.setAttribute('data-ldd-teacher-review', 'true');
+            resultSectionsEl.dataset.annotationTestId = String(test.id || '');
+            resultSectionsEl.dataset.annotationStudentEmail = String(submission.student_email || '');
+        } else {
+            resultSectionsEl.removeAttribute('data-ldd-text-actions');
+            resultSectionsEl.removeAttribute('data-ldd-teacher-review');
+            delete resultSectionsEl.dataset.annotationTestId;
+            delete resultSectionsEl.dataset.annotationStudentEmail;
+        }
         if (editable) {
             const banner = document.createElement('div');
             banner.className = 'ctest-teacher-grading-banner';
@@ -22414,6 +22426,7 @@ function toggleCompletion(symbolElement) {
             if (window.LDDTestAnnotations &&
                 typeof window.LDDTestAnnotations.renderTeacherInline === 'function') {
                 const annotationTargets = ctestBuildTeacherAnnotationTargets(test, submission, annotationQuestionElements);
+                resultSectionsEl._lddTeacherAnnotationTargets = annotationTargets;
                 void window.LDDTestAnnotations.renderTeacherInline(
                     test.id, submission.student_email, annotationTargets, resultSectionsEl
                 );
