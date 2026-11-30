@@ -16057,21 +16057,25 @@ function toggleCompletion(symbolElement) {
                 const originalBytes = new Uint8Array(await blob.arrayBuffer());
                 let originalBinary = '';
                 for (let i = 0; i < originalBytes.length; i += 8192) originalBinary += String.fromCharCode(...originalBytes.subarray(i, i + 8192));
-                onStage('⏳ Whisper đang nhận diện từ…');
+                onStage('⏳ Đang chuyển yêu cầu chấm từ…');
                 const recognition = await fetch(SUPABASE_URL + '/functions/v1/cloudflare-pronounce-score', {
                     method: 'POST', headers, signal: AbortSignal.timeout(30000),
                     body: JSON.stringify({ mode: 'word', retry_word: true, word, audio: btoa(originalBinary), mimeType: blob.type })
                 });
                 const recognized = await recognition.json().catch(() => ({}));
-                if (!recognition.ok || recognized.scoring !== 'asr-word-match-v5' || !recognized.transcript || !Number.isFinite(Number(recognized.score)))
-                    throw new Error(recognized.error || 'Whisper chưa nhận diện được từ. Hãy đọc lại.');
-                // Word-repair tolerance is calculated on the server. Do not
-                // accidentally force 100% spelling again in the browser.
+                const azureWordAssessment = recognized.provider === 'azure-pronunciation-assessment' ||
+                    recognized.scoring === 'azure-pronunciation-assessment-word-v1';
+                const whisperWordAssessment = recognized.scoring === 'asr-word-match-v5';
+                if (!recognition.ok || (!azureWordAssessment && !whisperWordAssessment) ||
+                    !recognized.transcript || !Number.isFinite(Number(recognized.score)))
+                    throw new Error(recognized.error || 'Chưa nhận diện được từ. Hãy đọc lại.');
+                // Both services must return exactly one spoken word. Azure additionally
+                // performs phoneme-level assessment; its accepted flag remains authoritative.
                 const expectedWords = thcsSentenceGateWords(word);
                 const spokenTokens = String(recognized.transcript || '').trim().split(/\s+/).filter(Boolean);
                 recognized.accepted = expectedWords.length === 1 && spokenTokens.length === 1 &&
                     recognized.accepted === true;
-                return { data: recognized, source: 'whisper' };
+                return { data: recognized, source: azureWordAssessment ? 'azure' : 'whisper' };
             }
 
             // Full sentence: send straight to Azure, without a Whisper preflight.
@@ -16188,23 +16192,41 @@ function toggleCompletion(symbolElement) {
             const replay = panel.querySelector('#thcs-translate-replay');
             const mic = panel.querySelector('#thcs-translate-mic');
             const status = panel.querySelector('#thcs-translate-speech-status');
+            const reportButton = document.createElement('button');
+            reportButton.type = 'button';
+            reportButton.className = 'thcs-translate-report-word-btn';
+            reportButton.textContent = '⚠️ Báo cáo chấm sai · chuyển từ sang Azure';
+            reportButton.hidden = true;
+            panel.appendChild(reportButton);
+
             let heardReady = false;
             let retryWords = [], correctedWords = [], repairing = false;
+            const failedWordRetryAttempts = new Map();
+            const azureRoutedRetryWords = new Set();
+            const retryWordKey = word => thcsSentenceGateWords(word)[0] || thcsNormalize(word);
             const targetText = () => repairing && retryWords.length ? retryWords[0] : fullAnswer;
             const retryLabel = () => repairing ? '🎤 Đọc lại: ' + targetText() : '🎤 Đọc lại cả câu';
             function showRepair(whisperHeard = '') {
                 mic.disabled = false; replay.disabled = false; heardReady = true;
                 mic.textContent = retryLabel();
                 replay.textContent = '🔊 Nghe từ: ' + targetText();
+                const key = retryWordKey(targetText());
+                const failedAttempts = failedWordRetryAttempts.get(key) || 0;
+                const isAzureRouted = azureRoutedRetryWords.has(key);
+                reportButton.hidden = !repairing || failedAttempts < 3 || isAzureRouted;
+                reportButton.disabled = false;
+                reportButton.textContent = '⚠️ Báo cáo "' + targetText() + '" · chuyển sang Azure';
                 const heardNote = whisperHeard
                     ? ' Whisper nhận diện: “' + String(whisperHeard).slice(0, 90) + '”.'
                     : '';
+                const routeNote = isAzureRouted ? ' Từ này đang được Azure chấm thay Whisper.' : '';
                 setStatus('🔁 Chỉ đọc từ “' + targetText() + '”. Còn cần sửa: ' + retryWords.join(', ') +
                     (correctedWords.length ? '. Đã sửa đúng: ' + correctedWords.join(', ') : '') +
-                    '.' + heardNote, 'retry');
+                    '.' + heardNote + routeNote, 'retry');
             }
             function completeReading() {
                 mic.disabled = true; replay.disabled = true;
+                reportButton.hidden = true;
                 thcsPlayCorrectSound();
                 setStatus('✅ Đã đọc đạt tất cả các từ — chuyển câu tiếp theo…', 'pass');
                 thcsSpeechTimer = setTimeout(() => {
@@ -16217,6 +16239,31 @@ function toggleCompletion(symbolElement) {
                 status.textContent = message;
                 status.className = 'thcs-translate-speech-status' + (type ? ' is-' + type : '');
             }
+            reportButton.addEventListener('click', async () => {
+                const word = targetText();
+                const key = retryWordKey(word);
+                if (!repairing || token !== thcsSpeechToken || (failedWordRetryAttempts.get(key) || 0) < 3 ||
+                    azureRoutedRetryWords.has(key)) return;
+                reportButton.disabled = true;
+                try {
+                    const { error } = await sb.rpc('report_whisper_word', { p_word: word });
+                    if (error) throw error;
+                    // ldd-pronunciation-fix.js updates the shared routing cache after this RPC.
+                    // The next retry request still targets the same endpoint, but is sent to Azure.
+                    azureRoutedRetryWords.add(key);
+                    reportButton.hidden = true;
+                    mic.disabled = false;
+                    replay.disabled = false;
+                    heardReady = true;
+                    mic.textContent = retryLabel();
+                    replay.textContent = '🔊 Nghe từ: ' + word;
+                    setStatus('☁️ Đã báo cáo "' + word + '" và chuyển sang Azure. Nhấn "Đọc lại" để Azure chấm từ này.', 'retry');
+                } catch (error) {
+                    reportButton.disabled = false;
+                    setStatus('⚠️ Chưa chuyển được "' + word + '" sang Azure: ' +
+                        (error && error.message || 'Lỗi kết nối. Hãy thử lại.'), 'warning');
+                }
+            });
             function playSample() {
                 if (token !== thcsSpeechToken || thcsSpeechListening) return;
                 heardReady = false;
@@ -16251,9 +16298,13 @@ function toggleCompletion(symbolElement) {
                 mic.textContent = retryLabel();
                 replay.disabled = false;
                 if (repairing) {
-                    if (source === 'whisper' && assessment?.accepted === true) {
+                    const key = retryWordKey(targetText());
+                    if (source === 'azure') azureRoutedRetryWords.add(key);
+                    if ((source === 'whisper' || source === 'azure') && assessment?.accepted === true) {
                         correctedWords.push(retryWords.shift());
                         if (!retryWords.length) { completeReading(); return; }
+                    } else if (source === 'whisper') {
+                        failedWordRetryAttempts.set(key, (failedWordRetryAttempts.get(key) || 0) + 1);
                     }
                     showRepair(source === 'whisper' && assessment?.accepted !== true ? transcript : '');
                     return;
