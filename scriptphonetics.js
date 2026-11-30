@@ -7062,7 +7062,7 @@ function toggleCompletion(symbolElement) {
         // callbacks: onStart, onProcessing, onTechError(code), onDone(score, transcript).
         // "onTechError" CHỈ dùng cho lỗi kỹ thuật (không có mic/mất mạng/lỗi server) — điểm
         // thấp KHÔNG phải lỗi kỹ thuật, luôn đi vào onDone như bình thường.
-        async function runCFPronunciationAttempt(targetWord, callbacks, routeReportedToAzure = false) {
+        async function runCFPronunciationAttempt(targetWord, callbacks, routeReportedToAzure = false, forceAzure = false) {
             callbacks = callbacks || {};
             if (!isMicRecordingSupported()) { callbacks.onTechError && callbacks.onTechError('unsupported'); return null; }
             let clip;
@@ -7080,7 +7080,7 @@ function toggleCompletion(symbolElement) {
             try {
                 callbacks.onProcessing && callbacks.onProcessing();
                 const base64 = await blobToBase64(clip.blob);
-                const routeToAzure = routeReportedToAzure && await isReportedWhisperWordForAzure(targetWord);
+                const routeToAzure = forceAzure || (routeReportedToAzure && await isReportedWhisperWordForAzure(targetWord));
                 const result = routeToAzure
                     ? await scoreReportedWordWithAzure(targetWord, base64, clip.mimeType)
                     : await scorePronunciationCF(targetWord, base64, clip.mimeType);
@@ -8200,10 +8200,10 @@ function toggleCompletion(symbolElement) {
             reportBtn.type = 'button';
             reportBtn.className = 'word-lookup-report-btn';
             reportBtn.textContent = '⚠️ Báo cáo chấm sai';
-            reportBtn.hidden = alreadyReported || failedAttempts < 3;
+            reportBtn.hidden = alreadyReported || failedAttempts < 2;
             stepEl.appendChild(reportBtn);
             reportBtn.addEventListener('click', async () => {
-                if (failedAttempts < 3 || alreadyReported) return;
+                if (failedAttempts < 2 || alreadyReported) return;
                 reportBtn.disabled = true;
                 try {
                     const { error } = await sb.rpc('report_whisper_word', { p_word: v.word });
@@ -8258,16 +8258,16 @@ function toggleCompletion(symbolElement) {
                         } else {
                             failedAttempts++;
                             item._pronFailCount = failedAttempts;
-                            statusEl.textContent = `📝 Điểm: ${score}% (chưa đạt) · Lần sai ${failedAttempts}/3. ` +
-                                (failedAttempts >= 3 ? 'Bạn có thể báo cáo nếu máy chấm sai.' : 'Hãy thử đọc lại.');
+                            statusEl.textContent = `📝 Điểm: ${score}% (chưa đạt) · Lần sai ${failedAttempts}/2. ` +
+                                (failedAttempts >= 2 ? 'Bạn có thể báo cáo nếu máy chấm sai; lượt đọc tiếp theo sẽ được Azure chấm.' : 'Hãy thử đọc lại.');
                             statusEl.className = 'vocab-weekly-pron-status word-lookup-pronounce-status word-lookup-pronounce-wrong';
                             micBtn.disabled = false;
                             micBtn.querySelector('.kf-mic-label').textContent = 'Đọc lại';
-                            reportBtn.hidden = alreadyReported || failedAttempts < 3;
+                            reportBtn.hidden = alreadyReported || failedAttempts < 2;
                             await recordPronunciationAttempt(item.vocab_id, score);
                         }
                     }
-                }, true);
+                }, true, failedAttempts >= 2);
             });
         }
 
