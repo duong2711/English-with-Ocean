@@ -1038,6 +1038,21 @@
         isRetryActive: retryActive,
         getLastRetryCode: function () { return lastRetryCode; },
         getBlockedFalseZeroWrites: function () { return blockedFalseZeroWrites; },
-        getFallbackUses: function () { return fallbackUses; }
+        getFallbackUses: function () { return fallbackUses; },
+        markReportedWord: function (word) {
+            const norm = normalizeWord(word);
+            if (!norm) return false;
+            const words = azureReportedWords || readCachedAzureReportedWords() || new Set();
+            words.add(norm);
+            azureReportedWords = words;
+            azureReportedWordsLoadedAt = Date.now();
+            try {
+                window.localStorage.setItem(REPORTED_WORDS_CACHE_KEY, JSON.stringify({
+                    at: azureReportedWordsLoadedAt,
+                    words: Array.from(words)
+                }));
+            } catch (_) {}
+            return true;
+        }
     };
 })();
