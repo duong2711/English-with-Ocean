@@ -7088,28 +7088,16 @@ function toggleCompletion(symbolElement) {
             if (wordLookupFailedAttempts < 3 || !wordLookupPronounceWord) return;
             wordLookupReportButton.disabled = true;
             try {
-                if (!wordLookupExcluded) {
-                    const { error } = await sb.rpc('report_whisper_word', { p_word: wordLookupPronounceWord });
-                    if (error) throw error;
-                    // Ghi nhận trên toàn hệ thống: các lượt đọc tiếp theo sẽ được router
-                    // chuyển sang Azure Pronunciation Assessment thay vì Whisper.
-                    wordLookupExcluded = true;
-                    if (window.vocabTap && window.vocabTap.toast) {
-                        window.vocabTap.toast('☁️ Đã chuyển "' + wordLookupPronounceWord + '" sang Azure cho toàn bộ học viên.', 'success');
-                    }
-                } else if (window.vocabTap && window.vocabTap.toast) {
-                    window.vocabTap.toast('⏭️ Đã bỏ qua từ này ở lượt hiện tại. Lần sau Azure sẽ tiếp tục chấm.', 'info');
-                }
+                const { data, error } = await sb.rpc('report_whisper_word', { p_word: wordLookupPronounceWord });
+                if (error) throw error;
                 wordLookupPronounceDone = true;
                 wordLookupReportButton.hidden = true;
-                wordLookupPronounceStatus.textContent = wordLookupExcluded
-                    ? '☁️ Từ này đã chuyển sang Azure. Lượt hiện tại được bỏ qua để bạn học tiếp.'
-                    : '⏭️ Đã bỏ qua từ này ở lượt hiện tại.';
+                wordLookupPronounceStatus.textContent = '⏭️ Đã báo cáo. Từ này được miễn chấm trên toàn hệ thống.';
                 wordLookupPronounceStatus.className = 'word-lookup-pronounce-status word-lookup-pronounce-correct';
                 closeWordLookupPopup(true);
             } catch (err) {
                 wordLookupReportButton.disabled = false;
-                wordLookupPronounceStatus.textContent = '⚠️ Chưa chuyển được từ sang Azure: ' + (err.message || 'Lỗi kết nối.');
+                wordLookupPronounceStatus.textContent = '⚠️ Chưa gửi được báo cáo: ' + (err.message || 'Lỗi kết nối.');
             }
         });
         let wordLookupPronounceWord     = '';    // từ cần đọc (chính là từ vừa chạm vào)
@@ -7214,12 +7202,11 @@ function toggleCompletion(symbolElement) {
                             wordLookupFailedAttempts++;
                             wordLookupPronounceDone = false; // cho phép đọc lại trong cùng lượt tra từ
                             wordLookupReportButton.hidden = wordLookupFailedAttempts < 3;
-                            wordLookupReportButton.textContent = wordLookupExcluded ? '⏭️ Bỏ qua từ này' : '⚠️ Báo cáo chấm sai';
                         }
                         wordLookupPronounceStatus.textContent = passed
                             ? `✅ Đạt (${score}%)! Giờ bạn có thể đóng hộp thoại này.`
                             : `📝 Điểm: ${score}% (chưa đạt) · Lần sai ${wordLookupFailedAttempts}/3. ` +
-                              (wordLookupFailedAttempts >= 3 ? (wordLookupExcluded ? 'Bạn có thể bỏ qua từ này để học tiếp.' : 'Hãy báo cáo để chuyển từ này sang Azure.') : 'Hãy thử đọc lại.');
+                              (wordLookupFailedAttempts >= 3 ? 'Bạn có thể báo cáo nếu máy chấm sai.' : 'Hãy thử đọc lại.');
                         wordLookupPronounceStatus.className = 'word-lookup-pronounce-status ' + (passed ? 'word-lookup-pronounce-correct' : 'word-lookup-pronounce-wrong');
                         if (wordLookupPronounceVocabId != null) {
                             recordPronunciationAttempt(wordLookupPronounceVocabId, score);
@@ -7229,7 +7216,7 @@ function toggleCompletion(symbolElement) {
                         wordLookupUpdatePronounceUI();
                         if (!passed) {
                             wordLookupPronounceStatus.textContent = `📝 Điểm: ${score}% (chưa đạt) · Lần sai ${wordLookupFailedAttempts}/3. ` +
-                                (wordLookupFailedAttempts >= 3 ? (wordLookupExcluded ? 'Bạn có thể bỏ qua từ này để học tiếp.' : 'Hãy báo cáo để chuyển từ này sang Azure.') : 'Hãy thử đọc lại.');
+                                (wordLookupFailedAttempts >= 3 ? 'Bạn có thể báo cáo nếu máy chấm sai.' : 'Hãy thử đọc lại.');
                         }
                     }
                 });
@@ -7397,7 +7384,7 @@ function toggleCompletion(symbolElement) {
 
         // Mở lại từ trong Kho từ vựng: từ chưa có điểm thì cần đọc một lần;
         // từ đã có điểm chỉ hiện thông tin cũ và cho phép luyện thêm nếu muốn.
-        async function openMyVocabPracticePopup(vocabId) {
+        function openMyVocabPracticePopup(vocabId) {
             if (!wordLookupPopup || !wordLookupBody || !wordLookupWordEl) return;
             const entry = myVocabList.find(v => String(v.id) === String(vocabId));
             if (!entry) return;
@@ -7405,29 +7392,15 @@ function toggleCompletion(symbolElement) {
             const norm = normalizeWord(entry.word_norm || entry.word);
             const entries = myVocabList.filter(v => normalizeWord(v.word_norm || v.word) === norm);
 
-            const lookupToken = ++wordLookupSeq;
+            ++wordLookupSeq;
             wordLookupWordEl.textContent = rawWord;
             wordLookupPopup.style.display = 'flex';
 
             const recorded = recordedPronunciationForWord(norm);
-            // Luôn hỏi danh sách toàn hệ thống để từ đã báo cáo tiếp tục được chấm bằng Azure,
-            // kể cả khi trước đó Whisper đã lưu một điểm thấp.
-            let excludedRow = null;
-            try {
-                const { data } = await sb.from('whisper_word_exclusions')
-                    .select('word_norm').eq('word_norm', norm).eq('active', true).maybeSingle();
-                excludedRow = data;
-            } catch (_) {}
-            if (lookupToken !== wordLookupSeq || wordLookupPopup.style.display === 'none') return;
-            wordLookupExcluded = !!excludedRow;
-            wordLookupPronounceRequired = recorded === null || (wordLookupExcluded && recorded.score < VOCAB_PRON_PASS_THRESHOLD);
-            wordLookupPreviousScore = recorded && !(wordLookupExcluded && recorded.score < VOCAB_PRON_PASS_THRESHOLD) ? recorded.score : null;
+            wordLookupPronounceRequired = recorded === null; // đã có điểm thì không bắt đọc lại
+            wordLookupPreviousScore = recorded ? recorded.score : null;
             wordLookupPronounceWord = rawWord;
             wordLookupPronounceDone = false;
-            wordLookupFailedAttempts = 0;
-            wordLookupReportButton.hidden = true;
-            wordLookupReportButton.disabled = false;
-            wordLookupReportButton.textContent = wordLookupExcluded ? '⏭️ Bỏ qua từ này' : '⚠️ Báo cáo chấm sai';
             wordLookupMicBlocked = false;
             wordLookupTechErrorCount = 0;
             wordLookupPendingScore = null;
