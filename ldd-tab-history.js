@@ -38,7 +38,8 @@
         'tab-kiem-tra': 'Kiểm tra',
         'tab-giai-tri': 'Giải trí',
         'tab-lich-hoc': 'Lịch học',
-        'tab-huong-dan': 'Hướng dẫn'
+        'tab-huong-dan': 'Hướng dẫn',
+        'tab-cua-hang': 'Cửa hàng'
     };
 
     let currentIndex = 0;
