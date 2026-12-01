@@ -929,8 +929,35 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    let logoutInProgress = false;
+
     async function handleLogout() {
-        await sb.auth.signOut({ scope: 'local' });
+        if (logoutInProgress) return;
+        logoutInProgress = true;
+
+        if (logoutBtn) {
+            logoutBtn.disabled = true;
+            logoutBtn.setAttribute('aria-busy', 'true');
+            logoutBtn.textContent = '⏳ Đang đăng xuất…';
+        }
+        if (accountMenu) accountMenu.classList.remove('open');
+
+        try {
+            const { error } = await sb.auth.signOut({ scope: 'local' });
+            if (error) throw error;
+            // The SIGNED_OUT listener owns the UI transition. Do not reload
+            // the page or synchronously clear every learning widget on click.
+        } catch (error) {
+            logoutInProgress = false;
+            if (logoutBtn) {
+                logoutBtn.disabled = false;
+                logoutBtn.removeAttribute('aria-busy');
+                logoutBtn.textContent = '⏻ Đăng xuất';
+            }
+            if (authStatus) authStatus.textContent =
+                'Không thể đăng xuất: ' + (error && error.message ? error.message : 'Vui lòng thử lại.');
+            console.error('[LDD logout] Sign-out failed:', error);
+        }
     }
 
     // [MỚI] Đăng nhập bằng Google (OAuth) — trình duyệt sẽ chuyển sang trang đăng nhập Google,
