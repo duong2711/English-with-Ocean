@@ -1330,7 +1330,7 @@ body[data-ldd-web-skin] #tab-trang-chu .ldd-home-intro {
   background:transparent!important;
   background-color:transparent!important;
   background-image:none!important;
-  border:0!important;
+  border-color:transparent!important;
   box-shadow:none!important;
   outline:0!important;
   backdrop-filter:none!important;
