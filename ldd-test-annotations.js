@@ -555,6 +555,27 @@
    const q=document.createElement('blockquote');q.textContent=entry.selected_text;body.appendChild(q);
    const note=document.createElement('p');note.className='ldd-annotation-saved-note';
    note.textContent=entry.note_text||'';body.appendChild(note);
+   const s=state(info),range=resolveRange(info.root,entry),loc=range&&anchors(info,range);
+   const overlaps=loc?overlappingTeacherHighlights(info,s,loc):[];
+   if(overlaps.length&&info.attemptId){
+     const remove=document.createElement('button');remove.type='button';
+     remove.className='ldd-annotation-action';remove.textContent='Bỏ highlight của giảng viên';
+     remove.addEventListener('click',async()=>{
+       try{
+         for(const item of overlaps){
+           const {error}=await db().rpc('dismiss_grade7_book_test_teacher_annotation',{
+             p_attempt_id:info.attemptId,p_annotation_id:item.entry.id,p_hidden:true
+           });
+           if(error)throw error;
+         }
+         const ids=new Set(overlaps.map(item=>item.entry.id));
+         s.teacherItems=(s.teacherItems||[]).filter(item=>!ids.has(item.id));
+         draw(info);close();
+         toast('Đã bỏ highlight của giảng viên khỏi bài làm của bạn.');
+       }catch(error){toast(error.message||'Chưa bỏ được highlight.');}
+     });
+     body.appendChild(remove);
+   }
    m.hidden=false;
  }
  function teacherHighlightAtPoint(event){
