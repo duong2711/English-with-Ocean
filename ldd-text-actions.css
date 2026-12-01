@@ -24,7 +24,8 @@ mark.ldd-user-mark{background:rgba(255,197,41,.68);color:inherit;border-radius:2
 
 /* Saved student annotations in assigned tests. */
 ::highlight(ldd-test-saved-highlight){background:rgba(255,197,41,.68);color:inherit}
-::highlight(ldd-test-saved-note){background:rgba(114,217,212,.42);text-decoration:underline dotted #078883;color:inherit}
+::highlight(ldd-test-saved-note){background:rgba(114,217,212,.5);text-decoration:underline dotted #078883;text-decoration-thickness:2px;text-underline-offset:2px;color:inherit}
+.ldd-annotation-saved-note{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
 .ldd-exam-notes-button{border:1px solid #a8c9e4;border-radius:10px;padding:8px 12px;background:#eef8fe;color:#145a81;cursor:pointer;font:600 13px/1.4 system-ui,sans-serif;margin:8px 0}
 #ldd-annotation-message[hidden],.ldd-annotation-overlay[hidden]{display:none!important}
 #ldd-annotation-message{position:fixed;z-index:2147483005;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);padding:12px 16px;border-radius:10px;background:#20324b;color:white;box-shadow:0 8px 25px #0003;font:14px system-ui,sans-serif}
