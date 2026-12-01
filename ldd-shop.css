@@ -827,3 +827,51 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   #tab-cua-hang .ldd-shop-admin-footer { grid-column:1; }
   #tab-cua-hang .ldd-shop-admin-footer { align-items:stretch; flex-direction:column; }
 }
+
+
+/* Teacher price controls — rendered only for the shop administrator. */
+#tab-cua-hang .ldd-shop-price-control {
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+#tab-cua-hang .ldd-shop-admin-price-inline {
+  display:grid;
+  gap:4px;
+  min-width:76px;
+  color:var(--text-muted);
+  font-size:.61rem;
+  font-weight:850;
+}
+#tab-cua-hang .ldd-shop-admin-price-inline input {
+  width:82px;
+  min-height:35px;
+  padding:6px 8px;
+  border:1px solid var(--border-strong);
+  border-radius:9px;
+  outline:none;
+  background:var(--surface-2);
+  color:var(--text);
+  font:inherit;
+  font-size:.76rem;
+  font-weight:850;
+  box-sizing:border-box;
+}
+#tab-cua-hang .ldd-shop-admin-price-inline input:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-glow);
+}
+#tab-cua-hang .ldd-shop-save-price {
+  min-height:35px;
+  padding:7px 9px;
+  white-space:nowrap;
+}
+#tab-cua-hang .ldd-shop-save-price:disabled { opacity:.55; cursor:wait; }
+#tab-cua-hang .ldd-shop-admin-footer > span { max-width:760px; }
+@media(max-width:620px) {
+  #tab-cua-hang .ldd-shop-price-control { width:100%; }
+  #tab-cua-hang .ldd-shop-admin-price-inline { flex:1; }
+  #tab-cua-hang .ldd-shop-admin-price-inline input { width:100%; }
+}
