@@ -11,6 +11,48 @@
         else fn();
     }
 
+    function installTeacherCompactMode() {
+        const projectRef = 'ywqbaksmmtvwbojcgsdd';
+        const teacherEmail = 'lddbaiu@gmail.com';
+        const teacherId = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
+
+        function hasTeacherSession() {
+            try {
+                const stored = JSON.parse(localStorage.getItem('sb-' + projectRef + '-auth-token') || 'null');
+                const session = stored && stored.access_token ? stored :
+                    stored && stored.currentSession && stored.currentSession.access_token ? stored.currentSession :
+                    stored && stored.session && stored.session.access_token ? stored.session : null;
+                if (!session || !session.access_token) return false;
+
+                const payloadPart = session.access_token.split('.')[1]
+                    .replace(/-/g, '+').replace(/_/g, '/');
+                const payload = JSON.parse(atob(payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '=')));
+                const email = String((session.user && session.user.email) || payload.email || '').toLowerCase();
+                return email === teacherEmail && payload.sub === teacherId;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        let stylesheet = null;
+        function sync() {
+            const isTeacher = hasTeacherSession();
+            document.body.classList.toggle('ldd-teacher-compact-mode', isTeacher);
+            if (isTeacher && !stylesheet) {
+                stylesheet = document.createElement('link');
+                stylesheet.id = 'ldd-teacher-compact-style';
+                stylesheet.rel = 'stylesheet';
+                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-compact2';
+                document.head.appendChild(stylesheet);
+            }
+        }
+
+        sync();
+        window.addEventListener('storage', sync);
+        document.addEventListener('visibilitychange', sync);
+        window.setInterval(sync, 2000);
+    }
+
     onReady(function () {
         document.body.classList.add('ldd-ui-v2');
         initPremiumMotion();
@@ -22,6 +64,7 @@
         };
 
         safeInit(ensureUpgradeAssets);
+        safeInit(installTeacherCompactMode);
         safeInit(installParentNavigationState);
         safeInit(installRoadmapTabAutoScroll);
         safeInit(enhanceTestCenter);
