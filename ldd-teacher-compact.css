@@ -1,4 +1,15 @@
 /* LDD English — compact teacher tools and teacher-only profile layout */
+body.ldd-teacher-compact-mode #create-student-account-btn{
+    right:14px!important;
+    bottom:14px!important;
+    min-height:35px;
+    padding:7px 11px!important;
+    border-radius:10px;
+    font-size:12px;
+    font-weight:750;
+    line-height:1.2;
+    box-shadow:0 4px 14px rgba(26,39,71,.15)!important;
+}
 body.ldd-teacher-compact-mode #ldd-teacher-accounts-btn{
     min-height:36px;
     padding:8px 12px;
@@ -88,6 +99,13 @@ body.ldd-teacher-compact-mode #profile-modal .profile-modal-actions{
 }
 
 @media(max-width:480px){
+    body.ldd-teacher-compact-mode #create-student-account-btn{
+        right:10px!important;
+        bottom:10px!important;
+        min-height:33px;
+        padding:6px 10px!important;
+        font-size:11.5px;
+    }
     body.ldd-teacher-compact-mode #bandwidth-manager-btn{
         right:10px!important;
         bottom:58px!important;
