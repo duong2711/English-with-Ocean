@@ -43,7 +43,8 @@
      const testId=norm(view.dataset.annotationTestId);
      const title=norm(view.querySelector('.ldd-mlh7-head h2')?.textContent)||'Bài tập lớp 7';
      if(!testId||!norm(root.textContent))return null;
-     return {root,view,title,key:'mlh7:'+testId,prefix:'mlh7'};
+     return {root,view,title,key:'mlh7:'+testId,prefix:'mlh7',
+       attemptId:root.id==='ldd-mlh7-text'?norm(view.dataset.annotationAttemptId):''};
    }
    if(id==='news-article-text'){
      const view=document.getElementById('news-article-panel');
@@ -140,14 +141,21 @@
  function draw(info){
    const s=state(info);
    if(!s||s.key!==info.key||currentRoot!==info.root)return;
-   const plain=[],noted=[];
+   const plain=[],noted=[],teacherPlain=[],teacherNoted=[];
    for(const a of s.items){
      const r=resolveRange(info.root,a);
      if(!r)continue;
      (a.kind==='note'?noted:plain).push(r);
    }
+   for(const a of (s.teacherItems||[])){
+     const r=resolveRange(info.root,a);
+     if(!r)continue;
+     (a.kind==='note'?teacherNoted:teacherPlain).push(r);
+   }
    setHighlights('ldd-test-saved-highlight',plain);
    setHighlights('ldd-test-saved-note',noted);
+   setHighlights('ldd-teacher-review-highlight',teacherPlain);
+   setHighlights('ldd-teacher-review-note',teacherNoted);
    updateNotesButton(info);
  }
  async function identity(){
@@ -159,11 +167,11 @@
    const uid=await identity();
    if(!uid)throw Error('Hãy đăng nhập để lưu đánh dấu và ghi chú.');
    let s=state(info);
-   if(s&&s.uid===uid&&s.key===info.key){
+   if(s&&s.uid===uid&&s.key===info.key&&s.attemptId===(info.attemptId||'')){
      if(s.loading)await s.loading;
      return s;
    }
-   s={uid,key:info.key,items:[],loading:null};
+   s={uid,key:info.key,attemptId:info.attemptId||'',items:[],teacherItems:[],loading:null};
    states.set(info.root.id,s);
    s.loading=(async()=>{
      const {data,error}=await db().from(TABLE)
@@ -173,6 +181,21 @@
      if(error)throw error;
      // Never replace a newer scope with an old asynchronous response.
      if(state(info)===s)s.items=data||[];
+     if(info.prefix==='mlh7'&&info.attemptId){
+       try{
+         const {data:teacherData,error:teacherError}=await db().rpc(
+           'get_grade7_book_test_teacher_annotations_for_student',
+           {p_attempt_id:info.attemptId}
+         );
+         if(teacherError)throw teacherError;
+         if(state(info)===s)s.teacherItems=(teacherData||[])
+           .filter(entry=>!entry.hidden_by_student)
+           .map(entry=>Object.assign({},entry,{author:'teacher'}));
+       }catch(error){
+         console.warn('[LDD annotations] teacher review marks:',error);
+         if(state(info)===s)s.teacherItems=[];
+       }
+     }
    })();
    try{await s.loading;}finally{s.loading=null;}
    if(state(info)===s)draw(info);
@@ -181,19 +204,26 @@
  async function refresh(root){
    const info=scope(root);
    if(!info){
-     if(currentRoot===root){currentRoot=null;setHighlights('ldd-test-saved-highlight',[]);setHighlights('ldd-test-saved-note',[]);}
+     if(currentRoot===root){currentRoot=null;
+       setHighlights('ldd-test-saved-highlight',[]);setHighlights('ldd-test-saved-note',[]);
+       setHighlights('ldd-teacher-review-highlight',[]);setHighlights('ldd-teacher-review-note',[]);
+     }
      return;
    }
    if(currentRoot!==root||state(info)?.key!==info.key){
      currentRoot=root;
      setHighlights('ldd-test-saved-highlight',[]);
      setHighlights('ldd-test-saved-note',[]);
+     setHighlights('ldd-teacher-review-highlight',[]);
+     setHighlights('ldd-teacher-review-note',[]);
    }
    try{await ensure(info);if(currentRoot===root)draw(info);}
    catch(e){
      if(currentRoot===root){
        setHighlights('ldd-test-saved-highlight',[]);
        setHighlights('ldd-test-saved-note',[]);
+       setHighlights('ldd-teacher-review-highlight',[]);
+       setHighlights('ldd-teacher-review-note',[]);
      }
      console.warn('[LDD annotations] restore:',e);
    }
@@ -284,12 +314,21 @@
      return !!pos&&pos.start<loc.end&&pos.end>loc.start;
    }).map(entry=>({entry,pos:anchors(info,resolveRange(info.root,entry))}));
  }
+ function overlappingTeacherHighlights(info,s,loc){
+   return (s?.teacherItems||[]).filter(entry=>{
+     if(entry.kind!=='highlight')return false;
+     const range=resolveRange(info.root,entry);
+     const pos=range&&anchors(info,range);
+     return !!pos&&pos.start<loc.end&&pos.end>loc.start;
+   }).map(entry=>({entry}));
+ }
  function isHighlighted(data){
    const root=rootFor(data?.range),info=scope(root);
    if(!info)return null; // Not a Supabase-backed reader.
    const s=state(info),loc=anchors(info,data.range);
    if(!s||s.key!==info.key||!loc)return false;
-   return overlappingHighlights(info,s,loc).length>0;
+   return overlappingHighlights(info,s,loc).length>0||
+     overlappingTeacherHighlights(info,s,loc).length>0;
  }
  async function highlightStatus(data){
    const root=rootFor(data?.range),info=scope(root);
@@ -297,7 +336,10 @@
    const loc=anchors(info,data.range);
    if(!loc)return false;
    const s=await ensure(info);
-   return s.key===info.key&&state(info)===s&&overlappingHighlights(info,s,loc).length>0;
+   return s.key===info.key&&state(info)===s&&(
+     overlappingHighlights(info,s,loc).length>0||
+     overlappingTeacherHighlights(info,s,loc).length>0
+   );
  }
  async function highlight(data){
    const root=rootFor(data?.range),info=scope(root);
@@ -310,6 +352,20 @@
      if(s.highlightBusy){toast('Đang lưu đánh dấu trước đó.');return true;}
      s.highlightBusy=true;
      try{
+       const teacherOverlaps=overlappingTeacherHighlights(info,s,loc);
+       if(teacherOverlaps.length&&info.prefix==='mlh7'&&info.attemptId){
+         for(const item of teacherOverlaps){
+           const {error}=await db().rpc('dismiss_grade7_book_test_teacher_annotation',{
+             p_attempt_id:info.attemptId,p_annotation_id:item.entry.id,p_hidden:true
+           });
+           if(error)throw error;
+         }
+         const hiddenIds=new Set(teacherOverlaps.map(item=>item.entry.id));
+         s.teacherItems=(s.teacherItems||[]).filter(item=>!hiddenIds.has(item.id));
+         draw(info);
+         toast('Đã bỏ highlight của giảng viên khỏi bài làm của bạn.');
+         return true;
+       }
        const overlaps=overlappingHighlights(info,s,loc);
        if(!overlaps.length){
          await insert(info,'highlight',data,null);
@@ -457,7 +513,7 @@
    const offset=noteCaretOffset(info,event);
    if(offset<0)return false;
    let match=null,bestDistance=Infinity;
-   for(const entry of s.items){
+   for(const entry of [...s.items,...(s.teacherItems||[])]){
      if(entry.kind!=='note'||!entry.note_text)continue;
      const range=resolveRange(info.root,entry);
      const loc=range&&anchors(info,range);
@@ -466,8 +522,38 @@
      if(distance<bestDistance){match=entry;bestDistance=distance;}
    }
    if(!match)return false;
-   showSavedNote(info,match,s);
+   if(match.author==='teacher')showTeacherSavedNote(info,match);
+   else showSavedNote(info,match,s);
    return true;
+ }
+ function showTeacherSavedNote(info,entry){
+   const m=modal(),body=m.querySelector('.ldd-annotation-body');
+   body.replaceChildren();
+   const h=document.createElement('h3');h.textContent='Ghi chú của giảng viên';body.appendChild(h);
+   const q=document.createElement('blockquote');q.textContent=entry.selected_text;body.appendChild(q);
+   const note=document.createElement('p');note.className='ldd-annotation-saved-note';
+   note.textContent=entry.note_text||'';body.appendChild(note);
+   m.hidden=false;
+ }
+ function teacherHighlightAtPoint(event){
+   const node=event?.target;
+   const el=node?.nodeType===1?node:node?.parentElement;
+   const root=el?.closest?.('#'+ROOTS.join(',#'));
+   if(!root)return null;
+   const info=scope(root);
+   const s=info&&state(info);
+   if(!info||info.prefix!=='mlh7'||!s||s.key!==info.key||s.loading)return null;
+   const offset=noteCaretOffset(info,event);
+   if(offset<0)return null;
+   for(const entry of (s.teacherItems||[])){
+     if(entry.kind!=='highlight')continue;
+     const range=resolveRange(info.root,entry);
+     const loc=range&&anchors(info,range);
+     if(!loc||offset<loc.start||offset>loc.end)continue;
+     return {text:entry.selected_text,range,partial:false,
+       context:entry.selected_text,source:info.title};
+   }
+   return null;
  }
  function boot(){
    // Remember the immutable article ID before the existing news click handler
@@ -825,7 +911,7 @@
    }
  }
 
- window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope(data),renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
+ window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlightAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope(data),renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
  else boot();
 })();
