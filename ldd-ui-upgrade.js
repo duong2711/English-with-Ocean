@@ -156,7 +156,7 @@
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261029-transcript-import1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261124-score-audit2');
         ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261201-note-click1');
-        ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261201-grade7-review1');
+        ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261201-grade7-review2');
         ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
         ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
         ensureScript('ldd-grade7-book-tests-unit3', 'ldd-grade7-book-tests-unit3.js?v=20261124-mlh7-1');
