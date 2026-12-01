@@ -1317,3 +1317,220 @@ body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel.is-race-fullscre
   body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-track,
   body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-lane{scroll-behavior:auto!important}
 }
+
+
+/* =========================================================
+   VISUAL POLISH — LDD INTRO + LÔ TÔ
+   Keep original layout and dimensions. Only paint and surfaces change.
+   ========================================================= */
+
+/* Remove the colored slab behind the greeting.
+   The Oci article card below it keeps its own theme-aware surface. */
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-intro {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-intro::before,
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-intro::after {
+  background:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+
+/* LÔ TÔ — use the same active game palette for every playing surface. */
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(#loto-panel,#loto-game-panel) {
+  background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
+  background-image:
+    radial-gradient(ellipse at 4% 0%,color-mix(in srgb,var(--game-accent) 10%,transparent),transparent 38%),
+    linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-ink)!important;
+  box-shadow:var(--game-shadow)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .grammar-panel-header {
+  border-bottom-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .grammar-panel-header :is(h3,p) {
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(#loto-roster-line,.loto-setup-screen,.loto-table-screen,.loto-admin-zone,.loto-player-block,.loto-end-screen) {
+  background:var(--game-panel)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-ink)!important;
+  box-shadow:var(--game-shadow)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.loto-setup-intro,.loto-random-hint,.loto-timer-custom-label,.loto-pick-status,.loto-answer-row label,.loto-admin-toggle,.loto-player-name,.loto-end-message) {
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-setup-intro strong {
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.loto-pick-card,.loto-pick-status,#loto-admin-status,.loto-random-row,.loto-answer-row,.loto-timer-controls,.loto-current-result,.loto-player-header,.loto-log) {
+  background:var(--game-panel-soft)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pick-card:not(.taken):hover {
+  background:var(--game-accent-soft)!important;
+  border-color:var(--game-accent)!important;
+  box-shadow:0 10px 22px color-mix(in srgb,var(--game-accent) 15%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pick-card.taken {
+  background:var(--success-light)!important;
+  border-color:var(--success)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pick-label,
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-admin-zone-header h4,
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-player-block h4 {
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pick-status {
+  color:var(--game-muted)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-admin-toggle {
+  background:var(--game-accent-soft)!important;
+  border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-strike-display {
+  background:var(--warning-light)!important;
+  border-color:var(--warning)!important;
+  color:var(--text)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-random-hint {
+  color:var(--game-muted)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.loto-pick-btn,.loto-action-btn) {
+  background:linear-gradient(115deg,var(--game-accent),var(--game-accent-strong))!important;
+  border-color:var(--game-accent)!important;
+  color:#fff!important;
+  box-shadow:0 6px 15px color-mix(in srgb,var(--game-accent) 22%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.loto-pick-btn,.loto-action-btn):hover:not(:disabled) {
+  filter:brightness(1.06)!important;
+  box-shadow:0 9px 20px color-mix(in srgb,var(--game-accent) 28%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-btn-secondary {
+  background:var(--game-accent-soft)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-accent-strong)!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-btn-secondary:hover:not(:disabled) {
+  background:var(--game-panel)!important;
+  border-color:var(--game-accent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(#loto-timer-custom-setup,#loto-timer-custom,#loto-answer-input) {
+  background:var(--game-panel)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-ink)!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(#loto-timer-custom-setup,#loto-timer-custom,#loto-answer-input):focus {
+  border-color:var(--game-accent)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--game-accent) 18%,transparent)!important;
+  outline:none!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-answer-input::placeholder {
+  color:var(--game-muted)!important;
+  opacity:.8!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pending-number {
+  background:var(--game-accent-soft)!important;
+  border-color:var(--game-accent)!important;
+  color:var(--game-accent-strong)!important;
+  box-shadow:0 4px 12px color-mix(in srgb,var(--game-accent) 12%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-row {
+  background:transparent!important;
+  border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-current-result {
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display {
+  background:linear-gradient(125deg,var(--game-accent),var(--game-accent-strong))!important;
+  border-color:var(--game-line)!important;
+  color:#fff!important;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--game-accent) 22%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.warning {
+  background:linear-gradient(125deg,#b7791f,#d69b35)!important;
+  border-color:#e6bd70!important;color:#fff!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.danger {
+  background:linear-gradient(125deg,#bd3546,#e05b67)!important;
+  border-color:#f0a0a8!important;color:#fff!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-player-header {
+  background:var(--game-accent-soft)!important;
+  border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-player-name {
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-player-badge {
+  background:var(--game-panel)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-sheet-grid {
+  background:transparent!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell {
+  background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-ink)!important;
+  box-shadow:0 3px 8px color-mix(in srgb,var(--text) 7%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell:hover:not(.marked):not(.disabled) {
+  background:var(--game-accent-soft)!important;
+  border-color:var(--game-accent)!important;
+  color:var(--game-accent-strong)!important;
+  box-shadow:0 5px 12px color-mix(in srgb,var(--game-accent) 18%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell.marked {
+  background:linear-gradient(135deg,var(--success),var(--success-dark))!important;
+  border-color:var(--success-dark)!important;
+  color:#fff!important;
+  box-shadow:0 4px 10px color-mix(in srgb,var(--success) 24%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell.wrong-pick {
+  background:linear-gradient(135deg,#e66a72,#c83d50)!important;
+  border-color:#c83d50!important;color:#fff!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-bingo-btn {
+  background:linear-gradient(115deg,var(--success),var(--success-dark))!important;
+  border-color:var(--success-dark)!important;color:#fff!important;
+  box-shadow:0 7px 16px color-mix(in srgb,var(--success) 24%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-answer-feedback {
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-end-screen {
+  background:
+    radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--game-accent) 12%,transparent),transparent 42%),
+    var(--game-panel)!important;
+  border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-end-message {
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-log {
+  background:var(--game-panel-soft)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-muted)!important;
+}
+
+/* Preserve meaning-coded result colors in every skin. */
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell.marked,
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell.wrong-pick,
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.warning,
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.danger {
+  text-shadow:none!important;
+}
