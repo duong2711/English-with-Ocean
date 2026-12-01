@@ -1112,23 +1112,100 @@
         const signature = JSON.stringify([userId(), rows]);
         if (host.dataset.rankSignature === signature) return;
         host.dataset.rankSignature = signature;
+        host._lddRankRows = rows.slice(0, 10);
         host.innerHTML = '';
         if (!rows.length) { host.innerHTML = '<p class="ldd-home-live-empty">Chưa có dữ liệu xếp hạng.</p>'; return; }
         const me = userId(), medals = ['🥇', '🥈', '🥉'];
-        rows.forEach(function (r, i) {
+        rows.slice(0, 10).forEach(function (r, i) {
             const item = document.createElement('div');
-            item.className = 'ldd-home-rank-row' + (me && String(r.user_id) === String(me) ? ' is-me' : '');
+            const userIdValue = String(r.user_id || '');
+            item.className = 'ldd-home-rank-row' + (me && userIdValue === String(me) ? ' is-me' : '');
+            item.dataset.userId = userIdValue;
             const name = String(r.display_name || 'Học viên');
-            item.innerHTML = '<span class="ldd-home-rank-pos"></span><span class="ldd-home-rank-avatar"></span><span class="ldd-home-rank-name"></span><strong class="ldd-home-rank-score"></strong>';
+            item.innerHTML =
+              '<span class="ldd-home-rank-pos"></span>' +
+              '<div class="ldd-home-rank-profile">' +
+                '<span class="ldd-home-rank-avatar"><span class="ldd-home-rank-fallback"></span></span>' +
+                '<span class="ldd-home-rank-name"></span>' +
+              '</div>' +
+              '<strong class="ldd-home-rank-score"></strong>';
             item.querySelector('.ldd-home-rank-pos').textContent = medals[i] || String(i + 1);
             const avatar = item.querySelector('.ldd-home-rank-avatar');
-            if (r.avatar_url) { const img = document.createElement('img'); img.src = r.avatar_url; img.alt = ''; img.loading = 'lazy'; avatar.appendChild(img); }
-            else avatar.textContent = name.trim() ? name.trim()[0].toUpperCase() : '?';
-            item.querySelector('.ldd-home-rank-name').textContent = name + (me && String(r.user_id) === String(me) ? ' (Bạn)' : '');
+            const fallback = avatar.querySelector('.ldd-home-rank-fallback');
+            fallback.textContent = name.trim() ? name.trim()[0].toUpperCase() : '?';
+            if (r.avatar_url) {
+              const img = document.createElement('img');
+              img.src = r.avatar_url;
+              img.alt = '';
+              img.loading = 'lazy';
+              avatar.insertBefore(img, fallback);
+              fallback.hidden = true;
+            }
+            item.querySelector('.ldd-home-rank-name').textContent = name + (me && userIdValue === String(me) ? ' (Bạn)' : '');
             item.querySelector('.ldd-home-rank-score').textContent = Math.round(Number(r.diligence_score || 0)) + ' điểm';
             host.appendChild(item);
         });
+        applyLeaderboardCosmetics(host, host._lddRankRows, signature);
     }
+
+    function applyLeaderboardCosmetics(host, rows, signature) {
+        const shop = window.LDDRewardShop;
+        if (!shop || typeof shop.getLeaderboardCosmetics !== 'function') return;
+        shop.getLeaderboardCosmetics(rows).then(function (looks) {
+            if (!host || !host.isConnected || host.dataset.rankSignature !== signature) return;
+            (rows || []).forEach(function (entry) {
+                const userIdValue = String(entry.user_id || '');
+                if (!userIdValue) return;
+                const row = Array.from(host.querySelectorAll('.ldd-home-rank-row')).find(function (el) {
+                    return el.dataset.userId === userIdValue;
+                });
+                if (!row) return;
+                const look = looks && looks[userIdValue] || {};
+                const avatar = row.querySelector('.ldd-home-rank-avatar');
+                const profile = row.querySelector('.ldd-home-rank-profile');
+                if (look.avatar && look.avatar.asset_url && avatar) {
+                    let overlay = avatar.querySelector('.ldd-shop-board-avatar-overlay');
+                    if (!overlay) {
+                        overlay = document.createElement('img');
+                        overlay.className = 'ldd-shop-board-avatar-overlay';
+                        overlay.alt = '';
+                        overlay.setAttribute('aria-hidden', 'true');
+                        avatar.appendChild(overlay);
+                    }
+                    overlay.onerror = function () {
+                        overlay.remove();
+                        avatar.classList.remove('ldd-shop-board-avatar-host');
+                        const base = avatar.querySelector(':scope > img:not(.ldd-shop-board-avatar-overlay)');
+                        const fallback = avatar.querySelector('.ldd-home-rank-fallback');
+                        if (base) base.style.visibility = '';
+                        if (fallback && !base) fallback.hidden = false;
+                    };
+                    overlay.src = String(look.avatar.asset_url).startsWith('http')
+                      ? look.avatar.asset_url
+                      : '/' + String(look.avatar.asset_url).replace(/^\/+/, '');
+                    const base = avatar.querySelector(':scope > img:not(.ldd-shop-board-avatar-overlay)');
+                    if (base) base.style.visibility = 'hidden';
+                    const fallback = avatar.querySelector('.ldd-home-rank-fallback');
+                    if (fallback) fallback.hidden = true;
+                    avatar.classList.add('ldd-shop-board-avatar-host');
+                }
+                if (profile && look.frame_key) {
+                    const frameClass = 'ldd-shop-board-frame-' + look.frame_key;
+                    if (/^(aurora|neon-wave|golden-laurel|rainbow-spark)$/.test(look.frame_key)) {
+                        profile.classList.add(frameClass);
+                    }
+                }
+            });
+        }).catch(function () {});
+    }
+
+    document.addEventListener('ldd:shop-cosmetics-changed', function () {
+        const host = document.getElementById('ldd-home-leaderboard');
+        if (host && Array.isArray(host._lddRankRows)) {
+            host.dataset.rankSignature = '';
+            renderRank(host, host._lddRankRows);
+        }
+    });
 
     function badgeCount(el) {
         if (!el || window.getComputedStyle(el).display === 'none') return 0;
