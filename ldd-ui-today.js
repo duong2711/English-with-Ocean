@@ -1145,67 +1145,25 @@
             item.querySelector('.ldd-home-rank-score').textContent = Math.round(Number(r.diligence_score || 0)) + ' điểm';
             host.appendChild(item);
         });
-        applyLeaderboardCosmetics(host, host._lddRankRows, signature);
+        applyLeaderboardCosmetics(host, host._lddRankRows);
     }
 
-    function applyLeaderboardCosmetics(host, rows, signature) {
+    function applyLeaderboardCosmetics(host, rows) {
         const shop = window.LDDRewardShop;
-        if (!shop || typeof shop.getLeaderboardCosmetics !== 'function') return;
-        shop.getLeaderboardCosmetics(rows).then(function (looks) {
-            if (!host || !host.isConnected || host.dataset.rankSignature !== signature) return;
-            (rows || []).forEach(function (entry) {
-                const userIdValue = String(entry.user_id || '');
-                if (!userIdValue) return;
-                const row = Array.from(host.querySelectorAll('.ldd-home-rank-row')).find(function (el) {
-                    return el.dataset.userId === userIdValue;
-                });
-                if (!row) return;
-                const look = looks && looks[userIdValue] || {};
-                const avatar = row.querySelector('.ldd-home-rank-avatar');
-                const profile = row.querySelector('.ldd-home-rank-profile');
-                if (look.avatar && look.avatar.asset_url && avatar) {
-                    let overlay = avatar.querySelector('.ldd-shop-board-avatar-overlay');
-                    if (!overlay) {
-                        overlay = document.createElement('img');
-                        overlay.className = 'ldd-shop-board-avatar-overlay';
-                        overlay.alt = '';
-                        overlay.setAttribute('aria-hidden', 'true');
-                        avatar.appendChild(overlay);
-                    }
-                    overlay.onerror = function () {
-                        overlay.remove();
-                        avatar.classList.remove('ldd-shop-board-avatar-host');
-                        const base = avatar.querySelector(':scope > img:not(.ldd-shop-board-avatar-overlay)');
-                        const fallback = avatar.querySelector('.ldd-home-rank-fallback');
-                        if (base) base.style.visibility = '';
-                        if (fallback && !base) fallback.hidden = false;
-                    };
-                    overlay.src = String(look.avatar.asset_url).startsWith('http')
-                      ? look.avatar.asset_url
-                      : '/' + String(look.avatar.asset_url).replace(/^\/+/, '');
-                    const base = avatar.querySelector(':scope > img:not(.ldd-shop-board-avatar-overlay)');
-                    if (base) base.style.visibility = 'hidden';
-                    const fallback = avatar.querySelector('.ldd-home-rank-fallback');
-                    if (fallback) fallback.hidden = true;
-                    avatar.classList.add('ldd-shop-board-avatar-host');
-                }
-                if (profile && look.frame_key) {
-                    const frameClass = 'ldd-shop-board-frame-' + look.frame_key;
-                    if (/^(aurora|neon-wave|golden-laurel|rainbow-spark)$/.test(look.frame_key)) {
-                        profile.classList.add(frameClass);
-                    }
-                }
-            });
-        }).catch(function () {});
+        if (!shop || typeof shop.applyLeaderboardLooks !== 'function') return;
+        shop.applyLeaderboardLooks(host, rows);
     }
 
-    document.addEventListener('ldd:shop-cosmetics-changed', function () {
-        const host = document.getElementById('ldd-home-leaderboard');
-        if (host && Array.isArray(host._lddRankRows)) {
-            host.dataset.rankSignature = '';
-            renderRank(host, host._lddRankRows);
-        }
-    });
+    function refreshAllLeaderboardCosmetics() {
+        document.querySelectorAll('.ldd-home-leaderboard').forEach(function (host) {
+            if (Array.isArray(host._lddRankRows)) {
+                applyLeaderboardCosmetics(host, host._lddRankRows);
+            }
+        });
+    }
+
+    document.addEventListener('ldd:shop-ready', refreshAllLeaderboardCosmetics);
+    document.addEventListener('ldd:shop-cosmetics-changed', refreshAllLeaderboardCosmetics);
 
     function badgeCount(el) {
         if (!el || window.getComputedStyle(el).display === 'none') return 0;
