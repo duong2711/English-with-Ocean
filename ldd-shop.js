@@ -127,6 +127,7 @@
     state.loadedUser = null;
     state.previewSkin = null;
     applyEquipped();
+    updateAdminPanel();
   }
 
   async function refresh(forceCatalog) {
