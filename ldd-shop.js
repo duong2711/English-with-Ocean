@@ -375,14 +375,9 @@
     });
   }
 
-  function openShopFromProfile(event) {
+  function openShopFromAccountMenu(event) {
     if (event && typeof event.preventDefault === 'function') event.preventDefault();
 
-    const modal = $('profile-modal');
-    if (modal) {
-      modal.style.display = 'none';
-      modal.classList.remove('ldd-profile-prefetching');
-    }
     const menu = $('account-menu');
     if (menu) menu.classList.remove('open');
 
@@ -393,9 +388,6 @@
     const navigation = window.LDDNavigation;
     if (navigation && typeof navigation.goToTab === 'function') {
       navigation.goToTab(TAB_ID, { smooth: false });
-    } else {
-      const navButton = document.querySelector('#header-tabs-nav .main-tab-btn[data-main-target="' + TAB_ID + '"]');
-      if (navButton) navButton.click();
     }
 
     document.querySelectorAll('#inside > .main-tab-content').forEach(function (panel) {
@@ -417,60 +409,38 @@
     refresh(false);
   }
 
-  function ensureProfileShopButton() {
-    const modal = $('profile-modal');
-    if (!modal) return;
+  function ensureNavigation() {
+    // The shop belongs in the account menu, not in the profile or main tab bar.
+    const profileModal = $('profile-modal');
+    if (profileModal) {
+      const oldProfileLink = profileModal.querySelector('#ldd-profile-shop-link');
+      if (oldProfileLink) oldProfileLink.remove();
+      profileModal.querySelectorAll('.ldd-profile-shop-link').forEach(function (button) { button.remove(); });
+    }
 
-    const candidates = Array.from(modal.querySelectorAll('button, a, [role="button"]'));
-    let button = modal.querySelector('#ldd-profile-shop-link') || candidates.find(function (node) {
-      return /(?:điểm chăm chỉ|cửa hàng điểm chăm chỉ)/i.test(String(node.textContent || '').replace(/\s+/g, ' ').trim());
-    });
+    const header = $('header-tabs-nav');
+    if (header) {
+      header.querySelectorAll('.ldd-shop-nav-btn, [data-main-target="' + TAB_ID + '"]').forEach(function (button) {
+        if (button.classList.contains('ldd-shop-nav-btn') || button.textContent.includes('Cửa hàng điểm chăm chỉ')) button.remove();
+      });
+    }
 
-    // Reuse the old "Điểm chăm chỉ" profile shortcut instead of leaving
-    // a second button that still scrolls to the points section.
-    candidates.forEach(function (node) {
-      if (node !== button && /(?:điểm chăm chỉ|cửa hàng điểm chăm chỉ)/i.test(String(node.textContent || '').replace(/\s+/g, ' ').trim())) {
-        node.remove();
-      }
-    });
+    const menu = $('account-menu');
+    if (!menu) return;
 
+    let button = menu.querySelector('#ldd-shop-account-link');
     if (!button) {
       button = document.createElement('button');
-      const section = $('profile-leaderboard-section');
-      const list = $('profile-leaderboard-list');
-      if (section && list && list.parentElement === section) list.insertAdjacentElement('afterend', button);
-      else if (section) section.appendChild(button);
-      else {
-        const actions = modal.querySelector('.profile-modal-actions');
-        (actions || modal.querySelector('.profile-modal-box') || modal).appendChild(button);
-      }
+      button.type = 'button';
+      button.id = 'ldd-shop-account-link';
+      button.className = 'account-menu-item ldd-shop-account-link';
+      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
+      button.setAttribute('aria-label', 'Mở cửa hàng điểm chăm chỉ');
+      menu.appendChild(button);
     }
-
-    button.type = 'button';
-    button.id = 'ldd-profile-shop-link';
-    button.classList.add('profile-btn-primary', 'main-tab-btn', 'ldd-profile-shop-link');
-    button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
-    button.dataset.mainTarget = TAB_ID;
-    button.setAttribute('aria-label', 'Mở cửa hàng điểm chăm chỉ');
     if (button.dataset.lddShopNavigationBound !== '1') {
       button.dataset.lddShopNavigationBound = '1';
-      button.addEventListener('click', openShopFromProfile);
-    }
-  }
-
-  function ensureNavigation() {
-    const header = $('header-tabs-nav');
-    if (header && !header.querySelector('[data-main-target="' + TAB_ID + '"]')) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'header-tab-btn main-tab-btn ldd-shop-nav-btn';
-      button.dataset.mainTarget = TAB_ID;
-      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
-      header.appendChild(button);
-    }
-    const menu = $('account-menu');
-    if (menu) {
-      menu.querySelectorAll('.ldd-shop-account-link').forEach(function (button) { button.remove(); });
+      button.addEventListener('click', openShopFromAccountMenu);
     }
   }
 
@@ -986,7 +956,6 @@
     if (!$('inside')) return;
     ensureTab();
     ensureNavigation();
-    ensureProfileShopButton();
     installShopTabIsolation();
     const shopTab = $(TAB_ID);
     const exitPreviewButton = $('ldd-shop-exit-preview');
