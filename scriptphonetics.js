@@ -1362,7 +1362,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // [MỚI] Vẽ lại lịch theo đúng chế độ xem (giảng viên thấy đầy đủ, học viên thấy
             // đã thu gọn khung giờ trống) ngay khi biết chắc đây là tài khoản giảng viên hay
             // học viên (isTeacher vừa được xác định ở trên).
-            if (typeof window.__lichHocRedraw === 'function') window.__lichHocRedraw();
+            // Heavy secondary redraw is deferred so the login screen can appear first.
+            setTimeout(() => {
+                if (typeof window.__lichHocRedraw === 'function') window.__lichHocRedraw();
+            }, 0);
             // [MỚI] Kiểm tra ngay xem có bài kiểm tra riêng nào chưa làm để hiện badge + thông báo
             lastKnownUnfinishedCtestCount = null; // mỗi lần đăng nhập mới, tính lại từ đầu
             refreshCtestBadge();
@@ -1372,7 +1375,12 @@ document.addEventListener('DOMContentLoaded', () => {
             refreshPhoneticsGradingBadge();
             // [MỚI] Tương tự cho ghi âm luyện nói (5 dạng bài ở tab "🗣️ Nói") — xem khối
             // "HỆ THỐNG GỬI GHI ÂM LUYỆN NÓI CHO GIẢNG VIÊN CHẤM".
-            if (typeof window.refreshSpeakingGradingBadge === 'function') window.refreshSpeakingGradingBadge();
+            // Badge refresh is non-critical to logout; defer it off the auth callback.
+            setTimeout(() => {
+                if (typeof window.refreshSpeakingGradingBadge === 'function') {
+                    window.refreshSpeakingGradingBadge();
+                }
+            }, 0);
             // [EGRESS] Không chạy toàn bộ phép tính Thành tựu ngay lúc đăng nhập. Hàm này
             // đọc nhiều bảng cùng lúc; Hồ sơ và các thao tác làm thay đổi tiến độ vẫn gọi nó
             // đúng lúc cần, còn một nhịp nền thưa hơn sẽ đồng bộ điểm theo thời gian học.
@@ -1490,11 +1498,14 @@ document.addEventListener('DOMContentLoaded', () => {
             pauseAllYoutubeVideos(); // [MỚI] Dừng video YouTube (nếu có) khi đăng xuất
             
             // Xóa trạng thái hoàn thành trên giao diện khi đăng xuất
-            symbols.forEach(symbolElement => {
-                symbolElement.classList.remove('completed');
-                const iconElement = symbolElement.querySelector('.completion-status-icon');
-                if (iconElement) iconElement.textContent = '☐';
-            });
+            // Reset the potentially large phonetics list after the login UI is visible.
+            setTimeout(() => {
+                symbols.forEach(symbolElement => {
+                    symbolElement.classList.remove('completed');
+                    const iconElement = symbolElement.querySelector('.completion-status-icon');
+                    if (iconElement) iconElement.textContent = '☐';
+                });
+            }, 0);
 
             // Dọn sạch dữ liệu ghi âm cũ trên màn hình khi đăng xuất
             commentsList.innerHTML = '';
