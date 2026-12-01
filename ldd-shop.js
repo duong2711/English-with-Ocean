@@ -929,12 +929,23 @@
         updateAdminPanel();
         if (userId && userId !== state.loadedUser) refresh(false);
         else if (!userId) {
+          // Invalidate any shop request started before logout so it cannot re-apply
+          // the previous account's cosmetics after the session has ended.
+          ++state.request;
+          state.loading = false;
           state.loadedUser = null;
           state.previewSkin = null;
           state.owned.clear();
           state.equipped = {};
           state.balance = state.earned = state.spent = 0;
-          applyEquipped();
+
+          // Keep the current page skin during logout. Removing data-ldd-web-skin
+          // here invalidates the skin stylesheet across the entire document and can
+          // trigger an expensive full-page style recalculation on mobile. The next
+          // authenticated user's refresh() calls applyEquipped() and replaces or
+          // removes the skin using that user's own inventory.
+          applyAvatar(null);
+          applyNameFrame(null);
           updateAdminPanel();
         }
       }).observe(account, {attributes:true,attributeFilter:['style','class']});
