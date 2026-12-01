@@ -1072,3 +1072,73 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(.vocab-race-finish>p,.voca
     transition:none!important;
   }
 }
+
+
+/* Final pass: containers and secondary controls around the active game boards. */
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-hud,.vocab-race-controls,.vocab-race-score-strip,
+  .vocab-race-control-center,.vocab-race-lobby-actions,
+  .shooter-hud,.shooter-scoreboard,.shooter-controls,.shooter-mobile-toolbar,.shooter-keyboard,
+  .ldd-cloud-room-top,.ldd-cloud-round-head,.ldd-cloud-scores,.ldd-cloud-actions,
+  .loto-admin-zone-header,.loto-sheets-row,.loto-log,
+  .ldd-film-controls,.ldd-film-actions,.ldd-film-action-group,
+  .ldd-film-caption-actions,.ldd-film-caption-translation,.ldd-film-caption-feedback
+){
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside :is(.vocab-race-controls,.vocab-race-score-strip){
+  background:var(--game-panel-soft)!important;border:1px solid var(--game-line)!important;
+  border-radius:16px!important;padding:9px!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-control-center :is(strong,small){color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside .vocab-race-mini-score{
+  background:var(--game-panel)!important;border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel :is(.shooter-scoreboard,.shooter-controls,.shooter-keyboard){
+  background:var(--game-panel-soft)!important;border:1px solid var(--game-line)!important;
+  border-radius:14px!important;padding:8px!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-mobile-toolbar{
+  background:var(--game-panel-soft)!important;color:var(--game-ink)!important;
+  border-radius:9px!important;padding:4px 8px!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-mobile-toolbar button{
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-keyboard{
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-keyrow{background:transparent!important}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel :is(.ldd-cloud-room-top,.ldd-cloud-round-head,.ldd-cloud-scores,.ldd-cloud-actions){
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel #ldd-cloud-round,
+body[data-ldd-web-skin] #inside #ldd-cloud-panel #ldd-cloud-topic-label,
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-room-top strong{
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.loto-admin-zone-header,.loto-sheets-row,.loto-log){
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display{
+  background:var(--game-accent-soft)!important;color:var(--game-accent-strong)!important;
+  border:1px solid var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.warning{
+  background:#fff3d8!important;color:#95610c!important;border-color:#efd39a!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.danger{
+  background:#fff0f1!important;color:#a32938!important;border-color:#efb3ba!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-bingo-btn{
+  background:linear-gradient(110deg,var(--success),var(--success-dark))!important;color:#fff!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.ldd-film-controls,.ldd-film-actions,.ldd-film-action-group,.ldd-film-caption-actions){
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-feedback{
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-translation{
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
