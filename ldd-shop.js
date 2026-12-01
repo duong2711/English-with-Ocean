@@ -380,12 +380,14 @@
       header.appendChild(button);
     }
     const menu = $('account-menu');
-    if (menu && !menu.querySelector('[data-main-target="' + TAB_ID + '"]')) {
+    if (menu && !menu.querySelector('.ldd-shop-account-link')) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'account-menu-item main-tab-btn ldd-shop-account-link';
-      button.dataset.mainTarget = TAB_ID;
-      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
+      button.className = 'account-menu-item ldd-shop-account-link';
+      button.textContent = '🔥 Điểm chăm chỉ';
+      button.addEventListener('click', function () {
+        openProfilePoints();
+      });
       const profile = $('open-profile-btn');
       if (profile && profile.parentNode === menu) profile.insertAdjacentElement('afterend', button);
       else menu.insertBefore(button, menu.firstChild);
@@ -501,14 +503,27 @@
     if (!isVisible) openButton.click();
 
     const scrollToPoints = function () {
+      if (window.getComputedStyle(modal).display === 'none' || !modal.getClientRects().length) return;
       const section = $('profile-leaderboard-section') || $('profile-achievements-section');
-      if (!section || !modal.getClientRects().length) return;
+      if (!section) return;
+
+      // Scroll the profile's own scroll container, not the page behind the modal.
       section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const box = modal.querySelector('.profile-modal-box');
+      if (box) {
+        const sectionTop = section.getBoundingClientRect().top;
+        const boxTop = box.getBoundingClientRect().top;
+        const desiredTop = Math.max(0, box.scrollTop + sectionTop - boxTop - 14);
+        box.scrollTo({ top: desiredTop, behavior: 'smooth' });
+      }
     };
+
+    [120, 360, 700].forEach(function (delay) {
+      setTimeout(scrollToPoints, delay);
+    });
     requestAnimationFrame(function () {
       requestAnimationFrame(scrollToPoints);
     });
-    setTimeout(scrollToPoints, 350);
   }
 
   function rarityLabel(value) {
