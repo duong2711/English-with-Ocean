@@ -100,6 +100,25 @@
   color:var(--text-light);
   font-size:.65rem;
 }
+#tab-cua-hang .ldd-shop-balance-link {
+  align-self:flex-start;
+  border:0;
+  padding:5px 0 0;
+  color:var(--primary);
+  background:transparent;
+  font:inherit;
+  font-size:.72rem;
+  font-weight:800;
+  text-align:left;
+  cursor:pointer;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+#tab-cua-hang .ldd-shop-balance-link:focus-visible {
+  outline:2px solid var(--primary);
+  outline-offset:3px;
+  border-radius:4px;
+}
 #tab-cua-hang .ldd-shop-promise {
   display:flex;
   align-items:center;
