@@ -10,6 +10,7 @@ const view=fs.readFileSync(path.join(base,'ldd-grade7-book-tests.js'),'utf8');
 const css=fs.readFileSync(path.join(base,'ldd-grade7-book-tests.css'),'utf8');
 const actions=fs.readFileSync(path.join(base,'ldd-text-actions.js'),'utf8');
 const annotations=fs.readFileSync(path.join(base,'ldd-test-annotations.js'),'utf8');
+const sql=fs.readFileSync(path.join(base,'whisper_word_reports_setup.sql'),'utf8');
 const scope={window:{}};
 for(const file of ['ldd-grade7-book-tests-data.js','ldd-grade7-book-tests-unit2.js',...Array.from({length:10},(_,i)=>'ldd-grade7-book-tests-unit'+(i+3)+'.js'),'ldd-grade7-book-tests-source-links.js'])
   vm.runInNewContext(fs.readFileSync(path.join(base,file),'utf8'),scope);
@@ -31,11 +32,11 @@ test('assets for exam, two-action menu and persisted annotations are cache-versi
   for(let unit=3;unit<=12;unit++)
     assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
-  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261124-mlh7-annotation-stable3/);
+  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261201-inline-teacher-notes1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261124-mlh7-annotation-stable3/);
-  assert.match(boot,/ldd-text-actions\.js\?v=20261124-mlh7-all12-final2/);
-  assert.match(boot,/ldd-test-annotations\.js\?v=20261124-mlh7-annotations1/);
-  assert.match(page,/ldd-ui-upgrade\.js\?v=20261124-[A-Za-z0-9_-]+/);
+  assert.match(boot,/ldd-text-actions\.js\?v=20261201-note-click1/);
+  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-grade7-review1/);
+  assert.match(page,/ldd-ui-upgrade\.js\?v=20261201-grade7-review1/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{
   assert.equal(book.units.length,12);
@@ -106,6 +107,23 @@ test('teacher reviews individual items, overrides machine marks and publishes fe
   assert.match(view,/status:publish\|\|state\.published\?'published':'draft'/);
   assert.match(view,/Công bố điểm cho học viên/);
   assert.match(view,/ctx\.review\?\.overall_feedback/);
+});
+
+test('teacher review supports per-attempt inline highlight and notes on the exact student question sheet',()=>{
+  assert.match(view,/body\.id='ldd-mlh7-teacher-review'/);
+  assert.match(view,/body\.dataset\.annotationTestKey='mlh7-review:'\+attempt\.id/);
+  assert.match(view,/body\.dataset\.annotationRootId='ldd-mlh7-teacher-review'/);
+  assert.match(view,/const previewCtx=\{test,answers:studentAnswers,submitted:true\}/);
+  assert.match(view,/sourceContent\.setAttribute\('data-ldd-text-actions',''\)/);
+  assert.match(view,/sec\.questions\.forEach\(\(q,i\)=>section\.append\(renderQuestion\(sec,q,i,previewCtx\)\)\)/);
+  assert.match(view,/LDDTestAnnotations\?\.renderTeacherInline/);
+  assert.match(annotations,/get_grade7_book_test_annotations_for_teacher/);
+  assert.match(annotations,/host\.dataset\.annotationAttemptId/);
+  assert.match(annotations,/host\.dataset\.annotationTestKey/);
+  assert.match(annotations,/#ldd-mlh7-teacher-review\[data-ldd-teacher-review="true"\]/);
+  assert.match(sql,/private\.get_grade7_book_test_annotations_for_teacher/);
+  assert.match(sql,/a\.status='submitted'/);
+  assert.match(sql,/grant execute on function public\.get_grade7_book_test_annotations_for_teacher\(uuid\) to authenticated/);
 });
 
 test('all remaining units contain the original scanned test and a keyed answer sheet',()=>{
