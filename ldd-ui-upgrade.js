@@ -15,6 +15,8 @@
         const projectRef = 'ywqbaksmmtvwbojcgsdd';
         const teacherEmail = 'lddbaiu@gmail.com';
         const teacherId = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
+        let stylesheet = null;
+        let dock = null;
 
         function hasTeacherSession() {
             try {
@@ -26,7 +28,7 @@
 
                 const payloadPart = session.access_token.split('.')[1]
                     .replace(/-/g, '+').replace(/_/g, '/');
-                const payload = JSON.parse(atob(payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '=')));
+                const payload = JSON.parse(payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '='));
                 const email = String((session.user && session.user.email) || payload.email || '').toLowerCase();
                 return email === teacherEmail && payload.sub === teacherId;
             } catch (_) {
@@ -34,7 +36,39 @@
             }
         }
 
-        let stylesheet = null;
+        function ensureDock() {
+            if (dock && dock.isConnected) return dock;
+            dock = document.getElementById('ldd-teacher-tools-dock');
+            if (!dock) {
+                dock = document.createElement('div');
+                dock.id = 'ldd-teacher-tools-dock';
+                dock.setAttribute('role', 'group');
+                dock.setAttribute('aria-label', 'Công cụ giảng viên');
+                document.body.appendChild(dock);
+            }
+            return dock;
+        }
+
+        function compactButton(button, id, label, title) {
+            if (!button) return;
+            button.title = title;
+            button.setAttribute('aria-label', title);
+            if (button.textContent.trim() !== label) button.textContent = label;
+            const host = ensureDock();
+            if (button.parentNode !== host) host.appendChild(button);
+        }
+
+        function organizeTools() {
+            if (!document.body) return;
+            const create = document.getElementById('create-student-account-btn');
+            const quota = document.getElementById('bandwidth-manager-btn');
+            const report = document.querySelector('.ldd-whisper-admin-launch');
+
+            compactButton(create, 'create-student-account-btn', '＋ Tài khoản', 'Tạo tài khoản học viên');
+            compactButton(quota, 'bandwidth-manager-btn', '📊 Hạn mức', 'Xem hạn mức và băng thông');
+            compactButton(report, 'ldd-whisper-admin-launch', '🎙 Báo cáo', 'Báo cáo phát âm của học viên');
+        }
+
         function sync() {
             const isTeacher = hasTeacherSession();
             document.body.classList.toggle('ldd-teacher-compact-mode', isTeacher);
@@ -42,11 +76,14 @@
                 stylesheet = document.createElement('link');
                 stylesheet.id = 'ldd-teacher-compact-style';
                 stylesheet.rel = 'stylesheet';
-                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-compact3';
+                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-dock1';
                 document.head.appendChild(stylesheet);
             }
+            organizeTools();
         }
 
+        const observer = new MutationObserver(organizeTools);
+        observer.observe(document.body, { childList: true, subtree: true });
         sync();
         window.addEventListener('storage', sync);
         document.addEventListener('visibilitychange', sync);
