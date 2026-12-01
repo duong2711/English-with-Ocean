@@ -10,7 +10,7 @@ body.ldd-teacher-compact-mode #create-student-account-btn{
     line-height:1.2;
     box-shadow:0 4px 14px rgba(26,39,71,.15)!important;
 }
-body.ldd-teacher-compact-mode #ldd-teacher-accounts-btn{
+body.ldd-teacher-compact-mode #account-menu .account-menu-item-teacher{
     min-height:36px;
     padding:8px 12px;
     border-radius:9px;
