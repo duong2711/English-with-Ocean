@@ -314,32 +314,6 @@
         });
     }
 
-    // Auth callbacks must not start Supabase RPC calls directly. Capture the
-    // active rooms now, then send the presence updates after the callback returns.
-    function markAllAwayAfterAuth() {
-        const activeRooms = [contexts.loto, contexts.race]
-            .filter(function (ctx) { return ctx.participant && ctx.roomKey; })
-            .map(function (ctx) { return { game: ctx.game, roomKey: String(ctx.roomKey) }; });
-        if (!activeRooms.length) return;
-
-        setTimeout(function () {
-            activeRooms.forEach(function (room) {
-                try {
-                    sb.rpc('game_presence_touch', {
-                        p_game_type: room.game,
-                        p_room_key: room.roomKey,
-                        p_visible: false
-                    }).then(function (result) {
-                        const error = result && result.error;
-                        if (error && !/not_participant/i.test(String(error.message || ''))) {
-                            console.warn('[Game lifecycle] presence update failed:', error.message || error);
-                        }
-                    }).catch(function () {});
-                } catch (_) {}
-            });
-        }, 0);
-    }
-
     function bindStateEvents() {
         document.addEventListener('ldd:loto-state', function (e) {
             applyLotoState(e.detail || null);
@@ -364,6 +338,15 @@
         });
 
         window.addEventListener('pagehide', markAllAway, { capture: true });
+
+        // Send the away signal while the current JWT is still available. This
+        // request is fire-and-forget; it does not delay the actual sign-out.
+        document.addEventListener('click', function (event) {
+            const target = event.target && event.target.closest
+                ? event.target.closest('#logout-btn, [data-action="logout"]')
+                : null;
+            if (target) markAllAway();
+        }, true);
 
         // Internal navigation can hide a game panel without changing the browser tab.
         setInterval(function () {
@@ -403,7 +386,7 @@
         bindVisibility();
 
         sb.auth.onAuthStateChange(function (event, nextSession) {
-            if (event === 'SIGNED_OUT') markAllAwayAfterAuth();
+            // No Supabase RPC in the auth callback. Logout click already sent the away signal.
             currentUser = nextSession && nextSession.user ? nextSession.user : null;
             if (!currentUser) {
                 contexts.loto.participant = false;
