@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261124-daily-goals4');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261124-daily-goals4');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261201-rank-cosmetics1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261201-rank-cosmetics1');
     }
 
     function ensureStyle(id, href) {
