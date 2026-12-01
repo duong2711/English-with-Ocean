@@ -496,42 +496,41 @@
 #tab-cua-hang .ldd-shop-frame-preview-name {flex:1;min-width:0;white-space:nowrap;}
 #tab-cua-hang .ldd-shop-frame-preview-caret {flex:none;color:var(--text-muted);font-size:.72rem;}
 
-/* The same four frames wrap the complete account area in the live header. */
-#account-area[class*="ldd-shop-name-frame-"] {
-  display:flex;
-  align-items:center;
-  padding:3px;
-  border:1px solid transparent;
-  border-radius:25px;
-  transition:box-shadow .2s ease,filter .2s ease,background .2s ease;
+/* Put the cosmetic frame around the clickable account button only.
+   The dropdown menu and the surrounding account container stay untouched. */
+#account-trigger[class*="ldd-shop-name-frame-"],
+#account-burger[class*="ldd-shop-name-frame-"] {
+  border:2px solid transparent!important;
+  transition:box-shadow .2s ease,filter .2s ease,background .2s ease,border-color .2s ease;
 }
-#account-area[class*="ldd-shop-name-frame-"] :is(.account-trigger,.account-burger) {
-  background:transparent!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
+#account-trigger.ldd-shop-name-frame-aurora,
+#account-burger.ldd-shop-name-frame-aurora {
+  border-color:#6fd2d1!important;
+  background:linear-gradient(110deg,rgba(111,210,209,.20),rgba(142,127,255,.18))!important;
+  box-shadow:0 0 0 2px rgba(111,210,209,.12),0 0 13px rgba(100,181,255,.22)!important;
 }
-#account-area[class*="ldd-shop-name-frame-"] .account-trigger:hover {background:transparent!important;}
-#account-area.ldd-shop-name-frame-aurora {
-  border-color:#6fd2d1;
-  background:linear-gradient(110deg,rgba(111,210,209,.12),rgba(142,127,255,.13));
-  box-shadow:0 0 0 3px rgba(111,210,209,.12),0 0 14px rgba(100,181,255,.22);
-}
-#account-area.ldd-shop-name-frame-neon-wave {
-  border-color:#59dfff;
-  background:linear-gradient(110deg,rgba(39,216,255,.12),rgba(167,139,250,.15));
-  box-shadow:0 0 0 2px rgba(39,216,255,.16),0 0 15px rgba(39,216,255,.25);
+#account-trigger.ldd-shop-name-frame-neon-wave,
+#account-burger.ldd-shop-name-frame-neon-wave {
+  border-color:#59dfff!important;
+  background:linear-gradient(110deg,rgba(39,216,255,.17),rgba(167,139,250,.18))!important;
+  box-shadow:0 0 0 2px rgba(39,216,255,.14),0 0 14px rgba(39,216,255,.23)!important;
   animation:lddShopNeonPulse 2.8s ease-in-out infinite;
 }
-#account-area.ldd-shop-name-frame-golden-laurel {
-  border-color:#c99a34;
-  background:linear-gradient(110deg,rgba(255,227,151,.22),rgba(255,250,225,.12));
-  box-shadow:0 0 0 2px rgba(213,163,57,.12),0 0 12px rgba(213,163,57,.16);
+#account-trigger.ldd-shop-name-frame-golden-laurel,
+#account-burger.ldd-shop-name-frame-golden-laurel {
+  border-color:#c99a34!important;
+  background:linear-gradient(110deg,rgba(255,227,151,.24),rgba(255,250,225,.15))!important;
+  box-shadow:0 0 0 2px rgba(213,163,57,.11),0 0 12px rgba(213,163,57,.15)!important;
 }
-#account-area.ldd-shop-name-frame-rainbow-spark {
-  border-color:transparent;
-  background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box;
-  box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 14px rgba(178,132,255,.22);
+#account-trigger.ldd-shop-name-frame-rainbow-spark,
+#account-burger.ldd-shop-name-frame-rainbow-spark {
+  border-color:transparent!important;
+  background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box!important;
+  box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 14px rgba(178,132,255,.22)!important;
   animation:lddShopRainbowGlow 3.8s linear infinite;
+}
+#account-trigger[class*="ldd-shop-name-frame-"]:hover {
+  filter:brightness(1.05);
 }
 #tab-cua-hang .ldd-shop-frame-demo.aurora {border:2px solid #6fd2d1;box-shadow:0 0 0 3px rgba(111,210,209,.15),0 0 18px rgba(100,181,255,.3);background:linear-gradient(135deg,rgba(111,210,209,.13),rgba(142,127,255,.10));}
 #tab-cua-hang .ldd-shop-frame-demo.neon-wave {border:2px solid #8b75ff;box-shadow:0 0 0 2px rgba(39,216,255,.25),0 0 18px rgba(39,216,255,.32);background:linear-gradient(135deg,rgba(39,216,255,.12),rgba(167,139,250,.13));}
@@ -658,13 +657,17 @@ body[data-ldd-web-skin="cyber-night"] #tab-cua-hang .ldd-shop-frame-demo.rainbow
 body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.rainbow-spark {
   background:linear-gradient(#211b45,#211b45) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box;
 }
-body[data-ldd-web-skin="cyber-night"] #account-area.ldd-shop-name-frame-aurora,
-body[data-ldd-web-skin="galaxy-explorer"] #account-area.ldd-shop-name-frame-aurora {
-  background:linear-gradient(110deg,rgba(111,210,209,.15),rgba(142,127,255,.16))!important;
+body[data-ldd-web-skin="cyber-night"] #account-trigger.ldd-shop-name-frame-aurora,
+body[data-ldd-web-skin="galaxy-explorer"] #account-trigger.ldd-shop-name-frame-aurora,
+body[data-ldd-web-skin="cyber-night"] #account-burger.ldd-shop-name-frame-aurora,
+body[data-ldd-web-skin="galaxy-explorer"] #account-burger.ldd-shop-name-frame-aurora {
+  background:linear-gradient(110deg,rgba(111,210,209,.20),rgba(142,127,255,.17))!important;
 }
-body[data-ldd-web-skin="cyber-night"] #account-area.ldd-shop-name-frame-golden-laurel,
-body[data-ldd-web-skin="galaxy-explorer"] #account-area.ldd-shop-name-frame-golden-laurel {
-  background:linear-gradient(110deg,rgba(255,227,151,.13),rgba(255,250,225,.06))!important;
+body[data-ldd-web-skin="cyber-night"] #account-trigger.ldd-shop-name-frame-golden-laurel,
+body[data-ldd-web-skin="galaxy-explorer"] #account-trigger.ldd-shop-name-frame-golden-laurel,
+body[data-ldd-web-skin="cyber-night"] #account-burger.ldd-shop-name-frame-golden-laurel,
+body[data-ldd-web-skin="galaxy-explorer"] #account-burger.ldd-shop-name-frame-golden-laurel {
+  background:linear-gradient(110deg,rgba(255,227,151,.16),rgba(255,250,225,.08))!important;
 }
 body[data-ldd-web-skin="cyber-night"] #tab-cua-hang .ldd-shop-frame-demo.golden-laurel,
 body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.golden-laurel {
