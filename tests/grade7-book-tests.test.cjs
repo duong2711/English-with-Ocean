@@ -123,7 +123,7 @@ test('teacher review supports per-attempt inline highlight and notes on the exac
   assert.match(annotations,/host\.dataset\.annotationTestKey/);
   assert.match(annotations,/#ldd-mlh7-teacher-review\[data-ldd-teacher-review="true"\]/);
   assert.match(sql,/private\.get_grade7_book_test_annotations_for_teacher/);
-  assert.match(sql,/a\.status='submitted'/);
+  assert.match(sql,/a\.status\s*=\s*'submitted'/);
   assert.match(sql,/grant execute on function public\.get_grade7_book_test_annotations_for_teacher\(uuid\) to authenticated/);
 });
 
