@@ -625,10 +625,11 @@ function boot(){
         sourceContent.append(section);
       });
       body.append(sourceContent);
-      body._lddTeacherAnnotationTargets=[{element:sourceContent,start:0}];
-      void window.LDDTestAnnotations?.renderTeacherInline?.(
-        test.id,studentEmail||'',body._lddTeacherAnnotationTargets,body
-      );
+      // Keep a virtual offset space for both the source text and the
+      // student's typed responses. Each response remains a separate target
+      // so selecting it never changes the original student-text offsets.
+      const annotationTargets=[{element:sourceContent,start:0}];
+      let annotationCursor=sourceContent.textContent.length+1;
 
       function paintSummary(){
         const score=reviewSummary(test,studentAnswers,state.grades);
@@ -704,8 +705,13 @@ function boot(){
             sec.choices.forEach((choice,n)=>choices.append(el('span','',letters[n]+'. '+choice)));
             field.append(choices);
           }
-          field.append(el('p','ldd-mlh7-student-answer',
-            'Học viên: '+String(studentAnswers[key]||'(chưa trả lời)')));
+          const studentAnswer=el('p','ldd-mlh7-student-answer',
+            'Học viên: '+String(studentAnswers[key]||'(chưa trả lời)'));
+          studentAnswer.setAttribute('data-ldd-text-actions','');
+          studentAnswer.setAttribute('data-ldd-no-translation','true');
+          annotationTargets.push({element:studentAnswer,start:annotationCursor});
+          annotationCursor+=studentAnswer.textContent.length+1;
+          field.append(studentAnswer);
           field.append(el('p','ldd-mlh7-book-answer',q.answer?'Đáp án sách: '+q.answer:'Tự luận: đối chiếu đáp án trong sách để chấm.'));
           const automatic=autoMark(q,studentAnswers[key]);
           const label=el('label','ldd-mlh7-grade-line',automatic===null?
@@ -737,6 +743,11 @@ function boot(){
         });
         body.append(section);
       });
+      body._lddTeacherAnnotationTargets=annotationTargets;
+      void window.LDDTestAnnotations?.renderTeacherInline?.(
+        test.id,studentEmail||'',annotationTargets,body
+      );
+
       const overall=el('textarea','ldd-mlh7-teacher-comment ldd-mlh7-overall');
       overall.rows=4;overall.maxLength=4000;
       overall.placeholder='Nhận xét tổng thể của giảng viên…';overall.value=state.feedback;
