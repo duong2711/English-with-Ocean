@@ -278,7 +278,7 @@ test('saved student notes are visually distinct and open directly when tapped',(
  assert.ok(annotations.includes('Sửa ghi chú'));
  assert.ok(actions.includes('openNoteAtPoint?.(e)'));
  assert.ok(styles.includes('text-decoration-thickness:2px'));
- assert.ok(boot.includes('ldd-test-annotations.js?v=20261201-shared-marks2'));
+ assert.ok(boot.includes('ldd-test-annotations.js?v=20261201-shared-marks3'));
 });
 
 test('teacher grading clearly exposes direct green highlighting and teacher notes',()=>{
