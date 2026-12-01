@@ -415,20 +415,21 @@
     const modal = $('profile-modal');
     if (!modal) return;
 
-    let button = modal.querySelector('#ldd-profile-shop-link');
-    if (!button) {
-      button = Array.from(modal.querySelectorAll('button, a, [role="button"]')).find(function (node) {
-        return /cửa hàng\s+điểm\s+chăm\s+chỉ/i.test(String(node.textContent || '').replace(/\s+/g, ' ').trim());
-      });
-    }
+    const candidates = Array.from(modal.querySelectorAll('button, a, [role="button"]'));
+    let button = modal.querySelector('#ldd-profile-shop-link') || candidates.find(function (node) {
+      return /(?:điểm chăm chỉ|cửa hàng điểm chăm chỉ)/i.test(String(node.textContent || '').replace(/\s+/g, ' ').trim());
+    });
+
+    // Reuse the old "Điểm chăm chỉ" profile shortcut instead of leaving
+    // a second button that still scrolls to the points section.
+    candidates.forEach(function (node) {
+      if (node !== button && /(?:điểm chăm chỉ|cửa hàng điểm chăm chỉ)/i.test(String(node.textContent || '').replace(/\s+/g, ' ').trim())) {
+        node.remove();
+      }
+    });
 
     if (!button) {
       button = document.createElement('button');
-      button.type = 'button';
-      button.id = 'ldd-profile-shop-link';
-      button.className = 'profile-btn-primary ldd-profile-shop-link';
-      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
-
       const section = $('profile-leaderboard-section');
       const list = $('profile-leaderboard-list');
       if (section && list && list.parentElement === section) list.insertAdjacentElement('afterend', button);
@@ -440,7 +441,9 @@
     }
 
     button.type = 'button';
-    button.classList.add('main-tab-btn', 'ldd-profile-shop-link');
+    button.id = 'ldd-profile-shop-link';
+    button.classList.add('profile-btn-primary', 'main-tab-btn', 'ldd-profile-shop-link');
+    button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
     button.dataset.mainTarget = TAB_ID;
     button.setAttribute('aria-label', 'Mở cửa hàng điểm chăm chỉ');
     if (button.dataset.lddShopNavigationBound !== '1') {
@@ -456,21 +459,12 @@
       button.type = 'button';
       button.className = 'header-tab-btn main-tab-btn ldd-shop-nav-btn';
       button.dataset.mainTarget = TAB_ID;
-      button.textContent = '🛍️ Cửa hàng';
+      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
       header.appendChild(button);
     }
     const menu = $('account-menu');
-    if (menu && !menu.querySelector('.ldd-shop-account-link')) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'account-menu-item ldd-shop-account-link';
-      button.textContent = '🔥 Điểm chăm chỉ';
-      button.addEventListener('click', function () {
-        openProfilePoints();
-      });
-      const profile = $('open-profile-btn');
-      if (profile && profile.parentNode === menu) profile.insertAdjacentElement('afterend', button);
-      else menu.insertBefore(button, menu.firstChild);
+    if (menu) {
+      menu.querySelectorAll('.ldd-shop-account-link').forEach(function (button) { button.remove(); });
     }
   }
 
@@ -485,7 +479,7 @@
     tab.innerHTML =
       '<div class="ldd-shop-shell">' +
         '<section class="ldd-shop-hero">' +
-          '<div><span class="ldd-shop-kicker">CỬA HÀNG ĐIỂM THƯỞNG</span>' +
+          '<div><span class="ldd-shop-kicker">CỬA HÀNG ĐIỂM CHĂM CHỈ</span>' +
             '<h1 class="ldd-shop-title">Cửa hàng điểm chăm chỉ</h1>' +
             '<p class="ldd-shop-description">Dùng điểm chăm chỉ để cá nhân hóa LDD theo phong cách của bạn. Mua một lần, sở hữu vĩnh viễn và có thể đổi món đang trang bị bất cứ lúc nào.</p>' +
           '</div>' +
