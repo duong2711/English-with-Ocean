@@ -953,33 +953,3 @@
     }
 })();
 
-
-/* =========================================================
-   LDD REWARD SHOP + REAL STUDENT WEB SKINS
-   Load additive assets after the main site UI scripts.
-   ========================================================= */
-(function () {
-    'use strict';
-    if (window.__lddRewardShopAssetsLoaded) return;
-    window.__lddRewardShopAssetsLoaded = true;
-
-    function addStylesheet(id, href) {
-        if (document.getElementById(id)) return;
-        const link = document.createElement('link');
-        link.id = id;
-        link.rel = 'stylesheet';
-        link.href = href;
-        document.head.appendChild(link);
-    }
-
-    addStylesheet('ldd-web-skins-main-css', 'ldd-web-skins.css?v=20261201-shop2');
-    addStylesheet('ldd-reward-shop-css', 'ldd-shop.css?v=20261201-shop2');
-
-    if (!document.querySelector('script[data-ldd-reward-shop]')) {
-        const script = document.createElement('script');
-        script.src = 'ldd-shop.js?v=20261201-shop3';
-        script.async = false;
-        script.dataset.lddRewardShop = '1';
-        document.body.appendChild(script);
-    }
-})();
