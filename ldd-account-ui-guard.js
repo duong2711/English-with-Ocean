@@ -14,16 +14,13 @@
     if (!modal) return;
     modal.style.display = 'none';
     modal.classList.remove('ldd-profile-prefetching');
-    modal.setAttribute('aria-hidden', 'true');
   }
 
   function closeAccountMenu() {
     const menu = document.getElementById('account-menu');
     if (menu) menu.classList.remove('open');
     const burger = document.getElementById('account-burger');
-    if (burger) burger.setAttribute('aria-expanded', 'false');
     const trigger = document.getElementById('account-trigger');
-    if (trigger) trigger.setAttribute('aria-expanded', 'false');
   }
 
   function closeOverlays() {
