@@ -184,7 +184,7 @@ test('saved highlights are removed from user-owned storage without deleting note
  assert.match(annotations,/const oldIds=overlaps\.map\(o=>o\.entry\.id\)/);
  assert.match(annotations,/\.in\('id',oldIds\)\.select\('id'\)/);
  assert.match(annotations,/s\.items=s\.items\.filter\(item=>!oldIds\.includes\(item\.id\)\)\.concat\(added\)/);
- assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope\(data\),renderTeacherInline,refresh:/);
+ assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope\(data\),renderTeacherInline,refresh:/);
 });
 
 test('the toolbar only runs on dictionary-enabled learning text, never folder cards or general UI',()=>{
@@ -244,4 +244,28 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(boot,/ldd-text-actions\.js\?v=20261201-teacher-review-actions2/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-teacher-review-actions2/);
  assert.match(page,/scriptphonetics\.js\?v=20261201-teacher-review-actions1/);
+});
+
+
+test('saved student notes are visually distinct and open directly when tapped',()=>{
+ assert.match(annotations,/function openNoteAtPoint\\(event\\)/);
+ assert.match(annotations,/caretPositionFromPoint/);
+ assert.match(annotations,/caretRangeFromPoint/);
+ assert.match(annotations,/entry\\.kind!=='note'\\|\\|!entry\\.note_text/);
+ assert.match(annotations,/showSavedNote\\(info,match,s\\)/);
+ assert.match(annotations,/Sửa ghi chú/);
+ assert.match(actions,/openNoteAtPoint\\?\\.\\(e\\)/);
+ assert.match(styles,/text-decoration-thickness:2px/);
+ assert.match(boot,/ldd-test-annotations\\.js\\?v=20261201-note-click1/);
+});
+
+test('teacher grading clearly exposes direct green highlighting and teacher notes',()=>{
+ assert.match(annotations,/teacherHighlight\\(data\\)/);
+ assert.match(annotations,/teacherNote\\(data\\)/);
+ assert.match(annotations,/🟢 Highlight xanh hoặc 📝 Ghi chú GV/);
+ assert.match(annotations,/quét chọn chữ rồi dùng 🟢 Highlight xanh hoặc 📝 Ghi chú GV/);
+ assert.match(actions,/teacherHighlight\\(snapshot\\)/);
+ assert.match(actions,/teacherNote\\(snapshot\\)/);
+ assert.match(actions,/🟢 Highlight xanh/);
+ assert.match(actions,/📝 Ghi chú GV/);
 });
