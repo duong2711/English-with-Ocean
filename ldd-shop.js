@@ -1,5 +1,5 @@
 /* =========================================================
-   LDD REWARD SHOP — main website
+   CỬA HÀNG PHẦN THƯỞNG — main website
    Uses the existing diligence score as source of truth.
    Purchases are recorded separately by authenticated Supabase RPCs.
    ========================================================= */
@@ -13,6 +13,7 @@
   const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl3cWJha3NtbXR2d2JvamNnc2RkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjc3NTAsImV4cCI6MjA5Nzc0Mzc1MH0.vhgt7cB6w2elm-MXY57U_wJtYkJQHDFAEsJwAArOjhQ';
   const AUTH_KEY = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
   const TAB_ID = 'tab-cua-hang';
+  const SHOP_ADMIN_UID = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
 
   const state = {
     catalog: [],
@@ -43,6 +44,16 @@
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
       return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];
     });
+  }
+
+  function isShopAdmin() {
+    const session = readSession();
+    return !!(session && session.user && session.user.id === SHOP_ADMIN_UID && !isImpersonating());
+  }
+
+  function updateAdminPanel() {
+    const panel = $('ldd-shop-admin-panel');
+    if (panel) panel.hidden = !isShopAdmin();
   }
 
   function readSession() {
@@ -275,6 +286,16 @@
           '</div>' +
         '</section>' +
         '<div class="ldd-shop-promise"><span>🔒</span><span><strong>Vật phẩm thuộc về bạn sau khi mua.</strong> Điểm đã dùng được ghi riêng, không làm thay đổi điểm học tập của bạn.</span></div>' +
+        '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>' +
+          '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Thêm avatar động</h2><p>Dán link trực tiếp của ảnh GIF, WebP động, APNG hoặc PNG động. Học viên không có quyền thêm hay quản lý vật phẩm.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
+          '<form id="ldd-shop-avatar-form" class="ldd-shop-admin-form">' +
+            '<label class="ldd-shop-admin-field">Tên avatar<input id="ldd-shop-avatar-name" name="name" type="text" maxlength="48" placeholder="Ví dụ: Ocean Star" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-url">Link ảnh động<input id="ldd-shop-avatar-url" name="asset_url" type="url" placeholder="https://.../avatar.gif" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-price">Giá điểm<input id="ldd-shop-avatar-price" name="price" type="number" min="1" max="5000" value="250" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-description">Mô tả<textarea id="ldd-shop-avatar-description" name="description" maxlength="180" rows="2" placeholder="Mô tả ngắn về avatar"></textarea></label>' +
+            '<div class="ldd-shop-admin-footer"><span>Chấp nhận link HTTPS trực tiếp kết thúc bằng .gif, .webp, .apng hoặc .png</span><button type="submit" class="ldd-shop-btn primary" id="ldd-shop-avatar-submit">＋ Thêm avatar vào shop</button></div>' +
+          '</form>' +
+        '</section>' +
         '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +
         '<div class="ldd-shop-toolbar">' +
           '<div class="ldd-shop-categories" id="ldd-shop-categories">' +
@@ -359,8 +380,9 @@
         '</div></div></div>';
     }
     if (item.category === 'animated_avatar') {
-      const url = item.asset_url ? (item.asset_url.startsWith('http') ? item.asset_url : '/' + item.asset_url.replace(/^\/+/,'')) : '';
-      return '<div class="ldd-shop-avatar-art">' + (url ? '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '">' : '<span>✨</span>') + '</div>';
+      const rawUrl = String(item.asset_url || '').trim();
+      const url = /^https:\/\//i.test(rawUrl) ? rawUrl : (rawUrl ? '/' + rawUrl.replace(/^\/+/, '') : '');
+      return '<div class="ldd-shop-avatar-art">' + (url ? '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" decoding="async">' : '<span>✨</span>') + '</div>';
     }
     const key = item.frame_key || '';
     return '<div class="ldd-shop-frame-art"><div class="ldd-shop-frame-demo ' + escapeHtml(key) + '">Đại Dương</div></div>';
@@ -402,6 +424,7 @@
   }
 
   function render() {
+    updateAdminPanel();
     const grid = $('ldd-shop-grid');
     const error = $('ldd-shop-error');
     if (!grid) return;
@@ -430,6 +453,44 @@
     }
     grid.innerHTML = items.map(makeCard).join('');
     updatePreviewNotice();
+  }
+
+  async function addCustomAvatar(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = $('ldd-shop-avatar-submit');
+    if (!isShopAdmin()) { notify('Chỉ giảng viên quản trị mới được thêm avatar.'); return; }
+    const name = String(form.elements.name.value || '').trim();
+    const assetUrl = String(form.elements.asset_url.value || '').trim();
+    const description = String(form.elements.description.value || '').trim();
+    const price = Number(form.elements.price.value);
+    let parsedUrl;
+    try { parsedUrl = new URL(assetUrl); } catch (_) { notify('Link avatar chưa đúng định dạng.'); return; }
+    if (parsedUrl.protocol !== 'https:' || !/\.(gif|webp|apng|png)$/i.test(parsedUrl.pathname)) {
+      notify('Hãy dùng link HTTPS trực tiếp kết thúc bằng .gif, .webp, .apng hoặc .png.'); return;
+    }
+    if (name.length < 2 || name.length > 48 || !Number.isInteger(price) || price < 1 || price > 5000) {
+      notify('Tên avatar cần 2–48 ký tự; giá từ 1 đến 5.000 điểm.'); return;
+    }
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
+    const itemId = 'avatar-custom-' + (slug || 'new-avatar');
+    if (button) { button.disabled = true; button.textContent = 'Đang thêm…'; }
+    try {
+      await api('/rest/v1/rpc/shop_admin_add_avatar', {
+        method: 'POST',
+        body: JSON.stringify({ p_item_id: itemId, p_name: name, p_description: description, p_asset_url: assetUrl, p_price: price })
+      });
+      state.category = 'animated_avatar';
+      form.reset();
+      const priceInput = $('ldd-shop-avatar-price');
+      if (priceInput) priceInput.value = '250';
+      await refresh(true);
+      notify('Đã thêm avatar “' + name + '” vào cửa hàng.');
+    } catch (error) {
+      notify(mapError(error));
+    } finally {
+      if (button) { button.disabled = false; button.textContent = '＋ Thêm avatar vào shop'; }
+    }
   }
 
   async function purchase(itemId, button) {
@@ -549,6 +610,12 @@
     if (message.includes('ITEM_ALREADY_OWNED')) return 'Bạn đã sở hữu vật phẩm này rồi.';
     if (message.includes('ITEM_NOT_AVAILABLE')) return 'Vật phẩm hiện không còn được mở bán.';
     if (message.includes('AUTH_REQUIRED')) return 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.';
+    if (message.includes('ADMIN_ONLY')) return 'Tài khoản hiện tại không có quyền quản lý avatar.';
+    if (message.includes('INVALID_AVATAR_URL')) return 'Link phải là HTTPS trực tiếp tới file GIF, WebP, APNG hoặc PNG.';
+    if (message.includes('INVALID_ITEM_ID') || message.includes('ITEM_ID_EXISTS')) return 'Tên avatar này đã được dùng. Hãy đổi tên avatar rồi thử lại.';
+    if (message.includes('INVALID_AVATAR_NAME')) return 'Tên avatar cần từ 2 đến 48 ký tự.';
+    if (message.includes('INVALID_AVATAR_PRICE')) return 'Giá avatar phải từ 1 đến 5.000 điểm.';
+    if (message.includes('AVATAR_DESCRIPTION_TOO_LONG')) return 'Mô tả không được vượt quá 180 ký tự.';
     if (message.includes('ITEM_NOT_OWNED')) return 'Bạn chưa sở hữu vật phẩm này.';
     return message || 'Không thể hoàn tất thao tác. Vui lòng thử lại.';
   }
@@ -559,6 +626,9 @@
     ensureNavigation();
     const shopTab = $(TAB_ID);
     const exitPreviewButton = $('ldd-shop-exit-preview');
+    const avatarForm = $('ldd-shop-avatar-form');
+    if (avatarForm) avatarForm.addEventListener('submit', addCustomAvatar);
+    updateAdminPanel();
     if (exitPreviewButton) exitPreviewButton.addEventListener('click', exitPreview);
     document.addEventListener('click', function (event) {
       const trigger = event.target.closest('.main-tab-btn[data-main-target="' + TAB_ID + '"]');
