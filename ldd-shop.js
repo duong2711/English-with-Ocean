@@ -100,6 +100,24 @@
     }));
   }
 
+  function isImpersonating() {
+    const banner = $('impersonation-banner');
+    if (!banner) return false;
+    try { return window.getComputedStyle(banner).display !== 'none' && banner.getClientRects().length > 0; }
+    catch (_) { return banner.style.display !== 'none'; }
+  }
+
+  function clearShopSessionState() {
+    state.balance = 0;
+    state.earned = 0;
+    state.spent = 0;
+    state.owned.clear();
+    state.equipped = {};
+    state.loadedUser = null;
+    state.previewSkin = null;
+    applyEquipped();
+  }
+
   async function refresh(forceCatalog) {
     if (state.loading) return;
     const session = readSession();
@@ -415,6 +433,10 @@
   }
 
   async function purchase(itemId, button) {
+    if (isImpersonating()) {
+      notify('Không thể mua vật phẩm trong chế độ giảng viên xem như học viên.');
+      return;
+    }
     const item = currentItem(itemId);
     if (!item || state.owned.has(itemId)) return;
     if (state.balance < Number(item.price || 0)) {
@@ -441,6 +463,10 @@
   }
 
   async function equip(itemId, button) {
+    if (isImpersonating()) {
+      notify('Không thể trang bị vật phẩm trong chế độ giảng viên xem như học viên.');
+      return;
+    }
     const item = currentItem(itemId);
     if (!item || !state.owned.has(itemId)) return;
     if (button) { button.disabled = true; button.textContent = 'Đang trang bị…'; }
@@ -463,6 +489,10 @@
 
 
   async function unequip(itemId, button) {
+    if (isImpersonating()) {
+      notify('Không thể tháo vật phẩm trong chế độ giảng viên xem như học viên.');
+      return;
+    }
     const item = currentItem(itemId);
     if (!item || state.equipped[item.slot_key] !== itemId) return;
     if (button) { button.disabled = true; button.textContent = 'Đang tháo…'; }
@@ -534,8 +564,7 @@
       const trigger = event.target.closest('.main-tab-btn[data-main-target="' + TAB_ID + '"]');
       if (trigger) {
         if (state.previewSkin) exitPreview();
-        if (!state.loadedUser || state.loadedUser !== ((readSession() || {}).user || {}).id) refresh(false);
-        else if (!state.catalog.length) refresh(true);
+        refresh(false);
       }
     });
 
@@ -554,6 +583,15 @@
           applyEquipped();
         }
       }).observe(account, {attributes:true,attributeFilter:['style','class']});
+    }
+    const impersonationBanner = $('impersonation-banner');
+    if (impersonationBanner) {
+      new MutationObserver(function () {
+        if (isImpersonating()) {
+          clearShopSessionState();
+          renderMessage('Cửa hàng đang ở chế độ chỉ xem khi giảng viên xem như học viên. Hãy quay lại tài khoản của mình để mua hoặc trang bị vật phẩm.');
+        }
+      }).observe(impersonationBanner, {attributes:true,attributeFilter:['style','class','hidden']});
     }
     const session = readSession();
     if (session && session.access_token) refresh(false);
