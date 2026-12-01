@@ -930,6 +930,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let logoutInProgress = false;
+    let logoutCleanupVersion = 0;
+
+    function resetLogoutButtonState() {
+        logoutInProgress = false;
+        if (logoutBtn) {
+            logoutBtn.disabled = false;
+            logoutBtn.removeAttribute('aria-busy');
+            logoutBtn.textContent = '⏻ Đăng xuất';
+        }
+    }
 
     async function handleLogout() {
         if (logoutInProgress) return;
@@ -948,12 +958,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // The SIGNED_OUT listener owns the UI transition. Do not reload
             // the page or synchronously clear every learning widget on click.
         } catch (error) {
-            logoutInProgress = false;
-            if (logoutBtn) {
-                logoutBtn.disabled = false;
-                logoutBtn.removeAttribute('aria-busy');
-                logoutBtn.textContent = '⏻ Đăng xuất';
-            }
+            resetLogoutButtonState();
             if (authStatus) authStatus.textContent =
                 'Không thể đăng xuất: ' + (error && error.message ? error.message : 'Vui lòng thử lại.');
             console.error('[LDD logout] Sign-out failed:', error);
@@ -1317,9 +1322,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateUIForUser(user) {
         // [THÊM MỚI] Lấy các phần tử Menu và Tab
         const mainMenu = document.querySelector('.main-menu');
-        const mainTabContents = document.querySelectorAll('.main-tab-content');
+        const mainTabContents = user ? document.querySelectorAll('.main-tab-content') : null;
 
         if (user) {
+            ++logoutCleanupVersion;
             currentAuthUser = user;
             currentUserId = user.id;
             currentEmail = user.email;
@@ -1443,7 +1449,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (bandwidthBtn) { bandwidthBtn.style.display = 'none'; if (bandwidthModal) bandwidthModal.style.display = 'none'; }
             if (lichHocAdminControls) lichHocAdminControls.style.display = 'none';
             if (lichHocStatusBadge) lichHocStatusBadge.style.display = 'none';
-            if (typeof window.__lichHocRedraw === 'function') window.__lichHocRedraw();
             // [MỚI] Không còn phiên đăng nhập nào -> chắc chắn không còn đang "xem như học viên"
             isImpersonating = false;
             impersonationTargetEmail = '';
@@ -1480,31 +1485,38 @@ document.addEventListener('DOMContentLoaded', () => {
             // [MỚI] Không còn đăng nhập -> ẩn badge bài kiểm tra từ vựng
             setVocabTestFolderBadge(false);
             if (phonamGradingPanel) phonamGradingPanel.style.display = 'none';
-            if (typeof window.refreshSpeakingGradingBadge === 'function') window.refreshSpeakingGradingBadge();
             authContainer.style.display = 'block';
             if (insideWrapper) insideWrapper.style.display = 'none';
             if (accountArea) accountArea.style.display = 'none';
             if (accountMenu) accountMenu.classList.remove('open');
             authStatus.innerText = 'Liên hệ zalo: 0988007529 để được cấp tài khoản';
 
-            // [CẬP NHẬT] Ẩn Menu và TOÀN BỘ các Tab khi chưa đăng nhập
+            // Chỉ ẩn khung ứng dụng cha. Không lặp qua toàn bộ tab con vì chúng
+            // đã nằm trong insideWrapper và sẽ được khôi phục ở nhánh đăng nhập.
             if (mainMenu) mainMenu.style.display = 'none';
-            mainTabContents.forEach(tab => tab.style.display = 'none');
 
-            ipaChart.style.display = 'none'; 
-            guideDisplay.style.display = 'none'; 
-            hideVideoAndShowPlaceholder();
-            pauseAllAudio(); // [MỚI] Dừng audio đang phát khi đăng xuất
-            pauseAllYoutubeVideos(); // [MỚI] Dừng video YouTube (nếu có) khi đăng xuất
-            
-            // Xóa trạng thái hoàn thành trên giao diện khi đăng xuất
-            // Reset the potentially large phonetics list after the login UI is visible.
-            setTimeout(() => {
-                symbols.forEach(symbolElement => {
-                    symbolElement.classList.remove('completed');
-                    const iconElement = symbolElement.querySelector('.completion-status-icon');
-                    if (iconElement) iconElement.textContent = '☐';
-                });
+            // Dọn media và trạng thái IPA sau khi callback xác thực đã kết thúc.
+            // Chia nhỏ danh sách để không chiếm một lượt main-thread dài trên mọi thiết bị.
+            const cleanupVersion = ++logoutCleanupVersion;
+            setTimeout(function runLogoutCleanup() {
+                if (cleanupVersion !== logoutCleanupVersion || currentAuthUser) return;
+                try { pauseAllAudio(); } catch (_) {}
+                try { pauseAllYoutubeVideos(); } catch (_) {}
+                try { hideVideoAndShowPlaceholder(); } catch (_) {}
+
+                let index = 0;
+                function resetSymbolBatch() {
+                    if (cleanupVersion !== logoutCleanupVersion || currentAuthUser) return;
+                    const end = Math.min(index + 80, symbols.length);
+                    for (; index < end; index++) {
+                        const symbolElement = symbols[index];
+                        symbolElement.classList.remove('completed');
+                        const iconElement = symbolElement.querySelector('.completion-status-icon');
+                        if (iconElement) iconElement.textContent = '☐';
+                    }
+                    if (index < symbols.length) setTimeout(resetSymbolBatch, 16);
+                }
+                resetSymbolBatch();
             }, 0);
 
             // Dọn sạch dữ liệu ghi âm cũ trên màn hình khi đăng xuất
@@ -2117,10 +2129,18 @@ document.addEventListener('DOMContentLoaded', () => {
      * @description Lắng nghe sự thay đổi trạng thái xác thực để cập nhật giao diện.
      * (Đây là cách Supabase khuyến nghị để kiểm tra session khi tải trang/refresh)
      */
+    let authUiEventSequence = 0;
     sb.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
-             handleSessionChange(session);
-        }
+        if (event !== 'SIGNED_OUT' && event !== 'SIGNED_IN' && event !== 'INITIAL_SESSION') return;
+
+        const sequence = ++authUiEventSequence;
+        // Keep Supabase's auth callback short. Device checks and UI cleanup run
+        // only after the callback has returned, avoiding auth-lock contention.
+        if (event === 'SIGNED_OUT') resetLogoutButtonState();
+        setTimeout(() => {
+            if (sequence !== authUiEventSequence) return;
+            void handleSessionChange(session);
+        }, 0);
     });
 
     loginForm.addEventListener('submit', handleLogin);
