@@ -583,6 +583,9 @@ body[data-ldd-web-skin] #tab-ngu-phap .grammar-header.ldd-grammar-hero :is(h1,h2
 body[data-ldd-web-skin] #tab-ngu-phap .grammar-header.ldd-grammar-hero .ldd-grammar-hero-copy p {
   color:var(--text-muted)!important;
 }
+body[data-ldd-web-skin] #tab-ngu-phap .ldd-grammar-hero-kicker {
+  color:var(--primary-dark)!important;
+}
 body[data-ldd-web-skin] #tab-ngu-phap .ldd-grammar-hero-icon {
   background:linear-gradient(135deg,var(--primary),var(--primary-dark))!important;
   color:#fff!important;
