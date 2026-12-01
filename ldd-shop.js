@@ -174,6 +174,67 @@
     return itemId ? currentItem(itemId) : null;
   }
 
+  function applyLeaderboardLooks(host, rows) {
+    if (!host) return Promise.resolve({});
+    const list = Array.isArray(rows) ? rows.slice(0, 10) : [];
+    const signature = list.map(row => String(row && row.user_id || '')).join('|');
+    host.dataset.lddShopLooksSignature = signature;
+    return getLeaderboardCosmetics(list).then(function (looks) {
+      if (!host.isConnected || host.dataset.lddShopLooksSignature !== signature) return {};
+      const frameClasses = [
+        'ldd-shop-board-frame-aurora',
+        'ldd-shop-board-frame-neon-wave',
+        'ldd-shop-board-frame-golden-laurel',
+        'ldd-shop-board-frame-rainbow-spark'
+      ];
+      list.forEach(function (entry) {
+        const userId = String(entry && entry.user_id || '');
+        if (!userId) return;
+        const row = Array.from(host.querySelectorAll('.ldd-home-rank-row')).find(el => el.dataset.userId === userId);
+        if (!row) return;
+
+        const look = looks && looks[userId] || {};
+        row.classList.remove.apply(row.classList, frameClasses);
+        if (look.frame_key && frameClasses.includes('ldd-shop-board-frame-' + look.frame_key)) {
+          row.classList.add('ldd-shop-board-frame-' + look.frame_key);
+        }
+
+        const avatar = row.querySelector('.ldd-home-rank-avatar');
+        if (!avatar) return;
+        const baseImage = avatar.querySelector(':scope > img:not(.ldd-shop-board-avatar-overlay)');
+        let overlay = avatar.querySelector(':scope > .ldd-shop-board-avatar-overlay');
+        const fallback = avatar.querySelector('.ldd-home-rank-fallback');
+
+        if (look.avatar && look.avatar.asset_url) {
+          if (!overlay) {
+            overlay = document.createElement('img');
+            overlay.className = 'ldd-shop-board-avatar-overlay';
+            overlay.alt = '';
+            overlay.setAttribute('aria-hidden', 'true');
+            avatar.appendChild(overlay);
+          }
+          if (baseImage) baseImage.style.visibility = 'hidden';
+          if (fallback) fallback.hidden = true;
+          overlay.onerror = function () {
+            overlay.remove();
+            avatar.classList.remove('ldd-shop-board-avatar-host');
+            if (baseImage) baseImage.style.visibility = '';
+            if (fallback) fallback.hidden = !!baseImage;
+          };
+          const asset = String(look.avatar.asset_url);
+          overlay.src = /^https:\/\//i.test(asset) ? asset : '/' + asset.replace(/^\/+/, '');
+          avatar.classList.add('ldd-shop-board-avatar-host');
+        } else {
+          if (overlay) overlay.remove();
+          avatar.classList.remove('ldd-shop-board-avatar-host');
+          if (baseImage) baseImage.style.visibility = '';
+          if (fallback) fallback.hidden = !!baseImage;
+        }
+      });
+      return looks || {};
+    }).catch(function () { return {}; });
+  }
+
   async function getLeaderboardCosmetics(rows) {
     const ids = Array.from(new Set((Array.isArray(rows) ? rows : []).slice(0, 10)
       .map(row => String(row && row.user_id || '').trim())
@@ -287,19 +348,19 @@
       'ldd-shop-name-frame-golden-laurel',
       'ldd-shop-name-frame-rainbow-spark'
     ];
-    const accountArea = $('account-area');
-    if (!accountArea) return;
+    // Apply the frame to the clickable account control only. Do not wrap
+    // #account-area, because that container also owns the dropdown/menu.
+    const buttons = [$('account-trigger'), $('account-burger')].filter(Boolean);
+    buttons.forEach(function (button) {
+      button.classList.remove.apply(button.classList, classes);
+      if (item && item.frame_key && classes.includes('ldd-shop-name-frame-' + item.frame_key)) {
+        button.classList.add('ldd-shop-name-frame-' + item.frame_key);
+      }
+    });
 
-    // The frame belongs to the complete account control (avatar + name + caret),
-    // not to the text node. On mobile this wraps the burger account control too.
-    accountArea.classList.remove.apply(accountArea.classList, classes);
-    if (item && item.frame_key && classes.includes('ldd-shop-name-frame-' + item.frame_key)) {
-      accountArea.classList.add('ldd-shop-name-frame-' + item.frame_key);
-    }
-
-    // Clean up the previous text-only implementation in case the page had
-    // older classes attached by a cached script.
+    // Remove obsolete text-only classes from older cached builds.
     [
+      $('account-area'),
       $('account-display-name'),
       $('account-display-name-menu'),
       document.querySelector('#profile-modal [data-ldd-profile-name]')
@@ -653,7 +714,9 @@
       });
       state.equipped[item.slot_key] = itemId;
       state.previewSkin = null;
+      leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
+      document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       updatePreviewNotice();
       notify('Đã trang bị ' + item.name + '.');
       render();
@@ -679,7 +742,9 @@
       });
       delete state.equipped[item.slot_key];
       state.previewSkin = null;
+      leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
+      document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       render();
       notify('Đã tháo ' + item.name + '.');
     } catch (error) {
@@ -853,8 +918,11 @@
       refresh: refresh,
       exitPreview: exitPreview,
       getBalance: function () { return state.balance; },
-      getLeaderboardCosmetics: getLeaderboardCosmetics
+      getLeaderboardCosmetics: getLeaderboardCosmetics,
+      applyLeaderboardLooks: applyLeaderboardLooks
     });
+    document.dispatchEvent(new CustomEvent('ldd:shop-ready'));
+    document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
