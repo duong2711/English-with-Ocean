@@ -42,7 +42,7 @@
                 stylesheet = document.createElement('link');
                 stylesheet.id = 'ldd-teacher-compact-style';
                 stylesheet.rel = 'stylesheet';
-                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-compact2';
+                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-compact3';
                 document.head.appendChild(stylesheet);
             }
         }
