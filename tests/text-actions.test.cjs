@@ -8,6 +8,7 @@ const styles = fs.readFileSync(path.resolve(__dirname,'../ldd-text-actions.css')
 const boot = fs.readFileSync(path.resolve(__dirname,'../ldd-ui-upgrade.js'),'utf8');
 const page = fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8');
 const grammar = fs.readFileSync(path.resolve(__dirname,'../ldd-ui-vocab-grammar.js'),'utf8');
+const sql = fs.readFileSync(path.resolve(__dirname,'../whisper_word_reports_setup.sql'),'utf8');
 
 test('tapping or selecting text exposes exactly Translate, Highlight and Note actions',()=>{
  const menu = actions.match(/menu\.innerHTML='([^']*)'/)?.[1] || '';
@@ -49,6 +50,27 @@ test('invalid or incomplete selections show an error and never save collocations
  assert.doesNotMatch(actions,/\.from\('collocation_bank'\)\.insert/);
  assert.match(actions,/functions\/v1\/collocation-lookup/);
 });
+test('partial selections remain usable for highlight and notes; only lookup warns',()=>{
+ assert.match(actions,/action==='translate'&&snapshot\.partial/);
+ assert.match(actions,/async function translate\(data\)\{\s*if\(data\?\.partial\)/);
+ assert.doesNotMatch(actions,/function present\(data\)\{\s*setup\(\); if\(!data\)return;\s*if\(data\.partial\)/);
+ assert.match(actions,/function selectionData\(\)[\s\S]*?partial:isPartial\(r\)/);
+});
+test('teacher Grade 7 marks are visible to the learner and can be hidden without deleting the teacher mark',()=>{
+ assert.match(annotations,/get_grade7_book_test_teacher_annotations_for_student/);
+ assert.match(annotations,/dismiss_grade7_book_test_teacher_annotation/);
+ assert.match(annotations,/teacherHighlightAtPoint/);
+ assert.match(annotations,/overlappingTeacherHighlights/);
+ assert.match(annotations,/showTeacherSavedNote/);
+ assert.match(actions,/teacherHighlightAtPoint\?\.\(e\)/);
+ assert.match(styles,/::highlight\(ldd-teacher-review-highlight\)/);
+ assert.match(styles,/::highlight\(ldd-teacher-review-note\)/);
+ assert.match(sql,/grade7_book_test_teacher_annotation_dismissals/);
+ assert.match(sql,/a\.test_key='mlh7-review:'\|\|p_attempt_id::text/);
+ assert.match(sql,/a\.status='submitted'/);
+ assert.match(sql,/revoke all on public\.grade7_book_test_teacher_annotation_dismissals from public,anon,authenticated/);
+});
+
 test('no-lookup tests remain excluded, and phrase translation never invokes pronunciation',()=>{
  assert.match(actions,/#ctest-take-view\.ldd-exam-no-lookup/);
  assert.match(actions,/const res=await fetch\(ROOT\+'\/functions\/v1\/collocation-lookup'/);
@@ -256,7 +278,7 @@ test('saved student notes are visually distinct and open directly when tapped',(
  assert.ok(annotations.includes('Sửa ghi chú'));
  assert.ok(actions.includes('openNoteAtPoint?.(e)'));
  assert.ok(styles.includes('text-decoration-thickness:2px'));
- assert.ok(boot.includes('ldd-test-annotations.js?v=20261201-grade7-review2'));
+ assert.ok(boot.includes('ldd-test-annotations.js?v=20261201-shared-marks1'));
 });
 
 test('teacher grading clearly exposes direct green highlighting and teacher notes',()=>{
