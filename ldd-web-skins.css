@@ -1871,3 +1871,62 @@ body[data-ldd-web-skin="galaxy-explorer"] .avatar-crop-viewport {
   background:var(--profile-panel-soft)!important;
   border-color:var(--profile-line-strong)!important;
 }
+
+
+/* Dark native-control rendering and final profile text/background sweep. */
+body[data-ldd-web-skin="cyber-night"] #profile-modal,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal {
+  color-scheme:dark;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-box,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-box {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-box :is(h1,h2,h3,h4,h5),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-box :is(h1,h2,h3,h4,h5) {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-box :is(p,small,.profile-hint,.profile-ach-loading),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-box :is(p,small,.profile-hint,.profile-ach-loading) {
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-box :is(input,select,textarea),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-box :is(input,select,textarea) {
+  color-scheme:dark;
+  background-color:var(--profile-panel)!important;
+  border-color:var(--profile-line-strong)!important;
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-box :is(input,select,textarea):focus,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-box :is(input,select,textarea):focus {
+  border-color:var(--profile-accent)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--profile-accent) 18%,transparent)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-box :is(hr,.leaderboard-excluded-section),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-box :is(hr,.leaderboard-excluded-section) {
+  border-color:var(--profile-line)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-avatar-section .profile-avatar-change-btn,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-avatar-section .profile-avatar-change-btn {
+  background:var(--profile-accent-soft)!important;
+  border-color:var(--profile-line-strong)!important;
+  color:var(--profile-accent-strong)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-enrollment,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-enrollment,
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-achievements,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-achievements,
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-leaderboard,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-leaderboard {
+  background-image:none!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-actions,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-actions {
+  backdrop-filter:blur(10px)!important;
+  -webkit-backdrop-filter:blur(10px)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #avatar-crop-modal.profile-modal-overlay,
+body[data-ldd-web-skin="galaxy-explorer"] #avatar-crop-modal.profile-modal-overlay {
+  background:rgba(3,7,20,.82)!important;
+  backdrop-filter:blur(9px)!important;
+}
