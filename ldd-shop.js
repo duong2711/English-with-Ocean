@@ -485,7 +485,8 @@
       form.reset();
       const priceInput = $('ldd-shop-avatar-price');
       if (priceInput) priceInput.value = '250';
-      await refresh(true);
+      state.catalog = await getCatalog();
+      render();
       notify('Đã thêm avatar “' + name + '” vào cửa hàng.');
     } catch (error) {
       notify(mapError(error));
