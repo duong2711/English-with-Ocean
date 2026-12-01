@@ -281,6 +281,7 @@
       if (kind === 'preview') previewSkin(itemId);
       else if (kind === 'buy') purchase(itemId, action);
       else if (kind === 'equip') equip(itemId, action);
+      else if (kind === 'unequip') unequip(itemId, action);
       else if (kind === 'exit-preview') exitPreview();
     });
     return tab;
@@ -351,7 +352,8 @@
     let actions = '';
     if (owned) {
       actions = equipped ?
-        '<button type="button" class="ldd-shop-btn equipped" disabled>✓ Đang sử dụng</button>' :
+        '<button type="button" class="ldd-shop-btn equipped" disabled>✓ Đang sử dụng</button>' +
+        '<button type="button" class="ldd-shop-btn subtle" data-shop-action="unequip" data-item-id="' + escapeHtml(item.item_id) + '">Tháo</button>' :
         '<button type="button" class="ldd-shop-btn primary" data-shop-action="equip" data-item-id="' + escapeHtml(item.item_id) + '">Trang bị</button>';
     } else {
       if (item.category === 'web_skin') {
@@ -449,6 +451,27 @@
     } catch (error) {
       notify(mapError(error));
       if (button) { button.disabled = false; button.textContent = 'Trang bị'; }
+    }
+  }
+
+
+  async function unequip(itemId, button) {
+    const item = currentItem(itemId);
+    if (!item || state.equipped[item.slot_key] !== itemId) return;
+    if (button) { button.disabled = true; button.textContent = 'Đang tháo…'; }
+    try {
+      await api('/rest/v1/rpc/shop_unequip_item', {
+        method:'POST',
+        body:JSON.stringify({p_slot_key:item.slot_key})
+      });
+      delete state.equipped[item.slot_key];
+      state.previewSkin = null;
+      applyEquipped();
+      render();
+      notify('Đã tháo ' + item.name + '.');
+    } catch (error) {
+      notify(mapError(error));
+      if (button) { button.disabled = false; button.textContent = 'Tháo'; }
     }
   }
 
