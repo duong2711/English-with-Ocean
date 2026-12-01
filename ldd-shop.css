@@ -592,36 +592,6 @@
   pointer-events:none!important;
   background:transparent!important;
 }
-.ldd-shop-name-frame-aurora {
-  display:inline-flex!important;align-items:center!important;
-  padding:.12em .46em!important;border-radius:8px!important;
-  border:1px solid #6fd2d1!important;
-  background:linear-gradient(110deg,rgba(111,210,209,.12),rgba(142,127,255,.13))!important;
-  box-shadow:0 0 0 2px rgba(111,210,209,.12),0 0 12px rgba(100,181,255,.18)!important;
-}
-.ldd-shop-name-frame-neon-wave {
-  display:inline-flex!important;align-items:center!important;
-  padding:.12em .46em!important;border-radius:8px!important;
-  border:1px solid #59dfff!important;
-  background:linear-gradient(110deg,rgba(39,216,255,.12),rgba(167,139,250,.15))!important;
-  box-shadow:0 0 0 2px rgba(39,216,255,.16),0 0 13px rgba(39,216,255,.22)!important;
-  animation:lddShopNeonPulse 2.8s ease-in-out infinite;
-}
-.ldd-shop-name-frame-golden-laurel {
-  display:inline-flex!important;align-items:center!important;
-  padding:.12em .5em!important;border-radius:8px!important;
-  border:1px solid #c99a34!important;
-  background:linear-gradient(110deg,rgba(255,227,151,.22),rgba(255,250,225,.12))!important;
-  box-shadow:0 0 0 2px rgba(213,163,57,.12),0 0 10px rgba(213,163,57,.12)!important;
-}
-.ldd-shop-name-frame-rainbow-spark {
-  display:inline-flex!important;align-items:center!important;
-  padding:.12em .5em!important;border-radius:8px!important;
-  border:1px solid transparent!important;
-  background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box!important;
-  box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 12px rgba(178,132,255,.18)!important;
-  animation:lddShopRainbowGlow 3.8s linear infinite;
-}
 @keyframes lddShopNeonPulse {0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes lddShopRainbowGlow {0%,100%{box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 10px rgba(178,132,255,.16)}50%{box-shadow:0 0 0 2px rgba(255,150,196,.2),0 0 16px rgba(105,201,255,.23)}}
 
