@@ -1,0 +1,542 @@
+/* =========================================================
+   LDD REWARD SHOP — main website
+   Uses the existing diligence score as source of truth.
+   Purchases are recorded separately by authenticated Supabase RPCs.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  if (window.LDDRewardShopInstalled) return;
+  window.LDDRewardShopInstalled = true;
+
+  const ROOT = 'https://ywqbaksmmtvwbojcgsdd.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJ5d3FiYWtzbW10dndib2pjZ3NkZCIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzgyMTY3NzU1LCJleHAiOjIwOTc3NDM3NTV9.7QaJHkH1vTgYHh1VgDgN2nWlX6ot1jcUUpc';
+  const AUTH_KEY = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
+  const TAB_ID = 'tab-cua-hang';
+
+  const state = {
+    catalog: [],
+    owned: new Set(),
+    equipped: {},
+    balance: 0,
+    earned: 0,
+    spent: 0,
+    category: 'all',
+    loading: false,
+    loadedUser: null,
+    previewSkin: null,
+    toastTimer: null,
+    request: 0
+  };
+
+  const skinNames = {
+    'pink-dream':'Pink Dream',
+    'cyber-night':'Cyber Night',
+    'sky-paradise':'Sky Paradise',
+    'nature-forest':'Nature Forest',
+    'galaxy-explorer':'Galaxy Explorer'
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];
+    });
+  }
+
+  function readSession() {
+    const stores = [window.localStorage, window.sessionStorage];
+    for (const store of stores) {
+      try {
+        const raw = store.getItem(AUTH_KEY);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        const session = parsed && parsed.access_token ? parsed :
+          parsed && parsed.currentSession && parsed.currentSession.access_token ? parsed.currentSession :
+          parsed && parsed.session && parsed.session.access_token ? parsed.session :
+          Array.isArray(parsed) && parsed[0] && parsed[0].access_token ? parsed[0] : null;
+        if (session && session.access_token) return session;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  async function api(path, options) {
+    const session = readSession();
+    if (!session || !session.access_token) throw new Error('Vui lòng đăng nhập lại để sử dụng cửa hàng.');
+    const response = await fetch(ROOT + path, Object.assign({
+      headers: {
+        'apikey': ANON,
+        'Authorization': 'Bearer ' + session.access_token,
+        'Content-Type': 'application/json'
+      },
+      cache: 'no-store'
+    }, options || {}));
+    const raw = await response.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = raw; }
+    if (!response.ok) {
+      const message = data && (data.message || data.error || data.hint) || ('HTTP ' + response.status);
+      throw new Error(message);
+    }
+    return data;
+  }
+
+  function normaliseRpc(data) {
+    if (Array.isArray(data) && data.length === 1) return data[0];
+    return data || {};
+  }
+
+  async function getCatalog() {
+    const data = await api('/rest/v1/shop_catalog?select=*&is_active=eq.true&order=sort_order.asc', {method:'GET'});
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function getState() {
+    return normaliseRpc(await api('/rest/v1/rpc/shop_get_state', {
+      method:'POST',
+      body:'{}'
+    }));
+  }
+
+  async function refresh(forceCatalog) {
+    if (state.loading) return;
+    const session = readSession();
+    if (!session || !session.access_token) {
+      renderMessage('Vui lòng đăng nhập để xem số dư và sử dụng cửa hàng.');
+      return;
+    }
+    state.loading = true;
+    const requestId = ++state.request;
+    showLoading();
+    try {
+      const results = await Promise.all([
+        forceCatalog || !state.catalog.length ? getCatalog() : Promise.resolve(state.catalog),
+        getState()
+      ]);
+      if (requestId !== state.request) return;
+      state.catalog = results[0];
+      const server = results[1] || {};
+      state.balance = Number(server.balance || 0);
+      state.earned = Number(server.earned_points || 0);
+      state.spent = Number(server.spent_points || 0);
+      state.owned = new Set(Array.isArray(server.inventory) ? server.inventory : []);
+      state.equipped = server.equipped && typeof server.equipped === 'object' ? server.equipped : {};
+      state.loadedUser = session.user && session.user.id || null;
+      applyEquipped();
+      render();
+    } catch (error) {
+      renderError(error && error.message ? error.message : 'Không tải được cửa hàng.');
+    } finally {
+      if (requestId === state.request) state.loading = false;
+    }
+  }
+
+  function currentItem(itemId) {
+    return state.catalog.find(item => item.item_id === itemId) || null;
+  }
+
+  function equippedItem(slot) {
+    const itemId = state.equipped[slot];
+    return itemId ? currentItem(itemId) : null;
+  }
+
+  function applyEquipped() {
+    const skin = equippedItem('web_skin');
+    const activeSkin = state.previewSkin || (skin && skin.web_skin_key) || null;
+    if (activeSkin && skinNames[activeSkin]) document.body.setAttribute('data-ldd-web-skin', activeSkin);
+    else document.body.removeAttribute('data-ldd-web-skin');
+
+    applyAvatar(equippedItem('animated_avatar'));
+    applyNameFrame(equippedItem('name_frame'));
+  }
+
+  function addOverlay(host, item) {
+    if (!host) return;
+    host.classList.add('ldd-shop-avatar-host');
+    let overlay = host.querySelector(':scope > .ldd-shop-avatar-overlay');
+    if (!item) {
+      if (overlay) overlay.remove();
+      host.classList.remove('ldd-shop-avatar-host');
+      return;
+    }
+    if (!overlay) {
+      overlay = document.createElement('img');
+      overlay.className = 'ldd-shop-avatar-overlay';
+      overlay.alt = '';
+      overlay.setAttribute('aria-hidden','true');
+      host.appendChild(overlay);
+    }
+    const url = item.asset_url || '';
+    overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
+    overlay.onerror = function () { overlay.remove(); };
+  }
+
+  function applyAvatar(item) {
+    const hosts = [
+      $('account-avatar-img') && $('account-avatar-img').parentElement,
+      $('account-avatar-img-menu') && $('account-avatar-img-menu').parentElement,
+      $('profile-avatar-img') && $('profile-avatar-img').parentElement
+    ].filter(Boolean);
+    hosts.forEach(host => addOverlay(host, item));
+    [$('account-avatar-fallback'), $('account-avatar-fallback-menu'), $('profile-avatar-fallback')].forEach(function (node) {
+      if (node) node.style.visibility = item ? 'hidden' : '';
+    });
+  }
+
+  function applyNameFrame(item) {
+    const classes = [
+      'ldd-shop-name-frame-aurora',
+      'ldd-shop-name-frame-neon-wave',
+      'ldd-shop-name-frame-golden-laurel',
+      'ldd-shop-name-frame-rainbow-spark'
+    ];
+    const nodes = [
+      $('account-display-name'),
+      $('account-display-name-menu'),
+      document.querySelector('#profile-modal [data-ldd-profile-name]')
+    ].filter(Boolean);
+    nodes.forEach(function (node) {
+      node.classList.remove.apply(node.classList, classes);
+      if (item && item.frame_key && classes.includes('ldd-shop-name-frame-' + item.frame_key)) {
+        node.classList.add('ldd-shop-name-frame-' + item.frame_key);
+      }
+    });
+  }
+
+  function ensureNavigation() {
+    const header = $('header-tabs-nav');
+    if (header && !header.querySelector('[data-main-target="' + TAB_ID + '"]')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'header-tab-btn main-tab-btn ldd-shop-nav-btn';
+      button.dataset.mainTarget = TAB_ID;
+      button.textContent = '🛍️ Cửa hàng';
+      header.appendChild(button);
+    }
+    const menu = $('account-menu');
+    if (menu && !menu.querySelector('[data-main-target="' + TAB_ID + '"]')) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'account-menu-item main-tab-btn ldd-shop-account-link';
+      button.dataset.mainTarget = TAB_ID;
+      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
+      const profile = $('open-profile-btn');
+      if (profile && profile.parentNode === menu) profile.insertAdjacentElement('afterend', button);
+      else menu.insertBefore(button, menu.firstChild);
+    }
+  }
+
+  function ensureTab() {
+    const inside = $('inside');
+    if (!inside) return null;
+    let tab = $(TAB_ID);
+    if (tab) return tab;
+    tab = document.createElement('section');
+    tab.id = TAB_ID;
+    tab.className = 'main-tab-content';
+    tab.innerHTML =
+      '<div class="ldd-shop-shell">' +
+        '<section class="ldd-shop-hero">' +
+          '<div><span class="ldd-shop-kicker">LDD REWARD SHOP</span>' +
+            '<h1 class="ldd-shop-title">Cửa hàng điểm chăm chỉ</h1>' +
+            '<p class="ldd-shop-description">Dùng điểm chăm chỉ để cá nhân hóa LDD theo phong cách của bạn. Mua một lần, sở hữu vĩnh viễn và có thể đổi món đang trang bị bất cứ lúc nào.</p>' +
+          '</div>' +
+          '<div class="ldd-shop-balance">' +
+            '<span class="ldd-shop-balance-label">SỐ DƯ CÓ THỂ SỬ DỤNG</span>' +
+            '<strong class="ldd-shop-balance-value" id="ldd-shop-balance">—</strong>' +
+            '<span class="ldd-shop-balance-meta" id="ldd-shop-balance-meta">Điểm chăm chỉ LDD</span>' +
+          '</div>' +
+        '</section>' +
+        '<div class="ldd-shop-promise"><span>🔒</span><span><strong>Vật phẩm thuộc về bạn sau khi mua.</strong> Điểm đã dùng được ghi riêng, không làm thay đổi điểm học tập của bạn.</span></div>' +
+        '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +
+        '<div class="ldd-shop-toolbar">' +
+          '<div class="ldd-shop-categories" id="ldd-shop-categories">' +
+            '<button type="button" class="ldd-shop-category" data-category="all" aria-pressed="true">Tất cả</button>' +
+            '<button type="button" class="ldd-shop-category" data-category="web_skin" aria-pressed="false">🎨 Web Skin</button>' +
+            '<button type="button" class="ldd-shop-category" data-category="animated_avatar" aria-pressed="false">✨ Avatar động</button>' +
+            '<button type="button" class="ldd-shop-category" data-category="name_frame" aria-pressed="false">💫 Khung viền tên</button>' +
+            '<button type="button" class="ldd-shop-category" data-category="inventory" aria-pressed="false">🎒 Kho đồ</button>' +
+          '</div>' +
+          '<span class="ldd-shop-sort" id="ldd-shop-count">Đang tải vật phẩm…</span>' +
+        '</div>' +
+        '<div class="ldd-shop-error" id="ldd-shop-error" hidden></div>' +
+        '<div class="ldd-shop-grid" id="ldd-shop-grid"><div class="ldd-shop-loading">Đang tải cửa hàng…</div></div>' +
+        '<div class="ldd-shop-toast" id="ldd-shop-toast" role="status" aria-live="polite" hidden></div>' +
+      '</div>';
+    inside.appendChild(tab);
+
+    tab.addEventListener('click', function (event) {
+      const category = event.target.closest('[data-category]');
+      if (category) {
+        state.category = category.dataset.category;
+        render();
+        return;
+      }
+      const action = event.target.closest('[data-shop-action]');
+      if (!action) return;
+      const itemId = action.dataset.itemId;
+      const kind = action.dataset.shopAction;
+      if (kind === 'preview') previewSkin(itemId);
+      else if (kind === 'buy') purchase(itemId, action);
+      else if (kind === 'equip') equip(itemId, action);
+      else if (kind === 'exit-preview') exitPreview();
+    });
+    return tab;
+  }
+
+  function showLoading() {
+    const grid = $('ldd-shop-grid');
+    if (grid) grid.innerHTML = '<div class="ldd-shop-loading">Đang đồng bộ điểm chăm chỉ và kho đồ…</div>';
+  }
+
+  function renderMessage(message) {
+    const grid = $('ldd-shop-grid');
+    const error = $('ldd-shop-error');
+    if (error) { error.hidden = false; error.textContent = message; }
+    if (grid) grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">🔐</span><strong>Cần đăng nhập</strong><p>' + escapeHtml(message) + '</p></div>';
+    updateBalance();
+  }
+
+  function renderError(message) {
+    const error = $('ldd-shop-error');
+    if (error) { error.hidden = false; error.textContent = message; }
+    const grid = $('ldd-shop-grid');
+    if (grid) grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">⚠️</span><strong>Chưa tải được cửa hàng</strong><p>Hãy tải lại trang hoặc đăng nhập lại rồi thử lần nữa.</p></div>';
+    updateBalance();
+  }
+
+  function updateBalance() {
+    const balance = $('ldd-shop-balance');
+    if (balance) balance.textContent = Number(state.balance || 0).toLocaleString('vi-VN');
+    const meta = $('ldd-shop-balance-meta');
+    if (meta) meta.textContent = 'Đã kiếm ' + Number(state.earned || 0).toLocaleString('vi-VN') + ' · Đã tiêu ' + Number(state.spent || 0).toLocaleString('vi-VN') + ' điểm';
+  }
+
+  function rarityLabel(value) {
+    return ({common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary'})[value] || 'Common';
+  }
+
+  function renderArt(item) {
+    if (item.category === 'web_skin') {
+      const classes = {
+        'pink-dream':'skin-pink',
+        'cyber-night':'skin-cyber',
+        'sky-paradise':'skin-sky',
+        'nature-forest':'skin-nature',
+        'galaxy-explorer':'skin-galaxy'
+      };
+      return '<div class="ldd-shop-art-skin"><div class="ldd-shop-mini-browser ' + (classes[item.web_skin_key] || '') + '">' +
+        '<div class="ldd-shop-mini-bar"><i></i><i></i><i></i></div><div class="ldd-shop-mini-content">' +
+          '<div class="ldd-shop-mini-hero"><b></b><span></span></div><div class="ldd-shop-mini-side"><i></i><i></i></div>' +
+        '</div></div></div>';
+    }
+    if (item.category === 'animated_avatar') {
+      const url = item.asset_url ? (item.asset_url.startsWith('http') ? item.asset_url : '/' + item.asset_url.replace(/^\/+/,'')) : '';
+      return '<div class="ldd-shop-avatar-art">' + (url ? '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '">' : '<span>✨</span>') + '</div>';
+    }
+    const key = item.frame_key || '';
+    return '<div class="ldd-shop-frame-art"><div class="ldd-shop-frame-demo ' + escapeHtml(key) + '">Đại Dương</div></div>';
+  }
+
+  function categoryTitle(category) {
+    return ({web_skin:'Web Skin',animated_avatar:'Avatar động',name_frame:'Khung viền tên'})[category] || '';
+  }
+
+  function makeCard(item) {
+    const owned = state.owned.has(item.item_id);
+    const equipped = state.equipped[item.slot_key] === item.item_id;
+    const affordable = state.balance >= Number(item.price || 0);
+    let actions = '';
+    if (owned) {
+      actions = equipped ?
+        '<button type="button" class="ldd-shop-btn equipped" disabled>✓ Đang sử dụng</button>' :
+        '<button type="button" class="ldd-shop-btn primary" data-shop-action="equip" data-item-id="' + escapeHtml(item.item_id) + '">Trang bị</button>';
+    } else {
+      if (item.category === 'web_skin') {
+        actions += '<button type="button" class="ldd-shop-btn subtle" data-shop-action="preview" data-item-id="' + escapeHtml(item.item_id) + '">Xem thử</button>';
+      }
+      actions += '<button type="button" class="ldd-shop-btn primary" data-shop-action="buy" data-item-id="' + escapeHtml(item.item_id) + '"' +
+        (affordable ? '' : ' disabled') + '>' + (affordable ? 'Mua ngay' : 'Thiếu điểm') + '</button>';
+    }
+    const title = escapeHtml(item.name);
+    const desc = escapeHtml(item.description || '');
+    const price = Number(item.price || 0).toLocaleString('vi-VN');
+    return '<article class="ldd-shop-card' + (owned ? ' is-owned' : '') + '" data-item-id="' + escapeHtml(item.item_id) + '">' +
+      '<div class="ldd-shop-card-art">' + renderArt(item) + '</div>' +
+      '<div class="ldd-shop-card-body">' +
+        '<div class="ldd-shop-card-topline"><span class="ldd-shop-rarity ' + escapeHtml(item.rarity || 'common') + '">' + rarityLabel(item.rarity) + '</span>' +
+        (owned ? '<span class="ldd-shop-owned-tag">Đã sở hữu</span>' : '') + '</div>' +
+        '<h3 class="ldd-shop-card-title">' + title + '</h3>' +
+        '<p class="ldd-shop-card-description">' + desc + '</p>' +
+        '<div class="ldd-shop-card-footer"><strong class="ldd-shop-price">' + price + ' điểm</strong><div class="ldd-shop-actions">' + actions + '</div></div>' +
+      '</div></article>';
+  }
+
+  function render() {
+    const grid = $('ldd-shop-grid');
+    const error = $('ldd-shop-error');
+    if (!grid) return;
+    if (error) error.hidden = true;
+    updateBalance();
+
+    const categoryButtons = document.querySelectorAll('#ldd-shop-categories [data-category]');
+    categoryButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === state.category)));
+
+    let items = state.catalog.slice();
+    if (state.category === 'inventory') items = items.filter(item => state.owned.has(item.item_id));
+    else if (state.category !== 'all') items = items.filter(item => item.category === state.category);
+
+    const count = $('ldd-shop-count');
+    if (count) {
+      const totalOwned = state.owned.size;
+      count.textContent = state.category === 'inventory'
+        ? totalOwned + ' vật phẩm trong kho'
+        : items.length + ' vật phẩm đang mở bán';
+    }
+
+    if (!items.length) {
+      const text = state.category === 'inventory' ? 'Bạn chưa sở hữu vật phẩm nào.' : 'Danh mục này chưa có vật phẩm.';
+      grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">🎒</span><strong>Chưa có vật phẩm</strong><p>' + text + '</p></div>';
+      return;
+    }
+    grid.innerHTML = items.map(makeCard).join('');
+    updatePreviewNotice();
+  }
+
+  async function purchase(itemId, button) {
+    const item = currentItem(itemId);
+    if (!item || state.owned.has(itemId)) return;
+    if (state.balance < Number(item.price || 0)) {
+      notify('Bạn chưa có đủ điểm chăm chỉ để mua vật phẩm này.');
+      return;
+    }
+    const confirmed = window.confirm('Mua "' + item.name + '" với giá ' + Number(item.price).toLocaleString('vi-VN') + ' điểm chăm chỉ?\n\nVật phẩm sẽ được lưu vĩnh viễn trong kho của bạn.');
+    if (!confirmed) return;
+    if (button) { button.disabled = true; button.textContent = 'Đang mua…'; }
+    try {
+      const result = normaliseRpc(await api('/rest/v1/rpc/shop_purchase_item', {
+        method:'POST',
+        body:JSON.stringify({p_item_id:itemId})
+      }));
+      state.balance = Number(result.balance != null ? result.balance : state.balance - Number(item.price));
+      state.owned.add(itemId);
+      state.spent += Number(result.points_spent || item.price);
+      notify('Đã mua ' + item.name + '. Vật phẩm đã được lưu vào Kho đồ.');
+      await refresh(false);
+    } catch (error) {
+      notify(mapError(error));
+      if (button) { button.disabled = false; button.textContent = 'Mua ngay'; }
+    }
+  }
+
+  async function equip(itemId, button) {
+    const item = currentItem(itemId);
+    if (!item || !state.owned.has(itemId)) return;
+    if (button) { button.disabled = true; button.textContent = 'Đang trang bị…'; }
+    try {
+      await api('/rest/v1/rpc/shop_equip_item', {
+        method:'POST',
+        body:JSON.stringify({p_item_id:itemId})
+      });
+      state.equipped[item.slot_key] = itemId;
+      state.previewSkin = null;
+      applyEquipped();
+      updatePreviewNotice();
+      notify('Đã trang bị ' + item.name + '.');
+      render();
+    } catch (error) {
+      notify(mapError(error));
+      if (button) { button.disabled = false; button.textContent = 'Trang bị'; }
+    }
+  }
+
+  function previewSkin(itemId) {
+    const item = currentItem(itemId);
+    if (!item || item.category !== 'web_skin' || !item.web_skin_key) return;
+    state.previewSkin = item.web_skin_key;
+    applyEquipped();
+    updatePreviewNotice();
+    notify('Đang xem thử ' + item.name + '. Chế độ này không trừ điểm và không lưu vào tài khoản.');
+  }
+
+  function exitPreview() {
+    state.previewSkin = null;
+    applyEquipped();
+    updatePreviewNotice();
+  }
+
+  function updatePreviewNotice() {
+    const notice = $('ldd-shop-preview-notice');
+    const text = $('ldd-shop-preview-text');
+    if (notice) notice.hidden = !state.previewSkin;
+    if (text && state.previewSkin) text.textContent = 'Đang xem thử ' + (skinNames[state.previewSkin] || state.previewSkin) + '. Chỉ bạn nhìn thấy, chưa mua và chưa lưu.';
+  }
+
+  function notify(message) {
+    const toast = $('ldd-shop-toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  }
+
+  function mapError(error) {
+    const message = String(error && error.message || '');
+    if (message.includes('INSUFFICIENT_POINTS')) return 'Số dư điểm chăm chỉ không đủ. Hãy tích lũy thêm nhé!';
+    if (message.includes('ITEM_ALREADY_OWNED')) return 'Bạn đã sở hữu vật phẩm này rồi.';
+    if (message.includes('ITEM_NOT_AVAILABLE')) return 'Vật phẩm hiện không còn được mở bán.';
+    if (message.includes('AUTH_REQUIRED')) return 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.';
+    if (message.includes('ITEM_NOT_OWNED')) return 'Bạn chưa sở hữu vật phẩm này.';
+    return message || 'Không thể hoàn tất thao tác. Vui lòng thử lại.';
+  }
+
+  function init() {
+    if (!$('inside')) return;
+    ensureTab();
+    ensureNavigation();
+    const grid = $('ldd-shop-grid');
+    if (grid) {
+      grid.addEventListener('click', function (event) {
+        if (event.target.closest('#ldd-shop-exit-preview')) exitPreview();
+      });
+    }
+    document.addEventListener('click', function (event) {
+      const trigger = event.target.closest('.main-tab-btn[data-main-target="' + TAB_ID + '"]');
+      if (trigger) {
+        if (state.previewSkin) exitPreview();
+        if (!state.loadedUser || state.loadedUser !== ((readSession() || {}).user || {}).id) refresh(false);
+        else if (!state.catalog.length) refresh(true);
+      }
+    });
+
+    const account = $('account-area');
+    if (account) {
+      new MutationObserver(function () {
+        const session = readSession();
+        const userId = session && session.user && session.user.id;
+        if (userId && userId !== state.loadedUser) refresh(false);
+        else if (!userId) {
+          state.loadedUser = null;
+          state.previewSkin = null;
+          state.owned.clear();
+          state.equipped = {};
+          state.balance = state.earned = state.spent = 0;
+          applyEquipped();
+        }
+      }).observe(account, {attributes:true,attributeFilter:['style','class']});
+    }
+    const session = readSession();
+    if (session && session.access_token) refresh(false);
+    window.LDDRewardShop = Object.freeze({
+      refresh: refresh,
+      exitPreview: exitPreview,
+      getBalance: function () { return state.balance; }
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true});
+  else init();
+})();
