@@ -61,7 +61,7 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
  assert.match(boot,/ldd-text-actions\.js\?v=20261201-note-click1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-note-click1/);
- assert.match(boot,/ldd-text-actions\.css\?v=20261122-universal-three-actions1/);
+ assert.match(boot,/ldd-text-actions\.css\?v=20261201-note-click1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
  assert.match(page,/ldd-ui-upgrade\.js\?v=20261201-[A-Za-z0-9_-]+/);
  assert.match(page,/scriptphonetics\.js\?v=20261201-teacher-review-actions1/);
