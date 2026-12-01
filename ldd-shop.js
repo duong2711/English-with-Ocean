@@ -365,7 +365,12 @@
       $('account-display-name-menu'),
       document.querySelector('#profile-modal [data-ldd-profile-name]')
     ].filter(Boolean).forEach(function (node) {
-      node.classList.remove.apply(node.classList, classes);
+      // Avoid writing the observed #account-area class when there is nothing to remove.
+      // Otherwise an account MutationObserver can retrigger itself during logout.
+      const staleClasses = classes.filter(function (className) {
+        return node.classList.contains(className);
+      });
+      if (staleClasses.length) node.classList.remove.apply(node.classList, staleClasses);
     });
   }
 
@@ -998,31 +1003,42 @@
 
     const account = $('account-area');
     if (account) {
+      // Track an actual authenticated -> unauthenticated transition, not every
+      // class/style mutation on #account-area. Cosmetic cleanup can itself touch
+      // that observed element, so the reset must be strictly one-shot per logout.
+      let observedUserId = (function () {
+        const session = readSession();
+        return session && session.user && session.user.id || null;
+      })();
+
       new MutationObserver(function () {
         const session = readSession();
-        const userId = session && session.user && session.user.id;
+        const userId = session && session.user && session.user.id || null;
         updateAdminPanel();
-        if (userId && userId !== state.loadedUser) refresh(false);
-        else if (!userId) {
-          // Invalidate any shop request started before logout so it cannot re-apply
-          // the previous account's cosmetics after the session has ended.
-          ++state.request;
-          state.loading = false;
-          state.loadedUser = null;
-          state.previewSkin = null;
-          state.owned.clear();
-          state.equipped = {};
-          state.balance = state.earned = state.spent = 0;
 
-          // Keep the current page skin during logout. Removing data-ldd-web-skin
-          // here invalidates the skin stylesheet across the entire document and can
-          // trigger an expensive full-page style recalculation on mobile. The next
-          // authenticated user's refresh() calls applyEquipped() and replaces or
-          // removes the skin using that user's own inventory.
-          applyAvatar(null);
-          applyNameFrame(null);
-          updateAdminPanel();
+        if (userId) {
+          observedUserId = userId;
+          if (userId !== state.loadedUser) refresh(false);
+          return;
         }
+
+        if (!observedUserId) return;
+        observedUserId = null;
+
+        // Invalidate any shop request started before logout so it cannot re-apply
+        // the previous account's cosmetics after the session has ended.
+        ++state.request;
+        state.loading = false;
+        state.loadedUser = null;
+        state.previewSkin = null;
+        state.owned.clear();
+        state.equipped = {};
+        state.balance = state.earned = state.spent = 0;
+
+        // Keep the current page skin; the next login applies that account's own skin.
+        // The reset is one-shot, even if removing an old frame causes another class mutation.
+        applyAvatar(null);
+        applyNameFrame(null);
       }).observe(account, {attributes:true,attributeFilter:['style','class']});
     }
     const impersonationBanner = $('impersonation-banner');
