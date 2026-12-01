@@ -118,7 +118,7 @@
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261201-web-skin-theme-sync1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261125-curiosity-spacing1');
-        ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261201-rank-cosmetics1');
+        ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261201-shared-leaderboard-looks1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1');
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1');
