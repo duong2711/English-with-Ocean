@@ -360,7 +360,8 @@
 
     // Remove obsolete text-only classes from older cached builds.
     [
-      $('account-area'),
+      // #account-area is observed for session visibility changes. Never mutate
+      // its class from this function; doing so can feed the observer again.
       $('account-display-name'),
       $('account-display-name-menu'),
       document.querySelector('#profile-modal [data-ldd-profile-name]')
