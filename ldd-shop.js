@@ -276,7 +276,7 @@
     tab.innerHTML =
       '<div class="ldd-shop-shell">' +
         '<section class="ldd-shop-hero">' +
-          '<div><span class="ldd-shop-kicker">LDD REWARD SHOP</span>' +
+          '<div><span class="ldd-shop-kicker">CỬA HÀNG ĐIỂM THƯỞNG</span>' +
             '<h1 class="ldd-shop-title">Cửa hàng điểm chăm chỉ</h1>' +
             '<p class="ldd-shop-description">Dùng điểm chăm chỉ để cá nhân hóa LDD theo phong cách của bạn. Mua một lần, sở hữu vĩnh viễn và có thể đổi món đang trang bị bất cứ lúc nào.</p>' +
           '</div>' +
@@ -645,6 +645,7 @@
       new MutationObserver(function () {
         const session = readSession();
         const userId = session && session.user && session.user.id;
+        updateAdminPanel();
         if (userId && userId !== state.loadedUser) refresh(false);
         else if (!userId) {
           state.loadedUser = null;
@@ -653,6 +654,7 @@
           state.equipped = {};
           state.balance = state.earned = state.spent = 0;
           applyEquipped();
+          updateAdminPanel();
         }
       }).observe(account, {attributes:true,attributeFilter:['style','class']});
     }
