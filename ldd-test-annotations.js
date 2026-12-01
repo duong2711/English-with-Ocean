@@ -169,9 +169,20 @@
    let s=state(info);
    if(s&&s.uid===uid&&s.key===info.key&&s.attemptId===(info.attemptId||'')){
      if(s.loading)await s.loading;
+     if(info.prefix==='mlh7'&&info.attemptId&&Date.now()-(s.teacherLoadedAt||0)>4000){
+       s.loading=(async()=>{
+         try{await loadTeacherItems(info,s);}
+         catch(error){
+           console.warn('[LDD annotations] refresh teacher marks:',error);
+           s.teacherLoadedAt=Date.now();
+         }
+       })();
+       try{await s.loading;}finally{s.loading=null;}
+       if(state(info)===s)draw(info);
+     }
      return s;
    }
-   s={uid,key:info.key,attemptId:info.attemptId||'',items:[],teacherItems:[],loading:null};
+   s={uid,key:info.key,attemptId:info.attemptId||'',items:[],teacherItems:[],teacherLoadedAt:0,loading:null};
    states.set(info.root.id,s);
    s.loading=(async()=>{
      const {data,error}=await db().from(TABLE)
@@ -182,18 +193,11 @@
      // Never replace a newer scope with an old asynchronous response.
      if(state(info)===s)s.items=data||[];
      if(info.prefix==='mlh7'&&info.attemptId){
-       try{
-         const {data:teacherData,error:teacherError}=await db().rpc(
-           'get_grade7_book_test_teacher_annotations_for_student',
-           {p_attempt_id:info.attemptId}
-         );
-         if(teacherError)throw teacherError;
-         if(state(info)===s)s.teacherItems=(teacherData||[])
-           .filter(entry=>!entry.hidden_by_student)
-           .map(entry=>Object.assign({},entry,{author:'teacher'}));
-       }catch(error){
+       try{await loadTeacherItems(info,s);}
+       catch(error){
          console.warn('[LDD annotations] teacher review marks:',error);
          if(state(info)===s)s.teacherItems=[];
+         s.teacherLoadedAt=Date.now();
        }
      }
    })();
@@ -201,7 +205,18 @@
    if(state(info)===s)draw(info);
    return s;
  }
- async function refresh(root){
+ async function loadTeacherItems(info,s){
+   const {data,error}=await db().rpc(
+     'get_grade7_book_test_teacher_annotations_for_student',
+     {p_attempt_id:info.attemptId}
+   );
+   if(error)throw error;
+   if(state(info)===s)s.teacherItems=(data||[])
+     .filter(entry=>!entry.hidden_by_student)
+     .map(entry=>Object.assign({},entry,{author:'teacher'}));
+   s.teacherLoadedAt=Date.now();
+ }
+ async function refresh(root,forceTeacherReload=false){
    const info=scope(root);
    if(!info){
      if(currentRoot===root){currentRoot=null;
@@ -217,7 +232,14 @@
      setHighlights('ldd-teacher-review-highlight',[]);
      setHighlights('ldd-teacher-review-note',[]);
    }
-   try{await ensure(info);if(currentRoot===root)draw(info);}
+   try{
+     const s=await ensure(info);
+     if(forceTeacherReload&&info.prefix==='mlh7'&&info.attemptId){
+       try{await loadTeacherItems(info,s);}
+       catch(error){console.warn('[LDD annotations] force teacher marks refresh:',error);}
+     }
+     if(currentRoot===root)draw(info);
+   }
    catch(e){
      if(currentRoot===root){
        setHighlights('ldd-test-saved-highlight',[]);
@@ -911,7 +933,7 @@
    }
  }
 
- window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlightAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope(data),renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
+ window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlightAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope(data),renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)void refresh(r,true);})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
  else boot();
 })();
