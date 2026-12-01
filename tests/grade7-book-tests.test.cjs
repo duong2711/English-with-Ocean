@@ -109,6 +109,15 @@ test('teacher reviews individual items, overrides machine marks and publishes fe
   assert.match(view,/ctx\.review\?\.overall_feedback/);
 });
 
+test('student workbook restores teacher marks for the exact submitted attempt and can hide teacher highlights',()=>{
+  assert.match(view,/panel\.dataset\.annotationAttemptId=ctx\.submitted&&ctx\.attemptId\?ctx\.attemptId:''/);
+  assert.match(annotations,/attemptId:root\.id==='ldd-mlh7-text'\?norm\(view\.dataset\.annotationAttemptId\):''/);
+  assert.match(annotations,/get_grade7_book_test_teacher_annotations_for_student/);
+  assert.match(annotations,/dismiss_grade7_book_test_teacher_annotation/);
+  assert.match(annotations,/s\.teacherItems=\(teacherData\|\|\[\]\)/);
+  assert.match(annotations,/Đã bỏ highlight của giảng viên khỏi bài làm của bạn/);
+});
+
 test('teacher review supports per-attempt inline highlight and notes on the exact student question sheet',()=>{
   assert.match(view,/body\.id='ldd-mlh7-teacher-review'/);
   assert.match(view,/body\.dataset\.annotationTestKey='mlh7-review:'\+attempt\.id/);
