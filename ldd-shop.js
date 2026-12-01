@@ -369,6 +369,86 @@
     });
   }
 
+  function openShopFromProfile(event) {
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+
+    const modal = $('profile-modal');
+    if (modal) {
+      modal.style.display = 'none';
+      modal.classList.remove('ldd-profile-prefetching');
+    }
+    const menu = $('account-menu');
+    if (menu) menu.classList.remove('open');
+
+    const shopTab = ensureTab();
+    if (!shopTab) return;
+
+    // Use shared navigation for browser history, then enforce the selected panel.
+    const navigation = window.LDDNavigation;
+    if (navigation && typeof navigation.goToTab === 'function') {
+      navigation.goToTab(TAB_ID, { smooth: false });
+    } else {
+      const navButton = document.querySelector('#header-tabs-nav .main-tab-btn[data-main-target="' + TAB_ID + '"]');
+      if (navButton) navButton.click();
+    }
+
+    document.querySelectorAll('#inside > .main-tab-content').forEach(function (panel) {
+      panel.classList.toggle('active', panel === shopTab);
+    });
+    document.querySelectorAll('.main-tab-btn[data-main-target]').forEach(function (button) {
+      button.classList.toggle('active', button.dataset.mainTarget === TAB_ID);
+    });
+    document.querySelectorAll('.main-tab-dropdown-btn').forEach(function (button) {
+      button.classList.remove('active');
+    });
+
+    shopTab.setAttribute('data-shop-visible', '1');
+    shopTab.setAttribute('aria-hidden', 'false');
+    shopTab.inert = false;
+    syncShopPanelVisibility();
+
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); } catch (_) {}
+    refresh(false);
+  }
+
+  function ensureProfileShopButton() {
+    const modal = $('profile-modal');
+    if (!modal) return;
+
+    let button = modal.querySelector('#ldd-profile-shop-link');
+    if (!button) {
+      button = Array.from(modal.querySelectorAll('button, a, [role="button"]')).find(function (node) {
+        return /cửa hàng\s+điểm\s+chăm\s+chỉ/i.test(String(node.textContent || '').replace(/\s+/g, ' ').trim());
+      });
+    }
+
+    if (!button) {
+      button = document.createElement('button');
+      button.type = 'button';
+      button.id = 'ldd-profile-shop-link';
+      button.className = 'profile-btn-primary ldd-profile-shop-link';
+      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
+
+      const section = $('profile-leaderboard-section');
+      const list = $('profile-leaderboard-list');
+      if (section && list && list.parentElement === section) list.insertAdjacentElement('afterend', button);
+      else if (section) section.appendChild(button);
+      else {
+        const actions = modal.querySelector('.profile-modal-actions');
+        (actions || modal.querySelector('.profile-modal-box') || modal).appendChild(button);
+      }
+    }
+
+    button.type = 'button';
+    button.classList.add('main-tab-btn', 'ldd-profile-shop-link');
+    button.dataset.mainTarget = TAB_ID;
+    button.setAttribute('aria-label', 'Mở cửa hàng điểm chăm chỉ');
+    if (button.dataset.lddShopNavigationBound !== '1') {
+      button.dataset.lddShopNavigationBound = '1';
+      button.addEventListener('click', openShopFromProfile);
+    }
+  }
+
   function ensureNavigation() {
     const header = $('header-tabs-nav');
     if (header && !header.querySelector('[data-main-target="' + TAB_ID + '"]')) {
@@ -906,6 +986,7 @@
     if (!$('inside')) return;
     ensureTab();
     ensureNavigation();
+    ensureProfileShopButton();
     installShopTabIsolation();
     const shopTab = $(TAB_ID);
     const exitPreviewButton = $('ldd-shop-exit-preview');
