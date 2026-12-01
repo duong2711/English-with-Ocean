@@ -35,6 +35,9 @@ function settle(){
  queued=false;
  if(leaving)return;
  const next=current();
+ // A logout that completes while an account-switch reload is queued must still
+ // return to the login UI, not leave a blocking transition mask behind.
+ if(!next){owner=null;oldOwner=null;mask(false);return;}
  if(next===oldOwner){mask(false);return;}
  leaving=true;mask(true);
  // The old document must never render another user's data or run its callbacks.
