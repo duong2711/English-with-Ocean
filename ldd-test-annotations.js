@@ -410,6 +410,65 @@
    }
    m.hidden=false;
  }
+ function noteCaretOffset(info,event){
+   if(!info||!event)return -1;
+   let node=null,offset=-1;
+   if(typeof document.caretPositionFromPoint==='function'){
+     const caret=document.caretPositionFromPoint(event.clientX,event.clientY);
+     node=caret?.offsetNode||null;offset=Number(caret?.offset);
+   }else if(typeof document.caretRangeFromPoint==='function'){
+     const caret=document.caretRangeFromPoint(event.clientX,event.clientY);
+     node=caret?.startContainer||null;offset=Number(caret?.startOffset);
+   }
+   if(!node||!info.root.contains(node)||!Number.isFinite(offset))return -1;
+   return charOffset(info.root,node,offset);
+ }
+ function showSavedNote(info,entry,s){
+   const m=modal(),body=m.querySelector('.ldd-annotation-body');
+   body.replaceChildren();
+   const h=document.createElement('h3');h.textContent='Ghi chú trong bài';body.appendChild(h);
+   const q=document.createElement('blockquote');q.textContent=entry.selected_text;body.appendChild(q);
+   const note=document.createElement('p');note.className='ldd-annotation-saved-note';
+   note.textContent=entry.note_text||'';body.appendChild(note);
+   const footer=document.createElement('div');footer.className='ldd-annotation-footer';
+   const edit=document.createElement('button');edit.type='button';edit.textContent='Sửa ghi chú';
+   edit.addEventListener('click',()=>{
+     const range=resolveRange(info.root,entry);
+     editor(entry.selected_text,entry.note_text||'',async text=>{
+       const {error}=await db().from(TABLE).update({note_text:text})
+         .eq('id',entry.id).eq('user_id',s.uid);
+       if(error)throw error;
+       entry.note_text=text;
+       draw(info);
+     },range);
+   });
+   footer.appendChild(edit);body.appendChild(footer);
+   m.hidden=false;
+ }
+ function openNoteAtPoint(event){
+   const node=event?.target;
+   const el=node?.nodeType===1?node:node?.parentElement;
+   const root=el?.closest?.('#'+ROOTS.join(',#'));
+   if(!root)return false;
+   const info=scope(root);
+   if(!info)return false;
+   const s=state(info);
+   if(!s||s.key!==info.key||s.loading)return false;
+   const offset=noteCaretOffset(info,event);
+   if(offset<0)return false;
+   let match=null,bestDistance=Infinity;
+   for(const entry of s.items){
+     if(entry.kind!=='note'||!entry.note_text)continue;
+     const range=resolveRange(info.root,entry);
+     const loc=range&&anchors(info,range);
+     if(!loc||offset<loc.start||offset>loc.end)continue;
+     const distance=Math.min(Math.abs(offset-loc.start),Math.abs(loc.end-offset));
+     if(distance<bestDistance){match=entry;bestDistance=distance;}
+   }
+   if(!match)return false;
+   showSavedNote(info,match,s);
+   return true;
+ }
  function boot(){
    // Remember the immutable article ID before the existing news click handler
    // opens a card. Avoid keying annotations to a mutable headline or content.
@@ -667,7 +726,7 @@
        .filter(entry=>entry&&entry.selected_text&&Number.isFinite(Number(entry.start_offset)));
      clearTeacherInlineMarks(host);
      if(!rows.length){
-       teacherInlineStatus(host,'Học viên chưa có highlight/ghi chú. Giảng viên có thể chọn văn bản để tự đánh dấu xanh hoặc ghi chú.',false);
+       teacherInlineStatus(host,'Học viên chưa có highlight/ghi chú. Giảng viên hãy quét chọn đoạn chữ rồi dùng thanh công cụ: 🟢 Highlight xanh hoặc 📝 Ghi chú GV.',false);
        return;
      }
      if(!document.getElementById('ldd-teacher-inline-annotation-style')){
@@ -742,7 +801,7 @@
      if(unmatched){
        teacherInlineStatus(host,'Tìm thấy '+rows.length+' dấu, đã hiển thị '+rendered+'. Còn '+unmatched+' dấu chưa khớp với nội dung đang hiển thị.',true);
      }else{
-       teacherInlineStatus(host,'Đã hiển thị '+rendered+' vị trí: học viên '+studentHighlights+' highlight, '+studentNotes+' ghi chú; giảng viên '+teacherHighlights+' highlight xanh, '+teacherNotes+' ghi chú. Bấm đoạn có 📝 để mở ghi chú.',false);
+       teacherInlineStatus(host,'Đã hiển thị '+rendered+' vị trí: học viên '+studentHighlights+' highlight, '+studentNotes+' ghi chú; giảng viên '+teacherHighlights+' highlight xanh, '+teacherNotes+' ghi chú. Bấm đoạn có 📝 để mở ghi chú. Muốn sửa/ghi chú trực tiếp, quét chọn chữ rồi dùng 🟢 Highlight xanh hoặc 📝 Ghi chú GV.',false);
      }
    }catch(error){
      teacherInlineStatus(host,'Không tải được highlight/ghi chú: '+(error.message||'Lỗi quyền truy cập hoặc kết nối.'),true);
@@ -750,7 +809,7 @@
    }
  }
 
- window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope(data),renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
+ window.LDDTestAnnotations={highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope(data),renderTeacherInline,refresh:()=>ROOTS.forEach(id=>{const r=document.getElementById(id);if(r)schedule(r);})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
  else boot();
 })();
