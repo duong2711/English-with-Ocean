@@ -30,6 +30,8 @@
     request: 0
   };
 
+  let leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+
   const skinNames = {
     'pink-dream':'Pink Dream',
     'cyber-night':'Cyber Night',
@@ -170,6 +172,62 @@
   function equippedItem(slot) {
     const itemId = state.equipped[slot];
     return itemId ? currentItem(itemId) : null;
+  }
+
+  async function getLeaderboardCosmetics(rows) {
+    const ids = Array.from(new Set((Array.isArray(rows) ? rows : []).slice(0, 10)
+      .map(row => String(row && row.user_id || '').trim())
+      .filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))));
+    if (!ids.length || !readSession()) return {};
+
+    const cacheKey = ids.slice().sort().join('|');
+    if (leaderboardLooksCache.key === cacheKey &&
+        leaderboardLooksCache.promise &&
+        Date.now() - leaderboardLooksCache.fetchedAt < 20000) {
+      return leaderboardLooksCache.promise;
+    }
+
+    const request = (async function () {
+      const equippedRows = await api(
+        '/rest/v1/student_shop_equipped?select=user_id,slot_key,item_id&user_id=in.(' + ids.join(',') + ')',
+        { method: 'GET' }
+      );
+      const equipped = Array.isArray(equippedRows) ? equippedRows : [];
+      const itemIds = Array.from(new Set(equipped
+        .map(row => String(row.item_id || '').trim())
+        .filter(id => /^[a-z0-9][a-z0-9-]{1,63}$/i.test(id))));
+      if (!itemIds.length) return {};
+
+      const catalogRows = await api(
+        '/rest/v1/shop_catalog?select=item_id,category,asset_url,frame_key&is_active=eq.true&item_id=in.(' + itemIds.join(',') + ')',
+        { method: 'GET' }
+      );
+      const catalog = new Map((Array.isArray(catalogRows) ? catalogRows : []).map(item => [item.item_id, item]));
+      const result = {};
+      equipped.forEach(function (entry) {
+        const item = catalog.get(entry.item_id);
+        if (!item) return;
+        const userId = String(entry.user_id || '');
+        if (!result[userId]) result[userId] = {};
+        if (entry.slot_key === 'animated_avatar' && item.category === 'animated_avatar' && item.asset_url) {
+          result[userId].avatar = { item_id: item.item_id, asset_url: item.asset_url };
+        }
+        if (entry.slot_key === 'name_frame' && item.category === 'name_frame' && item.frame_key) {
+          result[userId].frame_key = item.frame_key;
+        }
+      });
+      return result;
+    })();
+
+    leaderboardLooksCache = { key: cacheKey, fetchedAt: Date.now(), promise: request };
+    try {
+      return await request;
+    } catch (error) {
+      if (leaderboardLooksCache.promise === request) {
+        leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+      }
+      return {};
+    }
   }
 
   function applyEquipped() {
@@ -794,7 +852,8 @@
     window.LDDRewardShop = Object.freeze({
       refresh: refresh,
       exitPreview: exitPreview,
-      getBalance: function () { return state.balance; }
+      getBalance: function () { return state.balance; },
+      getLeaderboardCosmetics: getLeaderboardCosmetics
     });
   }
 
