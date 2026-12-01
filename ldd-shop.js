@@ -436,8 +436,17 @@
       button.className = 'account-menu-item ldd-shop-account-link';
       button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
       button.setAttribute('aria-label', 'Mở cửa hàng điểm chăm chỉ');
+    }
+
+    // Keep the shop entry directly above Logout, including when the account
+    // menu is rebuilt or this function runs more than once.
+    const logoutButton = menu.querySelector('#logout-btn');
+    if (logoutButton && logoutButton.parentNode === menu) {
+      menu.insertBefore(button, logoutButton);
+    } else if (button.parentNode !== menu) {
       menu.appendChild(button);
     }
+
     if (button.dataset.lddShopNavigationBound !== '1') {
       button.dataset.lddShopNavigationBound = '1';
       button.addEventListener('click', openShopFromAccountMenu);
