@@ -484,6 +484,8 @@
      if(e.target.closest?.('.ldd-text-action-menu,.ldd-text-action-dialog,.ldd-vi-cloze-focus'))return;
      if(e.target.closest?.('#ctest-take-view.ldd-exam-no-lookup'))return;
      if(e.target.closest?.('input,textarea,select,button,a,[contenteditable]:not([contenteditable="false"]),.ldd-quick-lookup-overlay')){hideMenu();return;}
+     const openedSavedNote=window.LDDTestAnnotations?.openNoteAtPoint?.(e);
+     if(openedSavedNote){e.preventDefault();e.stopImmediatePropagation();hideMenu();return;}
      const tapped=e.target.closest?.(LOOKUP_WORD);
      // A selection elsewhere on the page must not hijack a click on a folder
      // card or keep the toolbar open while navigating to a different screen.
