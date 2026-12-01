@@ -213,6 +213,23 @@ function boot(){
     }));
     return {correct,total};
   }
+  function appendSubmittedAnswers(test,answers,target){
+    const box=el('div','ldd-mlh7-student-answer-annotations');
+    let first=true;
+    test.sections.forEach(sec=>sec.questions.forEach((q,i)=>{
+      if(!first)box.append(document.createTextNode('\n'));
+      const key=answerKey(sec,i);
+      box.append(el('p','ldd-mlh7-student-answer-annotation',
+        'Học viên: '+String(answers[key]||'(chưa trả lời)')));
+      first=false;
+    }));
+    if(!first){
+      // Append after the original question sheet so all existing question
+      // annotation offsets stay stable. Teacher and student use identical text.
+      target.append(document.createTextNode('\n'));
+      target.append(box);
+    }
+  }
   function countAll(test){
     return test.sections.reduce((sum,sec)=>sum+sec.questions.length,0);
   }
@@ -492,6 +509,7 @@ function boot(){
     });
     // The verified interactive source itself is selectable. Do not prepend
     // OCR here: its late-loading text would shift saved highlight/note offsets.
+    if(ctx.submitted)appendSubmittedAnswers(ctx.test,ctx.answers,content);
     form.append(content);
     appendAnswerReview(ctx,form);
     const actions=el('div','ldd-mlh7-actions');
@@ -629,12 +647,14 @@ function boot(){
         sec.questions.forEach((q,i)=>section.append(renderQuestion(sec,q,i,previewCtx)));
         sourceContent.append(section);
       });
+      appendSubmittedAnswers(test,studentAnswers,sourceContent);
       body.append(sourceContent);
-      // Keep a virtual offset space for both the source text and the
-      // student's typed responses. Each response remains a separate target
-      // so selecting it never changes the original student-text offsets.
-      const annotationTargets=[{element:sourceContent,start:0}];
-      let annotationCursor=sourceContent.textContent.length+1;
+      // The single selectable source contains the exact question sheet followed
+      // by the submitted answers, matching the learner's own test view.
+      body._lddTeacherAnnotationTargets=[{element:sourceContent,start:0}];
+      void window.LDDTestAnnotations?.renderTeacherInline?.(
+        test.id,studentEmail||'',body._lddTeacherAnnotationTargets,body
+      );
 
       function paintSummary(){
         const score=reviewSummary(test,studentAnswers,state.grades);
@@ -710,13 +730,8 @@ function boot(){
             sec.choices.forEach((choice,n)=>choices.append(el('span','',letters[n]+'. '+choice)));
             field.append(choices);
           }
-          const studentAnswer=el('p','ldd-mlh7-student-answer',
-            'Học viên: '+String(studentAnswers[key]||'(chưa trả lời)'));
-          studentAnswer.setAttribute('data-ldd-text-actions','');
-          studentAnswer.setAttribute('data-ldd-no-translation','true');
-          annotationTargets.push({element:studentAnswer,start:annotationCursor});
-          annotationCursor+=studentAnswer.textContent.length+1;
-          field.append(studentAnswer);
+          field.append(el('p','ldd-mlh7-student-answer',
+            'Học viên: '+String(studentAnswers[key]||'(chưa trả lời)')));
           field.append(el('p','ldd-mlh7-book-answer',q.answer?'Đáp án sách: '+q.answer:'Tự luận: đối chiếu đáp án trong sách để chấm.'));
           const automatic=autoMark(q,studentAnswers[key]);
           const label=el('label','ldd-mlh7-grade-line',automatic===null?
@@ -748,11 +763,6 @@ function boot(){
         });
         body.append(section);
       });
-      body._lddTeacherAnnotationTargets=annotationTargets;
-      void window.LDDTestAnnotations?.renderTeacherInline?.(
-        test.id,studentEmail||'',annotationTargets,body
-      );
-
       const overall=el('textarea','ldd-mlh7-teacher-comment ldd-mlh7-overall');
       overall.rows=4;overall.maxLength=4000;
       overall.placeholder='Nhận xét tổng thể của giảng viên…';overall.value=state.feedback;
