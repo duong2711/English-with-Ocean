@@ -42,7 +42,7 @@ test('mouse drag and long-press mobile word selection use native selection handl
 test('invalid or incomplete selections show an error and never save collocations',()=>{
  assert.match(actions,/wholeWordBoundary\(range\.startContainer,range\.startOffset,true\)/);
  assert.match(actions,/wholeWordBoundary\(range\.endContainer,range\.endOffset,false\)/);
- assert.match(actions,/if\(data\.partial\)/);
+ assert.match(actions,/if\(data\?\.partial\)/);
  assert.match(actions,/translateButton\.disabled=translationDisabled\|\|!english/);
  assert.match(actions,/Quét chưa trọn một từ hoặc cụm tiếng Anh/);
  assert.match(actions,/result\.is_collocation/);
