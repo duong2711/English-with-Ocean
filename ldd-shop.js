@@ -154,13 +154,16 @@
 
   function addOverlay(host, item) {
     if (!host) return;
-    host.classList.add('ldd-shop-avatar-host');
+    const baseImage = host.querySelector(':scope > img:not(.ldd-shop-avatar-overlay)');
     let overlay = host.querySelector(':scope > .ldd-shop-avatar-overlay');
     if (!item) {
       if (overlay) overlay.remove();
+      if (baseImage) baseImage.style.visibility = '';
       host.classList.remove('ldd-shop-avatar-host');
       return;
     }
+    host.classList.add('ldd-shop-avatar-host');
+    if (baseImage) baseImage.style.visibility = 'hidden';
     if (!overlay) {
       overlay = document.createElement('img');
       overlay.className = 'ldd-shop-avatar-overlay';
@@ -170,7 +173,11 @@
     }
     const url = item.asset_url || '';
     overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
-    overlay.onerror = function () { overlay.remove(); };
+    overlay.onerror = function () {
+      overlay.remove();
+      if (baseImage) baseImage.style.visibility = '';
+      host.classList.remove('ldd-shop-avatar-host');
+    };
   }
 
   function applyAvatar(item) {
