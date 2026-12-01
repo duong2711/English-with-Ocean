@@ -133,6 +133,10 @@
      const action=e.target.closest('[data-action]')?.dataset.action;
      if(!action||!active)return;
      const snapshot=active;hideMenu();
+     if(action==='translate'&&snapshot.partial){
+       showToast('Quét chưa trọn một từ hoặc cụm tiếng Anh. Hãy chọn lại đầy đủ, không cắt giữa từ/cụm.');
+       return;
+     }
      const teacherMode=!!window.LDDTestAnnotations?.isTeacherReview?.(snapshot);
      if(teacherMode){
        if(action==='highlight'){
@@ -178,10 +182,6 @@
  }
  function present(data){
    setup(); if(!data)return;
-   if(data.partial){
-     hideMenu();showToast('Quét chưa trọn một từ hoặc cụm tiếng Anh. Hãy chọn lại đầy đủ, không cắt giữa từ/cụm.');
-     return;
-   }
    // A whole sentence, multiple paragraphs or even the entire news article
    // must retain all three actions (not just short dictionary phrases).
    const english= /[A-Za-z]/.test(data.text) && !/[À-ỹĐđ]/u.test(data.text);
@@ -393,6 +393,10 @@
    return results.join('\n\n');
  }
  async function translate(data){
+   if(data?.partial){
+     showToast('Quét chưa trọn một từ hoặc cụm tiếng Anh. Hãy chọn lại đầy đủ, không cắt giữa từ/cụm.');
+     return;
+   }
    if(WORD.test(data.text)){translateWord(data);return;}
    const isPhrase=PHRASE.test(data.text);
    const box=createDialog(data);
@@ -495,6 +499,13 @@
      // hijack a click on an answer choice or prevent the student's response.
      if(e.target.closest?.('#ldd-mlh7-text label')){hideMenu();return;}
      const selection=selectionData();
+     if(!selection){
+       const teacherHighlight=window.LDDTestAnnotations?.teacherHighlightAtPoint?.(e);
+       if(teacherHighlight){
+         e.preventDefault();e.stopImmediatePropagation();
+         present(teacherHighlight);return;
+       }
+     }
      const inlineNoteTarget=e.target.closest?.('.ldd-teacher-inline-mark,.ldd-teacher-inline-note-popover');
      if(inlineNoteTarget){
        // Clicking a saved note opens its popover even when an older text
