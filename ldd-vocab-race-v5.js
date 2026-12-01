@@ -113,11 +113,14 @@
             const newId = nextSession && nextSession.user && nextSession.user.id;
             session = nextSession;
             if (oldId === newId) return;
-            Promise.resolve().then(async () => {
-                await syncIdentity();
-                if (newId) await syncServerClock(true);
-                else leaveLocalRoom();
-            }).catch(() => {});
+            // Start session-dependent work only after Supabase finishes dispatching auth events.
+            setTimeout(() => {
+                Promise.resolve().then(async () => {
+                    await syncIdentity();
+                    if (newId) await syncServerClock(true);
+                    else leaveLocalRoom();
+                }).catch(() => {});
+            }, 0);
         });
     });
 
