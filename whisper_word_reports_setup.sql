@@ -206,3 +206,41 @@ language sql security invoker set search_path=''
 as $$ select * from private.get_custom_test_annotations_for_teacher(p_test_id,p_student_email) $$;
 revoke all on function public.get_custom_test_annotations_for_teacher(uuid,text) from public,anon;
 grant execute on function public.get_custom_test_annotations_for_teacher(uuid,text) to authenticated;
+
+-- Read student highlights/notes inside a submitted Grade 7 workbook attempt.
+-- Access is limited to the LDD teacher and the exact submitted attempt.
+create or replace function private.get_grade7_book_test_annotations_for_teacher(p_attempt_id uuid)
+returns table(
+ id uuid,kind text,selected_text text,start_offset integer,end_offset integer,note_text text,created_at timestamptz
+)
+language plpgsql security definer set search_path=''
+as $$
+declare v_student_id uuid; v_test_id text;
+begin
+ if auth.uid() is null or lower(coalesce(auth.jwt()->>'email',''))<>'lddbaiu@gmail.com' then
+  raise exception 'teacher access required';
+ end if;
+ select a.user_id,a.test_id into v_student_id,v_test_id
+ from public.grade7_book_test_attempts a
+ where a.id=p_attempt_id and a.status='submitted';
+ if v_student_id is null or v_test_id is null then
+  raise exception 'submitted grade 7 attempt not found';
+ end if;
+ return query
+ select a.id,a.kind,a.selected_text,a.start_offset,a.end_offset,a.note_text,a.created_at
+ from public.student_test_annotations a
+ where a.user_id=v_student_id and a.test_key='mlh7:'||v_test_id
+ and a.root_id='ldd-mlh7-text'
+ order by a.created_at asc;
+end $$;
+revoke all on function private.get_grade7_book_test_annotations_for_teacher(uuid) from public,anon;
+grant execute on function private.get_grade7_book_test_annotations_for_teacher(uuid) to authenticated;
+
+create or replace function public.get_grade7_book_test_annotations_for_teacher(p_attempt_id uuid)
+returns table(
+ id uuid,kind text,selected_text text,start_offset integer,end_offset integer,note_text text,created_at timestamptz
+)
+language sql security invoker set search_path=''
+as $$ select * from private.get_grade7_book_test_annotations_for_teacher(p_attempt_id) $$;
+revoke all on function public.get_grade7_book_test_annotations_for_teacher(uuid) from public,anon;
+grant execute on function public.get_grade7_book_test_annotations_for_teacher(uuid) to authenticated;
