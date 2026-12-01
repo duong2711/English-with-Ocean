@@ -3248,7 +3248,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? `<button type="button" class="leaderboard-exclude-btn" data-user-id="${r.user_id}" data-name="${escapeHtmlForAchievements(name)}" title="Loại học viên này khỏi bảng xếp hạng (cần mật khẩu Admin)">🚫</button>`
                         : '';
                     return `
-                        <div class="leaderboard-row${isMe ? ' is-me' : ''}">
+                        <div class="leaderboard-row${isMe ? ' is-me' : ''}" data-user-id="${r.user_id}">
                             <div class="leaderboard-rank">${medals[i] || (i + 1)}</div>
                             <div class="leaderboard-avatar">${avatarHtml}</div>
                             <div class="leaderboard-name">${escapeHtmlForAchievements(name)}${isMe ? ' <span class="leaderboard-me-tag">(Bạn)</span>' : ''}</div>
@@ -3282,6 +3282,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             boardEl.innerHTML = mainHtml + excludedSectionHtml;
             wireLeaderboardAdminEvents(boardEl);
+            // Show each learner's equipped avatar and frame on the shared profile leaderboard.
+            if (window.LDDRewardShop && typeof window.LDDRewardShop.applyLeaderboardLooks === 'function') {
+                window.LDDRewardShop.applyLeaderboardLooks(boardEl, rows || []);
+            }
         } catch (err) {
             console.error('Lỗi khi tải bảng xếp hạng:', err.message);
             boardEl.innerHTML = '<p class="profile-ach-error">Không thể tải bảng xếp hạng lúc này.</p>';
@@ -3467,6 +3471,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (updateError) throw updateError;
 
                 currentAvatarUrl = publicUrl;
+                // Keep the shared leaderboard's public avatar mirror in sync with the profile.
+                try {
+                    const { error: leaderboardAvatarError } = await sb
+                        .from('diligence_scores')
+                        .update({ avatar_url: publicUrl })
+                        .eq('user_id', currentUserId);
+                    if (leaderboardAvatarError) {
+                        console.warn('Không thể đồng bộ ảnh đại diện lên bảng xếp hạng:', leaderboardAvatarError.message);
+                    } else {
+                        const leaderboardEl = document.getElementById('profile-leaderboard-list');
+                        if (leaderboardEl && leaderboardEl.querySelector('.leaderboard-row')) {
+                            await renderDiligenceLeaderboard(leaderboardEl);
+                        }
+                    }
+                } catch (leaderboardAvatarError) {
+                    console.warn('Lỗi khi đồng bộ ảnh đại diện lên bảng xếp hạng:', leaderboardAvatarError);
+                }
                 applyAccountIdentityToUI();
                 if (cropModal) cropModal.style.display = 'none';
 
