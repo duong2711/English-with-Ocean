@@ -634,10 +634,76 @@
     return message || 'Không thể hoàn tất thao tác. Vui lòng thử lại.';
   }
 
+  function syncShopPanelVisibility() {
+    const inside = $('inside');
+    const shopTab = $(TAB_ID);
+    if (!inside || !shopTab || shopTab.parentElement !== inside) return;
+
+    const otherActive = Array.from(inside.children).some(function (panel) {
+      return panel !== shopTab &&
+        panel.classList &&
+        panel.classList.contains('main-tab-content') &&
+        panel.classList.contains('active');
+    });
+
+    // If any other top-level section is active, the shop is never allowed
+    // to remain active/visible alongside it.
+    if (otherActive && shopTab.classList.contains('active')) {
+      shopTab.classList.remove('active');
+    }
+
+    const visible = !otherActive && shopTab.classList.contains('active');
+    if (visible) shopTab.setAttribute('data-shop-visible', '1');
+    else shopTab.removeAttribute('data-shop-visible');
+
+    shopTab.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    shopTab.inert = !visible;
+  }
+
+  function installShopTabIsolation() {
+    const inside = $('inside');
+    if (!inside || inside.dataset.lddShopIsolation === '1') return;
+    inside.dataset.lddShopIsolation = '1';
+
+    const observer = new MutationObserver(function () {
+      syncShopPanelVisibility();
+      Array.from(inside.children).forEach(function (panel) {
+        if (!panel || !panel.classList ||
+            !panel.classList.contains('main-tab-content') ||
+            panel.dataset.lddShopVisibilityObserved === '1') return;
+        panel.dataset.lddShopVisibilityObserved = '1';
+        observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+      });
+    });
+
+    observer.observe(inside, { childList: true });
+    Array.from(inside.children).forEach(function (panel) {
+      if (!panel || !panel.classList || !panel.classList.contains('main-tab-content')) return;
+      panel.dataset.lddShopVisibilityObserved = '1';
+      observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    document.addEventListener('click', function (event) {
+      const trigger = event.target && event.target.closest
+        ? event.target.closest('.main-tab-btn[data-main-target]')
+        : null;
+      if (!trigger) return;
+      // Wait until the site's own tab handlers finish switching active panels.
+      requestAnimationFrame(syncShopPanelVisibility);
+    }, true);
+
+    window.addEventListener('popstate', function () {
+      requestAnimationFrame(syncShopPanelVisibility);
+    });
+
+    syncShopPanelVisibility();
+  }
+
   function init() {
     if (!$('inside')) return;
     ensureTab();
     ensureNavigation();
+    installShopTabIsolation();
     const shopTab = $(TAB_ID);
     const exitPreviewButton = $('ldd-shop-exit-preview');
     const avatarForm = $('ldd-shop-avatar-form');
