@@ -703,13 +703,13 @@
    return true;
  }
  async function renderTeacherInline(testId,studentEmail,targets,host){
-   if(!testId||!studentEmail||!Array.isArray(targets)||!targets.length||!db()){
+   const grade7=host?.id==='ldd-mlh7-teacher-review';
+   if(!testId||(!grade7&&!studentEmail)||!Array.isArray(targets)||!targets.length||!db()){
      teacherInlineStatus(host,'Không thể khởi tạo phần tải highlight/ghi chú của học viên.',true);
      return;
    }
    teacherInlineStatus(host,'Đang tải highlight và ghi chú...',false);
    try{
-     const grade7=host?.id==='ldd-mlh7-teacher-review';
      let studentRows=[];
      if(grade7){
        const attemptId=norm(host.dataset.annotationAttemptId);
