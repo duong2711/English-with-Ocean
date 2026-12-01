@@ -35,7 +35,10 @@ function boot(){
   };
   function setView(next){
     stage=next;panel.replaceChildren();
-    if(next!=='exam')delete panel.dataset.annotationTestId;
+    if(next!=='exam'){
+      delete panel.dataset.annotationTestId;
+      delete panel.dataset.annotationAttemptId;
+    }
     route();
   }
   function titleBar(title,back){
@@ -450,6 +453,8 @@ function boot(){
     current=ctx.test;currentContext=ctx;unit=ctx.test.unit;
     setView('exam');
     panel.dataset.annotationTestId=ctx.test.id;
+    // Teacher annotations are available only after this exact attempt is submitted.
+    panel.dataset.annotationAttemptId=ctx.submitted&&ctx.attemptId?ctx.attemptId:'';
     titleBar('Lớp 7 · Unit '+ctx.test.unit+' · '+ctx.test.title,()=>showTests(ctx.test.unit));
     const s=scoreObjective(ctx.test,ctx.answers);
     panel.append(el('p','ldd-mlh7-intro',ctx.test.source+' · Trang sách '+ctx.test.bookPages));
