@@ -700,9 +700,18 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 }
 
 
-/* Keep the shop panel isolated to its own main tab. */
-#inside > #tab-cua-hang:not(.active) { display:none!important; }
-#inside > #tab-cua-hang.active { display:block; }
+/* Fail-closed isolation: only the shop controller can mark its panel visible.
+   An accidental/stale .active class must never expose the shop in another section. */
+#inside > #tab-cua-hang:not([data-shop-visible="1"]) {
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+#inside > #tab-cua-hang[data-shop-visible="1"] {
+  display:block!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+}
 
 /* Teacher-only animated avatar manager. */
 #tab-cua-hang .ldd-shop-admin-panel {
