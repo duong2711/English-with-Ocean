@@ -10,7 +10,7 @@
   window.LDDRewardShopInstalled = true;
 
   const ROOT = 'https://ywqbaksmmtvwbojcgsdd.supabase.co';
-  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJ5d3FiYWtzbW10dndib2pjZ3NkZCIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzgyMTY3NzU1LCJleHAiOjIwOTc3NDM3NTV9.7QaJHkH1vTgYHh1VgDgN2nWlX6ot1jcUUpc';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl3cWJha3NtbXR2d2JvamNnc2RkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNjc3NTAsImV4cCI6MjA5Nzc0Mzc1MH0.vhgt7cB6w2elm-MXY57U_wJtYkJQHDFAEsJwAArOjhQ';
   const AUTH_KEY = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
   const TAB_ID = 'tab-cua-hang';
 
@@ -497,12 +497,9 @@
     if (!$('inside')) return;
     ensureTab();
     ensureNavigation();
-    const grid = $('ldd-shop-grid');
-    if (grid) {
-      grid.addEventListener('click', function (event) {
-        if (event.target.closest('#ldd-shop-exit-preview')) exitPreview();
-      });
-    }
+    const shopTab = $(TAB_ID);
+    const exitPreviewButton = $('ldd-shop-exit-preview');
+    if (exitPreviewButton) exitPreviewButton.addEventListener('click', exitPreview);
     document.addEventListener('click', function (event) {
       const trigger = event.target.closest('.main-tab-btn[data-main-target="' + TAB_ID + '"]');
       if (trigger) {
