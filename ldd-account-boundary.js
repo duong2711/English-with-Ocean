@@ -50,8 +50,14 @@ function changed(before,after,area){
   try{nativeRemove.call(session,AUTH);}catch{}
  }
  const next=current();
- if(!owner){owner=next;return;} // normal first login, including device verification
- if(next===owner)return;
+ // A normal logout is not an account switch. Let Supabase's SIGNED_OUT
+ // callback render the login screen; never cover the page or force a reload.
+ if(!next){
+  owner=null;oldOwner=null;queued=false;mask(false);
+  return;
+ }
+ if(!owner){owner=next;mask(false);return;} // first login after the unauthenticated screen
+ if(next===owner){mask(false);return;}
  if(!queued){oldOwner=owner;queued=true;mask(true);setTimeout(settle,0);}
 }
 function watched(s){return s===local||s===session;}
