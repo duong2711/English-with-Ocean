@@ -265,48 +265,76 @@
     function renderRank(host) {
         if (!host) return;
         host.innerHTML = '';
-        if (!state.rank.length) {
+        host._lddRankRows = Array.isArray(state.rank) ? state.rank.slice(0, 10) : [];
+        if (!host._lddRankRows.length) {
             host.innerHTML = '<p class="ldd-home-live-empty">Chưa có dữ liệu xếp hạng.</p>';
             return;
         }
         const me = getUserId();
         const medals = ['🥇', '🥈', '🥉'];
-        state.rank.forEach(function (row, index) {
+        host._lddRankRows.forEach(function (row, index) {
             const item = document.createElement('div');
-            item.className = 'ldd-home-rank-row' + (me && row.user_id === me ? ' is-me' : '');
+            const userIdValue = String(row.user_id || '');
+            item.className = 'ldd-home-rank-row' + (me && userIdValue === me ? ' is-me' : '');
+            item.dataset.userId = userIdValue;
 
             const pos = document.createElement('span');
             pos.className = 'ldd-home-rank-pos';
             pos.textContent = medals[index] || String(index + 1);
 
+            const profile = document.createElement('div');
+            profile.className = 'ldd-home-rank-profile';
             const avatar = document.createElement('span');
             avatar.className = 'ldd-home-rank-avatar';
+            const fallback = document.createElement('span');
+            fallback.className = 'ldd-home-rank-fallback';
             const name = String(row.display_name || 'Học viên');
+            fallback.textContent = name.trim() ? name.trim()[0].toUpperCase() : '?';
+            avatar.appendChild(fallback);
+
             if (row.avatar_url) {
                 const img = document.createElement('img');
                 img.src = row.avatar_url;
                 img.alt = '';
                 img.loading = 'lazy';
-                avatar.appendChild(img);
-            } else {
-                avatar.textContent = name.trim() ? name.trim()[0].toUpperCase() : '?';
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                avatar.insertBefore(img, fallback);
+                fallback.hidden = true;
             }
 
             const who = document.createElement('span');
             who.className = 'ldd-home-rank-name';
-            who.textContent = name + (me && row.user_id === me ? ' (Bạn)' : '');
+            who.textContent = name + (me && userIdValue === me ? ' (Bạn)' : '');
+            profile.appendChild(avatar);
+            profile.appendChild(who);
 
             const score = document.createElement('strong');
             score.className = 'ldd-home-rank-score';
             score.textContent = Math.round(Number(row.diligence_score || 0)) + ' điểm';
 
             item.appendChild(pos);
-            item.appendChild(avatar);
-            item.appendChild(who);
+            item.appendChild(profile);
             item.appendChild(score);
             host.appendChild(item);
         });
+        const shop = window.LDDRewardShop;
+        if (shop && typeof shop.applyLeaderboardLooks === 'function') {
+            shop.applyLeaderboardLooks(host, host._lddRankRows);
+        }
     }
+
+    function refreshAllLeaderboardCosmetics() {
+        const shop = window.LDDRewardShop;
+        if (!shop || typeof shop.applyLeaderboardLooks !== 'function') return;
+        document.querySelectorAll('.ldd-home-leaderboard').forEach(function (host) {
+            if (Array.isArray(host._lddRankRows)) shop.applyLeaderboardLooks(host, host._lddRankRows);
+        });
+    }
+
+    document.addEventListener('ldd:shop-ready', refreshAllLeaderboardCosmetics);
+    document.addEventListener('ldd:shop-cosmetics-changed', refreshAllLeaderboardCosmetics);
 
     function decorateVisibleCards() {
         const kidMap = new Map(state.kid.map(function (r) { return [String(r.topic_key || ''), r]; }));
