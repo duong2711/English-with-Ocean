@@ -977,7 +977,7 @@
 
     if (!document.querySelector('script[data-ldd-reward-shop]')) {
         const script = document.createElement('script');
-        script.src = 'ldd-shop.js?v=20261201-shop2';
+        script.src = 'ldd-shop.js?v=20261201-shop3';
         script.async = false;
         script.dataset.lddRewardShop = '1';
         document.body.appendChild(script);
