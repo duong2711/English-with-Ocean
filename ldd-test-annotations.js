@@ -558,8 +558,9 @@
    const s=state(info),range=resolveRange(info.root,entry),loc=range&&anchors(info,range);
    const overlaps=loc?overlappingTeacherHighlights(info,s,loc):[];
    if(overlaps.length&&info.attemptId){
+     const footer=document.createElement('div');footer.className='ldd-annotation-footer';
      const remove=document.createElement('button');remove.type='button';
-     remove.className='ldd-annotation-action';remove.textContent='Bỏ highlight của giảng viên';
+     remove.textContent='Bỏ highlight của giảng viên';
      remove.addEventListener('click',async()=>{
        try{
          for(const item of overlaps){
@@ -574,7 +575,7 @@
          toast('Đã bỏ highlight của giảng viên khỏi bài làm của bạn.');
        }catch(error){toast(error.message||'Chưa bỏ được highlight.');}
      });
-     body.appendChild(remove);
+     footer.appendChild(remove);body.appendChild(footer);
    }
    m.hidden=false;
  }
