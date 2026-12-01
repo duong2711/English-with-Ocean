@@ -47,7 +47,7 @@
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261025-valid2');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261126-school-comic-head-tight1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261116-film-cue-padding3');
-        ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261122-universal-three-actions1');
+        ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261201-note-click1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
         ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261124-mlh7-annotation-stable3');
 
@@ -75,8 +75,8 @@
         ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261126-school-comic-no-swipe-icon1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261029-transcript-import1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261124-score-audit2');
-        ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261201-teacher-review-actions2');
-        ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261201-teacher-review-actions2');
+        ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261201-note-click1');
+        ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261201-note-click1');
         ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
         ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
         ensureScript('ldd-grade7-book-tests-unit3', 'ldd-grade7-book-tests-unit3.js?v=20261124-mlh7-1');
