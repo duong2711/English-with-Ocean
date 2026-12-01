@@ -20,7 +20,7 @@ body.ldd-teacher-compact-mode #account-menu .account-menu-item-teacher{
 }
 body.ldd-teacher-compact-mode #bandwidth-manager-btn{
     right:14px!important;
-    bottom:62px!important;
+    bottom:108px!important;
     min-height:35px;
     padding:7px 11px!important;
     border-radius:10px;
@@ -32,7 +32,7 @@ body.ldd-teacher-compact-mode #bandwidth-manager-btn{
 body.ldd-teacher-compact-mode .ldd-whisper-admin-launch{
     position:fixed!important;
     right:14px!important;
-    bottom:108px!important;
+    bottom:62px!important;
     z-index:9998!important;
     display:inline-flex;
     align-items:center;
@@ -108,14 +108,14 @@ body.ldd-teacher-compact-mode #profile-modal .profile-modal-actions{
     }
     body.ldd-teacher-compact-mode #bandwidth-manager-btn{
         right:10px!important;
-        bottom:58px!important;
+        bottom:102px!important;
         min-height:33px;
         padding:6px 10px!important;
         font-size:11.5px;
     }
     body.ldd-teacher-compact-mode .ldd-whisper-admin-launch{
         right:10px!important;
-        bottom:102px!important;
+        bottom:58px!important;
         min-height:33px;
         padding:6px 10px;
         font-size:11.5px;
