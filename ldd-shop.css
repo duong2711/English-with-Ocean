@@ -666,3 +666,123 @@ body[data-ldd-web-skin="galaxy-explorer"] .ldd-shop-name-frame-golden-laurel {
   .ldd-shop-name-frame-neon-wave,
   .ldd-shop-name-frame-rainbow-spark {animation:none!important;transition:none!important;}
 }
+
+
+/* Keep the shop panel isolated to its own main tab. */
+#inside > #tab-cua-hang:not(.active) { display:none!important; }
+#inside > #tab-cua-hang.active { display:block; }
+
+/* Teacher-only animated avatar manager. */
+#tab-cua-hang .ldd-shop-admin-panel {
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--primary) 12%,transparent),transparent 34%),
+    var(--surface);
+  box-shadow:var(--shadow-sm);
+}
+#tab-cua-hang .ldd-shop-admin-panel[hidden] { display:none!important; }
+#tab-cua-hang .ldd-shop-admin-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+}
+#tab-cua-hang .ldd-shop-admin-kicker {
+  display:block;
+  margin-bottom:5px;
+  color:var(--primary-dark);
+  font-size:.68rem;
+  font-weight:850;
+  letter-spacing:.1em;
+}
+#tab-cua-hang .ldd-shop-admin-heading h2 {
+  margin:0;
+  color:var(--text);
+  font-size:1.12rem;
+}
+#tab-cua-hang .ldd-shop-admin-heading p {
+  margin:5px 0 0;
+  color:var(--text-muted);
+  font-size:.84rem;
+  line-height:1.5;
+}
+#tab-cua-hang .ldd-shop-admin-lock {
+  flex:none;
+  padding:7px 10px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:var(--surface-2);
+  color:var(--text-muted);
+  font-size:.72rem;
+  font-weight:800;
+}
+#tab-cua-hang .ldd-shop-admin-form {
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) minmax(250px,1.4fr) minmax(110px,.45fr);
+  gap:11px;
+  align-items:end;
+}
+#tab-cua-hang .ldd-shop-admin-field {
+  display:grid;
+  gap:6px;
+  min-width:0;
+  color:var(--text);
+  font-size:.78rem;
+  font-weight:800;
+}
+#tab-cua-hang .ldd-shop-admin-field input,
+#tab-cua-hang .ldd-shop-admin-field textarea {
+  width:100%;
+  min-width:0;
+  padding:10px 11px;
+  border:1px solid var(--border-strong);
+  border-radius:10px;
+  outline:none;
+  background:var(--surface-2);
+  color:var(--text);
+  font:inherit;
+  font-weight:500;
+  box-sizing:border-box;
+}
+#tab-cua-hang .ldd-shop-admin-field input:focus,
+#tab-cua-hang .ldd-shop-admin-field textarea:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-glow);
+}
+#tab-cua-hang .ldd-shop-admin-field input::placeholder,
+#tab-cua-hang .ldd-shop-admin-field textarea::placeholder { color:var(--text-light); }
+#tab-cua-hang .ldd-shop-admin-description { grid-column:1 / 3; }
+#tab-cua-hang .ldd-shop-admin-description textarea { resize:vertical; min-height:58px; }
+#tab-cua-hang .ldd-shop-admin-footer {
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+#tab-cua-hang .ldd-shop-admin-footer > span {
+  color:var(--text-muted);
+  font-size:.72rem;
+  line-height:1.45;
+}
+#tab-cua-hang .ldd-shop-admin-footer .ldd-shop-btn { min-height:40px; }
+@media(max-width:760px) {
+  #tab-cua-hang .ldd-shop-admin-form { grid-template-columns:1fr 1fr; }
+  #tab-cua-hang .ldd-shop-admin-url,
+  #tab-cua-hang .ldd-shop-admin-description,
+  #tab-cua-hang .ldd-shop-admin-footer { grid-column:1 / -1; }
+}
+@media(max-width:460px) {
+  #tab-cua-hang .ldd-shop-admin-form { grid-template-columns:1fr; }
+  #tab-cua-hang .ldd-shop-admin-field,
+  #tab-cua-hang .ldd-shop-admin-url,
+  #tab-cua-hang .ldd-shop-admin-description,
+  #tab-cua-hang .ldd-shop-admin-footer { grid-column:1; }
+  #tab-cua-hang .ldd-shop-admin-footer { align-items:stretch; flex-direction:column; }
+}
