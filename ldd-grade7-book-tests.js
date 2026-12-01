@@ -561,12 +561,12 @@ function boot(){
         const summary=review?.status==='published'?'Đã chấm '+review.score_correct+'/'+review.score_total:'Chưa công bố điểm giáo viên';
         const row=folder('📝 '+name+' · Unit '+test.unit+' · '+test.title,
           'Đã nộp · '+summary,
-          ()=>{void teacherGrade(a,test)});
+          ()=>{void teacherGrade(a,test,who?.email||'')});
         list.append(row);
       });
     }catch(e){list.replaceChildren(el('p','ldd-mlh7-empty','Không tải được bài nộp: '+(e.message||'Lỗi kết nối')));}
   }
-  async function teacherGrade(attempt,test){
+  async function teacherGrade(attempt,test,studentEmail=''){
     await initDb();if(!teacher||attempt.status!=='submitted')return;
     setView('teacher-grade');
     titleBar('Chấm bài · Unit '+test.unit+' · '+test.title,()=>{void teacherList()});
@@ -592,7 +592,44 @@ function boot(){
         saveTimer:0,saving:false,error:'',revision:0,queued:false,queuedPublish:false};
       const summary=el('p','ldd-mlh7-score');panel.append(summary);
       const statusLine=el('p','ldd-mlh7-save-status');panel.append(statusLine);
-      const body=el('div','ldd-mlh7-teacher-review');panel.append(body);
+      const body=el('div','ldd-mlh7-teacher-review');
+      body.id='ldd-mlh7-teacher-review';
+      body.setAttribute('data-ldd-teacher-review','true');
+      body.dataset.annotationTestId=test.id;
+      body.dataset.annotationStudentEmail=studentEmail||'';
+      body.dataset.annotationAttemptId=attempt.id;
+      body.dataset.annotationTestKey='mlh7-review:'+attempt.id;
+      body.dataset.annotationRootId='ldd-mlh7-teacher-review';
+      panel.append(body);
+
+      // Render the exact same read-only question sheet the student submitted.
+      // Its text order matches #ldd-mlh7-text, so student and teacher
+      // annotations can be restored at the correct character offsets.
+      body.append(el('p','ldd-mlh7-intro',
+        'Nội dung học viên đã làm. Quét chọn đoạn chữ để dùng 🟢 Highlight xanh hoặc 📝 Ghi chú GV.'));
+      const sourceContent=el('div','ldd-mlh7-learning-content ldd-mlh7-teacher-source');
+      sourceContent.id='ldd-mlh7-teacher-source';
+      sourceContent.setAttribute('data-ldd-text-actions','');
+      sourceContent.setAttribute('data-ldd-no-translation','true');
+      const previewCtx={test,answers:studentAnswers,submitted:true};
+      test.sections.forEach(sec=>{
+        const section=el('section','ldd-mlh7-section');
+        section.append(el('h3','',sec.label+'. '+sec.title));
+        if(sec.passage)section.append(el('div','ldd-mlh7-passage',sec.passage));
+        if(sec.type==='match'){
+          const legend=el('div','ldd-mlh7-match-choices');
+          sec.choices.forEach((value,n)=>legend.append(el('div','',letters[n]+'. '+value)));
+          section.append(legend);
+        }
+        sec.questions.forEach((q,i)=>section.append(renderQuestion(sec,q,i,previewCtx)));
+        sourceContent.append(section);
+      });
+      body.append(sourceContent);
+      body._lddTeacherAnnotationTargets=[{element:sourceContent,start:0}];
+      void window.LDDTestAnnotations?.renderTeacherInline?.(
+        test.id,studentEmail||'',body._lddTeacherAnnotationTargets,body
+      );
+
       function paintSummary(){
         const score=reviewSummary(test,studentAnswers,state.grades);
         const auto=scoreObjective(test,studentAnswers);
