@@ -411,6 +411,7 @@
             '<span class="ldd-shop-balance-label">SỐ DƯ CÓ THỂ SỬ DỤNG</span>' +
             '<strong class="ldd-shop-balance-value" id="ldd-shop-balance">—</strong>' +
             '<span class="ldd-shop-balance-meta" id="ldd-shop-balance-meta">Điểm chăm chỉ LDD</span>' +
+            '<button type="button" class="ldd-shop-balance-link" data-shop-action="view-profile-points">↗ Xem điểm chăm chỉ trong hồ sơ</button>' +
           '</div>' +
         '</section>' +
         '<div class="ldd-shop-promise"><span>🔒</span><span><strong>Vật phẩm thuộc về bạn sau khi mua.</strong> Điểm đã dùng được ghi riêng, không làm thay đổi điểm học tập của bạn.</span></div>' +
@@ -458,6 +459,7 @@
       else if (kind === 'unequip') unequip(itemId, action);
       else if (kind === 'save-price') savePrice(itemId, action);
       else if (kind === 'exit-preview') exitPreview();
+      else if (kind === 'view-profile-points') openProfilePoints();
     });
     return tab;
   }
@@ -488,6 +490,25 @@
     if (balance) balance.textContent = Number(state.balance || 0).toLocaleString('vi-VN');
     const meta = $('ldd-shop-balance-meta');
     if (meta) meta.textContent = 'Đã kiếm ' + Number(state.earned || 0).toLocaleString('vi-VN') + ' · Đã tiêu ' + Number(state.spent || 0).toLocaleString('vi-VN') + ' điểm';
+  }
+
+  function openProfilePoints() {
+    const modal = $('profile-modal');
+    const openButton = $('open-profile-btn');
+    if (!modal || !openButton) return;
+
+    const isVisible = window.getComputedStyle(modal).display !== 'none' && modal.getClientRects().length > 0;
+    if (!isVisible) openButton.click();
+
+    const scrollToPoints = function () {
+      const section = $('profile-leaderboard-section') || $('profile-achievements-section');
+      if (!section || !modal.getClientRects().length) return;
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    requestAnimationFrame(function () {
+      requestAnimationFrame(scrollToPoints);
+    });
+    setTimeout(scrollToPoints, 350);
   }
 
   function rarityLabel(value) {
