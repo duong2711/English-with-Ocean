@@ -229,16 +229,24 @@
       'ldd-shop-name-frame-golden-laurel',
       'ldd-shop-name-frame-rainbow-spark'
     ];
-    const nodes = [
+    const accountArea = $('account-area');
+    if (!accountArea) return;
+
+    // The frame belongs to the complete account control (avatar + name + caret),
+    // not to the text node. On mobile this wraps the burger account control too.
+    accountArea.classList.remove.apply(accountArea.classList, classes);
+    if (item && item.frame_key && classes.includes('ldd-shop-name-frame-' + item.frame_key)) {
+      accountArea.classList.add('ldd-shop-name-frame-' + item.frame_key);
+    }
+
+    // Clean up the previous text-only implementation in case the page had
+    // older classes attached by a cached script.
+    [
       $('account-display-name'),
       $('account-display-name-menu'),
       document.querySelector('#profile-modal [data-ldd-profile-name]')
-    ].filter(Boolean);
-    nodes.forEach(function (node) {
+    ].filter(Boolean).forEach(function (node) {
       node.classList.remove.apply(node.classList, classes);
-      if (item && item.frame_key && classes.includes('ldd-shop-name-frame-' + item.frame_key)) {
-        node.classList.add('ldd-shop-name-frame-' + item.frame_key);
-      }
     });
   }
 
@@ -303,7 +311,7 @@
             '<button type="button" class="ldd-shop-category" data-category="all" aria-pressed="true">Tất cả</button>' +
             '<button type="button" class="ldd-shop-category" data-category="web_skin" aria-pressed="false">🎨 Web Skin</button>' +
             '<button type="button" class="ldd-shop-category" data-category="animated_avatar" aria-pressed="false">✨ Avatar động</button>' +
-            '<button type="button" class="ldd-shop-category" data-category="name_frame" aria-pressed="false">💫 Khung viền tên</button>' +
+            '<button type="button" class="ldd-shop-category" data-category="name_frame" aria-pressed="false">💫 Khung account</button>' +
             '<button type="button" class="ldd-shop-category" data-category="inventory" aria-pressed="false">🎒 Kho đồ</button>' +
           '</div>' +
           '<span class="ldd-shop-sort" id="ldd-shop-count">Đang tải vật phẩm…</span>' +
@@ -386,7 +394,11 @@
       return '<div class="ldd-shop-avatar-art">' + (url ? '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" decoding="async">' : '<span>✨</span>') + '</div>';
     }
     const key = item.frame_key || '';
-    return '<div class="ldd-shop-frame-art"><div class="ldd-shop-frame-demo ' + escapeHtml(key) + '">Đại Dương</div></div>';
+    return '<div class="ldd-shop-frame-art"><div class="ldd-shop-frame-demo ' + escapeHtml(key) + '">' +
+      '<span class="ldd-shop-frame-preview-avatar">Đ</span>' +
+      '<span class="ldd-shop-frame-preview-name">Đại Dương</span>' +
+      '<span class="ldd-shop-frame-preview-caret">▾</span>' +
+    '</div></div>';
   }
 
   function categoryTitle(category) {
