@@ -567,11 +567,12 @@
    popover.textContent=entry.notes.map(note=>
      (note.author==='teacher'?'🟢 Ghi chú giảng viên: ':'📝 Ghi chú học viên: ')+note.text
    ).join('\n\n');
-   lastMark.insertAdjacentElement('afterend',popover);
+   root.insertAdjacentElement('afterend',popover);
+   const reviewHost=root.closest('#ctest-result-sections,#ldd-mlh7-teacher-review');
    const toggle=event=>{
      if(event){event.preventDefault();event.stopPropagation();}
      const shouldOpen=popover.hidden;
-     root.closest('#ctest-result-sections')?.querySelectorAll('.ldd-teacher-inline-note-popover')
+     reviewHost?.querySelectorAll('.ldd-teacher-inline-note-popover')
        .forEach(el=>{el.hidden=true;});
      popover.hidden=!shouldOpen;
    };
@@ -605,16 +606,18 @@
    if(!range?.startContainer||!range?.endContainer)return null;
    const node=range.startContainer;
    const el=node.nodeType===1?node:node.parentElement;
-   const host=el?.closest?.('#ctest-result-sections[data-ldd-teacher-review="true"]');
+   const host=el?.closest?.('#ctest-result-sections[data-ldd-teacher-review="true"],#ldd-mlh7-teacher-review[data-ldd-teacher-review="true"]');
    if(!host)return null;
+   const grade7=host.id==='ldd-mlh7-teacher-review';
    const targets=host._lddTeacherAnnotationTargets||[];
    const target=targets.find(item=>item.element&&
      item.element.contains(range.startContainer)&&item.element.contains(range.endContainer));
    if(!target)return null;
    return {host,target,range,testId:host.dataset.annotationTestId,
      studentEmail:host.dataset.annotationStudentEmail,
-     testKey:'ctest:'+host.dataset.annotationTestId,
-     rootId:'ctest-take-sections'};
+     attemptId:host.dataset.annotationAttemptId,
+     testKey:grade7?host.dataset.annotationTestKey:'ctest:'+host.dataset.annotationTestId,
+     rootId:grade7?host.dataset.annotationRootId:'ctest-take-sections'};
  }
  function teacherSelectionLocation(info,data){
    const selected=norm(data?.text||info.range.toString());
@@ -706,18 +709,31 @@
    }
    teacherInlineStatus(host,'Đang tải highlight và ghi chú...',false);
    try{
-     const {data,error}=await db().rpc('get_custom_test_annotations_for_teacher',{
-       p_test_id:testId,p_student_email:studentEmail
-     });
-     if(error)throw error;
-     const studentRows=(data||[]).map(entry=>Object.assign({},entry,{author:'student'}));
+     const grade7=host?.id==='ldd-mlh7-teacher-review';
+     let studentRows=[];
+     if(grade7){
+       const attemptId=norm(host.dataset.annotationAttemptId);
+       if(!attemptId)throw Error('Thiếu mã lần nộp bài lớp 7.');
+       const {data,error}=await db().rpc('get_grade7_book_test_annotations_for_teacher',{
+         p_attempt_id:attemptId
+       });
+       if(error)throw error;
+       studentRows=(data||[]).map(entry=>Object.assign({},entry,{author:'student'}));
+     }else{
+       const {data,error}=await db().rpc('get_custom_test_annotations_for_teacher',{
+         p_test_id:testId,p_student_email:studentEmail
+       });
+       if(error)throw error;
+       studentRows=(data||[]).map(entry=>Object.assign({},entry,{author:'student'}));
+     }
      let teacherRows=[];
      const uid=await identity();
      if(uid){
        const {data:ownData,error:ownError}=await db().from(TABLE)
          .select('id,kind,selected_text,start_offset,end_offset,note_text')
-         .eq('user_id',uid).eq('test_key','ctest:'+testId)
-         .eq('root_id','ctest-take-sections')
+         .eq('user_id',uid)
+         .eq('test_key',grade7?norm(host.dataset.annotationTestKey):'ctest:'+testId)
+         .eq('root_id',grade7?norm(host.dataset.annotationRootId):'ctest-take-sections')
          .order('created_at',{ascending:true}).limit(500);
        if(ownError)throw ownError;
        teacherRows=(ownData||[]).map(entry=>Object.assign({},entry,{author:'teacher'}));
