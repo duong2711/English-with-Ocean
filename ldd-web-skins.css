@@ -1534,3 +1534,340 @@ body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.warning,
 body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display.danger {
   text-shadow:none!important;
 }
+
+
+/* =========================================================
+   PROFILE MODAL — COMPLETE DARK-SKIN PALETTE
+   Applies only to Cyber Night and Galaxy Explorer.
+   Visual-only: preserve the profile's existing layout and behavior.
+   ========================================================= */
+
+/* Cyber Night profile surfaces */
+body[data-ldd-web-skin="cyber-night"] #profile-modal {
+  --profile-panel:#111a35;
+  --profile-panel-soft:#182344;
+  --profile-panel-raised:#1d2b4e;
+  --profile-line:#344675;
+  --profile-line-strong:#496398;
+  --profile-text:#edf5ff;
+  --profile-muted:#a9b8d8;
+  --profile-accent:#28d9f5;
+  --profile-accent-strong:#8cecff;
+  --profile-accent-soft:#202c55;
+  --profile-shadow:0 10px 26px rgba(0,0,0,.22);
+  --profile-hero:linear-gradient(125deg,#102443 0%,#172b58 58%,#30205e 100%);
+  --profile-sticky:linear-gradient(to top,#111a35 72%,rgba(17,26,53,0));
+  --profile-avatar-glow:0 0 0 3px rgba(40,217,245,.13),0 8px 22px rgba(0,0,0,.25);
+}
+
+/* Galaxy Explorer profile surfaces */
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal {
+  --profile-panel:#1c1739;
+  --profile-panel-soft:#251f49;
+  --profile-panel-raised:#30265a;
+  --profile-line:#4a3d78;
+  --profile-line-strong:#67559a;
+  --profile-text:#f3efff;
+  --profile-muted:#b6abd8;
+  --profile-accent:#a78bfa;
+  --profile-accent-strong:#d0bfff;
+  --profile-accent-soft:#30265d;
+  --profile-shadow:0 12px 30px rgba(3,2,18,.3);
+  --profile-hero:linear-gradient(125deg,#211744 0%,#382363 58%,#222653 100%);
+  --profile-sticky:linear-gradient(to top,#1c1739 72%,rgba(28,23,57,0));
+  --profile-avatar-glow:0 0 0 3px rgba(167,139,250,.16),0 8px 22px rgba(0,0,0,.3);
+}
+
+/* Modal shell, backdrop and close control */
+body[data-ldd-web-skin="cyber-night"] #profile-modal.profile-modal-overlay,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal.profile-modal-overlay {
+  background:rgba(3,7,20,.78)!important;
+  backdrop-filter:blur(9px)!important;
+  -webkit-backdrop-filter:blur(9px)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-box,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-box {
+  background:var(--profile-panel)!important;
+  background-image:linear-gradient(155deg,var(--profile-panel),var(--profile-panel-soft))!important;
+  border:1px solid var(--profile-line)!important;
+  color:var(--profile-text)!important;
+  box-shadow:var(--profile-shadow),0 24px 70px rgba(0,0,0,.34)!important;
+  scrollbar-color:var(--profile-line-strong) var(--profile-panel);
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-close,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-close {
+  background:var(--profile-panel-raised)!important;
+  border:1px solid var(--profile-line)!important;
+  color:var(--profile-muted)!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-close:hover,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-close:hover {
+  background:var(--profile-accent-soft)!important;
+  border-color:var(--profile-accent)!important;
+  color:var(--profile-accent-strong)!important;
+}
+
+/* Profile hero */
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ldd-profile-hero,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ldd-profile-hero {
+  background:var(--profile-hero)!important;
+  border-bottom:1px solid var(--profile-line)!important;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.035)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ldd-profile-hero::after,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ldd-profile-hero::after {
+  border-color:rgba(255,255,255,.10)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ldd-profile-hero-kicker,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ldd-profile-hero-kicker {
+  color:var(--profile-accent-strong)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ldd-profile-hero h3,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ldd-profile-hero h3 {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ldd-profile-hero p,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ldd-profile-hero p {
+  color:var(--profile-muted)!important;
+}
+
+/* Avatar section and profile details */
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-avatar-section,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-avatar-section {
+  background:var(--profile-panel-soft)!important;
+  border:1px solid var(--profile-line)!important;
+  color:var(--profile-text)!important;
+  box-shadow:var(--profile-shadow)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-avatar-preview,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-avatar-preview {
+  background:var(--profile-accent-soft)!important;
+  color:var(--profile-accent-strong)!important;
+  border-color:var(--profile-line-strong)!important;
+  box-shadow:var(--profile-avatar-glow)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-hint,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-hint {
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ldd-profile-fields-card,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ldd-profile-fields-card {
+  background:var(--profile-panel-soft)!important;
+  border:1px solid var(--profile-line)!important;
+  color:var(--profile-text)!important;
+  box-shadow:var(--profile-shadow)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-field label,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-field label {
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-field input,
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-field input[type="text"],
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-readonly,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-field input,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-field input[type="text"],
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-readonly {
+  background:var(--profile-panel)!important;
+  border:1px solid var(--profile-line-strong)!important;
+  color:var(--profile-text)!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-field input::placeholder,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-field input::placeholder {
+  color:var(--profile-muted)!important;opacity:.78!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-field input:focus,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-field input:focus {
+  background:var(--profile-panel-raised)!important;
+  border-color:var(--profile-accent)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--profile-accent) 18%,transparent)!important;
+  outline:none!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-readonly,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-readonly {
+  color:var(--profile-muted)!important;
+}
+
+/* Enrollment, achievements and leaderboard sections */
+body[data-ldd-web-skin="cyber-night"] #profile-modal :is(.profile-enrollment,.profile-achievements,.profile-leaderboard),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal :is(.profile-enrollment,.profile-achievements,.profile-leaderboard) {
+  background:var(--profile-panel)!important;
+  border:1px solid var(--profile-line)!important;
+  color:var(--profile-text)!important;
+  box-shadow:var(--profile-shadow)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal :is(.profile-enrollment h4,.profile-achievements h4,.profile-leaderboard h4),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal :is(.profile-enrollment h4,.profile-achievements h4,.profile-leaderboard h4) {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .enrollment-card,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .enrollment-card {
+  background:var(--profile-panel-soft)!important;
+  border-color:var(--profile-line)!important;
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .enrollment-main,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .enrollment-main {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .enrollment-sub,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .enrollment-sub {
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .enrollment-edit-row input[type="date"],
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .enrollment-edit-row input[type="date"] {
+  color-scheme:dark;
+  background:var(--profile-panel)!important;
+  border-color:var(--profile-line-strong)!important;
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .enrollment-save-btn,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .enrollment-save-btn {
+  background:var(--profile-accent)!important;
+  border-color:var(--profile-accent)!important;
+  color:#071522!important;
+}
+
+/* Achievement rows and progress bars */
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ach-badge,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ach-badge {
+  background:var(--profile-panel-soft)!important;
+  border-color:var(--profile-line)!important;
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ach-badge-special {
+  background:linear-gradient(135deg,#202d52,#172746)!important;
+  border-color:#3d75a2!important;
+}
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ach-badge-special {
+  background:linear-gradient(135deg,#36265e,#211c47)!important;
+  border-color:#7961b5!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ach-badge-title,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ach-badge-title {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ach-badge-desc,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ach-badge-desc,
+body[data-ldd-web-skin="cyber-night"] #profile-modal :is(.profile-ach-loading,.profile-ach-error),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal :is(.profile-ach-loading,.profile-ach-error) {
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ach-progress-track,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ach-progress-track {
+  background:var(--profile-line)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .ach-progress-fill,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .ach-progress-fill {
+  background:linear-gradient(90deg,var(--profile-accent),var(--profile-accent-strong))!important;
+}
+
+/* Leaderboard rows: selected student, excluded students and rank labels */
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-row,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-row {
+  background:var(--profile-panel-soft)!important;
+  border-color:var(--profile-line)!important;
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-row:nth-child(-n+3),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-row:nth-child(-n+3) {
+  background:var(--profile-panel-raised)!important;
+  border-color:var(--profile-line-strong)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-row.is-me,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-row.is-me {
+  background:var(--profile-accent-soft)!important;
+  border-color:var(--profile-accent)!important;
+  box-shadow:inset 3px 0 0 var(--profile-accent)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal :is(.leaderboard-rank,.leaderboard-name,.leaderboard-score),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal :is(.leaderboard-rank,.leaderboard-name,.leaderboard-score) {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal :is(.leaderboard-me-tag,.leaderboard-restore-btn),
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal :is(.leaderboard-me-tag,.leaderboard-restore-btn) {
+  color:var(--profile-accent-strong)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-avatar-fallback,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-avatar-fallback {
+  background:var(--profile-accent-soft)!important;
+  color:var(--profile-accent-strong)!important;
+  border:1px solid var(--profile-line)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-row-excluded,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-row-excluded {
+  background:var(--profile-panel)!important;
+  opacity:.72!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-excluded-section,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-excluded-section {
+  border-top-color:var(--profile-line)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-excluded-section h5,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-excluded-section h5 {
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-exclude-btn,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-exclude-btn {
+  background:var(--profile-panel-raised)!important;
+  border-color:var(--profile-line)!important;
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .leaderboard-restore-btn,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .leaderboard-restore-btn {
+  background:var(--profile-accent-soft)!important;
+  border-color:var(--profile-line-strong)!important;
+}
+
+/* Footer actions, status and buttons */
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-modal-actions,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-modal-actions {
+  background:var(--profile-sticky)!important;
+  border-top:1px solid color-mix(in srgb,var(--profile-line) 70%,transparent)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-btn-primary,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-btn-primary {
+  background:linear-gradient(120deg,var(--profile-accent),var(--profile-accent-strong))!important;
+  border:1px solid var(--profile-accent)!important;
+  color:#071522!important;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--profile-accent) 20%,transparent)!important;
+}
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-btn-primary { color:#17102e!important; }
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-btn-secondary,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-btn-secondary,
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-avatar-change-btn,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-avatar-change-btn {
+  background:var(--profile-accent-soft)!important;
+  border:1px solid var(--profile-line-strong)!important;
+  color:var(--profile-accent-strong)!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-save-status,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-save-status {
+  color:var(--profile-muted)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-save-status.success,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-save-status.success {
+  color:#65deb1!important;
+}
+body[data-ldd-web-skin="cyber-night"] #profile-modal .profile-save-status.error,
+body[data-ldd-web-skin="galaxy-explorer"] #profile-modal .profile-save-status.error {
+  color:#ff929d!important;
+}
+
+/* Avatar crop utility opened from the profile also adopts the dark theme. */
+body[data-ldd-web-skin="cyber-night"] :is(#avatar-crop-modal,.avatar-crop-box),
+body[data-ldd-web-skin="galaxy-explorer"] :is(#avatar-crop-modal,.avatar-crop-box) {
+  color:var(--profile-text)!important;
+}
+body[data-ldd-web-skin="cyber-night"] :is(#avatar-crop-modal .avatar-crop-box,.avatar-crop-box),
+body[data-ldd-web-skin="galaxy-explorer"] :is(#avatar-crop-modal .avatar-crop-box,.avatar-crop-box) {
+  background:var(--profile-panel)!important;
+  border-color:var(--profile-line)!important;
+}
+body[data-ldd-web-skin="cyber-night"] .avatar-crop-viewport,
+body[data-ldd-web-skin="galaxy-explorer"] .avatar-crop-viewport {
+  background:var(--profile-panel-soft)!important;
+  border-color:var(--profile-line-strong)!important;
+}
