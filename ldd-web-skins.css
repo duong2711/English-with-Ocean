@@ -599,3 +599,476 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(.ldd-oci-welcome,.ldd-home
 @media(prefers-reduced-motion:reduce) {
   body[data-ldd-web-skin] #inside * {transition:none!important;animation:none!important}
 }
+
+
+/* =========================================================
+   LDD FULL UI SKINS — GAMEPLAY LAYER
+   Applies the active Web Skin to game lobbies, game boards,
+   HUDs, question/answer surfaces, pause/result overlays and
+   gamified entertainment activities. Gameplay logic unchanged.
+   ========================================================= */
+
+/* A shared game palette is mapped independently for every skin. */
+body[data-ldd-web-skin]{
+  --game-panel:var(--surface);
+  --game-panel-soft:var(--surface-2);
+  --game-line:var(--border);
+  --game-ink:var(--text);
+  --game-muted:var(--text-muted);
+  --game-accent:var(--primary);
+  --game-accent-strong:var(--primary-dark);
+  --game-accent-soft:var(--primary-light);
+  --game-stage:#172442;
+  --game-stage-2:#243b60;
+  --game-stage-line:#47638d;
+  --game-stage-ink:#f7fbff;
+  --game-chip:#263e67;
+  --game-chip-line:#7894c4;
+  --game-chip-ink:#fff;
+  --game-shadow:0 14px 32px color-mix(in srgb,var(--text) 11%,transparent);
+}
+body[data-ldd-web-skin="pink-dream"]{
+  --game-panel:#fffafd;--game-panel-soft:#fff1f8;--game-line:#f0cfe2;
+  --game-ink:#512841;--game-muted:#8e6981;--game-accent:#d94b96;
+  --game-accent-strong:#a92e70;--game-accent-soft:#ffe5f2;
+  --game-stage:#542b4e;--game-stage-2:#8e437b;--game-stage-line:#d77db2;
+  --game-stage-ink:#fff9fd;--game-chip:#a83e83;--game-chip-line:#f6b6d9;--game-chip-ink:#fff;
+  --game-shadow:0 14px 32px rgba(173,54,125,.14);
+}
+body[data-ldd-web-skin="cyber-night"]{
+  --game-panel:#111a35;--game-panel-soft:#182344;--game-line:#344675;
+  --game-ink:#edf5ff;--game-muted:#a9b8d8;--game-accent:#28d9f5;
+  --game-accent-strong:#9c7aff;--game-accent-soft:#202c55;
+  --game-stage:#071127;--game-stage-2:#17284b;--game-stage-line:#3f7d9f;
+  --game-stage-ink:#f3fbff;--game-chip:#243b69;--game-chip-line:#49cde5;--game-chip-ink:#f7fcff;
+  --game-shadow:0 16px 38px rgba(0,0,0,.35);
+}
+body[data-ldd-web-skin="sky-paradise"]{
+  --game-panel:#fff;--game-panel-soft:#eff8ff;--game-line:#d0e7f8;
+  --game-ink:#17466f;--game-muted:#6685a2;--game-accent:#278ad8;
+  --game-accent-strong:#1765ad;--game-accent-soft:#e0f2ff;
+  --game-stage:#174c79;--game-stage-2:#3689c4;--game-stage-line:#8acaf0;
+  --game-stage-ink:#fff;--game-chip:#287db5;--game-chip-line:#a7dcfb;--game-chip-ink:#fff;
+  --game-shadow:0 14px 32px rgba(44,119,177,.13);
+}
+body[data-ldd-web-skin="nature-forest"]{
+  --game-panel:#fffdf6;--game-panel-soft:#f1f5e9;--game-line:#d9e3cd;
+  --game-ink:#2b4932;--game-muted:#74836e;--game-accent:#438453;
+  --game-accent-strong:#276b40;--game-accent-soft:#e5f0dd;
+  --game-stage:#244a35;--game-stage-2:#4e7850;--game-stage-line:#a0c38b;
+  --game-stage-ink:#fffef4;--game-chip:#467d4e;--game-chip-line:#b9d69f;--game-chip-ink:#fffef5;
+  --game-shadow:0 14px 32px rgba(57,94,48,.13);
+}
+body[data-ldd-web-skin="galaxy-explorer"]{
+  --game-panel:#1c1739;--game-panel-soft:#251f49;--game-line:#4a3d78;
+  --game-ink:#f3efff;--game-muted:#b6abd8;--game-accent:#a78bfa;
+  --game-accent-strong:#d0bfff;--game-accent-soft:#30265d;
+  --game-stage:#100d2c;--game-stage-2:#30215f;--game-stage-line:#725bb1;
+  --game-stage-ink:#f8f4ff;--game-chip:#40316f;--game-chip-line:#a78bfa;--game-chip-ink:#fff;
+  --game-shadow:0 16px 38px rgba(5,3,25,.38);
+}
+
+/* Shared: game cards, lobby panels, controls and text hierarchy. */
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-entry-card,.vocab-race-lobby,.vocab-race-finish,
+  .vocab-race-round,.vocab-race-meaning,.vocab-race-round-clock,
+  .vocab-race-mini-score,.vocab-race-rank-row,
+  .shooter-box,.shooter-room,.shooter-score-person,
+  .ldd-cloud-box,.ldd-cloud-lobby,.ldd-cloud-person,.ldd-cloud-score,.ldd-cloud-result,
+  .loto-setup-screen,.loto-admin-zone,.loto-player-block,.loto-end-screen,
+  .ldd-wimpy-reader,.ldd-wimpy-cloze-option,
+  .ldd-film-question,.ldd-film-editor-form,.ldd-film-caption-exercise
+){
+  color:var(--game-ink)!important;
+  background:var(--game-panel)!important;
+  border-color:var(--game-line)!important;
+  box-shadow:var(--game-shadow)!important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-entry-card h4,.vocab-race-finish h3,
+  .vocab-race-round strong,.vocab-race-meaning strong,
+  .shooter-box h4,.shooter-match-title,
+  .ldd-cloud-box h4,.ldd-cloud-head h3,
+  .ldd-film-question-title,.ldd-film-title,
+  .ldd-wimpy-reader-header h3
+){color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-entry-card p,.vocab-race-panel-head p,.vocab-race-hint,
+  .vocab-race-kicker,.vocab-race-roster-row small,.vocab-race-control-center small,
+  .shooter-box p,.shooter-room-note,.shooter-room-kicker,.shooter-field,
+  .ldd-cloud-box p,.ldd-cloud-topic-field,.ldd-cloud-lobby-hint,
+  .ldd-film-question-help,.ldd-film-source-note,.ldd-film-progress,
+  .ldd-film-caption-state,.ldd-film-caption-empty-desc
+){color:var(--game-muted)!important}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-entry-icon,.vocab-race-roster-row,.vocab-race-mini-score,
+  .shooter-person,.shooter-score-person,
+  .ldd-cloud-person,.ldd-cloud-score,
+  .loto-pick-card,.loto-log
+){background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-primary,.shooter-primary,.ldd-cloud-primary,
+  .loto-pick-btn,.loto-action-btn,.loto-bingo-btn,
+  .ldd-film-check,.ldd-film-save,.ldd-film-generate
+){
+  background:var(--game-accent)!important;border-color:var(--game-accent)!important;
+  color:#fff!important;box-shadow:0 7px 18px color-mix(in srgb,var(--game-accent) 22%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-secondary,.vocab-race-steer,.shooter-back,.shooter-ghost,
+  .ldd-cloud-secondary,.ldd-film-hint,.ldd-film-replay,.ldd-film-editor-toggle
+){
+  background:var(--game-accent-soft)!important;border-color:var(--game-line)!important;
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-code-row input,.vocab-race-topic-field select,
+  .shooter-field input,.shooter-field select,.shooter-code,#shooter-answer,
+  .ldd-cloud-topic-field select,.ldd-cloud-code-line input,
+  .ldd-game-grammar-field select,
+  .ldd-film-answer,.ldd-film-editor-form input,.ldd-film-editor-form textarea,
+  .ldd-film-editor-form select,.ldd-film-caption-input
+){
+  background:var(--game-panel)!important;color:var(--game-ink)!important;
+  border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-code-row input,.vocab-race-topic-field select,
+  .shooter-field input,.shooter-field select,.shooter-code,#shooter-answer,
+  .ldd-cloud-topic-field select,.ldd-cloud-code-line input,
+  .ldd-game-grammar-field select,.ldd-film-answer,
+  .ldd-film-editor-form input,.ldd-film-editor-form textarea,.ldd-film-editor-form select
+):focus{
+  border-color:var(--game-accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--game-accent) 20%,transparent)!important;outline:none!important;
+}
+body[data-ldd-web-skin] #inside :is(.vocab-race-status,.vocab-race-event,.shooter-info,.ldd-cloud-notice){
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside :is(.vocab-race-status.is-error,.vocab-race-event.is-danger,.shooter-info.is-error,.ldd-cloud-notice[data-type="error"]){
+  background:#fff0f1!important;border-color:#efb3ba!important;color:#a32938!important;
+}
+body[data-ldd-web-skin] #inside :is(.vocab-race-status.is-success,.vocab-race-event.is-success,.shooter-info.is-success,.ldd-cloud-notice[data-type="success"]){
+  background:#e8f8ef!important;border-color:#a9d9bd!important;color:#176b43!important;
+}
+body[data-ldd-web-skin] #inside :is(.vocab-race-status.is-info,.vocab-race-event.is-warn){
+  background:var(--game-accent-soft)!important;border-color:var(--game-line)!important;color:var(--game-accent-strong)!important;
+}
+
+/* Word Race: the lobby, HUD, lane cards, road and final ranking. */
+body[data-ldd-web-skin] #inside :is(#vocab-race-panel,.vocab-race-panel){
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside :is(.vocab-race-entry-card,.vocab-race-lobby,.vocab-race-finish){
+  border-radius:20px!important;background:var(--game-panel)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-lobby-top{border-bottom-color:var(--game-line)!important}
+body[data-ldd-web-skin] #inside .vocab-race-room-code,
+body[data-ldd-web-skin] #inside .vocab-race-round-clock,
+body[data-ldd-web-skin] #inside .vocab-race-rank-row>b{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside .vocab-race-roster-row.is-me{
+  background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-round,
+body[data-ldd-web-skin] #inside .vocab-race-meaning,
+body[data-ldd-web-skin] #inside .vocab-race-round-clock{
+  background:var(--game-panel)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-meaning strong{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside .vocab-race-track{
+  border:3px solid var(--game-stage-line)!important;
+  background:linear-gradient(180deg,var(--game-stage-2),var(--game-stage))!important;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 18px 38px color-mix(in srgb,var(--game-stage) 24%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-lane{
+  border-color:color-mix(in srgb,var(--game-stage-ink) 22%,transparent)!important;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--game-stage) 72%,#000),color-mix(in srgb,var(--game-stage-2) 76%,#000),color-mix(in srgb,var(--game-stage) 72%,#000))!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-road{
+  background:
+    linear-gradient(90deg,color-mix(in srgb,var(--game-stage-ink) 40%,transparent) 0 2px,transparent 2px calc(100% - 2px),color-mix(in srgb,var(--game-stage-ink) 40%,transparent) calc(100% - 2px)),
+    linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.12))!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-option{
+  background:linear-gradient(180deg,var(--game-panel),var(--game-panel-soft))!important;
+  color:var(--game-ink)!important;border:2px solid var(--game-line)!important;
+  box-shadow:0 5px 14px rgba(0,0,0,.2)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-option:hover{
+  background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-steer{
+  background:var(--game-panel)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-steer span{color:var(--game-muted)!important}
+body[data-ldd-web-skin] #inside .vocab-race-eat-btn{
+  background:linear-gradient(110deg,var(--game-accent),var(--game-accent-strong))!important;
+  border:1px solid var(--game-accent)!important;color:#fff!important;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--game-accent) 24%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-mini-score{
+  background:var(--game-panel)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-mini-score strong,
+body[data-ldd-web-skin] #inside .vocab-race-mini-score b{color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside .vocab-race-finish{
+  background:var(--game-panel)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-finish>p{color:var(--game-muted)!important}
+body[data-ldd-web-skin] #inside .vocab-race-rank-row{
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-pause-overlay{
+  background:color-mix(in srgb,var(--game-stage) 70%,transparent)!important;
+  backdrop-filter:blur(7px)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-pause-card{
+  background:var(--game-panel)!important;border:1px solid var(--game-line)!important;
+  color:var(--game-ink)!important;box-shadow:0 24px 70px rgba(0,0,0,.32)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-pause-card>strong,
+body[data-ldd-web-skin] #inside .vocab-race-pause-card>p,
+body[data-ldd-web-skin] #inside .vocab-race-pause-card>small{color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside .vocab-race-pause-card>b{
+  background:var(--game-accent-soft)!important;border-color:var(--game-line)!important;color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-topic-field,
+body[data-ldd-web-skin] #inside .vocab-race-topic-field label{color:var(--game-ink)!important}
+
+/* Theme-specific race lane treatments keep the road readable while tinting it. */
+body[data-ldd-web-skin="pink-dream"] #inside .vocab-race-track{--race8-bg:#462441;--race8-road:#70415f;--race8-road-alt:#5e3451;--race8-panel:#fffafd;--race8-panel-soft:#fff1f8;--race8-border:#f0cfe2;--race8-text:#512841;--race8-muted:#8e6981;--race8-primary:#a92e70;--race8-primary-hover:#822459;--race8-amber:#c67a35;--race8-amber-soft:#fff0df;--race8-success:#347b58;--race8-success-soft:#e8f8ef}
+body[data-ldd-web-skin="cyber-night"] #inside .vocab-race-track{--race8-bg:#071127;--race8-road:#263b61;--race8-road-alt:#1c2d50;--race8-panel:#111a35;--race8-panel-soft:#182344;--race8-border:#344675;--race8-text:#edf5ff;--race8-muted:#a9b8d8;--race8-primary:#28d9f5;--race8-primary-hover:#14a9cf;--race8-amber:#b98bff;--race8-amber-soft:#30265d;--race8-success:#4bd9b3;--race8-success-soft:#163b3b}
+body[data-ldd-web-skin="sky-paradise"] #inside .vocab-race-track{--race8-bg:#17466f;--race8-road:#397ba8;--race8-road-alt:#28658f;--race8-panel:#fff;--race8-panel-soft:#eff8ff;--race8-border:#d0e7f8;--race8-text:#17466f;--race8-muted:#6685a2;--race8-primary:#278ad8;--race8-primary-hover:#1765ad;--race8-amber:#d79b35;--race8-amber-soft:#fff4d9;--race8-success:#2c866e;--race8-success-soft:#e4f8f2}
+body[data-ldd-web-skin="nature-forest"] #inside .vocab-race-track{--race8-bg:#244a35;--race8-road:#4d7053;--race8-road-alt:#395b43;--race8-panel:#fffdf6;--race8-panel-soft:#f1f5e9;--race8-border:#d9e3cd;--race8-text:#2b4932;--race8-muted:#74836e;--race8-primary:#438453;--race8-primary-hover:#276b40;--race8-amber:#c49a4a;--race8-amber-soft:#f8f0d9;--race8-success:#397a4c;--race8-success-soft:#eaf5e6}
+body[data-ldd-web-skin="galaxy-explorer"] #inside .vocab-race-track{--race8-bg:#100d2c;--race8-road:#3b2d70;--race8-road-alt:#2a2255;--race8-panel:#1c1739;--race8-panel-soft:#251f49;--race8-border:#4a3d78;--race8-text:#f3efff;--race8-muted:#b6abd8;--race8-primary:#a78bfa;--race8-primary-hover:#8d6de3;--race8-amber:#e3b6ff;--race8-amber-soft:#30265d;--race8-success:#53dfc1;--race8-success-soft:#163c44}
+
+/* Shooter: themed lobby and HUD; the active playfield stays high-contrast. */
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-shell{
+  background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
+  border:1px solid var(--game-line)!important;color:var(--game-ink)!important;
+  box-shadow:var(--game-shadow)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-head h3,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-match-title{color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-head p,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-info,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-room-note,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-room-kicker{color:var(--game-muted)!important}
+body[data-ldd-web-skin] #inside #shooter-panel :is(.shooter-box,.shooter-room,.shooter-person,.shooter-score-person){
+  background:var(--game-panel-soft)!important;border:1px solid var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel :is(.shooter-box h4,.shooter-box p,.shooter-field,.shooter-person strong,.shooter-person small,.shooter-score-person b){
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-room-code,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-score-person strong{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-score-person.is-me{
+  border-color:var(--game-accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--game-accent) 18%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-primary{
+  background:linear-gradient(110deg,var(--game-accent),var(--game-accent-strong))!important;
+  border-color:var(--game-accent)!important;color:#fff!important;
+  box-shadow:0 7px 18px color-mix(in srgb,var(--game-accent) 23%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel :is(.shooter-back,.shooter-ghost){
+  background:var(--game-accent-soft)!important;border-color:var(--game-line)!important;color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-progress{
+  background:var(--game-accent-soft)!important;color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-track{background:var(--game-line)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-track span{background:linear-gradient(90deg,var(--game-accent),var(--game-accent-strong))!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-stage{
+  background:
+    radial-gradient(ellipse at 50% 115%,color-mix(in srgb,var(--game-accent) 55%,var(--game-stage)) 0%,transparent 62%),
+    radial-gradient(ellipse at 85% 12%,color-mix(in srgb,var(--game-accent-strong) 40%,var(--game-stage)) 0%,transparent 43%),
+    linear-gradient(180deg,var(--game-stage) 0%,var(--game-stage-2) 100%)!important;
+  border-color:var(--game-stage-line)!important;
+  box-shadow:inset 0 0 55px rgba(0,4,22,.38)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-stage::after{
+  background:var(--game-accent)!important;box-shadow:0 0 18px 4px color-mix(in srgb,var(--game-accent) 58%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-word{
+  background:color-mix(in srgb,var(--game-panel) 90%,var(--game-stage))!important;
+  border-color:var(--game-accent)!important;
+  box-shadow:0 0 17px color-mix(in srgb,var(--game-accent) 24%,transparent)!important;
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-word b{color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-word small{color:var(--game-muted)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-word .shooter-prefix{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-word.is-matched{
+  border-color:#48bd84!important;box-shadow:0 0 18px rgba(72,189,132,.32)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-feedback{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-finish{
+  background:var(--game-panel)!important;border:1px solid var(--game-line)!important;border-radius:18px!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-finish h3,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-finish p,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-results{color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-results strong{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-overlay{
+  background:color-mix(in srgb,var(--game-stage) 74%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-key{
+  background:linear-gradient(var(--game-chip),var(--game-stage))!important;
+  border-color:var(--game-chip-line)!important;color:var(--game-chip-ink)!important;
+}
+
+/* Word Cloud: the question, word field and answer chips all use the current skin. */
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-shell{
+  background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
+  border:1px solid var(--game-line)!important;color:var(--game-ink)!important;box-shadow:var(--game-shadow)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head h3,
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-sentence,
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-finished h3{color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel :is(.ldd-cloud-head p,.ldd-cloud-box p,.ldd-cloud-topic-field,.ldd-cloud-person small,.ldd-cloud-finished p,#ldd-cloud-hint,#ldd-cloud-kind,#ldd-cloud-topic-label,#ldd-cloud-lobby-hint){
+  color:var(--game-muted)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel :is(.ldd-cloud-box,.ldd-cloud-lobby,.ldd-cloud-person,.ldd-cloud-score,.ldd-cloud-result){
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel :is(.ldd-cloud-box h4,.ldd-cloud-person strong,.ldd-cloud-score span,.ldd-cloud-result span){color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-score b,
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-result strong{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-question{
+  background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
+  color:var(--game-ink)!important;border-color:var(--game-line)!important;
+  box-shadow:0 10px 26px color-mix(in srgb,var(--text) 8%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-blank{
+  background:var(--game-accent-soft)!important;border-bottom-color:var(--game-accent)!important;
+  color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-words{
+  background:
+    radial-gradient(circle at 18% 15%,color-mix(in srgb,var(--game-accent) 48%,transparent),transparent 42%),
+    radial-gradient(circle at 82% 80%,color-mix(in srgb,var(--game-accent-strong) 42%,transparent),transparent 44%),
+    linear-gradient(135deg,var(--game-stage),var(--game-stage-2))!important;
+  border-color:var(--game-stage-line)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-word,
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-word[data-tone]{
+  background:linear-gradient(145deg,var(--game-chip),color-mix(in srgb,var(--game-chip) 72%,var(--game-accent)))!important;
+  border-color:var(--game-chip-line)!important;color:var(--game-chip-ink)!important;
+  box-shadow:0 5px 15px rgba(0,0,0,.2)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-word:hover:not(:disabled){
+  filter:brightness(1.12)!important;
+  box-shadow:0 7px 22px color-mix(in srgb,var(--game-accent) 28%,transparent)!important;
+}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-feedback{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-finished{color:var(--game-ink)!important}
+
+/* Grammar game setup/preview panels shared with Race and Shooter. */
+body[data-ldd-web-skin] #inside :is(.ldd-game-grammar-options,.ldd-game-grammar-preview,.ldd-game-grammar-preview-body){
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-game-grammar-field,.ldd-game-grammar-preview summary,.ldd-game-grammar-grade-group){
+  color:var(--game-ink)!important;border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside .ldd-game-grammar-preview{border-radius:14px!important}
+
+/* Entertainment minigames — Lô tô, comic quizzes and story-reward screens. */
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(
+  .loto-setup-screen,.loto-admin-zone,.loto-player-block,.loto-end-screen
+){
+  background:var(--game-panel)!important;border:1px solid var(--game-line)!important;
+  color:var(--game-ink)!important;box-shadow:var(--game-shadow)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(
+  .loto-admin-zone-header h4,.loto-player-block h4,.loto-end-message,.loto-pick-label
+){color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-setup-intro,
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-log{color:var(--game-muted)!important}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pick-card{
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pick-card.taken{
+  background:var(--success-light)!important;border-color:var(--success)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-pending-number{
+  background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell{
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell:hover:not(.marked):not(.disabled){
+  background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-cell.marked{
+  background:linear-gradient(145deg,var(--success),var(--success-dark))!important;border-color:var(--success-dark)!important;color:#fff!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-log{
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-comic-overlay,
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-wimpy-reader{
+  background:var(--game-panel)!important;color:var(--game-ink)!important;border-color:var(--game-line)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.ldd-comic-swipe-slide,.ldd-comic-swipe-text,.ldd-wimpy-reader-header,.ldd-wimpy-controls){
+  background:var(--game-panel)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-comic-swipe-text strong{color:var(--game-accent-strong)!important}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.ldd-comic-translation-box,.ldd-comic-word-reward-note,.ldd-wimpy-cloze-option,.ldd-wimpy-answer-detail,.ldd-wimpy-score-line){
+  background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-wimpy-cloze-option:hover{
+  background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;
+}
+
+/* Film listening challenge: exercise cards and answer states follow the skin. */
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(
+  .ldd-film-question,.ldd-film-editor-form,.ldd-film-caption-exercise,
+  .ldd-film-caption-panel,.ldd-film-caption-list,.ldd-film-rec-card
+){
+  background:var(--game-panel)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(
+  .ldd-film-question-title,.ldd-film-sentence,.ldd-film-caption-sentence,
+  .ldd-film-rec-title,.ldd-film-title
+){color:var(--game-ink)!important}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(
+  .ldd-film-question-help,.ldd-film-source-note,.ldd-film-progress,
+  .ldd-film-caption-state,.ldd-film-caption-empty-desc,.ldd-film-rec-description,
+  .ldd-film-rec-subtitle,.ldd-film-editor-help
+){color:var(--game-muted)!important}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-question-count{
+  background:var(--game-accent-soft)!important;color:var(--game-accent-strong)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(.ldd-film-caption-exercise.is-current,.ldd-film-caption-exercise.is-next){
+  background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-answer:disabled{
+  background:var(--success-light)!important;color:var(--success-dark)!important;border-color:var(--success)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-completed{
+  color:var(--success-dark)!important;
+}
+
+/* Dark skins preserve contrast for game content that was authored with pale text. */
+body[data-ldd-web-skin="cyber-night"] #inside :is(
+  .vocab-race-panel,.vocab-race-game,#shooter-panel,.ldd-cloud-panel
+){color:var(--game-ink)!important}
+body[data-ldd-web-skin="galaxy-explorer"] #inside :is(
+  .vocab-race-panel,.vocab-race-game,#shooter-panel,.ldd-cloud-panel
+){color:var(--game-ink)!important}
+body[data-ldd-web-skin="cyber-night"] #inside :is(.vocab-race-finish>p,.vocab-race-panel-head p,.vocab-race-hint){color:var(--game-muted)!important}
+body[data-ldd-web-skin="galaxy-explorer"] #inside :is(.vocab-race-finish>p,.vocab-race-panel-head p,.vocab-race-hint){color:var(--game-muted)!important}
+
+/* Game panels stay usable on touch screens and during fullscreen mode. */
+@media(max-width:740px){
+  body[data-ldd-web-skin] #inside :is(.vocab-race-entry-card,.vocab-race-lobby,.vocab-race-finish,.shooter-shell,.ldd-cloud-shell){
+    border-radius:16px!important;
+  }
+  body[data-ldd-web-skin] #inside :is(.vocab-race-primary,.vocab-race-secondary,.shooter-primary,.shooter-back,.shooter-ghost,.ldd-cloud-primary,.ldd-cloud-secondary){
+    min-height:44px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-ldd-web-skin] #inside :is(.vocab-race-option,.vocab-race-pause-card,.shooter-word,.ldd-cloud-word,.ldd-cloud-primary,.loto-pick-card){
+    transition:none!important;
+  }
+}
