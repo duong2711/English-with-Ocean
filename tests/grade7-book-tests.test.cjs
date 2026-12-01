@@ -117,6 +117,8 @@ test('teacher review supports per-attempt inline highlight and notes on the exac
   assert.match(view,/sourceContent\.setAttribute\('data-ldd-text-actions',''\)/);
   assert.match(view,/sec\.questions\.forEach\(\(q,i\)=>section\.append\(renderQuestion\(sec,q,i,previewCtx\)\)\)/);
   assert.match(view,/LDDTestAnnotations\?\.renderTeacherInline/);
+  assert.match(view,/studentAnswer\.setAttribute\('data-ldd-text-actions',''\)/);
+  assert.match(view,/annotationTargets\.push\(\{element:studentAnswer,start:annotationCursor\}\)/);
   assert.match(annotations,/get_grade7_book_test_annotations_for_teacher/);
   assert.match(annotations,/host\.dataset\.annotationAttemptId/);
   assert.match(annotations,/\(!grade7&&!studentEmail\)/);
