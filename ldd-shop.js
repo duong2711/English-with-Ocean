@@ -296,13 +296,13 @@
         '</section>' +
         '<div class="ldd-shop-promise"><span>🔒</span><span><strong>Vật phẩm thuộc về bạn sau khi mua.</strong> Điểm đã dùng được ghi riêng, không làm thay đổi điểm học tập của bạn.</span></div>' +
         '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>' +
-          '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Thêm avatar động</h2><p>Dán link trực tiếp của ảnh GIF, WebP động, APNG hoặc PNG động. Học viên không có quyền thêm hay quản lý vật phẩm.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
+          '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Quản lý cửa hàng</h2><p>Thêm avatar bằng link trực tiếp hoặc đổi giá ngay trên từng thẻ sản phẩm. Học viên không có quyền quản lý cửa hàng.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
           '<form id="ldd-shop-avatar-form" class="ldd-shop-admin-form">' +
             '<label class="ldd-shop-admin-field">Tên avatar<input id="ldd-shop-avatar-name" name="name" type="text" maxlength="48" placeholder="Ví dụ: Ocean Star" required></label>' +
-            '<label class="ldd-shop-admin-field ldd-shop-admin-url">Link ảnh động<input id="ldd-shop-avatar-url" name="asset_url" type="url" placeholder="https://.../avatar.gif" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-url">Link ảnh động (B2 được hỗ trợ)<input id="ldd-shop-avatar-url" name="asset_url" type="url" placeholder="https://f005.backblazeb2.com/file/lddenglish/avatar.gif" required></label>' +
             '<label class="ldd-shop-admin-field ldd-shop-admin-price">Giá điểm<input id="ldd-shop-avatar-price" name="price" type="number" min="1" max="5000" value="250" required></label>' +
             '<label class="ldd-shop-admin-field ldd-shop-admin-description">Mô tả<textarea id="ldd-shop-avatar-description" name="description" maxlength="180" rows="2" placeholder="Mô tả ngắn về avatar"></textarea></label>' +
-            '<div class="ldd-shop-admin-footer"><span>Chấp nhận link HTTPS trực tiếp kết thúc bằng .gif, .webp, .apng hoặc .png</span><button type="submit" class="ldd-shop-btn primary" id="ldd-shop-avatar-submit">＋ Thêm avatar vào shop</button></div>' +
+            '<div class="ldd-shop-admin-footer"><span>Chấp nhận link HTTPS trực tiếp kết thúc bằng .gif, .webp, .apng hoặc .png. B2: dùng Friendly URL của bucket Public. Bucket Private cần download token còn hạn.</span><button type="submit" class="ldd-shop-btn primary" id="ldd-shop-avatar-submit">＋ Thêm avatar vào shop</button></div>' +
           '</form>' +
         '</section>' +
         '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +
@@ -337,6 +337,7 @@
       else if (kind === 'buy') purchase(itemId, action);
       else if (kind === 'equip') equip(itemId, action);
       else if (kind === 'unequip') unequip(itemId, action);
+      else if (kind === 'save-price') savePrice(itemId, action);
       else if (kind === 'exit-preview') exitPreview();
     });
     return tab;
@@ -424,7 +425,14 @@
     }
     const title = escapeHtml(item.name);
     const desc = escapeHtml(item.description || '');
-    const price = Number(item.price || 0).toLocaleString('vi-VN');
+    const rawPrice = Number(item.price || 0);
+    const price = rawPrice.toLocaleString('vi-VN');
+    const priceDisplay = isShopAdmin() ?
+      '<div class="ldd-shop-price-control">' +
+        '<label class="ldd-shop-admin-price-inline"><span>Giá bán</span><input type="number" min="1" max="5000" step="1" value="' + rawPrice + '" data-shop-price-input aria-label="Giá mới của ' + title + '"></label>' +
+        '<button type="button" class="ldd-shop-btn subtle ldd-shop-save-price" data-shop-action="save-price" data-item-id="' + escapeHtml(item.item_id) + '">Lưu giá</button>' +
+      '</div>' :
+      '<strong class="ldd-shop-price">' + price + ' điểm</strong>';
     return '<article class="ldd-shop-card' + (owned ? ' is-owned' : '') + '" data-item-id="' + escapeHtml(item.item_id) + '">' +
       '<div class="ldd-shop-card-art">' + renderArt(item) + '</div>' +
       '<div class="ldd-shop-card-body">' +
@@ -432,7 +440,7 @@
         (owned ? '<span class="ldd-shop-owned-tag">Đã sở hữu</span>' : '') + '</div>' +
         '<h3 class="ldd-shop-card-title">' + title + '</h3>' +
         '<p class="ldd-shop-card-description">' + desc + '</p>' +
-        '<div class="ldd-shop-card-footer"><strong class="ldd-shop-price">' + price + ' điểm</strong><div class="ldd-shop-actions">' + actions + '</div></div>' +
+        '<div class="ldd-shop-card-footer">' + priceDisplay + '<div class="ldd-shop-actions">' + actions + '</div></div>' +
       '</div></article>';
   }
 
@@ -504,6 +512,41 @@
       notify(mapError(error));
     } finally {
       if (button) { button.disabled = false; button.textContent = '＋ Thêm avatar vào shop'; }
+    }
+  }
+
+  async function savePrice(itemId, button) {
+    if (!isShopAdmin() || isImpersonating()) {
+      notify('Chỉ giảng viên quản trị mới được điều chỉnh giá cửa hàng.');
+      return;
+    }
+    const item = currentItem(itemId);
+    const card = button && button.closest('.ldd-shop-card');
+    const input = card && card.querySelector('[data-shop-price-input]');
+    const nextPrice = Number(input && input.value);
+    if (!item || !Number.isInteger(nextPrice) || nextPrice < 1 || nextPrice > 5000) {
+      notify('Giá bán phải là số nguyên từ 1 đến 5.000 điểm.');
+      return;
+    }
+    if (nextPrice === Number(item.price)) {
+      notify('Giá sản phẩm chưa thay đổi.');
+      return;
+    }
+
+    if (button) { button.disabled = true; button.textContent = 'Đang lưu…'; }
+    try {
+      const result = normaliseRpc(await api('/rest/v1/rpc/shop_admin_update_price', {
+        method:'POST',
+        body:JSON.stringify({p_item_id:itemId,p_price:nextPrice})
+      }));
+      state.catalog = state.catalog.map(function (row) {
+        return row.item_id === itemId ? Object.assign({}, row, {price:Number(result.price || nextPrice)}) : row;
+      });
+      render();
+      notify('Đã cập nhật giá ' + item.name + ' thành ' + nextPrice.toLocaleString('vi-VN') + ' điểm.');
+    } catch (error) {
+      notify(mapError(error));
+      if (button) { button.disabled = false; button.textContent = 'Lưu giá'; }
     }
   }
 
@@ -629,6 +672,7 @@
     if (message.includes('INVALID_ITEM_ID') || message.includes('ITEM_ID_EXISTS')) return 'Tên avatar này đã được dùng. Hãy đổi tên avatar rồi thử lại.';
     if (message.includes('INVALID_AVATAR_NAME')) return 'Tên avatar cần từ 2 đến 48 ký tự.';
     if (message.includes('INVALID_AVATAR_PRICE')) return 'Giá avatar phải từ 1 đến 5.000 điểm.';
+    if (message.includes('INVALID_ITEM_PRICE')) return 'Giá bán phải từ 1 đến 5.000 điểm.';
     if (message.includes('AVATAR_DESCRIPTION_TOO_LONG')) return 'Mô tả không được vượt quá 180 ký tự.';
     if (message.includes('ITEM_NOT_OWNED')) return 'Bạn chưa sở hữu vật phẩm này.';
     return message || 'Không thể hoàn tất thao tác. Vui lòng thử lại.';
