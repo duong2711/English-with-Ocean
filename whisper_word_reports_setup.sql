@@ -244,3 +244,101 @@ language sql security invoker set search_path=''
 as $$ select * from private.get_grade7_book_test_annotations_for_teacher(p_attempt_id) $$;
 revoke all on function public.get_grade7_book_test_annotations_for_teacher(uuid) from public,anon;
 grant execute on function public.get_grade7_book_test_annotations_for_teacher(uuid) to authenticated;
+
+-- Per-student hiding of teacher highlights in submitted Grade 7 workbook attempts.
+-- The source teacher annotation remains intact; a learner can only hide it in their own view.
+create table if not exists public.grade7_book_test_teacher_annotation_dismissals (
+ attempt_id uuid not null references public.grade7_book_test_attempts(id) on delete cascade,
+ annotation_id uuid not null references public.student_test_annotations(id) on delete cascade,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ created_at timestamptz not null default now(),
+ primary key(attempt_id,annotation_id,user_id)
+);
+alter table public.grade7_book_test_teacher_annotation_dismissals enable row level security;
+revoke all on public.grade7_book_test_teacher_annotation_dismissals from public,anon,authenticated;
+grant usage on schema private to authenticated;
+
+create or replace function private.get_grade7_book_test_teacher_annotations_for_student(p_attempt_id uuid)
+returns table(
+ id uuid,kind text,selected_text text,start_offset integer,end_offset integer,
+ note_text text,created_at timestamptz,hidden_by_student boolean
+)
+language plpgsql security definer set search_path=''
+as $$
+declare v_teacher_id uuid;
+begin
+ if auth.uid() is null then raise exception 'authentication required'; end if;
+ if not exists(
+  select 1 from public.grade7_book_test_attempts a
+  where a.id=p_attempt_id and a.user_id=auth.uid() and a.status='submitted'
+ ) then return; end if;
+ select u.id into v_teacher_id from auth.users u
+ where lower(coalesce(u.email,''))='lddbaiu@gmail.com' limit 1;
+ if v_teacher_id is null then return; end if;
+ return query
+ select a.id,a.kind,a.selected_text,a.start_offset,a.end_offset,a.note_text,a.created_at,
+  (d.annotation_id is not null) as hidden_by_student
+ from public.student_test_annotations a
+ left join public.grade7_book_test_teacher_annotation_dismissals d
+  on d.attempt_id=p_attempt_id and d.annotation_id=a.id and d.user_id=auth.uid()
+ where a.user_id=v_teacher_id
+  and a.test_key='mlh7-review:'||p_attempt_id::text
+  and a.root_id='ldd-mlh7-teacher-review'
+  and a.kind in ('highlight','note')
+ order by a.created_at asc;
+end $$;
+revoke all on function private.get_grade7_book_test_teacher_annotations_for_student(uuid) from public,anon;
+grant execute on function private.get_grade7_book_test_teacher_annotations_for_student(uuid) to authenticated;
+
+create or replace function public.get_grade7_book_test_teacher_annotations_for_student(p_attempt_id uuid)
+returns table(
+ id uuid,kind text,selected_text text,start_offset integer,end_offset integer,
+ note_text text,created_at timestamptz,hidden_by_student boolean
+)
+language sql security invoker set search_path=''
+as $$ select * from private.get_grade7_book_test_teacher_annotations_for_student(p_attempt_id) $$;
+revoke all on function public.get_grade7_book_test_teacher_annotations_for_student(uuid) from public,anon;
+grant execute on function public.get_grade7_book_test_teacher_annotations_for_student(uuid) to authenticated;
+
+create or replace function private.dismiss_grade7_book_test_teacher_annotation(
+ p_attempt_id uuid,p_annotation_id uuid,p_hidden boolean
+)
+returns boolean
+language plpgsql security definer set search_path=''
+as $$
+declare v_teacher_id uuid;
+begin
+ if auth.uid() is null then raise exception 'authentication required'; end if;
+ if not exists(
+  select 1 from public.grade7_book_test_attempts a
+  where a.id=p_attempt_id and a.user_id=auth.uid() and a.status='submitted'
+ ) then raise exception 'submitted grade 7 attempt not found'; end if;
+ select u.id into v_teacher_id from auth.users u
+ where lower(coalesce(u.email,''))='lddbaiu@gmail.com' limit 1;
+ if v_teacher_id is null or not exists(
+  select 1 from public.student_test_annotations a
+  where a.id=p_annotation_id and a.user_id=v_teacher_id
+   and a.test_key='mlh7-review:'||p_attempt_id::text
+   and a.root_id='ldd-mlh7-teacher-review' and a.kind='highlight'
+ ) then raise exception 'teacher highlight not found for this attempt'; end if;
+ if coalesce(p_hidden,true) then
+  insert into public.grade7_book_test_teacher_annotation_dismissals(attempt_id,annotation_id,user_id)
+  values(p_attempt_id,p_annotation_id,auth.uid())
+  on conflict(attempt_id,annotation_id,user_id) do nothing;
+ else
+  delete from public.grade7_book_test_teacher_annotation_dismissals d
+  where d.attempt_id=p_attempt_id and d.annotation_id=p_annotation_id and d.user_id=auth.uid();
+ end if;
+ return true;
+end $$;
+revoke all on function private.dismiss_grade7_book_test_teacher_annotation(uuid,uuid,boolean) from public,anon;
+grant execute on function private.dismiss_grade7_book_test_teacher_annotation(uuid,uuid,boolean) to authenticated;
+
+create or replace function public.dismiss_grade7_book_test_teacher_annotation(
+ p_attempt_id uuid,p_annotation_id uuid,p_hidden boolean default true
+)
+returns boolean
+language sql security invoker set search_path=''
+as $$ select private.dismiss_grade7_book_test_teacher_annotation(p_attempt_id,p_annotation_id,p_hidden) $$;
+revoke all on function public.dismiss_grade7_book_test_teacher_annotation(uuid,uuid,boolean) from public,anon;
+grant execute on function public.dismiss_grade7_book_test_teacher_annotation(uuid,uuid,boolean) to authenticated;
