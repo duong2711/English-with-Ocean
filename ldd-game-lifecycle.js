@@ -365,13 +365,6 @@
 
         window.addEventListener('pagehide', markAllAway, { capture: true });
 
-        document.addEventListener('click', function (event) {
-            const target = event.target && event.target.closest
-                ? event.target.closest('#logout-btn, [data-action="logout"]')
-                : null;
-            if (target) markAllAway();
-        }, true);
-
         // Internal navigation can hide a game panel without changing the browser tab.
         setInterval(function () {
             syncVisibility(false);
