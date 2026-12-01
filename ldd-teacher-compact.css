@@ -125,3 +125,90 @@ body.ldd-teacher-compact-mode #profile-modal .profile-modal-actions{
         padding:20px 16px 16px;
     }
 }
+
+
+/* Single compact toolbar: keep the three teacher tools together in one place. */
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock{
+    position:fixed!important;
+    right:16px!important;
+    bottom:64px!important;
+    left:auto!important;
+    top:auto!important;
+    z-index:10002!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:6px!important;
+    width:max-content!important;
+    max-width:calc(100vw - 28px)!important;
+    padding:5px!important;
+    border:1px solid #dce3ef!important;
+    border-radius:12px!important;
+    background:rgba(255,255,255,.96)!important;
+    box-shadow:0 5px 18px rgba(31,45,78,.16)!important;
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
+}
+#ldd-teacher-tools-dock{display:none;}
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>button{
+    position:static!important;
+    inset:auto!important;
+    transform:none!important;
+    flex:0 0 auto!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:34px!important;
+    min-height:34px!important;
+    margin:0!important;
+    padding:6px 10px!important;
+    border:1px solid #dfe5f0!important;
+    border-radius:9px!important;
+    background:#fff!important;
+    color:#34425c!important;
+    font:750 12px/1 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+    white-space:nowrap!important;
+    box-shadow:none!important;
+    cursor:pointer;
+}
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>#create-student-account-btn{
+    background:#5368e8!important;
+    border-color:#5368e8!important;
+    color:#fff!important;
+}
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>button:hover{
+    border-color:#aebbd3!important;
+    background:#f7f9fc!important;
+}
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>#create-student-account-btn:hover{
+    background:#4358d5!important;
+    border-color:#4358d5!important;
+}
+@media(max-width:480px){
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock{
+        right:10px!important;
+        bottom:58px!important;
+        gap:4px!important;
+        padding:4px!important;
+    }
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>button{
+        height:32px!important;
+        min-height:32px!important;
+        padding:5px 8px!important;
+        font-size:11px!important;
+    }
+}
+@media(max-width:360px){
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>button{
+        font-size:0!important;
+        width:34px!important;
+        padding:0!important;
+    }
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>#create-student-account-btn::before{content:"＋";font-size:17px;}
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>#bandwidth-manager-btn::before{content:"📊";font-size:14px;}
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>.ldd-whisper-admin-launch::before{content:"🎙";font-size:14px;}
+}
