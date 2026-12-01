@@ -62,12 +62,13 @@
  }
  async function boot(){
   if(!await teacher())return;
-  const btn=el('button','ldd-whisper-admin-launch','🎙️ Báo cáo phát âm');
-  btn.type='button';btn.onclick=async()=>{try{await load();ensure().hidden=false;}catch(e){alert('Không tải được báo cáo: '+e.message);}};
+  const btn=el('button','ldd-whisper-admin-launch','🎙️ Báo cáo');
+  btn.type='button';btn.title='Mở danh sách báo cáo phát âm của học viên';btn.setAttribute('aria-label','Báo cáo phát âm');
+  btn.onclick=async()=>{try{await load();ensure().hidden=false;}catch(e){alert('Không tải được báo cáo: '+e.message);}};
   document.body.appendChild(btn);
   const {data:notifications,error}=await db().rpc('claim_whisper_report_notifications');
   if(!error&&notifications&&notifications.length){
-   btn.textContent='🎙️ Báo cáo phát âm ('+notifications.length+')';
+   btn.textContent='🎙️ Báo cáo ('+notifications.length+')';
    const toast=el('div','ldd-whisper-teacher-toast',
     '⚠️ Có '+notifications.length+' từ mới được học viên báo cáo chấm chưa chuẩn: '+notifications.map(x=>x.word).join(', '));
    document.body.appendChild(toast);
