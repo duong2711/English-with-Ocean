@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17264c">
+  <title>Xem thử 5 Web Skin | LDD English</title>
+  <style>
+    :root{color-scheme:light;--ink:#182746;--muted:#60708e;--line:#dbe4f2}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f3f6fc}
+    .preview-top{position:relative;z-index:5;padding:16px clamp(14px,3vw,34px) 13px;background:linear-gradient(125deg,#14234b,#253d79 58%,#4e3a8d);color:#fff;box-shadow:0 8px 25px #14234b22}
+    .top-line{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1500px;margin:auto}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:#ffffff1c;border:1px solid #ffffff35}
+    h1{font-size:clamp(18px,2.5vw,25px);margin:0;font-weight:850;letter-spacing:-.03em}
+    .subtitle{margin:4px 0 0;color:#d6e1ff;font-size:12px}
+    .site-link{color:#fff;text-decoration:none;border:1px solid #ffffff48;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:750;white-space:nowrap}
+    .skin-picker{max-width:1500px;margin:14px auto 0;display:flex;gap:9px;overflow-x:auto;padding:1px 1px 5px;scrollbar-width:thin}
+    .skin-choice{flex:0 0 auto;min-width:150px;text-align:left;color:#fff;background:#ffffff12;border:1px solid #ffffff35;border-radius:13px;padding:9px 12px;cursor:pointer;transition:.18s ease}
+    .skin-choice:hover{background:#ffffff22;transform:translateY(-1px)}
+    .skin-choice[aria-pressed="true"]{background:#fff;color:#1a2a50;border-color:#fff;box-shadow:0 4px 14px #07132b33}
+    .choice-name{display:block;font-size:12px;font-weight:850}
+    .choice-meta{display:block;margin-top:3px;font-size:11px;opacity:.8}
+    .skin-choice[aria-pressed="true"] .choice-meta{opacity:.7}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;border:1px solid #ffffff80}
+    .pink{background:#ef8dc7}.cyber{background:#24d7ff}.sky{background:#70baf2}.nature{background:#75a86b}.galaxy{background:#a78bfa}.default{background:#8190aa}
+    .preview-note{max-width:1500px;margin:8px auto 0;color:#dbe4ff;font-size:11px;line-height:1.45}
+    .preview-area{padding:12px clamp(8px,1.5vw,20px) 22px}
+    .frame-shell{max-width:1600px;height:calc(100dvh - 178px);min-height:590px;margin:0 auto;background:#fff;border:1px solid #d9e1ee;border-radius:17px;overflow:hidden;box-shadow:0 12px 34px #1a2d5118}
+    iframe{display:block;width:100%;height:100%;border:0;background:#f0f4ff}
+    .mobile-hint{display:none}
+    @media(max-width:650px){
+      .preview-top{padding:12px 12px 10px}
+      .top-line{align-items:flex-start}
+      .brand-mark{width:36px;height:36px}
+      .subtitle{max-width:250px;font-size:11px}
+      .site-link{padding:8px 10px;font-size:11px}
+      .skin-picker{margin-top:11px;gap:7px}
+      .skin-choice{min-width:132px;padding:8px 10px}
+      .preview-note{font-size:10px}
+      .preview-area{padding:7px}
+      .frame-shell{height:calc(100dvh - 197px);min-height:500px;border-radius:12px}
+      .mobile-hint{display:block;text-align:center;color:#687894;font-size:10px;padding:0 8px 8px}
+    }
+  </style>
+</head>
+<body>
+  <header class="preview-top">
+    <div class="top-line">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🎨</div>
+        <div>
+          <h1>Thử 5 Web Skin của LDD English</h1>
+          <p class="subtitle">Chọn một phong cách để xem trực tiếp trên giao diện website hiện tại.</p>
+        </div>
+      </div>
+      <a class="site-link" href="/" target="_blank" rel="noopener">Mở website riêng ↗</a>
+    </div>
+    <nav class="skin-picker" aria-label="Chọn giao diện xem thử">
+      <button class="skin-choice" type="button" data-skin="pink-dream" aria-pressed="true">
+        <span class="choice-name"><i class="dot pink"></i>Pink Dream</span><span class="choice-meta">300 điểm · Hồng pastel</span>
+      </button>
+      <button class="skin-choice" type="button" data-skin="cyber-night" aria-pressed="false">
+        <span class="choice-name"><i class="dot cyber"></i>Cyber Night</span><span class="choice-meta">500 điểm · Neon gaming</span>
+      </button>
+      <button class="skin-choice" type="button" data-skin="sky-paradise" aria-pressed="false">
+        <span class="choice-name"><i class="dot sky"></i>Sky Paradise</span><span class="choice-meta">300 điểm · Bầu trời</span>
+      </button>
+      <button class="skin-choice" type="button" data-skin="nature-forest" aria-pressed="false">
+        <span class="choice-name"><i class="dot nature"></i>Nature Forest</span><span class="choice-meta">300 điểm · Thiên nhiên</span>
+      </button>
+      <button class="skin-choice" type="button" data-skin="galaxy-explorer" aria-pressed="false">
+        <span class="choice-name"><i class="dot galaxy"></i>Galaxy Explorer</span><span class="choice-meta">500 điểm · Vũ trụ</span>
+      </button>
+      <button class="skin-choice" type="button" data-skin="default" aria-pressed="false">
+        <span class="choice-name"><i class="dot default"></i>Giao diện gốc</span><span class="choice-meta">Không thay đổi skin</span>
+      </button>
+    </nav>
+    <p class="preview-note" id="preview-status" role="status">Đang xem Pink Dream. Đây là chế độ thử: không trừ điểm, không mua skin và không lưu thay đổi vào tài khoản.</p>
+  </header>
+  <main class="preview-area">
+    <div class="frame-shell">
+      <iframe id="ldd-site-preview" title="Website LDD English đang được xem thử bằng Web Skin" src="/" allow="microphone; camera; autoplay; clipboard-read; clipboard-write"></iframe>
+    </div>
+    <p class="mobile-hint">Trên điện thoại, kéo ngang thanh lựa chọn phía trên để xem đủ 5 skin.</p>
+  </main>
+  <script>
+    (function(){
+      const frame=document.getElementById('ldd-site-preview');
+      const buttons=Array.from(document.querySelectorAll('.skin-choice'));
+      const status=document.getElementById('preview-status');
+      const skinNames={
+        'pink-dream':'Pink Dream',
+        'cyber-night':'Cyber Night',
+        'sky-paradise':'Sky Paradise',
+        'nature-forest':'Nature Forest',
+        'galaxy-explorer':'Galaxy Explorer',
+        'default':'giao diện gốc'
+      };
+      let selected='pink-dream';
+      function applySkin(){
+        try{
+          const doc=frame.contentDocument;
+          if(!doc||!doc.body||!doc.head)return;
+          let link=doc.getElementById('ldd-web-skins-preview-css');
+          if(!link){
+            link=doc.createElement('link');
+            link.id='ldd-web-skins-preview-css';
+            link.rel='stylesheet';
+            link.href=new URL('/ldd-web-skins.css?v=20261201-preview1',location.origin).href;
+            doc.head.appendChild(link);
+          }
+          if(selected==='default')doc.body.removeAttribute('data-ldd-web-skin');
+          else doc.body.setAttribute('data-ldd-web-skin',selected);
+        }catch(error){
+          status.textContent='Không thể gắn skin vào khung xem thử. Hãy mở trang bằng tên miền lddenglish.page.';
+        }
+      }
+      function selectSkin(key){
+        selected=key;
+        buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.skin===key)));
+        status.textContent=key==='default'
+          ?'Đang xem giao diện gốc. Bản xem thử không lưu thay đổi vào tài khoản.'
+          :'Đang xem '+skinNames[key]+'. Đây là chế độ thử: không trừ điểm, không mua skin và không lưu thay đổi vào tài khoản.';
+        applySkin();
+      }
+      buttons.forEach(button=>button.addEventListener('click',()=>selectSkin(button.dataset.skin)));
+      frame.addEventListener('load',applySkin);
+      window.addEventListener('pageshow',applySkin);
+      selectSkin(selected);
+    })();
+  </script>
+</body>
+</html>
