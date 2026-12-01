@@ -115,7 +115,7 @@
 
     function ensureUpgradeAssets() {
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=2.4');
-        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261124-compact-catalog1');
+        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261201-web-skin-theme-sync1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261125-curiosity-spacing1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=2.2');
