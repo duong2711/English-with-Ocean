@@ -62,6 +62,7 @@ test('teacher Grade 7 marks are visible to the learner and can be hidden without
  assert.match(annotations,/teacherHighlightAtPoint/);
  assert.match(annotations,/overlappingTeacherHighlights/);
  assert.match(annotations,/showTeacherSavedNote/);
+ assert.match(annotations,/Bỏ highlight của giảng viên/);
  assert.match(actions,/teacherHighlightAtPoint\?\.\(e\)/);
  assert.match(styles,/::highlight\(ldd-teacher-review-highlight\)/);
  assert.match(styles,/::highlight\(ldd-teacher-review-note\)/);
