@@ -190,7 +190,7 @@
       list.forEach(function (entry) {
         const userId = String(entry && entry.user_id || '');
         if (!userId) return;
-        const row = Array.from(host.querySelectorAll('.ldd-home-rank-row')).find(el => el.dataset.userId === userId);
+        const row = Array.from(host.querySelectorAll('.ldd-home-rank-row, .leaderboard-row')).find(el => el.dataset.userId === userId);
         if (!row) return;
 
         const look = looks && looks[userId] || {};
@@ -199,11 +199,11 @@
           row.classList.add('ldd-shop-board-frame-' + look.frame_key);
         }
 
-        const avatar = row.querySelector('.ldd-home-rank-avatar');
+        const avatar = row.querySelector('.ldd-home-rank-avatar, .leaderboard-avatar');
         if (!avatar) return;
-        const baseImage = avatar.querySelector(':scope > img:not(.ldd-shop-board-avatar-overlay)');
+        const baseImage = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
         let overlay = avatar.querySelector(':scope > .ldd-shop-board-avatar-overlay');
-        const fallback = avatar.querySelector('.ldd-home-rank-fallback');
+        const fallback = avatar.querySelector('.ldd-home-rank-fallback, .leaderboard-avatar-fallback');
 
         if (look.avatar && look.avatar.asset_url) {
           if (!overlay) {
