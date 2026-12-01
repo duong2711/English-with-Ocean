@@ -314,6 +314,32 @@
         });
     }
 
+    // Auth callbacks must not start Supabase RPC calls directly. Capture the
+    // active rooms now, then send the presence updates after the callback returns.
+    function markAllAwayAfterAuth() {
+        const activeRooms = [contexts.loto, contexts.race]
+            .filter(function (ctx) { return ctx.participant && ctx.roomKey; })
+            .map(function (ctx) { return { game: ctx.game, roomKey: String(ctx.roomKey) }; });
+        if (!activeRooms.length) return;
+
+        setTimeout(function () {
+            activeRooms.forEach(function (room) {
+                try {
+                    sb.rpc('game_presence_touch', {
+                        p_game_type: room.game,
+                        p_room_key: room.roomKey,
+                        p_visible: false
+                    }).then(function (result) {
+                        const error = result && result.error;
+                        if (error && !/not_participant/i.test(String(error.message || ''))) {
+                            console.warn('[Game lifecycle] presence update failed:', error.message || error);
+                        }
+                    }).catch(function () {});
+                } catch (_) {}
+            });
+        }, 0);
+    }
+
     function bindStateEvents() {
         document.addEventListener('ldd:loto-state', function (e) {
             applyLotoState(e.detail || null);
@@ -384,7 +410,7 @@
         bindVisibility();
 
         sb.auth.onAuthStateChange(function (event, nextSession) {
-            if (event === 'SIGNED_OUT') markAllAway();
+            if (event === 'SIGNED_OUT') markAllAwayAfterAuth();
             currentUser = nextSession && nextSession.user ? nextSession.user : null;
             if (!currentUser) {
                 contexts.loto.participant = false;
