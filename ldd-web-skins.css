@@ -1169,7 +1169,7 @@ body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-rost
 body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-roster-row.is-me {
   background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;
 }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel :is(.vocab-race-roster-row strong,.vocab-race-roster-row small) {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel :is(.vocab-race-roster-row strong,.vocab-race-roster-row small) {
   color:var(--game-ink)!important;
 }
 
@@ -1256,7 +1256,7 @@ body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-opti
 body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-option:hover {
   background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;color:var(--game-accent-strong)!important;
 }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-option:focus-visible {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-option:focus-visible {
   outline:3px solid var(--game-accent)!important;outline-offset:2px!important;
 }
 body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-obstacle-warning {
@@ -1284,7 +1284,7 @@ body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-stee
   box-shadow:0 5px 14px color-mix(in srgb,var(--text) 7%,transparent)!important;
 }
 body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-steer span { color:var(--game-muted)!important; }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-eat-btn {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-eat-btn {
   background:linear-gradient(115deg,var(--game-accent),var(--game-accent-strong))!important;
   border-color:var(--game-accent)!important;color:#fff!important;
   box-shadow:0 7px 17px color-mix(in srgb,var(--game-accent) 25%,transparent)!important;
@@ -1293,27 +1293,27 @@ body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-fini
   background:var(--game-panel)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
 }
 body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-finish :is(h3,p) { color:var(--game-ink)!important; }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-rank-row {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-rank-row {
   background:var(--game-panel-soft)!important;border-color:var(--game-line)!important;color:var(--game-ink)!important;
 }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-rank-row :is(b,strong,span) { color:var(--game-ink)!important; }
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-rank-row :is(b,strong,span) { color:var(--game-ink)!important; }
 body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-pause-overlay,
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-pause-overlay {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-pause-overlay {
   background:color-mix(in srgb,var(--game-stage) 76%,transparent)!important;
   backdrop-filter:blur(6px)!important;
 }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-pause-card {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-pause-card {
   background:var(--game-panel)!important;border-color:var(--game-line)!important;
   color:var(--game-ink)!important;box-shadow:0 20px 58px rgba(0,0,0,.32)!important;
 }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-pause-card :is(strong,p,small) { color:var(--game-ink)!important; }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-pause-card>b {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-pause-card :is(strong,p,small) { color:var(--game-ink)!important; }
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-pause-card>b {
   background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;color:var(--game-accent-strong)!important;
 }
-body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel.is-race-fullscreen {
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel.is-race-fullscreen {
   background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
 }
 @media(prefers-reduced-motion:reduce){
-  body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-track,
-  body[data-ldd-web-skin] #inside #tab-giai-trai #vocab-race-panel .vocab-race-lane{scroll-behavior:auto!important}
+  body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-track,
+  body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-lane{scroll-behavior:auto!important}
 }
