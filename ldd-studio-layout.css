@@ -11,7 +11,7 @@
   --studio-surface: #ffffff;
   --studio-sidebar: 258px;
 }
-body[data-ldd-web-skin="studio"] {
+body.ldd-studio-layout-active {
   --bg: #f6f8fc !important;
   --surface: #fff !important;
   --surface-2: #f8faff !important;
@@ -32,10 +32,10 @@ body[data-ldd-web-skin="studio"] {
   color: var(--studio-ink) !important;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }
-body[data-ldd-web-skin="studio"] #header-tabs-nav { display: none !important; }
+body.ldd-studio-layout-active #header-tabs-nav { display: none !important; }
 
 /* Top bar keeps the real account trigger/menu. */
-body[data-ldd-web-skin="studio"] #site-header {
+body.ldd-studio-layout-active #site-header {
   z-index: 900 !important;
   height: 68px !important;
   min-height: 68px !important;
@@ -46,37 +46,37 @@ body[data-ldd-web-skin="studio"] #site-header {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-body[data-ldd-web-skin="studio"] #site-header .header-logo {
+body.ldd-studio-layout-active #site-header .header-logo {
   background: #fff !important;
   border: 1px solid var(--studio-line) !important;
   box-shadow: none !important;
 }
-body[data-ldd-web-skin="studio"] #account-trigger {
+body.ldd-studio-layout-active #account-trigger {
   border: 1px solid var(--studio-line) !important;
   border-radius: 10px !important;
   background: #fafbfd !important;
   box-shadow: none !important;
 }
-body[data-ldd-web-skin="studio"] #account-menu {
+body.ldd-studio-layout-active #account-menu {
   border: 1px solid var(--studio-line) !important;
   border-radius: 13px !important;
   background: #fff !important;
   box-shadow: 0 16px 42px rgba(24,47,82,.12) !important;
 }
-body[data-ldd-web-skin="studio"] #account-menu .account-menu-item {
+body.ldd-studio-layout-active #account-menu .account-menu-item {
   border-radius: 8px !important;
 }
-body[data-ldd-web-skin="studio"] #account-menu .account-menu-item:hover {
+body.ldd-studio-layout-active #account-menu .account-menu-item:hover {
   background: #f1f5fc !important;
   color: #2454c7 !important;
 }
-body[data-ldd-web-skin="studio"] #account-menu #ldd-shop-account-link {
+body.ldd-studio-layout-active #account-menu #ldd-shop-account-link {
   color: #8a621e !important;
   background: #fffaf0 !important;
 }
 
 /* Sidebar is built by ldd-studio-layout.js from the actual learning destinations. */
-body[data-ldd-web-skin="studio"] .ldd-studio-sidebar {
+body.ldd-studio-layout-active .ldd-studio-sidebar {
   display: none;
   position: fixed;
   z-index: 901;
@@ -90,7 +90,7 @@ body[data-ldd-web-skin="studio"] .ldd-studio-sidebar {
   border-right: 1px solid var(--studio-line);
   box-shadow: 5px 0 22px rgba(24,47,82,.025);
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-brand {
+body.ldd-studio-layout-active .ldd-studio-brand {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -99,7 +99,7 @@ body[data-ldd-web-skin="studio"] .ldd-studio-brand {
   margin-bottom: 7px;
   cursor: pointer;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-brand img {
+body.ldd-studio-layout-active .ldd-studio-brand img {
   display: block;
   width: 39px;
   height: 39px;
@@ -109,25 +109,25 @@ body[data-ldd-web-skin="studio"] .ldd-studio-brand img {
   background: #fff;
   object-fit: cover;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-brand-copy {
+body.ldd-studio-layout-active .ldd-studio-brand-copy {
   display: flex;
   flex-direction: column;
   min-width: 0;
   line-height: 1.2;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-brand-copy strong {
+body.ldd-studio-layout-active .ldd-studio-brand-copy strong {
   color: #152642;
   font-size: 15px;
   font-weight: 790;
   letter-spacing: -.35px;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-brand-copy span {
+body.ldd-studio-layout-active .ldd-studio-brand-copy span {
   margin-top: 4px;
   color: #8a98aa;
   font-size: 9px;
   white-space: nowrap;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-scroll {
+body.ldd-studio-layout-active .ldd-studio-nav-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -135,17 +135,17 @@ body[data-ldd-web-skin="studio"] .ldd-studio-nav-scroll {
   scrollbar-width: thin;
   scrollbar-color: #dce4ef transparent;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-group {
+body.ldd-studio-layout-active .ldd-studio-nav-group {
   margin: 8px 0 15px;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-heading {
+body.ldd-studio-layout-active .ldd-studio-nav-heading {
   padding: 0 10px 7px;
   color: #a1adbd;
   font-size: 9px;
   font-weight: 820;
   letter-spacing: 1.05px;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-link {
+body.ldd-studio-layout-active .ldd-studio-nav-link {
   display: flex;
   align-items: center;
   width: 100%;
@@ -166,38 +166,38 @@ body[data-ldd-web-skin="studio"] .ldd-studio-nav-link {
   cursor: pointer;
   transition: color .15s ease, background .15s ease, border-color .15s ease;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-link svg {
+body.ldd-studio-layout-active .ldd-studio-nav-link svg {
   display: block;
   width: 17px;
   height: 17px;
   flex: 0 0 17px;
   color: #8694a9;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-link span {
+body.ldd-studio-layout-active .ldd-studio-nav-link span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-link:hover {
+body.ldd-studio-layout-active .ldd-studio-nav-link:hover {
   background: #f5f7fb;
   color: #152642;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-link.active {
+body.ldd-studio-layout-active .ldd-studio-nav-link.active {
   background: #edf3ff;
   border-color: #e2ebff;
   color: #3169e8;
   font-weight: 730;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-link.active svg {
+body.ldd-studio-layout-active .ldd-studio-nav-link.active svg {
   color: #3169e8;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-sidebar-foot {
+body.ldd-studio-layout-active .ldd-studio-sidebar-foot {
   flex: 0 0 auto;
   border-top: 1px solid var(--studio-line);
   padding: 12px 3px 0;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-side-note {
+body.ldd-studio-layout-active .ldd-studio-side-note {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -205,7 +205,7 @@ body[data-ldd-web-skin="studio"] .ldd-studio-side-note {
   border-radius: 9px;
   background: #f8faff;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-note-mark {
+body.ldd-studio-layout-active .ldd-studio-note-mark {
   display: grid;
   place-items: center;
   width: 29px;
@@ -217,50 +217,50 @@ body[data-ldd-web-skin="studio"] .ldd-studio-note-mark {
   font-size: 13px;
   font-weight: 800;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-side-note strong,
-body[data-ldd-web-skin="studio"] .ldd-studio-side-note small {
+body.ldd-studio-layout-active .ldd-studio-side-note strong,
+body.ldd-studio-layout-active .ldd-studio-side-note small {
   display: block;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-side-note strong {
+body.ldd-studio-layout-active .ldd-studio-side-note strong {
   color: #334663;
   font-size: 10px;
   font-weight: 730;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-side-note small {
+body.ldd-studio-layout-active .ldd-studio-side-note small {
   margin-top: 2px;
   color: #8a98aa;
   font-size: 9px;
 }
-body[data-ldd-web-skin="studio"] .ldd-studio-sidebar-foot,
-body[data-ldd-web-skin="studio"] .ldd-studio-sidebar,
-body[data-ldd-web-skin="studio"] .ldd-studio-nav-link {
+body.ldd-studio-layout-active .ldd-studio-sidebar-foot,
+body.ldd-studio-layout-active .ldd-studio-sidebar,
+body.ldd-studio-layout-active .ldd-studio-nav-link {
   box-sizing: border-box;
 }
 
 /* Desktop composition: persistent left navigation + clean top bar + wide work area. */
 @media (min-width: 901px) {
-  body[data-ldd-web-skin="studio"].ldd-studio-authenticated {
+  body.ldd-studio-layout-active.ldd-studio-authenticated {
     padding: calc(var(--total-top, 64px) + 22px) 34px 0 calc(var(--studio-sidebar) + 34px) !important;
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-authenticated #site-header {
+  body.ldd-studio-layout-active.ldd-studio-authenticated #site-header {
     left: var(--studio-sidebar) !important;
     right: 0 !important;
     width: auto !important;
     padding: 0 30px !important;
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-authenticated #site-header .header-logo {
+  body.ldd-studio-layout-active.ldd-studio-authenticated #site-header .header-logo {
     display: none !important;
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-authenticated #site-header #ldd-studio-topbar-label {
+  body.ldd-studio-layout-active.ldd-studio-authenticated #site-header #ldd-studio-topbar-label {
     display: block;
     color: #334663;
     font-size: 12px;
     font-weight: 690;
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-authenticated .ldd-studio-sidebar {
+  body.ldd-studio-layout-active.ldd-studio-authenticated .ldd-studio-sidebar {
     display: flex !important;
   }
-  body[data-ldd-web-skin="studio"] #site-footer {
+  body.ldd-studio-layout-active #site-footer {
     position: static !important;
     width: auto !important;
     height: auto !important;
@@ -271,26 +271,26 @@ body[data-ldd-web-skin="studio"] .ldd-studio-nav-link {
     border-radius: 10px 10px 0 0;
     box-shadow: none !important;
   }
-  body[data-ldd-web-skin="studio"] #inside {
+  body.ldd-studio-layout-active #inside {
     width: min(100%, 1450px);
     margin-inline: auto;
   }
 }
 
 /* Mobile/tablet: drawer + bottom shortcut bar, with the original account menu intact. */
-body[data-ldd-web-skin="studio"] .ldd-studio-menu-toggle,
-body[data-ldd-web-skin="studio"] .ldd-studio-scrim,
-body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
+body.ldd-studio-layout-active .ldd-studio-menu-toggle,
+body.ldd-studio-layout-active .ldd-studio-scrim,
+body.ldd-studio-layout-active .ldd-studio-mobile-dock {
   display: none;
 }
 @media (max-width: 900px) {
-  body[data-ldd-web-skin="studio"] {
+  body.ldd-studio-layout-active {
     --header-h: 60px;
     --tabbar-h: 0px;
     --total-top: calc(var(--header-h) + var(--banner-h));
     padding: calc(var(--total-top) + 15px) 12px calc(76px + env(safe-area-inset-bottom)) !important;
   }
-  body[data-ldd-web-skin="studio"] #site-header {
+  body.ldd-studio-layout-active #site-header {
     top: var(--banner-h, 0px) !important;
     left: 0 !important;
     right: 0 !important;
@@ -300,20 +300,20 @@ body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
     padding: 0 12px !important;
     gap: 9px;
   }
-  body[data-ldd-web-skin="studio"] #site-header .header-logo {
+  body.ldd-studio-layout-active #site-header .header-logo {
     display: flex !important;
     width: 37px;
     height: 37px;
     flex: 0 0 37px;
   }
-  body[data-ldd-web-skin="studio"] #site-header .logo-badge {
+  body.ldd-studio-layout-active #site-header .logo-badge {
     width: 37px;
     height: 37px;
   }
-  body[data-ldd-web-skin="studio"] #site-header #ldd-studio-topbar-label {
+  body.ldd-studio-layout-active #site-header #ldd-studio-topbar-label {
     display: none !important;
   }
-  body[data-ldd-web-skin="studio"] #site-header .ldd-studio-menu-toggle {
+  body.ldd-studio-layout-active #site-header .ldd-studio-menu-toggle {
     display: grid !important;
     place-items: center;
     width: 38px;
@@ -326,11 +326,11 @@ body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
     background: #fff;
     color: #65758c;
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-menu-toggle svg {
+  body.ldd-studio-layout-active .ldd-studio-menu-toggle svg {
     width: 18px;
     height: 18px;
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-sidebar {
+  body.ldd-studio-layout-active .ldd-studio-sidebar {
     display: flex !important;
     top: 0 !important;
     bottom: 0 !important;
@@ -342,10 +342,10 @@ body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
     transition: transform .22s ease;
     box-shadow: 10px 0 34px rgba(20,38,66,.13);
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-nav-open .ldd-studio-sidebar {
+  body.ldd-studio-layout-active.ldd-studio-nav-open .ldd-studio-sidebar {
     transform: translateX(0);
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-scrim {
+  body.ldd-studio-layout-active .ldd-studio-scrim {
     display: block !important;
     position: fixed;
     z-index: 2147482980;
@@ -359,11 +359,11 @@ body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
     pointer-events: none;
     transition: opacity .2s ease;
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-nav-open .ldd-studio-scrim {
+  body.ldd-studio-layout-active.ldd-studio-nav-open .ldd-studio-scrim {
     opacity: 1;
     pointer-events: auto;
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
+  body.ldd-studio-layout-active .ldd-studio-mobile-dock {
     display: flex !important;
     position: fixed;
     z-index: 850;
@@ -381,10 +381,10 @@ body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock.is-context-hidden {
+  body.ldd-studio-layout-active .ldd-studio-mobile-dock.is-context-hidden {
     display: none !important;
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock .ldd-studio-nav-link {
+  body.ldd-studio-layout-active .ldd-studio-mobile-dock .ldd-studio-nav-link {
     flex: 1 1 0;
     min-width: 0;
     min-height: 45px;
@@ -400,16 +400,16 @@ body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
     font-weight: 690;
     text-align: center;
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock .ldd-studio-nav-link svg {
+  body.ldd-studio-layout-active .ldd-studio-mobile-dock .ldd-studio-nav-link svg {
     width: 17px;
     height: 17px;
     flex: 0 0 17px;
   }
-  body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock .ldd-studio-nav-link.active {
+  body.ldd-studio-layout-active .ldd-studio-mobile-dock .ldd-studio-nav-link.active {
     background: #edf3ff;
     color: #3169e8;
   }
-  body[data-ldd-web-skin="studio"] #site-footer {
+  body.ldd-studio-layout-active #site-footer {
     position: static !important;
     width: auto !important;
     height: auto !important;
@@ -420,26 +420,26 @@ body[data-ldd-web-skin="studio"] .ldd-studio-mobile-dock {
     border-top: 1px solid var(--studio-line);
     box-shadow: none !important;
   }
-  body[data-ldd-web-skin="studio"] #inside {
+  body.ldd-studio-layout-active #inside {
     width: 100%;
     min-width: 0;
   }
-  body[data-ldd-web-skin="studio"] #inside .main-tab-content {
+  body.ldd-studio-layout-active #inside .main-tab-content {
     min-width: 0;
     max-width: 100%;
   }
 }
 
 /* The real home dashboard keeps its current data and actions, but adopts the demo's calm card language. */
-body[data-ldd-web-skin="studio"] #tab-trang-chu {
+body.ldd-studio-layout-active #tab-trang-chu {
   width: min(100%, 1450px);
   margin-inline: auto;
   padding: 0;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-dashboard {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-dashboard {
   gap: 14px !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-intro {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-intro {
   min-height: 0 !important;
   padding: clamp(22px, 3vw, 31px) !important;
   border: 1px solid #e8edf4 !important;
@@ -448,23 +448,23 @@ body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-intro {
   box-shadow: 0 8px 30px rgba(24,47,82,.045) !important;
   color: #152642 !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-intro :is(
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-intro :is(
   h1, h2, h3, .ldd-home-title, .ldd-home-desc, .ldd-ux-intro-copy
 ) {
   color: #152642 !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-title strong {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-title strong {
   color: #3169e8 !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-ux-kicker {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-ux-kicker {
   color: #3169e8 !important;
   background: #f4f7ff !important;
   border: 1px solid #e8efff !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-intro::after {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-intro::after {
   border-color: #e9effb !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-action {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-action {
   min-height: 132px;
   padding: 16px !important;
   border: 1px solid #e8edf4 !important;
@@ -472,46 +472,46 @@ body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-action {
   background: #fff !important;
   box-shadow: 0 5px 20px rgba(24,47,82,.035) !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-action:hover {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-action:hover {
   border-color: #cfdaec !important;
   box-shadow: 0 10px 24px rgba(24,47,82,.075) !important;
   transform: translateY(-2px);
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-action-icon,
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-daily-mission-icon {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-action-icon,
+body.ldd-studio-layout-active #tab-trang-chu .ldd-daily-mission-icon {
   color: #3169e8 !important;
   background: #edf3ff !important;
   border: 1px solid #e8efff !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-home-side.ldd-today-shell {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-home-side.ldd-today-shell {
   padding: 18px !important;
   border: 1px solid #e8edf4 !important;
   border-radius: 14px !important;
   background: #fff !important;
   box-shadow: 0 8px 30px rgba(24,47,82,.04) !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-daily-mission {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-daily-mission {
   border: 1px solid #e8edf4 !important;
   border-radius: 11px !important;
   background: #fbfcfe !important;
   box-shadow: none !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-daily-mission:hover {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-daily-mission:hover {
   border-color: #cbd8ea !important;
   box-shadow: 0 5px 15px rgba(24,47,82,.055) !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-study-next {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-study-next {
   background: linear-gradient(125deg, #315f94, #3b78ac) !important;
   border: 1px solid #315f94 !important;
   box-shadow: 0 8px 20px rgba(42,91,139,.11) !important;
 }
-body[data-ldd-web-skin="studio"] #tab-trang-chu .ldd-study-week {
+body.ldd-studio-layout-active #tab-trang-chu .ldd-study-week {
   background: #f8fafc !important;
   border-color: #e1e8ef !important;
 }
 
 /* Common learning surfaces: clearer hierarchy, less decoration; inner activity UIs remain themselves. */
-body[data-ldd-web-skin="studio"] #inside :is(
+body.ldd-studio-layout-active #inside :is(
   .folder-card, .ldd-home-stat, .ldd-home-live-card, .ldd-home-top-card,
   .ldd-home-leaderboard, .ldd-test-hero, .ldd-note-card,
   .profile-modal-box, .grammar-panel, .question-card, .ctest-question, .exam-question
@@ -520,52 +520,52 @@ body[data-ldd-web-skin="studio"] #inside :is(
   border-radius: 13px !important;
   box-shadow: 0 4px 18px rgba(24,47,82,.045) !important;
 }
-body[data-ldd-web-skin="studio"] #inside :is(input, textarea, select) {
+body.ldd-studio-layout-active #inside :is(input, textarea, select) {
   border: 1px solid #dce4ef !important;
   border-radius: 9px !important;
   background: #fff !important;
   color: #152642 !important;
   box-shadow: none !important;
 }
-body[data-ldd-web-skin="studio"] #inside :is(input, textarea, select):focus {
+body.ldd-studio-layout-active #inside :is(input, textarea, select):focus {
   border-color: #8fb0ed !important;
   box-shadow: 0 0 0 3px rgba(49,105,232,.11) !important;
 }
-body[data-ldd-web-skin="studio"] #inside :is(.primary, .btn-primary, .ldd-ux-cta-primary, #login-btn) {
+body.ldd-studio-layout-active #inside :is(.primary, .btn-primary, .ldd-ux-cta-primary, #login-btn) {
   background: #3169e8 !important;
   border-color: #3169e8 !important;
   color: #fff !important;
 }
-body[data-ldd-web-skin="studio"] #inside :is(button.secondary, .btn-secondary) {
+body.ldd-studio-layout-active #inside :is(button.secondary, .btn-secondary) {
   background: #f1f5fa !important;
   border-color: #dce4ef !important;
   color: #334663 !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  body[data-ldd-web-skin="studio"] .ldd-studio-sidebar,
-  body[data-ldd-web-skin="studio"] .ldd-studio-nav-link,
-  body[data-ldd-web-skin="studio"] .ldd-studio-scrim {
+  body.ldd-studio-layout-active .ldd-studio-sidebar,
+  body.ldd-studio-layout-active .ldd-studio-nav-link,
+  body.ldd-studio-layout-active .ldd-studio-scrim {
     transition: none !important;
   }
 }
 
 
 /* Authentication presentation: never show the learning drawer/dock on the login screen. */
-body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) #ldd-studio-topbar-label {
+body.ldd-studio-layout-active:not(.ldd-studio-authenticated) #ldd-studio-topbar-label {
   display: none !important;
 }
 @media (max-width: 900px) {
-  body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) {
+  body.ldd-studio-layout-active:not(.ldd-studio-authenticated) {
     padding-bottom: 18px !important;
   }
-  body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) #site-header .ldd-studio-menu-toggle,
-  body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) .ldd-studio-mobile-dock {
+  body.ldd-studio-layout-active:not(.ldd-studio-authenticated) #site-header .ldd-studio-menu-toggle,
+  body.ldd-studio-layout-active:not(.ldd-studio-authenticated) .ldd-studio-mobile-dock {
     display: none !important;
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-authenticated #site-header .ldd-studio-menu-toggle {
+  body.ldd-studio-layout-active.ldd-studio-authenticated #site-header .ldd-studio-menu-toggle {
     display: grid !important;
   }
-  body[data-ldd-web-skin="studio"].ldd-studio-authenticated .ldd-studio-mobile-dock {
+  body.ldd-studio-layout-active.ldd-studio-authenticated .ldd-studio-mobile-dock {
     display: flex !important;
   }
 }
