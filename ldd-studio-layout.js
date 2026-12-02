@@ -112,7 +112,7 @@
     if (toggle) toggle.setAttribute('aria-expanded', 'true');
   }
   function activeTarget() {
-    const panel = document.querySelector('#inside > .main-tab-content.active, #inside .main-tab-content.active');
+    const panel = document.querySelector('#inside > .main-tab-content.active') || document.querySelector('#inside .main-tab-content.active');
     return panel ? panel.id : '';
   }
   function syncActive() {
