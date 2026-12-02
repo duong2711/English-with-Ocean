@@ -548,3 +548,24 @@ body[data-ldd-web-skin="studio"] #inside :is(button.secondary, .btn-secondary) {
     transition: none !important;
   }
 }
+
+
+/* Authentication presentation: never show the learning drawer/dock on the login screen. */
+body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) #ldd-studio-topbar-label {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) {
+    padding-bottom: 18px !important;
+  }
+  body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) #site-header .ldd-studio-menu-toggle,
+  body[data-ldd-web-skin="studio"]:not(.ldd-studio-authenticated) .ldd-studio-mobile-dock {
+    display: none !important;
+  }
+  body[data-ldd-web-skin="studio"].ldd-studio-authenticated #site-header .ldd-studio-menu-toggle {
+    display: grid !important;
+  }
+  body[data-ldd-web-skin="studio"].ldd-studio-authenticated .ldd-studio-mobile-dock {
+    display: flex !important;
+  }
+}
