@@ -261,6 +261,7 @@
   }
 
   function init() {
+    document.body.classList.add('ldd-studio-layout-active');
     if (document.getElementById('ldd-studio-sidebar')) return;
     createSidebar();
     createMobileControls();
