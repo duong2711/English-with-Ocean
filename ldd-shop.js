@@ -295,7 +295,7 @@
     const skin = equippedItem('web_skin');
     const activeSkin = state.previewSkin || (skin && skin.web_skin_key) || null;
     if (activeSkin && skinNames[activeSkin]) document.body.setAttribute('data-ldd-web-skin', activeSkin);
-    else document.body.removeAttribute('data-ldd-web-skin');
+    else document.body.setAttribute('data-ldd-web-skin', 'studio');
 
     applyAvatar(equippedItem('animated_avatar'));
     applyNameFrame(equippedItem('name_frame'));
