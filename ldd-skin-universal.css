@@ -571,7 +571,7 @@ body[data-ldd-web-skin] #inside :is(
 ) {
   border: 1px solid var(--ldd-skin-line) !important;
 }
-body[data-ldd-web-skin] #inside :is(
+body[data-ldd-web-skin] :is(
   .primary, .btn-primary, .primary-btn, .ldd-primary-button,
   .ldd-ux-cta-primary, .ldd-oci-go, #login-btn,
   .ldd-shop-btn.primary, .ldd-roadmap-btn.is-primary,
@@ -931,7 +931,7 @@ body[data-ldd-web-skin] [data-ldd-surface="page"] {
   background: var(--ldd-color-page) !important;
   color: var(--ldd-color-text) !important;
 }
-body[data-ldd-web-skin] #inside :is(.ldd-card, [data-ldd-surface="card"]) {
+body[data-ldd-web-skin] :is(.ldd-card, [data-ldd-surface="card"]) {
   background: var(--ldd-color-surface) !important;
   border: 1px solid var(--ldd-color-border) !important;
   color: var(--ldd-color-text) !important;
@@ -942,7 +942,7 @@ body[data-ldd-web-skin] [data-ldd-surface="raised"] {
   border-color: var(--ldd-color-border) !important;
   color: var(--ldd-color-text) !important;
 }
-body[data-ldd-web-skin] #inside :is(.ldd-surface-subtle, [data-ldd-surface="subtle"]) {
+body[data-ldd-web-skin] :is(.ldd-surface-subtle, [data-ldd-surface="subtle"]) {
   background: var(--ldd-color-surface-subtle) !important;
   border-color: var(--ldd-color-border) !important;
   color: var(--ldd-color-text) !important;
@@ -1036,7 +1036,7 @@ body[data-ldd-web-skin] :is(input, textarea, select, [contenteditable="true"]):f
   box-shadow: 0 0 0 3px var(--ldd-color-focus-ring) !important;
   outline: none !important;
 }
-body[data-ldd-web-skin] button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.btn-primary):not(.ldd-primary-button) {
+body[data-ldd-web-skin] button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.ldd-primary-button) {
   color: inherit;
   border-color: var(--ldd-color-border);
 }
@@ -1060,7 +1060,7 @@ body[data-ldd-web-skin] #inside :is(
 }
 
 /* Theme-aware disabled, hover and selection affordances. */
-body[data-ldd-web-skin] #inside :is(button, a, [role="button"]):hover:not(:disabled) {
+body[data-ldd-web-skin] :is(button, a, [role="button"]):hover:not(:disabled) {
   outline-color: var(--ldd-color-border-strong);
 }
 body[data-ldd-web-skin] ::selection {
