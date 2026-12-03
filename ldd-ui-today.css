@@ -1514,3 +1514,32 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
     margin:0!important;
   }
 }
+
+
+/* Final geometry: centre the digit itself over the first weekday circle. */
+#tab-trang-chu .ldd-study-streak-head {
+  font-size:clamp(42px,5.2vw,58px)!important;
+  width:max-content!important;
+  max-width:100%!important;
+  margin-left:calc(100% / 14 - 1ch)!important;
+  padding-left:0!important;
+  justify-content:flex-start!important;
+  box-sizing:content-box!important;
+}
+#tab-trang-chu .ldd-study-streak-number {
+  width:2ch!important;
+  min-width:2ch!important;
+  flex:0 0 2ch!important;
+  font-size:inherit!important;
+  text-align:center!important;
+}
+@media (max-width:670px) {
+  #tab-trang-chu .ldd-study-streak-head {
+    font-size:clamp(43px,13vw,54px)!important;
+    width:max-content!important;
+    max-width:100%!important;
+    margin-left:calc(100% / 14 - 1ch)!important;
+    padding-left:0!important;
+    justify-content:flex-start!important;
+  }
+}
