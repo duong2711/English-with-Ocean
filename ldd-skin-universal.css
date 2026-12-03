@@ -449,6 +449,88 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(label, small, .muted, .hin
 
 
 
+
+
+/* Teacher tools, grade management, and PDF viewer surroundings. */
+body[data-ldd-web-skin] #inside :is(
+  .ldd-grade-row, .ldd-grade-toolbar, .ldd-grade-add-row, .ldd-grade-panel,
+  .ldd-grade-summary, .ldd-grade-student-card, .ldd-mlh7-pdf-container,
+  .ldd-home-rank-avatar, .ldd-top3-card, .ldd-hero-stat, .ldd-home-stat,
+  .ldd-teacher-card, .ldd-teacher-panel, .ldd-teacher-tool-card
+) {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] .ldd-whisper-admin-launch {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-ink) !important;
+  box-shadow: var(--ldd-skin-shadow) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-home-rank-avatar {
+  color: var(--ldd-skin-accent-ink) !important;
+}
+
+/* THCS/THPT writing charts, worksheets and teacher feedback panels. */
+body[data-ldd-web-skin] #inside .thcs-writing {
+  --tw-line: var(--ldd-skin-line) !important;
+  --tw-soft: var(--ldd-skin-surface-soft) !important;
+  --tw-accent: var(--primary) !important;
+  --card-bg: var(--ldd-skin-surface) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .thcs-writing .tw-chart, .thcs-writing .tw-card, .thcs-writing .tw-exercise,
+  .thcs-writing .tw-model, .thcs-writing .tw-history, .thcs-writing .tw-error,
+  .thcs-writing .tw-wordbank span, .thcs-writing .tw-rubric span
+) {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+
+/* Vocabulary-race lobby, quiz options and HUD panels. Keep the road/vehicles as game artwork. */
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-entry-icon, .vocab-race-code-row, .vocab-race-roster-row,
+  .vocab-race-option, .vocab-race-control-center, .vocab-race-score-strip,
+  .vocab-race-fullscreen-btn, .vocab-race-panel-head, .vocab-race-status
+) {
+  background-color: var(--ldd-skin-surface-soft) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-round span, .vocab-race-meaning span,
+  .vocab-race-control-center small, .vocab-race-entry-card p
+) {
+  color: var(--ldd-skin-muted) !important;
+}
+body[data-ldd-web-skin] #inside .vocab-race-option:hover,
+body[data-ldd-web-skin] #inside .vocab-race-fullscreen-btn:hover {
+  background-color: var(--primary-light) !important;
+  border-color: var(--primary) !important;
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin="cyber-night"] #inside .vocab-race-status.is-error,
+body[data-ldd-web-skin="galaxy-explorer"] #inside .vocab-race-status.is-error {
+  background: #512b3a !important;
+  border-color: #9b596b !important;
+  color: #ffd1d8 !important;
+}
+body[data-ldd-web-skin="cyber-night"] #inside .vocab-race-status.is-success,
+body[data-ldd-web-skin="galaxy-explorer"] #inside .vocab-race-status.is-success {
+  background: #173f3d !important;
+  border-color: #397b70 !important;
+  color: #baf5e5 !important;
+}
+body[data-ldd-web-skin="cyber-night"] #inside .vocab-race-status.is-info,
+body[data-ldd-web-skin="galaxy-explorer"] #inside .vocab-race-status.is-info {
+  background: var(--ldd-skin-surface-raised) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-muted) !important;
+}
+
 /* Extra legacy entertainment, comic-reader, search sidebar and text-action surfaces. */
 body[data-ldd-web-skin] #inside :is(
   .ldd-ent-root-card, .ldd-ent-media-card, .ldd-ent-series-header,
