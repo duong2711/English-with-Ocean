@@ -66,6 +66,11 @@ function skinTokens(skin) {
     text: read('--text'),
     muted: read('--text-muted'),
     primary: read('--primary'),
+    primaryDark: read('--primary-dark'),
+    accentBg: (() => {
+      const matches = [...blocks.matchAll(/--ldd-color-accent-bg:\\s*([^;]+)/g)];
+      return matches.length ? matches[matches.length - 1][1].trim() : 'var(--primary)';
+    })(),
     onAccent: read('--ldd-color-on-accent')
   };
 }
@@ -94,16 +99,17 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
       skin + ' primary text should be at least 7:1');
     assert.ok(contrast(tokens.muted, tokens.surface) >= 4.5,
       skin + ' secondary text should be at least 4.5:1');
-    const whiteRatio = contrast('#ffffff', tokens.primary);
-    const darkRatio = contrast('#182033', tokens.primary);
-    assert.ok(contrast(tokens.onAccent, tokens.primary) >= 4.5,
-      skin + ' primary-action text should be at least 4.5:1');
-    if (whiteRatio >= darkRatio) {
-      assert.ok(luminance(tokens.onAccent) >= 0.8,
-        skin + ' has a dark accent fill and should use a white foreground');
+    const accentFill = tokens.accentBg === 'var(--primary-dark)'
+      ? tokens.primaryDark
+      : tokens.primary;
+    assert.ok(contrast(tokens.onAccent, accentFill) >= 4.5,
+      skin + ' primary-action text should be at least 4.5:1 against its actual fill');
+    if (['pink-dream', 'sky-paradise', 'nature-forest'].includes(skin)) {
+      assert.equal(tokens.onAccent.toLowerCase(), '#ffffff',
+        skin + ' saturated pink/blue/green primary actions must use white text');
     } else {
       assert.ok(luminance(tokens.onAccent) <= 0.1,
-        skin + ' has a light accent fill and should use a dark foreground');
+        skin + ' bright cyan/lavender accents must keep dark foregrounds');
     }
   }
 });
@@ -126,6 +132,31 @@ test('dark skins keep a visible mid-dark background, layered cards and readable 
 });
 
 
+
+
+
+test('saturated filled actions share the semantic accent foreground throughout the app', () => {
+  const contract = skins.slice(skins.lastIndexOf('LDD ACCENT FOREGROUND CONTRACT'));
+  for (const selector of [
+    '[data-ldd-control="primary"]',
+    '.ldd-oci-go',
+    '.ldd-shop-btn.primary',
+    '.ldd-shop-category[aria-pressed="true"]',
+    '.ldd-comic-translation-submit',
+    '.ldd-film-check',
+    '.ldd-exam-submit',
+    '.ldd-test-submit',
+    '.vocab-race-primary',
+    '.shooter-primary'
+  ]) {
+    assert.ok(contract.includes(selector), 'Missing accent foreground integration for ' + selector);
+  }
+  assert.ok(contract.includes('background-color: var(--ldd-color-accent-bg) !important;'));
+  assert.ok(contract.includes('color: var(--ldd-color-on-accent) !important;'));
+  assert.ok(contract.includes('.ldd-shop-btn.subtle'));
+  assert.ok(contract.includes('var(--ldd-color-accent-soft-text)'));
+  assert.ok(contract.includes('#tab-trang-chu .ldd-oci-go'));
+});
 
 test('dark Web Skins are not sale items, but existing owners retain inventory and equip access', () => {
   assert.ok(shop.includes("shop_catalog?select=*&order=sort_order.asc"),
