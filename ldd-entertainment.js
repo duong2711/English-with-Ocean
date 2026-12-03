@@ -515,6 +515,7 @@
             list.forEach(function (series) {
                 const card = el('button', 'ldd-ent-media-card ldd-ent-comic-cover-card');
                 card.type = 'button';
+                card.dataset.seriesId = String(series.id || '');
                 const cover = el('div', 'ldd-ent-media-cover ldd-ent-comic-cover');
                 cover.append(picture(series.thumbnail_url, 'Bìa truyện ' + series.title, series.type === 'wimpy' ? '📓' : 'Truyện học đường'));
                 cover.append(el('span', 'ldd-ent-cover-mark', 'COMIC'));
