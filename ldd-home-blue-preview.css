@@ -2098,3 +2098,62 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number {
     justify-content:flex-start!important;
   }
 }
+
+
+/* Study Week: progress left, stacked streak counter right.
+   Restore the original owl in its task-card companion. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week {
+  padding:18px!important; min-height:0!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(76px,24%)!important;
+  grid-template-rows:auto!important;
+  grid-template-areas:"days streak"!important;
+  align-items:center!important; column-gap:12px!important; row-gap:0!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days {
+  grid-area:days!important; display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  width:100%!important; max-width:none!important; margin:0!important; gap:3px!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+  grid-area:streak!important; display:flex!important; flex-direction:column!important;
+  align-items:center!important; justify-content:center!important; justify-self:stretch!important;
+  gap:3px!important; width:100%!important; max-width:none!important;
+  margin:0!important; padding:0!important; text-align:center!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number {
+  width:auto!important; min-width:0!important; margin:0!important; padding:0!important;
+  font-size:clamp(40px,4.6vw,54px)!important; font-weight:900!important;
+  line-height:.92!important; letter-spacing:-.055em!important; text-align:center!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-label {
+  display:block!important; width:100%!important; font-size:clamp(11px,1.2vw,14px)!important;
+  font-weight:800!important; line-height:1.15!important; text-align:center!important; white-space:nowrap!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-mascot-slot { display:none!important; }
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next .ldd-companion-owl { display:block!important; }
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next .ldd-preview-penguin { display:none!important; }
+@media (max-width:670px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding:14px 13px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout {
+    grid-template-columns:minmax(0,1fr) minmax(66px,24%)!important;
+    grid-template-areas:"days streak"!important; column-gap:7px!important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days { gap:2px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days::before { top:12px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days b {
+    width:min(100%,26px)!important; height:26px!important; font-size:10.5px!important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days span { gap:5px!important; font-size:9.5px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number { font-size:clamp(37px,11vw,48px)!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-label { font-size:10.5px!important; }
+}
+@media (max-width:360px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout { grid-template-columns:minmax(0,1fr) 62px!important; column-gap:5px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days b { width:min(100%,23px)!important; height:23px!important; font-size:9.5px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days span { font-size:8.5px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number { font-size:36px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-label { font-size:9.5px!important; }
+}
