@@ -1427,7 +1427,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
   grid-template-areas:"heading" "days"!important;
 }
 @media (max-width:670px) {
-  #tab-trang-chu .ldd-study-week { padding:14px 13px 7px!important; }
+  #tab-trang-chu .ldd-study-week { padding:16px 15px!important; }
   #tab-trang-chu .ldd-study-week-layout {
     grid-template-columns:minmax(0,1fr)!important;
     grid-template-rows:auto auto auto!important;
@@ -1574,7 +1574,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
 /* Study Week: seven-day progress on the left; stacked streak on the right.
    The original owl remains in the daily task card. */
 #tab-trang-chu .ldd-study-week {
-  padding:18px 18px 8px!important;
+  padding:20px!important;
   min-height:0!important;
 }
 #tab-trang-chu .ldd-study-week-layout {
