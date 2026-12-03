@@ -1876,3 +1876,30 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     padding: 0 !important;
   }
 }
+
+
+/* Keep tablet header on one stable row; the tab strip scrolls inside its slot. */
+@media (min-width: 760px) and (max-width: 1199px) {
+  body.ldd-blue-app-theme-active #site-header {
+    flex-wrap: nowrap !important;
+    min-height: 62px !important;
+    height: 62px !important;
+    overflow: hidden !important;
+  }
+  body.ldd-blue-app-theme-active #site-header .header-logo {
+    flex: 0 0 42px !important;
+  }
+  body.ldd-blue-app-theme-active #site-header #header-tabs-nav {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 224px) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+  }
+  body.ldd-blue-app-theme-active #site-header #account-area {
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+}
