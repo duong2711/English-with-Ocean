@@ -1543,3 +1543,29 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
     justify-content:flex-start!important;
   }
 }
+
+
+/* Align the left edge of the streak number with the left edge
+   of the first weekday circle (not its centre). */
+#tab-trang-chu .ldd-study-streak-head {
+  width:max-content!important;
+  max-width:100%!important;
+  margin-left:calc(100% / 14 - 14.5px)!important;
+  padding:0!important;
+  justify-content:flex-start!important;
+}
+#tab-trang-chu .ldd-study-streak-number {
+  width:auto!important;
+  min-width:0!important;
+  flex:0 0 auto!important;
+  text-align:left!important;
+}
+@media (max-width:670px) {
+  #tab-trang-chu .ldd-study-streak-head {
+    width:max-content!important;
+    max-width:100%!important;
+    margin-left:calc(100% / 14 - 14px)!important;
+    padding:0!important;
+    justify-content:flex-start!important;
+  }
+}
