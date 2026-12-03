@@ -30,6 +30,12 @@
     let homeDiscoveryPools = { video: [], comic: [], game: [] };
     let homeDiscoveryPromise = null;
     let homeDiscoveryIndices = { video: 0, comic: 0, game: 0 };
+    const homeDiscoveryKinds = ['video', 'comic', 'game'];
+    const homeDiscoveryLabels = { video: 'VIDEO', comic: 'TRUYỆN TRANH', game: 'TRÒ CHƠI' };
+    let homeDiscoverySlideIndex = 0;
+    let homeDiscoveryTimer = null;
+    let homeDiscoveryPaused = false;
+
 
     let feedbackOwner = null;
     let feedbackVersion = 0;
@@ -855,53 +861,115 @@
         return card;
     }
 
-    function paintHomeDiscovery(section) {
+    function paintHomeDiscovery(section, animate) {
         if (!section || !section.isConnected) return;
         const list = section.querySelector('.ldd-home-discovery-list');
-        if (!list) return;
-        list.replaceChildren(
-            makeHomeDiscoveryCard('video', 'VIDEO', homeDiscoverySelected('video')),
-            makeHomeDiscoveryCard('comic', 'TRUYỆN TRANH', homeDiscoverySelected('comic')),
-            makeHomeDiscoveryCard('game', 'TRÒ CHƠI', homeDiscoverySelected('game'))
-        );
+        const dots = section.querySelector('.ldd-home-discovery-dots');
+        if (!list || !dots) return;
+
+        const kind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
+        const card = makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], homeDiscoverySelected(kind));
+        card.classList.add('ldd-home-discovery-slide');
+        card.dataset.discoveryKind = kind;
+        list.replaceChildren(card);
+
+        if (animate) {
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () { card.classList.add('is-visible'); });
+            });
+        } else {
+            card.classList.add('is-visible');
+        }
+
+        dots.replaceChildren();
+        homeDiscoveryKinds.forEach(function (dotKind, index) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'ldd-home-discovery-dot' + (index === homeDiscoverySlideIndex ? ' is-active' : '');
+            dot.setAttribute('aria-label', 'Hiển thị mục ' + homeDiscoveryLabels[dotKind].toLowerCase());
+            dot.setAttribute('aria-current', index === homeDiscoverySlideIndex ? 'true' : 'false');
+            dot.addEventListener('click', function () {
+                homeDiscoverySlideIndex = index;
+                paintHomeDiscovery(section, true);
+            });
+            dots.appendChild(dot);
+        });
     }
 
     function paintAllHomeDiscovery() {
-        document.querySelectorAll('#tab-trang-chu .ldd-home-discovery').forEach(paintHomeDiscovery);
+        document.querySelectorAll('#tab-trang-chu .ldd-home-discovery').forEach(function (section) {
+            paintHomeDiscovery(section, false);
+        });
+    }
+
+    function startHomeDiscoveryAutoSlide(section) {
+        if (homeDiscoveryTimer) clearInterval(homeDiscoveryTimer);
+        homeDiscoveryPaused = false;
+
+        section.addEventListener('mouseenter', function () { homeDiscoveryPaused = true; });
+        section.addEventListener('mouseleave', function () { homeDiscoveryPaused = false; });
+        section.addEventListener('focusin', function () { homeDiscoveryPaused = true; });
+        section.addEventListener('focusout', function (event) {
+            if (!section.contains(event.relatedTarget)) homeDiscoveryPaused = false;
+        });
+
+        homeDiscoveryTimer = setInterval(function () {
+            if (!section.isConnected) {
+                clearInterval(homeDiscoveryTimer);
+                homeDiscoveryTimer = null;
+                return;
+            }
+            if (document.hidden || homeDiscoveryPaused) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            homeDiscoverySlideIndex = (homeDiscoverySlideIndex + 1) % homeDiscoveryKinds.length;
+            paintHomeDiscovery(section, true);
+        }, 5500);
     }
 
     function buildHomeDiscovery() {
         const section = document.createElement('section');
         section.className = 'ldd-home-discovery';
         section.setAttribute('aria-label', 'Gợi ý giải trí');
+
         const heading = document.createElement('div');
         heading.className = 'ldd-home-discovery-heading';
         const title = document.createElement('h3');
         title.textContent = 'Khám phá giải trí';
+
         const more = document.createElement('button');
         more.type = 'button';
         more.className = 'ldd-home-discovery-more';
         more.textContent = 'Gợi ý khác ↻';
-        more.setAttribute('aria-label', 'Đổi video, truyện tranh và trò chơi gợi ý');
+        more.setAttribute('aria-label', 'Chuyển sang gợi ý giải trí khác');
         more.addEventListener('click', async function () {
             await loadHomeDiscoveryPools();
             homeDiscoveryPools.game = homeDiscoveryGameItems();
-            ['video', 'comic', 'game'].forEach(function (kind) {
-                const count = (homeDiscoveryPools[kind] || []).length;
-                if (count > 1) homeDiscoveryIndices[kind] = (homeDiscoveryIndices[kind] + 1) % count;
-            });
-            paintHomeDiscovery(section);
+            const kind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
+            const count = (homeDiscoveryPools[kind] || []).length;
+            if (count > 1) homeDiscoveryIndices[kind] = (homeDiscoveryIndices[kind] + 1) % count;
+            homeDiscoverySlideIndex = (homeDiscoverySlideIndex + 1) % homeDiscoveryKinds.length;
+            paintHomeDiscovery(section, true);
         });
+
         heading.append(title, more);
+
         const list = document.createElement('div');
         list.className = 'ldd-home-discovery-list';
         list.setAttribute('aria-live', 'polite');
-        section.append(heading, list);
-        paintHomeDiscovery(section);
+
+        const dots = document.createElement('div');
+        dots.className = 'ldd-home-discovery-dots';
+        dots.setAttribute('aria-label', 'Chọn loại nội dung giải trí');
+
+        section.append(heading, list, dots);
+        paintHomeDiscovery(section, false);
+        startHomeDiscoveryAutoSlide(section);
+
         loadHomeDiscoveryPools().then(function () {
             homeDiscoveryPools.game = homeDiscoveryGameItems();
             paintAllHomeDiscovery();
         });
+
         const gameGrid = document.getElementById('entertainment-games-grid');
         if (gameGrid && !gameGrid.dataset.homeDiscoveryObserved) {
             gameGrid.dataset.homeDiscoveryObserved = '1';
