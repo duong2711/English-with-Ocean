@@ -90,7 +90,7 @@
     const label=layout.querySelector('.label');
     number.style.fontSize='64px';
     if(layout.classList.contains('is-wide-count')){
-      const available=Math.max(24,layout.clientWidth-label.getBoundingClientRect().width-18);
+      const available=Math.max(24,layout.clientWidth-label.getBoundingClientRect().width-18-30);
       const canvas=document.createElement('canvas');
       const ctx=canvas.getContext('2d');
       const font=getComputedStyle(number);
