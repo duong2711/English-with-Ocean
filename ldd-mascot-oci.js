@@ -195,9 +195,9 @@
         primary.addEventListener('click',function(){void openCurrent();});
         controls.append(primary,next);
         // Mobile: move the same controls below both columns. Desktop keeps
-        // the left text column. No duplicate buttons or handlers.
+        // the right text column. No duplicate buttons or handlers.
         details.append(heading,headline,summary,controls);
-        wrap.append(details,artHost);
+        wrap.append(artHost,details);
         const compact=window.matchMedia('(max-width: 600px)');
         function placeControls(){
             const target=compact.matches?wrap:details;
