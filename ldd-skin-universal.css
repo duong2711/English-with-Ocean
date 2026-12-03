@@ -886,7 +886,7 @@ body[data-ldd-web-skin] {
   --placeholder-color: var(--ldd-color-control-placeholder);
 }
 body[data-ldd-web-skin="pink-dream"] {
-  --ldd-color-on-accent: #371126;
+  --ldd-color-on-accent: #ffffff; /* deep pink accent: white foreground */
   --ldd-status-success-text: #176b4b;
   --ldd-status-warning-text: #765018;
   --ldd-status-danger-bg: #fff0f2;
@@ -902,7 +902,7 @@ body[data-ldd-web-skin="sky-paradise"] {
   --ldd-status-danger-border: #e8b5bd;
 }
 body[data-ldd-web-skin="nature-forest"] {
-  --ldd-color-on-accent: #000000;
+  --ldd-color-on-accent: #ffffff; /* forest green accent: white foreground */
   --ldd-status-success-text: #1b6744;
   --ldd-status-warning-text: #725019;
   --ldd-status-danger-bg: #fff0ec;
