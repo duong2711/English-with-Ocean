@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 300">
+<defs>
+ <linearGradient id="gHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8a5945"/><stop offset=".55" stop-color="#56372f"/><stop offset="1" stop-color="#30252a"/></linearGradient>
+ <linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe7d8"/><stop offset="1" stop-color="#efb19c"/></linearGradient>
+ <linearGradient id="gHood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9fc6"/><stop offset="1" stop-color="#d94f91"/></linearGradient>
+ <linearGradient id="gDesk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6d7c3"/><stop offset="1" stop-color="#d99c79"/></linearGradient>
+</defs>
+<!-- books and desk -->
+<path d="M18 264h397v17H18z" fill="url(#gDesk)" stroke="#bd825f" stroke-width="2"/>
+<path d="M18 262q130-6 260 0t137 0" fill="none" stroke="#fff1e9" stroke-width="3"/>
+<path d="M29 241h105l8 8v12H29l-6-8z" fill="#f6c0d8" stroke="#b96794" stroke-width="2"/>
+<path d="M29 238h105l8 7-8 5H29l-6-5z" fill="#fff4fa"/>
+<path d="M38 218h104l8 7v13H38l-7-8z" fill="#7ca9df" stroke="#4f78b0" stroke-width="2"/>
+<path d="M38 215h104l8 7-8 5H38l-7-5z" fill="#eff7ff"/>
+<!-- small flower pot -->
+<path d="M372 239h39l-5 39h-29z" fill="#fff0f6" stroke="#d88eae" stroke-width="2"/>
+<path d="M391 240v-38m0 19q-26-3-25-24 23-1 25 19 4-29 25-31 4 23-23 33" fill="#82c77f" stroke="#539d65" stroke-width="2" stroke-linecap="round"/>
+<path d="M386 211q-10-17-3-27 15 8 8 24" fill="#b1dc85"/>
+<!-- ponytail -->
+<path d="M170 109q-42-23-54 13-13 35 12 61 24 16 47-12" fill="url(#gHair)" stroke="#35262a" stroke-width="4"/>
+<path d="M129 126q-6 24 11 37m10-52q-5 22 6 34" fill="none" stroke="#c48a6e" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+<!-- body -->
+<path d="M143 266q-5-44 18-68 25-24 67-23 52-1 76 26 19 23 16 65z" fill="url(#gHood)" stroke="#9d3f73" stroke-width="4"/>
+<path d="M188 194q19 21 44 21 29 0 49-19l20 17q-10 25-37 32v22h-61v-22q-25-9-35-30z" fill="#fff4fa" stroke="#ecc2d8" stroke-width="3"/>
+<path d="M214 211v48m36-48v48" stroke="#d67da7" stroke-width="3" stroke-linecap="round"/>
+<!-- neck -->
+<path d="M211 169v21q15 14 31 0v-22z" fill="url(#gSkin)" stroke="#c98a7a" stroke-width="2"/>
+<!-- face -->
+<path d="M164 104q0-50 48-62 52-13 83 27 22 29 12 70-10 43-48 52-43 8-72-22-23-23-23-65z" fill="url(#gSkin)" stroke="#c58a79" stroke-width="3"/>
+<ellipse cx="164" cy="133" rx="10" ry="15" fill="#f4c0a9" stroke="#c58a79" stroke-width="2"/>
+<ellipse cx="306" cy="132" rx="9" ry="14" fill="#f4c0a9" stroke="#c58a79" stroke-width="2"/>
+<path d="M191 123q11-9 22 0m39-1q12-9 23 1" fill="none" stroke="#543a36" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="204" cy="139" rx="9" ry="12" fill="#fff"/>
+<ellipse cx="264" cy="138" rx="9" ry="12" fill="#fff"/>
+<ellipse cx="207" cy="141" rx="5" ry="8" fill="#754b35"/>
+<ellipse cx="267" cy="140" rx="5" ry="8" fill="#754b35"/>
+<circle cx="209" cy="136" r="2.3" fill="#fff"/>
+<circle cx="269" cy="135" r="2.3" fill="#fff"/>
+<path d="M235 147q-5 5 1 7" fill="none" stroke="#ca8a78" stroke-width="2" stroke-linecap="round"/>
+<path d="M229 164q9 8 19 0" fill="none" stroke="#a94b66" stroke-width="2.5" stroke-linecap="round"/>
+<ellipse cx="184" cy="160" rx="10" ry="4" fill="#ef999f" opacity=".35"/>
+<ellipse cx="286" cy="159" rx="10" ry="4" fill="#ef999f" opacity=".35"/>
+<!-- hair cap and fringe -->
+<path d="M158 119q-13-43 17-69 26-25 58-20 27-23 52 2 31 8 38 43 5 26-13 47-10-29-33-33-19-4-29-22-8 25-34 28-20 24-45 21-3 17-11 24z" fill="url(#gHair)" stroke="#35262a" stroke-width="4" stroke-linejoin="round"/>
+<path d="M178 72q-13 21-7 41m43-76q11 17 4 38m28-40q12 14 7 34m31-15q14 9 17 24" fill="none" stroke="#b17a5c" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+<path d="M265 55q-5 33-31 44-16 8-33 6 10-24 9-48 13 16 30 11 15-4 25-13z" fill="#49302d"/>
+<!-- curious hand supporting chin -->
+<path d="M151 250q-13-15-10-31 2-10 11-12 7-2 13 6l13 16q8 10 7 22l-8 11z" fill="url(#gSkin)" stroke="#c58a79" stroke-width="3"/>
+<path d="M156 218q-2-10 5-12 8-1 12 8m-7 14q7-7 12 0" fill="none" stroke="#d29280" stroke-width="2.5" stroke-linecap="round"/>
+<!-- other hand on book -->
+<path d="M290 250q18-17 31-9 8 5 4 14l-12 13h-31q-8-7 8-18z" fill="url(#gSkin)" stroke="#c58a79" stroke-width="2.5"/>
+<!-- question bubble -->
+<path d="M332 17q0-12 14-12h53q13 0 13 14v30q0 14-13 14h-22l-14 14-3-14h-14q-14 0-14-14z" fill="#fff" stroke="#df78ab" stroke-width="3"/>
+<text x="374" y="51" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="800" fill="#ce4e90">?</text>
+<path d="M315 83l-9 13m-10-24-14 7m27-29-1-14" fill="none" stroke="#f2a4c7" stroke-width="5" stroke-linecap="round"/>
+<!-- small sparkles -->
+<path d="M116 71l4-12 4 12 12 4-12 4-4 12-4-12-12-4z" fill="#ffd17e"/>
+</svg>
