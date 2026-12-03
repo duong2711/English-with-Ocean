@@ -192,46 +192,45 @@
 }
 
 
-/* User-approved theme mascots: anchored to the lower-right of the news card. */
+/* Keep the curiosity mascot in its own right-hand column, with a clear gap from the copy. */
 #tab-trang-chu .ldd-oci-welcome {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: stretch;
   overflow: hidden;
 }
-#tab-trang-chu .ldd-oci-preview-copy {
-  box-sizing: border-box;
-  padding-right: 0;
-  padding-bottom: 0;
+#tab-trang-chu .ldd-oci-content {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
 }
 #tab-trang-chu .ldd-oci-theme-mascot {
-  position: absolute;
-  z-index: 2;
-  right: 2px;
-  top: auto;
-  bottom: 0;
-  transform: none;
-  width: 25%;
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  justify-self: end;
+  display: block;
+  width: 100%;
   max-width: 180px;
   max-height: 160px;
   height: auto;
+  margin: 0;
   object-fit: contain;
   object-position: right bottom;
   pointer-events: none;
   user-select: none;
 }
 @media (max-width: 600px) {
-  #tab-trang-chu .ldd-oci-preview-copy {
-    padding-right: 0;
-    padding-bottom: 0;
+  #tab-trang-chu .ldd-oci-welcome {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    column-gap: 8px;
   }
   #tab-trang-chu .ldd-oci-theme-mascot {
-    width: 25%;
+    width: 100%;
     max-width: 110px;
     max-height: 100px;
-    height: auto;
-    right: 3px;
-    top: auto;
-    bottom: 0;
-    transform: none;
-    object-position: right bottom;
   }
 }
