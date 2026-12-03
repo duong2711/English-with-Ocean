@@ -20,32 +20,6 @@
 #tab-trang-chu .ldd-oci-preview {
   min-width: 0;
 }
-/* Curious student illustration in the lower-right; transparent art works on all skins. */
-#tab-trang-chu .ldd-oci-preview-row { position: relative; }
-#tab-trang-chu .ldd-oci-preview-row.has-companion .ldd-oci-preview-copy {
-  position: relative;
-  z-index: 1;
-  padding-right: 228px;
-}
-#tab-trang-chu .ldd-oci-companion {
-  position: absolute;
-  z-index: 0;
-  right: -4px;
-  bottom: -7px;
-  width: 220px;
-  height: 124px;
-  object-fit: cover;
-  object-position: center;
-  border-radius: 10px;
-  pointer-events: none;
-  user-select: none;
-  filter: drop-shadow(0 3px 5px rgba(34,76,139,.10));
-}
-@media (max-width: 640px) {
-  #tab-trang-chu .ldd-oci-companion { display: none; }
-  #tab-trang-chu .ldd-oci-preview-row.has-companion .ldd-oci-preview-copy { padding-right: 0; }
-}
-
 #tab-trang-chu .ldd-oci-preview-row {
   display: grid;
   grid-template-columns: minmax(110px, 25%) minmax(0,1fr);
