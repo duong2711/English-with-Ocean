@@ -1269,7 +1269,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
   box-shadow:0 4px 10px rgba(104,73,151,.11)!important;
 }
 #tab-trang-chu .ldd-study-week::after {
-  display:block!important; z-index:1!important; content:"✓  ✓\\A ✓  ✓"!important;
+  display:block!important; z-index:1!important; content:"✓  ✓\A ✓  ✓"!important;
   white-space:pre!important; top:62px!important; right:26px!important;
   color:#a477d1!important; font-size:11px!important; font-weight:900!important;
   line-height:16px!important; letter-spacing:2px!important; text-shadow:none!important;
