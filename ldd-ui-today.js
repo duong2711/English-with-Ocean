@@ -687,10 +687,19 @@
         homeDiscoveryPromise = (async function () {
             let videos = [];
             try {
-                if (window.LDDFilmCloze && typeof window.LDDFilmCloze.getHomeRecommendations === 'function') {
+                // The home module may initialise just before the film module's
+                // deferred script. Wait briefly for its public recommendation API.
+                for (let attempt = 0; attempt < 12 &&
+                    typeof window.LDDFilmCloze?.getHomeRecommendations !== 'function'; attempt++) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                }
+                if (typeof window.LDDFilmCloze?.getHomeRecommendations === 'function') {
                     videos = await window.LDDFilmCloze.getHomeRecommendations();
+                } else {
+                    homeDiscoveryPromise = null;
                 }
             } catch (error) {
+                homeDiscoveryPromise = null;
                 console.warn('[LDD home recommendations] Không tải được video đề xuất', error);
             }
 
