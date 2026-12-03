@@ -142,7 +142,6 @@
         dashboard.innerHTML =
             '<div class="ldd-home-main">' +
                 '<div class="ldd-home-intro">' +
-                    '<h2 class="ldd-home-title">Chào <strong data-ldd-home-name>Học viên</strong> 👋</h2>' +
                 '</div>' +
                 '<div class="ldd-home-tools">' +
                     '<div class="ldd-home-actions">' +
@@ -164,7 +163,6 @@
         dashboard.querySelectorAll('[data-ldd-target]').forEach(function (button) {
             button.addEventListener('click', function () { openMainTab(button.dataset.lddTarget); });
         });
-        bindName(dashboard);
         bindActionBadges(dashboard);
     }
 
@@ -228,17 +226,6 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function bindName(dashboard) {
-        const source = document.getElementById('account-display-name');
-        const output = dashboard.querySelector('[data-ldd-home-name]');
-        if (!output) return;
-        const update = function () {
-            const raw = source ? (source.textContent || '').trim() : '';
-            output.textContent = raw && raw !== 'Học viên' ? raw : 'bạn';
-        };
-        if (source) new MutationObserver(update).observe(source, { childList: true, characterData: true, subtree: true });
-        update();
-    }
 
     function addPhoneticsHeading(tab) {
         if (tab.querySelector('.ldd-phonetics-heading')) return;
