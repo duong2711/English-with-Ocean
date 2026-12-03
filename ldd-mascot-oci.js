@@ -181,6 +181,22 @@
         const preview=el('div','ldd-oci-preview');
         const wrap=el('div','ldd-oci-preview-row');
         const artHost=el('div','ldd-oci-preview-art');
+        const details=el('div','ldd-oci-preview-copy');
+        const heading=el('strong','ldd-oci-name','Có thể bạn chưa biết');
+        const headline=el('strong','ldd-oci-headline');
+        const summary=el('p','ldd-oci-tip');
+        details.setAttribute('aria-live','polite');
+        const controls=el('div','ldd-oci-controls');
+        const primary=el('button','ldd-oci-go','');
+        primary.type='button'; primary.disabled=true;
+        const next=el('button','ldd-oci-next','Gợi ý khác');
+        next.type='button';
+        next.addEventListener('click',function(){void showNext();});
+        primary.addEventListener('click',function(){void openCurrent();});
+        controls.append(primary,next);
+        // Mobile: move the same controls below both columns. Desktop keeps
+        // the existing right-column layout. No duplicate buttons or handlers.
+        details.append(heading,headline,summary,controls);
         wrap.append(artHost,details);
         const compact=window.matchMedia('(max-width: 600px)');
         function placeControls(){
