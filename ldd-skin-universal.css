@@ -291,8 +291,8 @@ body[data-ldd-web-skin] #inside :is(button, input, textarea, select) {
 body[data-ldd-web-skin] #inside button:not(:disabled) {
   border-color: var(--ldd-skin-line-strong);
 }
-body[data-ldd-web-skin] #inside button:focus-visible,
-body[data-ldd-web-skin] #inside a:focus-visible,
+body[data-ldd-web-skin] button:focus-visible,
+body[data-ldd-web-skin] a:focus-visible,
 body[data-ldd-web-skin] #inside summary:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--primary) 65%, transparent) !important;
   outline-offset: 2px !important;
@@ -927,7 +927,7 @@ body[data-ldd-web-skin="galaxy-explorer"] {
 }
 
 /* Semantic surface primitives. New components opt in by declaring one role. */
-body[data-ldd-web-skin] #inside [data-ldd-surface="page"] {
+body[data-ldd-web-skin] [data-ldd-surface="page"] {
   background: var(--ldd-color-page) !important;
   color: var(--ldd-color-text) !important;
 }
@@ -937,7 +937,7 @@ body[data-ldd-web-skin] #inside :is(.ldd-card, [data-ldd-surface="card"]) {
   color: var(--ldd-color-text) !important;
   box-shadow: var(--ldd-skin-shadow);
 }
-body[data-ldd-web-skin] #inside [data-ldd-surface="raised"] {
+body[data-ldd-web-skin] [data-ldd-surface="raised"] {
   background: var(--ldd-color-surface-raised) !important;
   border-color: var(--ldd-color-border) !important;
   color: var(--ldd-color-text) !important;
@@ -947,23 +947,23 @@ body[data-ldd-web-skin] #inside :is(.ldd-surface-subtle, [data-ldd-surface="subt
   border-color: var(--ldd-color-border) !important;
   color: var(--ldd-color-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-surface="inset"] {
+body[data-ldd-web-skin] [data-ldd-surface="inset"] {
   background: var(--ldd-color-surface-inset) !important;
   border-color: var(--ldd-color-border) !important;
   color: var(--ldd-color-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-surface="overlay"] {
+body[data-ldd-web-skin] [data-ldd-surface="overlay"] {
   background: var(--ldd-color-surface-overlay) !important;
   border: 1px solid var(--ldd-color-border-strong) !important;
   color: var(--ldd-color-text) !important;
   box-shadow: var(--ldd-skin-shadow);
 }
-body[data-ldd-web-skin] #inside [data-ldd-surface="hero"] {
+body[data-ldd-web-skin] [data-ldd-surface="hero"] {
   background: linear-gradient(135deg, var(--ldd-color-surface-raised), var(--ldd-color-surface)) !important;
   border: 1px solid var(--ldd-color-border-strong) !important;
   color: var(--ldd-color-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-surface="transparent"] {
+body[data-ldd-web-skin] [data-ldd-surface="transparent"] {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -971,54 +971,54 @@ body[data-ldd-web-skin] #inside [data-ldd-surface="transparent"] {
 }
 
 /* Semantic text primitives. Default content inherits primary text from the page. */
-body[data-ldd-web-skin] #inside [data-ldd-text="primary"] { color: var(--ldd-color-text) !important; }
-body[data-ldd-web-skin] #inside [data-ldd-text="secondary"] { color: var(--ldd-color-text-secondary) !important; }
-body[data-ldd-web-skin] #inside [data-ldd-text="muted"] { color: var(--ldd-color-text-tertiary) !important; }
-body[data-ldd-web-skin] #inside [data-ldd-text="link"] { color: var(--ldd-color-link) !important; }
-body[data-ldd-web-skin] #inside [data-ldd-text="on-accent"] { color: var(--ldd-color-on-accent) !important; }
+body[data-ldd-web-skin] [data-ldd-text="primary"] { color: var(--ldd-color-text) !important; }
+body[data-ldd-web-skin] [data-ldd-text="secondary"] { color: var(--ldd-color-text-secondary) !important; }
+body[data-ldd-web-skin] [data-ldd-text="muted"] { color: var(--ldd-color-text-tertiary) !important; }
+body[data-ldd-web-skin] [data-ldd-text="link"] { color: var(--ldd-color-link) !important; }
+body[data-ldd-web-skin] [data-ldd-text="on-accent"] { color: var(--ldd-color-on-accent) !important; }
 
 /* Semantic control primitives for future components. */
-body[data-ldd-web-skin] #inside [data-ldd-control="primary"] {
+body[data-ldd-web-skin] [data-ldd-control="primary"] {
   background: var(--ldd-color-accent-bg) !important;
   border: 1px solid var(--ldd-color-accent-border) !important;
   color: var(--ldd-color-on-accent) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-control="secondary"] {
+body[data-ldd-web-skin] [data-ldd-control="secondary"] {
   background: var(--ldd-color-accent-soft-bg) !important;
   border: 1px solid var(--ldd-color-border-strong) !important;
   color: var(--ldd-color-accent-soft-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-control="quiet"] {
+body[data-ldd-web-skin] [data-ldd-control="quiet"] {
   background: transparent !important;
   border: 1px solid var(--ldd-color-border) !important;
   color: var(--ldd-color-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-control="danger"] {
+body[data-ldd-web-skin] [data-ldd-control="danger"] {
   background: var(--ldd-color-danger-bg) !important;
   border: 1px solid var(--ldd-color-danger-border) !important;
   color: var(--ldd-color-danger-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-status="success"] {
+body[data-ldd-web-skin] [data-ldd-status="success"] {
   background: var(--ldd-color-success-bg) !important;
   border-color: var(--ldd-color-success-border) !important;
   color: var(--ldd-color-success-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-status="warning"] {
+body[data-ldd-web-skin] [data-ldd-status="warning"] {
   background: var(--ldd-color-warning-bg) !important;
   border-color: var(--ldd-color-warning-border) !important;
   color: var(--ldd-color-warning-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-status="danger"] {
+body[data-ldd-web-skin] [data-ldd-status="danger"] {
   background: var(--ldd-color-danger-bg) !important;
   border-color: var(--ldd-color-danger-border) !important;
   color: var(--ldd-color-danger-text) !important;
 }
-body[data-ldd-web-skin] #inside [data-ldd-border="default"] { border-color: var(--ldd-color-border) !important; }
-body[data-ldd-web-skin] #inside [data-ldd-border="strong"] { border-color: var(--ldd-color-border-strong) !important; }
-body[data-ldd-web-skin] #inside [data-ldd-border="accent"] { border-color: var(--ldd-color-border-focus) !important; }
+body[data-ldd-web-skin] [data-ldd-border="default"] { border-color: var(--ldd-color-border) !important; }
+body[data-ldd-web-skin] [data-ldd-border="strong"] { border-color: var(--ldd-color-border-strong) !important; }
+body[data-ldd-web-skin] [data-ldd-border="accent"] { border-color: var(--ldd-color-border-focus) !important; }
 
 /* Universal form baseline. It covers newly inserted inputs inside existing app roots. */
-body[data-ldd-web-skin] #inside :is(
+body[data-ldd-web-skin] :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   textarea, select, [contenteditable="true"]
 ) {
@@ -1027,22 +1027,22 @@ body[data-ldd-web-skin] #inside :is(
   border-color: var(--ldd-color-control-border);
   caret-color: var(--primary);
 }
-body[data-ldd-web-skin] #inside :is(input, textarea, select, [contenteditable="true"])::placeholder {
+body[data-ldd-web-skin] :is(input, textarea, select, [contenteditable="true"])::placeholder {
   color: var(--ldd-color-control-placeholder);
   opacity: 1;
 }
-body[data-ldd-web-skin] #inside :is(input, textarea, select, [contenteditable="true"]):focus {
+body[data-ldd-web-skin] :is(input, textarea, select, [contenteditable="true"]):focus {
   border-color: var(--ldd-color-border-focus) !important;
   box-shadow: 0 0 0 3px var(--ldd-color-focus-ring) !important;
   outline: none !important;
 }
-body[data-ldd-web-skin] #inside button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.btn-primary):not(.ldd-primary-button) {
+body[data-ldd-web-skin] button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.btn-primary):not(.ldd-primary-button) {
   color: inherit;
   border-color: var(--ldd-color-border);
 }
-body[data-ldd-web-skin] #inside button:focus-visible,
-body[data-ldd-web-skin] #inside a:focus-visible,
-body[data-ldd-web-skin] #inside [tabindex]:focus-visible {
+body[data-ldd-web-skin] button:focus-visible,
+body[data-ldd-web-skin] a:focus-visible,
+body[data-ldd-web-skin] [tabindex]:focus-visible {
   outline: 2px solid var(--ldd-color-border-focus) !important;
   outline-offset: 2px !important;
 }
