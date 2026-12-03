@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-discovery-fill-panel1');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-discovery-fill-panel1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-discovery-equal-slides1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-discovery-equal-slides1');
     }
 
     function ensureStyle(id, href) {
