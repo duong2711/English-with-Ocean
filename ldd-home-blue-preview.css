@@ -2005,3 +2005,16 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
     margin-bottom:0!important;
   }
 }
+
+
+/* Final alignment fix: on narrow screens align the streak text with
+   the centre of the first weekday marker instead of centring the text. */
+@media (max-width:670px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout { row-gap:4px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+    justify-content:flex-start!important;
+    padding-left:calc(100% / 14)!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+  }
+}
