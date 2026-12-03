@@ -190,3 +190,37 @@
     overflow-wrap: anywhere;
   }
 }
+
+
+/* User-approved theme mascots: anchored to the lower-right of the news card. */
+#tab-trang-chu .ldd-oci-welcome {
+  position: relative;
+  overflow: hidden;
+}
+#tab-trang-chu .ldd-oci-preview-copy {
+  box-sizing: border-box;
+  padding-right: 142px;
+}
+#tab-trang-chu .ldd-oci-theme-mascot {
+  position: absolute;
+  z-index: 2;
+  right: 2px;
+  bottom: 0;
+  width: 148px;
+  height: 132px;
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 600px) {
+  #tab-trang-chu .ldd-oci-preview-copy {
+    padding-right: 94px;
+  }
+  #tab-trang-chu .ldd-oci-theme-mascot {
+    width: 98px;
+    height: 92px;
+    right: 3px;
+    bottom: 43px;
+  }
+}

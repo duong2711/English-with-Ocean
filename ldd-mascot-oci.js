@@ -208,9 +208,34 @@
         else if(compact.addListener)compact.addListener(placeControls);
         preview.append(wrap);
         body.append(preview);
-        welcome.append(body);
+        const mascot=el('img','ldd-oci-theme-mascot');
+        mascot.alt='';
+        mascot.setAttribute('aria-hidden','true');
+        mascot.decoding='async';
+        mascot.loading='lazy';
+        const defaultMascot='ldd-oci-mascot-default.webp?v=20261203-news-mascots1';
+        const mascotBySkin={
+            'pink-dream':'ldd-oci-mascot-pink.webp?v=20261203-news-mascots1',
+            'nature-forest':'ldd-oci-mascot-forest.webp?v=20261203-news-mascots1',
+            'sky-paradise':'ldd-oci-mascot-blue.webp?v=20261203-news-mascots1'
+        };
+        function syncMascotToSkin(){
+            const skin=document.body ? (document.body.getAttribute('data-ldd-web-skin') || '') : '';
+            const src=mascotBySkin[skin] || defaultMascot;
+            if(mascot.getAttribute('src')!==src) mascot.src=src;
+        }
+        mascot.addEventListener('error',function(){
+            if(mascot.getAttribute('src')!==defaultMascot){ mascot.src=defaultMascot; return; }
+            mascot.hidden=true;
+        });
+        syncMascotToSkin();
+        if(document.body && typeof MutationObserver==='function'){
+            const mascotSkinObserver=new MutationObserver(syncMascotToSkin);
+            mascotSkinObserver.observe(document.body,{attributes:true,attributeFilter:['data-ldd-web-skin']});
+        }
+        welcome.append(body,mascot);
         intro.appendChild(welcome);
-        nodes={welcome,preview,artHost,headline,summary,primary,next};
+        nodes={welcome,preview,artHost,headline,summary,primary,next,mascot};
         return true;
     }
     function paint(title,desc,art,action) {
