@@ -2208,3 +2208,10 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-week-ac
   padding:0!important;
   text-align:center!important;
 }
+
+
+/* Reduce only the lower inset of the weekly streak card by 2px in blue theme. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding-bottom:18px!important; }
+@media (max-width:670px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding-bottom:12px!important; }
+}
