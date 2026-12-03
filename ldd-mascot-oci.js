@@ -181,61 +181,7 @@
         const preview=el('div','ldd-oci-preview');
         const wrap=el('div','ldd-oci-preview-row');
         const artHost=el('div','ldd-oci-preview-art');
-        const companion=el('img','ldd-oci-companion');
-        const defaultCompanionSrc='ldd-oci-curious-boy-v2.webp?v=20261203-curious-student2';
-        const companionBySkin={
-            'pink-dream':'ldd-oci-approved-pink.webp?v=20261203-approved-art1',
-            'nature-forest':'ldd-oci-approved-forest.webp?v=20261203-approved-art1',
-            'sky-paradise':'ldd-oci-approved-sky.webp?v=20261203-approved-art1'
-        };
-        const mascotNameBySkin={
-            'pink-dream':'curious-girl',
-            'nature-forest':'curious-forest-person',
-            'sky-paradise':'curious-bird'
-        };
-        companion.alt='';
-        companion.setAttribute('aria-hidden','true');
-        companion.decoding='async';
-        companion.loading='lazy';
-        function syncCompanionToSkin(){
-            const activeSkin=document.body ? (document.body.getAttribute('data-ldd-web-skin') || '') : '';
-            const nextSrc=companionBySkin[activeSkin] || defaultCompanionSrc;
-            companion.dataset.mascot=mascotNameBySkin[activeSkin] || 'curious-boy';
-            if(companion.getAttribute('src')!==nextSrc) companion.src=nextSrc;
-        }
-        syncCompanionToSkin();
-        if(document.body && typeof MutationObserver==='function'){
-            const companionSkinObserver=new MutationObserver(syncCompanionToSkin);
-            companionSkinObserver.observe(document.body,{attributes:true,attributeFilter:['data-ldd-web-skin']});
-        }
-        const details=el('div','ldd-oci-preview-copy');
-        const heading=el('strong','ldd-oci-name','Có thể bạn chưa biết');
-        const headline=el('strong','ldd-oci-headline');
-        const summary=el('p','ldd-oci-tip');
-        details.setAttribute('aria-live','polite');
-        const controls=el('div','ldd-oci-controls');
-        const primary=el('button','ldd-oci-go','');
-        primary.type='button'; primary.disabled=true;
-        const next=el('button','ldd-oci-next','Gợi ý khác');
-        next.type='button';
-        next.addEventListener('click',function(){void showNext();});
-        primary.addEventListener('click',function(){void openCurrent();});
-        controls.append(primary,next);
-        // Mobile: move the same controls below both columns. Desktop keeps
-        // the existing right-column layout. No duplicate buttons or handlers.
-        details.append(heading,headline,summary,controls);
-        wrap.classList.add('has-companion');
-        companion.addEventListener('error',function(){
-            if(companion.dataset.mascot!=='curious-boy' && companion.dataset.fallbackTried!=='1'){
-                companion.dataset.fallbackTried='1';
-                companion.dataset.mascot='curious-boy';
-                companion.src=defaultCompanionSrc;
-                return;
-            }
-            wrap.classList.remove('has-companion');
-            companion.remove();
-        });
-        wrap.append(artHost,details,companion);
+        wrap.append(artHost,details);
         const compact=window.matchMedia('(max-width: 600px)');
         function placeControls(){
             const target=compact.matches?wrap:details;
