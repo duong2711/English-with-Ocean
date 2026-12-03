@@ -200,8 +200,7 @@
       student.decoding = 'async';
       intro.appendChild(student);
     }
-    buildCalendarIllustration(home.querySelector('.ldd-study-week'));
-    home.querySelectorAll('.ldd-study-companion').forEach(buildPenguinIllustration);
+    home.querySelectorAll('.ldd-study-companion:not(.ldd-study-week-mascot)').forEach(buildPenguinIllustration);
     return true;
   }
 
