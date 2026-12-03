@@ -3,7 +3,15 @@
 (function () {
   'use strict';
 
-  if (new URLSearchParams(window.location.search).get('ldd-home-preview') !== '1') return;
+  const previewParam = new URLSearchParams(window.location.search).get('ldd-home-preview');
+  let previewRemembered = false;
+  try {
+    if (previewParam === '0') window.sessionStorage.removeItem('ldd-home-blue-preview');
+    if (previewParam === '1') window.sessionStorage.setItem('ldd-home-blue-preview', '1');
+    previewRemembered = window.sessionStorage.getItem('ldd-home-blue-preview') === '1';
+  } catch (_) {}
+  if (previewParam !== '1' && previewParam !== '0' && !previewRemembered) return;
+  if (previewParam === '0') return;
   if (window.__LDDHomeBluePreviewInstalled) return;
   window.__LDDHomeBluePreviewInstalled = true;
 
@@ -212,10 +220,11 @@
   }
 
   function syncLayout() {
-    // Keep the redesigned application shell across every authenticated section.
-    // Only the home-dashboard card rules are scoped to #tab-trang-chu.
+    // Activate the preview for every authenticated app view. Do not depend on
+    // which panel is currently active: auth and navigation initialise at
+    // different times and the shell must never disappear between sections.
     const active = activePanel();
-    const show = loggedIn() && !!active;
+    const show = loggedIn();
     document.body.classList.toggle('ldd-blue-app-theme-active', show);
     syncNavState();
     const sidebar = document.getElementById('ldd-home-preview-sidebar');
@@ -226,6 +235,9 @@
         );
         if (containsCurrent) group.open = true;
       });
+    }
+    if (show) {
+      try { window.sessionStorage.removeItem('ldd-home-blue-preview'); } catch (_) {}
     }
   }
 
