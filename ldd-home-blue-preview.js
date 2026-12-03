@@ -200,7 +200,7 @@
       student.decoding = 'async';
       intro.appendChild(student);
     }
-    home.querySelectorAll('.ldd-study-companion:not(.ldd-study-week-mascot)').forEach(buildPenguinIllustration);
+    // Keep the original owl companion; do not inject a replacement penguin.
     return true;
   }
 
