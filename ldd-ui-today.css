@@ -1463,3 +1463,16 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
     font-size:11px!important;
   }
 }
+
+
+/* Fine alignment: inset the streak heading to the first weekday marker
+   and keep it close to the seven-day progress row. */
+#tab-trang-chu .ldd-study-week-layout { row-gap:5px!important; }
+#tab-trang-chu .ldd-study-streak-head { padding-left:calc(100% / 14)!important; }
+@media (max-width:670px) {
+  #tab-trang-chu .ldd-study-week-layout { row-gap:5px!important; }
+  #tab-trang-chu .ldd-study-streak-head {
+    padding-left:0!important;
+    margin-bottom:0!important;
+  }
+}
