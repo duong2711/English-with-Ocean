@@ -1991,3 +1991,17 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art { displa
     font-size:11px!important;
   }
 }
+
+
+/* Fine alignment for the Study Week streak title and progress strip. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout { row-gap:5px!important; }
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+  padding-left:calc(100% / 14)!important;
+}
+@media (max-width:670px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout { row-gap:5px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+    padding-left:0!important;
+    margin-bottom:0!important;
+  }
+}
