@@ -22,7 +22,7 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-entertainment-overview1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-week-card-redesign1');
         ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-entertainment-overview3');
     }
 
