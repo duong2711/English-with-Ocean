@@ -512,29 +512,20 @@
         return days;
     }
 
-    function buildStudyWeek(days, mascot) {
+    function buildStudyWeek(days) {
         const section = document.createElement('section');
         section.className = 'ldd-study-week';
-        section.setAttribute('aria-label', 'Chuỗi ngày học và hoạt động trong 7 ngày gần nhất');
+        section.setAttribute('aria-label', 'Hoạt động học tập trong 7 ngày gần nhất và chuỗi ngày học');
         section.innerHTML =
             '<div class="ldd-study-week-layout">' +
+                '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
                 '<div class="ldd-study-streak-head">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
                     '<span class="ldd-study-streak-label">day streak!</span>' +
                 '</div>' +
-                '<div class="ldd-study-week-mascot-slot"></div>' +
-                '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
             '</div>';
 
         section.querySelector('.ldd-study-streak-number').textContent = String(days.streakCount || 0);
-        const mascotSlot = section.querySelector('.ldd-study-week-mascot-slot');
-        if (mascot && mascot.querySelector('.ldd-companion-owl')) {
-            mascotSlot.appendChild(mascot);
-        } else {
-            mascotSlot.hidden = true;
-            section.classList.add('without-mascot');
-        }
-
         const strip = section.querySelector('.ldd-study-days');
         days.forEach((day, index) => {
             const cell = document.createElement('span');
@@ -548,7 +539,6 @@
         });
         return section;
     }
-
     // Daily plan is isolated by learner and day. Keep finished items in the
     // denominator even when the pending-task list no longer contains them.
     let dailyPlanMemory = null;
@@ -1021,17 +1011,8 @@
         // Weekly activity sits above the daily task; entertainment suggestions
         // occupy the desktop right column without replacing real learning data.
         const nextTaskCard = buildNextTask(priority, progress);
-        const taskMascot = nextTaskCard.querySelector('.ldd-study-companion');
-        let weekMascot = null;
-        const owl = taskMascot && taskMascot.querySelector('.ldd-companion-owl');
-        if (owl) {
-            weekMascot = document.createElement('div');
-            weekMascot.className = 'ldd-study-week-mascot ldd-study-companion';
-            weekMascot.dataset.milestone = taskMascot.dataset.milestone || '0';
-            if (taskMascot.classList.contains('is-animating')) weekMascot.classList.add('is-animating');
-            weekMascot.appendChild(owl);
-        }
-        overview.appendChild(buildStudyWeek(days, weekMascot));
+        // Keep the original owl, progress ring and message together inside today's task card.
+        overview.appendChild(buildStudyWeek(days));
         overview.appendChild(nextTaskCard);
         overview.appendChild(buildHomeDiscovery());
         host.appendChild(overview);
