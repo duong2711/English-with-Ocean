@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-companion-horizontal1');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261201-rank-cosmetics1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-purple-reference1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-purple-headphones1');
     }
 
     function ensureStyle(id, href) {
