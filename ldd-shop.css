@@ -897,3 +897,47 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   #tab-cua-hang .ldd-shop-admin-price-inline { flex:1; }
   #tab-cua-hang .ldd-shop-admin-price-inline input { width:100%; }
 }
+
+
+/* Theme-aware shop contrast: foreground always follows the actual button/card surface.
+   Dark/pale accents use the paired foreground from the active Web Skin. */
+#tab-cua-hang .ldd-shop-category[aria-pressed="true"],
+#tab-cua-hang .ldd-shop-btn.primary {
+  color: var(--ldd-color-on-accent, #fff) !important;
+}
+#tab-cua-hang .ldd-shop-card,
+#tab-cua-hang .ldd-shop-balance {
+  background-color: var(--ldd-color-surface, var(--surface)) !important;
+  color: var(--ldd-color-text, var(--text)) !important;
+  border-color: var(--ldd-color-border, var(--border)) !important;
+}
+#tab-cua-hang .ldd-shop-card-title,
+#tab-cua-hang .ldd-shop-section-title,
+#tab-cua-hang .ldd-shop-title,
+#tab-cua-hang .ldd-shop-promise strong {
+  color: var(--ldd-color-text, var(--text)) !important;
+}
+#tab-cua-hang .ldd-shop-card-description,
+#tab-cua-hang .ldd-shop-section-sub,
+#tab-cua-hang .ldd-shop-description,
+#tab-cua-hang .ldd-shop-balance-label,
+#tab-cua-hang .ldd-shop-sort {
+  color: var(--ldd-color-text-secondary, var(--text-muted)) !important;
+}
+#tab-cua-hang .ldd-shop-btn:not(.primary) {
+  background-color: var(--ldd-color-control-bg, var(--surface-2)) !important;
+  color: var(--ldd-color-control-text, var(--text)) !important;
+  border-color: var(--ldd-color-control-border, var(--border-strong)) !important;
+}
+#tab-cua-hang .ldd-shop-category:not([aria-pressed="true"]) {
+  background-color: var(--ldd-color-control-bg, var(--surface)) !important;
+  color: var(--ldd-color-text-secondary, var(--text-muted)) !important;
+  border-color: var(--ldd-color-border, var(--border)) !important;
+}
+#tab-cua-hang .ldd-shop-empty,
+#tab-cua-hang .ldd-shop-error,
+#tab-cua-hang .ldd-shop-loading {
+  background-color: var(--ldd-color-surface-subtle, var(--surface-2));
+  color: var(--ldd-color-text, var(--text));
+  border-color: var(--ldd-color-border, var(--border));
+}
