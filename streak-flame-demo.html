@@ -54,6 +54,13 @@
     .label{font-size:10px}
     .layout.is-wide-count{gap:9px}
   }
+  @media(max-width:360px){
+    .layout{grid-template-columns:minmax(0,1fr)}
+    .layout:not(.is-wide-count) .streak{flex-direction:row;gap:10px;width:100%;padding:0}
+    .layout:not(.is-wide-count) .number-wrap{min-height:1.15em}
+    .layout:not(.is-wide-count) .number-wrap::before{inset:0 -.12em}
+    .layout:not(.is-wide-count) .number-wrap::after{bottom:0;height:55%}
+  }
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
 </head>
@@ -74,7 +81,7 @@
       <div class="streak"><div class="number-wrap"><strong class="number" id="streak-number">12</strong></div><span class="label">day streak!</span></div>
     </div>
   </section>
-  <p class="note">Thử từ 0 đến số rất dài. Khi số có từ 4 chữ số, bộ đếm tự chuyển sang hàng riêng để không ép hoặc đè lên thanh 7 ngày. Ngọn lửa tự giãn theo độ rộng của con số.</p>
+  <p class="note">Thử từ 0 đến số rất dài. Khi số có từ 3 chữ số (hoặc màn hình rất hẹp), bộ đếm tự chuyển sang hàng riêng để không ép hoặc đè lên thanh 7 ngày. Ngọn lửa tự giãn theo độ rộng của con số.</p>
 </main>
 <script>
 (function(){
@@ -101,7 +108,7 @@
   function setCount(raw){
     const digits=String(raw).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')||'0';
     number.textContent=digits;
-    layout.classList.toggle('is-wide-count',digits.length>=4);
+    layout.classList.toggle('is-wide-count',digits.length>=3);
     requestAnimationFrame(fitCount);
   }
   picker.addEventListener('change',()=>setCount(picker.value));
