@@ -213,11 +213,11 @@
         mascot.setAttribute('aria-hidden','true');
         mascot.decoding='async';
         mascot.loading='lazy';
-        const defaultMascot='ldd-oci-mascot-default.webp?v=20261203-news-mascots1';
+        const defaultMascot='ldd-oci-mascot-default.webp?v=20261203-news-mascots2';
         const mascotBySkin={
-            'pink-dream':'ldd-oci-mascot-pink.webp?v=20261203-news-mascots1',
-            'nature-forest':'ldd-oci-mascot-forest.webp?v=20261203-news-mascots1',
-            'sky-paradise':'ldd-oci-mascot-blue.webp?v=20261203-news-mascots1'
+            'pink-dream':'ldd-oci-mascot-pink.webp?v=20261203-news-mascots2',
+            'nature-forest':'ldd-oci-mascot-forest.webp?v=20261203-news-mascots2',
+            'sky-paradise':'ldd-oci-mascot-blue.webp?v=20261203-news-mascots2'
         };
         function syncMascotToSkin(){
             const skin=document.body ? (document.body.getAttribute('data-ldd-web-skin') || '') : '';
