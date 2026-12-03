@@ -484,21 +484,57 @@
         });
         const weekStart = Date.parse(days[0].key + 'T00:00:00+07:00');
         const recorded = new Set();
+        const allRecorded = new Set();
         function mark(value) {
             const stamp = Date.parse(value);
-            if (stamp >= weekStart && stamp <= now.getTime()) recorded.add(dayKey(new Date(stamp)));
+            if (!Number.isFinite(stamp) || stamp > now.getTime()) return;
+            const key = dayKey(new Date(stamp));
+            allRecorded.add(key);
+            if (stamp >= weekStart) recorded.add(key);
         }
         state.reads.forEach(row => mark(row.read_at));
         state.comments.forEach(row => mark(row.created_at));
         state.podcastProgress.forEach(row => mark(row.created_at));
         days.forEach(day => { day.active = recorded.has(day.key); });
+
+        // A streak stays current through today, or through yesterday until
+        // the learner records an activity today.
+        const anchor = recorded.has(today)
+            ? today
+            : dayKey(new Date(Date.parse(today + 'T12:00:00+07:00') - DAY_MS));
+        let streak = 0;
+        let cursor = Date.parse(anchor + 'T12:00:00+07:00');
+        while (allRecorded.has(dayKey(new Date(cursor)))) {
+            streak += 1;
+            cursor -= DAY_MS;
+        }
+        days.streakCount = streak;
         return days;
     }
 
-    function buildStudyWeek(days) {
+    function buildStudyWeek(days, mascot) {
         const section = document.createElement('section');
         section.className = 'ldd-study-week';
-        section.innerHTML = '<h3>7 ngày vừa qua</h3><div class="ldd-study-days"></div><p></p>';
+        section.setAttribute('aria-label', 'Chuỗi ngày học và hoạt động trong 7 ngày gần nhất');
+        section.innerHTML =
+            '<div class="ldd-study-week-layout">' +
+                '<div class="ldd-study-streak-head">' +
+                    '<strong class="ldd-study-streak-number"></strong>' +
+                    '<span class="ldd-study-streak-label">day streak!</span>' +
+                '</div>' +
+                '<div class="ldd-study-week-mascot-slot"></div>' +
+                '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
+            '</div>';
+
+        section.querySelector('.ldd-study-streak-number').textContent = String(days.streakCount || 0);
+        const mascotSlot = section.querySelector('.ldd-study-week-mascot-slot');
+        if (mascot && mascot.querySelector('.ldd-companion-owl')) {
+            mascotSlot.appendChild(mascot);
+        } else {
+            mascotSlot.hidden = true;
+            section.classList.add('without-mascot');
+        }
+
         const strip = section.querySelector('.ldd-study-days');
         days.forEach((day, index) => {
             const cell = document.createElement('span');
@@ -507,13 +543,9 @@
             cell.querySelector('b').textContent = day.active ? '✓' : '·';
             cell.querySelector('small').textContent = index === 6 ? 'Nay' : day.label;
             cell.setAttribute('aria-label', day.key + (day.active ? ' có luyện tập' : ' chưa ghi nhận'));
-            cell.setAttribute('role', 'img');
+            cell.setAttribute('role', 'listitem');
             strip.appendChild(cell);
         });
-        const count = days.filter(day => day.active).length;
-        section.querySelector('p').textContent = count
-            ? count + '/7 ngày có đọc báo, luyện podcast hoặc ghi âm IPA.'
-            : 'Đọc một bài báo, luyện podcast hoặc ghi âm IPA để đánh dấu ngày học.';
         return section;
     }
 
@@ -979,7 +1011,7 @@
         const priority = activeTasks.find(item => item.target === 'tests')
             || activeTasks.find(item => item.target === 'vocabtest')
             || activeTasks[0];
-        const signature = JSON.stringify([activeTasks, completedTasks, days, progress]);
+        const signature = JSON.stringify([activeTasks, completedTasks, days, days.streakCount, progress]);
         if (host.dataset.tasksSignature === signature) return;
         host.dataset.tasksSignature = signature;
         host.innerHTML = '';
@@ -988,8 +1020,19 @@
         overview.className = 'ldd-study-overview';
         // Weekly activity sits above the daily task; entertainment suggestions
         // occupy the desktop right column without replacing real learning data.
-        overview.appendChild(buildStudyWeek(days));
-        overview.appendChild(buildNextTask(priority, progress));
+        const nextTaskCard = buildNextTask(priority, progress);
+        const taskMascot = nextTaskCard.querySelector('.ldd-study-companion');
+        let weekMascot = null;
+        const owl = taskMascot && taskMascot.querySelector('.ldd-companion-owl');
+        if (owl) {
+            weekMascot = document.createElement('div');
+            weekMascot.className = 'ldd-study-week-mascot ldd-study-companion';
+            weekMascot.dataset.milestone = taskMascot.dataset.milestone || '0';
+            if (taskMascot.classList.contains('is-animating')) weekMascot.classList.add('is-animating');
+            weekMascot.appendChild(owl);
+        }
+        overview.appendChild(buildStudyWeek(days, weekMascot));
+        overview.appendChild(nextTaskCard);
         overview.appendChild(buildHomeDiscovery());
         host.appendChild(overview);
 
