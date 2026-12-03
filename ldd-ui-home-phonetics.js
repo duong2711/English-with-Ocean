@@ -22,7 +22,7 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-purple-reference1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-purple-reference2');
         ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-purple-headphones1');
     }
 
