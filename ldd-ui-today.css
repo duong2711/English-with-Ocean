@@ -945,3 +945,248 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
         max-width: 100% !important;
     }
 }
+
+
+/* Home overview: weekly streak above today's task, entertainment suggestions on the right. */
+@media (min-width: 1024px) {
+    #tab-trang-chu .ldd-study-overview {
+        display: grid !important;
+        grid-template-columns: minmax(0,1.42fr) minmax(290px,.92fr) !important;
+        grid-template-rows: auto auto !important;
+        grid-template-areas:
+            "week discovery"
+            "task discovery" !important;
+        align-items: stretch !important;
+        gap: 11px !important;
+    }
+    #tab-trang-chu .ldd-study-week {
+        grid-area: week !important;
+        min-width: 0 !important;
+        min-height: 132px !important;
+        height: auto !important;
+    }
+    #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion {
+        grid-area: task !important;
+        min-width: 0 !important;
+        min-height: 148px !important;
+        height: auto !important;
+    }
+    #tab-trang-chu .ldd-home-discovery {
+        grid-area: discovery !important;
+        align-self: stretch !important;
+        min-width: 0 !important;
+        display: grid !important;
+        grid-template-rows: auto 1fr !important;
+        gap: 9px !important;
+        box-sizing: border-box !important;
+        min-height: 100% !important;
+        padding: 13px !important;
+        border: 1px solid #e1d5fa !important;
+        border-radius: 17px !important;
+        background: linear-gradient(145deg,#fbf8ff 0%,#f4efff 100%) !important;
+        box-shadow: 0 4px 12px rgba(102,73,163,.075) !important;
+    }
+}
+#tab-trang-chu .ldd-home-discovery {
+    min-width: 0;
+    color: #49346f;
+}
+#tab-trang-chu .ldd-home-discovery-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    min-width: 0;
+}
+#tab-trang-chu .ldd-home-discovery-heading h3 {
+    margin: 0;
+    min-width: 0;
+    color: #49346f;
+    font-size: 1rem;
+    line-height: 1.25;
+    font-weight: 850;
+}
+#tab-trang-chu .ldd-home-discovery-more {
+    flex: 0 0 auto;
+    min-height: 30px;
+    padding: 5px 10px;
+    border: 1px solid #ddcef7;
+    border-radius: 999px;
+    background: #fff;
+    color: #8551bb;
+    font: inherit;
+    font-size: .72rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+#tab-trang-chu .ldd-home-discovery-more:hover {
+    background: #f4eaff;
+    border-color: #c9a8ef;
+    transform: translateY(-1px);
+}
+#tab-trang-chu .ldd-home-discovery-list {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-auto-rows: minmax(0,1fr);
+    gap: 7px;
+    min-width: 0;
+}
+#tab-trang-chu .ldd-home-discovery-card {
+    display: grid;
+    grid-template-columns: 82px minmax(0,1fr) 13px;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    min-height: 66px;
+    padding: 7px;
+    border: 1px solid #e6dcf7;
+    border-radius: 12px;
+    background: rgba(255,255,255,.93);
+    color: #46345f;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(100,71,151,.045);
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+#tab-trang-chu .ldd-home-discovery-card:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #cdb4ec;
+    box-shadow: 0 4px 10px rgba(100,71,151,.10);
+}
+#tab-trang-chu .ldd-home-discovery-card:disabled {
+    cursor: default;
+    opacity: .76;
+}
+#tab-trang-chu .ldd-home-discovery-thumb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 82px;
+    height: 56px;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 9px;
+    background: linear-gradient(135deg,#dbeafe,#ede9fe);
+}
+#tab-trang-chu .ldd-home-discovery-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+#tab-trang-chu .ldd-home-discovery-thumb-icon {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    color: #fff;
+    font-size: 27px;
+    font-weight: 900;
+    text-shadow: 0 2px 4px rgba(40,35,90,.18);
+}
+#tab-trang-chu .ldd-home-discovery-thumb-video {
+    background:
+        radial-gradient(circle at 75% 20%,rgba(255,255,255,.45),transparent 27%),
+        linear-gradient(135deg,#6541b2,#a36bd8);
+}
+#tab-trang-chu .ldd-home-discovery-thumb-comic {
+    background: linear-gradient(135deg,#ffdca4,#f5a9ad);
+}
+#tab-trang-chu .ldd-home-discovery-thumb-game {
+    background:
+        radial-gradient(circle at 75% 25%,rgba(255,255,255,.5),transparent 27%),
+        linear-gradient(135deg,#2f7fcb,#6f79d8);
+}
+#tab-trang-chu .ldd-home-discovery-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+}
+#tab-trang-chu .ldd-home-discovery-kind {
+    color: #9a7abb;
+    font-size: .59rem;
+    line-height: 1.15;
+    font-weight: 850;
+    letter-spacing: .04em;
+}
+#tab-trang-chu .ldd-home-discovery-title {
+    display: block;
+    max-width: 100%;
+    color: #44315f;
+    font-size: .77rem;
+    line-height: 1.25;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+#tab-trang-chu .ldd-home-discovery-description {
+    display: block;
+    max-width: 100%;
+    color: #85779c;
+    font-size: .65rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+#tab-trang-chu .ldd-home-discovery-arrow {
+    display: grid;
+    place-items: center;
+    color: #a78bc8;
+    font-size: 19px;
+    font-weight: 600;
+}
+#tab-trang-chu .ldd-home-discovery-card:focus-visible,
+#tab-trang-chu .ldd-home-discovery-more:focus-visible {
+    outline: 3px solid rgba(153,100,218,.3);
+    outline-offset: 2px;
+}
+
+/* Tablet and phones: week, daily task, then the three compact suggestions. */
+@media (max-width: 1023px) {
+    #tab-trang-chu .ldd-study-overview {
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) !important;
+        grid-template-rows: auto !important;
+        grid-template-areas:
+            "week"
+            "task"
+            "discovery" !important;
+        gap: 10px !important;
+    }
+    #tab-trang-chu .ldd-study-week { grid-area: week !important; }
+    #tab-trang-chu .ldd-study-next { grid-area: task !important; }
+    #tab-trang-chu .ldd-home-discovery {
+        grid-area: discovery !important;
+        display: grid;
+        grid-template-rows: auto auto;
+        gap: 9px;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #e1d5fa;
+        border-radius: 15px;
+        background: linear-gradient(145deg,#fbf8ff 0%,#f4efff 100%);
+    }
+}
+@media (max-width: 520px) {
+    #tab-trang-chu .ldd-home-discovery {
+        padding: 10px;
+    }
+    #tab-trang-chu .ldd-home-discovery-card {
+        grid-template-columns: 74px minmax(0,1fr) 10px;
+        gap: 8px;
+        min-height: 63px;
+        padding: 6px;
+    }
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        width: 74px;
+        height: 52px;
+    }
+    #tab-trang-chu .ldd-home-discovery-title {
+        font-size: .73rem;
+    }
+    #tab-trang-chu .ldd-home-discovery-description {
+        font-size: .62rem;
+    }
+}
