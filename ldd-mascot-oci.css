@@ -239,7 +239,8 @@
   -webkit-box-orient: initial;
 }
 #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
-  clear: both;
+  clear: none;
+  width: calc(66.667% - 12px);
   margin-top: 8px;
 }
 @media (max-width: 600px) {
