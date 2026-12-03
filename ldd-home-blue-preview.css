@@ -326,9 +326,9 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-row {
   gap: 13px !important;
 }
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-art {
-  width: 100% !important;
+  width: 132px !important;
   height: 132px !important;
-  flex: initial !important;
+  flex: 0 0 132px !important;
   border-radius: 11px !important;
 }
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-headline {
@@ -651,9 +651,9 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-leaderboard {
     grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-art {
-    width: 100% !important;
+    width: 112px !important;
     height: 112px !important;
-    flex-basis: auto !important;
+    flex-basis: 112px !important;
   }
 }
 @media (max-width: 520px) {
@@ -671,9 +671,9 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-leaderboard {
     align-items: flex-start !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-art {
-    width: 100% !important;
+    width: 92px !important;
     height: 92px !important;
-    flex-basis: auto !important;
+    flex-basis: 92px !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next,
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week {
@@ -1262,14 +1262,14 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     box-shadow: none !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-row {
-    grid-template-columns: minmax(0,3fr) minmax(0,1fr) !important;
+    grid-template-columns: 118px minmax(0,1fr) !important;
     gap: 11px !important;
     align-items: center !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-art {
-    width: 100% !important;
+    width: 118px !important;
     height: 118px !important;
-    flex: initial !important;
+    flex: 0 0 118px !important;
     border-radius: 10px !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-headline {
@@ -1835,11 +1835,11 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     font-size: 22px !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-row {
-    grid-template-columns: minmax(0,3fr) minmax(0,1fr) !important;
+    grid-template-columns: 86px minmax(0,1fr) !important;
     gap: 9px !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview-art {
-    width: 100% !important;
+    width: 86px !important;
     height: 98px !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-headline {
