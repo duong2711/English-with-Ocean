@@ -185,7 +185,7 @@
         const defaultCompanionSrc='ldd-oci-curious-boy-v2.webp?v=20261203-curious-student2';
         const companionBySkin={
             'pink-dream':'ldd-oci-curious-girl.svg?v=20261203-theme-mascots3',
-            'nature-forest':'ldd-oci-curious-forest-person.webp?v=20261203-theme-mascots1',
+            'nature-forest':'ldd-oci-curious-forest-person.webp?v=20261203-theme-mascots3',
             'sky-paradise':'ldd-oci-curious-bird.svg?v=20261203-theme-mascots3'
         };
         const mascotNameBySkin={
