@@ -26,8 +26,8 @@ body[data-ldd-web-skin="pink-dream"] {
   --bg: #fff5fa;
   --surface: #fffafd;
   --surface-2: #fff1f7;
-  --border: #edcfe0;
-  --border-strong: #dba9c6;
+  --border: #e3b8d0;
+  --border-strong: #d99fbe;
   --text: #48263d;
   --text-muted: #79566e;
   --text-light: #9b7b90;
@@ -39,8 +39,8 @@ body[data-ldd-web-skin="sky-paradise"] {
   --bg: #f0f8ff;
   --surface: #fff;
   --surface-2: #f3f9ff;
-  --border: #cfe4f5;
-  --border-strong: #a4c9e7;
+  --border: #a8cbe4;
+  --border-strong: #86b6dc;
   --text: #183b60;
   --text-muted: #587896;
   --text-light: #809bb5;
@@ -52,8 +52,8 @@ body[data-ldd-web-skin="nature-forest"] {
   --bg: #f2f6eb;
   --surface: #fffef8;
   --surface-2: #f3f6eb;
-  --border: #d2ddc6;
-  --border-strong: #b4c5a5;
+  --border: #b0c79f;
+  --border-strong: #97b683;
   --text: #293e2f;
   --text-muted: #64745f;
   --text-light: #879780;
@@ -66,8 +66,8 @@ body[data-ldd-web-skin="cyber-night"] {
   --bg: #090d20;
   --surface: #121b36;
   --surface-2: #192544;
-  --border: #3b4d76;
-  --border-strong: #5874a3;
+  --border: #4b5f8b;
+  --border-strong: #617aa7;
   --text: #edf5ff;
   --text-muted: #b5c4df;
   --text-light: #91a5c9;
@@ -87,8 +87,8 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --bg: #100d25;
   --surface: #1e193d;
   --surface-2: #28214e;
-  --border: #4a3d78;
-  --border-strong: #6b58a2;
+  --border: #574a87;
+  --border-strong: #8474ba;
   --text: #f4f0ff;
   --text-muted: #c2b8df;
   --text-light: #a397c9;
@@ -358,6 +358,38 @@ body[data-ldd-web-skin] :is(.ldd-text-action-menu button, .ldd-wimpy-translate-t
 body[data-ldd-web-skin] .ldd-text-action-toast {
   border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent) !important;
   box-shadow: var(--ldd-skin-shadow) !important;
+}
+
+
+
+/* Sign-in and account panels can sit outside #inside; keep their controls themed too. */
+body[data-ldd-web-skin] #auth-container :is(input, textarea, select) {
+  background-color: var(--ldd-skin-surface-raised) !important;
+  border: 1px solid var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #auth-container :is(input, textarea, select)::placeholder {
+  color: var(--ldd-skin-subtle) !important;
+  opacity: 1 !important;
+}
+body[data-ldd-web-skin] #auth-container :is(input, textarea, select):focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-glow) !important;
+  outline: none !important;
+}
+body[data-ldd-web-skin] #auth-container :is(.auth-help, .auth-note, .auth-description) {
+  color: var(--ldd-skin-muted) !important;
+}
+body[data-ldd-web-skin] #profile-modal {
+  color: var(--ldd-skin-ink);
+}
+body[data-ldd-web-skin] #profile-modal :is(.profile-field label, .profile-hint, .profile-readonly, .ldd-profile-fields-card) {
+  border-color: var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #profile-modal .profile-field input {
+  background-color: var(--ldd-skin-surface-raised) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-ink) !important;
 }
 
 /* Stronger edges and subtle focus/hover states on every skin, light or dark. */
