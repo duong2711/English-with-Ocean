@@ -1447,3 +1447,57 @@ body[data-ldd-web-skin] #profile-modal .leaderboard-row.is-me.ldd-shop-board-fra
     animation: none !important;
   }
 }
+
+
+/* ================================================================
+   LDD ACCENT FOREGROUND CONTRACT
+   Saturated pink, blue and green fills use white foregrounds.
+   Pale surfaces and secondary controls keep their dark foregrounds.
+   ================================================================ */
+body[data-ldd-web-skin="pink-dream"] {
+  --ldd-color-on-accent: #ffffff;
+  --ldd-color-accent-bg: var(--primary);
+  --ldd-color-accent-border: var(--primary-dark);
+}
+body[data-ldd-web-skin="sky-paradise"] {
+  --ldd-color-on-accent: #ffffff;
+  /* Slightly deeper blue keeps white button text crisp and readable. */
+  --ldd-color-accent-bg: var(--primary-dark);
+  --ldd-color-accent-border: var(--primary-dark);
+}
+body[data-ldd-web-skin="nature-forest"] {
+  --ldd-color-on-accent: #ffffff;
+  --ldd-color-accent-bg: var(--primary);
+  --ldd-color-accent-border: var(--primary-dark);
+}
+
+/* Existing filled actions now consume the same foreground/background tokens. */
+body[data-ldd-web-skin] #inside :is(
+  [data-ldd-control="primary"],
+  .primary, .btn-primary, .primary-btn, .ldd-primary-button,
+  .ldd-ux-cta-primary, .ldd-oci-go, #login-btn,
+  .ldd-shop-btn.primary, .ldd-shop-category[aria-pressed="true"],
+  .ldd-roadmap-btn.is-primary, .ldd-comic-translation-submit,
+  .ldd-film-check, .ldd-exam-submit, .ldd-test-submit,
+  .vocab-race-primary, .shooter-primary,
+  .grammar-admin-btn-primary, .news-admin-btn-primary, .profile-btn-primary
+) {
+  background-color: var(--ldd-color-accent-bg) !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+
+/* The Oci article CTA is outside some legacy button groups, so pin its role explicitly. */
+body[data-ldd-web-skin] #tab-trang-chu .ldd-oci-go {
+  background: var(--ldd-color-accent-bg) !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+
+/* Soft/secondary controls intentionally retain dark ink on pale fills. */
+body[data-ldd-web-skin] #inside :is(
+  button.secondary, .btn-secondary, .secondary-btn, .ldd-secondary-button,
+  .ldd-shop-btn.subtle
+) {
+  color: var(--ldd-color-accent-soft-text) !important;
+}
