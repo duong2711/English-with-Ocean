@@ -138,11 +138,57 @@
     nav.appendChild(navButton('Hướng dẫn', 'tab-huong-dan', 'guide'));
 
     sidebar.appendChild(nav);
+    buildBooksIllustration(sidebar);
     sidebar.appendChild(make('div', 'ldd-preview-footer', 'LDD English · Học tập mỗi ngày'));
 
     const banner = document.getElementById('impersonation-banner');
     if (banner && banner.parentNode) banner.insertAdjacentElement('afterend', sidebar);
     else document.body.insertBefore(sidebar, document.body.firstChild);
+  }
+
+  function buildBooksIllustration(sidebar) {
+    if (!sidebar || sidebar.querySelector('.ldd-preview-books')) return;
+    const art = make('div', 'ldd-preview-books');
+    art.setAttribute('aria-hidden', 'true');
+    art.innerHTML = '<svg viewBox="0 0 220 142" role="presentation"><ellipse cx="110" cy="130" rx="100" ry="8" fill="#c5dffa" opacity=".65"/><path d="M22 105c-5-26-4-40 8-61 5 19 5 31 0 48 16-23 29-29 47-32-13 18-25 27-44 32 17 1 29 9 38 24-22-7-36-12-49-24z" fill="#9bc8f2"/><path d="M189 112c5-26 4-40-8-61-5 19-5 31 0 48-16-23-29-29-47-32 13 18 25 27 44 32-17 1-29 9-38 24 22-7 36-12 49-24z" fill="#8fbdec"/><g stroke-linejoin="round"><path d="M39 98h133l22 14-139 5-22-12z" fill="#2476cb" stroke="#1c5ea9" stroke-width="2"/><path d="M39 98h133l-15 11H24z" fill="#63a5ed" stroke="#1c5ea9" stroke-width="2"/><path d="M24 93h145l20 11-146 6-20-11z" fill="#f7fbff" stroke="#a9cbed" stroke-width="2"/><path d="M24 93h145l-16 10H8z" fill="#fff" stroke="#a9cbed" stroke-width="2"/><path d="M53 74h106l18 12-117 5-19-11z" fill="#e3a83a" stroke="#c88c27" stroke-width="2"/><path d="M53 74h106l-12 11H41z" fill="#ffc94f" stroke="#c88c27" stroke-width="2"/><path d="M43 65h106l18 12-117 5-18-11z" fill="#f8fbff" stroke="#a7c5e7" stroke-width="2"/><path d="M43 65h106l-13 11H32z" fill="#fff" stroke="#a7c5e7" stroke-width="2"/><path d="M73 42h87l15 10-94 5-15-9z" fill="#245da9" stroke="#174b8d" stroke-width="2"/><path d="M73 42h87l-9 10H64z" fill="#4f8ed8" stroke="#174b8d" stroke-width="2"/><path d="M69 37h88l18 12-97 5-17-10z" fill="#5a94db" stroke="#174b8d" stroke-width="2"/><path d="M69 37h88l-12 11H57z" fill="#80b4eb" stroke="#174b8d" stroke-width="2"/><path d="M159 36c11-14 23-20 35-19-6 12-15 20-30 22M175 48c7-13 17-19 30-19-5 13-15 21-28 23" fill="#5fa4df"/><path d="M175 42c-1-15 3-26 12-37 4 14 1 26-8 38M42 52C27 38 20 26 20 14c14 8 22 20 25 34M31 74C17 65 9 54 7 42c15 4 25 14 30 28" fill="#9bc8f2"/></g></svg>';
+    const footer = sidebar.querySelector('.ldd-preview-footer');
+    if (footer) footer.insertAdjacentElement('beforebegin', art);
+    else sidebar.appendChild(art);
+  }
+
+  function buildCalendarIllustration(week) {
+    if (!week || week.querySelector('.ldd-preview-calendar-art')) return;
+    const art = make('div', 'ldd-preview-calendar-art');
+    art.setAttribute('aria-hidden', 'true');
+    art.innerHTML = '<svg viewBox="0 0 92 98" role="presentation"><ellipse cx="47" cy="91" rx="36" ry="5" fill="#c8dff8" opacity=".65"/><rect x="9" y="15" width="74" height="70" rx="12" fill="#fff" stroke="#b7d2f3" stroke-width="2"/><path d="M9 27a12 12 0 0 1 12-12h50a12 12 0 0 1 12 12v12H9z" fill="#2f86df"/><path d="M27 9v17M65 9v17" stroke="#145da9" stroke-width="7" stroke-linecap="round"/><path d="M27 10v17M65 10v17" stroke="#d8ecff" stroke-width="3" stroke-linecap="round"/><g fill="#eaf4ff" stroke="#bbd5f2"><rect x="19" y="46" width="14" height="13" rx="3"/><rect x="39" y="46" width="14" height="13" rx="3"/><rect x="59" y="46" width="14" height="13" rx="3"/><rect x="19" y="66" width="14" height="11" rx="3"/><rect x="39" y="66" width="14" height="11" rx="3"/><rect x="59" y="66" width="14" height="11" rx="3"/></g><g fill="none" stroke="#f09b36" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 52 3 3 5-6M42 52l3 3 5-6M62 52l3 3 5-6M22 71l3 3 5-6M42 71l3 3 5-6M62 71l3 3 5-6"/></g><circle cx="77" cy="20" r="6" fill="#ffbd39"/></svg>';
+    week.appendChild(art);
+  }
+
+  function buildPenguinIllustration(companion) {
+    if (!companion || companion.querySelector('.ldd-preview-penguin')) return;
+    const penguin = make('div', 'ldd-preview-penguin');
+    penguin.setAttribute('aria-hidden', 'true');
+    penguin.innerHTML = '<svg viewBox="0 0 144 132" role="presentation"><ellipse cx="72" cy="123" rx="42" ry="6" fill="#0b3970" opacity=".28"/><path d="M31 64c-15-5-20 5-17 22 2 12 11 19 24 17M113 64c15-5 20 5 17 22-2 12-11 19-24 17" fill="#173e78" stroke="#0c2f5e" stroke-width="3"/><ellipse cx="72" cy="65" rx="42" ry="50" fill="#182f4d" stroke="#0c2f5e" stroke-width="3"/><ellipse cx="72" cy="74" rx="29" ry="35" fill="#f7fbff"/><path d="M30 41c5-21 21-33 42-33s37 12 42 33" fill="none" stroke="#1e6fc4" stroke-width="10" stroke-linecap="round"/><path d="M28 40c0-10 7-16 14-16 8 0 13 7 13 16M116 40c0-10-7-16-14-16-8 0-13 7-13 16" fill="#54a7ee" stroke="#1459a1" stroke-width="3"/><circle cx="56" cy="58" r="8" fill="#fff"/><circle cx="88" cy="58" r="8" fill="#fff"/><circle cx="58" cy="60" r="3.5" fill="#102f56"/><circle cx="86" cy="60" r="3.5" fill="#102f56"/><path d="m64 69 8 8 8-8z" fill="#ffac34" stroke="#de7a20" stroke-width="1.5" stroke-linejoin="round"/><path d="M37 79c5 18 16 34 35 34s30-16 35-34c-6-7-14-11-21-11H58c-8 0-15 4-21 11z" fill="#1769c2"/><path d="M46 83h52l-4 24H50z" fill="#f6fbff" stroke="#0d559f" stroke-width="2"/><path d="M72 83v24" stroke="#9cc7ee" stroke-width="2"/><path d="M61 91h8m7 0h8" stroke="#dbeeff" stroke-width="2" stroke-linecap="round"/><text x="72" y="104" text-anchor="middle" font-size="7" font-family="Arial,sans-serif" font-weight="800" fill="#1769c2">LDD</text><path d="M42 113c-7 2-10 8-6 11 8 3 16 2 22-1l-1-7M102 113c7 2 10 8 6 11-8 3-16 2-22-1l1-7" fill="#ffb23c" stroke="#d8861e" stroke-width="2"/><g fill="#ffdf69"><path d="m18 53 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/><path d="m123 40 2 5 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z"/></g></svg>';
+    companion.insertBefore(penguin, companion.firstChild);
+  }
+
+  function buildHomeDecorations() {
+    const home = document.getElementById('tab-trang-chu');
+    if (!home) return false;
+    const intro = home.querySelector('.ldd-home-intro');
+    if (intro && !intro.querySelector('.ldd-preview-student')) {
+      const student = document.createElement('img');
+      student.className = 'ldd-preview-student';
+      student.src = '/assets/ldd-home-student.webp';
+      student.alt = '';
+      student.setAttribute('aria-hidden', 'true');
+      student.loading = 'eager';
+      student.decoding = 'async';
+      intro.appendChild(student);
+    }
+    buildCalendarIllustration(home.querySelector('.ldd-study-week'));
+    home.querySelectorAll('.ldd-study-companion').forEach(buildPenguinIllustration);
+    return true;
   }
 
   function buildSearch() {
@@ -242,6 +288,10 @@
   }
 
   function observe() {
+    const decorationObserver = new MutationObserver(function () { buildHomeDecorations(); });
+    decorationObserver.observe(document.body, { childList: true, subtree: true });
+    buildHomeDecorations();
+
     const inside = document.getElementById('inside');
     const account = document.getElementById('account-area');
     if (account) {
