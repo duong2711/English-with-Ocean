@@ -1396,3 +1396,54 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(button,a,[role="button"]):
   outline: 2px solid #d4c7ff !important;
   outline-offset: 2px !important;
 }
+
+
+/* Equipped leaderboard frames must survive the skin surface overrides. */
+/* Preserve purchased border colors and gradients on both the home and profile leaderboards. */
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-rank-row.ldd-shop-board-frame-aurora,
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.ldd-shop-board-frame-aurora {
+  border: 1px solid #6fd2d1 !important;
+  background: linear-gradient(110deg,rgba(111,210,209,.13),rgba(142,127,255,.12)),
+    var(--profile-panel-soft,var(--skin-panel-soft,var(--surface-2,#f8f9ff))) !important;
+  box-shadow: 0 0 0 2px rgba(111,210,209,.12),0 0 12px rgba(100,181,255,.2) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-rank-row.ldd-shop-board-frame-neon-wave,
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.ldd-shop-board-frame-neon-wave {
+  border: 1px solid #59dfff !important;
+  background: linear-gradient(110deg,rgba(39,216,255,.13),rgba(167,139,250,.14)),
+    var(--profile-panel-soft,var(--skin-panel-soft,var(--surface-2,#f8f9ff))) !important;
+  box-shadow: 0 0 0 2px rgba(39,216,255,.14),0 0 13px rgba(39,216,255,.2) !important;
+  animation: lddShopNeonPulse 2.8s ease-in-out infinite;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-rank-row.ldd-shop-board-frame-golden-laurel,
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.ldd-shop-board-frame-golden-laurel {
+  border: 1px solid #c99a34 !important;
+  background: linear-gradient(110deg,rgba(255,227,151,.2),rgba(255,250,225,.1)),
+    var(--profile-panel-soft,var(--skin-panel-soft,var(--surface-2,#f8f9ff))) !important;
+  box-shadow: 0 0 0 2px rgba(213,163,57,.11),0 0 11px rgba(213,163,57,.13) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-rank-row.ldd-shop-board-frame-rainbow-spark,
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.ldd-shop-board-frame-rainbow-spark {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(var(--profile-panel-soft,var(--skin-panel-soft,var(--surface-2,#f8f9ff))),var(--profile-panel-soft,var(--skin-panel-soft,var(--surface-2,#f8f9ff)))) padding-box,
+    linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box !important;
+  box-shadow: 0 0 0 2px rgba(178,132,255,.12),0 0 12px rgba(178,132,255,.18) !important;
+  animation: lddShopRainbowGlow 3.8s linear infinite;
+}
+/* Keep the profile's selected-student accent visible together with the equipped frame. */
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.is-me.ldd-shop-board-frame-aurora,
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.is-me.ldd-shop-board-frame-neon-wave,
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.is-me.ldd-shop-board-frame-golden-laurel,
+body[data-ldd-web-skin] #profile-modal .leaderboard-row.is-me.ldd-shop-board-frame-rainbow-spark {
+  box-shadow: inset 3px 0 0 var(--profile-accent,var(--primary)),
+    0 0 0 2px rgba(178,132,255,.12),0 0 12px rgba(178,132,255,.18) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-ldd-web-skin] #tab-trang-chu .ldd-home-rank-row.ldd-shop-board-frame-neon-wave,
+  body[data-ldd-web-skin] #profile-modal .leaderboard-row.ldd-shop-board-frame-neon-wave,
+  body[data-ldd-web-skin] #tab-trang-chu .ldd-home-rank-row.ldd-shop-board-frame-rainbow-spark,
+  body[data-ldd-web-skin] #profile-modal .leaderboard-row.ldd-shop-board-frame-rainbow-spark {
+    animation: none !important;
+  }
+}
