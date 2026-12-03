@@ -1928,3 +1928,113 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
         justify-content: center !important;
     }
 }
+
+
+/* Keep every entertainment slide at the same dimensions and text rhythm.
+   Desktop cards fill the panel; smaller layouts use a shared compact card height. */
+#tab-trang-chu .ldd-home-discovery-card {
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+#tab-trang-chu .ldd-home-discovery-copy {
+    display: grid !important;
+    grid-template-rows: auto 2.6em 2.7em !important;
+    align-content: center !important;
+    align-self: stretch !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    gap: 4px !important;
+}
+#tab-trang-chu .ldd-home-discovery-kind {
+    display: block !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+}
+#tab-trang-chu .ldd-home-discovery-title {
+    display: -webkit-box !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 2.6em !important;
+    overflow: hidden !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
+    overflow-wrap: anywhere !important;
+}
+#tab-trang-chu .ldd-home-discovery-description {
+    display: -webkit-box !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 2.7em !important;
+    overflow: hidden !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    line-clamp: 2 !important;
+    overflow-wrap: anywhere !important;
+}
+#tab-trang-chu .ldd-home-discovery-thumb {
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+#tab-trang-chu .ldd-home-discovery-thumb img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+}
+@media (min-width: 1024px) {
+    #tab-trang-chu .ldd-home-discovery-card {
+        grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 14px !important;
+        grid-template-rows: minmax(0, 1fr) !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        aspect-ratio: auto !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-copy {
+        height: 100% !important;
+    }
+}
+@media (min-width: 671px) and (max-width: 1023px) {
+    #tab-trang-chu .ldd-home-discovery-list {
+        height: 112px !important;
+        min-height: 112px !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-card {
+        height: 112px !important;
+        min-height: 112px !important;
+        grid-template-columns: minmax(120px, 38%) minmax(0, 1fr) 12px !important;
+        grid-template-rows: minmax(0, 1fr) !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        height: 100% !important;
+        min-height: 0 !important;
+        aspect-ratio: auto !important;
+    }
+}
+@media (max-width: 670px) {
+    #tab-trang-chu .ldd-home-discovery-list {
+        height: 98px !important;
+        min-height: 98px !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-card {
+        height: 98px !important;
+        min-height: 98px !important;
+        grid-template-columns: minmax(82px, 36%) minmax(0, 1fr) 11px !important;
+        grid-template-rows: minmax(0, 1fr) !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        height: 100% !important;
+        min-height: 0 !important;
+        aspect-ratio: auto !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-copy {
+        grid-template-rows: auto 2.6em 2.7em !important;
+        gap: 4px !important;
+    }
+}
