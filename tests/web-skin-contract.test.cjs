@@ -71,7 +71,11 @@ function skinTokens(skin) {
       const matches = [...blocks.matchAll(/--ldd-color-accent-bg:\s*([^;]+)/g)];
       return matches.length ? matches[matches.length - 1][1].trim() : 'var(--primary)';
     })(),
-    onAccent: read('--ldd-color-on-accent')
+    onAccent: read('--ldd-color-on-accent'),
+    gameActionBg: read('--ldd-game-action-bg'),
+    gameActionInk: read('--ldd-game-action-ink'),
+    successActionBg: read('--ldd-success-action-bg'),
+    successActionInk: read('--ldd-success-action-ink')
   };
 }
 
@@ -104,6 +108,10 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
       : tokens.primary;
     assert.ok(contrast(tokens.onAccent, accentFill) >= 4.5,
       skin + ' primary-action text should be at least 4.5:1 against its actual fill');
+    assert.ok(contrast(tokens.gameActionInk, tokens.gameActionBg) >= 4.5,
+      skin + ' game-action text should be at least 4.5:1 against its actual fill');
+    assert.ok(contrast(tokens.successActionInk, tokens.successActionBg) >= 4.5,
+      skin + ' success-action text should be at least 4.5:1 against its actual fill');
     if (['pink-dream', 'sky-paradise', 'nature-forest'].includes(skin)) {
       assert.equal(tokens.onAccent.toLowerCase(), '#ffffff',
         skin + ' saturated pink/blue/green primary actions must use white text');
@@ -156,6 +164,61 @@ test('saturated filled actions share the semantic accent foreground throughout t
   assert.ok(contract.includes('.ldd-shop-btn.subtle'));
   assert.ok(contract.includes('var(--ldd-color-accent-soft-text)'));
   assert.ok(contract.includes('#tab-trang-chu .ldd-oci-go'));
+});
+
+
+
+test('deep interaction contrast reaches parent tabs, nested controls, actions and game states', () => {
+  const matrix = skins.slice(skins.lastIndexOf('LDD DEEP INTERACTION CONTRAST MATRIX'));
+  for (const selector of [
+    '#site-header #header-tabs-nav .header-tab-btn.active',
+    '#site-header .header-tab-dropdown-menu .header-tab-btn.active',
+    '.roadmap-switcher-tab.active',
+    '.grade-tab-btn.active',
+    '.g12-switcher-tab.active',
+    '.tab-button.active',
+    '.kid-subtab-btn.active:not(.phase-completed)',
+    '.pod-line-vi-toggle.is-active',
+    '.ilt-part-nav-btn.active',
+    '.irt-part-nav-btn.active',
+    '.wr-sub-tab.active',
+    '.wr-level-btn.active',
+    '.ldd-preview-nav-item.is-active',
+    '.vocab-race-fullscreen-btn[aria-pressed="true"]',
+    '#profile-modal .profile-btn-primary',
+    '#ldd-teacher-tools-dock > #create-student-account-btn',
+    '.ldd-text-action-menu button:last-child',
+    '.vocab-race-eat-btn',
+    '.shooter-primary',
+    '.ldd-cloud-primary',
+    '.loto-pick-btn',
+    '.loto-bingo-btn',
+    '.loto-cell.marked',
+    '.loto-timer-display:not(.warning):not(.danger)'
+  ]) {
+    assert.ok(matrix.includes(selector), 'Deep theme contrast missing selector: ' + selector);
+  }
+  for (const token of [
+    '--ldd-game-action-bg:', '--ldd-game-action-ink:',
+    '--ldd-success-action-bg:', '--ldd-success-action-ink:'
+  ]) {
+    assert.ok(matrix.includes(token), 'Missing per-skin interaction contrast token: ' + token);
+  }
+  for (const softState of [
+    '.ldd-myvocab-filter.is-active',
+    '.ldd-tab-home-btn.is-active',
+    '.ldd-vocab-poor-filter.is-active',
+    '.pod-stage-btn.active',
+    '.wr-chip.active',
+    '.ln2-type-tab.active',
+    '.ctest-match-selected'
+  ]) {
+    assert.ok(matrix.includes(softState), 'Soft selected state should keep theme-aware dark ink: ' + softState);
+  }
+  assert.ok(matrix.includes('background: var(--ldd-color-accent-bg) !important;'));
+  assert.ok(matrix.includes('color: var(--ldd-color-on-accent) !important;'));
+  assert.ok(matrix.includes('color: var(--ldd-game-action-ink) !important;'));
+  assert.ok(matrix.includes('color: var(--ldd-success-action-ink) !important;'));
 });
 
 test('dark Web Skins are not sale items, but existing owners retain inventory and equip access', () => {
