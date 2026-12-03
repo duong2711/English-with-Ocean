@@ -213,11 +213,13 @@
         mascot.setAttribute('aria-hidden','true');
         mascot.decoding='async';
         mascot.loading='lazy';
-        const defaultMascot='ldd-oci-mascot-default.webp?v=20261203-news-mascots2';
+        // Original transparent PNG artwork supplied by the site owner (Backblaze B2).
+        // Keep full-resolution source files; CSS scales them with object-fit: contain.
+        const defaultMascot='https://f005.backblazeb2.com/file/lddenglish/b60b6190-93e6-4bd5-b197-9a1da90c5ce9.png';
         const mascotBySkin={
-            'pink-dream':'ldd-oci-mascot-pink.webp?v=20261203-news-mascots2',
-            'nature-forest':'ldd-oci-mascot-forest.webp?v=20261203-news-mascots2',
-            'sky-paradise':'ldd-oci-mascot-blue.webp?v=20261203-news-mascots2'
+            'pink-dream':'https://f005.backblazeb2.com/file/lddenglish/Untitled+design+(1).png',
+            'nature-forest':'https://f005.backblazeb2.com/file/lddenglish/Untitled+design.png',
+            'sky-paradise':'https://f005.backblazeb2.com/file/lddenglish/Untitled+design+(2).png'
         };
         function syncMascotToSkin(){
             const skin=document.body ? (document.body.getAttribute('data-ldd-web-skin') || '') : '';
