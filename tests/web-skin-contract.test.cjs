@@ -9,6 +9,8 @@ const root = path.resolve(__dirname, '..');
 const skins = fs.readFileSync(path.join(root, 'ldd-skin-universal.css'), 'utf8');
 const legacySkins = fs.readFileSync(path.join(root, 'ldd-web-skins.css'), 'utf8');
 const exam = fs.readFileSync(path.join(root, 'ldd-grade7-book-tests.css'), 'utf8');
+const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
+const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 const skinKeys = [
@@ -112,6 +114,29 @@ test('dark skins keep a visible mid-dark background, layered cards and readable 
     assert.ok(contrast(tokens.border, tokens.surface) >= 1.8,
       skin + ' card border must be visible against its surface');
   }
+});
+
+
+
+test('dark Web Skins are not sale items, but existing owners retain inventory and equip access', () => {
+  assert.ok(shop.includes("shop_catalog?select=*&order=sort_order.asc"),
+    'Catalog must load active items plus RLS-authorized owned inactive items');
+  assert.ok(!shop.includes('shop_catalog?select=*&is_active=eq.true'),
+    'Client must be able to hydrate details of already-owned inactive items');
+  assert.ok(shop.includes("state.category === 'inventory'"));
+  assert.ok(shop.includes("state.owned.has(item.item_id)"));
+  assert.ok(shop.includes("item.is_active === true"),
+    'Non-inventory categories must list active items only');
+  assert.ok(shop.includes("function currentItem(itemId)"),
+    'Owned inactive items must remain resolvable for equip/unequip');
+  assert.ok(shop.includes("if (activeSkin && skinNames[activeSkin])"),
+    'Existing owned/equipped themes must continue to apply');
+});
+
+test('shop button text color is selected for the actual accent background', () => {
+  assert.ok(shopCss.includes('color: var(--ldd-color-on-accent, #fff) !important;'));
+  assert.ok(shopCss.includes('color: var(--ldd-color-text, var(--text)) !important;'));
+  assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
 });
 
 test('Grade 7 book tests use skin tokens instead of white-card fallbacks when a skin is active', () => {
