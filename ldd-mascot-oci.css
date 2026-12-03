@@ -243,7 +243,8 @@
   width: calc(66.667% - 12px);
   margin-top: 8px;
 }
-@media (max-width: 600px) {
+/* Hide the decorative mascot on phones and compact tablet-sized layouts. */
+@media (max-width: 900px) {
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
     display: none !important;
   }
