@@ -22,7 +22,7 @@
 }
 #tab-trang-chu .ldd-oci-preview-row {
   display: grid;
-  grid-template-columns: minmax(110px, 25%) minmax(0,1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   gap: 15px;
   align-items: start;
 }
@@ -146,7 +146,7 @@
     border-radius: 13px;
   }
   #tab-trang-chu .ldd-oci-preview-row {
-    grid-template-columns: minmax(80px, 28%) minmax(0,1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
     column-gap: 10px;
     row-gap: 7px;
   }
@@ -199,7 +199,8 @@
 }
 #tab-trang-chu .ldd-oci-preview-copy {
   box-sizing: border-box;
-  padding-right: 230px;
+  padding-right: 0;
+  padding-bottom: 220px;
 }
 #tab-trang-chu .ldd-oci-theme-mascot {
   position: absolute;
@@ -215,7 +216,8 @@
 }
 @media (max-width: 600px) {
   #tab-trang-chu .ldd-oci-preview-copy {
-    padding-right: 132px;
+    padding-right: 0;
+    padding-bottom: 185px;
   }
   #tab-trang-chu .ldd-oci-theme-mascot {
     width: 150px;
