@@ -33,7 +33,7 @@ test('assets for exam, two-action menu and persisted annotations are cache-versi
     assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261201-student-teacher-marks2/);
-  assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261201-student-teacher-marks2/);
+  assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
   assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
   assert.match(page,/ldd-ui-upgrade\.js\?v=20261201-shared-marks4/);
@@ -114,7 +114,7 @@ test('student workbook restores teacher marks for the exact submitted attempt an
   assert.match(annotations,/attemptId:root\.id==='ldd-mlh7-text'\?norm\(view\.dataset\.annotationAttemptId\):''/);
   assert.match(annotations,/get_grade7_book_test_teacher_annotations_for_student/);
   assert.match(annotations,/dismiss_grade7_book_test_teacher_annotation/);
-  assert.match(annotations,/s\.teacherItems=\(teacherData\|\|\[\]\)/);
+  assert.match(annotations,/s\.teacherItems=\(data\|\|\[\]\)/);
   assert.match(annotations,/Đã bỏ highlight của giảng viên khỏi bài làm của bạn/);
 });
 
