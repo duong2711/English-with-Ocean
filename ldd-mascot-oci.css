@@ -199,15 +199,15 @@
 }
 #tab-trang-chu .ldd-oci-preview-copy {
   box-sizing: border-box;
-  padding-right: 142px;
+  padding-right: 182px;
 }
 #tab-trang-chu .ldd-oci-theme-mascot {
   position: absolute;
   z-index: 2;
   right: 2px;
   bottom: 0;
-  width: 148px;
-  height: 132px;
+  width: 190px;
+  height: 170px;
   object-fit: contain;
   object-position: right bottom;
   pointer-events: none;
@@ -215,11 +215,11 @@
 }
 @media (max-width: 600px) {
   #tab-trang-chu .ldd-oci-preview-copy {
-    padding-right: 94px;
+    padding-right: 112px;
   }
   #tab-trang-chu .ldd-oci-theme-mascot {
-    width: 98px;
-    height: 92px;
+    width: 118px;
+    height: 110px;
     right: 3px;
     bottom: 43px;
   }
