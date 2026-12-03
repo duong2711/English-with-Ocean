@@ -778,3 +778,236 @@ body.ldd-blue-app-theme-active #inside :is(.is-done,.completed,.grammar-folder-d
   color: #fff;
   background: #1769c2;
 }
+
+
+/* ===== Reference-style illustrations: student, penguin, calendar and books ===== */
+@media (min-width: 1100px) {
+  body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-books {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex: 0 0 118px;
+    width: 100%;
+    min-height: 118px;
+    margin: auto 0 0;
+    pointer-events: none;
+  }
+  #ldd-home-preview-sidebar .ldd-preview-books svg {
+    display: block;
+    width: min(100%, 214px);
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 4px 5px rgba(35,94,158,.08));
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-intro {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+    min-height: 246px;
+    padding-right: 178px !important;
+    border-color: #cfe3f8 !important;
+    background:
+      radial-gradient(ellipse at 18% 10%, rgba(255,255,255,.92), transparent 32%),
+      radial-gradient(ellipse at 55% 2%, rgba(255,255,255,.72), transparent 30%),
+      linear-gradient(118deg,#e7f4ff 0%,#d8edff 52%,#edf7ff 100%) !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-intro::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -3%;
+    right: 13%;
+    bottom: -2px;
+    height: 45px;
+    background: linear-gradient(180deg,rgba(157,211,247,0),rgba(111,180,230,.28));
+    clip-path: polygon(0 76%,10% 43%,20% 72%,32% 30%,42% 70%,52% 44%,64% 79%,75% 38%,88% 74%,100% 35%,100% 100%,0 100%);
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-title,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-welcome {
+    position: relative;
+    z-index: 2;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-title {
+    max-width: 100%;
+    padding-right: 4px;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-welcome {
+    width: 100%;
+    max-width: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview {
+    width: 100%;
+    max-width: none !important;
+    background: rgba(255,255,255,.9) !important;
+    border-color: #d8e8f8 !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-student {
+    position: absolute;
+    z-index: 3;
+    right: -2px;
+    bottom: -5px;
+    display: block;
+    width: 180px;
+    height: 215px;
+    max-width: 35%;
+    object-fit: contain;
+    object-position: bottom right;
+    filter: drop-shadow(0 5px 6px rgba(22,68,115,.12));
+    pointer-events: none;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week {
+    position: relative;
+    overflow: hidden;
+    padding-right: 104px !important;
+    background: linear-gradient(135deg,#fff 0%,#f4f9ff 100%) !important;
+    border-color: #d7e6f6 !important;
+    color: #17385f !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week h3 {
+    color: #17385f !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days {
+    width: calc(100% + 8px);
+    max-width: calc(100% + 8px);
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art {
+    position: absolute;
+    right: 13px;
+    top: 43px;
+    display: block;
+    width: 78px;
+    height: 84px;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(37,101,166,.10));
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-companion-owl {
+    display: none !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-penguin {
+    display: flex;
+    width: min(100%,142px);
+    height: 126px;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 4px 4px rgba(9,38,78,.18));
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-penguin svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 82% 14%, rgba(255,255,255,.18), transparent 30%),
+      linear-gradient(115deg,#176bc1 0%,#3389d8 100%) !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -2%;
+    right: -2%;
+    bottom: -1px;
+    height: 42%;
+    background: linear-gradient(180deg,rgba(189,225,255,.12),rgba(196,228,255,.34));
+    clip-path: polygon(0 70%,9% 35%,18% 67%,28% 25%,38% 73%,48% 42%,58% 77%,67% 25%,78% 68%,88% 32%,100% 68%,100% 100%,0 100%);
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next > * {
+    position: relative;
+    z-index: 1;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-live-card:first-child::after {
+    content: "⚙";
+    position: absolute;
+    right: 18px;
+    bottom: -15px;
+    color: #78aee2;
+    opacity: .13;
+    font-size: 104px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-live-card:first-child {
+    position: relative;
+    overflow: hidden;
+  }
+}
+@media (min-width: 1100px) and (max-width: 1450px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-intro {
+    padding-right: 16px !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-student {
+    display: none;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week {
+    padding-right: 84px !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art {
+    width: 64px;
+    right: 9px;
+  }
+}
+@media (max-width: 1099px) {
+  #ldd-home-preview-sidebar .ldd-preview-books,
+  #ldd-home-preview-search,
+  #ldd-home-preview-sidebar {
+    display: none !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-student,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-penguin {
+    display: none !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-companion-owl {
+    display: block !important;
+  }
+}
+
+/* Colorful, soft icon tiles like the reference, without changing labels/actions. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action-icon {
+  display: grid !important;
+  place-items: center;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 auto 9px !important;
+  border-radius: 14px !important;
+  font-size: 25px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 3px 8px rgba(34,93,152,.08);
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action[data-ldd-target="tab-tu-vung"] .ldd-home-action-icon {
+  background: linear-gradient(145deg,#8b5cf6,#c5a7ff) !important;
+  color: #fff !important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action[data-ldd-target="tab-ngu-phap"] .ldd-home-action-icon {
+  background: linear-gradient(145deg,#3a8be2,#91c8ff) !important;
+  color: #fff !important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action[data-ldd-target="tab-giai-tri"] .ldd-home-action-icon {
+  background: linear-gradient(145deg,#f3a522,#ffdb7a) !important;
+  color: #fff !important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action[data-ldd-target="tab-kiem-tra"] .ldd-home-action-icon {
+  background: linear-gradient(145deg,#7957df,#bca7ff) !important;
+  color: #fff !important;
+}
+@media (max-width: 520px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-student,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-penguin,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-books {
+    display: none !important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-companion-owl {
+    display: block !important;
+  }
+}
