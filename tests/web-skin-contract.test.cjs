@@ -49,10 +49,10 @@ test('new components have semantic surface, text, control, status and border rol
 
 function skinTokens(skin) {
   const css = legacySkins + '\\n' + skins;
-  const rule = new RegExp('body\\\\[data-ldd-web-skin="' + skin + '"\\\\]\\\\s*\\\\{([^}]*)\\\\}', 'g');
+  const rule = new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\\s*\\{([^}]*)\\}', 'g');
   const blocks = [...css.matchAll(rule)].map(match => match[1]).join('\\n');
   const read = name => {
-    const matches = [...blocks.matchAll(new RegExp('(?:^|;)\\\\s*' + name + ':\\\\s*([^;]+)', 'g'))];
+    const matches = [...blocks.matchAll(new RegExp('(?:^|;)\\s*' + name + ':\\s*([^;]+)', 'g'))];
     assert.ok(matches.length, 'Missing ' + name + ' for ' + skin);
     return matches[matches.length - 1][1].trim();
   };
