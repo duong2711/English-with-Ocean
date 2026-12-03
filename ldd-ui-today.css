@@ -1705,3 +1705,10 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
   padding:0!important;
   text-align:center!important;
 }
+
+
+/* Reduce only the lower inset of the weekly streak card by 2px. */
+#tab-trang-chu .ldd-study-week { padding-bottom:18px!important; }
+@media (max-width:670px) {
+  #tab-trang-chu .ldd-study-week { padding-bottom:12px!important; }
+}
