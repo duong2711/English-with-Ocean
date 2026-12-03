@@ -2195,3 +2195,16 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-streak-
     font-size:10px!important; line-height:1.35!important;
   }
 }
+
+
+/* Final hard override for blue theme: center the streak guidance text. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-week-activity > p.ldd-study-streak-hint {
+  display:block!important;
+  align-self:stretch!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+}
