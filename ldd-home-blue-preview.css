@@ -1903,3 +1903,91 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     margin-left: auto !important;
   }
 }
+
+
+/* Study Week streak layout overrides for the blue home preview. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week {
+  padding:18px!important;
+  min-height:0!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(88px,25%)!important;
+  grid-template-rows:auto auto!important;
+  grid-template-areas:"heading mascot" "days mascot"!important;
+  align-items:center!important;
+  column-gap:12px!important;
+  row-gap:10px!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+  grid-area:heading!important;
+  display:flex!important;
+  align-items:baseline!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number {
+  font-size:clamp(42px,5.2vw,58px)!important;
+  line-height:.88!important;
+  font-weight:900!important;
+  letter-spacing:-.065em!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-label {
+  font-size:clamp(15px,1.45vw,19px)!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days {
+  grid-area:days!important;
+  display:grid!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  gap:3px!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-mascot-slot {
+  grid-area:mascot!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:86px!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-mascot .ldd-companion-owl {
+  display:block!important;
+  width:min(100%,116px)!important;
+  max-width:116px!important;
+  max-height:108px!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art { display:none!important; }
+@media (max-width:670px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding:14px 13px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto!important;
+    grid-template-areas:"mascot" "heading" "days"!important;
+    row-gap:8px!important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-mascot-slot {
+    min-height:0!important;
+    height:82px!important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-mascot .ldd-companion-owl {
+    width:min(100%,92px)!important;
+    max-width:92px!important;
+    max-height:82px!important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+    justify-content:center!important;
+    gap:9px!important;
+  }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number { font-size:clamp(43px,13vw,54px)!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-label { font-size:16px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days { margin:0!important; gap:2px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days::before { top:13px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days b {
+    width:min(100%,28px)!important;
+    height:28px!important;
+    font-size:11px!important;
+  }
+}
