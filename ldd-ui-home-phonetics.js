@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-streak-center-align3');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-streak-center-align3');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-streak-first-dot4');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-streak-first-dot4');
     }
 
     function ensureStyle(id, href) {
