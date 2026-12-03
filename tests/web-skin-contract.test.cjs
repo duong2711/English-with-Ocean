@@ -68,7 +68,7 @@ function skinTokens(skin) {
     primary: read('--primary'),
     primaryDark: read('--primary-dark'),
     accentBg: (() => {
-      const matches = [...blocks.matchAll(/--ldd-color-accent-bg:\\s*([^;]+)/g)];
+      const matches = [...blocks.matchAll(/--ldd-color-accent-bg:\s*([^;]+)/g)];
       return matches.length ? matches[matches.length - 1][1].trim() : 'var(--primary)';
     })(),
     onAccent: read('--ldd-color-on-accent')
