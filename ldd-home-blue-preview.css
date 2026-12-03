@@ -869,8 +869,8 @@ body.ldd-blue-app-theme-active #inside :is(.is-done,.completed,.grammar-folder-d
     color: #17385f !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-days {
-    width: calc(100% + 8px);
-    max-width: calc(100% + 8px);
+    width: calc(100% - 78px);
+    max-width: calc(100% - 78px);
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art {
     position: absolute;
@@ -1009,5 +1009,15 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action[data-ldd-target="
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-companion-owl {
     display: block !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  #ldd-home-preview-sidebar .ldd-preview-brand-copy::before {
+    content: "🎓";
+    display: block;
+    margin-bottom: 1px;
+    font-size: 17px;
+    line-height: 1;
   }
 }
