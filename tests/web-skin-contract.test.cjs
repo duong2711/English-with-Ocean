@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const skins = fs.readFileSync(path.join(root, 'ldd-skin-universal.css'), 'utf8');
+const legacySkins = fs.readFileSync(path.join(root, 'ldd-web-skins.css'), 'utf8');
 const exam = fs.readFileSync(path.join(root, 'ldd-grade7-book-tests.css'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
@@ -41,6 +42,52 @@ test('new components have semantic surface, text, control, status and border rol
     '[data-ldd-border="strong"]'
   ]) {
     assert.ok(skins.includes(role), 'Missing semantic role: ' + role);
+  }
+});
+
+
+
+function skinTokens(skin) {
+  const css = legacySkins + '\\n' + skins;
+  const rule = new RegExp('body\\\\[data-ldd-web-skin="' + skin + '"\\\\]\\\\s*\\\\{([^}]*)\\\\}', 'g');
+  const blocks = [...css.matchAll(rule)].map(match => match[1]).join('\\n');
+  const read = name => {
+    const matches = [...blocks.matchAll(new RegExp('(?:^|;)\\\\s*' + name + ':\\\\s*([^;]+)', 'g'))];
+    assert.ok(matches.length, 'Missing ' + name + ' for ' + skin);
+    return matches[matches.length - 1][1].trim();
+  };
+  return {
+    surface: read('--surface'),
+    text: read('--text'),
+    muted: read('--text-muted'),
+    primary: read('--primary'),
+    onAccent: read('--ldd-color-on-accent')
+  };
+}
+
+function luminance(hex) {
+  assert.match(hex, /^#[0-9a-f]{6}$/i, 'Expected a solid six-digit hex token: ' + hex);
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const linear = rgb.map(value => value <= 0.04045
+    ? value / 12.92
+    : Math.pow((value + 0.055) / 1.055, 2.4));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrast(a, b) {
+  const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
+test('primary, muted and accent text meet readable contrast in all five skins', () => {
+  for (const skin of skinKeys) {
+    const tokens = skinTokens(skin);
+    assert.ok(contrast(tokens.text, tokens.surface) >= 7,
+      skin + ' primary text should be at least 7:1');
+    assert.ok(contrast(tokens.muted, tokens.surface) >= 4.5,
+      skin + ' secondary text should be at least 4.5:1');
+    assert.ok(contrast(tokens.onAccent, tokens.primary) >= 4.5,
+      skin + ' primary-action text should be at least 4.5:1');
   }
 });
 
