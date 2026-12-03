@@ -825,3 +825,245 @@ body[data-ldd-web-skin="sky-paradise"] #tab-trang-chu .ldd-home-discovery,
 body[data-ldd-web-skin="nature-forest"] #tab-trang-chu .ldd-home-discovery {
   background: linear-gradient(145deg, var(--surface-2), var(--surface)) !important;
 }
+
+
+/* ================================================================
+   LDD THEME CONTRACT v1
+   One semantic palette for current and future UI modules.
+   Legacy aliases below intentionally bridge older stylesheets.
+   ================================================================ */
+body[data-ldd-web-skin] {
+  /* Canonical surface roles */
+  --ldd-color-page: var(--bg);
+  --ldd-color-surface: var(--surface);
+  --ldd-color-surface-raised: color-mix(in srgb, var(--surface) 86%, var(--surface-2));
+  --ldd-color-surface-subtle: var(--surface-2);
+  --ldd-color-surface-inset: color-mix(in srgb, var(--bg) 58%, var(--surface));
+  --ldd-color-surface-overlay: var(--surface);
+
+  /* Canonical text roles */
+  --ldd-color-text: var(--text);
+  --ldd-color-text-secondary: var(--text-muted);
+  --ldd-color-text-tertiary: var(--text-light);
+  --ldd-color-link: var(--ldd-skin-accent-ink);
+
+  /* Canonical border and focus roles */
+  --ldd-color-border: var(--border);
+  --ldd-color-border-strong: var(--border-strong);
+  --ldd-color-border-focus: var(--primary);
+  --ldd-color-focus-ring: var(--primary-glow);
+
+  /* Controls and buttons */
+  --ldd-color-control-bg: var(--surface);
+  --ldd-color-control-text: var(--text);
+  --ldd-color-control-border: var(--border-strong);
+  --ldd-color-control-placeholder: var(--text-light);
+  --ldd-color-accent-bg: var(--primary);
+  --ldd-color-accent-text: var(--ldd-color-on-accent);
+  --ldd-color-accent-border: var(--primary-dark);
+  --ldd-color-accent-soft-bg: var(--primary-light);
+  --ldd-color-accent-soft-text: var(--ldd-skin-accent-ink);
+
+  /* Semantic feedback */
+  --ldd-color-success-bg: var(--success-light);
+  --ldd-color-success-text: var(--ldd-status-success-text, var(--success-dark));
+  --ldd-color-success-border: color-mix(in srgb, var(--success) 42%, var(--border));
+  --ldd-color-warning-bg: var(--warning-light);
+  --ldd-color-warning-text: var(--ldd-status-warning-text, #775719);
+  --ldd-color-warning-border: color-mix(in srgb, #c28b35 42%, var(--border));
+  --ldd-color-danger-bg: var(--ldd-status-danger-bg, #fff0f1);
+  --ldd-color-danger-text: var(--ldd-status-danger-text, #a32938);
+  --ldd-color-danger-border: var(--ldd-status-danger-border, #e9b9c0);
+
+  /* Backward-compatible aliases used by older lesson, test and tool modules. */
+  --card-bg: var(--ldd-color-surface);
+  --hover-bg: var(--ldd-color-surface-subtle);
+  --border-color: var(--ldd-color-border);
+  --text-color: var(--ldd-color-text);
+  --input-bg: var(--ldd-color-control-bg);
+  --input-text: var(--ldd-color-control-text);
+  --input-border: var(--ldd-color-control-border);
+  --placeholder-color: var(--ldd-color-control-placeholder);
+}
+body[data-ldd-web-skin="pink-dream"] {
+  --ldd-color-on-accent: #42152e;
+  --ldd-status-success-text: #176b4b;
+  --ldd-status-warning-text: #765018;
+  --ldd-status-danger-bg: #fff0f2;
+  --ldd-status-danger-text: #9e2940;
+  --ldd-status-danger-border: #e8b2bf;
+}
+body[data-ldd-web-skin="sky-paradise"] {
+  --ldd-color-on-accent: #102e4c;
+  --ldd-status-success-text: #17664d;
+  --ldd-status-warning-text: #765018;
+  --ldd-status-danger-bg: #fff0f1;
+  --ldd-status-danger-text: #9b2c3d;
+  --ldd-status-danger-border: #e8b5bd;
+}
+body[data-ldd-web-skin="nature-forest"] {
+  --ldd-color-on-accent: #102f1e;
+  --ldd-status-success-text: #1b6744;
+  --ldd-status-warning-text: #725019;
+  --ldd-status-danger-bg: #fff0ec;
+  --ldd-status-danger-text: #993f32;
+  --ldd-status-danger-border: #e6b9ae;
+}
+body[data-ldd-web-skin="cyber-night"] {
+  --ldd-color-on-accent: #10282b;
+  --ldd-status-success-text: #a9ebd7;
+  --ldd-status-warning-text: #f0d39a;
+  --ldd-status-danger-bg: #492b37;
+  --ldd-status-danger-text: #ffd5dc;
+  --ldd-status-danger-border: #855263;
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+  --ldd-color-on-accent: #242033;
+  --ldd-status-success-text: #a9eadb;
+  --ldd-status-warning-text: #efd5a4;
+  --ldd-status-danger-bg: #492d3d;
+  --ldd-status-danger-text: #ffd8e1;
+  --ldd-status-danger-border: #80536a;
+}
+
+/* Semantic surface primitives. New components opt in by declaring one role. */
+body[data-ldd-web-skin] #inside [data-ldd-surface="page"] {
+  background: var(--ldd-color-page) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-card, [data-ldd-surface="card"]) {
+  background: var(--ldd-color-surface) !important;
+  border: 1px solid var(--ldd-color-border) !important;
+  color: var(--ldd-color-text) !important;
+  box-shadow: var(--ldd-skin-shadow);
+}
+body[data-ldd-web-skin] #inside [data-ldd-surface="raised"] {
+  background: var(--ldd-color-surface-raised) !important;
+  border-color: var(--ldd-color-border) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-surface-subtle, [data-ldd-surface="subtle"]) {
+  background: var(--ldd-color-surface-subtle) !important;
+  border-color: var(--ldd-color-border) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-surface="inset"] {
+  background: var(--ldd-color-surface-inset) !important;
+  border-color: var(--ldd-color-border) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-surface="overlay"] {
+  background: var(--ldd-color-surface-overlay) !important;
+  border: 1px solid var(--ldd-color-border-strong) !important;
+  color: var(--ldd-color-text) !important;
+  box-shadow: var(--ldd-skin-shadow);
+}
+body[data-ldd-web-skin] #inside [data-ldd-surface="hero"] {
+  background: linear-gradient(135deg, var(--ldd-color-surface-raised), var(--ldd-color-surface)) !important;
+  border: 1px solid var(--ldd-color-border-strong) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-surface="transparent"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--ldd-color-text) !important;
+}
+
+/* Semantic text primitives. Default content inherits primary text from the page. */
+body[data-ldd-web-skin] #inside [data-ldd-text="primary"] { color: var(--ldd-color-text) !important; }
+body[data-ldd-web-skin] #inside [data-ldd-text="secondary"] { color: var(--ldd-color-text-secondary) !important; }
+body[data-ldd-web-skin] #inside [data-ldd-text="muted"] { color: var(--ldd-color-text-tertiary) !important; }
+body[data-ldd-web-skin] #inside [data-ldd-text="link"] { color: var(--ldd-color-link) !important; }
+body[data-ldd-web-skin] #inside [data-ldd-text="on-accent"] { color: var(--ldd-color-on-accent) !important; }
+
+/* Semantic control primitives for future components. */
+body[data-ldd-web-skin] #inside [data-ldd-control="primary"] {
+  background: var(--ldd-color-accent-bg) !important;
+  border: 1px solid var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-control="secondary"] {
+  background: var(--ldd-color-accent-soft-bg) !important;
+  border: 1px solid var(--ldd-color-border-strong) !important;
+  color: var(--ldd-color-accent-soft-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-control="quiet"] {
+  background: transparent !important;
+  border: 1px solid var(--ldd-color-border) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-control="danger"] {
+  background: var(--ldd-color-danger-bg) !important;
+  border: 1px solid var(--ldd-color-danger-border) !important;
+  color: var(--ldd-color-danger-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-status="success"] {
+  background: var(--ldd-color-success-bg) !important;
+  border-color: var(--ldd-color-success-border) !important;
+  color: var(--ldd-color-success-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-status="warning"] {
+  background: var(--ldd-color-warning-bg) !important;
+  border-color: var(--ldd-color-warning-border) !important;
+  color: var(--ldd-color-warning-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-status="danger"] {
+  background: var(--ldd-color-danger-bg) !important;
+  border-color: var(--ldd-color-danger-border) !important;
+  color: var(--ldd-color-danger-text) !important;
+}
+body[data-ldd-web-skin] #inside [data-ldd-border="default"] { border-color: var(--ldd-color-border) !important; }
+body[data-ldd-web-skin] #inside [data-ldd-border="strong"] { border-color: var(--ldd-color-border-strong) !important; }
+body[data-ldd-web-skin] #inside [data-ldd-border="accent"] { border-color: var(--ldd-color-border-focus) !important; }
+
+/* Universal form baseline. It covers newly inserted inputs inside existing app roots. */
+body[data-ldd-web-skin] #inside :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea, select, [contenteditable="true"]
+) {
+  background: var(--ldd-color-control-bg);
+  color: var(--ldd-color-control-text);
+  border-color: var(--ldd-color-control-border);
+  caret-color: var(--primary);
+}
+body[data-ldd-web-skin] #inside :is(input, textarea, select, [contenteditable="true"])::placeholder {
+  color: var(--ldd-color-control-placeholder);
+  opacity: 1;
+}
+body[data-ldd-web-skin] #inside :is(input, textarea, select, [contenteditable="true"]):focus {
+  border-color: var(--ldd-color-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--ldd-color-focus-ring) !important;
+  outline: none !important;
+}
+body[data-ldd-web-skin] #inside button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.btn-primary):not(.ldd-primary-button) {
+  color: inherit;
+  border-color: var(--ldd-color-border);
+}
+body[data-ldd-web-skin] #inside button:focus-visible,
+body[data-ldd-web-skin] #inside a:focus-visible,
+body[data-ldd-web-skin] #inside [tabindex]:focus-visible {
+  outline: 2px solid var(--ldd-color-border-focus) !important;
+  outline-offset: 2px !important;
+}
+
+/* Existing primary controls use white text in some legacy modules. Use a
+   contrast-safe foreground from the active palette instead. */
+body[data-ldd-web-skin] #inside :is(
+  .primary, .btn-primary, .primary-btn, .ldd-primary-button,
+  .ldd-ux-cta-primary, .ldd-oci-go, #login-btn,
+  .ldd-shop-btn.primary, .ldd-roadmap-btn.is-primary,
+  .ldd-comic-translation-submit, .ldd-film-check,
+  .ldd-exam-submit, .ldd-test-submit, .vocab-race-primary, .shooter-primary
+) {
+  color: var(--ldd-color-on-accent) !important;
+}
+
+/* Theme-aware disabled, hover and selection affordances. */
+body[data-ldd-web-skin] #inside :is(button, a, [role="button"]):hover:not(:disabled) {
+  outline-color: var(--ldd-color-border-strong);
+}
+body[data-ldd-web-skin] ::selection {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+  color: var(--ldd-color-text);
+}
