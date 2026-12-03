@@ -28,7 +28,7 @@ body[data-ldd-web-skin="sky-paradise"] {
 }
 body[data-ldd-web-skin="nature-forest"] {
   color-scheme: light;
-  --primary:#328653; --primary-dark:#236b40; --primary-light:#eaf6eb; --primary-glow:rgba(50,134,83,.17);
+  --primary:#2f7d4d; --primary-dark:#205e38; --primary-light:#eaf6eb; --primary-glow:rgba(50,134,83,.17);
   --success:#31845b; --success-dark:#246b48; --success-light:#e7f5e9;
   --warning-light:#f8f0d9; --bg:#f1f5e9; --surface:#fffdf5; --surface-2:#f6f7ed;
   --border:#dce5d1; --border-strong:#b8c9a8; --text:#283d2e; --text-muted:#71816d; --text-light:#9aa892;
