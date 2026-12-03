@@ -108,8 +108,16 @@
             link=doc.createElement('link');
             link.id='ldd-web-skins-preview-css';
             link.rel='stylesheet';
-            link.href=new URL('/ldd-web-skins.css?v=20261201-profile-dark9',location.origin).href;
+            link.href=new URL('/ldd-web-skins.css?v=20261203-theme-contrast-deep1',location.origin).href;
             doc.head.appendChild(link);
+          }
+          let universal=doc.getElementById('ldd-skin-universal-preview-css');
+          if(!universal){
+            universal=doc.createElement('link');
+            universal.id='ldd-skin-universal-preview-css';
+            universal.rel='stylesheet';
+            universal.href=new URL('/ldd-skin-universal.css?v=20261203-theme-contrast-deep1',location.origin).href;
+            doc.head.appendChild(universal);
           }
           if(selected==='default')doc.body.removeAttribute('data-ldd-web-skin');
           else doc.body.setAttribute('data-ldd-web-skin',selected);
