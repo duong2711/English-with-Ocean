@@ -1881,3 +1881,50 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
     align-self: start !important;
     margin: 0 !important;
 }
+
+
+/* Desktop: let the rotating discovery banner fill the available entertainment panel.
+   The media and copy grow with the card; navigation dots stay at the bottom. */
+@media (min-width: 1024px) {
+    #tab-trang-chu .ldd-home-discovery {
+        align-self: stretch !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        display: grid !important;
+        grid-template-rows: auto minmax(0, 1fr) auto !important;
+        align-content: stretch !important;
+        gap: 9px !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-list {
+        display: flex !important;
+        align-items: stretch !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        align-self: stretch !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-card {
+        flex: 1 1 auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 14px !important;
+        align-items: center !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        align-self: stretch !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        aspect-ratio: auto !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-thumb img {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+    }
+    #tab-trang-chu .ldd-home-discovery-copy {
+        align-self: stretch !important;
+        justify-content: center !important;
+    }
+}
