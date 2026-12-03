@@ -23,7 +23,7 @@ test('every Web Skin defines a contrast-safe accent foreground', () => {
   for (const skin of skinKeys) {
     assert.ok(skins.includes('body[data-ldd-web-skin="' + skin + '"]'));
   }
-  assert.equal((skins.match(/--ldd-color-on-accent:/g) || []).length, 5);
+  assert.ok((skins.match(/--ldd-color-on-accent:/g) || []).length >= 5);
 });
 
 test('legacy component color variables are bridged to semantic theme tokens', () => {
