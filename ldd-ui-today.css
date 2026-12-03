@@ -1861,3 +1861,23 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
         transition: none !important;
     }
 }
+
+
+/* Keep the rotating entertainment card content-sized; do not stretch the
+   discovery grid item across the full two-row desktop dashboard area. */
+#tab-trang-chu .ldd-home-discovery {
+    align-self: start !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    align-content: start !important;
+    grid-template-rows: auto auto auto !important;
+}
+#tab-trang-chu .ldd-home-discovery-list {
+    min-height: 0 !important;
+    height: auto !important;
+    align-self: start !important;
+}
+#tab-trang-chu .ldd-home-discovery-dots {
+    align-self: start !important;
+    margin: 0 !important;
+}
