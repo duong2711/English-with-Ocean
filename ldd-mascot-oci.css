@@ -245,10 +245,6 @@
 }
 @media (max-width: 600px) {
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
-    width: 35%;
-    max-width: 110px;
-    max-height: 100px;
-    margin: 34px 0 2px 8px;
-    transform: none;
+    display: none !important;
   }
 }
