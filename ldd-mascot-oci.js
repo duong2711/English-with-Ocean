@@ -215,7 +215,7 @@
         mascot.loading='lazy';
         // The decorative companion is desktop-only. Enforce this at the
         // element itself so late-loaded or overridden styles cannot reveal it.
-        const compactMascotQuery=window.matchMedia('(max-width: 900px)');
+        const compactMascotQuery=window.matchMedia('(max-width: 767px)');
         function syncMascotVisibility(){
             if(compactMascotQuery.matches){
                 mascot.style.setProperty('display','none','important');
