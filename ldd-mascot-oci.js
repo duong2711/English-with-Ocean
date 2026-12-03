@@ -235,7 +235,9 @@
             const mascotSkinObserver=new MutationObserver(syncMascotToSkin);
             mascotSkinObserver.observe(document.body,{attributes:true,attributeFilter:['data-ldd-web-skin']});
         }
-        welcome.append(body,mascot);
+        // Square-style wrapping: keep the mascot inside the text flow so copy wraps around its rectangular box.
+        details.insertBefore(mascot,headline);
+        welcome.append(body);
         intro.appendChild(welcome);
         nodes={welcome,preview,artHost,headline,summary,primary,next,mascot};
         return true;
