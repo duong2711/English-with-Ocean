@@ -25,17 +25,18 @@
 #tab-trang-chu .ldd-oci-preview-row.has-companion .ldd-oci-preview-copy {
   position: relative;
   z-index: 1;
-  padding-right: 178px;
+  padding-right: 228px;
 }
 #tab-trang-chu .ldd-oci-companion {
   position: absolute;
   z-index: 0;
   right: -4px;
   bottom: -7px;
-  width: 190px;
-  height: 148px;
-  object-fit: contain;
-  object-position: right bottom;
+  width: 220px;
+  height: 124px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 10px;
   pointer-events: none;
   user-select: none;
   filter: drop-shadow(0 3px 5px rgba(34,76,139,.10));
