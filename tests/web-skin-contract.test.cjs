@@ -57,7 +57,10 @@ function skinTokens(skin) {
     return matches[matches.length - 1][1].trim();
   };
   return {
+    bg: read('--bg'),
     surface: read('--surface'),
+    surface2: read('--surface-2'),
+    border: read('--border'),
     text: read('--text'),
     muted: read('--text-muted'),
     primary: read('--primary'),
@@ -94,6 +97,23 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
   }
 });
 
+
+
+test('dark skins keep a visible mid-dark background, layered cards and readable edges', () => {
+  assert.ok(skins.includes('DARK SKINS — VISIBILITY LIFT'));
+  for (const skin of ['cyber-night', 'galaxy-explorer']) {
+    const tokens = skinTokens(skin);
+    assert.ok(luminance(tokens.bg) >= 0.024,
+      skin + ' page background is too close to black');
+    assert.ok(luminance(tokens.surface) > luminance(tokens.bg) + 0.015,
+      skin + ' card surface must be visibly brighter than the page');
+    assert.ok(luminance(tokens.surface2) > luminance(tokens.surface) + 0.02,
+      skin + ' secondary surface must be separated from the main card');
+    assert.ok(contrast(tokens.border, tokens.surface) >= 1.8,
+      skin + ' card border must be visible against its surface');
+  }
+});
+
 test('Grade 7 book tests use skin tokens instead of white-card fallbacks when a skin is active', () => {
   assert.ok(exam.includes('Theme-safe exam surfaces.'));
   for (const token of [
@@ -114,7 +134,7 @@ test('semantic theme contract is loaded and the dynamic exam stylesheet is versi
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
   assert.ok(link >= 0 && link < close);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261203-semantic-contract2'));
+  assert.ok(index.includes('ldd-skin-universal.css?v=20261203-dark-visibility-lift1'));
 
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1'));
