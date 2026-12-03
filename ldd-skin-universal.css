@@ -349,7 +349,7 @@ body[data-ldd-web-skin] :is(
   .ldd-text-action-menu, .ldd-text-action-dialog, .ldd-annotation-overlay,
   #word-lookup-popup, .word-lookup-inner, .ldd-word-lookup-popup,
   .ldd-ent-upload-dialog, .ldd-skill-placement, #ldd-teacher-tools-dock
-) :is(h1, h2, h3, h4, p, label, small, span, strong, button) {
+) :is(h1, h2, h3, h4, p, label, small, span, strong) {
   color: var(--ldd-skin-ink);
 }
 body[data-ldd-web-skin] :is(.ldd-text-action-menu button, .ldd-wimpy-translate-toggle, .ldd-comic-translation-input) {
@@ -415,11 +415,65 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(label, small, .muted, .hin
   color: var(--ldd-skin-muted) !important;
 }
 
+
+
+/* Extra legacy entertainment, comic-reader, search sidebar and text-action surfaces. */
+body[data-ldd-web-skin] #inside :is(
+  .ldd-ent-root-card, .ldd-ent-media-card, .ldd-ent-series-header,
+  .ldd-ent-chapters-grid, .ldd-ent-empty, .ldd-ent-grade-tabs,
+  .ldd-comic-overlay, .ldd-comic-swipe-deck, .ldd-comic-swipe-slide,
+  .ldd-comic-swipe-text, .ldd-comic-translation-head,
+  .ldd-comic-translation-feedback, .ldd-comic-translation-status,
+  .ldd-wimpy-reader-grid, .ldd-wimpy-original-pane,
+  .ldd-wimpy-pane-heading, .ldd-wimpy-translation-text,
+  .ldd-wimpy-cloze-menu, .ldd-wimpy-answer-detail,
+  .ldd-wimpy-admin-tools, .ldd-wimpy-admin-detail,
+  .ldd-ent-upload-close, .ldd-ent-upload-results
+) {
+  background-color: var(--ldd-skin-surface-soft) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #ldd-home-preview-sidebar {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+  box-shadow: var(--ldd-skin-shadow) !important;
+}
+body[data-ldd-web-skin] #ldd-home-preview-sidebar :is(
+  .ldd-preview-nav-item, .ldd-preview-group, .ldd-preview-subnav,
+  .ldd-preview-footer, .ldd-preview-brand, #ldd-home-preview-search
+) {
+  background-color: var(--ldd-skin-surface-soft) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #ldd-home-preview-sidebar :is(.ldd-preview-nav-item, .ldd-preview-subnav):hover,
+body[data-ldd-web-skin] #ldd-home-preview-sidebar .ldd-preview-nav-item.is-active {
+  background-color: var(--primary-light) !important;
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .ldd-text-action-menu, .ldd-text-action-dialog section,
+  .ldd-annotation-overlay > section, #word-lookup-popup, .word-lookup-inner
+) {
+  border: 1px solid var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .primary, .btn-primary, .primary-btn, .ldd-primary-button,
+  .ldd-ux-cta-primary, .ldd-oci-go, #login-btn,
+  .ldd-shop-btn.primary, .ldd-roadmap-btn.is-primary,
+  .ldd-comic-translation-submit, .ldd-film-check,
+  .ldd-exam-submit, .ldd-test-submit, .vocab-race-primary, .shooter-primary
+) {
+  border-color: var(--primary) !important;
+}
+
 /* Preserve the intentional white ink on saturated primary controls and hero artwork. */
 body[data-ldd-web-skin] #inside :is(
   .primary, .btn-primary, .primary-btn, .ldd-primary-button, .ldd-ux-cta-primary,
   .ldd-oci-go, #login-btn, .ldd-shop-btn.primary, .ldd-roadmap-btn.is-primary,
-  .ldd-study-next button, .ldd-today-task, .vocab-race-primary, .shooter-primary
+  .vocab-race-primary, .shooter-primary
 ) {
   color: #fff !important;
 }
