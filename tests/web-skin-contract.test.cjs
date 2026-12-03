@@ -94,8 +94,17 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
       skin + ' primary text should be at least 7:1');
     assert.ok(contrast(tokens.muted, tokens.surface) >= 4.5,
       skin + ' secondary text should be at least 4.5:1');
+    const whiteRatio = contrast('#ffffff', tokens.primary);
+    const darkRatio = contrast('#182033', tokens.primary);
     assert.ok(contrast(tokens.onAccent, tokens.primary) >= 4.5,
       skin + ' primary-action text should be at least 4.5:1');
+    if (whiteRatio >= darkRatio) {
+      assert.ok(luminance(tokens.onAccent) >= 0.8,
+        skin + ' has a dark accent fill and should use a white foreground');
+    } else {
+      assert.ok(luminance(tokens.onAccent) <= 0.1,
+        skin + ' has a light accent fill and should use a dark foreground');
+    }
   }
 });
 
