@@ -2038,3 +2038,59 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
         gap: 4px !important;
     }
 }
+
+
+/* Force the actual thumbnail image to occupy the complete media frame.
+   Anchor the img to all four edges so intrinsic image dimensions cannot
+   leave an unfilled band inside the stretched thumbnail container. */
+#tab-trang-chu .ldd-home-discovery-thumb {
+    position: relative !important;
+    display: block !important;
+    align-self: stretch !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+#tab-trang-chu .ldd-home-discovery-thumb > img {
+    position: absolute !important;
+    inset: 0 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    object-fit: cover !important;
+    object-position: center !important;
+}
+#tab-trang-chu .ldd-home-discovery-thumb > .ldd-home-discovery-thumb-icon {
+    position: absolute !important;
+    inset: 0 !important;
+    display: grid !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+}
+@media (min-width: 1024px) {
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: auto !important;
+    }
+}
+@media (min-width: 671px) and (max-width: 1023px) {
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: auto !important;
+    }
+}
+@media (max-width: 670px) {
+    #tab-trang-chu .ldd-home-discovery-thumb {
+        width: 100% !important;
+        height: auto !important;
+        aspect-ratio: auto !important;
+    }
+}
