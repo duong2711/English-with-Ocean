@@ -623,3 +623,325 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
         }
     }
 }
+
+
+/* Daily dashboard cards — purple, illustrated reference style. */
+#tab-trang-chu .ldd-study-next {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+    border: 1px solid rgba(121,83,199,.28) !important;
+    color: #fff !important;
+    background:
+        radial-gradient(ellipse at 32% 112%, rgba(255,198,128,.90) 0 6%, rgba(255,198,128,.25) 22%, transparent 38%),
+        radial-gradient(ellipse at 73% 110%, rgba(251,171,221,.38) 0 8%, transparent 34%),
+        radial-gradient(ellipse at 88% 8%, rgba(255,255,255,.15), transparent 28%),
+        linear-gradient(112deg,#6740b3 0%,#8050ce 49%,#a65fe0 100%) !important;
+    box-shadow: 0 6px 16px rgba(105,65,176,.14) !important;
+}
+#tab-trang-chu .ldd-study-next::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: 21%;
+    bottom: -58px;
+    width: 190px;
+    height: 112px;
+    border-radius: 50%;
+    background: linear-gradient(180deg,rgba(255,221,156,.95),rgba(246,158,191,.16));
+    opacity: .82;
+    pointer-events: none;
+}
+#tab-trang-chu .ldd-study-next::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: -2%;
+    right: -2%;
+    bottom: -1px;
+    height: 30%;
+    background: linear-gradient(180deg,rgba(203,178,255,.05),rgba(65,45,142,.26));
+    clip-path: polygon(0 65%,8% 26%,17% 72%,26% 43%,36% 78%,47% 31%,58% 70%,69% 25%,80% 72%,91% 38%,100% 66%,100% 100%,0 100%);
+    pointer-events: none;
+}
+#tab-trang-chu .ldd-study-next > * {
+    position: relative;
+    z-index: 1;
+}
+#tab-trang-chu .ldd-study-next small {
+    color: #f5eaff !important;
+    font-size: .8rem !important;
+    font-weight: 800 !important;
+}
+#tab-trang-chu .ldd-study-next h3 {
+    color: #fff !important;
+    font-size: clamp(1.22rem,2.3vw,1.78rem) !important;
+    line-height: 1.13 !important;
+    margin: 6px 0 !important;
+    letter-spacing: -.025em;
+}
+#tab-trang-chu .ldd-study-next p {
+    color: #f8efff !important;
+    font-size: .82rem !important;
+    line-height: 1.4 !important;
+    margin: 0 0 11px !important;
+}
+#tab-trang-chu .ldd-study-next button {
+    min-height: 36px !important;
+    padding: 8px 15px !important;
+    border: 0 !important;
+    border-radius: 11px !important;
+    background: #fff !important;
+    color: #713fc0 !important;
+    font-size: .82rem !important;
+    font-weight: 850 !important;
+    box-shadow: 0 3px 8px rgba(44,22,97,.13) !important;
+}
+#tab-trang-chu .ldd-study-next button:hover {
+    background: #fff8ff !important;
+    transform: translateY(-1px);
+}
+
+/* Soft lavender 7-day card, with a compact calendar illustration on desktop. */
+#tab-trang-chu .ldd-study-week {
+    position: relative !important;
+    isolation: isolate;
+    overflow: hidden !important;
+    border: 1px solid #e1d5fa !important;
+    border-radius: 18px !important;
+    color: #433261 !important;
+    background:
+        radial-gradient(ellipse at 100% 0%,rgba(227,207,255,.44),transparent 40%),
+        linear-gradient(135deg,#fbf8ff 0%,#f3edff 100%) !important;
+    box-shadow: 0 4px 12px rgba(102,73,163,.08) !important;
+}
+#tab-trang-chu .ldd-study-week h3 {
+    color: #49346f !important;
+    font-size: 1rem !important;
+    font-weight: 850 !important;
+}
+#tab-trang-chu .ldd-study-week p {
+    color: #796b96 !important;
+    font-size: .75rem !important;
+    line-height: 1.35 !important;
+    overflow-wrap: anywhere;
+}
+#tab-trang-chu .ldd-study-days b {
+    border: 1px solid #e1d5fa !important;
+    background: rgba(255,255,255,.92) !important;
+    color: #8a78ab !important;
+}
+#tab-trang-chu .ldd-study-days .has-activity b {
+    border-color: #65c87e !important;
+    background: #55c96f !important;
+    color: #fff !important;
+    box-shadow: 0 2px 5px rgba(59,174,93,.16);
+}
+#tab-trang-chu .ldd-study-days span:last-child b {
+    outline: 2px solid #b35ce9 !important;
+    outline-offset: 2px;
+}
+#tab-trang-chu .ldd-study-week::before,
+#tab-trang-chu .ldd-study-week::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+#tab-trang-chu .ldd-study-week::before {
+    display: none;
+}
+#tab-trang-chu .ldd-study-week::after {
+    display: none;
+}
+
+/* Desktop and laptop: compact two-card row, owl on the left of ring/message. */
+@media (min-width: 1024px) {
+    #tab-trang-chu .ldd-study-overview {
+        grid-template-columns: minmax(0,1.62fr) minmax(280px,1fr) !important;
+        gap: 12px !important;
+        align-items: stretch !important;
+    }
+    #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion {
+        box-sizing: border-box !important;
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) minmax(185px,34%) !important;
+        align-items: center !important;
+        min-height: 146px !important;
+        height: auto !important;
+        padding: 15px 20px !important;
+        gap: 10px !important;
+        border-radius: 17px !important;
+    }
+    #tab-trang-chu .ldd-study-next-copy {
+        min-width: 0 !important;
+        align-self: center !important;
+    }
+    #tab-trang-chu .ldd-study-companion {
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) 78px !important;
+        grid-template-rows: 56px auto !important;
+        grid-template-areas:
+            "owl ring"
+            "owl message" !important;
+        align-items: center !important;
+        justify-items: center !important;
+        align-content: center !important;
+        column-gap: 7px !important;
+        row-gap: 4px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        color: #fff !important;
+    }
+    #tab-trang-chu .ldd-companion-owl {
+        grid-area: owl !important;
+        width: min(100%,116px) !important;
+        max-width: 116px !important;
+        max-height: 112px !important;
+        height: auto !important;
+        align-self: center !important;
+        justify-self: center !important;
+        overflow: visible !important;
+        filter: drop-shadow(0 4px 5px rgba(42,24,100,.20));
+    }
+    #tab-trang-chu .ldd-companion-ring {
+        grid-area: ring !important;
+        width: 54px !important;
+        height: 54px !important;
+        justify-self: center !important;
+    }
+    #tab-trang-chu .ldd-companion-ring strong {
+        font-size: 15px !important;
+    }
+    #tab-trang-chu .ldd-companion-message {
+        grid-area: message !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 90px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #fff5ff !important;
+        font-size: 10.5px !important;
+        font-weight: 750 !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+        overflow-wrap: anywhere;
+    }
+
+    #tab-trang-chu .ldd-study-week {
+        box-sizing: border-box !important;
+        min-height: 146px !important;
+        height: auto !important;
+        padding: 15px 93px 12px 19px !important;
+        border-radius: 17px !important;
+    }
+    #tab-trang-chu .ldd-study-week .ldd-study-days {
+        display: grid !important;
+        width: calc(100% - 1px) !important;
+        max-width: none !important;
+        grid-template-columns: repeat(7,minmax(0,1fr)) !important;
+        gap: 3px !important;
+        margin: 10px 0 0 !important;
+    }
+    #tab-trang-chu .ldd-study-days b {
+        width: min(100%,26px) !important;
+        font-size: 11px !important;
+    }
+    #tab-trang-chu .ldd-study-week p {
+        margin: 8px 0 0 !important;
+        max-width: 100% !important;
+        font-size: 10.5px !important;
+        line-height: 1.3 !important;
+    }
+    #tab-trang-chu .ldd-study-week::before {
+        display: block !important;
+        z-index: 0;
+        right: 16px;
+        top: 40px;
+        width: 55px;
+        height: 58px;
+        border: 2px solid #d5b9f5;
+        border-radius: 12px;
+        background:
+            radial-gradient(circle at 15px 0,#fff 0 3px,transparent 3.5px),
+            radial-gradient(circle at 41px 0,#fff 0 3px,transparent 3.5px),
+            linear-gradient(180deg,#b77af0 0 15px,#fff 15px 100%);
+        box-shadow: 0 4px 8px rgba(121,81,180,.15);
+    }
+    #tab-trang-chu .ldd-study-week::after {
+        display: block !important;
+        z-index: 1;
+        content: "✓  ✓\\A ✓  ✓";
+        white-space: pre;
+        right: 25px;
+        top: 61px;
+        color: #bc70ec;
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 17px;
+        letter-spacing: 2px;
+        text-shadow: 0 1px 0 #f5eaff;
+    }
+}
+
+/* Tablet: keep the two cards readable without squeezing the owl or day labels. */
+@media (min-width: 671px) and (max-width: 1023px) {
+    #tab-trang-chu .ldd-study-overview {
+        grid-template-columns: minmax(0,1fr) !important;
+        gap: 10px !important;
+    }
+    #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion {
+        min-height: 150px !important;
+        height: auto !important;
+        padding: 17px 19px !important;
+    }
+    #tab-trang-chu .ldd-study-week {
+        min-height: 132px;
+        padding: 16px 18px !important;
+    }
+    #tab-trang-chu .ldd-study-week::before,
+    #tab-trang-chu .ldd-study-week::after {
+        display: none !important;
+    }
+    #tab-trang-chu .ldd-study-week .ldd-study-days {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+/* Phones: stack naturally and avoid cropping the CTA, mascot or explanatory text. */
+@media (max-width: 670px) {
+    #tab-trang-chu .ldd-study-overview {
+        grid-template-columns: minmax(0,1fr) !important;
+        gap: 10px !important;
+    }
+    #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion {
+        min-height: 0 !important;
+        height: auto !important;
+        padding: 15px !important;
+        grid-template-columns: minmax(0,1fr) minmax(92px,29%) !important;
+        gap: 7px !important;
+    }
+    #tab-trang-chu .ldd-study-next h3 {
+        font-size: clamp(1.12rem,5vw,1.45rem) !important;
+    }
+    #tab-trang-chu .ldd-study-next p {
+        font-size: .76rem !important;
+        overflow-wrap: anywhere;
+    }
+    #tab-trang-chu .ldd-study-next button {
+        white-space: normal !important;
+        max-width: 100% !important;
+    }
+    #tab-trang-chu .ldd-study-week {
+        min-height: 0 !important;
+        padding: 15px !important;
+    }
+    #tab-trang-chu .ldd-study-week::before,
+    #tab-trang-chu .ldd-study-week::after {
+        display: none !important;
+    }
+    #tab-trang-chu .ldd-study-week .ldd-study-days {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
