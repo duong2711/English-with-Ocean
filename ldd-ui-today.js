@@ -578,19 +578,27 @@
         }
         node.innerHTML = `
             <svg class="ldd-companion-owl" viewBox="0 0 136 116" aria-hidden="true" focusable="false">
-                <ellipse cx="68" cy="107" rx="37" ry="5" fill="#102d4e" opacity=".42"/>
+                <ellipse cx="68" cy="107" rx="37" ry="5" fill="#102d4e" opacity=".32"/>
+                <g class="ldd-owl-headphones">
+                    <path d="M28 54C27 5 109 5 108 54" fill="none" stroke="#273b80" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M31 50C32 12 104 12 105 50" fill="none" stroke="#8bd7ff" stroke-width="3.5" stroke-linecap="round"/>
+                    <rect x="18" y="42" width="20" height="31" rx="8" fill="#356fe1" stroke="#263c83" stroke-width="3"/>
+                    <rect x="98" y="42" width="20" height="31" rx="8" fill="#356fe1" stroke="#263c83" stroke-width="3"/>
+                    <rect x="22" y="48" width="7" height="18" rx="3.5" fill="#9fe2ff"/>
+                    <rect x="107" y="48" width="7" height="18" rx="3.5" fill="#9fe2ff"/>
+                </g>
                 <g class="ldd-owl-body">
-                    <path d="M36 29 31 8 55 22M100 29 105 8 81 22" fill="#66d6d0" stroke="#17405d" stroke-width="3" stroke-linejoin="round"/>
-                    <path d="M29 54C9 59 13 88 38 88L43 67M107 54C127 59 123 88 98 88L93 67" fill="#48b5bd" stroke="#17405d" stroke-width="3"/>
-                    <path class="ldd-owl-wing" d="M99 61Q124 62 119 35Q116 26 110 36L99 49" fill="#80e4d5" stroke="#17405d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <ellipse cx="68" cy="65" rx="39" ry="42" fill="#68d7d0" stroke="#17405d" stroke-width="3"/>
-                    <ellipse cx="68" cy="78" rx="25" ry="24" fill="#c6f6e6"/>
+                    <path d="M36 29 31 8 55 22M100 29 105 8 81 22" fill="#8299f0" stroke="#263b80" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M29 54C9 59 13 88 38 88L43 67M107 54C127 59 123 88 98 88L93 67" fill="#627bdc" stroke="#263b80" stroke-width="3"/>
+                    <path class="ldd-owl-wing" d="M99 61Q124 62 119 35Q116 26 110 36L99 49" fill="#a9bdff" stroke="#263b80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <ellipse cx="68" cy="65" rx="39" ry="42" fill="#7890ed" stroke="#263b80" stroke-width="3"/>
+                    <ellipse cx="68" cy="78" rx="25" ry="24" fill="#edf0ff"/>
                     <circle cx="52" cy="48" r="19" fill="#fffaf0"/><circle cx="84" cy="48" r="19" fill="#fffaf0"/>
                     <g class="ldd-owl-eyes"><circle cx="54" cy="48" r="6" fill="#19365a"/><circle cx="82" cy="48" r="6" fill="#19365a"/><circle cx="56" cy="46" r="2" fill="white"/><circle cx="84" cy="46" r="2" fill="white"/></g>
                     <g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round"><path d="M46 49q7-11 14 0M76 49q7-11 14 0"/></g>
                     <path d="m61 58 7 9 7-9z" fill="#ffd47b" stroke="#b9793a" stroke-width="1.5"/>
                     <path d="M44 102h15M77 102h15" stroke="#ffd47b" stroke-width="7" stroke-linecap="round"/>
-                    <g class="ldd-owl-book" stroke="#19365a" stroke-width="2" stroke-linejoin="round"><path d="M41 75q15-5 27 5 12-10 27-5v21q-15-4-27 5-12-9-27-5z" fill="#fff0ae"/><path d="M68 80v21" fill="none"/></g>
+                    <g class="ldd-owl-book" stroke="#39478c" stroke-width="2" stroke-linejoin="round"><path d="M41 75q15-5 27 5 12-10 27-5v21q-15-4-27 5-12-9-27-5z" fill="#b792ff"/><path d="M68 80v21" fill="none"/></g>
                     <g class="ldd-owl-pencil"><path d="m83 92 15-25 5 3-15 25-6 4z" fill="#ffd47b" stroke="#19365a" stroke-width="1.5"/></g>
                 </g>
                 <g class="ldd-owl-stars" fill="#ffe596"><path d="m17 23 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/><path d="m117 6 2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1z"/><circle cx="126" cy="62" r="3"/><circle cx="11" cy="65" r="2.5"/></g>
