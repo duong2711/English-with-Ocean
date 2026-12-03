@@ -18,9 +18,9 @@ const skinKeys = [
   'galaxy-explorer'
 ];
 
-test('every Web Skin defines a contrast-safe foreground for accent controls', () => {
+test('every Web Skin defines a contrast-safe accent foreground', () => {
   for (const skin of skinKeys) {
-    assert.match(skins, new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]'));
+    assert.ok(skins.includes('body[data-ldd-web-skin="' + skin + '"]'));
   }
   assert.equal((skins.match(/--ldd-color-on-accent:/g) || []).length, 5);
 });
@@ -57,12 +57,15 @@ test('Grade 7 book tests use skin tokens instead of white-card fallbacks when a 
     assert.ok(exam.includes(token), 'Exam theme override is missing: ' + token);
   }
   const themeOverride = exam.slice(exam.indexOf('/* Theme-safe exam surfaces.'));
-  assert.doesNotMatch(themeOverride, /background\\s*:\\s*(?:#fff|white)\\b/i);
+  assert.doesNotMatch(themeOverride, /background:\s*(?:#fff|white)\b/i);
 });
 
-test('universal semantic theme contract is loaded after the site stylesheets', () => {
+test('semantic theme contract is loaded and the dynamic exam stylesheet is versioned', () => {
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
   assert.ok(link >= 0 && link < close);
   assert.ok(index.includes('ldd-skin-universal.css?v=20261203-semantic-contract1'));
+
+  const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+  assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1'));
 });
