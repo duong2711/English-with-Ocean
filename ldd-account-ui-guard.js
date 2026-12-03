@@ -28,6 +28,46 @@
     closeAccountMenu();
   }
 
+  // Keep the profile window above account menus and full-screen UI layers.
+  // Move the fixed overlay to the end of <body> so it cannot inherit a lower
+  // stacking context from an application wrapper.
+  function bringProfileToFront() {
+    const modal = getProfileModal();
+    if (!modal || modal.classList.contains('ldd-profile-prefetching')) return;
+    closeAccountMenu();
+    if (document.body && modal.parentNode === document.body && modal !== document.body.lastElementChild) {
+      document.body.appendChild(modal);
+    } else if (document.body && modal.parentNode !== document.body) {
+      document.body.appendChild(modal);
+    }
+    if (modal.style.getPropertyValue('z-index') !== '2147483647' || modal.style.getPropertyPriority('z-index') !== 'important') {
+      modal.style.setProperty('z-index', '2147483647', 'important');
+    }
+  }
+
+  function watchProfileLayer() {
+    const modal = getProfileModal();
+    const openButton = document.getElementById('open-profile-btn');
+    if (!modal || modal.dataset.lddTopLayerGuard === '1') return;
+    modal.dataset.lddTopLayerGuard = '1';
+
+    // Close the account menu in the capture phase, before the existing
+    // profile-opening click handler makes the dialog visible.
+    if (openButton) {
+      openButton.addEventListener('click', function () {
+        closeAccountMenu();
+        bringProfileToFront();
+      }, true);
+    }
+
+    // Also cover programmatic opens (e.g. shortcuts and reward-shop links).
+    const observer = new MutationObserver(function () {
+      if (modal.classList.contains('ldd-profile-prefetching')) return;
+      if (window.getComputedStyle(modal).display !== 'none') bringProfileToFront();
+    });
+    observer.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+
   // Capture phase guarantees the modal is dismissed before tab handlers run.
   document.addEventListener('click', function (event) {
     const target = event.target;
