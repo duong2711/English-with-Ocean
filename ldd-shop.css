@@ -924,7 +924,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 #tab-cua-hang .ldd-shop-sort {
   color: var(--ldd-color-text-secondary, var(--text-muted)) !important;
 }
-#tab-cua-hang .ldd-shop-btn:not(.primary) {
+#tab-cua-hang .ldd-shop-btn:not(.primary):not(.equipped) {
   background-color: var(--ldd-color-control-bg, var(--surface-2)) !important;
   color: var(--ldd-color-control-text, var(--text)) !important;
   border-color: var(--ldd-color-control-border, var(--border-strong)) !important;
@@ -940,4 +940,17 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   background-color: var(--ldd-color-surface-subtle, var(--surface-2));
   color: var(--ldd-color-text, var(--text));
   border-color: var(--ldd-color-border, var(--border));
+}
+
+
+#tab-cua-hang .ldd-shop-btn.equipped,
+#tab-cua-hang .ldd-shop-owned-tag {
+  background-color: var(--ldd-color-success-bg, var(--success-light)) !important;
+  color: var(--ldd-color-success-text, var(--success-dark)) !important;
+  border-color: var(--ldd-color-success-border, var(--success)) !important;
+}
+#tab-cua-hang .ldd-shop-price,
+#tab-cua-hang .ldd-shop-balance-value,
+#tab-cua-hang .ldd-shop-balance-link {
+  color: var(--ldd-color-link, var(--primary-dark)) !important;
 }
