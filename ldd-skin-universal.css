@@ -63,45 +63,47 @@ body[data-ldd-web-skin="nature-forest"] {
 }
 body[data-ldd-web-skin="cyber-night"] {
   color-scheme: dark;
-  --bg: #090d20;
-  --surface: #121b36;
-  --surface-2: #192544;
-  --border: #4b5f8b;
-  --border-strong: #617aa7;
-  --text: #edf5ff;
-  --text-muted: #b5c4df;
-  --text-light: #91a5c9;
-  --primary: #32d8f5;
-  --primary-light: #202e52;
-  --primary-glow: rgba(50, 216, 245, .2);
-  --success-light: #173e3c;
-  --warning-light: #40364b;
-  --danger-dark: #ff9ca7;
-  --ldd-skin-surface-raised: #202d4e;
-  --ldd-skin-accent-ink: #75eaff;
-  --ldd-skin-shadow: 0 14px 32px rgba(0, 0, 0, .27);
-  --ldd-skin-shadow-hover: 0 0 0 1px rgba(50, 216, 245, .36), 0 12px 28px rgba(0, 0, 0, .24);
+  --bg: #111824;
+  --surface: #192537;
+  --surface-2: #222f42;
+  --border: #3c4d62;
+  --border-strong: #586f88;
+  --text: #edf3f7;
+  --text-muted: #b9c6d3;
+  --text-light: #94a5b8;
+  --primary: #72c8d1;
+  --primary-dark: #5eabb9;
+  --primary-light: #263c49;
+  --primary-glow: rgba(114, 200, 209, .16);
+  --success-light: #1c403d;
+  --warning-light: #403b40;
+  --danger-dark: #f0a0a8;
+  --ldd-skin-surface-raised: #29384c;
+  --ldd-skin-accent-ink: #a7e0e3;
+  --ldd-skin-shadow: 0 12px 30px rgba(0, 0, 0, .22);
+  --ldd-skin-shadow-hover: 0 0 0 1px rgba(114, 200, 209, .26), 0 12px 28px rgba(0, 0, 0, .2);
 }
 body[data-ldd-web-skin="galaxy-explorer"] {
   color-scheme: dark;
-  --bg: #100d25;
-  --surface: #1e193d;
-  --surface-2: #28214e;
-  --border: #574a87;
-  --border-strong: #8474ba;
-  --text: #f4f0ff;
-  --text-muted: #c2b8df;
-  --text-light: #a397c9;
-  --primary: #b49aff;
-  --primary-light: #33285f;
-  --primary-glow: rgba(180, 154, 255, .22);
-  --success-light: #193f49;
-  --warning-light: #45354f;
-  --danger-dark: #ffadb7;
-  --ldd-skin-surface-raised: #34295f;
-  --ldd-skin-accent-ink: #d3c3ff;
-  --ldd-skin-shadow: 0 14px 34px rgba(5, 3, 23, .32);
-  --ldd-skin-shadow-hover: 0 0 0 1px rgba(180, 154, 255, .4), 0 14px 30px rgba(5, 3, 23, .3);
+  --bg: #171925;
+  --surface: #202333;
+  --surface-2: #292d40;
+  --border: #42485f;
+  --border-strong: #606985;
+  --text: #f0f1f6;
+  --text-muted: #b9bdcc;
+  --text-light: #969db3;
+  --primary: #ad9ed6;
+  --primary-dark: #9182bd;
+  --primary-light: #343249;
+  --primary-glow: rgba(173, 158, 214, .15);
+  --success-light: #1d403f;
+  --warning-light: #413b49;
+  --danger-dark: #f0a5af;
+  --ldd-skin-surface-raised: #30354a;
+  --ldd-skin-accent-ink: #c9bee9;
+  --ldd-skin-shadow: 0 12px 30px rgba(5, 6, 18, .24);
+  --ldd-skin-shadow-hover: 0 0 0 1px rgba(173, 158, 214, .26), 0 12px 28px rgba(5, 6, 18, .22);
 }
 
 /* App canvas and global typography. */
@@ -127,7 +129,8 @@ body[data-ldd-web-skin] #inside :is(hr, .divider, .section-divider, .separator, 
   background-color: var(--ldd-skin-line);
 }
 
-/* Shared surface treatment catches legacy white cards without flattening artwork or hero gradients. */
+/* Shared component framing. Surfaces are painted by each component role below,
+   so a dashboard, a reading page and a floating tool do not become identical cards. */
 body[data-ldd-web-skin] #inside :is(
   .ldd-home-dashboard, .ldd-home-tools, .ldd-home-side, .ldd-today-shell,
   .ldd-home-live-card, .ldd-home-action, .ldd-home-stat, .ldd-home-leaderboard,
@@ -154,10 +157,8 @@ body[data-ldd-web-skin] #inside :is(
   .ldd-preview-footer, .profile-modal-box, .profile-avatar-section,
   .ldd-profile-fields-card, .modal-content, .panel-card, .ldd-card
 ) {
-  background-color: var(--ldd-skin-surface) !important;
   border-color: var(--ldd-skin-line) !important;
   color: var(--ldd-skin-ink) !important;
-  box-shadow: var(--ldd-skin-shadow);
 }
 body[data-ldd-web-skin] #inside :is(
   .ldd-home-action, .folder-card, .kid-topic-card, .thcs-unit-card, .news-card,
@@ -165,10 +166,7 @@ body[data-ldd-web-skin] #inside :is(
   .ldd-reading-question, .ldd-listening-lesson, .ldd-listening-exercise,
   .ldd-listening-track-option, .ldd-shop-card, .ldd-home-discovery-card,
   .ldd-wimpy-card, .ldd-comic-translation-box
-) {
-  border-style: solid !important;
-  border-width: 1px !important;
-}
+) { border-style: solid !important; border-width: 1px !important; }
 body[data-ldd-web-skin] #inside :is(
   .ldd-home-action:hover, .folder-card:hover, .kid-topic-card:hover, .thcs-unit-card:hover,
   .news-card:hover, .podcast-card:hover, .ldd-stage-card:hover, .ldd-shop-card:hover,
@@ -615,4 +613,215 @@ body[data-ldd-web-skin] ::selection {
   body[data-ldd-web-skin] #inside :is(.ldd-text-action-menu, .ldd-text-action-dialog section, .ldd-annotation-overlay > section) {
     max-width: calc(100vw - 20px);
   }
+}
+
+
+
+/* ================================================================
+   LDD SKIN EXPERIENCE REFINEMENT
+   Semantic surfaces and calm contrast; never paint every card alike.
+   ================================================================ */
+
+/* Dark palettes use quiet slate undertones with controlled accent color. */
+body[data-ldd-web-skin="cyber-night"] {
+  --skin-panel: #192537;
+  --skin-panel-soft: #222f42;
+  --skin-line: #3c4d62;
+  --skin-hero-a: #29495a;
+  --skin-hero-b: #356879;
+  --skin-chip: #263c49;
+  --skin-chip-ink: #b5e2e4;
+  --game-panel: #192537;
+  --game-panel-soft: #222f42;
+  --game-line: #3c4d62;
+  --game-ink: #edf3f7;
+  --game-muted: #b9c6d3;
+  --game-accent: #72c8d1;
+  --game-accent-strong: #8dd5da;
+  --game-accent-soft: #263c49;
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+  --skin-panel: #202333;
+  --skin-panel-soft: #292d40;
+  --skin-line: #42485f;
+  --skin-hero-a: #3a3a55;
+  --skin-hero-b: #514d6c;
+  --skin-chip: #343249;
+  --skin-chip-ink: #d0c6ed;
+  --game-panel: #202333;
+  --game-panel-soft: #292d40;
+  --game-line: #42485f;
+  --game-ink: #f0f1f6;
+  --game-muted: #b9bdcc;
+  --game-accent: #ad9ed6;
+  --game-accent-strong: #c9bee9;
+  --game-accent-soft: #343249;
+}
+
+/* Main page frame: depth comes from layered tones, not a purple wash. */
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-dashboard {
+  background:
+    radial-gradient(ellipse at 96% 0%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 34%),
+    linear-gradient(145deg, var(--surface), var(--bg)) !important;
+  border: 1px solid var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-actions .ldd-home-action {
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--surface) 94%, var(--primary) 6%),
+    var(--surface)) !important;
+  border: 1px solid var(--ldd-skin-line) !important;
+  color: var(--text) !important;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--text) 5%, transparent) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-action-title { color: var(--text) !important; }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-action-sub { color: var(--text-muted) !important; }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-action-icon {
+  background: var(--primary-light) !important;
+  border: 1px solid var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week {
+  background: linear-gradient(145deg, var(--surface-2), var(--surface)) !important;
+  border: 1px solid var(--ldd-skin-line) !important;
+  box-shadow: 0 7px 20px color-mix(in srgb, var(--text) 5%, transparent) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week h3 { color: var(--text) !important; }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week p { color: var(--text-muted) !important; }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-days::before { background: var(--ldd-skin-line-strong) !important; }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-days b {
+  background: var(--surface) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  color: var(--text-muted) !important;
+  box-shadow: none !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-days .has-activity b {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #fff !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-daily-mission {
+  background: linear-gradient(145deg, var(--surface-2), var(--surface)) !important;
+  border: 1px solid var(--ldd-skin-line) !important;
+  color: var(--text) !important;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--text) 4%, transparent) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-daily-mission:hover {
+  background: var(--surface-2) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-daily-mission-icon,
+body[data-ldd-web-skin] #tab-trang-chu .ldd-daily-mission-goal {
+  background: var(--primary-light) !important;
+  color: var(--ldd-skin-accent-ink) !important;
+  border-color: var(--ldd-skin-line) !important;
+}
+
+/* Entertainment discovery is its own soft panel: readable heading, muted metadata,
+   and individual media cards with theme-aware text. It must never be a white slab. */
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery {
+  background: linear-gradient(145deg, var(--surface-2), var(--surface)) !important;
+  border: 1px solid var(--ldd-skin-line) !important;
+  color: var(--text) !important;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 7%, transparent) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-heading h3 {
+  color: var(--text) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.01em;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-more {
+  background: var(--primary-light) !important;
+  border: 1px solid var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-more:hover {
+  background: color-mix(in srgb, var(--primary-light) 76%, var(--surface)) !important;
+  border-color: var(--primary) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-card {
+  background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface-2) 72%, var(--surface))) !important;
+  border: 1px solid var(--ldd-skin-line) !important;
+  color: var(--text) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--text) 5%, transparent) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-card:hover:not(:disabled) {
+  background: var(--surface) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--primary) 10%, transparent) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-kind {
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-title {
+  color: var(--text) !important;
+  font-weight: 750 !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-description {
+  color: var(--text-muted) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-discovery-arrow {
+  color: var(--ldd-skin-accent-ink) !important;
+}
+
+/* A quiet, intentionally differentiated task hero. Bright color is reserved
+   for the main action; nearby cards stay neutral and calm. */
+body[data-ldd-web-skin="cyber-night"] #tab-trang-chu .ldd-study-next {
+  background:
+    radial-gradient(circle at 88% 4%, rgba(114,200,209,.13), transparent 34%),
+    linear-gradient(125deg, #294553, #35586a) !important;
+  border: 1px solid #567987 !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.16) !important;
+}
+body[data-ldd-web-skin="galaxy-explorer"] #tab-trang-chu .ldd-study-next {
+  background:
+    radial-gradient(circle at 88% 4%, rgba(173,158,214,.14), transparent 34%),
+    linear-gradient(125deg, #3b3a54, #4d4a65) !important;
+  border: 1px solid #65617e !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.17) !important;
+}
+body[data-ldd-web-skin="cyber-night"] #tab-trang-chu .ldd-home-intro,
+body[data-ldd-web-skin="galaxy-explorer"] #tab-trang-chu .ldd-home-intro {
+  box-shadow: 0 10px 24px rgba(0,0,0,.18) !important;
+}
+body[data-ldd-web-skin] #tab-trang-chu .ldd-home-actions .ldd-home-action:hover {
+  border-color: var(--ldd-skin-line-strong) !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 10%, transparent) !important;
+  transform: translateY(-2px);
+}
+
+/* Other dark-skin learning areas: use two surface depths instead of one flat fill. */
+body[data-ldd-web-skin="cyber-night"] #inside :is(
+  .ldd-stage-lab, .ldd-lab-card, .ldd-reading-passage, .ldd-writing-brief,
+  .ldd-writing-prompts, .ldd-listening-bank, .ldd-listening-lesson,
+  .ldd-listening-exercise, .grammar-panel, .question-card, .ctest-question,
+  .exam-question, .ldd-note-card, .ldd-exam-inline-sheet
+),
+body[data-ldd-web-skin="galaxy-explorer"] #inside :is(
+  .ldd-stage-lab, .ldd-lab-card, .ldd-reading-passage, .ldd-writing-brief,
+  .ldd-writing-prompts, .ldd-listening-bank, .ldd-listening-lesson,
+  .ldd-listening-exercise, .grammar-panel, .question-card, .ctest-question,
+  .exam-question, .ldd-note-card, .ldd-exam-inline-sheet
+) {
+  background: linear-gradient(150deg, var(--surface), var(--surface-2)) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--text) !important;
+}
+body[data-ldd-web-skin="cyber-night"] #inside :is(
+  .ldd-reading-question, .ldd-listening-question, .ldd-listening-followup,
+  .ldd-listening-fill-grid, .ldd-listening-check-grid, .ldd-writing-live-stats
+),
+body[data-ldd-web-skin="galaxy-explorer"] #inside :is(
+  .ldd-reading-question, .ldd-listening-question, .ldd-listening-followup,
+  .ldd-listening-fill-grid, .ldd-listening-check-grid, .ldd-writing-live-stats
+) {
+  background: var(--surface-2) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--text) !important;
+}
+
+/* Light skins retain paper-like surfaces and stronger but quiet edges. */
+body[data-ldd-web-skin="pink-dream"] #tab-trang-chu .ldd-home-discovery,
+body[data-ldd-web-skin="sky-paradise"] #tab-trang-chu .ldd-home-discovery,
+body[data-ldd-web-skin="nature-forest"] #tab-trang-chu .ldd-home-discovery {
+  background: linear-gradient(145deg, var(--surface-2), var(--surface)) !important;
 }
