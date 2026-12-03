@@ -226,7 +226,6 @@
   margin: 48px 0 2px 12px;
   object-fit: contain;
   object-position: right bottom;
-  transform: translateY(50px);
   shape-outside: margin-box;
   pointer-events: none;
   user-select: none;
@@ -244,7 +243,7 @@
   margin-top: 8px;
 }
 /* Hide the decorative mascot on phones and compact tablet-sized layouts. */
-@media (max-width: 900px) {
+@media (max-width: 767px) {
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
     display: none !important;
   }
