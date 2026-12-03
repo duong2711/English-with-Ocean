@@ -1,0 +1,41 @@
+name: Web Skin Theme Contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.css"
+      - "index.html"
+      - "ldd-ui-upgrade.js"
+      - "tests/web-skin-contract.test.cjs"
+      - "tests/grade7-book-tests.test.cjs"
+      - "docs/WEB-SKIN-THEME-CONTRACT.md"
+      - ".github/workflows/web-skin-theme-contract.yml"
+  pull_request:
+    paths:
+      - "**/*.css"
+      - "index.html"
+      - "ldd-ui-upgrade.js"
+      - "tests/web-skin-contract.test.cjs"
+      - "tests/grade7-book-tests.test.cjs"
+      - "docs/WEB-SKIN-THEME-CONTRACT.md"
+      - ".github/workflows/web-skin-theme-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  theme-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify semantic theme and color contrast
+        run: node --test tests/web-skin-contract.test.cjs
+      - name: Verify Grade 7 exam structure
+        run: node --test tests/grade7-book-tests.test.cjs
