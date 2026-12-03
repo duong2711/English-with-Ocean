@@ -520,7 +520,7 @@
             '<div class="ldd-study-week-layout">' +
                 '<div class="ldd-study-week-activity">' +
                     '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
-                    '<p class="ldd-study-streak-hint">Hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA mỗi ngày là được rồi.</p>' +
+                    '<p class="ldd-study-streak-hint">Hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA mỗi ngày.</p>' +
                 '</div>' +
                 '<div class="ldd-study-streak-head">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
