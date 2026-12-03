@@ -27,10 +27,11 @@
   .day.today .dot{outline:2px solid #1769c2;outline-offset:2px}
   .hint{margin:0;color:var(--muted);font-size:12px;line-height:1.45;text-align:center}
   .streak{min-width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 0}
-  .number-wrap{position:relative;isolation:isolate;display:inline-grid;place-items:center;width:max-content;min-width:1.2em;max-width:100%;min-height:76px;padding:0 .12em}
-  .number-wrap::before{content:"";position:absolute;z-index:-2;inset:12% -.12em 2%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,126,26,.30),rgba(255,180,48,.11) 46%,transparent 72%);filter:blur(8px);animation:heat 2.1s ease-in-out infinite alternate}
-  .number-wrap::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:7%;height:38%;background:radial-gradient(ellipse at 10% 100%,#ff9d23 0 13%,transparent 15%),radial-gradient(ellipse at 28% 100%,#ffd35c 0 17%,transparent 19%),radial-gradient(ellipse at 48% 100%,#ff7a20 0 15%,transparent 17%),radial-gradient(ellipse at 68% 100%,#ffc34a 0 17%,transparent 19%),radial-gradient(ellipse at 90% 100%,#ff8b25 0 13%,transparent 15%);filter:blur(2px);opacity:.82;transform-origin:50% 100%;animation:flame 1.25s ease-in-out infinite alternate}
-  .number{display:block;position:relative;width:max-content;max-width:100%;white-space:nowrap;font-size:64px;font-weight:950;line-height:.9;letter-spacing:-.075em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff0a1 0%,#ffc43d 26%,#ff8624 58%,#e54a22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(255,151,36,.23);filter:drop-shadow(0 2px 0 rgba(151,66,18,.26)) drop-shadow(0 0 10px rgba(255,133,34,.23));animation:number-flicker 2.4s ease-in-out infinite}
+  .number-wrap{position:relative;isolation:isolate;display:inline-grid;place-items:center;width:max-content;min-width:1.2em;max-width:100%;min-height:76px;padding:0 .12em;--flame-size:27px}
+  .number-wrap::before{content:"";position:absolute;z-index:-1;inset:18% -10% 4%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,138,45,.17),rgba(255,190,92,.08) 48%,transparent 74%);filter:blur(9px);animation:ember-glow 3s ease-in-out infinite alternate}
+  .number{display:block;position:relative;width:max-content;max-width:100%;white-space:nowrap;font-size:64px;font-weight:950;line-height:.9;letter-spacing:-.075em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#ffd978 0%,#ffad45 38%,#ed6a32 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.7px rgba(194,88,35,.16);filter:drop-shadow(0 1px 1px rgba(146,67,30,.14)) drop-shadow(0 0 7px rgba(255,137,60,.19))}
+  .streak-flame{position:absolute;z-index:2;top:-2px;right:calc(var(--flame-size)*-.42);width:var(--flame-size);height:calc(var(--flame-size)*1.25);overflow:visible;transform-origin:50% 100%;filter:drop-shadow(0 2px 3px rgba(222,104,35,.22));animation:flame-dance 1.8s ease-in-out infinite alternate}
+  .streak-flame .outer{fill:url(#streak-fire-outer)}.streak-flame .inner{fill:url(#streak-fire-inner)}
   .label{font-size:12px;line-height:1.2;font-weight:850;color:#a85b27;white-space:nowrap}
   .layout.is-wide-count{grid-template-columns:minmax(0,1fr);gap:12px}
   .layout.is-wide-count .streak{flex-direction:row;gap:10px;width:100%;padding:0}
@@ -78,8 +79,7 @@
         </div>
         <p class="hint">Hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA mỗi ngày.</p>
       </div>
-      <div class="streak"><div class="number-wrap"><strong class="number" id="streak-number">12</strong></div><span class="label">day streak!</span></div>
-    </div>
+      <div class="streak"><div class="number-wrap"><strong class="number" id="streak-number">12</strong><svg class="streak-flame" viewBox="0 0 36 44" aria-hidden="true"><defs><linearGradient id="streak-fire-outer" x1="18" y1="0" x2="18" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#FFC85A"/><stop offset=".48" stop-color="#FF8B36"/><stop offset="1" stop-color="#E85A32"/></linearGradient><linearGradient id="streak-fire-inner" x1="18" y1="16" x2="18" y2="41" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF1A8"/><stop offset="1" stop-color="#FFB842"/></linearGradient></defs><path class="outer" d="M19.2 1.8c1.1 7.1 9.8 10.5 12.1 19.1 2.5 9.3-3.4 19.7-13.1 20.4C8.4 42 2.2 35.4 3.1 26.2c.6-6.2 4.5-10.1 8.1-15.4.3 5.1 2.1 7.2 4 8.7C18.1 15.4 19 9.3 19.2 1.8Z"/><path class="inner" d="M19 20.2c.1 4.1 5.1 7.1 5.1 12.1 0 4.4-2.8 7.5-6.4 7.5-4 0-6.6-3.1-6.4-7.2.2-3.8 3.1-6.1 4.5-9.6.7 1.7 1.8 2.8 3.2 3.6.5-2.2.5-4.2 0-6.4Z"/></svg></div><span class="label">day streak!</span></div>    </div>
   </section>
   <p class="note">Thử từ 0 đến số rất dài. Khi số có từ 3 chữ số (hoặc màn hình rất hẹp), bộ đếm tự chuyển sang hàng riêng để không ép hoặc đè lên thanh 7 ngày. Ngọn lửa tự giãn theo độ rộng của con số.</p>
 </main>
@@ -89,24 +89,23 @@
   const number=document.getElementById('streak-number');
   const layout=document.getElementById('streak-layout');
   function fitCount(){
-    if(!layout.classList.contains('is-wide-count')){
-      number.style.fontSize='64px';
-      return;
-    }
-    number.style.fontSize='64px';
+    const wrap=layout.querySelector('.number-wrap');
     const label=layout.querySelector('.label');
-    const available=Math.max(24,layout.clientWidth-label.getBoundingClientRect().width-18);
-    const canvas=document.createElement('canvas');
-    const ctx=canvas.getContext('2d');
-    const font=getComputedStyle(number);
-    ctx.font=font.fontWeight+' 64px '+font.fontFamily;
-    const measured=ctx.measureText(number.textContent).width;
-    if(measured>available){
-      number.style.fontSize=Math.max(6,64*available/measured)+'px';
+    number.style.fontSize='64px';
+    if(layout.classList.contains('is-wide-count')){
+      const available=Math.max(24,layout.clientWidth-label.getBoundingClientRect().width-18);
+      const canvas=document.createElement('canvas');
+      const ctx=canvas.getContext('2d');
+      const font=getComputedStyle(number);
+      ctx.font=font.fontWeight+' 64px '+font.fontFamily;
+      const measured=ctx.measureText(number.textContent).width;
+      if(measured>available) number.style.fontSize=Math.max(6,64*available/measured)+'px';
     }
+    const finalSize=parseFloat(number.style.fontSize)||64;
+    wrap.style.setProperty('--flame-size',Math.max(9,Math.min(27,finalSize*.42))+'px');
   }
   function setCount(raw){
-    const digits=String(raw).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')||'0';
+    const digits=String(raw).replace(/[^0-9]/g,'').replace(/^0+(?=\\d)/,'')||'0';
     number.textContent=digits;
     layout.classList.toggle('is-wide-count',digits.length>=3);
     requestAnimationFrame(fitCount);
