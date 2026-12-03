@@ -8,6 +8,8 @@ on:
       - "index.html"
       - "ldd-ui-upgrade.js"
       - "tests/web-skin-contract.test.cjs"
+      - "ldd-shop.js"
+      - "ldd-shop.css"
       - "tests/grade7-book-tests.test.cjs"
       - "docs/WEB-SKIN-THEME-CONTRACT.md"
       - ".github/workflows/web-skin-theme-contract.yml"
