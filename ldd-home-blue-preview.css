@@ -20,6 +20,8 @@ body.ldd-home-blue-preview-active {
 /* Desktop shell: sidebar + simple top bar. The original navigation stays in
    the DOM so the site's existing routing and active-state code keep working. */
 @media (min-width: 1100px) {
+  #ldd-home-preview-sidebar { display: none !important; }
+  body.ldd-home-blue-preview-active #ldd-home-preview-sidebar { display: flex !important; }
   body.ldd-home-blue-preview-active {
     padding: calc(var(--banner-h) + 82px) 22px calc(var(--footer-h) + 18px) 254px !important;
     background: #f3f7fc !important;
@@ -610,6 +612,10 @@ body.ldd-home-blue-preview-active #tab-trang-chu .ldd-home-leaderboard {
 @media (max-width: 1099px) {
   #ldd-home-preview-sidebar,
   #ldd-home-preview-search {
+    display: none !important;
+  }
+  body.ldd-home-blue-preview-active #ldd-home-preview-sidebar,
+  body.ldd-home-blue-preview-active #ldd-home-preview-search {
     display: none !important;
   }
   body.ldd-home-blue-preview-active {
