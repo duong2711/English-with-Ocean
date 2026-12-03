@@ -1478,8 +1478,8 @@ body[data-ldd-web-skin="pink-dream"] #tab-trang-chu .ldd-home-intro,
 body[data-ldd-web-skin="sky-paradise"] #tab-trang-chu .ldd-home-intro,
 body[data-ldd-web-skin="nature-forest"] #tab-trang-chu .ldd-home-intro {
   background:
-    radial-gradient(circle at 88% 8%, rgba(255,255,255,.16), transparent 26%),
-    radial-gradient(circle at 10% 100%, rgba(255,255,255,.10), transparent 34%),
+    radial-gradient(circle at 88% 8%, rgba(255,255,255,.05), transparent 26%),
+    radial-gradient(circle at 10% 100%, rgba(255,255,255,.03), transparent 34%),
     linear-gradient(125deg, var(--skin-hero-a), var(--skin-hero-b)) !important;
   border-color: color-mix(in srgb, var(--skin-hero-ink) 28%, transparent) !important;
   color: var(--skin-hero-ink) !important;
