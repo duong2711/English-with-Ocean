@@ -175,6 +175,20 @@
   function buildHomeDecorations() {
     const home = document.getElementById('tab-trang-chu');
     if (!home) return false;
+    const actionIcons = {
+      'tab-tu-vung': '📚',
+      'tab-ngu-phap': '🎓',
+      'tab-giai-tri': '🎮',
+      'tab-kiem-tra': '📋'
+    };
+    home.querySelectorAll('.ldd-home-action[data-ldd-target]').forEach(function (card) {
+      const glyph = card.querySelector('.ldd-home-action-icon');
+      const value = actionIcons[card.dataset.lddTarget];
+      if (glyph && value && glyph.dataset.previewIllustrated !== '1') {
+        glyph.textContent = value;
+        glyph.dataset.previewIllustrated = '1';
+      }
+    });
     const intro = home.querySelector('.ldd-home-intro');
     if (intro && !intro.querySelector('.ldd-preview-student')) {
       const student = document.createElement('img');
