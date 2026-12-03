@@ -1961,7 +1961,7 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-mascot .ldd-compan
 }
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-calendar-art { display:none!important; }
 @media (max-width:670px) {
-  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding:14px 13px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding:16px 15px!important; }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout {
     grid-template-columns:minmax(0,1fr)!important;
     grid-template-rows:auto auto auto!important;
@@ -2103,7 +2103,7 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number {
 /* Study Week: progress left, stacked streak counter right.
    Restore the original owl in its task-card companion. */
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week {
-  padding:18px!important; min-height:0!important;
+  padding:20px!important; min-height:0!important;
 }
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout {
   display:grid!important;
@@ -2165,7 +2165,7 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-activity {
   display:flex!important;
   flex-direction:column!important;
   min-width:0!important;
-  gap:8px!important;
+  gap:6px!important;
 }
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-activity .ldd-study-days {
   grid-area:auto!important;
@@ -2181,14 +2181,16 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-streak-
   font-size:11px!important;
   font-weight:550!important;
   line-height:1.35!important;
-  text-align:left!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
   overflow-wrap:anywhere!important;
 }
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-streak-hint::before {
   display:none!important; content:none!important;
 }
 @media (max-width:670px) {
-  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-activity { gap:7px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-activity { gap:5px!important; }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-streak-hint {
     font-size:10px!important; line-height:1.35!important;
   }
