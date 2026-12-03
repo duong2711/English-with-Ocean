@@ -181,3 +181,150 @@ body:has(#tab-kiem-tra.active #ldd-school-exams-panel:not([hidden]) #ldd-mlh7-te
 #ldd-school-exams-panel .ldd-mlh7-graded-item.ldd-mlh7-wrong{
   border-left:3px solid #c68a53;background:rgba(220,140,65,.055);
 }
+
+
+/* Theme-safe exam surfaces. All colors resolve from the active Web Skin.
+   Keep the original scanned PDF itself untouched; only its surrounding UI is themed. */
+body[data-ldd-web-skin] #ldd-school-exams-panel {
+  --card-bg: var(--ldd-color-surface);
+  --hover-bg: var(--ldd-color-surface-subtle);
+  --border-color: var(--ldd-color-border);
+  --text-color: var(--ldd-color-text);
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-head h2, .ldd-mlh7-source h3,
+  .ldd-mlh7-section h3, .ldd-mlh7-question legend,
+  .ldd-mlh7-letter, .ldd-mlh7-option-text,
+  .ldd-mlh7-match-choices, .ldd-mlh7-graded-section h3,
+  .ldd-mlh7-review-item h4
+) {
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-intro, .ldd-mlh7-save-status, .ldd-mlh7-empty,
+  .ldd-mlh7-book-answer, .ldd-mlh7-ocr-warning,
+  .ldd-mlh7-solution, .ldd-mlh7-review-item p
+) {
+  color: var(--ldd-color-text-secondary) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-folder, .ldd-mlh7-unit, .ldd-mlh7-section,
+  .ldd-mlh7-source, .ldd-mlh7-empty, .ldd-mlh7-graded-solutions,
+  .ldd-mlh7-student-answer-annotations
+) {
+  background: var(--ldd-color-surface) !important;
+  color: var(--ldd-color-text) !important;
+  border-color: var(--ldd-color-border) !important;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--ldd-color-text) 5%, transparent) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-question {
+  border-top-color: var(--ldd-color-border) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-option, .ldd-mlh7-match-choices,
+  .ldd-mlh7-passage, .ldd-mlh7-student-answer,
+  .ldd-mlh7-ocr, .ldd-mlh7-teacher-feedback,
+  .ldd-mlh7-graded-item, .ldd-mlh7-grade-select,
+  .ldd-mlh7-teacher-comment, .ldd-mlh7-answer,
+  .ldd-mlh7-select
+) {
+  background: var(--ldd-color-surface-subtle) !important;
+  color: var(--ldd-color-text) !important;
+  border-color: var(--ldd-color-border) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-option {
+  border: 1px solid var(--ldd-color-border) !important;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-option:hover {
+  background: var(--ldd-color-surface-raised) !important;
+  border-color: var(--ldd-color-border-strong) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-option:has(input:checked) {
+  background: var(--ldd-color-accent-soft-bg) !important;
+  border-color: var(--ldd-color-border-focus) !important;
+  box-shadow: 0 0 0 2px var(--ldd-color-focus-ring) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-option input {
+  accent-color: var(--primary) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-answer, .ldd-mlh7-select, .ldd-mlh7-grade-select,
+  .ldd-mlh7-teacher-comment
+) {
+  background: var(--ldd-color-control-bg) !important;
+  color: var(--ldd-color-control-text) !important;
+  border: 1px solid var(--ldd-color-control-border) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-answer, .ldd-mlh7-select, .ldd-mlh7-grade-select,
+  .ldd-mlh7-teacher-comment
+)::placeholder {
+  color: var(--ldd-color-control-placeholder) !important;
+  opacity: 1 !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-answer, .ldd-mlh7-select, .ldd-mlh7-grade-select,
+  .ldd-mlh7-teacher-comment
+):focus {
+  border-color: var(--ldd-color-border-focus) !important;
+  box-shadow: 0 0 0 3px var(--ldd-color-focus-ring) !important;
+  outline: none !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-back,
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-secondary,
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-source-link {
+  background: var(--ldd-color-accent-soft-bg) !important;
+  color: var(--ldd-color-accent-soft-text) !important;
+  border: 1px solid var(--ldd-color-border-strong) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel :is(
+  .ldd-mlh7-primary
+) {
+  background: var(--ldd-color-accent-bg) !important;
+  color: var(--ldd-color-on-accent) !important;
+  border: 1px solid var(--ldd-color-accent-border) !important;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--primary) 18%, transparent) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-primary:hover {
+  filter: brightness(1.06);
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-score {
+  color: var(--ldd-color-link) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-solution.ldd-mlh7-right,
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-graded-item.ldd-mlh7-right {
+  background: var(--ldd-color-success-bg) !important;
+  color: var(--ldd-color-success-text) !important;
+  border-left-color: var(--ldd-color-success-border) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-solution.ldd-mlh7-wrong,
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-graded-item.ldd-mlh7-wrong {
+  background: var(--ldd-color-warning-bg) !important;
+  color: var(--ldd-color-warning-text) !important;
+  border-left-color: var(--ldd-color-warning-border) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-teacher-feedback {
+  background: var(--ldd-color-surface-subtle) !important;
+  color: var(--ldd-color-text) !important;
+  border-left-color: var(--ldd-color-border-focus) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-student-answer-annotations::before {
+  color: var(--ldd-color-text-secondary) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-teacher-mark {
+  color: var(--ldd-color-link) !important;
+}
+body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-pdf-container {
+  background: var(--ldd-color-surface-inset) !important;
+  border-color: var(--ldd-color-border) !important;
+}
+/* Deliberately leave .ldd-mlh7-pdf-frame white: it displays the original scanned book page. */
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-ldd-web-skin] #ldd-school-exams-panel .ldd-mlh7-option {
+    transition: none !important;
+  }
+}
