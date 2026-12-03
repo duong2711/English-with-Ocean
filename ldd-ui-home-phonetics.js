@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-week-streak-hint10');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-week-streak-hint10');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-week-streak-hint11');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-week-streak-hint11');
     }
 
     function ensureStyle(id, href) {
