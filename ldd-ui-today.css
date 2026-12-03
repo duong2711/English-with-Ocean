@@ -870,7 +870,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
     #tab-trang-chu .ldd-study-week::after {
         display: block !important;
         z-index: 1;
-        content: "✓  ✓\\A ✓  ✓";
+        content: "✓  ✓\A ✓  ✓";
         white-space: pre;
         right: 25px;
         top: 61px;
