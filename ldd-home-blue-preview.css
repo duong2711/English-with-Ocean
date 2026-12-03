@@ -1280,10 +1280,12 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     font-size: 11.5px !important;
     line-height: 1.4 !important;
     margin: 4px 0 7px !important;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden !important;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: initial !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-preview-student {
     right: -1px !important;
@@ -1397,7 +1399,7 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     box-sizing: border-box !important;
     min-width: 0 !important;
     min-height: 178px !important;
-    height: 178px !important;
+    height: auto !important;
     padding: 17px 19px !important;
     border-radius: 16px !important;
     box-shadow: 0 2px 8px rgba(33,77,126,.05) !important;
@@ -1845,7 +1847,12 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-tip {
     font-size: 10.5px !important;
-    -webkit-line-clamp: 3 !important;
+    -webkit-line-clamp: unset !important;
+    -webkit-box-orient: initial !important;
+    display: block !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
   }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-primary,
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-mission-grid {
