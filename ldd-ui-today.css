@@ -1692,3 +1692,16 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
   #tab-trang-chu .ldd-study-week-activity { gap:5px!important; }
   #tab-trang-chu .ldd-study-week .ldd-study-streak-hint { font-size:10px!important; line-height:1.35!important; }
 }
+
+
+/* Final hard override: center the streak guidance text under the weekly progress row. */
+#tab-trang-chu .ldd-study-week .ldd-study-week-activity > p.ldd-study-streak-hint {
+  display:block!important;
+  align-self:stretch!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+}
