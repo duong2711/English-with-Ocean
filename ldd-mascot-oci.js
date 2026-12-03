@@ -213,6 +213,22 @@
         mascot.setAttribute('aria-hidden','true');
         mascot.decoding='async';
         mascot.loading='lazy';
+        // The decorative companion is desktop-only. Enforce this at the
+        // element itself so late-loaded or overridden styles cannot reveal it.
+        const compactMascotQuery=window.matchMedia('(max-width: 900px)');
+        function syncMascotVisibility(){
+            if(compactMascotQuery.matches){
+                mascot.style.setProperty('display','none','important');
+            }else{
+                mascot.style.removeProperty('display');
+            }
+        }
+        syncMascotVisibility();
+        if(compactMascotQuery.addEventListener){
+            compactMascotQuery.addEventListener('change',syncMascotVisibility);
+        }else if(compactMascotQuery.addListener){
+            compactMascotQuery.addListener(syncMascotVisibility);
+        }
         // Original transparent PNG artwork supplied by the site owner (Backblaze B2).
         // Keep full-resolution source files; CSS scales them with object-fit: contain.
         const defaultMascot='https://f005.backblazeb2.com/file/lddenglish/b60b6190-93e6-4bd5-b197-9a1da90c5ce9.png';
