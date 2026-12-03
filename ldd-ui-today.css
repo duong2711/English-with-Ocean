@@ -1476,3 +1476,16 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
     margin-bottom:0!important;
   }
 }
+
+
+/* Final alignment fix: on narrow screens align the streak text with
+   the centre of the first weekday marker instead of centring the text. */
+@media (max-width:670px) {
+  #tab-trang-chu .ldd-study-week-layout { row-gap:4px!important; }
+  #tab-trang-chu .ldd-study-streak-head {
+    justify-content:flex-start!important;
+    padding-left:calc(100% / 14)!important;
+    margin:0!important;
+    box-sizing:border-box!important;
+  }
+}
