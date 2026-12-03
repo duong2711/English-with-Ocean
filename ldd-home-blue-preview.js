@@ -1,4 +1,4 @@
-/* LDD English — preview shell for the blue home dashboard.
+/* LDD English — site-wide blue theme preview shell.
    No learning, scoring, authentication, or account logic is changed. */
 (function () {
   'use strict';
@@ -145,7 +145,7 @@
     wrap.appendChild(icon('search'));
     const input = document.createElement('input');
     input.type = 'search';
-    input.placeholder = 'Tìm nhanh mục học tập...';
+    input.placeholder = 'Tìm mục học tập trong menu...';
     input.autocomplete = 'off';
     input.setAttribute('aria-label', 'Tìm nhanh mục học tập');
     wrap.appendChild(input);
@@ -212,11 +212,21 @@
   }
 
   function syncLayout() {
-    const home = document.getElementById('tab-trang-chu');
+    // Keep the redesigned application shell across every authenticated section.
+    // Only the home-dashboard card rules are scoped to #tab-trang-chu.
     const active = activePanel();
-    const show = loggedIn() && !!home && !!active && active.id === 'tab-trang-chu';
-    document.body.classList.toggle('ldd-home-blue-preview-active', show);
+    const show = loggedIn() && !!active;
+    document.body.classList.toggle('ldd-blue-app-theme-active', show);
     syncNavState();
+    const sidebar = document.getElementById('ldd-home-preview-sidebar');
+    if (sidebar && active) {
+      sidebar.querySelectorAll('.ldd-preview-group').forEach(function (group) {
+        const containsCurrent = !!group.querySelector(
+          '[data-ldd-preview-target="' + active.id + '"]'
+        );
+        if (containsCurrent) group.open = true;
+      });
+    }
   }
 
   function observe() {
