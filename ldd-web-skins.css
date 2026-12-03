@@ -4,7 +4,7 @@
 
 body[data-ldd-web-skin="pink-dream"] {
   color-scheme: light;
-  --primary:#e84d9b; --primary-dark:#bd347c; --primary-light:#fff0f7; --primary-glow:rgba(232,77,155,.18);
+  --primary:#d5317f; --primary-dark:#a82364; --primary-light:#fff0f7; --primary-glow:rgba(232,77,155,.18);
   --success:#22a879; --success-dark:#16845e; --success-light:#e5fbf2;
   --warning-light:#fff4d9; --bg:#fff4fa; --surface:#fffafd; --surface-2:#fff0f7;
   --border:#f5d8e8; --border-strong:#efb4d2; --text:#49243c; --text-muted:#8b667d; --text-light:#b99cac;
