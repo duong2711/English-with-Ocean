@@ -1,0 +1,450 @@
+/* LDD English — universal Web Skin consistency layer.
+   Loaded after the app stylesheets. Visual-only: no navigation, state or scoring changes. */
+
+body[data-ldd-web-skin] {
+  --ldd-skin-bg: var(--bg);
+  --ldd-skin-surface: var(--surface);
+  --ldd-skin-surface-soft: var(--surface-2);
+  --ldd-skin-surface-raised: var(--surface);
+  --ldd-skin-line: var(--border);
+  --ldd-skin-line-strong: var(--border-strong);
+  --ldd-skin-ink: var(--text);
+  --ldd-skin-muted: var(--text-muted);
+  --ldd-skin-subtle: var(--text-light);
+  --ldd-skin-accent-ink: var(--primary-dark);
+  --ldd-skin-shadow: 0 10px 28px color-mix(in srgb, var(--text) 9%, transparent);
+  --ldd-skin-shadow-hover: 0 14px 32px color-mix(in srgb, var(--primary) 15%, transparent);
+  color-scheme: light;
+  background-color: var(--ldd-skin-bg) !important;
+  color: var(--ldd-skin-ink) !important;
+  accent-color: var(--primary);
+  scrollbar-color: var(--ldd-skin-line-strong) var(--ldd-skin-surface-soft);
+}
+
+/* Each skin has its own contrast-safe surface, text and border scale. */
+body[data-ldd-web-skin="pink-dream"] {
+  --bg: #fff5fa;
+  --surface: #fffafd;
+  --surface-2: #fff1f7;
+  --border: #edcfe0;
+  --border-strong: #dba9c6;
+  --text: #48263d;
+  --text-muted: #79566e;
+  --text-light: #9b7b90;
+  --ldd-skin-surface-raised: #fff;
+  --ldd-skin-accent-ink: #a52d70;
+  --ldd-skin-shadow: 0 10px 26px rgba(128, 51, 96, .09);
+}
+body[data-ldd-web-skin="sky-paradise"] {
+  --bg: #f0f8ff;
+  --surface: #fff;
+  --surface-2: #f3f9ff;
+  --border: #cfe4f5;
+  --border-strong: #a4c9e7;
+  --text: #183b60;
+  --text-muted: #587896;
+  --text-light: #809bb5;
+  --ldd-skin-surface-raised: #fff;
+  --ldd-skin-accent-ink: #1766ad;
+  --ldd-skin-shadow: 0 10px 26px rgba(40, 104, 160, .085);
+}
+body[data-ldd-web-skin="nature-forest"] {
+  --bg: #f2f6eb;
+  --surface: #fffef8;
+  --surface-2: #f3f6eb;
+  --border: #d2ddc6;
+  --border-strong: #b4c5a5;
+  --text: #293e2f;
+  --text-muted: #64745f;
+  --text-light: #879780;
+  --ldd-skin-surface-raised: #fffefb;
+  --ldd-skin-accent-ink: #286b42;
+  --ldd-skin-shadow: 0 10px 26px rgba(59, 90, 53, .085);
+}
+body[data-ldd-web-skin="cyber-night"] {
+  color-scheme: dark;
+  --bg: #090d20;
+  --surface: #121b36;
+  --surface-2: #192544;
+  --border: #3b4d76;
+  --border-strong: #5874a3;
+  --text: #edf5ff;
+  --text-muted: #b5c4df;
+  --text-light: #91a5c9;
+  --primary: #32d8f5;
+  --primary-light: #202e52;
+  --primary-glow: rgba(50, 216, 245, .2);
+  --success-light: #173e3c;
+  --warning-light: #40364b;
+  --danger-dark: #ff9ca7;
+  --ldd-skin-surface-raised: #202d4e;
+  --ldd-skin-accent-ink: #75eaff;
+  --ldd-skin-shadow: 0 14px 32px rgba(0, 0, 0, .27);
+  --ldd-skin-shadow-hover: 0 0 0 1px rgba(50, 216, 245, .36), 0 12px 28px rgba(0, 0, 0, .24);
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+  color-scheme: dark;
+  --bg: #100d25;
+  --surface: #1e193d;
+  --surface-2: #28214e;
+  --border: #4a3d78;
+  --border-strong: #6b58a2;
+  --text: #f4f0ff;
+  --text-muted: #c2b8df;
+  --text-light: #a397c9;
+  --primary: #b49aff;
+  --primary-light: #33285f;
+  --primary-glow: rgba(180, 154, 255, .22);
+  --success-light: #193f49;
+  --warning-light: #45354f;
+  --danger-dark: #ffadb7;
+  --ldd-skin-surface-raised: #34295f;
+  --ldd-skin-accent-ink: #d3c3ff;
+  --ldd-skin-shadow: 0 14px 34px rgba(5, 3, 23, .32);
+  --ldd-skin-shadow-hover: 0 0 0 1px rgba(180, 154, 255, .4), 0 14px 30px rgba(5, 3, 23, .3);
+}
+
+/* App canvas and global typography. */
+body[data-ldd-web-skin] :is(#inside, .main-tab-content, #site-footer) {
+  color: var(--ldd-skin-ink);
+}
+body[data-ldd-web-skin] #inside :is(h1, h2, h3, h4, h5, h6, legend, .title, .section-title, .panel-title) {
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(label, small, .muted, .hint, .description, .sub, .text-muted, .helper-text, .field-hint, .empty-state, .form-help) {
+  color: var(--ldd-skin-muted) !important;
+}
+body[data-ldd-web-skin] #inside a:not(.header-logo):not(.ldd-shop-btn) {
+  color: var(--ldd-skin-accent-ink);
+  text-decoration-color: color-mix(in srgb, var(--ldd-skin-accent-ink) 38%, transparent);
+}
+body[data-ldd-web-skin="cyber-night"] #inside a:not(.header-logo):not(.ldd-shop-btn),
+body[data-ldd-web-skin="galaxy-explorer"] #inside a:not(.header-logo):not(.ldd-shop-btn) {
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(hr, .divider, .section-divider, .separator, .border-top, .border-bottom) {
+  border-color: var(--ldd-skin-line) !important;
+  background-color: var(--ldd-skin-line);
+}
+
+/* Shared surface treatment catches legacy white cards without flattening artwork or hero gradients. */
+body[data-ldd-web-skin] #inside :is(
+  .ldd-home-dashboard, .ldd-home-tools, .ldd-home-side, .ldd-today-shell,
+  .ldd-home-live-card, .ldd-home-action, .ldd-home-stat, .ldd-home-leaderboard,
+  .folder-card, .kid-topic-card, .thcs-unit-card, .news-card, .podcast-card,
+  .ldd-stage-card, .ldd-stage-lab, .ldd-lab-card, .ldd-focus-panel,
+  .ldd-reading-passage, .ldd-reading-question, .ldd-writing-brief, .ldd-writing-prompts,
+  .ldd-listening-bank, .ldd-listening-lesson, .ldd-listening-exercise,
+  .ldd-listening-audio-card, .ldd-listening-reference-player, .ldd-listening-exercise-player,
+  .ldd-listening-track-picker, .ldd-listening-track-options, .ldd-listening-track-option,
+  .ldd-listening-mcq-question, .ldd-listening-word-bank, .ldd-listening-dialogue,
+  .ldd-listening-result-detail, .ldd-listening-stage-result, .ldd-listening-mcq-set,
+  .ldd-skill-hero, .ldd-skill-identity, .ldd-roadmap-control-panel, .ldd-placement-dialog,
+  .ldd-placement-question, .ldd-placement-result, .ldd-placement-recommendations,
+  .grammar-panel, .question-card, .ctest-question, .exam-question, .ldd-note-card,
+  .ldd-test-hero, .ldd-exam-inline-sheet, .ldd-game-grammar-field,
+  .ldd-ent-upload-dialog, .ldd-ent-upload-header, .ldd-wimpy-card, .ldd-wimpy-reader,
+  .ldd-wimpy-reader-header, .ldd-wimpy-controls, .ldd-wimpy-viewport,
+  .ldd-wimpy-translation, .ldd-comic-translation-box, .ldd-comic-translation-pane,
+  .ldd-comic-reading-pane, .ldd-comic-study-layout, .ldd-comic-swipe-guide,
+  .ldd-shop-card, .ldd-shop-toolbar, .ldd-shop-category, .ldd-shop-admin-panel,
+  .ldd-ux-learning-shortcuts, .ldd-ux-more-missions, .ldd-ux-completed-details,
+  .ldd-ux-card, .ldd-home-discovery, .ldd-home-discovery-card,
+  .ldd-preview-group, .ldd-preview-subnav, .ldd-preview-nav-item,
+  .ldd-preview-footer, .profile-modal-box, .profile-avatar-section,
+  .ldd-profile-fields-card, .modal-content, .panel-card, .ldd-card
+) {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+  box-shadow: var(--ldd-skin-shadow);
+}
+body[data-ldd-web-skin] #inside :is(
+  .ldd-home-action, .folder-card, .kid-topic-card, .thcs-unit-card, .news-card,
+  .podcast-card, .ldd-stage-card, .ldd-lab-card, .ldd-focus-panel,
+  .ldd-reading-question, .ldd-listening-lesson, .ldd-listening-exercise,
+  .ldd-listening-track-option, .ldd-shop-card, .ldd-home-discovery-card,
+  .ldd-wimpy-card, .ldd-comic-translation-box
+) {
+  border-style: solid !important;
+  border-width: 1px !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .ldd-home-action:hover, .folder-card:hover, .kid-topic-card:hover, .thcs-unit-card:hover,
+  .news-card:hover, .podcast-card:hover, .ldd-stage-card:hover, .ldd-shop-card:hover,
+  .ldd-home-discovery-card:hover
+) {
+  border-color: var(--primary) !important;
+  box-shadow: var(--ldd-skin-shadow-hover) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .ldd-home-action-title, .folder-card-title, .news-card-title, .ldd-folder-card-title,
+  .ldd-ent-card-title, .ldd-shop-card-title, .ldd-stage-kicker, .ldd-focus-heading,
+  .ldd-listening-lesson-no, .ldd-listening-exercise-top, .ldd-profile-fields-card strong
+) { color: var(--ldd-skin-ink) !important; }
+body[data-ldd-web-skin] #inside :is(
+  .ldd-home-action-sub, .folder-card-subtitle, .news-card-summary, .ldd-folder-card-subtitle,
+  .ldd-shop-card-description, .ldd-stage-copy, .ldd-stage-lab-subtitle,
+  .ldd-listening-instruction, .ldd-listening-source, .ldd-reading-passage p,
+  .ldd-writing-brief p, .ldd-writing-prompts p, .ldd-comic-translation-text,
+  .ldd-wimpy-translation-text
+) { color: var(--ldd-skin-muted) !important; }
+
+/* Textbook paper and media artwork stay true to the source; surrounding controls are themed. */
+body[data-ldd-web-skin] #inside :is(.ldd-wimpy-reader, .ldd-wimpy-reader-header, .ldd-wimpy-controls, .ldd-wimpy-viewport) {
+  border-color: var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-wimpy-page, .ldd-comic-swipe-art, .ldd-ent-thumb-image, .ldd-ent-film-cover, .ldd-ent-comic-cover) {
+  color: #29231f;
+}
+
+/* Skill roadmap, listening, reading and writing practice surfaces. */
+body[data-ldd-web-skin] #inside :is(
+  .ldd-skill-roadmap, .ldd-stage-list, .ldd-stage-card, .ldd-placement-body,
+  .ldd-placement-options, .ldd-placement-option, .ldd-placement-context,
+  .ldd-stage-lab-head, .ldd-reading-answers, .ldd-writing-area,
+  .ldd-writing-live-stats, .ldd-lab-feedback, .ldd-focus-mini,
+  .ldd-focus-secondary, .ldd-focus-mini-list, .ldd-listening-lesson-list,
+  .ldd-listening-question, .ldd-listening-followup, .ldd-listening-transcribe-grid,
+  .ldd-listening-fill-grid, .ldd-listening-order-answer, .ldd-listening-check-grid,
+  .ldd-listening-source-details, .ldd-listening-full-coverage
+) {
+  background-color: var(--ldd-skin-surface-soft) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .ldd-stage-badge, .ldd-stage-number, .ldd-focus-stage-pill, .ldd-placement-count,
+  .ldd-placement-choice-dot, .ldd-listening-audience-badge, .ldd-listening-progress-mini
+) {
+  background-color: var(--primary-light) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-roadmap-btn, .ldd-stage-open, .ldd-focus-next) {
+  border-color: var(--ldd-skin-line-strong) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-feedback-score, .ldd-placement-result-mark) {
+  color: var(--ldd-skin-accent-ink) !important;
+}
+
+/* The old white study/game widgets and floating tools now inherit the same palette. */
+body[data-ldd-web-skin] #inside :is(
+  .ldd-game-grammar-field select, .ldd-exam-inline-sheet, .ldd-ent-upload-frame,
+  .ldd-ent-upload-close, .ldd-wimpy-translate-toggle, .ldd-wimpy-translation,
+  .ldd-comic-translation-input, .ldd-listening-unit-picker select,
+  .ldd-skill-audience-select, .ldd-stage-lab select, .ldd-stage-lab textarea,
+  .shooter-field input, .shooter-field select, .shooter-code,
+  .vocab-race-entry-card, .vocab-race-lobby, .vocab-race-round,
+  .vocab-race-meaning, .vocab-race-round-clock, .vocab-race-mini-score,
+  .vocab-race-finish, .vocab-race-secondary, .vocab-race-steer, .vocab-race-car-body
+) {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-primary, .shooter-primary, .ldd-comic-translation-submit,
+  .ldd-film-check, .ldd-exam-submit, .ldd-test-submit
+) {
+  color: #fff !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-shop-card, .ldd-shop-toolbar, .ldd-shop-category, .ldd-shop-sort) {
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-shop-section-title, .ldd-shop-card-title, .ldd-shop-admin-heading) {
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-shop-section-sub, .ldd-shop-description, .ldd-shop-card-description, .ldd-shop-balance-meta) {
+  color: var(--ldd-skin-muted) !important;
+}
+
+/* Input controls: readable placeholders, clear focus rings and native dark options. */
+body[data-ldd-web-skin] #inside :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea, select, .profile-readonly, .ctest-rich-editable,
+  .ldd-writing-area, .ldd-comic-translation-input
+) {
+  background-color: var(--ldd-skin-surface-raised) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-ink) !important;
+  caret-color: var(--primary);
+}
+body[data-ldd-web-skin] #inside :is(input, textarea, select)::placeholder {
+  color: var(--ldd-skin-subtle) !important;
+  opacity: 1 !important;
+}
+body[data-ldd-web-skin] #inside :is(select, option) {
+  color-scheme: inherit;
+  background-color: var(--ldd-skin-surface) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(input, textarea, select, .ctest-rich-editable):focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-glow) !important;
+  outline: none !important;
+}
+body[data-ldd-web-skin] #inside :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--primary);
+}
+body[data-ldd-web-skin] #inside :is(button, input, textarea, select) {
+  font-family: inherit;
+}
+body[data-ldd-web-skin] #inside button:not(:disabled) {
+  border-color: var(--ldd-skin-line-strong);
+}
+body[data-ldd-web-skin] #inside button:focus-visible,
+body[data-ldd-web-skin] #inside a:focus-visible,
+body[data-ldd-web-skin] #inside summary:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 65%, transparent) !important;
+  outline-offset: 2px !important;
+}
+body[data-ldd-web-skin] #inside button:disabled,
+body[data-ldd-web-skin] #inside [aria-disabled="true"] {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+/* Tables, separators, tabs, menus and small data surfaces. */
+body[data-ldd-web-skin] #inside :is(table, th, td, caption) {
+  border-color: var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #inside :is(th, thead) {
+  background-color: var(--ldd-skin-surface-soft) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside tbody tr:nth-child(even) {
+  background-color: color-mix(in srgb, var(--ldd-skin-surface-soft) 72%, transparent);
+}
+body[data-ldd-web-skin] #inside :is(.header-tab-dropdown-menu, .main-tab-dropdown-menu, .account-menu, .account-menu-item, .ldd-preview-group, .ldd-preview-subnav, .ldd-preview-nav-item) {
+  border-color: var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #inside :is(.account-menu-item:hover, .header-tab-dropdown-menu .header-tab-btn:hover, .ldd-preview-nav-item:hover, .ldd-preview-nav-item.is-active) {
+  background-color: var(--primary-light) !important;
+  color: var(--ldd-skin-accent-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-preview-brand, .ldd-preview-footer, .ldd-preview-search, #ldd-home-preview-search) {
+  background-color: var(--ldd-skin-surface-soft) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-preview-brand-copy, .ldd-preview-brand-copy small, .ldd-preview-chevron) {
+  color: var(--ldd-skin-muted) !important;
+}
+
+/* Context menus, dictionary popups, annotation dialogs and other body-level overlays. */
+body[data-ldd-web-skin] :is(
+  .ldd-text-action-menu, .ldd-text-action-dialog section, .ldd-annotation-overlay > section,
+  #word-lookup-popup, .word-lookup-inner, .ldd-word-lookup-popup,
+  .ldd-ent-upload-dialog, .ldd-skill-placement, .ldd-placement-overlay .ldd-placement-dialog,
+  .ldd-shop-toast, .ldd-shop-loading, .ldd-shop-error, .ldd-teacher-tools-dock,
+  #ldd-teacher-tools-dock
+) {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+  box-shadow: var(--ldd-skin-shadow) !important;
+}
+body[data-ldd-web-skin] :is(
+  .ldd-text-action-menu, .ldd-text-action-dialog, .ldd-annotation-overlay,
+  #word-lookup-popup, .word-lookup-inner, .ldd-word-lookup-popup,
+  .ldd-ent-upload-dialog, .ldd-skill-placement, #ldd-teacher-tools-dock
+) :is(h1, h2, h3, h4, p, label, small, span, strong, button) {
+  color: var(--ldd-skin-ink);
+}
+body[data-ldd-web-skin] :is(.ldd-text-action-menu button, .ldd-wimpy-translate-toggle, .ldd-comic-translation-input) {
+  border-color: var(--ldd-skin-line-strong) !important;
+}
+body[data-ldd-web-skin] .ldd-text-action-toast {
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent) !important;
+  box-shadow: var(--ldd-skin-shadow) !important;
+}
+
+/* Stronger edges and subtle focus/hover states on every skin, light or dark. */
+body[data-ldd-web-skin] #inside :is(
+  .ldd-home-dashboard, .ldd-home-action, .folder-card, .kid-topic-card, .thcs-unit-card,
+  .news-card, .podcast-card, .ldd-stage-card, .ldd-lab-card, .ldd-focus-panel,
+  .grammar-panel, .question-card, .ctest-question, .exam-question, .ldd-note-card,
+  .ldd-test-hero, .ldd-shop-card, .ldd-ent-comic-cover-card, .ldd-ent-grade-btn,
+  .ldd-ent-chapter-card, .ldd-wimpy-card, .vocab-race-entry-card, .vocab-race-lobby,
+  .vocab-race-round, .vocab-race-finish, .ldd-exam-inline-sheet
+) {
+  border-color: var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .ldd-home-dashboard, .ldd-home-action, .folder-card, .kid-topic-card, .thcs-unit-card,
+  .news-card, .podcast-card, .ldd-stage-card, .ldd-lab-card, .grammar-panel,
+  .question-card, .ctest-question, .exam-question, .ldd-note-card, .ldd-shop-card,
+  .ldd-ent-chapter-card, .ldd-wimpy-card, .vocab-race-entry-card, .vocab-race-lobby,
+  .vocab-race-round, .vocab-race-finish
+):hover {
+  border-color: var(--ldd-skin-line-strong) !important;
+}
+
+/* Dark mode: make low-contrast legacy labels, borders and white patches readable. */
+body[data-ldd-web-skin="cyber-night"] #inside :is(
+  .ldd-home-dashboard, .ldd-home-action, .ldd-home-live-card, .folder-card,
+  .kid-topic-card, .thcs-unit-card, .news-card, .podcast-card, .ldd-stage-card,
+  .ldd-skill-roadmap, .ldd-stage-lab, .ldd-lab-card, .ldd-focus-panel,
+  .ldd-reading-passage, .ldd-reading-question, .ldd-writing-brief, .ldd-writing-prompts,
+  .ldd-listening-bank, .ldd-listening-lesson, .ldd-listening-exercise,
+  .grammar-panel, .question-card, .ctest-question, .exam-question, .ldd-note-card,
+  .ldd-exam-inline-sheet, .ldd-game-grammar-field, .ldd-shop-card,
+  .ldd-ent-upload-dialog, .ldd-wimpy-card, .ldd-wimpy-reader, .ldd-comic-translation-pane,
+  .ldd-comic-reading-pane, .vocab-race-entry-card, .vocab-race-lobby, .vocab-race-round,
+  .vocab-race-meaning, .vocab-race-finish, .shooter-box
+),
+body[data-ldd-web-skin="galaxy-explorer"] #inside :is(
+  .ldd-home-dashboard, .ldd-home-action, .ldd-home-live-card, .folder-card,
+  .kid-topic-card, .thcs-unit-card, .news-card, .podcast-card, .ldd-stage-card,
+  .ldd-skill-roadmap, .ldd-stage-lab, .ldd-lab-card, .ldd-focus-panel,
+  .ldd-reading-passage, .ldd-reading-question, .ldd-writing-brief, .ldd-writing-prompts,
+  .ldd-listening-bank, .ldd-listening-lesson, .ldd-listening-exercise,
+  .grammar-panel, .question-card, .ctest-question, .exam-question, .ldd-note-card,
+  .ldd-exam-inline-sheet, .ldd-game-grammar-field, .ldd-shop-card,
+  .ldd-ent-upload-dialog, .ldd-wimpy-card, .ldd-wimpy-reader, .ldd-comic-translation-pane,
+  .ldd-comic-reading-pane, .vocab-race-entry-card, .vocab-race-lobby, .vocab-race-round,
+  .vocab-race-meaning, .vocab-race-finish, .shooter-box
+) {
+  background-color: var(--ldd-skin-surface) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin="cyber-night"] #inside :is(label, small, .muted, .hint, .description, .sub, .ldd-home-action-sub, .folder-card-subtitle, .ldd-shop-section-sub),
+body[data-ldd-web-skin="galaxy-explorer"] #inside :is(label, small, .muted, .hint, .description, .sub, .ldd-home-action-sub, .folder-card-subtitle, .ldd-shop-section-sub) {
+  color: var(--ldd-skin-muted) !important;
+}
+
+/* Preserve the intentional white ink on saturated primary controls and hero artwork. */
+body[data-ldd-web-skin] #inside :is(
+  .primary, .btn-primary, .primary-btn, .ldd-primary-button, .ldd-ux-cta-primary,
+  .ldd-oci-go, #login-btn, .ldd-shop-btn.primary, .ldd-roadmap-btn.is-primary,
+  .ldd-study-next button, .ldd-today-task, .vocab-race-primary, .shooter-primary
+) {
+  color: #fff !important;
+}
+body[data-ldd-web-skin] ::selection {
+  background: color-mix(in srgb, var(--primary) 32%, transparent);
+  color: var(--ldd-skin-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body[data-ldd-web-skin] #inside :is(button, a, .folder-card, .ldd-home-action, .ldd-shop-card) {
+    transition: background-color .16s ease, color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-ldd-web-skin] *,
+  body[data-ldd-web-skin] *::before,
+  body[data-ldd-web-skin] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+@media (max-width: 670px) {
+  body[data-ldd-web-skin] #inside :is(.ldd-text-action-menu, .ldd-text-action-dialog section, .ldd-annotation-overlay > section) {
+    max-width: calc(100vw - 20px);
+  }
+}
