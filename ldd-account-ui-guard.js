@@ -100,9 +100,14 @@
     }).observe(account, { attributes: true, attributeFilter: ['style', 'class'] });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watchAccountVisibility, { once: true });
-  } else {
+  function initAccountOverlayGuards() {
     watchAccountVisibility();
+    watchProfileLayer();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAccountOverlayGuards, { once: true });
+  } else {
+    initAccountOverlayGuards();
   }
 })();
