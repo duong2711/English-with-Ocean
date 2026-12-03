@@ -518,7 +518,10 @@
         section.setAttribute('aria-label', 'Hoạt động học tập trong 7 ngày gần nhất và chuỗi ngày học');
         section.innerHTML =
             '<div class="ldd-study-week-layout">' +
-                '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
+                '<div class="ldd-study-week-activity">' +
+                    '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
+                    '<p class="ldd-study-streak-hint">Mỗi ngày hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA. Duy trì liên tiếp để tăng streak.</p>' +
+                '</div>' +
                 '<div class="ldd-study-streak-head">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
                     '<span class="ldd-study-streak-label">day streak!</span>' +
