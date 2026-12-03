@@ -182,11 +182,32 @@
         const wrap=el('div','ldd-oci-preview-row');
         const artHost=el('div','ldd-oci-preview-art');
         const companion=el('img','ldd-oci-companion');
-        companion.src='ldd-oci-curious-boy-v2.webp?v=20261203-curious-student2';
+        const defaultCompanionSrc='ldd-oci-curious-boy-v2.webp?v=20261203-curious-student2';
+        const companionBySkin={
+            'pink-dream':'ldd-oci-curious-girl.webp?v=20261203-theme-mascots1',
+            'nature-forest':'ldd-oci-curious-forest-person.webp?v=20261203-theme-mascots1',
+            'sky-paradise':'ldd-oci-curious-bird.webp?v=20261203-theme-mascots1'
+        };
+        const mascotNameBySkin={
+            'pink-dream':'curious-girl',
+            'nature-forest':'curious-forest-person',
+            'sky-paradise':'curious-bird'
+        };
         companion.alt='';
         companion.setAttribute('aria-hidden','true');
         companion.decoding='async';
         companion.loading='lazy';
+        function syncCompanionToSkin(){
+            const activeSkin=document.body ? (document.body.getAttribute('data-ldd-web-skin') || '') : '';
+            const nextSrc=companionBySkin[activeSkin] || defaultCompanionSrc;
+            companion.dataset.mascot=mascotNameBySkin[activeSkin] || 'curious-boy';
+            if(companion.getAttribute('src')!==nextSrc) companion.src=nextSrc;
+        }
+        syncCompanionToSkin();
+        if(document.body && typeof MutationObserver==='function'){
+            const companionSkinObserver=new MutationObserver(syncCompanionToSkin);
+            companionSkinObserver.observe(document.body,{attributes:true,attributeFilter:['data-ldd-web-skin']});
+        }
         const details=el('div','ldd-oci-preview-copy');
         const heading=el('strong','ldd-oci-name','Có thể bạn chưa biết');
         const headline=el('strong','ldd-oci-headline');
@@ -205,9 +226,15 @@
         details.append(heading,headline,summary,controls);
         wrap.classList.add('has-companion');
         companion.addEventListener('error',function(){
+            if(companion.dataset.mascot!=='curious-boy' && companion.dataset.fallbackTried!=='1'){
+                companion.dataset.fallbackTried='1';
+                companion.dataset.mascot='curious-boy';
+                companion.src=defaultCompanionSrc;
+                return;
+            }
             wrap.classList.remove('has-companion');
             companion.remove();
-        },{once:true});
+        });
         wrap.append(artHost,details,companion);
         const compact=window.matchMedia('(max-width: 600px)');
         function placeControls(){
