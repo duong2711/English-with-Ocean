@@ -102,7 +102,7 @@
   }
 
   async function getCatalog() {
-    const data = await api('/rest/v1/shop_catalog?select=*&is_active=eq.true&order=sort_order.asc', {method:'GET'});
+    const data = await api('/rest/v1/shop_catalog?select=*&order=sort_order.asc', {method:'GET'});
     return Array.isArray(data) ? data : [];
   }
 
@@ -669,9 +669,14 @@
     const categoryButtons = document.querySelectorAll('#ldd-shop-categories [data-category]');
     categoryButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === state.category)));
 
-    let items = state.catalog.slice();
-    if (state.category === 'inventory') items = items.filter(item => state.owned.has(item.item_id));
-    else if (state.category !== 'all') items = items.filter(item => item.category === state.category);
+    // Active items are for sale. Inactive items are only loaded for users
+    // who already own them (the catalog RLS policy enforces this).
+    let items = state.category === 'inventory'
+      ? state.catalog.filter(item => state.owned.has(item.item_id))
+      : state.catalog.filter(item => item.is_active === true);
+    if (state.category !== 'all' && state.category !== 'inventory') {
+      items = items.filter(item => item.category === state.category);
+    }
 
     const count = $('ldd-shop-count');
     if (count) {
