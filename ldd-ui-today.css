@@ -572,3 +572,54 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
 #tab-trang-chu .ldd-daily-progress-hint { display:block; margin-top:10px; color:#d5f8f2; font-size:.76rem; line-height:1.4; }
 #tab-trang-chu .ldd-companion-count { color:#fff; font-size:.72rem; font-weight:700; line-height:1.25; }
 #tab-trang-chu .ldd-study-overview + .ldd-today-primary { margin-top:12px; }
+
+
+/* PC/Laptop: place the owl to the LEFT of the progress ring and its message.
+   Tablet and mobile keep the existing vertical companion layout. */
+@media (min-width: 1024px) {
+    @container (min-width: 500px) {
+        #tab-trang-chu .ldd-study-next .ldd-study-companion {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
+            grid-template-rows: 58px auto;
+            grid-template-areas:
+                "owl ring"
+                "owl message";
+            align-items: center;
+            justify-items: center;
+            align-content: center;
+            column-gap: clamp(5px, .75vw, 12px);
+            row-gap: 5px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        #tab-trang-chu .ldd-study-next .ldd-companion-owl {
+            grid-area: owl;
+            width: min(100%, 122px);
+            max-width: 100%;
+            height: auto;
+            align-self: center;
+            justify-self: center;
+        }
+
+        #tab-trang-chu .ldd-study-next .ldd-companion-ring {
+            grid-area: ring;
+            width: 56px;
+            height: 56px;
+            justify-self: center;
+        }
+
+        #tab-trang-chu .ldd-study-next .ldd-companion-message {
+            grid-area: message;
+            width: 100%;
+            max-width: 126px;
+            margin: 0;
+            padding: 0 2px;
+            font-size: 11.5px;
+            line-height: 1.28;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+    }
+}
