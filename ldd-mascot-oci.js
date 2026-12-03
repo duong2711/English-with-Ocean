@@ -182,7 +182,7 @@
         const wrap=el('div','ldd-oci-preview-row');
         const artHost=el('div','ldd-oci-preview-art');
         const companion=el('img','ldd-oci-companion');
-        companion.src='ldd-oci-curious-boy.svg?v=20261203-curious-student1';
+        companion.src='ldd-oci-curious-boy-v2.webp?v=20261203-curious-student2';
         companion.alt='';
         companion.setAttribute('aria-hidden','true');
         companion.decoding='async';
