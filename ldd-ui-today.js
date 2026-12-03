@@ -822,7 +822,7 @@
     }
 
     function paintHomeDiscovery(section) {
-        if (!section) return;
+        if (!section || !section.isConnected) return;
         const list = section.querySelector('.ldd-home-discovery-list');
         if (!list) return;
         list.replaceChildren(
@@ -830,6 +830,10 @@
             makeHomeDiscoveryCard('comic', 'TRUYỆN TRANH', homeDiscoverySelected('comic')),
             makeHomeDiscoveryCard('game', 'TRÒ CHƠI', homeDiscoverySelected('game'))
         );
+    }
+
+    function paintAllHomeDiscovery() {
+        document.querySelectorAll('#tab-trang-chu .ldd-home-discovery').forEach(paintHomeDiscovery);
     }
 
     function buildHomeDiscovery() {
@@ -862,14 +866,14 @@
         paintHomeDiscovery(section);
         loadHomeDiscoveryPools().then(function () {
             homeDiscoveryPools.game = homeDiscoveryGameItems();
-            paintHomeDiscovery(section);
+            paintAllHomeDiscovery();
         });
         const gameGrid = document.getElementById('entertainment-games-grid');
         if (gameGrid && !gameGrid.dataset.homeDiscoveryObserved) {
             gameGrid.dataset.homeDiscoveryObserved = '1';
             const observer = new MutationObserver(function () {
                 homeDiscoveryPools.game = homeDiscoveryGameItems();
-                paintHomeDiscovery(section);
+                paintAllHomeDiscovery();
             });
             observer.observe(gameGrid, { childList: true });
         }
