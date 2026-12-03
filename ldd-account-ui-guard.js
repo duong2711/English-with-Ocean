@@ -18,9 +18,14 @@
 
   function closeAccountMenu() {
     const menu = document.getElementById('account-menu');
-    if (menu) menu.classList.remove('open');
+    if (menu) {
+      menu.classList.remove('open', 'active');
+      menu.setAttribute('aria-hidden', 'true');
+    }
     const burger = document.getElementById('account-burger');
     const trigger = document.getElementById('account-trigger');
+    if (burger && burger.hasAttribute('aria-expanded')) burger.setAttribute('aria-expanded', 'false');
+    if (trigger && trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', 'false');
   }
 
   function closeOverlays() {
