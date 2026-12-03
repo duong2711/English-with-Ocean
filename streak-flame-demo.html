@@ -8,107 +8,88 @@
 <style>
   *{box-sizing:border-box}
   :root{color-scheme:light;--ink:#18385e;--muted:#657b95;--line:#dbe7f5}
-  body{
-    margin:0;min-height:100vh;padding:42px 20px;
-    display:flex;justify-content:center;align-items:center;
-    background:radial-gradient(ellipse at 50% 0%,#fff 0%,#f5f8fc 66%);
-    color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif
-  }
+  body{margin:0;min-height:100vh;padding:36px 18px;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 0%,#fff 0%,#f5f8fc 66%);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
   .page{width:min(100%,900px)}
   .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
   .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:850;color:#647e9b}
   .preview-tag{padding:6px 10px;border:1px solid #f7c98f;border-radius:999px;background:#fff7eb;color:#a85b19;font-size:11px;font-weight:800}
-  .card{
-    border:1px solid var(--line);border-radius:22px;padding:24px 26px;
-    background:linear-gradient(135deg,#fff 0%,#fafdff 100%);
-    box-shadow:0 16px 45px rgba(34,76,120,.09),0 2px 8px rgba(34,76,120,.04)
-  }
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(118px,24%);align-items:center;gap:18px}
+  .tester{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;border:1px solid #e5edf7;border-radius:12px;background:#fff}
+  .tester label{font-size:12px;font-weight:800;color:#536d89}
+  .tester select{min-width:0;flex:1;padding:8px 10px;border:1px solid #d8e4f2;border-radius:9px;background:#fff;color:#18385e;font:inherit;font-size:13px}
+  .card{border:1px solid var(--line);border-radius:22px;padding:24px 26px;background:linear-gradient(135deg,#fff 0%,#fafdff 100%);box-shadow:0 16px 45px rgba(34,76,120,.09),0 2px 8px rgba(34,76,120,.04)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:16px}
   .activity{min-width:0;display:flex;flex-direction:column;gap:13px}
   .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
   .day{display:flex;min-width:0;flex-direction:column;align-items:center;gap:7px;color:#7b8fa8;font-size:11px;font-weight:700}
-  .dot{
-    display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
-    border:1px solid #d3e2f3;background:#f9fbfe;color:#a3b4c8;font-size:14px;font-weight:900
-  }
+  .dot{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid #d3e2f3;background:#f9fbfe;color:#a3b4c8;font-size:14px;font-weight:900}
   .day.done .dot{border-color:#47b77c;background:#47b77c;color:white;box-shadow:0 3px 8px rgba(71,183,124,.16)}
   .day.today{color:#1769c2}
   .day.today .dot{outline:2px solid #1769c2;outline-offset:2px}
   .hint{margin:0;color:var(--muted);font-size:12px;line-height:1.45;text-align:center}
-  .streak{
-    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    padding:5px 0
-  }
-  .number-wrap{position:relative;isolation:isolate;display:grid;place-items:center;min-width:76px;min-height:76px}
-  .number-wrap::before{
-    content:"";position:absolute;z-index:-2;inset:15% 0 4%;border-radius:50%;
-    background:radial-gradient(ellipse,rgba(255,126,26,.30),rgba(255,180,48,.11) 46%,transparent 72%);
-    filter:blur(8px);animation:heat 2.1s ease-in-out infinite alternate
-  }
-  .number-wrap::after{
-    content:"";position:absolute;z-index:-1;left:17%;right:17%;bottom:8%;height:35%;
-    background:
-      radial-gradient(ellipse at 18% 100%,#ff9d23 0 17%,transparent 19%),
-      radial-gradient(ellipse at 39% 100%,#ffd35c 0 23%,transparent 25%),
-      radial-gradient(ellipse at 61% 100%,#ff7a20 0 20%,transparent 22%),
-      radial-gradient(ellipse at 82% 100%,#ffc34a 0 17%,transparent 19%);
-    filter:blur(2px);opacity:.8;transform-origin:50% 100%;animation:flame 1.25s ease-in-out infinite alternate
-  }
-  .number{
-    display:block;position:relative;
-    font-size:clamp(48px,7vw,64px);font-weight:950;line-height:.9;letter-spacing:-.075em;
-    background:linear-gradient(180deg,#fff0a1 0%,#ffc43d 26%,#ff8624 58%,#e54a22 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    -webkit-text-stroke:1px rgba(255,151,36,.23);
-    filter:drop-shadow(0 2px 0 rgba(151,66,18,.26)) drop-shadow(0 0 10px rgba(255,133,34,.23));
-    animation:number-flicker 2.4s ease-in-out infinite
-  }
+  .streak{min-width:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 0}
+  .number-wrap{position:relative;isolation:isolate;display:inline-grid;place-items:center;width:max-content;min-width:1.2em;max-width:100%;min-height:76px;padding:0 .12em}
+  .number-wrap::before{content:"";position:absolute;z-index:-2;inset:12% -.12em 2%;border-radius:50%;background:radial-gradient(ellipse,rgba(255,126,26,.30),rgba(255,180,48,.11) 46%,transparent 72%);filter:blur(8px);animation:heat 2.1s ease-in-out infinite alternate}
+  .number-wrap::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:7%;height:38%;background:radial-gradient(ellipse at 10% 100%,#ff9d23 0 13%,transparent 15%),radial-gradient(ellipse at 28% 100%,#ffd35c 0 17%,transparent 19%),radial-gradient(ellipse at 48% 100%,#ff7a20 0 15%,transparent 17%),radial-gradient(ellipse at 68% 100%,#ffc34a 0 17%,transparent 19%),radial-gradient(ellipse at 90% 100%,#ff8b25 0 13%,transparent 15%);filter:blur(2px);opacity:.82;transform-origin:50% 100%;animation:flame 1.25s ease-in-out infinite alternate}
+  .number{display:block;position:relative;width:max-content;max-width:100%;white-space:nowrap;font-size:64px;font-weight:950;line-height:.9;letter-spacing:-.075em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff0a1 0%,#ffc43d 26%,#ff8624 58%,#e54a22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(255,151,36,.23);filter:drop-shadow(0 2px 0 rgba(151,66,18,.26)) drop-shadow(0 0 10px rgba(255,133,34,.23));animation:number-flicker 2.4s ease-in-out infinite}
   .label{font-size:12px;line-height:1.2;font-weight:850;color:#a85b27;white-space:nowrap}
-  .note{margin:18px 2px 0;color:#73869d;text-align:center;font-size:12px;line-height:1.5}
+  .layout.is-wide-count{grid-template-columns:minmax(0,1fr);gap:12px}
+  .layout.is-wide-count .streak{flex-direction:row;gap:10px;width:100%;padding:0}
+  .layout.is-wide-count .number-wrap{min-height:1.15em}
+  .layout.is-wide-count .number-wrap::before{inset:0 -.12em}
+  .layout.is-wide-count .number-wrap::after{bottom:0;height:55%}
+  .note{margin:15px 2px 0;color:#73869d;text-align:center;font-size:12px;line-height:1.5}
   @keyframes flame{0%{transform:skewX(-5deg) scaleY(.88);opacity:.62}100%{transform:skewX(5deg) scaleY(1.12);opacity:.95}}
   @keyframes heat{from{opacity:.62;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
   @keyframes number-flicker{0%,100%{filter:drop-shadow(0 2px 0 rgba(151,66,18,.25)) drop-shadow(0 0 8px rgba(255,133,34,.18))}50%{filter:drop-shadow(0 2px 0 rgba(151,66,18,.3)) drop-shadow(0 0 14px rgba(255,133,34,.42))}}
   @media(max-width:560px){
-    body{padding:24px 14px}
-    .card{padding:18px 14px;border-radius:18px}
-    .layout{grid-template-columns:minmax(0,1fr) 82px;gap:8px}
+    body{padding:24px 13px}
+    .card{padding:17px 12px;border-radius:17px}
+    .layout{grid-template-columns:minmax(0,1fr) max-content;gap:8px}
+    .days{gap:3px}
     .dot{width:25px;height:25px;font-size:12px}
     .day{font-size:9px;gap:6px}
     .hint{font-size:10px}
-    .number-wrap{min-width:68px;min-height:68px}
-    .number{font-size:48px}
+    .streak{min-width:66px}
+    .number-wrap{min-height:68px}
     .label{font-size:10px}
+    .layout.is-wide-count{gap:9px}
   }
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
 </head>
 <body>
 <main class="page">
-  <div class="top">
-    <div class="eyebrow">LDD English · Study week</div>
-    <span class="preview-tag">BẢN DEMO · CHƯA ÁP DỤNG</span>
-  </div>
+  <div class="top"><div class="eyebrow">LDD English · Study week</div><span class="preview-tag">BẢN DEMO · CHƯA ÁP DỤNG</span></div>
+  <div class="tester"><label for="count-picker">Thử số ngày streak</label><select id="count-picker">
+    <option value="0">0 ngày</option><option value="1">1 ngày</option><option value="9">9 ngày</option><option value="12" selected>12 ngày</option><option value="99">99 ngày</option><option value="100">100 ngày</option><option value="999">999 ngày</option><option value="1000">1.000 ngày</option><option value="999999">999.999 ngày</option><option value="123456789012345">Số rất dài</option>
+  </select></div>
   <section class="card" aria-label="Bản xem thử hiệu ứng lửa cho day streak">
-    <div class="layout">
+    <div class="layout" id="streak-layout">
       <div class="activity">
         <div class="days" role="list" aria-label="Hoạt động trong 7 ngày gần nhất">
-          <div class="day done" role="listitem"><span class="dot">✓</span><span>T2</span></div>
-          <div class="day done" role="listitem"><span class="dot">✓</span><span>T3</span></div>
-          <div class="day done" role="listitem"><span class="dot">✓</span><span>T4</span></div>
-          <div class="day done" role="listitem"><span class="dot">✓</span><span>T5</span></div>
-          <div class="day done" role="listitem"><span class="dot">✓</span><span>T6</span></div>
-          <div class="day done" role="listitem"><span class="dot">✓</span><span>T7</span></div>
-          <div class="day today" role="listitem"><span class="dot">·</span><span>Nay</span></div>
+          <div class="day done" role="listitem"><span class="dot">✓</span><span>T2</span></div><div class="day done" role="listitem"><span class="dot">✓</span><span>T3</span></div><div class="day done" role="listitem"><span class="dot">✓</span><span>T4</span></div><div class="day done" role="listitem"><span class="dot">✓</span><span>T5</span></div><div class="day done" role="listitem"><span class="dot">✓</span><span>T6</span></div><div class="day done" role="listitem"><span class="dot">✓</span><span>T7</span></div><div class="day today" role="listitem"><span class="dot">·</span><span>Nay</span></div>
         </div>
         <p class="hint">Hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA mỗi ngày.</p>
       </div>
-      <div class="streak">
-        <div class="number-wrap"><strong class="number">12</strong></div>
-        <span class="label">day streak!</span>
-      </div>
+      <div class="streak"><div class="number-wrap"><strong class="number" id="streak-number">12</strong></div><span class="label">day streak!</span></div>
     </div>
   </section>
-  <p class="note">Demo mô phỏng bố cục streak hiện tại. Chỉ con số được thêm sắc cam–vàng và ánh lửa chuyển động nhẹ; thanh 7 ngày và phần hướng dẫn được giữ nguyên.</p>
+  <p class="note">Thử từ 0 đến số rất dài. Khi số có từ 4 chữ số, bộ đếm tự chuyển sang hàng riêng để không ép hoặc đè lên thanh 7 ngày. Ngọn lửa tự giãn theo độ rộng của con số.</p>
 </main>
+<script>
+(function(){
+  const picker=document.getElementById('count-picker');
+  const number=document.getElementById('streak-number');
+  const layout=document.getElementById('streak-layout');
+  function setCount(raw){
+    const digits=String(raw).replace(/[^0-9]/g,'').replace(/^0+(?=\\d)/,'')||'0';
+    number.textContent=digits;
+    number.style.fontSize=Math.max(22,Math.min(64,Math.floor(420/digits.length)))+'px';
+    layout.classList.toggle('is-wide-count',digits.length>=4);
+  }
+  picker.addEventListener('change',()=>setCount(picker.value));
+  setCount(picker.value);
+})();
+</script>
 </body>
 </html>
