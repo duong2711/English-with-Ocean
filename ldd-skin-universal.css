@@ -1501,3 +1501,193 @@ body[data-ldd-web-skin] #inside :is(
 ) {
   color: var(--ldd-color-accent-soft-text) !important;
 }
+
+
+/* ================================================================
+   LDD DEEP INTERACTION CONTRAST MATRIX
+   Contrast roles reach every navigation level, selected control, game CTA,
+   modal action and compact interaction. Pale states deliberately keep dark ink.
+   ================================================================ */
+
+/* Action fills use a dedicated game color role: light skins get deep fills
+   with white text; dark skins keep luminous fills with dark text. */
+body[data-ldd-web-skin="pink-dream"] {
+  --ldd-game-action-bg: #a92e70;
+  --ldd-game-action-ink: #ffffff;
+  --ldd-success-action-bg: #16845e;
+  --ldd-success-action-ink: #ffffff;
+}
+body[data-ldd-web-skin="sky-paradise"] {
+  --ldd-game-action-bg: #1765ad;
+  --ldd-game-action-ink: #ffffff;
+  --ldd-success-action-bg: #0d7669;
+  --ldd-success-action-ink: #ffffff;
+}
+body[data-ldd-web-skin="nature-forest"] {
+  --ldd-game-action-bg: #276b40;
+  --ldd-game-action-ink: #ffffff;
+  --ldd-success-action-bg: #246b48;
+  --ldd-success-action-ink: #ffffff;
+}
+body[data-ldd-web-skin="cyber-night"] {
+  --ldd-game-action-bg: #28d9f5;
+  --ldd-game-action-ink: #10343d;
+  --ldd-success-action-bg: #39e5b0;
+  --ldd-success-action-ink: #10352e;
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+  --ldd-game-action-bg: #a78bfa;
+  --ldd-game-action-ink: #25183f;
+  --ldd-success-action-bg: #53dfc1;
+  --ldd-success-action-ink: #183a36;
+}
+
+/* Primary buttons in every major section and body-level tool surface. */
+body[data-ldd-web-skin] :is(
+  #inside :is(
+    .primary, .btn-primary, .primary-btn, .ldd-primary-button,
+    .ldd-ux-cta-primary, .ldd-oci-go, .ldd-shop-btn.primary,
+    .ldd-shop-category[aria-pressed="true"], .ldd-roadmap-btn.is-primary,
+    .ldd-comic-translation-submit, .ldd-film-check, .ldd-exam-submit,
+    .ldd-test-submit, .grammar-admin-btn-primary, .news-admin-btn-primary,
+    .kid-btn-primary
+  ),
+  #auth-container #login-btn,
+  #profile-modal .profile-btn-primary,
+  #ldd-teacher-tools-dock > #create-student-account-btn,
+  .ldd-text-action-menu button:last-child
+) {
+  background: var(--ldd-color-accent-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+body[data-ldd-web-skin] #inside #ldd-listening-lab-panel .ldd-roadmap-btn.is-primary,
+body[data-ldd-web-skin] #inside #ldd-reading-lab-panel .ldd-roadmap-btn.is-primary,
+body[data-ldd-web-skin] #inside #ldd-writing-stage2-panel .ldd-roadmap-btn.is-primary {
+  background: var(--ldd-color-accent-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+
+/* High-contrast active tabs: parent navigation, grade/language switchers,
+   IPA tabs, lesson parts, writing stages and tiny in-line toggles. */
+body[data-ldd-web-skin] :is(
+  #site-header #header-tabs-nav .header-tab-btn.active,
+  #site-header .header-tab-dropdown-menu .header-tab-btn.active,
+  #site-header .main-tab-btn.active,
+  #site-header .main-tab-dropdown-btn.active,
+  #inside .roadmap-switcher-tab.active,
+  #inside .worklife-switcher-tab.active,
+  #inside .ielts-switcher-tab.active,
+  #inside .grade-tab-btn.active,
+  #inside .thpt-grade-tab-btn.active,
+  #inside .g6-switcher-tab.active,
+  #inside .g7-switcher-tab.active,
+  #inside .g8-switcher-tab.active,
+  #inside .g9-switcher-tab.active,
+  #inside .g10-switcher-tab.active,
+  #inside .g11-switcher-tab.active,
+  #inside .g12-switcher-tab.active,
+  #inside .tab-button.active,
+  #inside .kid-subtab-btn.active:not(.phase-completed),
+  #inside .pod-line-vi-toggle.is-active,
+  #inside .pod-chip-selected,
+  #inside .ilt-part-nav-btn.active,
+  #inside .irt-part-nav-btn.active,
+  #inside .irt-focus-toggle-btn.is-active,
+  #inside .wr-sub-tab.active,
+  #inside .wr-level-btn.active,
+  #inside .ldd-preview-nav-item.is-active,
+  #ldd-home-preview-sidebar .ldd-preview-nav-item.is-active,
+  #inside .vocab-race-fullscreen-btn[aria-pressed="true"]
+) {
+  background: var(--ldd-color-accent-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+/* Small nested labels/icons inside the selected controls must inherit
+   the foreground of that control rather than retaining a legacy dark color. */
+body[data-ldd-web-skin] :is(
+  #site-header #header-tabs-nav .header-tab-btn.active,
+  #site-header .header-tab-dropdown-menu .header-tab-btn.active,
+  #inside .roadmap-switcher-tab.active,
+  #inside .worklife-switcher-tab.active,
+  #inside .ielts-switcher-tab.active,
+  #inside .grade-tab-btn.active,
+  #inside .thpt-grade-tab-btn.active,
+  #inside .g6-switcher-tab.active,
+  #inside .g7-switcher-tab.active,
+  #inside .g8-switcher-tab.active,
+  #inside .g9-switcher-tab.active,
+  #inside .g10-switcher-tab.active,
+  #inside .g11-switcher-tab.active,
+  #inside .g12-switcher-tab.active,
+  #inside .tab-button.active,
+  #inside .kid-subtab-btn.active:not(.phase-completed),
+  #inside .pod-line-vi-toggle.is-active,
+  #inside .pod-chip-selected,
+  #inside .ilt-part-nav-btn.active,
+  #inside .irt-part-nav-btn.active,
+  #inside .irt-focus-toggle-btn.is-active,
+  #inside .wr-sub-tab.active,
+  #inside .wr-level-btn.active,
+  #inside .ldd-preview-nav-item.is-active,
+  #ldd-home-preview-sidebar .ldd-preview-nav-item.is-active,
+  #inside .vocab-race-fullscreen-btn[aria-pressed="true"]
+) :is(span, small, strong, i, svg) {
+  color: inherit !important;
+}
+body[data-ldd-web-skin] #site-header #header-tabs-nav .header-tab-btn.active::after {
+  background: var(--ldd-color-on-accent) !important;
+}
+
+/* Gameplay primary actions use a game-specific accent with its own readable ink.
+   This also fixes white text on luminous cyan/lavender game buttons. */
+body[data-ldd-web-skin] #inside :is(
+  .vocab-race-primary, .vocab-race-eat-btn, .shooter-primary,
+  .ldd-cloud-primary, .loto-pick-btn, .loto-action-btn,
+  .ldd-film-check, .ldd-film-save, .ldd-film-generate
+) {
+  background: var(--ldd-game-action-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-game-action-bg) !important;
+  color: var(--ldd-game-action-ink) !important;
+}
+
+/* Positive/completed controls remain semantic green, but their foreground is
+   chosen for the actual green fill in each skin rather than forced to white. */
+body[data-ldd-web-skin] #inside :is(
+  .kid-subtab-btn.phase-completed.active,
+  .loto-bingo-btn, .loto-cell.marked
+) {
+  background: var(--ldd-success-action-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-success-action-bg) !important;
+  color: var(--ldd-success-action-ink) !important;
+}
+
+/* Keep the timer display readable while it carries the current game accent. */
+body[data-ldd-web-skin] #inside #tab-giai-tri .loto-timer-display:not(.warning):not(.danger) {
+  background: var(--ldd-game-action-bg) !important;
+  border-color: var(--ldd-game-action-bg) !important;
+  color: var(--ldd-game-action-ink) !important;
+}
+
+/* Pale/soft states intentionally keep dark theme-appropriate ink:
+   secondary actions, filters, draft selections, correct/wrong feedback and chips. */
+body[data-ldd-web-skin] #inside :is(
+  button.secondary, .btn-secondary, .secondary-btn, .ldd-secondary-button,
+  .ldd-shop-btn.subtle, .ldd-myvocab-filter.is-active,
+  .ldd-tab-home-btn.is-active, .ldd-vocab-poor-filter.is-active,
+  .pod-stage-btn.active, .wr-chip.active, .ln2-type-tab.active,
+  .ipa-symbol.active, .kid-match-item.selected, .ctest-match-selected,
+  .ctest-ov-btn.ctest-ov-active-correct, .ctest-ov-btn.ctest-ov-active-wrong,
+  .ctest-ov-btn.ctest-ov-active-exclude, .ldd-mlh7-option:has(input:checked)
+) {
+  color: var(--ldd-color-accent-soft-text, var(--ldd-color-text)) !important;
+}
