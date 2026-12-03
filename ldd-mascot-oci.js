@@ -181,6 +181,12 @@
         const preview=el('div','ldd-oci-preview');
         const wrap=el('div','ldd-oci-preview-row');
         const artHost=el('div','ldd-oci-preview-art');
+        const companion=el('img','ldd-oci-companion');
+        companion.src='ldd-oci-curious-boy.svg?v=20261203-curious-student1';
+        companion.alt='';
+        companion.setAttribute('aria-hidden','true');
+        companion.decoding='async';
+        companion.loading='lazy';
         const details=el('div','ldd-oci-preview-copy');
         const heading=el('strong','ldd-oci-name','Có thể bạn chưa biết');
         const headline=el('strong','ldd-oci-headline');
@@ -197,7 +203,12 @@
         // Mobile: move the same controls below both columns. Desktop keeps
         // the existing right-column layout. No duplicate buttons or handlers.
         details.append(heading,headline,summary,controls);
-        wrap.append(artHost,details);
+        wrap.classList.add('has-companion');
+        companion.addEventListener('error',function(){
+            wrap.classList.remove('has-companion');
+            companion.remove();
+        },{once:true});
+        wrap.append(artHost,details,companion);
         const compact=window.matchMedia('(max-width: 600px)');
         function placeControls(){
             const target=compact.matches?wrap:details;
