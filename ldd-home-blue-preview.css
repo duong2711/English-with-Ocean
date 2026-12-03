@@ -2157,3 +2157,39 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next .ldd-preview-pengu
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number { font-size:36px!important; }
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-label { font-size:9.5px!important; }
 }
+
+
+/* Explain how to earn and maintain a study streak below the 7-day track. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-activity {
+  grid-area:days!important;
+  display:flex!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  gap:8px!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-activity .ldd-study-days {
+  grid-area:auto!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-streak-hint {
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  color:#657b95!important;
+  font-size:11px!important;
+  font-weight:550!important;
+  line-height:1.35!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-streak-hint::before {
+  display:none!important; content:none!important;
+}
+@media (max-width:670px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-activity { gap:7px!important; }
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-streak-hint {
+    font-size:10px!important; line-height:1.35!important;
+  }
+}
