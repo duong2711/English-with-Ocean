@@ -223,7 +223,7 @@
   max-width: 180px;
   max-height: 160px;
   height: auto;
-  margin: 48px 0 2px 12px;
+  margin: 48px 0 2px 4px;
   object-fit: contain;
   object-position: right bottom;
   shape-outside: margin-box;
