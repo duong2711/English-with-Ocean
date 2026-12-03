@@ -902,7 +902,7 @@ body[data-ldd-web-skin="sky-paradise"] {
   --ldd-status-danger-border: #e8b5bd;
 }
 body[data-ldd-web-skin="nature-forest"] {
-  --ldd-color-on-accent: #020702;
+  --ldd-color-on-accent: #000000;
   --ldd-status-success-text: #1b6744;
   --ldd-status-warning-text: #725019;
   --ldd-status-danger-bg: #fff0ec;
