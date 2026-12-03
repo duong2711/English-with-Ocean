@@ -25,6 +25,12 @@
     let latestState = null;
     let currentPodcastId = null;
 
+    // Home entertainment recommendations are read from the existing published
+    // film catalog, comic catalog and game tiles. No recommendation data is invented.
+    let homeDiscoveryPools = { video: [], comic: [], game: [] };
+    let homeDiscoveryPromise = null;
+    let homeDiscoveryIndices = { video: 0, comic: 0, game: 0 };
+
     let feedbackOwner = null;
     let feedbackVersion = 0;
     let feedbackBusy = false;
@@ -655,6 +661,221 @@
         return box;
     }
 
+    function homeDiscoveryGameItems() {
+        const grid = document.getElementById('entertainment-games-grid');
+        if (!grid) return [];
+        return Array.from(grid.querySelectorAll(':scope > .folder-card')).filter(function (node) {
+            return !!node.id && !node.hidden && node.style.display !== 'none';
+        }).map(function (node) {
+            const title = node.querySelector('strong')?.textContent?.trim() || node.textContent.trim() || 'Trò chơi';
+            const description = node.querySelector('small')?.textContent?.trim() || '';
+            const iconNode = node.querySelector('.loto-card-icon,.shooter-folder-emoji,.ldd-cloud-icon,.ldd-vocab-race-icon')
+                || node.querySelector('span[aria-hidden="true"]')
+                || node.querySelector('span');
+            return {
+                kind: 'game',
+                id: node.id,
+                title: title,
+                description: description,
+                icon: (iconNode?.textContent || '').trim().slice(0, 5) || '🎮'
+            };
+        });
+    }
+
+    async function loadHomeDiscoveryPools() {
+        if (homeDiscoveryPromise) return homeDiscoveryPromise;
+        homeDiscoveryPromise = (async function () {
+            let videos = [];
+            try {
+                if (window.LDDFilmCloze && typeof window.LDDFilmCloze.getHomeRecommendations === 'function') {
+                    videos = await window.LDDFilmCloze.getHomeRecommendations();
+                }
+            } catch (error) {
+                console.warn('[LDD home recommendations] Không tải được video đề xuất', error);
+            }
+
+            const catalog = window.LDDEntMediaCatalog || {};
+            const comics = (Array.isArray(catalog.comics) ? catalog.comics : [])
+                .filter(item => item && item.id && item.title && item.thumbnail_url)
+                .map(item => ({
+                    kind: 'comic',
+                    id: String(item.id),
+                    title: String(item.title),
+                    description: String(item.description || 'Truyện tranh tiếng Anh'),
+                    thumbnail: String(item.thumbnail_url)
+                }));
+
+            homeDiscoveryPools = {
+                video: Array.isArray(videos) ? videos.filter(item => item && item.id && item.title) : [],
+                comic: comics,
+                game: homeDiscoveryGameItems()
+            };
+            return homeDiscoveryPools;
+        })().catch(function (error) {
+            homeDiscoveryPromise = null;
+            console.warn('[LDD home recommendations]', error);
+            return homeDiscoveryPools;
+        });
+        return homeDiscoveryPromise;
+    }
+
+    function homeDiscoveryFallback(kind) {
+        const messages = {
+            video: { title: 'Chưa có video khả dụng', description: 'Thư viện phim sẽ hiển thị video đã xuất bản tại đây.', icon: '▶' },
+            comic: { title: 'Chưa có truyện', description: 'Chưa có bìa truyện trong thư viện.', icon: '📚' },
+            game: { title: 'Chưa có trò chơi', description: 'Danh mục trò chơi hiện chưa sẵn sàng.', icon: '🎮' }
+        };
+        return Object.assign({ kind: kind, id: '', thumbnail: '', disabled: true }, messages[kind]);
+    }
+
+    function homeDiscoverySelected(kind) {
+        const list = homeDiscoveryPools[kind] || [];
+        if (!list.length) return homeDiscoveryFallback(kind);
+        const index = homeDiscoveryIndices[kind] % list.length;
+        return list[index];
+    }
+
+    function openHomeDiscoveryItem(item) {
+        if (!item || item.disabled) return;
+        if (item.kind === 'video' && window.LDDFilmCloze?.openHomeRecommendation) {
+            window.LDDFilmCloze.openHomeRecommendation(item.id);
+            return;
+        }
+
+        const mainTab = document.querySelector('.main-tab-btn[data-main-target="tab-giai-tri"]');
+        if (mainTab) mainTab.click();
+        else if (window.LDDNavigation?.goToTab) window.LDDNavigation.goToTab('tab-giai-tri');
+
+        requestAnimationFrame(function () {
+            let entryId = '';
+            if (item.kind === 'video') entryId = 'ldd-ent-movies-entry';
+            else if (item.kind === 'comic') entryId = 'ldd-ent-comics-entry';
+            else if (item.kind === 'game') entryId = 'ldd-ent-games-entry';
+            const entry = document.getElementById(entryId);
+            if (entry) entry.click();
+
+            requestAnimationFrame(function () {
+                let target = null;
+                if (item.kind === 'comic') {
+                    target = document.querySelector('#ldd-ent-comics-panel .ldd-ent-comic-cover-card[data-series-id="' +
+                        String(item.id).replace(/["\\]/g, '') + '"]');
+                } else if (item.kind === 'game') {
+                    target = document.getElementById(item.id);
+                }
+                if (target && typeof target.click === 'function') target.click();
+            });
+        });
+    }
+
+    function makeHomeDiscoveryCard(kind, label, item) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'ldd-home-discovery-card ldd-home-discovery-card-' + kind;
+        card.disabled = !!item.disabled;
+        card.setAttribute('aria-label', item.disabled ? label + ': ' + item.title : 'Mở ' + label + ': ' + item.title);
+
+        const thumb = document.createElement('span');
+        thumb.className = 'ldd-home-discovery-thumb ldd-home-discovery-thumb-' + kind;
+        thumb.setAttribute('aria-hidden', 'true');
+        if (item.thumbnail) {
+            const image = document.createElement('img');
+            image.src = item.thumbnail;
+            image.alt = '';
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            image.referrerPolicy = 'no-referrer';
+            image.addEventListener('error', function () {
+                image.remove();
+                thumb.classList.add('is-fallback');
+                const icon = document.createElement('span');
+                icon.className = 'ldd-home-discovery-thumb-icon';
+                icon.textContent = kind === 'video' ? '▶' : kind === 'comic' ? '📚' : '🎮';
+                thumb.appendChild(icon);
+            }, { once: true });
+            thumb.appendChild(image);
+        } else {
+            const icon = document.createElement('span');
+            icon.className = 'ldd-home-discovery-thumb-icon';
+            icon.textContent = item.icon || (kind === 'video' ? '▶' : kind === 'comic' ? '📚' : '🎮');
+            thumb.appendChild(icon);
+        }
+
+        const copy = document.createElement('span');
+        copy.className = 'ldd-home-discovery-copy';
+        const kicker = document.createElement('small');
+        kicker.className = 'ldd-home-discovery-kind';
+        kicker.textContent = label;
+        const title = document.createElement('strong');
+        title.className = 'ldd-home-discovery-title';
+        title.textContent = item.title;
+        const description = document.createElement('small');
+        description.className = 'ldd-home-discovery-description';
+        description.textContent = item.description || '';
+        copy.append(kicker, title, description);
+        const arrow = document.createElement('span');
+        arrow.className = 'ldd-home-discovery-arrow';
+        arrow.textContent = '›';
+        arrow.setAttribute('aria-hidden', 'true');
+        card.append(thumb, copy, arrow);
+        if (!item.disabled) card.addEventListener('click', function () { openHomeDiscoveryItem(item); });
+        return card;
+    }
+
+    function paintHomeDiscovery(section) {
+        if (!section) return;
+        const list = section.querySelector('.ldd-home-discovery-list');
+        if (!list) return;
+        list.replaceChildren(
+            makeHomeDiscoveryCard('video', 'VIDEO', homeDiscoverySelected('video')),
+            makeHomeDiscoveryCard('comic', 'TRUYỆN TRANH', homeDiscoverySelected('comic')),
+            makeHomeDiscoveryCard('game', 'TRÒ CHƠI', homeDiscoverySelected('game'))
+        );
+    }
+
+    function buildHomeDiscovery() {
+        const section = document.createElement('section');
+        section.className = 'ldd-home-discovery';
+        section.setAttribute('aria-label', 'Gợi ý giải trí');
+        const heading = document.createElement('div');
+        heading.className = 'ldd-home-discovery-heading';
+        const title = document.createElement('h3');
+        title.textContent = 'Khám phá giải trí';
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'ldd-home-discovery-more';
+        more.textContent = 'Gợi ý khác ↻';
+        more.setAttribute('aria-label', 'Đổi video, truyện tranh và trò chơi gợi ý');
+        more.addEventListener('click', async function () {
+            await loadHomeDiscoveryPools();
+            homeDiscoveryPools.game = homeDiscoveryGameItems();
+            ['video', 'comic', 'game'].forEach(function (kind) {
+                const count = (homeDiscoveryPools[kind] || []).length;
+                if (count > 1) homeDiscoveryIndices[kind] = (homeDiscoveryIndices[kind] + 1) % count;
+            });
+            paintHomeDiscovery(section);
+        });
+        heading.append(title, more);
+        const list = document.createElement('div');
+        list.className = 'ldd-home-discovery-list';
+        list.setAttribute('aria-live', 'polite');
+        section.append(heading, list);
+        paintHomeDiscovery(section);
+        loadHomeDiscoveryPools().then(function () {
+            homeDiscoveryPools.game = homeDiscoveryGameItems();
+            paintHomeDiscovery(section);
+        });
+        const gameGrid = document.getElementById('entertainment-games-grid');
+        if (gameGrid && !gameGrid.dataset.homeDiscoveryObserved) {
+            gameGrid.dataset.homeDiscoveryObserved = '1';
+            const observer = new MutationObserver(function () {
+                homeDiscoveryPools.game = homeDiscoveryGameItems();
+                paintHomeDiscovery(section);
+            });
+            observer.observe(gameGrid, { childList: true });
+        }
+        return section;
+    }
+
     function renderToday(state) {
         const host = ensureTodayHost();
         if (!host) return;
@@ -752,8 +973,11 @@
 
         const overview = document.createElement('div');
         overview.className = 'ldd-study-overview';
-        overview.appendChild(buildNextTask(priority, progress));
+        // Weekly activity sits above the daily task; entertainment suggestions
+        // occupy the desktop right column without replacing real learning data.
         overview.appendChild(buildStudyWeek(days));
+        overview.appendChild(buildNextTask(priority, progress));
+        overview.appendChild(buildHomeDiscovery());
         host.appendChild(overview);
 
         const activeGrid = document.createElement('div');
