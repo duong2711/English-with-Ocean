@@ -184,9 +184,9 @@
         const companion=el('img','ldd-oci-companion');
         const defaultCompanionSrc='ldd-oci-curious-boy-v2.webp?v=20261203-curious-student2';
         const companionBySkin={
-            'pink-dream':'ldd-oci-curious-girl.svg?v=20261203-theme-mascots3',
-            'nature-forest':'ldd-oci-curious-forest-person.webp?v=20261203-theme-mascots3',
-            'sky-paradise':'ldd-oci-curious-bird.svg?v=20261203-theme-mascots3'
+            'pink-dream':'ldd-oci-curious-girl.svg?v=20261203-theme-mascots4',
+            'nature-forest':'ldd-oci-curious-forest-person.svg?v=20261203-theme-mascots4',
+            'sky-paradise':'ldd-oci-curious-bird.svg?v=20261203-theme-mascots4'
         };
         const mascotNameBySkin={
             'pink-dream':'curious-girl',
