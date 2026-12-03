@@ -13,6 +13,9 @@
   let cleanup = null;
   let timer = null;
   const knownDurations = new Map();
+  let homeRecommendationCache = [];
+  let homeRecommendationCacheAt = 0;
+  let pendingHomeRecommendationId = '';
   const filmTiming = window.LDDFilmTiming;
   const $el = (tag, className, text) => {
     const el = document.createElement(tag);
@@ -589,6 +592,15 @@
         // Missing scripts get an honest empty state rather than a fake quiz.
         void openStandalone(lesson, playerWrap, isTeacher);
       };
+
+      // Home cards may request a published lesson before the movie library
+      // is mounted. Select it only after this live catalog has been validated.
+      if (pendingHomeRecommendationId) {
+        const requested = catalog.find(item => String(item.id) === pendingHomeRecommendationId);
+        pendingHomeRecommendationId = '';
+        if (requested) requestAnimationFrame(() => select(requested));
+      }
+
       const drawCard = (item, target) => {
         const card = button('', 'ldd-ent-media-card');
         if (item.id != null) card.dataset.filmId = String(item.id);
@@ -2176,5 +2188,59 @@
     };
   }
 
-  window.LDDFilmCloze = { mount, close, parseSubtitles, providerOf };
+  async function getHomeRecommendations() {
+    if (!client) return [];
+    if (Date.now() - homeRecommendationCacheAt < 5 * 60 * 1000 && homeRecommendationCacheAt)
+      return homeRecommendationCache.slice();
+
+    const { data, error } = await client.rpc('movie_list_lessons');
+    if (error) throw error;
+    const seen = new Set();
+    const items = [];
+    (Array.isArray(data) ? data : []).forEach(function (lesson) {
+      if (!lesson || lesson.id == null || !Array.isArray(lesson.segments) || !lesson.segments.length) return;
+      const provider = providerOf(lesson.video_url);
+      if (!provider) return;
+      const id = String(lesson.id);
+      if (seen.has(id)) return;
+      seen.add(id);
+
+      let thumbnail = '';
+      try {
+        const url = new URL(lesson.thumbnail_url || provider.thumbnail || '', location.href);
+        if (url.protocol === 'https:' || url.origin === location.origin) thumbnail = url.href;
+      } catch (_) {}
+      if (!thumbnail) thumbnail = provider.thumbnail || '';
+
+      items.push({
+        kind: 'video',
+        id: id,
+        title: safeText(lesson.title) || 'Video luyện nghe',
+        description: lesson.segments.length + ' câu luyện nghe',
+        thumbnail: thumbnail
+      });
+    });
+    homeRecommendationCache = items;
+    homeRecommendationCacheAt = Date.now();
+    return items.slice();
+  }
+
+  function openHomeRecommendation(id) {
+    pendingHomeRecommendationId = String(id || '');
+    const nav = document.querySelector('.main-tab-btn[data-main-target="tab-giai-tri"]');
+    if (nav) nav.click();
+    else if (window.LDDNavigation?.goToTab) window.LDDNavigation.goToTab('tab-giai-tri');
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        document.getElementById('ldd-ent-movies-entry')?.click();
+      });
+    });
+    return true;
+  }
+
+  window.LDDFilmCloze = {
+    mount, close, parseSubtitles, providerOf,
+    getHomeRecommendations, openHomeRecommendation
+  };
 })();
