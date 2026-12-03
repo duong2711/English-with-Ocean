@@ -186,28 +186,8 @@ test('semantic theme contract is loaded and the dynamic exam stylesheet is versi
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
   assert.ok(link >= 0 && link < close);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261203-theme-contrast-deep2'));
+  assert.ok(index.includes('ldd-skin-universal.css?v=20261204-theme-contrast-revert1'));
 
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1'));
-});
-
-
-test('saturated pink, blue and green hero surfaces use white text while paper cards retain dark text', () => {
-  for (const skin of ['pink-dream', 'sky-paradise', 'nature-forest']) {
-    assert.ok(skins.includes('body[data-ldd-web-skin="' + skin + '"] {'));
-  }
-  assert.ok(skins.includes('--skin-hero-ink: #FFFFFF;'));
-  assert.ok(skins.includes('LDD THEME DEEP CONTRAST'));
-  assert.ok(skins.includes('.ldd-home-intro'));
-  assert.ok(skins.includes('[data-ldd-surface="accent"]'));
-  assert.ok(skins.includes('.ldd-theme-accent-surface'));
-  assert.ok(skins.includes('.ldd-study-next button *'));
-  assert.ok(skins.includes('.ldd-home-discovery-card'));
-  assert.ok(skins.includes('color: var(--ldd-color-text) !important;'));
-
-  for (const background of ['#B52C70', '#8E215A', '#216A9D', '#1B527F', '#426F3F', '#2E5838']) {
-    assert.ok(contrast('#ffffff', background) >= 4.5,
-      'White foreground must remain readable on hero background ' + background);
-  }
 });
