@@ -150,7 +150,7 @@
     if (!sidebar || sidebar.querySelector('.ldd-preview-books')) return;
     const art = make('div', 'ldd-preview-books');
     art.setAttribute('aria-hidden', 'true');
-    art.innerHTML = '<svg viewBox="0 0 220 142" role="presentation"><ellipse cx="110" cy="130" rx="100" ry="8" fill="#c5dffa" opacity=".65"/><path d="M22 105c-5-26-4-40 8-61 5 19 5 31 0 48 16-23 29-29 47-32-13 18-25 27-44 32 17 1 29 9 38 24-22-7-36-12-49-24z" fill="#9bc8f2"/><path d="M189 112c5-26 4-40-8-61-5 19-5 31 0 48-16-23-29-29-47-32 13 18 25 27 44 32-17 1-29 9-38 24 22-7 36-12 49-24z" fill="#8fbdec"/><g stroke-linejoin="round"><path d="M39 98h133l22 14-139 5-22-12z" fill="#2476cb" stroke="#1c5ea9" stroke-width="2"/><path d="M39 98h133l-15 11H24z" fill="#63a5ed" stroke="#1c5ea9" stroke-width="2"/><path d="M24 93h145l20 11-146 6-20-11z" fill="#f7fbff" stroke="#a9cbed" stroke-width="2"/><path d="M24 93h145l-16 10H8z" fill="#fff" stroke="#a9cbed" stroke-width="2"/><path d="M53 74h106l18 12-117 5-19-11z" fill="#e3a83a" stroke="#c88c27" stroke-width="2"/><path d="M53 74h106l-12 11H41z" fill="#ffc94f" stroke="#c88c27" stroke-width="2"/><path d="M43 65h106l18 12-117 5-18-11z" fill="#f8fbff" stroke="#a7c5e7" stroke-width="2"/><path d="M43 65h106l-13 11H32z" fill="#fff" stroke="#a7c5e7" stroke-width="2"/><path d="M73 42h87l15 10-94 5-15-9z" fill="#245da9" stroke="#174b8d" stroke-width="2"/><path d="M73 42h87l-9 10H64z" fill="#4f8ed8" stroke="#174b8d" stroke-width="2"/><path d="M69 37h88l18 12-97 5-17-10z" fill="#5a94db" stroke="#174b8d" stroke-width="2"/><path d="M69 37h88l-12 11H57z" fill="#80b4eb" stroke="#174b8d" stroke-width="2"/><path d="M159 36c11-14 23-20 35-19-6 12-15 20-30 22M175 48c7-13 17-19 30-19-5 13-15 21-28 23" fill="#5fa4df"/><path d="M175 42c-1-15 3-26 12-37 4 14 1 26-8 38M42 52C27 38 20 26 20 14c14 8 22 20 25 34M31 74C17 65 9 54 7 42c15 4 25 14 30 28" fill="#9bc8f2"/></g></svg>';
+    art.innerHTML = '<svg viewBox="0 0 220 142" role="presentation"><defs><linearGradient id="lddBookBlue" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#77b8f1"/><stop offset="1" stop-color="#2366b2"/></linearGradient><linearGradient id="lddBookNavy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6fa8e9"/><stop offset="1" stop-color="#1b4c8e"/></linearGradient><linearGradient id="lddBookGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#e7a52d"/></linearGradient></defs><ellipse cx="109" cy="128" rx="96" ry="8" fill="#b9d8f6" opacity=".52"/><g fill="none" stroke-linecap="round"><path d="M28 113c-9-22-8-39 4-59 3 19 2 31-4 45 13-18 26-24 43-26-12 15-24 22-39 26 18 2 30 11 36 25" fill="#9cc8ef" stroke="#82b8e8" stroke-width="2"/><path d="M190 113c9-22 8-39-4-59-3 19-2 31 4 45-13-18-26-24-43-26 12 15 24 22 39 26-18 2-30 11-36 25" fill="#9cc8ef" stroke="#82b8e8" stroke-width="2"/><path d="M42 105c-3-21 0-35 12-49 1 16-2 27-10 39 15-12 28-14 42-11-13 10-25 14-39 14 15 5 22 13 25 24" fill="#c5e1fa" stroke="#a4ccee" stroke-width="2"/><path d="M177 105c3-21 0-35-12-49-1 16 2 27 10 39-15-12-28-14-42-11 13 10 25 14 39 14-15 5-22 13-25 24" fill="#c5e1fa" stroke="#a4ccee" stroke-width="2"/></g><g stroke-linejoin="round"><path d="M32 101 176 91l26 14-150 16-20-12z" fill="url(#lddBookNavy)" stroke="#194f91" stroke-width="2"/><path d="m32 101 144-10 18 10-143 14z" fill="#7eb6ef" stroke="#255d9e" stroke-width="1.5"/><path d="m48 91 125-9 24 13-132 12-20-10z" fill="#fff" stroke="#b6cfea" stroke-width="2"/><path d="m48 91 125-9 15 9-127 11z" fill="#f8fbff" stroke="#bfd6ee" stroke-width="1"/><path d="m48 82 124-8 25 13-133 12-20-10z" fill="url(#lddBookGold)" stroke="#c88c27" stroke-width="2"/><path d="m48 82 124-8 16 9-130 10z" fill="#ffe39b"/><path d="m61 70 111-7 24 12-123 10-20-9z" fill="#fff" stroke="#aac8e7" stroke-width="2"/><path d="m61 70 111-7 15 8-115 9z" fill="#f7fbff"/><path d="m65 60 106-7 25 12-116 9-20-9z" fill="url(#lddBookBlue)" stroke="#20558e" stroke-width="2"/><path d="m65 60 106-7 16 8-110 8z" fill="#8fc3f2"/><path d="m75 49 92-5 21 11-103 8-17-9z" fill="url(#lddBookNavy)" stroke="#194b86" stroke-width="2"/><path d="m75 49 92-5 14 8-96 7z" fill="#78a9df"/><path d="M77 45 88 37l75-2 12 8-94 8z" fill="#2f6cae" stroke="#19477d" stroke-width="2"/><path d="m88 37 75-2 12 8-94 8z" fill="#80b8ec"/><path d="M79 49h91" stroke="#d8ebfc" stroke-width="2" opacity=".9"/><path d="M52 84h128M42 104h142" stroke="#fff" stroke-width="1.5" opacity=".65"/></g><g fill="#6faee6"><path d="M23 74c-10-11-13-22-10-34 12 6 18 17 18 30M34 58c-3-16 1-27 11-37 7 14 5 26-5 39M197 70c10-11 13-22 10-34-12 6-18 17-18 30M186 55c3-16-1-27-11-37-7 14-5 26 5 39"/></g><g fill="#b2d7f6"><path d="m19 92 10-13 10 16M201 93l-10-14-10 17"/></g></svg>';
     const footer = sidebar.querySelector('.ldd-preview-footer');
     if (footer) footer.insertAdjacentElement('beforebegin', art);
     else sidebar.appendChild(art);
@@ -296,17 +296,25 @@
         if (containsCurrent) group.open = true;
       });
     }
-    if (show) {
-      try { window.sessionStorage.removeItem('ldd-home-blue-preview'); } catch (_) {}
-    }
   }
 
   function observe() {
-    const decorationObserver = new MutationObserver(function () { buildHomeDecorations(); });
-    decorationObserver.observe(document.body, { childList: true, subtree: true });
-    buildHomeDecorations();
-
     const inside = document.getElementById('inside');
+    function observeHomeDecorations() {
+      const home = document.getElementById('tab-trang-chu');
+      if (!home || home.dataset.lddPreviewDecorObserved === '1') return;
+      home.dataset.lddPreviewDecorObserved = '1';
+      const decorationObserver = new MutationObserver(function () { buildHomeDecorations(); });
+      decorationObserver.observe(home, { childList: true, subtree: true });
+      buildHomeDecorations();
+    }
+    observeHomeDecorations();
+    if (inside) {
+      new MutationObserver(function () {
+        observeHomeDecorations();
+        syncLayout();
+      }).observe(inside, { childList: true });
+    }
     const account = document.getElementById('account-area');
     if (account) {
       new MutationObserver(syncLayout).observe(account, {
