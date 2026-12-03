@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-discovery-carousel2');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-discovery-carousel2');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261203-discovery-streak-gap1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261203-discovery-streak-gap1');
     }
 
     function ensureStyle(id, href) {
