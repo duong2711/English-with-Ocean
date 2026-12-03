@@ -66,8 +66,11 @@ function skinTokens(skin) {
 }
 
 function luminance(hex) {
-  assert.match(hex, /^#[0-9a-f]{6}$/i, 'Expected a solid six-digit hex token: ' + hex);
-  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  assert.match(hex, /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i, 'Expected a three- or six-digit hex token: ' + hex);
+  const value = hex.length === 4
+    ? '#' + hex.slice(1).split('').map(char => char + char).join('')
+    : hex;
+  const rgb = [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16) / 255);
   const linear = rgb.map(value => value <= 0.04045
     ? value / 12.92
     : Math.pow((value + 0.055) / 1.055, 2.4));
