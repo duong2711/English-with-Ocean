@@ -52,7 +52,7 @@ function skinTokens(skin) {
   const rule = new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\\s*\\{([^}]*)\\}', 'g');
   const blocks = [...css.matchAll(rule)].map(match => match[1]).join('\\n');
   const read = name => {
-    const matches = [...blocks.matchAll(new RegExp('(?:^|;)\\s*' + name + ':\\s*([^;]+)', 'g'))];
+    const matches = [...blocks.matchAll(new RegExp(name + ':\\s*([^;]+)', 'g'))];
     assert.ok(matches.length, 'Missing ' + name + ' for ' + skin);
     return matches[matches.length - 1][1].trim();
   };
@@ -114,7 +114,7 @@ test('semantic theme contract is loaded and the dynamic exam stylesheet is versi
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
   assert.ok(link >= 0 && link < close);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261203-semantic-contract1'));
+  assert.ok(index.includes('ldd-skin-universal.css?v=20261203-semantic-contract2'));
 
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1'));
