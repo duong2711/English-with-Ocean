@@ -168,6 +168,20 @@ test('Grade 7 book tests use skin tokens instead of white-card fallbacks when a 
   assert.doesNotMatch(themeOverride, /background:\s*(?:#fff|white)\b/i);
 });
 
+
+test('equipped leaderboard frames remain visible when a Web Skin is active', () => {
+  const frameOverride = skins.slice(skins.indexOf('/* Equipped leaderboard frames must survive the skin surface overrides. */'));
+  for (const frame of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
+    assert.ok(frameOverride.includes('.ldd-home-rank-row.ldd-shop-board-frame-' + frame),
+      'Home leaderboard frame is missing its skin-safe override: ' + frame);
+    assert.ok(frameOverride.includes('.leaderboard-row.ldd-shop-board-frame-' + frame),
+      'Profile leaderboard frame is missing its skin-safe override: ' + frame);
+  }
+  assert.ok(frameOverride.includes('border: 1px solid transparent !important;'));
+  assert.ok(frameOverride.includes('padding-box'));
+  assert.ok(frameOverride.includes('border-box'));
+});
+
 test('semantic theme contract is loaded and the dynamic exam stylesheet is versioned', () => {
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
