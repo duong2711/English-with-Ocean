@@ -81,15 +81,33 @@
   const picker=document.getElementById('count-picker');
   const number=document.getElementById('streak-number');
   const layout=document.getElementById('streak-layout');
+  function fitCount(){
+    if(!layout.classList.contains('is-wide-count')){
+      number.style.fontSize='64px';
+      return;
+    }
+    number.style.fontSize='64px';
+    const label=layout.querySelector('.label');
+    const available=Math.max(24,layout.clientWidth-label.getBoundingClientRect().width-18);
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d');
+    const font=getComputedStyle(number);
+    ctx.font=font.fontWeight+' 64px '+font.fontFamily;
+    const measured=ctx.measureText(number.textContent).width;
+    if(measured>available){
+      number.style.fontSize=Math.max(6,64*available/measured)+'px';
+    }
+  }
   function setCount(raw){
-    const digits=String(raw).replace(/[^0-9]/g,'').replace(/^0+(?=\\d)/,'')||'0';
+    const digits=String(raw).replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'')||'0';
     number.textContent=digits;
-    number.style.fontSize=Math.max(22,Math.min(64,Math.floor(420/digits.length)))+'px';
     layout.classList.toggle('is-wide-count',digits.length>=4);
+    requestAnimationFrame(fitCount);
   }
   picker.addEventListener('change',()=>setCount(picker.value));
+  window.addEventListener('resize',fitCount,{passive:true});
   setCount(picker.value);
-})();
+})();;
 </script>
 </body>
 </html>
