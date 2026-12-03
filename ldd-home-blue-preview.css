@@ -2018,3 +2018,28 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
     box-sizing:border-box!important;
   }
 }
+
+
+/* Align the visual centre of the streak numeral to the first weekday marker.
+   The 2ch box accommodates one- and two-digit streaks without moving the anchor. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+  justify-content:flex-start!important;
+  padding-left:calc(100% / 14 - 1ch)!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-number {
+  box-sizing:content-box!important;
+  width:2ch!important;
+  min-width:2ch!important;
+  text-align:center!important;
+  flex:0 0 2ch!important;
+}
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week-layout { row-gap:4px!important; }
+@media (max-width:670px) {
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-streak-head {
+    justify-content:flex-start!important;
+    padding-left:calc(100% / 14 - 1ch)!important;
+    margin:0!important;
+  }
+}
