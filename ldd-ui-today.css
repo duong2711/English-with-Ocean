@@ -1427,7 +1427,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
   grid-template-areas:"heading" "days"!important;
 }
 @media (max-width:670px) {
-  #tab-trang-chu .ldd-study-week { padding:14px 13px!important; }
+  #tab-trang-chu .ldd-study-week { padding:14px 13px 7px!important; }
   #tab-trang-chu .ldd-study-week-layout {
     grid-template-columns:minmax(0,1fr)!important;
     grid-template-rows:auto auto auto!important;
@@ -1574,7 +1574,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
 /* Study Week: seven-day progress on the left; stacked streak on the right.
    The original owl remains in the daily task card. */
 #tab-trang-chu .ldd-study-week {
-  padding:18px!important;
+  padding:18px 18px 8px!important;
   min-height:0!important;
 }
 #tab-trang-chu .ldd-study-week-layout {
@@ -1668,7 +1668,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
   display:flex!important;
   flex-direction:column!important;
   min-width:0!important;
-  gap:8px!important;
+  gap:6px!important;
 }
 #tab-trang-chu .ldd-study-week-activity .ldd-study-days {
   grid-area:auto!important;
@@ -1684,11 +1684,11 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
   font-size:11px!important;
   font-weight:550!important;
   line-height:1.35!important;
-  text-align:left!important;
+  text-align:center!important;
   overflow-wrap:anywhere!important;
 }
 #tab-trang-chu .ldd-study-week .ldd-study-streak-hint::before { display:none!important; content:none!important; }
 @media (max-width:670px) {
-  #tab-trang-chu .ldd-study-week-activity { gap:7px!important; }
+  #tab-trang-chu .ldd-study-week-activity { gap:5px!important; }
   #tab-trang-chu .ldd-study-week .ldd-study-streak-hint { font-size:10px!important; line-height:1.35!important; }
 }
