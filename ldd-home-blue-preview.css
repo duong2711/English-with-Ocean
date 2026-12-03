@@ -110,6 +110,7 @@ body.ldd-home-blue-preview-active {
     font-size: 10px;
     line-height: 1.25;
   }
+  #ldd-home-preview-sidebar [hidden] { display: none !important; }
   #ldd-home-preview-sidebar nav {
     min-height: 0;
     flex: 1 1 auto;
