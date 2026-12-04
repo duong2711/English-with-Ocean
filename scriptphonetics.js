@@ -15,7 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // "ielts_listening_images" ở trên) trước khi giảng viên có thể tải ảnh lên.
     const LN3_IMAGE_BUCKET = 'listening_lv3_images';
     const AVATAR_MAX_BYTES = 15 * 1024 * 1024; // Giới hạn 15MB cho ảnh đại diện gốc trước khi cắt
-    const ADMIN_PASSWORD = 'admin'; 
     // Email của (các) giảng viên — được quyền xem mọi bài dịch và để lại nhận xét.
     // ⚠️ Sửa danh sách này thành email thật của giảng viên (đúng email dùng để đăng nhập).
     // Nhớ cập nhật CÙNG danh sách này trong policy RLS ở Supabase (xem hướng dẫn SQL).
@@ -689,6 +688,23 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentAvatarUrl = '';   // [MỚI] URL ảnh đại diện (user_metadata.avatar_url)
     let currentAccountCreatedAt = null; // [MỚI] ngày tạo tài khoản (auth.users.created_at) - dùng làm mốc "bắt đầu học" mặc định khi giảng viên chưa set riêng
     let isTeacher = false; // true nếu email đăng nhập nằm trong TEACHER_EMAILS
+
+    // Đây chỉ là chốt tiện ích ở giao diện; quyền thực tế luôn do Supabase RLS kiểm tra
+    // bằng JWT đã xác thực, không dựa vào mật khẩu hay biến JavaScript phía trình duyệt.
+    function requireTeacherAccess() {
+        if (isTeacher) return true;
+        alert('Chức năng này chỉ dành cho tài khoản giảng viên đã đăng nhập.');
+        return false;
+    }
+
+    // RLS trên comments/speaking_comments chỉ cho chủ bản ghi hoặc giáo viên xóa.
+    function canDeleteOwnOrTeacherRecord(ownerUserId) {
+        return Boolean(isTeacher || (
+            currentUserId &&
+            ownerUserId &&
+            String(ownerUserId) === String(currentUserId)
+        ));
+    }
     let holdTimer = null; // Thêm biến này
 
     // [MỚI] true khi giảng viên đang "xem như học viên" (đã chuyển phiên đăng nhập sang tài
@@ -781,7 +797,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // thì mọi audio/video đang phát sẽ tự động dừng lại.
     // Đồng thời huỷ mọi thao tác "giữ 5 giây" dành cho Admin. Nếu không huỷ,
     // timer có thể bị trình duyệt tạm dừng khi tab ở nền rồi chạy bù ngay lúc quay lại,
-    // khiến hộp nhập mật khẩu Admin tự bật lên dù người dùng không còn giữ chuột/chạm.
+    // tránh thao tác giữ lâu bị kích hoạt muộn sau khi người dùng quay lại tab.
     let lddAdminHoldEpoch = 0;
     const invalidateAdminHolds = () => { lddAdminHoldEpoch += 1; };
     document.addEventListener('visibilitychange', () => {
@@ -3207,8 +3223,8 @@ document.addEventListener('DOMContentLoaded', () => {
     //   - Điểm chăm chỉ của họ vẫn được tính ở phần "Thành tựu" của chính họ như bình thường,
     //     nhưng KHÔNG còn được cập nhật/hiển thị trên bảng xếp hạng dùng chung nữa, tức là
     //     không được "ghi nhận" vào cuộc đua xếp hạng cho tới khi giảng viên khôi phục lại.
-    // Để tránh loại nhầm, giảng viên PHẢI nhập đúng mật khẩu Admin (biến ADMIN_PASSWORD ở đầu
-    // file) trước khi thao tác loại/khôi phục — theo đúng mẫu đã dùng ở các nút Admin khác.
+    // Thao tác loại/khôi phục chỉ dành cho tài khoản giáo viên; Supabase RLS cũng xác thực
+    // email giáo viên từ JWT trước khi chấp nhận cập nhật.
     async function renderDiligenceLeaderboard(boardEl) {
         try {
             const { data: rows, error } = await sb
@@ -3245,7 +3261,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? `<img src="${r.avatar_url}" class="leaderboard-avatar-img" alt="">`
                         : `<span class="leaderboard-avatar-fallback">${initial}</span>`;
                     const excludeBtnHtml = isTeacher
-                        ? `<button type="button" class="leaderboard-exclude-btn" data-user-id="${r.user_id}" data-name="${escapeHtmlForAchievements(name)}" title="Loại học viên này khỏi bảng xếp hạng (cần mật khẩu Admin)">🚫</button>`
+                        ? `<button type="button" class="leaderboard-exclude-btn" data-user-id="${r.user_id}" data-name="${escapeHtmlForAchievements(name)}" title="Loại học viên này khỏi bảng xếp hạng">🚫</button>`
                         : '';
                     return `
                         <div class="leaderboard-row${isMe ? ' is-me' : ''}" data-user-id="${r.user_id}">
@@ -3267,7 +3283,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         return `
                             <div class="leaderboard-row leaderboard-row-excluded">
                                 <div class="leaderboard-name">${escapeHtmlForAchievements(name)}</div>
-                                <button type="button" class="leaderboard-restore-btn" data-user-id="${r.user_id}" data-name="${escapeHtmlForAchievements(name)}" title="Khôi phục học viên này vào bảng xếp hạng (cần mật khẩu Admin)">↩️ Khôi phục</button>
+                                <button type="button" class="leaderboard-restore-btn" data-user-id="${r.user_id}" data-name="${escapeHtmlForAchievements(name)}" title="Khôi phục học viên này vào bảng xếp hạng">↩️ Khôi phục</button>
                             </div>
                         `;
                     }).join('')
@@ -3307,16 +3323,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const userId = (exBtn || resBtn).dataset.userId;
             const name = (exBtn || resBtn).dataset.name || 'học viên này';
 
-            const pass = prompt(
-                exBtn
-                    ? `Nhập mật khẩu Admin để loại "${name}" khỏi bảng xếp hạng chăm chỉ:`
-                    : `Nhập mật khẩu Admin để khôi phục "${name}" vào bảng xếp hạng chăm chỉ:`
-            );
-            if (pass === null) return; // bấm Cancel
-            if (pass !== ADMIN_PASSWORD) {
-                alert('Sai mật khẩu!');
-                return;
-            }
+            if (!requireTeacherAccess()) return;
             if (exBtn && !confirm(`Xác nhận loại "${name}" khỏi bảng xếp hạng chăm chỉ?\n\nHọc viên này sẽ không còn hiển thị hay được ghi nhận trên bảng xếp hạng cho tới khi được khôi phục.`)) {
                 return;
             }
@@ -4642,7 +4649,7 @@ function toggleCompletion(symbolElement) {
             );
         }
 
-        // [MỚI] Hàng đầu: tên người gửi + nhãn trạng thái chấm + nút xóa (yêu cầu mật khẩu Admin)
+        // [MỚI] Hàng đầu: tên người gửi + nhãn trạng thái chấm + nút xóa theo quyền sở hữu/RLS
         const headerRow = document.createElement('div');
         headerRow.className = 'comment-header-row';
 
@@ -4726,17 +4733,15 @@ function toggleCompletion(symbolElement) {
             headerRow.appendChild(undoGradeBtn);
         }
 
-        // [MỚI] Nút xóa ghi âm — chỉ xóa được khi nhập đúng mật khẩu Admin
+        // [MỚI] Nút xóa ghi âm — Supabase RLS chỉ cho chủ bản ghi hoặc giáo viên xóa
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
         deleteBtn.className = 'comment-delete-btn';
-        deleteBtn.title = 'Xóa ghi âm này (cần mật khẩu Admin)';
+        deleteBtn.title = 'Xóa ghi âm của bạn hoặc bản ghi được phép quản lý';
         deleteBtn.textContent = '🗑️';
         deleteBtn.addEventListener('click', async () => {
-            const pass = prompt('Nhập mật khẩu Admin để xóa ghi âm này:');
-            if (pass === null) return; // bấm Cancel
-            if (pass !== ADMIN_PASSWORD) {
-                alert('Sai mật khẩu!');
+            if (!canDeleteOwnOrTeacherRecord(data.user_id)) {
+                alert('Bạn chỉ có thể xóa ghi âm do chính mình gửi.');
                 return;
             }
             if (!confirm('Bạn có chắc muốn xóa ghi âm này? Hành động này không thể hoàn tác.')) return;
@@ -5085,24 +5090,21 @@ function toggleCompletion(symbolElement) {
     let dragTouchedCells = [];   // các ô .slot vừa được bật 'available' trong lượt kéo hiện tại
     let scheduleBlocks = [];     // { id, day, times:[...], note } - các vùng đã gộp + ghi chú
 
-    // Mở khóa admin
+    // Mở chế độ chỉnh sửa lịch — quyền giảng viên được xác thực bằng phiên Supabase.
     window.xuLyMoKhoa = function() {
+        if (!requireTeacherAccess()) return;
         if (isAdmin) { alert("Bảng đã được mở khóa rồi!"); return; }
-        const pass = prompt("Nhập mật khẩu Admin để chỉnh sửa:");
-        if (pass === "admin") {
-            isAdmin = true;
-            const grid = document.getElementById('schedule-grid');
-            const badge = document.getElementById('status-badge');
-            if (grid) grid.classList.remove('locked');
-            if (badge) { badge.textContent = "ĐANG CHẾ ĐỘ CHỈNH SỬA"; badge.className = "status-badge unlocked-msg"; }
-            alert("Đã mở khóa! Kéo để tô một vùng, thả chuột ra sẽ được hỏi ghi chú (VD: tên lớp/nhóm) rồi email học viên (có thể nhập nhiều email cách nhau bằng dấu phẩy để giao 1 khung giờ cho cả nhóm). Chạm vào một vùng đã tô để sửa/xoá ghi chú.");
-        } else if (pass !== null) {
-            alert("Sai mật khẩu!");
-        }
+        isAdmin = true;
+        const grid = document.getElementById('schedule-grid');
+        const badge = document.getElementById('status-badge');
+        if (grid) grid.classList.remove('locked');
+        if (badge) { badge.textContent = "ĐANG CHẾ ĐỘ CHỈNH SỬA"; badge.className = "status-badge unlocked-msg"; }
+        alert("Đã mở khóa! Kéo để tô một vùng, thả chuột ra sẽ được hỏi ghi chú (VD: tên lớp/nhóm) rồi email học viên (có thể nhập nhiều email cách nhau bằng dấu phẩy để giao 1 khung giờ cho cả nhóm). Chạm vào một vùng đã tô để sửa/xoá ghi chú.");
     };
 
-    // Lưu lịch
+    // Lưu lịch — RLS cũng bắt buộc JWT thuộc tài khoản giáo viên.
     window.xuLyLuuLich = async function() {
+        if (!requireTeacherAccess()) return;
         if (!isAdmin) { alert("Vui lòng mở khóa trước!"); return; }
         const payload = scheduleBlocks.map(b => ({ day: b.day, times: b.times, note: b.note || '', studentEmails: b.studentEmails || [] }));
         const { error } = await sb.from('schedule_data').upsert({ id: 1, slots: payload });
@@ -13352,9 +13354,9 @@ function toggleCompletion(symbolElement) {
             kidUpdateSubtabIndicators(topic);
         }
 
-        // ---------- [MỚI] TRICK ADMIN: giữ 5 giây vào 1 THẺ CHỦ ĐỀ trong danh sách -> hiện hộp
-        // thoại nhập mật khẩu admin -> bật/tắt trạng thái "ĐÃ HOÀN THÀNH" của TOÀN BỘ chủ đề đó
-        // (cả đợt 1 lẫn đợt 2 cùng lúc). Dùng để test nhanh, không có gợi ý gì trên giao diện.
+        // ---------- Công cụ giáo viên: giữ 5 giây vào 1 THẺ CHỦ ĐỀ trong danh sách để bật/tắt
+        // trạng thái "ĐÃ HOÀN THÀNH" của toàn bộ chủ đề đó (cả đợt 1 lẫn đợt 2 cùng lúc).
+        // Lệnh chỉ chạy với tài khoản giáo viên đã đăng nhập; dữ liệu vẫn bị giới hạn bởi RLS.
         function kidAttachAdminHoldToggle(el, onTrigger) {
             const KID_ADMIN_HOLD_MS = 5000;
             let holdTimer = null;
@@ -13383,12 +13385,7 @@ function toggleCompletion(symbolElement) {
                 alert('Vui lòng đăng nhập trước khi dùng chức năng này!');
                 return;
             }
-            const pass = prompt('Nhập mật khẩu Admin để bật/tắt trạng thái hoàn thành chủ đề:');
-            if (pass === null) return; // bấm Cancel
-            if (pass !== ADMIN_PASSWORD) {
-                alert('Sai mật khẩu!');
-                return;
-            }
+            if (!requireTeacherAccess()) return;
 
             const isCompletedNow = kidIsTopicCompleted(topic);
             // Đánh dấu hoàn thành -> bật hết cờ của cả 2 đợt. Bỏ hoàn thành -> tắt hết, về lại đợt 1.
@@ -13539,10 +13536,9 @@ function toggleCompletion(symbolElement) {
             if (currentTopic) kidShowStageHintPopup(currentTopic, btn.dataset.sub); // [MỚI] nhắc lại tiến độ mỗi khi chuyển sang tab này, ứng đúng nội dung của phần vừa chuyển tới
         });
 
-        // ---------- [MỚI] TRICK ADMIN: giữ 5 giây vào tab Nối từ / Ô chữ / Câu chuyện / Trò
-        // chơi -> hiện hộp thoại nhập mật khẩu admin -> bật/tắt trạng thái "hoàn thành" của
-        // đúng phần đó (ở đợt hiện tại của chủ đề đang mở). Dùng để test nhanh, không có gợi
-        // ý gì trên giao diện nên học viên bình thường sẽ không biết đến chức năng này.
+        // ---------- Công cụ giáo viên: giữ 5 giây vào tab Nối từ / Ô chữ / Câu chuyện / Trò
+        // chơi để bật/tắt trạng thái "hoàn thành" của đúng phần ở đợt hiện tại. Lệnh chỉ
+        // chạy với tài khoản giáo viên đã đăng nhập; dữ liệu vẫn bị giới hạn bởi RLS.
         (function setupKidAdminPhaseHoldTrick() {
             const KID_ADMIN_HOLD_MS = 5000;
             let kidAdminHoldTimer = null;
@@ -13552,12 +13548,7 @@ function toggleCompletion(symbolElement) {
                     alert('Vui lòng đăng nhập trước khi dùng chức năng này!');
                     return;
                 }
-                const pass = prompt('Nhập mật khẩu Admin để bật/tắt trạng thái hoàn thành:');
-                if (pass === null) return; // bấm Cancel
-                if (pass !== ADMIN_PASSWORD) {
-                    alert('Sai mật khẩu!');
-                    return;
-                }
+                if (!requireTeacherAccess()) return;
 
                 const stageBefore = kidGetStage(topic, kidTopicProgress);
                 const batchNum = stageBefore === 'batch1' ? 1 : 2; // 'batch2' và 'free' đều thao tác trên đợt 2
@@ -15623,9 +15614,8 @@ function toggleCompletion(symbolElement) {
             thcsSaveLocation('grades');
         });
 
-        // [MỚI] Giữ chuột/chạm 5 giây vào thẻ Unit -> mở hộp thoại nhập mật khẩu Admin để bật/tắt
-        // trạng thái hoàn thành, dùng để bắt học viên học lại 1 Unit — giống hệt cơ chế
-        // kidAttachAdminHoldToggle bên "Cho bé".
+        // [MỚI] Giữ chuột/chạm 5 giây vào thẻ Unit để giáo viên bật/tắt trạng thái hoàn thành,
+        // dùng để giao lại 1 Unit — giống hệt cơ chế kidAttachAdminHoldToggle bên "Cho bé".
         function thcsAttachAdminHoldToggle(el, onTrigger) {
             const THCS_ADMIN_HOLD_MS = 5000;
             let holdTimer = null;
@@ -15649,7 +15639,7 @@ function toggleCompletion(symbolElement) {
             el.addEventListener('touchcancel', cancelHold);
         }
 
-        // [MỚI] Bật/tắt trạng thái hoàn thành 1 Unit (yêu cầu mật khẩu Admin) — giống hệt
+        // [MỚI] Bật/tắt trạng thái hoàn thành 1 Unit (chỉ tài khoản giáo viên) — giống hệt
         // kidAdminToggleTopicCompletion bên "Cho bé". LƯU Ý: nhánh "đánh dấu hoàn thành" ở đây
         // KHÔNG cộng điểm thưởng làm lại (times_completed không tăng) — counter chỉ tăng
         // khi chính học viên hoàn thành đủ 3 phần qua luồng countCompletion, tránh admin
@@ -15659,12 +15649,7 @@ function toggleCompletion(symbolElement) {
                 alert('Vui lòng đăng nhập trước khi dùng chức năng này!');
                 return;
             }
-            const pass = prompt('Nhập mật khẩu Admin để bật/tắt trạng thái hoàn thành Unit:');
-            if (pass === null) return; // bấm Cancel
-            if (pass !== ADMIN_PASSWORD) {
-                alert('Sai mật khẩu!');
-                return;
-            }
+            if (!requireTeacherAccess()) return;
 
             const isCompletedNow = !!thcsGetProgress(gradeNum, unit.id).completed;
             // Đánh dấu hoàn thành -> bật cả 3 cờ. Bỏ hoàn thành -> tắt cả 3, bắt học lại từ đầu.
@@ -32586,16 +32571,17 @@ function toggleCompletion(symbolElement) {
             headerRow.appendChild(undoGradeBtn);
         }
 
-        // Nút xóa — chỉ xóa được khi nhập đúng mật khẩu Admin, y hệt bảng "comments" của Phiên âm.
+        // Nút xóa — Supabase RLS chỉ cho chủ bản ghi hoặc giáo viên xóa, y hệt bảng "comments" của Phiên âm.
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
         deleteBtn.className = 'comment-delete-btn';
-        deleteBtn.title = 'Xóa ghi âm này (cần mật khẩu Admin)';
+        deleteBtn.title = 'Xóa ghi âm của bạn hoặc bản ghi được phép quản lý';
         deleteBtn.textContent = '🗑️';
         deleteBtn.addEventListener('click', async () => {
-            const pass = prompt('Nhập mật khẩu Admin để xóa ghi âm này:');
-            if (pass === null) return;
-            if (pass !== ADMIN_PASSWORD) { alert('Sai mật khẩu!'); return; }
+            if (!canDeleteOwnOrTeacherRecord(data.user_id)) {
+                alert('Bạn chỉ có thể xóa ghi âm do chính mình gửi.');
+                return;
+            }
             if (!confirm('Bạn có chắc muốn xóa ghi âm này? Hành động này không thể hoàn tác.')) return;
             deleteBtn.disabled = true;
             try {
