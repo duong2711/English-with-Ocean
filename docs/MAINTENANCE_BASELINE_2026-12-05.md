@@ -57,6 +57,8 @@ scripts/ldd-site-health-check.cjs provides two dependency-free checks:
 
 The production smoke check does not test login-only screens, third-party services, Supabase permissions, or every user interaction. Those require dedicated authenticated browser tests and server-side checks; they must not be inferred from an HTTP 200 response.
 
+`scripts/ldd-browser-smoke.cjs` adds an unauthenticated Chromium smoke test at 360px, 768px, and 1440px. It checks the visible header and login shell, horizontal overflow, uncaught page errors, failed same-origin static resources, and broken same-origin images that are visible and have a real source. It records screenshots and viewport metrics as a seven-day GitHub Actions artifact. Pull requests and pushes test a temporary local preview of the exact commit; scheduled and manually dispatched runs test the production domain. This does not replace authenticated checks for learner/teacher workflows, purchases, assessments, or database authorization.
+
 ## Safe rollout rules
 
 - Work on a dedicated branch.

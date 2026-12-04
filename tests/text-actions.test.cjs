@@ -86,8 +86,8 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261201-shared-marks1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261201-[A-Za-z0-9_-]+/);
- assert.match(page,/scriptphonetics\.js\?v=20261201-teacher-review-actions1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261204-owl-eye-size2/);
+ assert.match(page,/scriptphonetics\.js\?v=20261204-conj-practice-vi1/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
  assert.match(annotations,/student_test_annotations/);
@@ -120,7 +120,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261201-[A-Za-z0-9_-]+/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261204-owl-eye-size2/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
@@ -163,7 +163,7 @@ test('comic and exam word-click modules use the shared three-action menu',()=>{
  assert.match(exam,/window\.LDDTextActions\?\.presentWordElement\?\.\(el\)/);
  assert.equal((comic.match(/window\.LDDTextActions\?\.presentWordElement\?\.\(word\)/g)||[]).length,2);
  assert.match(page,/ldd-exam-word-lookup\.js\?v=20261122-universal-three-actions1/);
- assert.match(boot,/ldd-entertainment\.js\?v=20261126-school-comic-no-swipe-icon1/);
+ assert.match(boot,/ldd-entertainment\.js\?v=20261204-thumbnail-eager1/);
 });
 
 test('fallback notes never leak between two accounts sharing one device',()=>{
@@ -207,7 +207,7 @@ test('saved highlights are removed from user-owned storage without deleting note
  assert.match(annotations,/const oldIds=overlaps\.map\(o=>o\.entry\.id\)/);
  assert.match(annotations,/\.in\('id',oldIds\)\.select\('id'\)/);
  assert.match(annotations,/s\.items=s\.items\.filter\(item=>!oldIds\.includes\(item\.id\)\)\.concat\(added\)/);
- assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope\(data\),renderTeacherInline,refresh:/);
+ assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlightAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope\(data\),renderTeacherInline,refresh:/);
 });
 
 test('the toolbar only runs on dictionary-enabled learning text, never folder cards or general UI',()=>{
@@ -266,7 +266,7 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/📝 Ghi chú GV/);
  assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(page,/scriptphonetics\.js\?v=20261201-teacher-review-actions1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261204-conj-practice-vi1/);
 });
 
 

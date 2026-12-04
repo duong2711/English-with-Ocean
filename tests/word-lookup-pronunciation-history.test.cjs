@@ -59,7 +59,7 @@ test('word tap checks account-specific history before deciding whether to gate',
   assert(handler.includes('const lookupToken = ++wordLookupSeq;'));
   assert(handler.includes('await ensureMyVocabLoaded();'));
   assert(handler.includes('const recorded = recordedPronunciationForWord(norm);'));
-  assert(handler.includes('wordLookupPronounceRequired = wordLookupIsGatedContext(wordEl, norm) && recorded === null;'));
+  assert(handler.includes('wordLookupPronounceRequired = wordLookupIsGatedContext(wordEl, norm) && (recorded === null || (wordLookupExcluded && recorded.score < VOCAB_PRON_PASS_THRESHOLD));'));
   assert(handler.indexOf('window.speakEnglishWord(rawWord)') < handler.indexOf('await ensureMyVocabLoaded()'),
     'iOS speech remains in the synchronous tap');
   assert(handler.indexOf('await ensureMyVocabLoaded()') < handler.indexOf('const recorded = recordedPronunciationForWord(norm);'));
@@ -72,5 +72,5 @@ test('previously scored words can be viewed and optionally practiced without loc
   assert(main.includes("wordLookupPronounceRow.style.display = wordLookupPreviousScore === null ? 'none' : 'flex';"));
   assert(main.includes('if (!force && wordLookupPronounceRequired && !wordLookupPronounceDone'));
   assert(main.includes('recordPronunciationAttempt(wordLookupPronounceVocabId, score)'));
-  assert(html.includes('scriptphonetics.js?v=20261122-pronunciation-history1'));
+  assert(html.includes('scriptphonetics.js?v=20261204-conj-practice-vi1'));
 });
