@@ -821,7 +821,7 @@
             const image = document.createElement('img');
             image.src = item.thumbnail;
             image.alt = '';
-            image.loading = 'lazy';
+            image.loading = 'eager';
             image.decoding = 'async';
             image.referrerPolicy = 'no-referrer';
             image.addEventListener('error', function () {
