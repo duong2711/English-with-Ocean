@@ -3042,3 +3042,33 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
     column-gap: 4px !important;
 }
+
+
+/* Mobile streak lock: number and flame always sit above the day-streak caption. */
+@container ldd-today (max-width: 670px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-head,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-head {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:3px !important;
+    margin-top:16px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number {
+    order:0 !important;
+    display:block !important;
+    width:auto !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-label,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-label {
+    order:1 !important;
+    display:block !important;
+    width:auto !important;
+    text-align:center !important;
+    white-space:nowrap !important;
+  }
+}
