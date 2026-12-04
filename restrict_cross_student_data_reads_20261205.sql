@@ -77,6 +77,34 @@ for select
 to authenticated
 using (private.diligence_score_visible_to_user(user_id, excluded));
 
+-- The learner UI reads only these five public leaderboard fields. Keep every
+-- INSERT/UPDATE column grant unchanged, but prevent reading the underlying
+-- per-skill score breakdowns for other learners (and even for top-10 rows).
+revoke select on table public.diligence_scores from authenticated;
+
+do $score_columns$
+declare
+  r record;
+begin
+  for r in
+    select a.attname
+    from pg_attribute a
+    where a.attrelid = 'public.diligence_scores'::regclass
+      and a.attnum > 0
+      and not a.attisdropped
+      and a.attname not in ('user_id','display_name','avatar_url','diligence_score','excluded')
+  loop
+    execute format(
+      'revoke select (%I) on table public.diligence_scores from authenticated',
+      r.attname
+    );
+  end loop;
+end
+$score_columns$;
+
+grant select (user_id,display_name,avatar_url,diligence_score,excluded)
+on table public.diligence_scores to authenticated;
+
 -- All direct race-room reads happen after room creation/join or while restoring the
 -- caller's own room. Joining by six-character code remains inside the existing
 -- SECURITY DEFINER vocab_race_join_room RPC, which inserts the member before RLS reads.
