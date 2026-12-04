@@ -15,7 +15,7 @@
          thư viện độc lập của Google, KHÔNG phải OAuth provider "Google" của Supabase (nút "Đăng
          nhập bằng Google" ở form đăng nhập vẫn hoạt động bình thường như cũ, không liên quan). -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <link rel="stylesheet" href="stylephonetics.css?v=20261203-profile-modal-toplayer1">
+    <link rel="stylesheet" href="stylephonetics.css?v=20261204-conj-practice-vi1">
     <link rel="stylesheet" href="ldd-ui-upgrade.css?v=20261201-mobile-account-menu-bounds1">
     <link rel="stylesheet" href="ldd-skill-roadmap.css?v=20261109-thcs-long-answer">
     <link rel="stylesheet" href="ldd-exam-navigation.css?v=20261025-2">
@@ -1183,7 +1183,7 @@
                  chấm +2/-1 điểm mỗi câu và +1 điểm chăm chỉ mỗi câu đúng. ===== -->
             <div id="conj-practice" style="display:none;">
                 <div id="conj-practice-intro">
-                    <p class="kid-hint">Mỗi lượt luyện tập gồm <strong>10 câu trắc nghiệm</strong> + <strong>10 câu điền từ</strong> (không gợi ý nghĩa tiếng Việt — điền đúng 1 trong các từ đồng nghĩa vẫn được tính đúng), lấy đúng trong phạm vi <strong id="conj-practice-pool-count">0</strong> liên từ đang hiện theo khối lớp bạn chọn ở trên, và ƯU TIÊN ra câu về liên từ bạn hay sai. Làm đúng +2 điểm, làm sai -1 điểm; mỗi câu đúng còn được +1 điểm chăm chỉ. Mỗi ngày chỉ luyện được tối đa <strong>2 lượt</strong>.</p>
+                    <p class="kid-hint">Mỗi lượt luyện tập gồm <strong>10 câu trắc nghiệm</strong> + <strong>10 câu điền từ</strong> (mỗi câu có bản dịch tiếng Việt bên dưới; không hiển thị sẵn liên từ cần điền — điền đúng 1 trong các từ đồng nghĩa vẫn được tính đúng), lấy đúng trong phạm vi <strong id="conj-practice-pool-count">0</strong> liên từ đang hiện theo khối lớp bạn chọn ở trên, và ƯU TIÊN ra câu về liên từ bạn hay sai. Làm đúng +2 điểm, làm sai -1 điểm; mỗi câu đúng còn được +1 điểm chăm chỉ. Mỗi ngày chỉ luyện được tối đa <strong>2 lượt</strong>.</p>
                     <p class="kid-hint" id="conj-practice-daily-status"></p>
                     <button type="button" class="loto-btn-secondary" id="conj-practice-start-btn">▶️ Bắt đầu luyện tập</button>
                 </div>
@@ -1193,6 +1193,7 @@
                         <span id="conj-practice-score-text">Điểm: 0</span>
                     </div>
                     <div class="conj-practice-sentence" id="conj-practice-sentence"></div>
+                     <div class="conj-practice-translation" id="conj-practice-translation" aria-label="Bản dịch tiếng Việt" hidden></div>
                     <div class="conj-practice-options" id="conj-practice-options"></div>
                     <div class="conj-practice-fill" id="conj-practice-fill" style="display:none;">
                         <input type="text" class="news-edit-input" id="conj-practice-fill-input" placeholder="Gõ liên từ còn thiếu vào đây...">
@@ -8601,7 +8602,7 @@
     <link rel="stylesheet" href="ldd-test-skills.css?v=1">
     <script src="ldd-test-skills.js?v=1"></script>
     <script src="ldd-news-content.js?v=20261122-news-content-clean3"></script>
-    <script src="scriptphonetics.js?v=20261204-conj-fill-original-answer1"></script>
+    <script src="scriptphonetics.js?v=20261204-conj-practice-vi1"></script>
     <script src="ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2"></script>
     <link rel="stylesheet" href="ldd-whisper-annotations.css?v=20261128-2">
     <script src="ldd-test-annotations.js?v=20261201-shared-marks3"></script>
