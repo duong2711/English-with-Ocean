@@ -18566,9 +18566,16 @@ function toggleCompletion(symbolElement) {
         // "/" (vd "because/since/as/for") — điền ĐÚNG 1 trong các từ đó là được tính đúng, không
         // phân biệt hoa/thường, bỏ khoảng trắng thừa 2 đầu.
         function conjCheckFillAnswer(userInput, blank) {
-            const accepted = blank.toLowerCase().split('/').map(s => s.trim());
+            const original = String(blank || '').trim().toLowerCase();
             const given = String(userInput || '').trim().toLowerCase();
-            return !!given && accepted.includes(given);
+            if (!given) return false;
+
+            // Accept the exact original answer as stored, including a full
+            // slash-separated answer list, as well as each individual alias.
+            if (given === original) return true;
+
+            const accepted = original.split('/').map(s => s.trim());
+            return accepted.includes(given);
         }
 
         let conjPracticeQuestions = []; // danh sách 20 câu (10 mc + 10 fill) đã chọn cho lượt này, đã trộn
