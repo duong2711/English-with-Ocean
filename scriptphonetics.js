@@ -1349,8 +1349,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // [MỚI] Giảng viên không tham gia bảng xếp hạng — dọn luôn điểm cũ (nếu trót có
             // từ trước) ngay khi đăng nhập, không cần đợi họ mở hồ sơ mới dọn.
             if (isTeacher) {
-                sb.from('diligence_scores').delete().eq('user_id', user.id)
-                    .then(({ error }) => { if (error) console.error('Lỗi khi gỡ điểm chăm chỉ của giảng viên:', error.message); });
+                sb.from('diligence_scores').update({ excluded: true }).eq('user_id', user.id)
+                    .then(({ error }) => { if (error) console.error('Lỗi khi ẩn tài khoản giảng viên khỏi bảng xếp hạng:', error.message); });
             }
             authContainer.style.display = 'none';
             if (insideWrapper) insideWrapper.style.display = 'block';
@@ -2798,8 +2798,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (leaderboardSectionEl) leaderboardSectionEl.style.display = '';
             // Dọn luôn điểm cũ (nếu trót có từ trước, vd: tài khoản giảng viên từng học thử)
             // để chắc chắn không còn xuất hiện ở bảng xếp hạng của học viên khác.
-            sb.from('diligence_scores').delete().eq('user_id', currentUserId)
-                .then(({ error }) => { if (error) console.error('Lỗi khi gỡ điểm chăm chỉ của giảng viên:', error.message); });
+            sb.from('diligence_scores').update({ excluded: true }).eq('user_id', currentUserId)
+                .then(({ error }) => { if (error) console.error('Lỗi khi ẩn tài khoản giảng viên khỏi bảng xếp hạng:', error.message); });
             if (boardEl) {
                 boardEl.innerHTML = '<p class="profile-ach-loading">Đang tải...</p>';
                 await renderDiligenceLeaderboard(boardEl);
