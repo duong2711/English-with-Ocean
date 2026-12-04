@@ -9,6 +9,7 @@ on:
       - "**/*.js"
       - "**/*.json"
       - "scripts/ldd-site-health-check.cjs"
+      - "scripts/ldd-browser-smoke.cjs"
       - ".github/workflows/ldd-site-health.yml"
   pull_request:
     paths:
@@ -59,3 +60,42 @@ jobs:
         env:
           LDD_SITE_URL: https://lddenglish.page/
         run: node scripts/ldd-site-health-check.cjs --live
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Start local preview for code changes
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: python3 -m http.server 4173 --directory . > /tmp/ldd-http.log 2>&1 & echo $! > /tmp/ldd-http.pid
+      - name: Wait for local preview
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: |
+          for i in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/ldd-http.log
+          exit 1
+      - name: Install pinned Playwright
+        run: npm install --no-save --no-package-lock playwright@1.65.2
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run responsive browser smoke
+        env:
+          LDD_BROWSER_URL: \${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
+        run: node scripts/ldd-browser-smoke.cjs
+      - name: Upload responsive screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ldd-responsive-browser-smoke
+          path: artifacts/ldd-browser-smoke/
+          if-no-files-found: ignore
+          retention-days: 7
