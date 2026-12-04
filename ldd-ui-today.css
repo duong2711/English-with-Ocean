@@ -2094,3 +2094,31 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
         aspect-ratio: auto !important;
     }
 }
+
+
+/* Day Streak animated flame — animated transparent WebP loaded as a Blob. */
+#tab-trang-chu .ldd-study-streak-number::after {
+  content:""!important;
+  display:inline-block!important;
+  width:.76em!important;
+  height:.76em!important;
+  margin-left:.08em!important;
+  vertical-align:-.08em!important;
+  background-image:var(--ldd-streak-flame-url, none)!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:contain!important;
+}
+@media (max-width:670px) {
+  #tab-trang-chu .ldd-study-streak-number {
+    font-size:clamp(30px,8.4vw,34px)!important;
+  }
+  #tab-trang-chu .ldd-study-streak-number::after {
+    width:.72em!important;
+    height:.72em!important;
+    margin-left:.07em!important;
+  }
+}
+@media (max-width:360px) {
+  #tab-trang-chu .ldd-study-streak-number { font-size:30px!important; }
+}
