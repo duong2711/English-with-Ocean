@@ -262,6 +262,13 @@ revoke truncate, references, trigger on all tables in schema public from anon, a
 alter default privileges for role postgres in schema public
   revoke truncate, references, trigger on tables from anon, authenticated;
 
+-- Anonymous clients only need read access to intentionally public content.
+-- There are no anon INSERT/UPDATE/DELETE policies in the current schema, so
+-- these table-level DML grants are unnecessary defense-in-depth permissions.
+revoke insert, update, delete on all tables in schema public from anon;
+alter default privileges for role postgres in schema public
+  revoke insert, update, delete on tables from anon;
+
 -- Study time is read directly by the profile UI, but written only by the server-side RPC.
 -- The old direct INSERT/UPDATE policies were redundant and allowed clients to bypass the
 -- heartbeat limits.
