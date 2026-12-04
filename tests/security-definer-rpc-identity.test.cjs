@@ -39,6 +39,8 @@ test('study-time RPC caps client input and requires a server-time heartbeat inte
 test('table-level privileges that bypass RLS and direct shop writes are revoked', () => {
   assert.match(migration, /revoke truncate, references, trigger on all tables in schema public from anon, authenticated/i);
   assert.match(migration, /alter default privileges for role postgres in schema public[\s\S]*revoke truncate, references, trigger on tables from anon, authenticated/i);
+  assert.match(migration, /revoke insert, update, delete on all tables in schema public from anon/i);
+  assert.match(migration, /alter default privileges for role postgres in schema public[\s\S]*revoke insert, update, delete on tables from anon/i);
   assert.match(migration, /revoke insert, update, delete on table public\.student_shop_inventory from authenticated/i);
   assert.match(migration, /revoke insert, update, delete on table public\.student_shop_transactions from authenticated/i);
   assert.match(migration, /revoke insert, update, delete on table public\.student_shop_equipped from authenticated/i);
