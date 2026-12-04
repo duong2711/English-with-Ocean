@@ -2595,3 +2595,29 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     font-size: .59rem !important;
   }
 }
+
+
+/* Owl eyelids: preserve natural eye width and reveal more vertical eye area as progress grows. */
+#tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: none;
+  clip-path: inset(var(--ldd-owl-eye-inset, 40%) 0) fill-box;
+  transition: clip-path .35s ease-out;
+}
+/* The blinking keyframes now affect the complete eye assembly, while the
+   clipping above remains the progress-controlled eyelid aperture. */
+#tab-trang-chu .ldd-study-companion .ldd-owl-eyes {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+    animation: lddOwlBlink 7s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+    transition: none;
+    animation: none;
+  }
+}
