@@ -54,7 +54,10 @@ as $function$
               select count(*)
               from public.diligence_scores ahead
               where ahead.excluded = false
-                and ahead.diligence_score > target.diligence_score
+                and (
+                  (target.diligence_score is not null and ahead.diligence_score is null)
+                  or ahead.diligence_score > target.diligence_score
+                )
             ) < 10
         )
       )
