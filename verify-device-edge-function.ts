@@ -116,13 +116,6 @@ Deno.serve(async (req: Request) => {
   try {
         const body = await req.json().catch(() => ({}));
     const mode = String(body?.mode || '');
-    // Public cron entry point: it can only delete accounts already marked for deletion
-    // whose fixed 72-hour recovery window has elapsed. All user-facing modes still verify JWT below.
-    if (mode === 'system_purge_expired') {
-      const purged = await purgeExpiredTeacherDeletedAccounts();
-      return json({ ok: true, purged });
-    }
-
     const authHeader = req.headers.get('Authorization') || '';
     const jwt = authHeader.replace(/^Bearer\s+/i, '');
     if (!jwt) return json({ error: 'Thiếu access token, vui lòng đăng nhập lại.' }, 401);
@@ -139,6 +132,15 @@ Deno.serve(async (req: Request) => {
     const clientIp = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
     const userAgent = req.headers.get('user-agent') || '';
     const isTeacher = user.id === TEACHER_USER_ID && studentEmail === TEACHER_EMAIL;
+
+    // Account erasure after the 72-hour recovery window is a teacher-only maintenance action.
+    // The platform verifies a JWT too, but ordinary signed-in students must not trigger
+    // a full Auth-user scan or force the irreversible cleanup operation.
+    if (mode === 'system_purge_expired') {
+      if (!isTeacher) return json({ error: 'teacher_only' }, 403);
+      const purged = await purgeExpiredTeacherDeletedAccounts();
+      return json({ ok: true, purged });
+    }
 
     // ---------- Teacher creates a real Supabase Auth account for a student ----------
     if (mode === 'teacher_create_user') {
