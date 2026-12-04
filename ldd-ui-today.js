@@ -613,7 +613,7 @@
         const eyeOpen = 0.2 + (eyeProgress / 100) * 0.8;
         // Keep the eye's natural width; the upper and lower lids reveal only
         // a vertical slit that grows from 20% to 100% with daily progress.
-        node.style.setProperty('--ldd-owl-eye-inset', ((1 - eyeOpen) * 50).toFixed(2) + '%');
+        node.style.setProperty('--ldd-owl-eye-radius', (eyeOpen * 50).toFixed(2) + '%');
         const milestoneKey = userId() + ':' + todayIso() + ':' + level;
         if (progress.reliable && milestoneKey !== lastCompanionMilestone) {
             node.classList.add('is-animating');
@@ -637,10 +637,25 @@
                     <ellipse cx="68" cy="65" rx="39" ry="42" fill="#7890ed" stroke="#263b80" stroke-width="3"/>
                     <ellipse cx="68" cy="78" rx="25" ry="24" fill="#edf0ff"/>
                     <g class="ldd-owl-eye-opening">
-                        <g class="ldd-owl-eyes">
-                            <circle cx="52" cy="48" r="19" fill="#fffaf0"/><circle cx="84" cy="48" r="19" fill="#fffaf0"/>
-                            <g class="ldd-owl-pupils"><circle cx="54" cy="48" r="6" fill="#19365a"/><circle cx="82" cy="48" r="6" fill="#19365a"/><circle cx="56" cy="46" r="2" fill="white"/><circle cx="84" cy="46" r="2" fill="white"/></g>
-                            <g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round"><path d="M46 49q7-11 14 0M76 49q7-11 14 0"/></g>
+                        <g class="ldd-owl-eyes ldd-owl-eye-aperture">
+                            <circle cx="52" cy="48" r="19" fill="#fffaf0"/>
+                            <g class="ldd-owl-pupils">
+                                <circle cx="54" cy="48" r="6" fill="#19365a"/>
+                                <circle cx="56" cy="46" r="2" fill="white"/>
+                            </g>
+                            <g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round">
+                                <path d="M46 49q7-11 14 0"/>
+                            </g>
+                        </g>
+                        <g class="ldd-owl-eyes ldd-owl-eye-aperture">
+                            <circle cx="84" cy="48" r="19" fill="#fffaf0"/>
+                            <g class="ldd-owl-pupils">
+                                <circle cx="82" cy="48" r="6" fill="#19365a"/>
+                                <circle cx="84" cy="46" r="2" fill="white"/>
+                            </g>
+                            <g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round">
+                                <path d="M76 49q7-11 14 0"/>
+                            </g>
                         </g>
                     </g>
                     <path d="m61 58 7 9 7-9z" fill="#ffd47b" stroke="#b9793a" stroke-width="1.5"/>
