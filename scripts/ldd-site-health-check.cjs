@@ -25,9 +25,27 @@ function getTagAssets(html, baseUrl) {
     const tagName = tagMatch[1].toLowerCase();
     const tag = tagMatch[0];
     const attribute = tagName === 'link' ? 'href' : 'src';
-    const attrPattern = new RegExp('\\b' + attribute + '\\s*=\\s*(["\\'])(.*?)\\1', 'i');
-    const attrMatch = tag.match(attrPattern);
-    if (!attrMatch || isIgnorableReference(attrMatch[2])) continue;
+    const attrMatch = tag.match(attribute === 'href'
+      ? /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i
+      : /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const reference = attrMatch?.[1] ?? attrMatch?.[2];
+    if (!reference || isIgnorableReference(reference)) continue;
+
+    let url;
+    try {
+      url = new URL(reference.trim(), baseUrl);
+    } catch {
+      continue;
+    }
+
+    let kind = 'resource';
+    if (tagName === 'script') kind = 'script';
+    else if (tagName === 'img') kind = 'image';
+    else if (['source', 'audio', 'video'].includes(tagName)) kind = 'media';
+    else if (tagName === 'iframe') kind = 'document';
+    else if (/\.css$/i.test(url.pathname)) kind = 'css';
+
+    assets.push({ url: url.href, kind, from: baseUrl.href });
 
     let url;
     try {
