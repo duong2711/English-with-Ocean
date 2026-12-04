@@ -3012,3 +3012,12 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     line-height:1.4!important;
   }
 }
+
+
+/* Separate the streak counter clearly from the seven-day progress strip on narrow cards. */
+@container ldd-today (max-width: 670px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-head,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-head {
+    margin-top: 16px !important;
+  }
+}
