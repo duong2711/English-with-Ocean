@@ -22,7 +22,7 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261204-mobile-streak-spacing5');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261204-mobile-streak-vertical6');
         ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261204-owl-eye-size2');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1');
     }
