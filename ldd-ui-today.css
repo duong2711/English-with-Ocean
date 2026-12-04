@@ -3072,3 +3072,27 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
     white-space:nowrap !important;
   }
 }
+
+
+/* Mobile order: streak block first, seven-day progress second, guidance last. */
+@container ldd-today (max-width: 670px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout {
+    grid-template-areas:"streak" "days" "hint"!important;
+    grid-template-rows:auto auto auto!important;
+    row-gap:10px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-head,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-head {
+    grid-area:streak!important;
+    margin:0!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days {
+    grid-area:days!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-hint,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-hint {
+    grid-area:hint!important;
+  }
+}
