@@ -8,6 +8,8 @@ on:
       - "**/*.css"
       - "**/*.js"
       - "**/*.json"
+      - "tests/**/*.test.cjs"
+      - "tests/**/*.cjs"
       - "scripts/ldd-site-health-check.cjs"
       - "scripts/ldd-browser-smoke.cjs"
       - ".github/workflows/ldd-site-health.yml"
