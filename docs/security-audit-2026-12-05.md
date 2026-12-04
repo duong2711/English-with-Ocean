@@ -30,3 +30,16 @@ The source migration and regression tests are included in the repository. The mi
 - `study_time_log` remains readable by the signed-in learner for the achievements display, but direct INSERT/UPDATE/DELETE is removed. The heartbeat now caps client input at 60 seconds and awards at most the server-measured elapsed interval after a 55-second minimum, preventing RPC spam and multi-tab overcount.
 - Shop inventory, equipped-item and transaction tables are read-only from the browser; the existing purchase/equip RPCs continue to perform writes after checking `auth.uid()` and item ownership.
 - Direct anonymous access to learner score/translation/race-points tables is revoked. The teacher's own leaderboard record is marked `excluded` instead of using a DELETE request blocked by the table's RLS policy.
+
+## Diligence reward input integrity
+
+The current achievements UI sends reward component columns in its `diligence_scores` upsert. The database trigger now recomputes the following components from persisted activity rows instead of trusting the submitted values:
+
+- `redo_bonus_points`: saved `times_completed` counters for `kid_topic_progress` and `thcs_unit_progress`, at +5 per completion after the first.
+- `vocab_pct` (legacy column name; it stores points): +2 per mastered word, +1 per correct weekly-test answer, -0.5 per incorrect vocabulary review, plus the persisted first-pronunciation bonus.
+- `podcast_points`: +1 per stage-1 blank and +2 per stage-2 blank in `podcast_fill_progress`.
+- Legacy `ipa_bonus_points`: client value ignored on insert and existing stored value preserved on update.
+
+The existing total-score formula and reward weights are unchanged.
+
+**Remaining boundary:** the percentage components (IPA/news/topic/THCS/grammar/test/time) are still provided by the achievements client and clamped to 0–100 by the existing trigger. The progress tables themselves still use their existing own-row RLS policies. A full event-sourced redesign of those components would require verifying every completion writer and retaining legacy progress semantics; it is not included in this trigger-only migration.
