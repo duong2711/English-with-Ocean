@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261204-owl-eye-progress1');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261204-owl-eye-progress1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261204-owl-eyelids1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261204-owl-eyelids1');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1');
     }
 
