@@ -894,7 +894,7 @@ body[data-ldd-web-skin="pink-dream"] {
   --ldd-status-danger-border: #e8b2bf;
 }
 body[data-ldd-web-skin="sky-paradise"] {
-  --ldd-color-on-accent: #09213a;
+  --ldd-color-on-accent: #ffffff;
   --ldd-status-success-text: #17664d;
   --ldd-status-warning-text: #765018;
   --ldd-status-danger-bg: #fff0f1;
@@ -1837,5 +1837,54 @@ body[data-ldd-web-skin] #site-header :is(
   #dropdown-chuyen-sau:has(.main-tab-btn.active),
   #dropdown-chuyen-sau.open
 ) > .main-tab-dropdown-btn :is(span, svg, i) {
+  color: inherit !important;
+}
+
+
+/* Final skill CTA foreground lock: saturated light-skin buttons always use white ink. */
+body[data-ldd-web-skin="pink-dream"] #inside :is(
+  .ldd-skill-roadmap .ldd-stage-card:hover .ldd-stage-open,
+  .ldd-skill-roadmap .ldd-stage-open:focus-visible,
+  .ldd-skill-roadmap .ldd-roadmap-btn.is-primary,
+  .ldd-stage-lab .ldd-roadmap-btn.is-primary,
+  .ldd-placement-listen, .ldd-placement-mic
+),
+body[data-ldd-web-skin="sky-paradise"] #inside :is(
+  .ldd-skill-roadmap .ldd-stage-card:hover .ldd-stage-open,
+  .ldd-skill-roadmap .ldd-stage-open:focus-visible,
+  .ldd-skill-roadmap .ldd-roadmap-btn.is-primary,
+  .ldd-stage-lab .ldd-roadmap-btn.is-primary,
+  .ldd-placement-listen, .ldd-placement-mic
+),
+body[data-ldd-web-skin="nature-forest"] #inside :is(
+  .ldd-skill-roadmap .ldd-stage-card:hover .ldd-stage-open,
+  .ldd-skill-roadmap .ldd-stage-open:focus-visible,
+  .ldd-skill-roadmap .ldd-roadmap-btn.is-primary,
+  .ldd-stage-lab .ldd-roadmap-btn.is-primary,
+  .ldd-placement-listen, .ldd-placement-mic
+) {
+  color: #ffffff !important;
+}
+body[data-ldd-web-skin="pink-dream"] #inside :is(
+  .ldd-skill-roadmap .ldd-stage-card:hover .ldd-stage-open,
+  .ldd-skill-roadmap .ldd-stage-open:focus-visible,
+  .ldd-skill-roadmap .ldd-roadmap-btn.is-primary,
+  .ldd-stage-lab .ldd-roadmap-btn.is-primary,
+  .ldd-placement-listen, .ldd-placement-mic
+) :is(span, strong, small, i, svg),
+body[data-ldd-web-skin="sky-paradise"] #inside :is(
+  .ldd-skill-roadmap .ldd-stage-card:hover .ldd-stage-open,
+  .ldd-skill-roadmap .ldd-stage-open:focus-visible,
+  .ldd-skill-roadmap .ldd-roadmap-btn.is-primary,
+  .ldd-stage-lab .ldd-roadmap-btn.is-primary,
+  .ldd-placement-listen, .ldd-placement-mic
+) :is(span, strong, small, i, svg),
+body[data-ldd-web-skin="nature-forest"] #inside :is(
+  .ldd-skill-roadmap .ldd-stage-card:hover .ldd-stage-open,
+  .ldd-skill-roadmap .ldd-stage-open:focus-visible,
+  .ldd-skill-roadmap .ldd-roadmap-btn.is-primary,
+  .ldd-stage-lab .ldd-roadmap-btn.is-primary,
+  .ldd-placement-listen, .ldd-placement-mic
+) :is(span, strong, small, i, svg) {
   color: inherit !important;
 }
