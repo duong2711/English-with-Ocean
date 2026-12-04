@@ -2621,3 +2621,34 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     animation: none;
   }
 }
+
+
+/* Keep both owl eyes circular: each eye has its own rounded eyelid aperture. */
+#tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+  clip-path: none !important;
+  transform: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#tab-trang-chu .ldd-study-companion .ldd-owl-eye-aperture {
+  clip-path: ellipse(50% var(--ldd-owl-eye-radius, 10%) at 50% 50%);
+  transform: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: clip-path .35s ease-out;
+}
+#tab-trang-chu .ldd-study-companion .ldd-owl-eyes {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+    animation: lddOwlBlink 7s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening,
+  #tab-trang-chu .ldd-study-companion .ldd-owl-eye-aperture {
+    animation: none !important;
+    transition: none !important;
+  }
+}
