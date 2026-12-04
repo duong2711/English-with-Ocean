@@ -42,3 +42,20 @@ test('voice recording deletion remains limited to the owner or teacher in the UI
   );
   assert.match(source, /Bạn chỉ có thể xóa ghi âm do chính mình gửi/);
 });
+
+const teacherAccounts = fs.readFileSync(path.resolve(__dirname, '..', 'ldd-teacher-accounts.js'), 'utf8');
+const verifyDeviceEdge = fs.readFileSync(path.resolve(__dirname, '..', 'verify-device-edge-function.ts'), 'utf8');
+
+test('teacher-created student passwords are hidden in the UI and validated by the server', () => {
+  assert.match(teacherAccounts, /name="password" type="password"/);
+  assert.match(teacherAccounts, /minlength="12"/);
+  assert.match(verifyDeviceEdge, /function validateTeacherStudentPassword\(password: string\)/);
+  assert.match(verifyDeviceEdge, /characterCount < 12/);
+  assert.match(verifyDeviceEdge, /byteCount > 72/);
+  assert.match(verifyDeviceEdge, /\\p\{Ll\}/);
+  assert.match(verifyDeviceEdge, /\\p\{Lu\}/);
+  assert.match(verifyDeviceEdge, /\\p\{N\}/);
+  assert.match(verifyDeviceEdge, /\\p\{P\}/);
+  assert.match(verifyDeviceEdge, /validateTeacherStudentPassword\(password\)/);
+  assert.doesNotMatch(verifyDeviceEdge, /No app-level password length or character-class checks/);
+});
