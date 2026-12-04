@@ -44,13 +44,13 @@ function validateTeacherStudentPassword(password: string): string | null {
   if (byteCount > 72) {
     return 'Mật khẩu không được vượt quá 72 byte UTF-8.';
   }
-  if (!/\\p{Ll}/u.test(password) || !/\\p{Lu}/u.test(password)) {
+  if (!/\p{Ll}/u.test(password) || !/\p{Lu}/u.test(password)) {
     return 'Mật khẩu cần có cả chữ thường và chữ hoa.';
   }
-  if (!/\\p{N}/u.test(password)) {
+  if (!/\p{N}/u.test(password)) {
     return 'Mật khẩu cần có ít nhất một chữ số.';
   }
-  if (!/[\\p{P}\\p{S}]/u.test(password)) {
+  if (!/[\p{P}\p{S}]/u.test(password)) {
     return 'Mật khẩu cần có ít nhất một ký tự đặc biệt.';
   }
   return null;
