@@ -3035,3 +3035,10 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
     width: 100% !important;
     min-width: 0 !important;
 }
+
+/* Tighten the media-to-copy spacing in every discovery slide, including comics.
+   Keep thumbnail proportions unchanged so portrait comic pages are not cropped. */
+#tab-trang-chu .ldd-home-discovery-card,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
+    column-gap: 4px !important;
+}
