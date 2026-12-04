@@ -503,7 +503,8 @@
         if (thumbnail) {
           const img = $el('img', 'ldd-ent-thumb-image');
           img.src = thumbnail;
-          img.loading = 'lazy';
+          img.loading = 'eager';
+          img.decoding = 'async';
           img.alt = 'Ảnh bìa ' + (lesson.title || 'video');
           img.onerror = () => img.replaceWith($el('div', 'ldd-ent-cover-fallback', '🎬'));
           cover.append(img);
