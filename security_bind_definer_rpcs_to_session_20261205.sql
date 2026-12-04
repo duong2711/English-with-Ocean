@@ -253,6 +253,95 @@ begin
 end
 $rls_role_hardening$;
 
+
+-- Remove table-level capabilities that bypass row-level policies.
+-- TRUNCATE is not governed by RLS; REFERENCES and TRIGGER are not needed by browser clients.
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
+alter default privileges for role postgres in schema public
+  revoke truncate, references, trigger on tables from anon, authenticated;
+
+-- Study time is read directly by the profile UI, but written only by the server-side RPC.
+-- The old direct INSERT/UPDATE policies were redundant and allowed clients to bypass the
+-- heartbeat limits.
+revoke all on table public.study_time_log from anon;
+revoke insert, update, delete on table public.study_time_log from authenticated;
+grant select on table public.study_time_log to authenticated;
+drop policy if exists "insert own study time" on public.study_time_log;
+drop policy if exists "update own study time" on public.study_time_log;
+
+create or replace function public.increment_study_time(p_seconds integer)
+returns void
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare
+  v_uid uuid := auth.uid();
+  v_requested integer := least(greatest(coalesce(p_seconds, 0), 0), 60);
+  v_now timestamptz := clock_timestamp();
+begin
+  if v_uid is null then
+    raise exception 'Chưa đăng nhập';
+  end if;
+  if v_requested <= 0 then
+    return;
+  end if;
+
+  insert into public.study_time_log(user_id, study_date, seconds, updated_at)
+  values(v_uid, current_date, v_requested, v_now)
+  on conflict(user_id, study_date)
+  do update set
+    seconds = public.study_time_log.seconds +
+      case
+        when v_now - public.study_time_log.updated_at >= interval '55 seconds'
+        then greatest(
+          0,
+          least(
+            v_requested,
+            floor(extract(epoch from (v_now - public.study_time_log.updated_at)))::integer
+          )
+        )
+        else 0
+      end,
+    updated_at = case
+      when v_now - public.study_time_log.updated_at >= interval '55 seconds'
+      then v_now
+      else public.study_time_log.updated_at
+    end;
+end;
+$function$;
+
+revoke all on function public.increment_study_time(integer) from public, anon;
+grant execute on function public.increment_study_time(integer) to authenticated, service_role;
+
+-- Purchases/equipping are transactional SECURITY DEFINER RPCs. Keep browser reads,
+-- but prevent a client from manufacturing inventory or purchase history with direct REST writes.
+revoke all on table public.student_shop_inventory from anon;
+revoke all on table public.student_shop_transactions from anon;
+revoke all on table public.student_shop_equipped from anon;
+revoke insert, update, delete on table public.student_shop_inventory from authenticated;
+revoke insert, update, delete on table public.student_shop_transactions from authenticated;
+revoke insert, update, delete on table public.student_shop_equipped from authenticated;
+grant select on table public.student_shop_inventory to authenticated;
+grant select on table public.student_shop_transactions to authenticated;
+grant select on table public.student_shop_equipped to authenticated;
+
+-- These tables are written through SECURITY DEFINER / service-side scoring paths.
+-- Keep the student's own SELECT access; never let the anonymous role inspect them.
+revoke all on table public.news_translation_scores from anon;
+revoke insert, update, delete on table public.news_translation_scores from authenticated;
+grant select on table public.news_translation_scores to authenticated;
+
+revoke all on table public.vocab_race_points from anon;
+revoke insert, update, delete on table public.vocab_race_points from authenticated;
+grant select on table public.vocab_race_points to authenticated;
+
+-- The diligence UI still upserts the learner's own progress summary. No browser delete
+-- path is needed; the teacher row is hidden by setting excluded=true rather than deleting it.
+revoke all on table public.diligence_scores from anon;
+revoke delete on table public.diligence_scores from authenticated;
+grant select, insert, update on table public.diligence_scores to authenticated;
+
 notify pgrst, 'reload schema';
 
 commit;
