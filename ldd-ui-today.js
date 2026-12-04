@@ -602,12 +602,15 @@
     let lastCompanionMilestone = '';
     function buildStudyMascot(progress) {
         const total = progress.total, done = Math.min(progress.done, total);
-        const percent = total ? Math.floor(done * 100 / total) : 0;
+        const percent = total ? Math.max(0, Math.min(100, Math.floor(done * 100 / total))) : 0;
         const level = !total || !progress.reliable ? 0 : percent === 100 ? 4 : percent >= 75 ? 3 : percent >= 50 ? 2 : percent >= 25 ? 1 : 0;
         const messages = ['Hoàn thành ' + total + ' việc bên dưới nhé!', 'Khởi đầu tốt lắm!', 'Được nửa chặng rồi!', 'Sắp hoàn thành rồi!', 'Hoàn thành hôm nay!'];
         const node = document.createElement('div');
         node.className = 'ldd-study-companion';
         node.dataset.milestone = String(level);
+        // Eyes open from 20% at zero progress to 100% at full daily progress.
+        const eyeProgress = progress.reliable ? percent : 0;
+        node.style.setProperty('--ldd-owl-eye-open', (0.2 + (eyeProgress / 100) * 0.8).toFixed(3));
         const milestoneKey = userId() + ':' + todayIso() + ':' + level;
         if (progress.reliable && milestoneKey !== lastCompanionMilestone) {
             node.classList.add('is-animating');
@@ -630,9 +633,13 @@
                     <path class="ldd-owl-wing" d="M99 61Q124 62 119 35Q116 26 110 36L99 49" fill="#a9bdff" stroke="#263b80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                     <ellipse cx="68" cy="65" rx="39" ry="42" fill="#7890ed" stroke="#263b80" stroke-width="3"/>
                     <ellipse cx="68" cy="78" rx="25" ry="24" fill="#edf0ff"/>
-                    <circle cx="52" cy="48" r="19" fill="#fffaf0"/><circle cx="84" cy="48" r="19" fill="#fffaf0"/>
-                    <g class="ldd-owl-eyes"><circle cx="54" cy="48" r="6" fill="#19365a"/><circle cx="82" cy="48" r="6" fill="#19365a"/><circle cx="56" cy="46" r="2" fill="white"/><circle cx="84" cy="46" r="2" fill="white"/></g>
-                    <g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round"><path d="M46 49q7-11 14 0M76 49q7-11 14 0"/></g>
+                    <g class="ldd-owl-eye-opening">
+                        <g class="ldd-owl-eyes">
+                            <circle cx="52" cy="48" r="19" fill="#fffaf0"/><circle cx="84" cy="48" r="19" fill="#fffaf0"/>
+                            <g class="ldd-owl-pupils"><circle cx="54" cy="48" r="6" fill="#19365a"/><circle cx="82" cy="48" r="6" fill="#19365a"/><circle cx="56" cy="46" r="2" fill="white"/><circle cx="84" cy="46" r="2" fill="white"/></g>
+                            <g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round"><path d="M46 49q7-11 14 0M76 49q7-11 14 0"/></g>
+                        </g>
+                    </g>
                     <path d="m61 58 7 9 7-9z" fill="#ffd47b" stroke="#b9793a" stroke-width="1.5"/>
                     <path d="M44 102h15M77 102h15" stroke="#ffd47b" stroke-width="7" stroke-linecap="round"/>
                     <g class="ldd-owl-book" stroke="#39478c" stroke-width="2" stroke-linejoin="round"><path d="M41 75q15-5 27 5 12-10 27-5v21q-15-4-27 5-12-9-27-5z" fill="#b792ff"/><path d="M68 80v21" fill="none"/></g>
