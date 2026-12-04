@@ -638,7 +638,7 @@
                     <ellipse cx="68" cy="78" rx="25" ry="24" fill="#edf0ff"/>
                     <g class="ldd-owl-eye-opening">
                         <g class="ldd-owl-eyes ldd-owl-eye-aperture">
-                            <circle cx="52" cy="48" r="19" fill="#fffaf0"/>
+                            <circle cx="52" cy="48" r="16" fill="#fffaf0"/>
                             <g class="ldd-owl-pupils">
                                 <circle cx="54" cy="48" r="6" fill="#19365a"/>
                                 <circle cx="56" cy="46" r="2" fill="white"/>
@@ -648,7 +648,7 @@
                             </g>
                         </g>
                         <g class="ldd-owl-eyes ldd-owl-eye-aperture">
-                            <circle cx="84" cy="48" r="19" fill="#fffaf0"/>
+                            <circle cx="84" cy="48" r="16" fill="#fffaf0"/>
                             <g class="ldd-owl-pupils">
                                 <circle cx="82" cy="48" r="6" fill="#19365a"/>
                                 <circle cx="84" cy="46" r="2" fill="white"/>
