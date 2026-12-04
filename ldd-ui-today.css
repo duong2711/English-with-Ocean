@@ -2677,3 +2677,100 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     outline-offset: 1.5px !important;
   }
 }
+
+
+/* Mobile streak: spread the seven markers across a wider row and place the hint on its own full-width line. */
+@media (max-width: 670px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 55px !important;
+    grid-template-rows: auto auto !important;
+    grid-template-areas: "days streak" "hint hint" !important;
+    column-gap: 10px !important;
+    row-gap: 9px !important;
+    align-items: center !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-activity,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-activity {
+    display: contents !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days {
+    grid-area: days !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span {
+    min-width: 0 !important;
+    gap: 5px !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days b,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days b {
+    width: 20px !important;
+    max-width: 100% !important;
+    height: 20px !important;
+    box-sizing: border-box !important;
+    font-size: 10px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days::before,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days::before {
+    top: 10px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child b,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child b {
+    outline-width: 1.5px !important;
+    outline-offset: 1.5px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-head,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-head {
+    grid-area: streak !important;
+    width: 55px !important;
+    max-width: 55px !important;
+    min-width: 0 !important;
+    justify-self: end !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 2px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number {
+    font-size: 29px !important;
+    line-height: .95 !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after {
+    width: .68em !important;
+    height: .68em !important;
+    margin-left: .04em !important;
+    vertical-align: -.05em !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-label,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-label {
+    width: 100% !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    white-space: normal !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-hint,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-hint {
+    grid-area: hint !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    box-sizing: border-box !important;
+    text-align: center !important;
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+}
