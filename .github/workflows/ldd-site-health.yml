@@ -26,7 +26,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ldd-site-health-\${{ github.ref }}
+  group: ldd-site-health-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
