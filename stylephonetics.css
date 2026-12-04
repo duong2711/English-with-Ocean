@@ -9882,3 +9882,26 @@ body.about-me-open { overflow: hidden; }
  #account-burger{position:relative;z-index:2147483646!important;}
  #account-menu{position:fixed!important;z-index:2147483647!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;}
 }
+
+
+/* Vietnamese sentence translation under every conjunction practice prompt. */
+.conj-practice-translation {
+    box-sizing: border-box;
+    margin: -8px 0 16px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--accent, #6d5bff);
+    border-radius: 0 10px 10px 0;
+    background: var(--surface-2, #f7f7f9);
+    color: var(--text-muted, #64748b);
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.conj-practice-translation::before {
+    content: "🇻🇳 Bản dịch: ";
+    color: var(--text, #334155);
+    font-weight: 750;
+}
+.conj-practice-translation[hidden] {
+    display: none !important;
+}
