@@ -168,6 +168,35 @@ test('saturated filled actions share the semantic accent foreground throughout t
 
 
 
+
+test('Luyện kỹ năng and Lộ trình component classes are explicitly theme-mapped', () => {
+  const block = skins.slice(skins.lastIndexOf('LDD SKILL AND ROADMAP COMPONENT CONTRACT'));
+  for (const selector of [
+    '.ldd-skill-roadmap, .ldd-stage-lab',
+    '.ldd-audience-chip.is-active',
+    '.ldd-listening-track-option.is-active',
+    '.ldd-stage-open',
+    '.ldd-placement-listen, .ldd-placement-mic',
+    '.ldd-skill-icon, .ldd-stage-lab-index, .ldd-focus-main-index',
+    '.ldd-placement-option.is-selected',
+    '.roadmap-switcher-tab.active',
+    '.grade-tab-btn.active',
+    '.g12-switcher-tab.active',
+    '#dropdown-luyen-ky-nang:has(.main-tab-btn.active)',
+    '#dropdown-chuyen-sau:has(.main-tab-btn.active)'
+  ]) {
+    assert.ok(block.includes(selector), 'Missing deep Luyện kỹ năng/Lộ trình mapping: ' + selector);
+  }
+  for (const token of [
+    '--skill-accent: var(--ldd-color-accent-bg)',
+    '--ldd-skill-ink: var(--ldd-color-text)',
+    'var(--ldd-color-on-accent)',
+    'var(--ldd-color-accent-soft-text)'
+  ]) {
+    assert.ok(block.includes(token), 'Missing skill/roadmap semantic token: ' + token);
+  }
+});
+
 test('deep interaction contrast reaches parent tabs, nested controls, actions and game states', () => {
   const matrix = skins.slice(skins.lastIndexOf('LDD DEEP INTERACTION CONTRAST MATRIX'));
   for (const selector of [
