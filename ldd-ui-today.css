@@ -1096,8 +1096,10 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
 }
 #tab-trang-chu .ldd-home-discovery-thumb-game {
     background:
-        radial-gradient(circle at 75% 25%,rgba(255,255,255,.5),transparent 27%),
-        linear-gradient(135deg,#2f7fcb,#6f79d8);
+        radial-gradient(circle at 22% 25%,rgba(255,255,255,.5) 0 5px,transparent 6px),
+        radial-gradient(circle at 76% 72%,rgba(255,255,255,.25) 0 13px,transparent 14px),
+        radial-gradient(circle at 70% 20%,rgba(148,229,255,.5),transparent 34%),
+        linear-gradient(135deg,#164b82,#3656a6 58%,#147b87);
 }
 #tab-trang-chu .ldd-home-discovery-copy {
     display: flex;
