@@ -46,22 +46,6 @@ function getTagAssets(html, baseUrl) {
     else if (/\.css$/i.test(url.pathname)) kind = 'css';
 
     assets.push({ url: url.href, kind, from: baseUrl.href });
-
-    let url;
-    try {
-      url = new URL(attrMatch[2].trim(), baseUrl);
-    } catch {
-      continue;
-    }
-
-    let kind = 'resource';
-    if (tagName === 'script') kind = 'script';
-    else if (tagName === 'img') kind = 'image';
-    else if (['source', 'audio', 'video'].includes(tagName)) kind = 'media';
-    else if (tagName === 'iframe') kind = 'document';
-    else if (/\.css$/i.test(url.pathname)) kind = 'css';
-
-    assets.push({ url: url.href, kind, from: baseUrl.href });
   }
 
   return assets;
