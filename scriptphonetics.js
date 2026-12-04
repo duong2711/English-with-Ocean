@@ -11695,14 +11695,68 @@ function toggleCompletion(symbolElement) {
                     '</p>';
                 return;
             }
-            PODCASTS.forEach(p => {
+            PODCASTS.forEach((p, index) => {
                 const card = document.createElement('div');
-                card.className = 'folder-card';
-                card.dataset.id = p.id;
+                card.className = 'folder-card ldd-podcast-card';
+                card.dataset.id = String(p.id);
+                card.dataset.artTheme = String(index % 5);
+                card.setAttribute('role', 'button');
+                card.tabIndex = 0;
+                card.setAttribute('aria-label', 'Mở podcast ' + String(p.title || 'Podcast'));
+
                 const segCount = Array.isArray(p.segments) ? p.segments.length : 0;
-                card.innerHTML = '🎧 ' + escapeHtmlPod(p.title) +
-                    '<br><small style="font-weight:400;color:var(--text-muted);">' + segCount + ' đoạn</small>';
+                const art = document.createElement('div');
+                art.className = 'ldd-podcast-art';
+                art.setAttribute('aria-hidden', 'true');
+
+                const artTop = document.createElement('div');
+                artTop.className = 'ldd-podcast-art-top';
+                const brand = document.createElement('span');
+                brand.className = 'ldd-podcast-art-brand';
+                brand.textContent = 'LDD ENGLISH';
+                const format = document.createElement('span');
+                format.className = 'ldd-podcast-art-format';
+                format.textContent = 'PODCAST';
+                artTop.append(brand, format);
+
+                const visual = document.createElement('div');
+                visual.className = 'ldd-podcast-art-visual';
+                const disc = document.createElement('span');
+                disc.className = 'ldd-podcast-art-disc';
+                disc.textContent = '♫';
+                const waveform = document.createElement('span');
+                waveform.className = 'ldd-podcast-waveform';
+                const waveHeights = [24, 42, 64, 38, 82, 54, 96, 48, 72, 34, 60, 88, 44, 68, 28];
+                waveHeights.forEach(height => {
+                    const bar = document.createElement('i');
+                    bar.style.setProperty('--wave-height', height + '%');
+                    waveform.appendChild(bar);
+                });
+                visual.append(disc, waveform);
+
+                const artFooter = document.createElement('div');
+                artFooter.className = 'ldd-podcast-art-footer';
+                artFooter.textContent = 'LISTEN  ·  LEARN  ·  GROW';
+                art.append(artTop, visual, artFooter);
+
+                const copy = document.createElement('div');
+                copy.className = 'ldd-podcast-card-copy';
+                const title = document.createElement('strong');
+                title.className = 'ldd-podcast-card-title';
+                title.textContent = String(p.title || 'Podcast');
+                const meta = document.createElement('small');
+                meta.className = 'ldd-podcast-card-meta';
+                meta.textContent = segCount + ' đoạn nghe  ·  Luyện nghe & dictation';
+                copy.append(title, meta);
+
+                card.append(art, copy);
                 card.addEventListener('click', () => openPodcast(p));
+                card.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        openPodcast(p);
+                    }
+                });
                 grid.appendChild(card);
             });
         }
