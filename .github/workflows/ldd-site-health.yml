@@ -1,0 +1,61 @@
+name: LDD Site Health
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.html"
+      - "**/*.css"
+      - "**/*.js"
+      - "**/*.json"
+      - "scripts/ldd-site-health-check.cjs"
+      - ".github/workflows/ldd-site-health.yml"
+  pull_request:
+    paths:
+      - "**/*.html"
+      - "**/*.css"
+      - "**/*.js"
+      - "**/*.json"
+      - "scripts/ldd-site-health-check.cjs"
+      - ".github/workflows/ldd-site-health.yml"
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ldd-site-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-integrity:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check homepage and local asset references
+        run: node scripts/ldd-site-health-check.cjs --local
+
+  production-smoke:
+    if: github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check production homepage and same-origin assets
+        env:
+          LDD_SITE_URL: https://lddenglish.page/
+        run: node scripts/ldd-site-health-check.cjs --live
