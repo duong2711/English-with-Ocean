@@ -124,12 +124,12 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
 
 test('saturated light-skin skill CTAs use white foregrounds consistently', () => {
   for (const skin of ['pink-dream', 'sky-paradise', 'nature-forest']) {
-    const declarations = [...skins.matchAll(new RegExp('body\\\\[data-ldd-web-skin="' + skin + '"\\\\]\\\\s*\\\\{([^}]*)\\\\}', 'g'))]
+    const declarations = [...skins.matchAll(new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\\s*\\{([^}]*)\\}', 'g'))]
       .map(match => match[1])
       .filter(rule => /--ldd-color-on-accent:/.test(rule));
     assert.ok(declarations.length, 'Missing accent foreground declaration for ' + skin);
     for (const rule of declarations) {
-      assert.match(rule, /--ldd-color-on-accent:\\s*#ffffff/i,
+      assert.match(rule, /--ldd-color-on-accent:\s*#ffffff/i,
         skin + ' saturated skill actions must keep white text');
     }
   }
