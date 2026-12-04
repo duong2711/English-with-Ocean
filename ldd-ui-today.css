@@ -539,9 +539,22 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
 #tab-trang-chu .ldd-study-companion[data-milestone="4"] .ldd-owl-check,
 #tab-trang-chu .ldd-study-companion[data-milestone="4"] .ldd-owl-happy { display:inline; }
 #tab-trang-chu .ldd-study-companion:is([data-milestone="1"],[data-milestone="2"],[data-milestone="3"],[data-milestone="4"]) .ldd-owl-book,
-#tab-trang-chu .ldd-study-companion[data-milestone="4"] .ldd-owl-eyes { display:none; }
-#tab-trang-chu .ldd-owl-body, #tab-trang-chu .ldd-owl-wing, #tab-trang-chu .ldd-owl-eyes {
-    transform-box:fill-box; transform-origin:center;
+#tab-trang-chu .ldd-study-companion[data-milestone="4"] .ldd-owl-pupils { display:none; }
+#tab-trang-chu .ldd-owl-body,
+#tab-trang-chu .ldd-owl-wing,
+#tab-trang-chu .ldd-owl-eyes,
+#tab-trang-chu .ldd-owl-eye-opening {
+    transform-box:fill-box;
+    transform-origin:center;
+}
+/* The outer group controls how open the eyes are; the inner group handles blinking. */
+#tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+    transform:scaleY(var(--ldd-owl-eye-open, .2));
+}
+@media (prefers-reduced-motion:no-preference) {
+    #tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+        transition:transform .35s ease-out;
+    }
 }
 @media (prefers-reduced-motion:no-preference) {
     #tab-trang-chu .ldd-study-companion .ldd-owl-eyes { animation:lddOwlBlink 7s ease-in-out infinite; }
