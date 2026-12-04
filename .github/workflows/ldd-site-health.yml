@@ -18,6 +18,7 @@ on:
       - "**/*.js"
       - "**/*.json"
       - "scripts/ldd-site-health-check.cjs"
+      - "scripts/ldd-browser-smoke.cjs"
       - ".github/workflows/ldd-site-health.yml"
   schedule:
     - cron: "17 */6 * * *"
@@ -89,7 +90,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run responsive browser smoke
         env:
-          LDD_BROWSER_URL: \${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
+          LDD_BROWSER_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
         run: node scripts/ldd-browser-smoke.cjs
       - name: Upload responsive screenshots and report
         if: always()
