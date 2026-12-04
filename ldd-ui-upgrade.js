@@ -114,7 +114,7 @@
     });
 
     function ensureUpgradeAssets() {
-        ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=2.4');
+        ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261204-podcast-art1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261203-mascot-bottom-controls1');
