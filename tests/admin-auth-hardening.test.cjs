@@ -25,6 +25,14 @@ test('teacher-only controls check the authenticated teacher state before acting'
   );
 });
 
+test('teacher leaderboard cleanup marks the row excluded instead of issuing a blocked delete', () => {
+  assert.doesNotMatch(source, /from\(['"]diligence_scores['"]\)\.delete\(/);
+  assert.equal(
+    (source.match(/from\(['"]diligence_scores['"]\)\.update\(\{ excluded: true \}\)/g) || []).length,
+    2
+  );
+});
+
 test('voice recording deletion remains limited to the owner or teacher in the UI', () => {
   assert.match(source, /function canDeleteOwnOrTeacherRecord\(ownerUserId\)/);
   assert.equal(
