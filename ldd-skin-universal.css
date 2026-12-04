@@ -1691,3 +1691,151 @@ body[data-ldd-web-skin] #inside :is(
 ) {
   color: var(--ldd-color-accent-soft-text, var(--ldd-color-text)) !important;
 }
+
+
+/* ================================================================
+   LDD SKILL AND ROADMAP COMPONENT CONTRACT
+   Direct theme coverage for the standalone Luyện kỹ năng modules and
+   legacy Lộ trình pages. These components use their own class system,
+   so they are mapped explicitly instead of relying only on .primary.
+   ================================================================ */
+
+/* Skill roadmaps and their stage labs: replace hard-coded per-skill
+   accent defaults with the active Web Skin's semantic palette. */
+body[data-ldd-web-skin] #inside :is(.ldd-skill-roadmap, .ldd-stage-lab) {
+  --skill-accent: var(--ldd-color-accent-bg) !important;
+  --skill-accent-2: var(--ldd-color-accent-border) !important;
+  --skill-soft: color-mix(in srgb, var(--ldd-color-accent-bg) 11%, var(--ldd-color-surface)) !important;
+  --ldd-skill-ink: var(--ldd-color-text) !important;
+  --ldd-skill-muted: var(--ldd-color-text-secondary) !important;
+  --ldd-skill-line: var(--ldd-color-border) !important;
+  --ldd-skill-surface: var(--ldd-color-surface) !important;
+}
+
+/* Audience selector chips and Listening track cards are their own tabs. */
+body[data-ldd-web-skin] #inside :is(.ldd-audience-chip.is-active, .ldd-listening-track-option.is-active) {
+  background: var(--ldd-color-accent-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--primary) 18%, transparent) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-listening-track-option.is-active :is(strong, span, small, em, svg) {
+  color: inherit !important;
+}
+
+/* Individual roadmap stage action buttons: neutral by default, saturated
+   only on hover/focus, with foreground paired to the actual accent. */
+body[data-ldd-web-skin] #inside .ldd-stage-open {
+  border-color: var(--ldd-color-border-strong) !important;
+  background: var(--ldd-color-accent-soft-bg) !important;
+  color: var(--ldd-color-accent-soft-text) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-stage-card:hover .ldd-stage-open, .ldd-stage-open:focus-visible) {
+  background: var(--ldd-color-accent-bg) !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+
+/* Skill stage, assessment and in-lab primary actions. */
+body[data-ldd-web-skin] #inside :is(
+  .ldd-roadmap-btn.is-primary,
+  .ldd-stage-lab .ldd-roadmap-btn.is-primary,
+  .ldd-placement-listen, .ldd-placement-mic
+) {
+  background: var(--ldd-color-accent-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+body[data-ldd-web-skin] #inside :is(
+  .ldd-roadmap-btn.is-primary:hover:not(:disabled),
+  .ldd-roadmap-btn.is-primary:focus-visible,
+  .ldd-placement-listen:hover:not(:disabled),
+  .ldd-placement-mic:hover:not(:disabled)
+) {
+  background: var(--ldd-color-accent-border) !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+
+/* Small colored identity marks and progress fills use the same foreground role. */
+body[data-ldd-web-skin] #inside :is(.ldd-skill-icon, .ldd-stage-lab-index, .ldd-focus-main-index) {
+  background: var(--ldd-color-accent-bg) !important;
+  color: var(--ldd-color-on-accent) !important;
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--primary) 18%, transparent) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-stage-card.is-complete .ldd-stage-number {
+  background: var(--ldd-success-action-bg) !important;
+  color: var(--ldd-success-action-ink) !important;
+}
+body[data-ldd-web-skin] #inside :is(.ldd-progress-track span, .ldd-placement-progress span) {
+  background: var(--ldd-color-accent-bg) !important;
+}
+
+/* Assessment selected option stays a pale selected state, so it keeps dark ink.
+   The choice dot follows the accent but the answer text does not turn white. */
+body[data-ldd-web-skin] #inside .ldd-placement-option.is-selected {
+  background: var(--ldd-color-accent-soft-bg) !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-accent-soft-text) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-placement-option.is-selected .ldd-placement-choice-dot {
+  border-color: var(--ldd-color-accent-border) !important;
+  background: var(--ldd-color-accent-bg) !important;
+}
+
+/* Legacy Lộ trình switcher: parent topic switch, grade switchers and
+   their nested items all use the same active foreground/background pair. */
+body[data-ldd-web-skin] #inside .ldd-roadmap-page :is(
+  .roadmap-switcher-tab.active,
+  .worklife-switcher-tab.active, .ielts-switcher-tab.active,
+  .grade-tab-btn.active, .thpt-grade-tab-btn.active,
+  .g6-switcher-tab.active, .g7-switcher-tab.active, .g8-switcher-tab.active,
+  .g9-switcher-tab.active, .g10-switcher-tab.active,
+  .g11-switcher-tab.active, .g12-switcher-tab.active
+) {
+  background: var(--ldd-color-accent-bg) !important;
+  background-image: none !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-roadmap-page .roadmap-switcher {
+  background: var(--ldd-color-surface) !important;
+  border-color: var(--ldd-color-border) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-roadmap-page .roadmap-switcher-tabs {
+  background: var(--ldd-color-surface-subtle) !important;
+  border-color: var(--ldd-color-border) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-roadmap-page .roadmap-nav-btn {
+  background: var(--ldd-color-surface) !important;
+  border-color: var(--ldd-color-border-strong) !important;
+  color: var(--ldd-color-text) !important;
+}
+body[data-ldd-web-skin] #inside .ldd-roadmap-page .roadmap-nav-btn:hover:not(:disabled) {
+  background: var(--ldd-color-accent-soft-bg) !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-accent-soft-text) !important;
+}
+
+/* Mark the two parent navigation groups when their dropdown is open or
+   one of their nested destinations is the current tab. */
+body[data-ldd-web-skin] #site-header :is(
+  #dropdown-luyen-ky-nang:has(.main-tab-btn.active),
+  #dropdown-luyen-ky-nang.open,
+  #dropdown-chuyen-sau:has(.main-tab-btn.active),
+  #dropdown-chuyen-sau.open
+) > .main-tab-dropdown-btn {
+  background: var(--ldd-color-accent-bg) !important;
+  border-color: var(--ldd-color-accent-border) !important;
+  color: var(--ldd-color-on-accent) !important;
+}
+body[data-ldd-web-skin] #site-header :is(
+  #dropdown-luyen-ky-nang:has(.main-tab-btn.active),
+  #dropdown-luyen-ky-nang.open,
+  #dropdown-chuyen-sau:has(.main-tab-btn.active),
+  #dropdown-chuyen-sau.open
+) > .main-tab-dropdown-btn :is(span, svg, i) {
+  color: inherit !important;
+}
