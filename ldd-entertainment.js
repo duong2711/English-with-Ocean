@@ -65,7 +65,7 @@
         const urls = Array.from(new Set(sources));
         if (!urls.length) return el('div', 'ldd-ent-cover-fallback', fallback);
         const img = el('img', 'ldd-ent-thumb-image');
-        img.loading = 'lazy';
+        img.loading = 'eager';
         img.decoding = 'async';
         img.alt = alt;
         let index = 0;
