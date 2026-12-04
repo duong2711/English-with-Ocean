@@ -204,6 +204,55 @@ grant execute on function public.has_submitted_translation(integer,uuid) to auth
 grant execute on function public.vocab_race_resolve_obstacle(uuid,integer,integer) to authenticated, service_role;
 grant execute on function public.vocab_race_resolve_timeout(uuid) to authenticated, service_role;
 
+-- Narrow identity-gated policies from PUBLIC to AUTHENTICATED.
+-- Their predicates already require a Supabase user identity or teacher email,
+-- so this does not change any signed-in learner/teacher permissions. It prevents
+-- anonymous requests from reaching private progress, submissions, comments and
+-- teacher-management policies at all. Public content-read policies are untouched.
+do $rls_role_hardening$
+declare
+  v_count integer;
+  r record;
+begin
+  select count(*) into v_count
+  from pg_policies
+  where schemaname = 'public'
+    and roles = array['public']::name[]
+    and (
+      coalesce(qual, '') ilike '%auth.uid%'
+      or coalesce(qual, '') ilike '%auth.jwt%'
+      or coalesce(qual, '') ilike '%auth.role%'
+      or coalesce(with_check, '') ilike '%auth.uid%'
+      or coalesce(with_check, '') ilike '%auth.jwt%'
+      or coalesce(with_check, '') ilike '%auth.role%'
+    );
+
+  if v_count <> 76 then
+    raise exception 'Expected 76 identity-gated PUBLIC RLS policies; found %; review schema before applying', v_count;
+  end if;
+
+  for r in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and roles = array['public']::name[]
+      and (
+        coalesce(qual, '') ilike '%auth.uid%'
+        or coalesce(qual, '') ilike '%auth.jwt%'
+        or coalesce(qual, '') ilike '%auth.role%'
+        or coalesce(with_check, '') ilike '%auth.uid%'
+        or coalesce(with_check, '') ilike '%auth.jwt%'
+        or coalesce(with_check, '') ilike '%auth.role%'
+      )
+  loop
+    execute format(
+      'alter policy %I on %I.%I to authenticated',
+      r.policyname, r.schemaname, r.tablename
+    );
+  end loop;
+end
+$rls_role_hardening$;
+
 notify pgrst, 'reload schema';
 
 commit;
