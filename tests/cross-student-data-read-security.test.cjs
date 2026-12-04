@@ -53,3 +53,23 @@ test('private policy helpers are unavailable to anon and have restricted executi
   assert.match(migration, /grant execute on function private\.vocab_race_is_room_member\(uuid\) to authenticated, service_role/i);
   assert.match(migration, /grant execute on function private\.diligence_score_visible_to_user\(uuid, boolean\) to authenticated, service_role/i);
 });
+
+const anonAccessHardening = fs.readFileSync(
+  path.resolve(__dirname, '..', 'revoke_anon_private_schedule_race_access_20261205.sql'),
+  'utf8'
+);
+
+test('private schedule and race tables do not grant anonymous read or maintenance access', () => {
+  assert.match(anonAccessHardening, /revoke select, maintain on table/i);
+  for (const table of [
+    'public.schedule_data',
+    'public.vocab_race_rooms',
+    'public.vocab_race_players',
+    'public.vocab_race_lane_claims',
+    'public.vocab_race_obstacle_waves'
+  ]) {
+    assert.ok(anonAccessHardening.includes(table), 'Missing anonymous privilege revocation for ' + table);
+  }
+  assert.match(anonAccessHardening, /from anon/i);
+  assert.doesNotMatch(anonAccessHardening, /from authenticated/i);
+});
