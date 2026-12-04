@@ -3096,3 +3096,74 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
     grid-area:hint!important;
   }
 }
+
+
+/* Reliable phone viewport override: stack streak first, then week track and hint. */
+@media screen and (max-width: 670px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    grid-template-areas: none !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-streak-head,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-streak-head {
+    order: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    align-self: center !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+    gap: 3px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-week-activity,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-week-activity {
+    order: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 9px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-week-activity > .ldd-study-days,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-week-activity > .ldd-study-days {
+    order: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-week-activity > .ldd-study-streak-hint,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-week-activity > .ldd-study-streak-hint {
+    order: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-streak-number,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-streak-number {
+    order: 0 !important;
+    display: block !important;
+    width: auto !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-streak-label,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout .ldd-study-streak-label {
+    order: 1 !important;
+    display: block !important;
+    width: auto !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+}
