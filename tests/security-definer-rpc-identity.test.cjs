@@ -26,6 +26,23 @@ test('identity-gated public RLS policies are explicitly limited to authenticated
   assert.match(migration, /coalesce\(with_check, ''\) ilike '%auth\.jwt%'/i);
 });
 
+
+test('study-time RPC caps client input and requires a server-time heartbeat interval', () => {
+  assert.match(migration, /v_requested integer := least\(greatest\(coalesce\(p_seconds, 0\), 0\), 60\)/i);
+  assert.match(migration, /v_now - public\.study_time_log\.updated_at >= interval '55 seconds'/i);
+  assert.match(migration, /floor\(extract\(epoch from \(v_now - public\.study_time_log\.updated_at\)\)\)::integer/i);
+  assert.match(migration, /revoke insert, update, delete on table public\.study_time_log from authenticated/i);
+  assert.match(migration, /drop policy if exists "insert own study time"/i);
+});
+
+test('table-level privileges that bypass RLS and direct shop writes are revoked', () => {
+  assert.match(migration, /revoke truncate, references, trigger on all tables in schema public from anon, authenticated/i);
+  assert.match(migration, /alter default privileges for role postgres in schema public[\s\S]*revoke truncate, references, trigger on tables from anon, authenticated/i);
+  assert.match(migration, /revoke insert, update, delete on table public\.student_shop_inventory from authenticated/i);
+  assert.match(migration, /revoke insert, update, delete on table public\.student_shop_transactions from authenticated/i);
+  assert.match(migration, /revoke insert, update, delete on table public\.student_shop_equipped from authenticated/i);
+});
+
 test('vocabulary race obstacle resolution is restricted to a room participant', () => {
   const start = migration.indexOf('function public.vocab_race_resolve_obstacle(');
   const end = migration.indexOf('$function$;', start);
