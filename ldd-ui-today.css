@@ -2884,3 +2884,131 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     line-height: 1.35 !important;
   }
 }
+
+
+/* Final mobile spacing pass: distribute day markers across the full card width. */
+@container ldd-today (max-width: 670px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto!important;
+    grid-template-areas:"days" "streak" "hint"!important;
+    row-gap:10px!important;
+    column-gap:0!important;
+    align-items:center!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-activity,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-activity {
+    display:contents!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days {
+    grid-area:days!important;
+    display:flex!important;
+    align-items:flex-start!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:0!important;
+    gap:0!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span {
+    display:grid!important;
+    flex:0 0 24px!important;
+    width:24px!important;
+    min-width:24px!important;
+    justify-items:center!important;
+    align-content:start!important;
+    gap:6px!important;
+    font-size:9.5px!important;
+    line-height:1.1!important;
+    white-space:nowrap!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days b,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days b {
+    display:grid!important;
+    width:24px!important;
+    min-width:24px!important;
+    max-width:24px!important;
+    height:24px!important;
+    box-sizing:border-box!important;
+    font-size:10px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days::before,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days::before {
+    top:12px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child b,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child b {
+    outline-width:1.5px!important;
+    outline-offset:2px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child small,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child small {
+    padding:2px 4px!important;
+    border-radius:999px!important;
+    font-size:9px!important;
+    line-height:1.1!important;
+    white-space:nowrap!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-head,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-head {
+    grid-area:streak!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:center!important;
+    justify-self:center!important;
+    width:max-content!important;
+    max-width:100%!important;
+    min-width:0!important;
+    gap:8px!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number {
+    display:inline-block!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    font-size:30px!important;
+    line-height:.95!important;
+    white-space:nowrap!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after {
+    width:.68em!important;
+    height:.68em!important;
+    margin-left:.04em!important;
+    vertical-align:-.05em!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-label,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-label {
+    display:inline-block!important;
+    flex:0 0 auto!important;
+    width:auto!important;
+    max-width:none!important;
+    font-size:10.5px!important;
+    line-height:1.2!important;
+    text-align:left!important;
+    white-space:nowrap!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-hint,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-hint {
+    grid-area:hint!important;
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    margin:0!important;
+    padding:0 4px!important;
+    box-sizing:border-box!important;
+    text-align:center!important;
+    font-size:10.5px!important;
+    line-height:1.4!important;
+  }
+}
