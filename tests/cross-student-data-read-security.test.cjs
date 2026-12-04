@@ -42,6 +42,9 @@ test('learner scores are limited to self and the public leaderboard, teacher may
   assert.match(migration, /\) < 10/i);
   assert.match(migration, /drop policy if exists "select_all_diligence_scores_authenticated"/i);
   assert.match(migration, /using \(private\.diligence_score_visible_to_user\(user_id, excluded\)\)/i);
+  assert.match(migration, /revoke select on table public\.diligence_scores from authenticated/i);
+  assert.match(migration, /revoke select \(%I\) on table public\.diligence_scores from authenticated/i);
+  assert.match(migration, /grant select \(user_id,display_name,avatar_url,diligence_score,excluded\)/i);
 });
 
 test('private policy helpers are unavailable to anon and have restricted execution grants', () => {
