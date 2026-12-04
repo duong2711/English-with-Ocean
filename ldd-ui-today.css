@@ -2652,3 +2652,28 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     transition: none !important;
   }
 }
+
+
+/* Small-screen streak spacing refinement: give the day markers and counter room to breathe. */
+@container ldd-today (max-width: 360px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-week {
+    padding: 11px 10px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout {
+    grid-template-columns: minmax(0, 1fr) 58px !important;
+    column-gap: 9px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-activity {
+    gap: 9px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days {
+    gap: 4px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span {
+    gap: 6px !important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child b {
+    outline-width: 1.5px !important;
+    outline-offset: 1.5px !important;
+  }
+}
