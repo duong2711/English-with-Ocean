@@ -52,12 +52,12 @@ test('SECURITY DEFINER search paths explicitly put pg_temp last', () => {
   const statements = searchPathHardening.match(/alter function[\s\S]*?;/gi) || [];
   assert.equal(statements.length, 30);
   for (const statement of statements) {
-    assert.match(statement, /set search_path to [^;]*, pg_temp\s*$/i, statement);
+    assert.match(statement, /set search_path to [^;]*, pg_temp;?\\s*$/i, statement);
   }
 });
 
 test('JWT expressions are cached as (select auth.jwt()) before reading the email claim', () => {
-  assert.match(jwtCache, /\( SELECT auth\.jwt\(\) AS jwt\) ->> 'email'/i);
+  assert.match(jwtCache, /\( SELECT auth\\.jwt\\(\\) AS jwt\\) ->> ''email''/i);
   assert.match(jwtCache, /alter policy/i);
   assert.match(jwtCache, /replace\(r\.using_expr, v_old, v_new\)/i);
   assert.match(jwtCache, /replace\(r\.check_expr, v_old, v_new\)/i);
