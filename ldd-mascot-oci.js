@@ -189,7 +189,7 @@
         const controls=el('div','ldd-oci-controls');
         const primary=el('button','ldd-oci-go','');
         primary.type='button'; primary.disabled=true;
-        const next=el('button','ldd-oci-next','Bài báo khác');
+        const next=el('button','ldd-oci-next','Gợi ý khác');
         next.type='button';
         next.addEventListener('click',function(){void showNext();});
         primary.addEventListener('click',function(){void openCurrent();});
@@ -300,15 +300,30 @@
         try { localStorage.setItem(key, JSON.stringify(history)); } catch (_) {}
         return id;
     }
-    function chooseNews() {
-        // This dashboard preview is a news carousel: every transition,
-        // automatic or manual, must select a verified news article only.
-        const eligible = state.articles.filter(id => NEWS_TEASERS[String(id)]);
-        if (!state.uid || !eligible.length) return null;
-        const id = randomNewsId(state.uid, eligible);
-        return id ? {type:'news',id,uid:state.uid} : null;
+    function choose() {
+        // Rotate through the three dashboard recommendation types.
+        const types=['news','podcast','ipa'];
+        for(let tries=0;tries<3;tries++) {
+            const type=types[(state.turn++) % types.length];
+            if(type==='news' && state.articles.length) {
+                // Only show articles with a vetted Vietnamese teaser.
+                const eligible = state.articles.filter(id => NEWS_TEASERS[String(id)]);
+                if (eligible.length) {
+                    const id=randomNewsId(state.uid,eligible);
+                    return {type:'news',id,uid:state.uid};
+                }
+            }
+            if(type==='podcast' && state.podcasts.length) {
+                const pod=state.podcasts[state.podcastOffset++ % state.podcasts.length];
+                return {type:'podcast',pod,uid:state.uid};
+            }
+            if(type==='ipa') {
+                return {type:'ipa',pair:IPA[state.ipaOffset++ % IPA.length],uid:state.uid};
+            }
+        }
+        return {type:'ipa',pair:IPA[state.ipaOffset++ % IPA.length],uid:state.uid};
     }
-    function canAutoRotateNews() {
+    function canAutoRotate() {
         if (document.hidden || !nodes || !nodes.preview) return false;
         const home = document.getElementById('tab-trang-chu');
         if (!home || !home.getClientRects().length) return false;
@@ -316,16 +331,16 @@
         if (nodes.preview.contains(document.activeElement)) return false;
         return true;
     }
-    let newsAutoTimer = 0;
-    function scheduleNewsAutoRotation() {
-        if (newsAutoTimer) window.clearTimeout(newsAutoTimer);
-        newsAutoTimer = 0;
-        if (!state.current || state.current.type !== 'news') return;
-        newsAutoTimer = window.setTimeout(function () {
-            newsAutoTimer = 0;
-            if (!state.current || state.current.type !== 'news') return;
-            if (!canAutoRotateNews()) {
-                scheduleNewsAutoRotation();
+    let autoRotateTimer = 0;
+    function scheduleAutoRotation() {
+        if (autoRotateTimer) window.clearTimeout(autoRotateTimer);
+        autoRotateTimer = 0;
+        if (!state.current) return;
+        autoRotateTimer = window.setTimeout(function () {
+            autoRotateTimer = 0;
+            if (!state.current) return;
+            if (!canAutoRotate()) {
+                scheduleAutoRotation();
                 return;
             }
             void showNext();
@@ -333,55 +348,55 @@
     }
     async function showNext() {
         if(!nodes)return;
-        if (newsAutoTimer) {
-            window.clearTimeout(newsAutoTimer);
-            newsAutoTimer = 0;
+        if (autoRotateTimer) {
+            window.clearTimeout(autoRotateTimer);
+            autoRotateTimer = 0;
         }
         const seq=++state.request;
-        const selected=chooseNews();
-        if (!selected) {
-            state.current=null;
-            nodes.preview.dataset.ociReady='0';
-            nodes.headline.textContent='Chưa có bài tin tức phù hợp';
-            nodes.summary.textContent='Các bài báo sẽ xuất hiện tại đây khi có nội dung được kiểm tra.';
-            nodes.primary.disabled=true;
-            nodes.primary.textContent='Chưa có bài báo';
-            nodes.artHost.replaceChildren(bookCover('📰'));
-            return;
-        }
+        const selected=choose();
         state.current=selected;
         nodes.primary.disabled=true;
-        nodes.headline.textContent='Đang tìm bài báo phù hợp…';
-        nodes.summary.textContent='';
-        nodes.preview.dataset.ociReady='0';
-        const getter=window.LDDOciNewsPreview;
-        const row=typeof getter==='function' && selected.uid
-            ? await getter(selected.id,selected.uid) : null;
-        if(seq!==state.request || selected.uid!==state.uid) return;
-        if(!row) {
-            state.current=null;
-            nodes.headline.textContent='Chưa tải được bài báo';
-            nodes.summary.textContent='Vui lòng thử lại sau.';
-            nodes.primary.disabled=true;
-            nodes.primary.textContent='Chưa có bài báo';
-            nodes.artHost.replaceChildren(bookCover('📰'));
+        if(selected.type==='news') {
+            nodes.headline.textContent='Đang tìm bài báo phù hợp…';
+            nodes.summary.textContent='';
             nodes.preview.dataset.ociReady='0';
-            return;
+            const getter=window.LDDOciNewsPreview;
+            const row=typeof getter==='function' && selected.uid
+                ? await getter(selected.id,selected.uid) : null;
+            if(seq!==state.request || selected.uid!==state.uid) return;
+            if(!row) {
+                // Keep the carousel moving if article data is temporarily unavailable.
+                const pair=IPA[state.ipaOffset++ % IPA.length];
+                state.current={type:'ipa',pair,uid:state.uid};
+                showIpa(pair);
+                scheduleAutoRotation();
+                return;
+            }
+            const teaser = verifiedNewsTeaser(row);
+            if (!teaser) {
+                // Never display a headline or fact that belongs to another article.
+                const pair=IPA[state.ipaOffset++ % IPA.length];
+                state.current={type:'ipa',pair,uid:state.uid};
+                showIpa(pair);
+                scheduleAutoRotation();
+                return;
+            }
+            selected.row=row;
+            paint(teaser.headline,teaser.fact,
+                newsCover(row),'Đọc bài này');
+            scheduleAutoRotation();
+        } else if(selected.type==='podcast') {
+            const p=selected.pod;
+            const opening=Array.isArray(p.opening) ? p.opening : [];
+            const excerpt=opening.map(x=>x.vi).find(x=>String(x||'').length>30);
+            const description=PODCAST_HOOKS[Number(p.id)] ||
+                (excerpt ? 'Nghe một cuộc hội thoại bắt đầu bằng: “'+short(excerpt,115)+'”' : 'Khám phá tình huống giao tiếp và thử nghe hiểu bằng tiếng Anh.');
+            paint(PODCAST_HEADLINES[Number(p.id)] || 'Podcast này có điều gì đáng nghe?',description,podcastCover(p.title),'Nghe podcast này');
+            scheduleAutoRotation();
+        } else {
+            showIpa(selected.pair);
+            scheduleAutoRotation();
         }
-        const teaser = verifiedNewsTeaser(row);
-        if (!teaser) {
-            state.current=null;
-            nodes.headline.textContent='Bài báo chưa có nội dung giới thiệu đã xác minh';
-            nodes.summary.textContent='Bài này sẽ không được đưa vào vòng tự động chuyển.';
-            nodes.primary.disabled=true;
-            nodes.primary.textContent='Chưa có bài báo';
-            nodes.artHost.replaceChildren(bookCover('📰'));
-            nodes.preview.dataset.ociReady='0';
-            return;
-        }
-        selected.row=row;
-        paint(teaser.headline,teaser.fact,newsCover(row),'Đọc bài này');
-        scheduleNewsAutoRotation();
     }
     function showIpa(pair) {
         const tile=el('div','ldd-oci-ipa-art');
