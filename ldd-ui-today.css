@@ -3021,3 +3021,17 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     margin-top: 16px !important;
   }
 }
+
+/* Fix discovery card: make the copy column occupy its grid area instead of
+   centering a shrink-to-content implicit grid column and leaving a blank gap. */
+#tab-trang-chu .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-copy,
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-copy {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    justify-content: stretch !important;
+    justify-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
