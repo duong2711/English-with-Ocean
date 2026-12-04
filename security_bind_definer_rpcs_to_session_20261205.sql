@@ -211,31 +211,16 @@ grant execute on function public.vocab_race_resolve_timeout(uuid) to authenticat
 -- teacher-management policies at all. Public content-read policies are untouched.
 do $rls_role_hardening$
 declare
-  v_count integer;
   r record;
 begin
-  select count(*) into v_count
-  from pg_policies
-  where schemaname = 'public'
-    and roles = array['public']::name[]
-    and (
-      coalesce(qual, '') ilike '%auth.uid%'
-      or coalesce(qual, '') ilike '%auth.jwt%'
-      or coalesce(qual, '') ilike '%auth.role%'
-      or coalesce(with_check, '') ilike '%auth.uid%'
-      or coalesce(with_check, '') ilike '%auth.jwt%'
-      or coalesce(with_check, '') ilike '%auth.role%'
-    );
-
-  if v_count <> 76 then
-    raise exception 'Expected 76 identity-gated PUBLIC RLS policies; found %; review schema before applying', v_count;
-  end if;
-
+  -- Make this migration safe to re-run. Older environments may still have
+  -- identity-gated PUBLIC policies; the current production project has already
+  -- narrowed them, so an exact expected-row count would incorrectly abort here.
   for r in
     select schemaname, tablename, policyname
     from pg_policies
     where schemaname = 'public'
-      and roles = array['public']::name[]
+      and roles::text = '{public}'
       and (
         coalesce(qual, '') ilike '%auth.uid%'
         or coalesce(qual, '') ilike '%auth.jwt%'
@@ -250,6 +235,23 @@ begin
       r.policyname, r.schemaname, r.tablename
     );
   end loop;
+
+  if exists (
+    select 1
+    from pg_policies
+    where schemaname = 'public'
+      and roles::text = '{public}'
+      and (
+        coalesce(qual, '') ilike '%auth.uid%'
+        or coalesce(qual, '') ilike '%auth.jwt%'
+        or coalesce(qual, '') ilike '%auth.role%'
+        or coalesce(with_check, '') ilike '%auth.uid%'
+        or coalesce(with_check, '') ilike '%auth.jwt%'
+        or coalesce(with_check, '') ilike '%auth.role%'
+      )
+  ) then
+    raise exception 'Identity-gated PUBLIC RLS policies remain after hardening';
+  end if;
 end
 $rls_role_hardening$;
 
