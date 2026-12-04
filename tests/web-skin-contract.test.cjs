@@ -314,3 +314,28 @@ test('semantic theme contract is loaded and the dynamic exam stylesheet is versi
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1'));
 });
+
+test('roadmap theme contract reaches grade tabs, five-part switcher, icons and mobile rail', () => {
+  const roadmapCss = fs.readFileSync(path.join(root, 'ldd-ui-roadmap-news.css'), 'utf8');
+  const block = roadmapCss.slice(roadmapCss.lastIndexOf('LDD ROADMAP — FINAL THEME INTEGRATION'));
+  for (const selector of [
+    '.ldd-roadmap-page .grade-tabs',
+    '.grade-tab-btn', '.thpt-grade-tab-btn',
+    '.roadmap-switcher', '.roadmap-switcher-tabs',
+    '.g6-switcher-tab', '.g7-switcher-tab', '.g8-switcher-tab', '.g9-switcher-tab',
+    '.g10-switcher-tab', '.g11-switcher-tab', '.g12-switcher-tab',
+    '.roadmap-nav-btn', ':focus-visible', '@media (max-width: 700px)'
+  ]) {
+    assert.ok(block.includes(selector), 'Roadmap theme coverage missing: ' + selector);
+  }
+  for (const token of [
+    '--roadmap-nav-surface:', '--roadmap-nav-muted:', '--roadmap-nav-accent:',
+    '--roadmap-nav-on-accent:', '--roadmap-nav-soft-ink:'
+  ]) {
+    assert.ok(block.includes(token), 'Roadmap semantic color role missing: ' + token);
+  }
+  assert.ok(block.includes('color: var(--roadmap-nav-on-accent) !important;'));
+  assert.ok(block.includes(':is(span, small, strong, i, svg, em)'));
+  const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+  assert.ok(loader.includes('ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1'));
+});
