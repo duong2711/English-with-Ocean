@@ -18,10 +18,11 @@ test('submission existence RPC cannot be used to probe another student', () => {
   assert.match(migration, /grant execute on function public\.has_submitted_translation\(integer,uuid\) to authenticated, service_role/i);
 });
 
-test('identity-gated public RLS policies are explicitly limited to authenticated users', () => {
-  assert.match(migration, /v_count <> 76/i);
-  assert.match(migration, /roles = array\['public'\]::name\[\]/i);
+test('identity-gated public RLS policies are explicitly limited to authenticated users and are idempotent', () => {
+  assert.doesNotMatch(migration, /v_count\s*<>\s*76/i);
+  assert.match(migration, /roles::text = '\{public\}'/i);
   assert.match(migration, /alter policy %I on %I\.%I to authenticated/i);
+  assert.match(migration, /Identity-gated PUBLIC RLS policies remain after hardening/i);
   assert.match(migration, /coalesce\(qual, ''\) ilike '%auth\.uid%'/i);
   assert.match(migration, /coalesce\(with_check, ''\) ilike '%auth\.jwt%'/i);
 });
@@ -38,6 +39,8 @@ test('study-time RPC caps client input and requires a server-time heartbeat inte
 test('table-level privileges that bypass RLS and direct shop writes are revoked', () => {
   assert.match(migration, /revoke truncate, references, trigger on all tables in schema public from anon, authenticated/i);
   assert.match(migration, /alter default privileges for role postgres in schema public[\s\S]*revoke truncate, references, trigger on tables from anon, authenticated/i);
+  assert.match(migration, /revoke insert, update, delete on all tables in schema public from anon/i);
+  assert.match(migration, /alter default privileges for role postgres in schema public[\s\S]*revoke insert, update, delete on tables from anon/i);
   assert.match(migration, /revoke insert, update, delete on table public\.student_shop_inventory from authenticated/i);
   assert.match(migration, /revoke insert, update, delete on table public\.student_shop_transactions from authenticated/i);
   assert.match(migration, /revoke insert, update, delete on table public\.student_shop_equipped from authenticated/i);
