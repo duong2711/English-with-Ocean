@@ -610,7 +610,10 @@
         node.dataset.milestone = String(level);
         // Eyes open from 20% at zero progress to 100% at full daily progress.
         const eyeProgress = progress.reliable ? percent : 0;
-        node.style.setProperty('--ldd-owl-eye-open', (0.2 + (eyeProgress / 100) * 0.8).toFixed(3));
+        const eyeOpen = 0.2 + (eyeProgress / 100) * 0.8;
+        // Keep the eye's natural width; the upper and lower lids reveal only
+        // a vertical slit that grows from 20% to 100% with daily progress.
+        node.style.setProperty('--ldd-owl-eye-inset', ((1 - eyeOpen) * 50).toFixed(2) + '%');
         const milestoneKey = userId() + ':' + todayIso() + ':' + level;
         if (progress.reliable && milestoneKey !== lastCompanionMilestone) {
             node.classList.add('is-animating');
