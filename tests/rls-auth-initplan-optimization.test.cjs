@@ -11,10 +11,11 @@ const sql = fs.readFileSync(
 );
 
 test('RLS auth predicates are wrapped in scalar SELECT subqueries', () => {
-  const alters = sql.match(/alter policy /gi) || [];
+  const executableSql = sql.replace(/^\s*--.*$/gm, '');
+  const alters = executableSql.match(/alter policy /gi) || [];
   assert.equal(alters.length, 22);
-  assert.match(sql, /\(select auth\.uid\(\)\)/i);
-  assert.match(sql, /\(select auth\.jwt\(\)\)/i);
-  assert.doesNotMatch(sql, /(?<!select )auth\.uid\(\)/i);
-  assert.doesNotMatch(sql, /(?<!select )auth\.jwt\(\)/i);
+  assert.match(executableSql, /\(select auth\.uid\(\)\)/i);
+  assert.match(executableSql, /\(select auth\.jwt\(\)\)/i);
+  assert.doesNotMatch(executableSql, /(?<!select )auth\.uid\(\)/i);
+  assert.doesNotMatch(executableSql, /(?<!select )auth\.jwt\(\)/i);
 });
