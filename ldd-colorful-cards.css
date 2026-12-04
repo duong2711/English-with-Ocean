@@ -62,3 +62,115 @@
 @media(max-width:720px){#thcs-panel .school-vocab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#thcs-panel .school-vocab-grid > .school-vocab-tile{padding:12px;min-height:86px;gap:8px}#thcs-panel .school-vocab-tile-icon{font-size:1.8rem}}
 @media(max-width:540px){#tab-giai-tri #entertainment-games-grid{grid-template-columns:1fr;gap:12px}#tab-giai-tri #entertainment-games-grid > .folder-card{min-height:92px;padding:14px 16px!important}}
 @media(prefers-reduced-motion:reduce){#thcs-panel .school-vocab-tile,#tab-giai-tri #entertainment-games-grid > .folder-card{transition:none}#thcs-panel .school-vocab-tile:hover,#tab-giai-tri #entertainment-games-grid > .folder-card:hover{transform:none}}
+
+
+/* Game-library cover art: use a real visual panel instead of a floating emoji. */
+#tab-giai-tri #entertainment-games-grid > .folder-card {
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+  min-height:248px;
+  padding:10px!important;
+  text-align:left!important;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child {
+  position:relative;
+  isolation:isolate;
+  display:grid!important;
+  place-items:center;
+  box-sizing:border-box;
+  width:100%!important;
+  height:132px!important;
+  min-height:132px;
+  flex:0 0 132px!important;
+  margin:0 0 13px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.22)!important;
+  border-radius:13px!important;
+  background:
+    radial-gradient(circle at 23% 24%,rgba(255,255,255,.32),transparent 22%),
+    radial-gradient(circle at 80% 77%,rgba(255,255,255,.16),transparent 27%),
+    linear-gradient(135deg,var(--game-art-a,#303c86),var(--game-art-b,#7252b8))!important;
+  font-size:3.15rem!important;
+  line-height:1;
+  filter:none!important;
+  text-shadow:0 5px 12px rgba(8,12,40,.4);
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child::before,
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child::before {
+  width:108px;
+  height:108px;
+  right:18px;
+  top:14px;
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:50%;
+  box-shadow:0 0 0 13px rgba(255,255,255,.055),0 0 0 27px rgba(255,255,255,.035);
+}
+#tab-giai-trai #entertainment-games-grid > .folder-card > span:first-child::after { display:none; }
+#tab-giai-trai #entertainment-games-grid > .folder-card > span:last-child { min-width:0; width:100%; flex:1; }
+#tab-giai-trai #entertainment-games-grid > .folder-card strong { font-size:.95rem; }
+#tab-giai-trai #entertainment-games-grid > .folder-card small { font-size:.72rem; }
+#tab-giai-trai #entertainment-games-grid > #loto-folder-card { --game-art-a:#26377c; --game-art-b:#a45c91; }
+#tab-giai-trai #entertainment-games-grid > #loto-folder-card > span:first-child {
+  background:
+    radial-gradient(circle at 28% 48%,#fff1c8 0 17px,transparent 18px),
+    radial-gradient(circle at 72% 27%,#ffd77f 0 13px,transparent 14px),
+    radial-gradient(circle at 72% 78%,#f6a6b3 0 11px,transparent 12px),
+    linear-gradient(135deg,#26377c,#a45c91)!important;
+}
+#tab-giai-trai #entertainment-games-grid > #ldd-cloud-card { --game-art-a:#12627a; --game-art-b:#4d58a8; }
+#tab-giai-trai #entertainment-games-grid > #ldd-cloud-card > span:first-child {
+  background:
+    radial-gradient(ellipse at 23% 72%,rgba(189,245,255,.55) 0 24px,transparent 25px),
+    radial-gradient(ellipse at 75% 28%,rgba(255,255,255,.23) 0 34px,transparent 35px),
+    linear-gradient(135deg,#12627a,#4d58a8)!important;
+}
+#tab-giai-trai #entertainment-games-grid > #shooter-folder-card { --game-art-a:#23164f; --game-art-b:#873c87; }
+#tab-giai-trai #entertainment-games-grid > #shooter-folder-card > span:first-child {
+  background:
+    radial-gradient(circle at 50% 48%,transparent 0 23px,rgba(255,255,255,.52) 24px 25px,transparent 26px 39px,rgba(255,255,255,.3) 40px 41px,transparent 42px),
+    radial-gradient(circle at 50% 48%,rgba(255,145,210,.38),transparent 55%),
+    linear-gradient(135deg,#23164f,#873c87)!important;
+}
+#tab-giai-trai #entertainment-games-grid > #vocab-race-folder-card { --game-art-a:#14356b; --game-art-b:#0b8290; }
+#tab-giai-trai #entertainment-games-grid > #vocab-race-folder-card > span:first-child {
+  background:
+    linear-gradient(90deg,transparent 0 21%,rgba(255,255,255,.72) 21% 22.5%,transparent 22.5% 77.5%,rgba(255,255,255,.72) 77.5% 79%,transparent 79%),
+    repeating-linear-gradient(0deg,transparent 0 24px,rgba(255,255,255,.16) 24px 28px,transparent 28px 49px),
+    linear-gradient(135deg,#14356b,#0b8290)!important;
+}
+#tab-giai-trai #entertainment-games-grid > .folder-card:hover > span:first-child {
+  filter:saturate(1.12) brightness(1.06)!important;
+}
+@media(max-width:540px) {
+  #tab-giai-trai #entertainment-games-grid > .folder-card {
+    flex-direction:row!important;
+    align-items:center!important;
+    min-height:104px;
+    padding:10px!important;
+    gap:13px!important;
+  }
+  #tab-giai-trai #entertainment-games-grid > .folder-card > span:first-child {
+    width:104px!important;
+    height:82px!important;
+    min-height:82px;
+    flex:0 0 104px!important;
+    margin:0;
+    border-radius:11px!important;
+    font-size:2.55rem!important;
+  }
+  #tab-giai-trai #entertainment-games-grid > .folder-card > span:first-child::before {
+    width:68px;height:68px;right:10px;top:7px;
+  }
+  #tab-giai-trai #entertainment-games-grid > .folder-card > span:last-child { flex:1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #tab-giai-trai #entertainment-games-grid > .folder-card:hover > span:first-child { filter:none!important; }
+}
