@@ -1009,3 +1009,252 @@ body.ldd-ui-v2 #rd-s3-article-card::after {
         font-size: .94rem;
     }
 }
+
+/* =============================================================
+   LDD ROADMAP — FINAL THEME INTEGRATION
+   This file is injected after the shared theme layer. Keep all
+   roadmap rails, grade tabs, nested page tabs and their text/icons
+   on the same semantic color contract for every Web Skin.
+   ============================================================= */
+
+body.ldd-ui-v2 .ldd-roadmap-page {
+    --roadmap-nav-surface: var(--ldd-color-surface, var(--surface, #ffffff));
+    --roadmap-nav-surface-soft: var(--ldd-color-surface-subtle, var(--surface-2, #f6f7fb));
+    --roadmap-nav-ink: var(--ldd-color-text, var(--text, #273449));
+    --roadmap-nav-muted: var(--ldd-color-text-secondary, var(--text-muted, #526174));
+    --roadmap-nav-line: var(--ldd-color-border, var(--border, #d8deea));
+    --roadmap-nav-line-strong: var(--ldd-color-border-strong, var(--border-strong, #aeb9ca));
+    --roadmap-nav-accent: var(--ldd-color-accent-bg, var(--primary, #2457a7));
+    --roadmap-nav-accent-border: var(--ldd-color-accent-border, var(--primary-dark, #17478d));
+    --roadmap-nav-on-accent: var(--ldd-color-on-accent, #ffffff);
+    --roadmap-nav-soft-bg: var(--ldd-color-accent-soft-bg, var(--primary-light, #eaf0ff));
+    --roadmap-nav-soft-ink: var(--ldd-color-accent-soft-text, var(--primary-dark, #17478d));
+}
+
+/* THCS/THPT class rail: transparent track, individually readable pills. */
+body.ldd-ui-v2 .ldd-roadmap-page .grade-tabs {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin: 0 auto 18px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .grade-tabs :is(
+    .grade-tab-btn, .thpt-grade-tab-btn
+) {
+    flex: 0 0 auto !important;
+    min-height: 36px !important;
+    padding: 8px 15px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: var(--roadmap-nav-muted) !important;
+    font: inherit !important;
+    font-size: .82rem !important;
+    font-weight: 750 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .grade-tabs :is(
+    .grade-tab-btn, .thpt-grade-tab-btn
+):is(.active, [aria-selected="true"]) {
+    background: var(--roadmap-nav-accent) !important;
+    background-image: none !important;
+    border-color: var(--roadmap-nav-accent-border) !important;
+    color: var(--roadmap-nav-on-accent) !important;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--roadmap-nav-accent) 20%, transparent) !important;
+}
+
+/* Main five-part switcher: one raised surface with a transparent inner rail. */
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: min(100%, 860px) !important;
+    max-width: 860px !important;
+    min-height: 58px !important;
+    margin: 0 auto 18px !important;
+    padding: 7px 10px !important;
+    border: 1px solid var(--roadmap-nav-line) !important;
+    border-radius: 999px !important;
+    background: var(--roadmap-nav-surface) !important;
+    background-image: none !important;
+    color: var(--roadmap-nav-ink) !important;
+    box-shadow: var(--shadow-xs, 0 2px 8px rgba(20, 30, 55, .06)) !important;
+    backdrop-filter: none !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 4px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    scrollbar-width: none !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs::-webkit-scrollbar {
+    display: none !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs :is(
+    .roadmap-switcher-tab, .worklife-switcher-tab, .ielts-switcher-tab,
+    .grade-tab-btn, .thpt-grade-tab-btn,
+    .g6-switcher-tab, .g7-switcher-tab, .g8-switcher-tab, .g9-switcher-tab,
+    .g10-switcher-tab, .g11-switcher-tab, .g12-switcher-tab
+) {
+    flex: 0 0 auto !important;
+    min-height: 36px !important;
+    padding: 8px 13px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: var(--roadmap-nav-muted) !important;
+    font: inherit !important;
+    font-size: .78rem !important;
+    font-weight: 750 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs :is(
+    .roadmap-switcher-tab, .worklife-switcher-tab, .ielts-switcher-tab,
+    .grade-tab-btn, .thpt-grade-tab-btn,
+    .g6-switcher-tab, .g7-switcher-tab, .g8-switcher-tab, .g9-switcher-tab,
+    .g10-switcher-tab, .g11-switcher-tab, .g12-switcher-tab
+):is(.active, [aria-selected="true"]) {
+    background: var(--roadmap-nav-accent) !important;
+    background-image: none !important;
+    border-color: var(--roadmap-nav-accent-border) !important;
+    color: var(--roadmap-nav-on-accent) !important;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--roadmap-nav-accent) 20%, transparent) !important;
+}
+
+/* Nested labels, emojis and SVG icons must follow the button foreground. */
+body.ldd-ui-v2 .ldd-roadmap-page .grade-tabs :is(
+    .grade-tab-btn, .thpt-grade-tab-btn
+):is(.active, [aria-selected="true"]) :is(span, small, strong, i, svg),
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs :is(
+    .roadmap-switcher-tab, .worklife-switcher-tab, .ielts-switcher-tab,
+    .grade-tab-btn, .thpt-grade-tab-btn,
+    .g6-switcher-tab, .g7-switcher-tab, .g8-switcher-tab, .g9-switcher-tab,
+    .g10-switcher-tab, .g11-switcher-tab, .g12-switcher-tab
+):is(.active, [aria-selected="true"]) :is(span, small, strong, i, svg, em) {
+    color: inherit !important;
+    fill: currentColor !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .grade-tabs :is(
+    .grade-tab-btn, .thpt-grade-tab-btn
+):hover:not(.active),
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs :is(
+    .roadmap-switcher-tab, .worklife-switcher-tab, .ielts-switcher-tab,
+    .grade-tab-btn, .thpt-grade-tab-btn,
+    .g6-switcher-tab, .g7-switcher-tab, .g8-switcher-tab, .g9-switcher-tab,
+    .g10-switcher-tab, .g11-switcher-tab, .g12-switcher-tab
+):hover:not(.active) {
+    background: var(--roadmap-nav-soft-bg) !important;
+    border-color: var(--roadmap-nav-line) !important;
+    color: var(--roadmap-nav-soft-ink) !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher :is(
+    .roadmap-nav-btn, button[aria-label="Trang trước"], button[aria-label="Trang sau"]
+) {
+    flex: 0 0 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid var(--roadmap-nav-line-strong) !important;
+    border-radius: 50% !important;
+    background: var(--roadmap-nav-surface) !important;
+    color: var(--roadmap-nav-ink) !important;
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    box-shadow: none !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher .roadmap-nav-btn:hover:not(:disabled) {
+    background: var(--roadmap-nav-soft-bg) !important;
+    border-color: var(--roadmap-nav-accent-border) !important;
+    color: var(--roadmap-nav-soft-ink) !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher .roadmap-nav-btn:disabled {
+    opacity: .42 !important;
+    cursor: not-allowed !important;
+}
+
+body.ldd-ui-v2 .ldd-roadmap-page :is(
+    .grade-tabs button, .roadmap-switcher-tabs button, .roadmap-nav-btn
+):focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--roadmap-nav-accent) 38%, transparent) !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Ensure the rest of the roadmap content uses the same foreground contract. */
+body.ldd-ui-v2 .ldd-roadmap-page :is(
+    .roadmap-wrap, .roadmap-pager, .roadmap-track, .roadmap-page
+) {
+    color: var(--roadmap-nav-ink) !important;
+}
+body.ldd-ui-v2 .ldd-roadmap-page :is(
+    .roadmap-day-card, .gstage-block, .gday-row, .roadmap-finish,
+    .roadmap-intro, .roadmap-intro-badge, .roadmap-stat
+) {
+    border-color: var(--roadmap-nav-line) !important;
+}
+@media (max-width: 700px) {
+    body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher {
+        min-height: 0 !important;
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+        padding: 6px !important;
+        border-radius: 16px !important;
+    }
+    body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs {
+        flex: 1 1 auto !important;
+        justify-content: flex-start !important;
+        overflow-x: auto !important;
+        overscroll-behavior-x: contain;
+    }
+    body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher-tabs :is(
+        .roadmap-switcher-tab, .worklife-switcher-tab, .ielts-switcher-tab,
+        .g6-switcher-tab, .g7-switcher-tab, .g8-switcher-tab, .g9-switcher-tab,
+        .g10-switcher-tab, .g11-switcher-tab, .g12-switcher-tab
+    ) {
+        padding-inline: 10px !important;
+        font-size: .74rem !important;
+    }
+}
