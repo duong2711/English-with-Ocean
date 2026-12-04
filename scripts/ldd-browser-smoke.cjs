@@ -115,14 +115,18 @@ async function main() {
 
           const localBrokenImages = Array.from(document.images)
             .filter(image => {
-              if (!image.complete || image.naturalWidth !== 0) return false;
+              const sourceAttribute = (image.getAttribute('src') || '').trim();
+              const source = image.currentSrc || sourceAttribute;
+              const style = getComputedStyle(image);
+              if (!source || !image.complete || image.naturalWidth !== 0) return false;
+              if (style.display === 'none' || style.visibility === 'hidden' || !image.getClientRects().length) return false;
               try {
-                return new URL(image.currentSrc || image.src).origin === window.location.origin;
+                return new URL(source, window.location.href).origin === window.location.origin;
               } catch {
                 return false;
               }
             })
-            .map(image => image.currentSrc || image.src);
+            .map(image => image.currentSrc || image.getAttribute('src'));
 
           return {
             url: window.location.href,
