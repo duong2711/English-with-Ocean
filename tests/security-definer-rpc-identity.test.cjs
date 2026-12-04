@@ -12,7 +12,7 @@ const migration = fs.readFileSync(
 );
 
 test('submission existence RPC cannot be used to probe another student', () => {
-  assert.match(migration, /function public\.has_submitted_translation\(\s*p_article_id integer,\s*p_user_id uuid\)/i);
+  assert.match(migration, /create or replace function public\.has_submitted_translation\(\s*p_article_id integer,\s*p_user_id uuid\)/i);
   assert.match(migration, /user_id = p_user_id\s+and user_id = auth\.uid\(\)\s+and submitted = true/i);
   assert.match(migration, /revoke all on function public\.has_submitted_translation\(integer,uuid\) from public, anon/i);
   assert.match(migration, /grant execute on function public\.has_submitted_translation\(integer,uuid\) to authenticated, service_role/i);
