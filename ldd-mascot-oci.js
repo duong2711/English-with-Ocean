@@ -189,7 +189,7 @@
         const controls=el('div','ldd-oci-controls');
         const primary=el('button','ldd-oci-go','');
         primary.type='button'; primary.disabled=true;
-        const next=el('button','ldd-oci-next','Gợi ý khác');
+        const next=el('button','ldd-oci-next','Bài báo khác');
         next.type='button';
         next.addEventListener('click',function(){void showNext();});
         primary.addEventListener('click',function(){void openCurrent();});
