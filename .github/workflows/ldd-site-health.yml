@@ -45,6 +45,8 @@ jobs:
           node-version: "22"
       - name: Check homepage and local asset references
         run: node scripts/ldd-site-health-check.cjs --local
+      - name: Run all Node regression contract tests
+        run: node --test tests/*.test.cjs
 
   production-smoke:
     if: github.event_name == 'pull_request' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
