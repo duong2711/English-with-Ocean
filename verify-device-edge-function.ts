@@ -34,6 +34,28 @@ async function sha256Hex(value: string) {
     .join('');
 }
 
+function validateTeacherStudentPassword(password: string): string | null {
+  const characterCount = Array.from(password).length;
+  const byteCount = new TextEncoder().encode(password).byteLength;
+
+  if (characterCount < 12) {
+    return 'Mật khẩu phải có ít nhất 12 ký tự.';
+  }
+  if (byteCount > 72) {
+    return 'Mật khẩu không được vượt quá 72 byte UTF-8.';
+  }
+  if (!/\\p{Ll}/u.test(password) || !/\\p{Lu}/u.test(password)) {
+    return 'Mật khẩu cần có cả chữ thường và chữ hoa.';
+  }
+  if (!/\\p{N}/u.test(password)) {
+    return 'Mật khẩu cần có ít nhất một chữ số.';
+  }
+  if (!/[\\p{P}\\p{S}]/u.test(password)) {
+    return 'Mật khẩu cần có ít nhất một ký tự đặc biệt.';
+  }
+  return null;
+}
+
 function publicRequest(row: any) {
   return {
     id: row.id,
@@ -156,10 +178,9 @@ Deno.serve(async (req: Request) => {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return json({ error: 'Vui lòng nhập địa chỉ email hợp lệ.' }, 400);
       }
-      // No app-level password length or character-class checks here. Supabase Auth
-      // still applies the project's own minimum/maximum and configured strength policy.
-      if (password.length === 0) {
-        return json({ error: 'Vui lòng nhập mật khẩu.' }, 400);
+      const passwordError = validateTeacherStudentPassword(password);
+      if (passwordError) {
+        return json({ error: passwordError }, 400);
       }
 
       const { data: created, error: createErr } = await admin.auth.admin.createUser({
