@@ -1,0 +1,27 @@
+name: Bilibili TV live player probe
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/bilibili-tv-live-probe.cjs'
+      - '.github/workflows/bilibili-tv-live-probe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  live-player-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser probe dependencies
+        run: npm install --no-save --no-package-lock acorn@8.15.0 playwright@1.65.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Resolve fresh DASH tracks and test playback from LDD origin
+        run: node scripts/bilibili-tv-live-probe.cjs
