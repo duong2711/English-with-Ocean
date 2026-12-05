@@ -39,11 +39,11 @@ test('The YouTube URL remains a validated teacher-only source reference, not a p
   assert.match(core, /resource_url: currentPodcast\.resource_url/);
 });
 
-test('Podcast 16 automatically requests a single MP3 synthesis when the teacher opens the prepared script', () => {
-  assert.match(core, /const podcastAudioAutoStarted = new Set\(\)/);
-  assert.match(core, /autoPodcastId === 16/);
-  assert.match(core, /!String\(p\.audio_url \|\| ''\)\.trim\(\)/);
-  assert.match(core, /adminGenerateAudioBtn\.click\(\)/);
+test('A YouTube URL is not treated as a native MP3 source or converted through hidden TTS', () => {
+  assert.doesNotMatch(core, /podcast-synthesize/);
+  assert.doesNotMatch(core, /startPodcastAudioGeneration/);
+  assert.doesNotMatch(core, /adminGenerateAudioBtn\.click\(\)/);
+  assert.match(core, /audioEl\.src = p\.audio_url/);
 });
 
 test('MP3 generation remains protected by teacher authentication and Azure F0 checks', () => {
