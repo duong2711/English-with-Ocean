@@ -108,3 +108,44 @@ test('Fresh Off the Boat Season 1 episode titles produce ordered playlist metada
   assert.equal(timing.seriesMetaForTitle('Fresh Off the Boat Season 2 Episode 2'), null);
   assert.equal(timing.seriesMetaForTitle('Another show S1E2'), null);
 });
+
+
+test('Bilibili video URLs normalize to the official embed player, preserving part number', () => {
+  const window = { LDDFilmTiming: timing };
+  const script = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
+  vm.runInNewContext(script, { window, URL });
+  const parse = window.LDDFilmCloze.providerOf;
+
+  const bv = parse('https://www.bilibili.com/video/BV1WEgJzMEK3/?p=2&vd_source=tracking');
+  assert.equal(bv.provider, 'bilibili');
+  assert.equal(bv.videoId, 'BV1WEgJzMEK3');
+  assert.equal(bv.page, 2);
+  assert.equal(bv.url, 'https://www.bilibili.com/video/BV1WEgJzMEK3/?p=2');
+  assert.match(bv.embedUrl, /player\.bilibili\.com\/player\.html/);
+  assert.match(bv.embedUrl, /bvid=BV1WEgJzMEK3/);
+  assert.match(bv.embedUrl, /p=2/);
+  assert.match(bv.embedUrl, /danmaku=0/);
+
+  const av = parse('https://m.bilibili.com/video/av170001');
+  assert.equal(av.provider, 'bilibili');
+  assert.match(av.embedUrl, /aid=170001/);
+
+  const player = parse('https://player.bilibili.com/player.html?bvid=BV1WEgJzMEK3&p=3');
+  assert.equal(player.provider, 'bilibili');
+  assert.match(player.embedUrl, /p=3/);
+
+  const episode = parse('https://www.bilibili.com/bangumi/play/ep123456');
+  assert.equal(episode.provider, 'bilibili');
+  assert.match(episode.embedUrl, /episodeId=123456/);
+});
+
+test('Bilibili short links are recognized for server-side resolution and spoofed hosts are rejected', () => {
+  const window = { LDDFilmTiming: timing };
+  const script = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
+  vm.runInNewContext(script, { window, URL });
+  const parse = window.LDDFilmCloze.providerOf;
+  assert.equal(parse('https://bili.im/4PLf25t').provider, 'bilibili-short');
+  assert.equal(parse('https://b23.tv/abc123').provider, 'bilibili-short');
+  assert.equal(parse('https://bilibili.com.evil.example/video/BV1WEgJzMEK3'), null);
+  assert.equal(parse('https://evil.example/bilibili.com/video/BV1WEgJzMEK3'), null);
+});
