@@ -7,6 +7,7 @@ const URL = 'https://www.bilibili.tv/en/video/' + VIDEO_ID;
 const SAFE_HOSTS = new Set(['api.bilibili.tv', 'www.bilibili.tv', 'p.bstarstatic.com']);
 const API_EVENTS = [];
 const MEDIA_EVENTS = [];
+const RESOURCE_EVENTS = [];
 const PAGE_ERRORS = [];
 
 function safeUrl(raw) {
@@ -66,6 +67,9 @@ function keysOnly(value, depth = 0) {
       if (u.host === 'api.bilibili.tv' || u.path.includes('playurl')) {
         API_EVENTS.push({ type:'requestfailed', ...u, error:(request.failure()?.errorText || '').slice(0,120) });
       }
+      if (/\\.js$/i.test(u.path) || u.host.includes('bstarstatic')) {
+        RESOURCE_EVENTS.push({type:'requestfailed',...u,error:(request.failure()?.errorText||'').slice(0,120)});
+      }
     });
     page.on('request', request => {
       const u = safeUrl(request.url());
@@ -89,6 +93,9 @@ function keysOnly(value, depth = 0) {
     });
     page.on('response', async response => {
       const u = safeUrl(response.url());
+      if (u.host.includes('bstarstatic') || /\\.js$/i.test(u.path)) {
+        RESOURCE_EVENTS.push({type:'response',status:response.status(),...u});
+      }
       if (u.host === 'api.bilibili.tv') {
         const event = {type:'response', status:response.status(), ...u};
         try {
@@ -116,7 +123,12 @@ function keysOnly(value, depth = 0) {
     await page.waitForTimeout(18000);
 
     const playerSummary = await page.evaluate(() => ({
+      readyState: document.readyState,
       title: document.title,
+      scripts: [...document.scripts].map(s => ({src:s.src ? (() => {const u=new URL(s.src);return u.hostname+u.pathname;})() : 'inline',type:s.type||'classic',async:s.async,defer:s.defer})),
+      scriptCount: document.scripts.length,
+      appRoots: [...document.querySelectorAll('[id*="app"],[class*="player"],[id*="player"]')].slice(0,50).map(el=>({tag:el.tagName,id:el.id,className:String(el.className||'').slice(0,140),text:(el.textContent||'').trim().slice(0,100)})),
+      bodyText: (document.body?.innerText || '').slice(0,1200),
       videoElements: [...document.querySelectorAll('video')].map(v => ({
         readyState: v.readyState,
         duration: Number.isFinite(v.duration) ? v.duration : null,
@@ -133,6 +145,7 @@ function keysOnly(value, depth = 0) {
 
     console.log('Player DOM state:', JSON.stringify(playerSummary));
     console.log('Bilibili API traffic:', JSON.stringify(API_EVENTS));
+    console.log('Static JS resources:', JSON.stringify(RESOURCE_EVENTS));
     console.log('Media traffic:', JSON.stringify(MEDIA_EVENTS));
     console.log('Page JS errors:', JSON.stringify(PAGE_ERRORS));
     if (API_EVENTS.some(event => event.type === 'response' && event.status === 200)) {
