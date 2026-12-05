@@ -8,6 +8,7 @@ const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8'
 const entertainment = read('ldd-entertainment.js');
 const film = read('ldd-film-cloze.js');
 const loader = read('ldd-ui-upgrade.js');
+const index = read('index.html');
 const migration = read('supabase/migrations/20261205230000_allow_published_mp4_view_only_lessons.sql');
 
 test('comic media uses either supported Supabase browser storage area', () => {
