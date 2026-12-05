@@ -998,12 +998,12 @@
       activateCue(idx, true);
     };
     // Keep one second of context when captions are far apart. For nearby
-    // captions, shrink the replay padding to the available silence (up to 0.4s)
+    // captions, shrink the replay padding to the available silence (up to 0.8s)
     // so replay starts promptly and does not run into the neighboring line.
     // Stored timestamps, answer indices and student progress stay unchanged.
     const CUE_PADDING_SECONDS = 1;
     const SHORT_GAP_THRESHOLD_SECONDS = 2;
-    const SHORT_GAP_PADDING_SECONDS = 0.4;
+    const SHORT_GAP_PADDING_SECONDS = 0.8;
     const paddingForGap = gap => Number.isFinite(gap) && gap < SHORT_GAP_THRESHOLD_SECONDS
       ? Math.min(SHORT_GAP_PADDING_SECONDS, Math.max(0, gap / 2))
       : CUE_PADDING_SECONDS;
@@ -1675,7 +1675,7 @@
         active = -1;
         wrap.classList.remove('ldd-film-paused');
         feedback.textContent = 'Đang nghe lại câu ' + (index + 1) + '…';
-        adapter.seek(Math.max(0, Number(segments[index].start) - 0.4));
+        adapter.seek(Math.max(0, Number(segments[index].start) - 0.8));
         adapter.play();
       });
       questionHeader.append(replay);
