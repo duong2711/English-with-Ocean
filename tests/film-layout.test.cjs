@@ -79,9 +79,9 @@ test('all YouTube videos without a verified script show source captions or a cle
 test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
   assert.ok(js.includes("host === 'player.fsonline.app' && url.pathname === '/players.php'"));
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function openStandalone('));
-  assert.ok(mount.includes("info.provider !== 'fsonline'"));
+  assert.ok(mount.includes("!['fsonline', 'bilibili'].includes(info.provider)"));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.ok(watch.includes("parsed.provider !== 'fsonline'"));
+  assert.ok(watch.includes("!['fsonline', 'bilibili'].includes(parsed.provider)"));
   assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
   assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation')"));
   assert.ok(watch.includes('iframe.src = parsed.url'));
@@ -346,7 +346,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-fotb-season1-presets1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-provider1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-media-loading-fix1/);
 });
@@ -487,4 +487,17 @@ test('dialogue controls stay visible and evenly spaced at phone, tablet and lapt
   assert.match(css, /@media\(max-width:380px\)/);
   assert.match(css, /min-width:0;max-width:100%;min-height:40px/);
   assert.match(css, /grid-template-columns:minmax\(0,1fr\) auto/);
+});
+
+
+test('Bilibili videos use the official iframe player and remain watch-only', () => {
+  assert.match(js, /host === 'b23\.tv' \|\| host === 'bili\.im'/);
+  assert.match(js, /https:\/\/player\.bilibili\.com\/player\.html/);
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
+  assert.match(mount, /!\['fsonline', 'bilibili'\]\.includes\(info\.provider\)/);
+  const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
+  assert.match(watch, /else if \(parsed\.provider === 'bilibili'\)/);
+  assert.match(watch, /iframe\.src = parsed\.embedUrl/);
+  assert.match(watch, /externalOpen\.hidden = !\['fsonline', 'mp4', 'bilibili'\]\.includes\(parsed\.provider\)/);
+  assert.match(watch, /Bilibili player nhúng chưa đồng bộ được timestamp/);
 });
