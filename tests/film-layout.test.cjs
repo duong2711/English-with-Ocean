@@ -258,12 +258,13 @@ test('mixed cue scripts skip unanswerable lines without blocking graded progress
   assert.doesNotMatch(exercise, /throw Error\('Không tìm thấy câu hỏi điền từ\.'\)/);
 });
 
-test('one visual template spans Youtube, Facebook and MP4, with no fabricated exercises', () => {
+test('one visual template spans supported players, with FSOnline remaining view-only', () => {
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /const hasScript = Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
+  assert.match(watch, /const hasScript = parsed\.provider !== 'fsonline' &&\\s*Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
   assert.match(watch, /if \(hasScript \|\| parsed\.provider === 'youtube'\)/);
   assert.match(watch, /await makePlayer\(screen, lesson, showPlaybackError\)/);
   assert.match(watch, /parsed\.provider === 'mp4'/);
+  assert.match(watch, /else if \\(parsed\\.provider === 'fsonline'\\)/);
   assert.match(watch, /https:\/\/www\.facebook\.com\/plugins\/video\.php/);
   assert.match(watch, /fallbackVideo\(\);\s*emptyNote\(\);/);
   assert.match(watch, /const observer = typeof ResizeObserver === 'function'/);
