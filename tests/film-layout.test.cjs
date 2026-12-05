@@ -172,9 +172,9 @@ test('correct answer resumes video naturally without skipping intervening music 
   assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.match(exercise, /items\[activeIndex\]\.item\.classList\.add\('is-current'\)/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\)/);
-  assert.match(exercise, /playCue = idx => \{[\s\S]*?adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);/);
+  assert.match(exercise, /playCue = \(idx, forceSingle = false\) => \{[\s\S]*?adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);/);
   // Only the inner transcript scrolls, never the window or video.
-  const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = idx => {'));
+  const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = (idx, forceSingle = false) => {'));
   assert.doesNotMatch(show, /scrollIntoView\(|window\.scrollTo\(|document\.scrollTop/);
 });
 
@@ -366,7 +366,7 @@ test('season playlists keep their ordered clips together without breaking standa
 test('replaying completed film cues continues through answered blanks to the next unfinished cue', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
-  assert.match(exercise, /playCue = idx => \{[\s\S]*?if \(isComplete\(idx\)\) \{[\s\S]*?playbackIndex = -1;[\s\S]*?adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);[\s\S]*?return;/);
+  assert.match(exercise, /playCue = \(idx, forceSingle = false\) => \{[\s\S]*?if \(isComplete\(idx\) && !forceSingle\) \{[\s\S]*?playbackIndex = -1;[\s\S]*?adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);[\s\S]*?return;/);
   assert.match(exercise, /continuousReplayTarget = replayStartOf\(idx\);/);
   assert.match(exercise, /if \(Number\.isFinite\(continuousReplayTarget\)\) \{/);
   assert.match(exercise, /else if \(gateIndex >= 0\) \{/);
@@ -403,7 +403,7 @@ test('film replay adapts its lead-in and tail to nearby captions without changin
 test('film replay keeps long-gap context and allows up to 0.8 seconds of padding for short gaps', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const helperStart = exercise.indexOf('    const CUE_PADDING_SECONDS = 1;');
-  const helperEnd = exercise.indexOf('    playCue = idx => {', helperStart);
+  const helperEnd = exercise.indexOf('    playCue = (idx, forceSingle = false) => {', helperStart);
   assert.ok(helperStart >= 0 && helperEnd > helperStart);
   const makeHelpers = new Function('items', 'adapter', 'gateIndex', 'resumeAt',
     exercise.slice(helperStart, helperEnd) +
