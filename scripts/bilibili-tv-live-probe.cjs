@@ -139,7 +139,7 @@ function safeTrack(track, type) {
       typeof indexRange !== 'string' || !/^\d+-\d+$/.test(indexRange) ||
       !/^\d+(\.\d+)?$/.test(String(track?.bandwidth || '')) ||
       typeof track?.codecs !== 'string' || !track.codecs ||
-      (type === 'video' && (!Number.isFinite(Number(track.width)) || !Number.isFinite(Number(track.height)))) {
+      (type === 'video' && (!Number.isFinite(Number(track.width)) || !Number.isFinite(Number(track.height))))) {
     throw new Error('Malformed ' + type + ' DASH track');
   }
   return {
