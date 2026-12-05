@@ -171,7 +171,10 @@
         document.querySelectorAll('#podcast-grid .folder-card[data-id]').forEach(function (card) {
             const id = String(card.dataset.id || '');
             const pod = byId.get(id);
-            const done = pod ? isPodcastComplete(pod) : isPodcastLocallyDone(id);
+            const done = (pod && isPodcastComplete(pod)) || podcastCompletionIds.has(id) ||
+                (podcastProgress || []).some(function (row) {
+                    return String(row.podcast_id) === id && Number(row.stage) === 2;
+                });
             if (done) ensurePodcastCompleteBadge(card);
             else {
                 card.classList.remove('ldd-podcast-stage1-complete');
