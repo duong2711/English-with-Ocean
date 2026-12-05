@@ -1,0 +1,33 @@
+name: Probe comic and film media origins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/probe-comic-film-media.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe-media-origins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public image and MP4 URLs
+        shell: bash
+        run: |
+          set +e
+          probe() {
+            local label="$1"
+            local url="$2"
+            echo "::group::$label"
+            curl -sSIL -L --max-time 25 -H 'Range: bytes=0-1' "$url" -o /dev/null \
+              -w 'http=%{http_code} type=%{content_type} bytes=%{size_download} final=%{url_effective}\n'
+            echo "curl_exit=$?"
+            echo "::endgroup::"
+          }
+          probe "Comic image sample" "https://i.ibb.co/HSdWfhB/1.png"
+          probe "MP4 as saved (+ encoding)" "https://f005.backblazeb2.com/file/lddenglish/Fresh+off+boat+ep+1+s1.mp4"
+          probe "MP4 with space encoding" "https://f005.backblazeb2.com/file/lddenglish/Fresh%20off%20boat%20ep%201%20s1.mp4"
