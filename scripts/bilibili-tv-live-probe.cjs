@@ -114,6 +114,19 @@ function extractDash(script) {
 
   if (root?.type !== 'ObjectExpression') throw new Error('Bilibili TV state object missing');
   const rootKeys = root.properties.map(item => item.type === 'Property' ? keyOf(item.key) : item.type);
+  const rootChildShapes = {};
+  for (const wanted of ['global','common','ugc','ogv','share']) {
+    const candidate = root.properties.find(item => item.type === 'Property' && keyOf(item.key) === wanted);
+    if (candidate) {
+      const value = evaluateData(candidate.value, env);
+      rootChildShapes[wanted] = value && typeof value === 'object'
+        ? Object.fromEntries(Object.entries(value).map(([key, child]) => [
+            key,
+            child && typeof child === 'object' ? Object.keys(child) : child
+          ]))
+        : value;
+    }
+  }
   const prop = root.properties.find(item => item.type === 'Property' && keyOf(item.key) === 'player');
   const player = prop ? evaluateData(prop.value, env) : null;
   const playerKeys = player && typeof player === 'object' ? Object.keys(player) : [];
@@ -135,6 +148,7 @@ function extractDash(script) {
       includesMpd: /mpd|m3u8/i.test(rawPlayUrl)
     } : { type: typeof rawPlayUrl };
     console.log('State root keys:', JSON.stringify(rootKeys));
+    console.log('State child shapes:', JSON.stringify(rootChildShapes));
     console.log('Player keys:', JSON.stringify(playerKeys));
     console.log('Raw playUrl classification:', JSON.stringify(rawInfo));
     console.log('Parsed playUrl keys:', JSON.stringify(playUrlKeys));
