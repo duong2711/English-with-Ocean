@@ -141,5 +141,28 @@
     return {segments, errors, warnings};
   }
 
-  return { check, cueAtTime, parseTimestampedTranscript, parseClock };
+  function seriesMetaForTitle(title) {
+    const normalized = String(title || '').toLocaleLowerCase('en')
+      .replace(/[’']/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!/fresh\s+off\s+the\s+boat/.test(normalized)) return null;
+
+    const isSeasonOne = /\bseason\s*1\b/.test(normalized) ||
+      /\bs1\s*e(?:p)?\s*\d+\b/.test(normalized);
+    if (!isSeasonOne) return null;
+
+    const episodeMatch = /\b(?:episode|ep)\s*#?\s*(\d+)\b/.exec(normalized) ||
+      /\bs1\s*e(?:p)?\s*(\d+)\b/.exec(normalized);
+    if (!episodeMatch) return null;
+
+    const episode = Number(episodeMatch[1]);
+    if (!Number.isInteger(episode) || episode < 1 || episode > 100) return null;
+    return {
+      playlist_name: 'Fresh Off the Boat · Season 1',
+      playlist_position: episode
+    };
+  }
+
+  return { check, cueAtTime, parseTimestampedTranscript, parseClock, seriesMetaForTitle };
 });
