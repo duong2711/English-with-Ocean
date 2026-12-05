@@ -178,17 +178,36 @@ function safeTrack(track: any, type: "video" | "audio") {
 }
 
 async function probeBrowserAccess(rawUrl: string, origin: string) {
-  const response = await fetch(rawUrl, {
-    method: "GET",
-    redirect: "follow",
-    headers: {
-      "Origin": origin,
-      "Referer": origin + "/",
-      "User-Agent": USER_AGENT,
-      "Range": "bytes=0-1",
-    },
-    signal: AbortSignal.timeout(10000),
-  });
+  // Do not let upstream CDN redirects turn this metadata resolver into an
+  // unrestricted server-side request. Every redirect target stays on an
+  // explicitly allowed Bilibili media CDN hostname.
+  let currentUrl = rawUrl;
+  let response: Response | null = null;
+  for (let hop = 0; hop <= 4; hop++) {
+    response = await fetch(currentUrl, {
+      method: "GET",
+      redirect: "manual",
+      headers: {
+        "Origin": origin,
+        "Referer": origin + "/",
+        "User-Agent": USER_AGENT,
+        "Range": "bytes=0-1",
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (![301, 302, 303, 307, 308].includes(response.status)) break;
+    const location = response.headers.get("location");
+    try { await response.body?.cancel(); } catch { /* release redirect response */ }
+    if (!location || hop === 4) throw new Error("CDN luồng video chuyển hướng quá nhiều lần");
+    const next = new URL(location, currentUrl);
+    if (!isAllowedMediaUrl(next.href)) {
+      throw new Error("CDN luồng video chuyển hướng ra ngoài máy chủ media được cho phép");
+    }
+    currentUrl = next.href;
+    response = null;
+  }
+  if (!response) throw new Error("CDN luồng video không trả về phản hồi hợp lệ");
+
   const allowOrigin = response.headers.get("access-control-allow-origin") || "";
   const contentRange = response.headers.get("content-range") || "";
   const allowed = allowOrigin === "*" || allowOrigin === origin;
