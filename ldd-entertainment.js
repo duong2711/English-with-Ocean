@@ -127,13 +127,9 @@
     async function fetchComicFrames(grade, unit) {
         const project = 'ywqbaksmmtvwbojcgsdd';
         const apiKey = 'sb_publishable_AQZ6Jc8ZGID7kfRYPe9fLQ_Wmy7ekp_';
-        let token = '';
-        try {
-            const saved = JSON.parse(localStorage.getItem('sb-' + project + '-auth-token') || 'null');
-            token = (saved && (saved.access_token || saved.currentSession?.access_token || saved[0]?.access_token)) || '';
-        } catch (_) {}
-        const headers = { apikey: apiKey };
-        if (token) headers.Authorization = 'Bearer ' + token;
+        const token = comicSessionToken();
+        if (!token) throw Error('Phiên đăng nhập không khả dụng để tải ảnh truyện. Hãy đăng nhập lại.');
+        const headers = { apikey: apiKey, Authorization: 'Bearer ' + token };
         const query = new URLSearchParams({
             select: 'frame_index,image_url,content_html,keywords',
             grade: 'eq.' + Number(grade), unit_id: 'eq.' + unit.id, order: 'frame_index.asc'
@@ -154,10 +150,24 @@
     const COMIC_PUBLISHABLE_KEY = 'sb_publishable_AQZ6Jc8ZGID7kfRYPe9fLQ_Wmy7ekp_';
 
     function comicSessionToken() {
-        try {
-            const saved = JSON.parse(localStorage.getItem('sb-' + COMIC_PROJECT + '-auth-token') || 'null');
-            return (saved && (saved.access_token || saved.currentSession?.access_token || saved[0]?.access_token)) || '';
-        } catch (_) { return ''; }
+        // The account boundary supports either browser storage area. Read the
+        // same active Supabase session so RLS-protected comic frames work for
+        // both regular logins and sessions intentionally held in sessionStorage.
+        const key = 'sb-' + COMIC_PROJECT + '-auth-token';
+        const areas = [];
+        try { if (window.localStorage) areas.push(window.localStorage); } catch (_) {}
+        try { if (window.sessionStorage) areas.push(window.sessionStorage); } catch (_) {}
+        for (const area of areas) {
+            try {
+                const saved = JSON.parse(area.getItem(key) || 'null');
+                const session = saved?.access_token ? saved :
+                    saved?.currentSession?.access_token ? saved.currentSession :
+                    saved?.session?.access_token ? saved.session :
+                    Array.isArray(saved) ? saved[0] : null;
+                if (session?.access_token) return session.access_token;
+            } catch (_) {}
+        }
+        return '';
     }
 
     function comicRequestHeaders() {
@@ -214,11 +224,7 @@
     async function fetchComicCovers(grade) {
         const project = 'ywqbaksmmtvwbojcgsdd';
         const apiKey = 'sb_publishable_AQZ6Jc8ZGID7kfRYPe9fLQ_Wmy7ekp_';
-        let token = '';
-        try {
-            const saved = JSON.parse(localStorage.getItem('sb-' + project + '-auth-token') || 'null');
-            token = (saved && (saved.access_token || saved.currentSession?.access_token || saved[0]?.access_token)) || '';
-        } catch (_) {}
+        const token = comicSessionToken();
         if (!token) return new Map();
         const params = new URLSearchParams({
             select: 'unit_id,frame_index,image_url',
