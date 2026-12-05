@@ -1,0 +1,27 @@
+name: Bilibili TV network discovery
+
+on:
+  push:
+    paths:
+      - 'scripts/bilibili-tv-network-discovery.cjs'
+      - '.github/workflows/bilibili-tv-network-discovery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-live-player-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock playwright@1.65.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Capture live Bilibili TV player requests
+        run: node scripts/bilibili-tv-network-discovery.cjs
