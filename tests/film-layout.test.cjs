@@ -346,7 +346,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-fresh-off-boat-mp4-fallback1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-fotb-season1-presets1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-media-loading-fix1/);
 });
@@ -355,8 +355,8 @@ test('teacher can rename a film directly beside the title without editing subtit
 test('season playlists keep their ordered clips together without breaking standalone films', () => {
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
   assert.match(mount, /const playlistGroups = new Map\(\)/);
-  assert.match(mount, /safeText\(item\.playlist_name\)/);
-  assert.match(mount, /Number\(a\.playlist_position \|\| 0\) - Number\(b\.playlist_position \|\| 0\)/);
+  assert.match(mount, /const playlistNameOf = item =>[\\s\\S]*?seriesMetaForTitle\\(item\\.title\\)/);
+  assert.match(mount, /playlistPositionOf\\(a\\) - playlistPositionOf\\(b\\)/);
   assert.match(mount, /\$el\('details', 'ldd-film-playlist'\)/);
   assert.match(mount, /members\.forEach\(item => drawCard\(item, contents\)\)/);
   assert.match(mount, /standaloneFilms\.forEach\(item => drawCard\(item, grid\)\)/);
