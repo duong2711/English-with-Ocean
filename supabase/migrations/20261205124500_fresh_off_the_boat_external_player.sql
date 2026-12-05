@@ -11,7 +11,11 @@ alter table public.movie_lessons
     provider = any (array['youtube'::text, 'facebook'::text, 'mp4'::text, 'fsonline'::text])
     and (
       provider <> 'fsonline'
-      or video_url ~ '^https://player\.fsonline\.app/players\.php\?h=[A-Za-z0-9+/=]+$'
+      or (
+        video_url like 'https://player.fsonline.app/players.php?h=%'
+        and length(split_part(video_url, '?h=', 2)) >= 24
+        and position('&' in split_part(video_url, '?h=', 2)) = 0
+      )
     )
   );
 
