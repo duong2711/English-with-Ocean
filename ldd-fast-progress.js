@@ -127,10 +127,18 @@
         badge.classList.toggle('is-zero', n === 0);
     }
 
+    function estimatePodcastBlankCount(pod) {
+        const tools = window.LDDPodcastProgressTools;
+        if (!tools || typeof tools.expectedStage1BlankCount !== 'function') return 0;
+        return Number(tools.expectedStage1BlankCount(pod)) || 0;
+    }
+
     function isPodcastComplete(pod) {
         const id = String(pod && pod.id || '');
         if (!id) return false;
+        const expected = estimatePodcastBlankCount(pod);
         return podcastCompletionIds.has(id) ||
+            (expected > 0 && podcastSavedCount(id) >= expected) ||
             (podcastProgress || []).some(function (row) {
                 return String(row.podcast_id) === id && Number(row.stage) === 2;
             });
@@ -214,7 +222,7 @@
         try {
             const uid = getUserId();
             const result = await Promise.all([
-                query('podcast_content', 'id,title,segments', { order: 'id.asc' }),
+                query('podcast_content', 'id,title,segments,custom_phrases', { order: 'id.asc' }),
                 query('podcast_fill_progress', 'podcast_id,segment_index,blank_index,stage', { user_id: 'eq.' + uid }),
                 query('kid_topic_progress', 'topic_key,times_completed,completed_at', {}),
                 query('podcast_stage1_completions', 'podcast_id,completed_at', { user_id: 'eq.' + uid })
@@ -235,8 +243,9 @@
         }
     }
 
-    async function markCurrentPodcastDone() {
-        const id = String(currentPodcastId || '');
+    async function markCurrentPodcastDone(detail) {
+        const eventData = detail || {};
+        const id = String(eventData.podcastId || currentPodcastId || '');
         const uid = getUserId();
         const token = getToken();
         if (!id || !uid || !token || podcastCompletionIds.has(id) || podcastCompletionWrites.has(id)) return;
@@ -245,13 +254,20 @@
         const progressText = document.getElementById('podcast-progress-text');
         const match = String(progressText && progressText.textContent || '')
             .match(/(\d+)\s*\/\s*(\d+).*Giai đoạn 1/i);
-        if (!stage2 || stage2.classList.contains('pod-stage-locked') || !match) return;
-        const expected = Number(match[2]);
-        if (!expected || Number(match[1]) < expected) return;
+        const expected = Number(eventData.expectedBlankCount) || (match ? Number(match[2]) : 0);
+        const eventConfirmed = String(eventData.userId || '') === uid &&
+            expected > 0 && Number(eventData.completedBlankCount) >= expected;
+        if (!eventConfirmed && (!stage2 || stage2.classList.contains('pod-stage-locked') ||
+            !match || Number(match[1]) < expected)) return;
+
+        // All answers have been confirmed by Supabase. Paint the outer card immediately.
+        podcastCompletionIds.add(id);
+        currentPodcastId = id;
+        renderPodcastState();
+        document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
 
         podcastCompletionWrites.add(id);
         try {
-            // Confirm the final Stage 1 blanks are actually persisted before recording completion.
             const saved = await query('podcast_fill_progress', 'segment_index,blank_index', {
                 user_id: 'eq.' + uid,
                 podcast_id: 'eq.' + id,
@@ -260,7 +276,11 @@
             const savedKeys = new Set((saved || []).map(function (row) {
                 return String(row.segment_index) + ':' + String(row.blank_index);
             }));
-            if (savedKeys.size < expected) return;
+            if (savedKeys.size < expected) {
+                console.warn('Chưa đọc lại đủ tiến độ Podcast vừa lưu:', id, savedKeys.size, expected);
+                refreshData();
+                return;
+            }
 
             const key = await loadAnonKey();
             if (!key || getUserId() !== uid) return;
@@ -279,11 +299,9 @@
                 })
             });
             if (!response.ok) {
-                console.error('Không lưu được trạng thái hoàn thành Podcast:', response.status, await response.text().catch(function () { return ''; }));
+                console.error('Không lưu được bản ghi tổng hợp hoàn thành Podcast:', response.status, await response.text().catch(function () { return ''; }));
                 return;
             }
-            podcastCompletionIds.add(id);
-            renderPodcastState();
             document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
         } catch (error) {
             console.error('Không lưu được trạng thái hoàn thành Podcast:', error);
@@ -348,6 +366,10 @@
     }
 
     function installObservers() {
+        document.addEventListener('ldd:podcast-stage1-completed', function (event) {
+            markCurrentPodcastDone(event && event.detail ? event.detail : {});
+        });
+
         document.addEventListener('click', function (event) {
             const card = event.target.closest && event.target.closest('#podcast-grid .folder-card[data-id]');
             if (card) {
