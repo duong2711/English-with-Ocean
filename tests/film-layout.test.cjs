@@ -209,6 +209,13 @@ test('film lesson omits redundant headings, explanation text and running status'
   assert.match(exercise, /item\.append\(heading, sentence, translation, actionRow, feedback\)/);
 });
 
+test('read-only film transcripts hide Vietnamese gloss placeholders when no translation is supplied', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /const viText = String\\(cue\\.translation_vi \\|\\| ''\\)\\.trim\\(\\);/);
+  assert.match(exercise, /translation\\.hidden = !viText;/);
+  assert.match(exercise, /item\\.append\\(heading, sentence, translation, actionRow, feedback\\)/);
+});
+
 test('film transcript height follows the visible video without an unused band', () => {
   assert.match(css, /height:var\(--ldd-film-video-height,360px\)/);
   assert.match(js, /captionPanel\.style\.setProperty\('--ldd-film-video-height'/);
@@ -323,9 +330,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-fsonline-playerfix1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-fsonline-playerfix1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-fsonline-playerfix1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-film-script-sync1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-script-sync1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-film-script-sync1/);
 });
 
 
