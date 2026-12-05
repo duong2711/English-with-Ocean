@@ -72,7 +72,7 @@ function canonicalFromHtml(html: string): string | null {
   const candidates = [
     decoded.match(/https?:\/\/(?:www\.)?bilibili\.tv\/(?:[a-z]{2}\/)?video\/\d{1,20}/i)?.[0],
     decoded.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)?.[1],
-    decoded.match(/<meta[^>]+property=["']og:url["'][^"']+content=["']([^"']+)["']/i)?.[1],
+    decoded.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i)?.[1],
     html.match(/https?:\\?\/\\?\/(?:www\\?\.)?bilibili\\?\.com\\?\/(?:video\\?\/(?:BV[0-9A-Za-z]{10}|av[0-9]+)|bangumi\\?\/play\\?\/ep[0-9]+)/i)?.[0],
   ].filter(Boolean) as string[];
 
