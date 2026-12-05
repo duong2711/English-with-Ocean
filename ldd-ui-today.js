@@ -377,14 +377,19 @@
 
     function computePodcastState(state) {
         const completedAtByPodcast = new Map();
+        const stage1ByPodcast = new Map();
         (state.podcastCompletions || []).forEach(function (row) {
             completedAtByPodcast.set(String(row.podcast_id), row.completed_at || null);
         });
-        // Existing Stage 2 activity proves that Stage 1 was completed before the learner entered it.
         (state.podcastProgress || []).forEach(function (row) {
-            if (Number(row.stage) !== 2) return;
             const key = String(row.podcast_id);
-            if (!completedAtByPodcast.has(key)) completedAtByPodcast.set(key, row.created_at || null);
+            if (Number(row.stage) === 2 && !completedAtByPodcast.has(key)) {
+                completedAtByPodcast.set(key, row.created_at || null);
+            }
+            if (Number(row.stage) === 1) {
+                if (!stage1ByPodcast.has(key)) stage1ByPodcast.set(key, new Set());
+                stage1ByPodcast.get(key).add(String(row.segment_index) + ':' + String(row.blank_index));
+            }
         });
 
         state.podcastInfo = {};
@@ -392,19 +397,32 @@
         state.podcastCompletedToday = false;
         (state.podcasts || []).forEach(function (pod) {
             const key = String(pod.id);
-            const completedAt = completedAtByPodcast.get(key) || null;
-            const complete = !!completedAt;
-            const doneToday = complete && new Intl.DateTimeFormat('en-CA', {
+            const expected = estimatePodcastBlankCount(pod);
+            const saved = stage1ByPodcast.get(key) || new Set();
+            const completeFromBlanks = expected > 0 && saved.size >= expected;
+            let completedAt = completedAtByPodcast.get(key) || null;
+            if (!completedAt && completeFromBlanks) {
+                completedAt = (state.podcastProgress || []).filter(function (row) {
+                    return String(row.podcast_id) === key && Number(row.stage) === 1;
+                }).reduce(function (latest, row) {
+                    const time = Date.parse(row.created_at || 0);
+                    return Number.isFinite(time) ? Math.max(latest, time) : latest;
+                }, 0) || null;
+            }
+            const complete = !!completedAt || completeFromBlanks;
+            const doneToday = complete && completedAt && new Intl.DateTimeFormat('en-CA', {
                 timeZone: 'Asia/Ho_Chi_Minh'
             }).format(new Date(completedAt)) === state.day;
-            state.podcastInfo[key] = {
-                complete: complete,
-                doneToday: !!doneToday,
-                completedAt: completedAt
-            };
+            state.podcastInfo[key] = { complete: !!complete, doneToday: !!doneToday, completedAt: completedAt };
             if (!complete) state.podcastIncomplete += 1;
             if (doneToday) state.podcastCompletedToday = true;
         });
+    }
+
+    function estimatePodcastBlankCount(pod) {
+        const tools = window.LDDPodcastProgressTools;
+        if (!tools || typeof tools.expectedStage1BlankCount !== 'function') return 0;
+        return Number(tools.expectedStage1BlankCount(pod)) || 0;
     }
 
     // Reuse the dashboard's existing authenticated data rather than making
