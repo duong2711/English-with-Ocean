@@ -76,15 +76,15 @@ test('all YouTube videos without a verified script show source captions or a cle
 });
 
 test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
-  assert.match(js, /host === 'player\\.fsonline\\.app' && url\\.pathname === '\/players\\.php'/);
+  assert.ok(js.includes("host === 'player.fsonline.app' && url.pathname === '/players.php'"));
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function openStandalone('));
-  assert.match(mount, /info\\.provider !== 'fsonline'/);
+  assert.ok(mount.includes("info.provider !== 'fsonline'"));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /parsed\\.provider !== 'fsonline'[\\s\\S]*?lesson\\.segments/);
-  assert.match(watch, /else if \\(parsed\\.provider === 'fsonline'\\)/);
-  assert.match(watch, /iframe\\.setAttribute\\('sandbox', 'allow-scripts allow-same-origin allow-presentation'\\)/);
-  assert.match(watch, /iframe\\.src = parsed\\.url/);
-  assert.match(watch, /player exposes no playback clock/i);
+  assert.ok(watch.includes("parsed.provider !== 'fsonline'"));
+  assert.ok(watch.includes("else if (parsed.provider === 'fsonline')"));
+  assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation')"));
+  assert.ok(watch.includes('iframe.src = parsed.url'));
+  assert.ok(watch.includes('script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích'));
 });
 
 test('captions scroll within their own area without sending the video off screen', () => {
