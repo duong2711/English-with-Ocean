@@ -137,6 +137,16 @@ test('Bilibili video URLs normalize to the official embed player, preserving par
   const episode = parse('https://www.bilibili.com/bangumi/play/ep123456');
   assert.equal(episode.provider, 'bilibili');
   assert.match(episode.embedUrl, /episodeId=123456/);
+
+  const tv = parse('https://www.bilibili.tv/en/video/4801865070812160?s_locale=vi_VN&bstar_from=share');
+  assert.equal(tv.provider, 'bilibili');
+  assert.equal(tv.platform, 'bilibili-tv');
+  assert.equal(tv.videoId, '4801865070812160');
+  assert.equal(tv.url, 'https://www.bilibili.tv/en/video/4801865070812160');
+  assert.equal(tv.embedUrl, tv.url);
+
+  const tvVi = parse('https://bilibili.tv/vi/video/1234567890123456');
+  assert.equal(tvVi.url, 'https://www.bilibili.tv/vi/video/1234567890123456');
 });
 
 test('Bilibili short links are recognized for server-side resolution and spoofed hosts are rejected', () => {
