@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const css = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.css'), 'utf8');
-  assert.match(css, /\\.ldd-film-external-open/);
+  assert.match(css, /\.ldd-film-external-open/);
 const js = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
 
 const tabletStart = css.lastIndexOf('@media (min-width:740px) {');
