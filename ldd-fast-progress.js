@@ -21,6 +21,8 @@
 
     let podcastRows = [];
     let podcastProgress = [];
+    let podcastCompletionIds = new Set();
+    let podcastCompletionWrites = new Set();
     let kidRows = [];
 
     function ready(fn) {
@@ -125,56 +127,13 @@
         badge.classList.toggle('is-zero', n === 0);
     }
 
-    function podcastDoneKey(id) {
-        const uid = getUserId();
-        return uid && id ? 'ldd_podcast_stage1_done::' + uid + '::' + id : null;
-    }
-
-    function podcastTodayKey(id) {
-        const uid = getUserId();
-        return uid && id ? 'ldd_podcast_today_done::' + uid + '::' + id : null;
-    }
-
-    function isPodcastLocallyDone(id) {
-        const key = podcastDoneKey(id);
-        return !!key && localStorage.getItem(key) === '1';
-    }
-
-    function estimatePodcastBlankCount(pod) {
-        const segments = Array.isArray(pod && pod.segments) ? pod.segments : [];
-        if (!segments.length) return 0;
-
-        let chunks = 0;
-        let lines = 0;
-        let words = 0;
-        segments.forEach(function (seg, index) {
-            const count = String((seg && seg.en) || '').trim().split(/\s+/).filter(Boolean).length;
-            if (lines && (lines >= 6 || words + count > 80)) {
-                chunks += 1;
-                lines = 0;
-                words = 0;
-            }
-            lines += 1;
-            words += count;
-            if (index === segments.length - 1 && lines) chunks += 1;
-        });
-        return Math.max(1, chunks * 4);
-    }
-
-    function podcastSavedCount(id) {
-        const seen = new Set();
-        (podcastProgress || []).forEach(function (row) {
-            if (String(row.podcast_id) !== String(id) || Number(row.stage) !== 1) return;
-            seen.add(String(row.segment_index) + ':' + String(row.blank_index));
-        });
-        return seen.size;
-    }
-
     function isPodcastComplete(pod) {
-        const id = String(pod.id);
-        if (isPodcastLocallyDone(id)) return true;
-        const expected = estimatePodcastBlankCount(pod);
-        return expected > 0 && podcastSavedCount(id) >= expected;
+        const id = String(pod && pod.id || '');
+        if (!id) return false;
+        return podcastCompletionIds.has(id) ||
+            (podcastProgress || []).some(function (row) {
+                return String(row.podcast_id) === id && Number(row.stage) === 2;
+            });
     }
 
     function ensurePodcastCompleteBadge(card) {
@@ -257,11 +216,16 @@
             const result = await Promise.all([
                 query('podcast_content', 'id,title,segments', { order: 'id.asc' }),
                 query('podcast_fill_progress', 'podcast_id,segment_index,blank_index,stage', { user_id: 'eq.' + uid }),
-                query('kid_topic_progress', 'topic_key,times_completed,completed_at', {})
+                query('kid_topic_progress', 'topic_key,times_completed,completed_at', {}),
+                query('podcast_stage1_completions', 'podcast_id,completed_at', { user_id: 'eq.' + uid })
             ]);
 
             podcastRows = result[0] || [];
             podcastProgress = result[1] || [];
+            podcastCompletionIds = new Set((result[3] || []).map(function (row) { return String(row.podcast_id); }));
+            podcastProgress.forEach(function (row) {
+                if (Number(row.stage) === 2) podcastCompletionIds.add(String(row.podcast_id));
+            });
             kidRows = result[2] || [];
 
             renderPodcastState();
@@ -271,20 +235,61 @@
         }
     }
 
-    function markCurrentPodcastDone() {
-        if (!currentPodcastId) return;
-        const doneKey = podcastDoneKey(currentPodcastId);
-        if (doneKey) localStorage.setItem(doneKey, '1');
-        const todayKey = podcastTodayKey(currentPodcastId);
-        if (todayKey) localStorage.setItem(todayKey, new Date().toISOString().slice(0, 10));
+    async function markCurrentPodcastDone() {
+        const id = String(currentPodcastId || '');
+        const uid = getUserId();
+        const token = getToken();
+        if (!id || !uid || !token || podcastCompletionIds.has(id) || podcastCompletionWrites.has(id)) return;
 
-        const card = document.querySelector('#podcast-grid .folder-card[data-id="' + CSS.escape(String(currentPodcastId)) + '"]');
-        ensurePodcastCompleteBadge(card);
+        const stage2 = document.getElementById('podcast-stage2-btn');
+        const progressText = document.getElementById('podcast-progress-text');
+        const match = String(progressText && progressText.textContent || '')
+            .match(/(\\d+)\\s*\\/\\s*(\\d+).*Giai đoạn 1/i);
+        if (!stage2 || stage2.classList.contains('pod-stage-locked') || !match) return;
+        const expected = Number(match[2]);
+        if (!expected || Number(match[1]) < expected) return;
 
-        /* Update the folder badge immediately, before any network refresh. */
-        renderPodcastState();
-        document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
-        setTimeout(refreshData, 300);
+        podcastCompletionWrites.add(id);
+        try {
+            // Confirm the final Stage 1 blanks are actually persisted before recording completion.
+            const saved = await query('podcast_fill_progress', 'segment_index,blank_index', {
+                user_id: 'eq.' + uid,
+                podcast_id: 'eq.' + id,
+                stage: 'eq.1'
+            });
+            const savedKeys = new Set((saved || []).map(function (row) {
+                return String(row.segment_index) + ':' + String(row.blank_index);
+            }));
+            if (savedKeys.size < expected) return;
+
+            const key = await loadAnonKey();
+            if (!key || getUserId() !== uid) return;
+            const response = await fetch(API_URL + '/rest/v1/podcast_stage1_completions?on_conflict=user_id,podcast_id', {
+                method: 'POST',
+                headers: {
+                    apikey: key,
+                    Authorization: 'Bearer ' + token,
+                    'Content-Type': 'application/json',
+                    Prefer: 'resolution=merge-duplicates,return=minimal'
+                },
+                body: JSON.stringify({
+                    user_id: uid,
+                    podcast_id: Number(id),
+                    completed_at: new Date().toISOString()
+                })
+            });
+            if (!response.ok) {
+                console.error('Không lưu được trạng thái hoàn thành Podcast:', response.status, await response.text().catch(function () { return ''; }));
+                return;
+            }
+            podcastCompletionIds.add(id);
+            renderPodcastState();
+            document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
+        } catch (error) {
+            console.error('Không lưu được trạng thái hoàn thành Podcast:', error);
+        } finally {
+            podcastCompletionWrites.delete(id);
+        }
     }
 
     function bindStage2() {
@@ -336,6 +341,8 @@
             tokenSeen = null;
             podcastRows = [];
             podcastProgress = [];
+            podcastCompletionIds = new Set();
+            podcastCompletionWrites = new Set();
             kidRows = [];
         }
     }
@@ -349,6 +356,18 @@
                 setTimeout(bindStage2, 100);
             }
         }, true);
+
+        const podcastProgressText = document.getElementById('podcast-progress-text');
+        if (podcastProgressText) {
+            new MutationObserver(function () {
+                setTimeout(function () {
+                    const stage2 = document.getElementById('podcast-stage2-btn');
+                    if (currentPodcastId && stage2 && !stage2.classList.contains('pod-stage-locked')) {
+                        markCurrentPodcastDone();
+                    }
+                }, 30);
+            }).observe(podcastProgressText, { childList: true, characterData: true, subtree: true });
+        }
 
         new MutationObserver(function (mutations) {
             let relevant = false;
