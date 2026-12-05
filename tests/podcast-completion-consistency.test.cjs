@@ -14,6 +14,7 @@ test('Podcast completion is saved to and loaded from one persistent Supabase tab
   assert.match(fast, /podcast_fill_progress/);
   assert.match(fast, /savedKeys\.size\s*<\s*expected/);
   assert.match(fast, /on_conflict=user_id,podcast_id/);
+  assert.match(fast, /resolution=ignore-duplicates,return=minimal/);
   assert.match(today, /podcast_stage1_completions/);
   assert.match(today, /podcastCompletions/);
 });
