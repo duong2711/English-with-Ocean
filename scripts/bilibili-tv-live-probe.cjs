@@ -292,7 +292,7 @@ function makeMpd(video, audio, duration) {
           asset: new URL(assetUrl).pathname,
           term,
           snippet: asset.slice(Math.max(0, at - 170), Math.min(asset.length, at + 320))
-            .replace(/https?:\\/\\/[^"'\\s]{20,}/g, '[URL]')
+            .replaceAll('https://', '[https]//').replaceAll('http://', '[http]//')
         });
         from = at + term.length;
         found++;
