@@ -13,13 +13,13 @@ const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 test('Home discovery keeps rotating while visible, ignores passive hover and respects reduced-motion without stopping', () => {
-  assert.match(today, /homeDiscoveryKinds = \\['video', 'comic', 'game'\\]/);
-  assert.match(today, /homeTab\\.classList\\.contains\\('active'\\)/);
-  assert.match(today, /target\\.getClientRects\\(\\)\\.length/);
-  assert.match(today, /keyboardInteractionPaused = target\\.contains\\(document\\.activeElement\\)/);
-  assert.doesNotMatch(today, /section\\.matches\\(':hover'\\)/);
-  assert.match(today, /paintHomeDiscovery\\(target, !reducedMotion\\)/);
-  assert.match(today, /}, 5500\\)/);
+  assert.match(today, /homeDiscoveryKinds = \['video', 'comic', 'game'\]/);
+  assert.match(today, /homeTab\.classList\.contains\('active'\)/);
+  assert.match(today, /target\.getClientRects\(\)\.length/);
+  assert.match(today, /keyboardInteractionPaused = target\.contains\(document\.activeElement\)/);
+  assert.doesNotMatch(today, /section\.matches\(':hover'\)/);
+  assert.match(today, /paintHomeDiscovery\(target, !reducedMotion\)/);
+  assert.match(today, /}, 5500\)/);
 });
 
 test('The home recommendation carousel still rotates News, Podcast and IPA every 30 seconds', () => {
@@ -32,8 +32,8 @@ test('The home recommendation carousel still rotates News, Podcast and IPA every
 
 test('Owl blinking uses an unconditional final animation rule without losing progress-based eye aperture', () => {
   assert.match(todayCss, /--ldd-owl-eye-radius/);
-  assert.match(todayCss, /@keyframes lddOwlBlink\\s*\\{[^}]*7\\.5%\\s*\\{transform:scaleY\\(\\.04\\)\\}/s);
-  assert.match(todayCss, /#tab-trang-chu \\.ldd-study-companion \\.ldd-owl-eye-opening\\s*\\{[^}]*animation: lddOwlBlink 7s ease-in-out infinite !important/s);
+  assert.match(todayCss, /@keyframes lddOwlBlink\s*\{[^}]*7\.5%\s*\{transform:scaleY\(\.04\)\}/s);
+  assert.match(todayCss, /#tab-trang-chu \.ldd-study-companion \.ldd-owl-eye-opening\s*\{[^}]*animation: lddOwlBlink 7s ease-in-out infinite !important/s);
 });
 
 test('Renaming the profile mirrors the name to diligence_scores and refreshes both leaderboard views', () => {
