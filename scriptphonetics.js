@@ -11244,6 +11244,7 @@ function toggleCompletion(symbolElement) {
         const audioBoxEl   = document.getElementById('podcast-audio-box');
         const videoBoxEl   = document.getElementById('podcast-video-box');
         const videoFrameEl = document.getElementById('podcast-video-frame');
+        const videoNoteEl = document.getElementById('podcast-video-note');
         const resourceLinkEl = document.getElementById('podcast-resource-link');
         const audioEl      = document.getElementById('podcast-player');
         const playSegBtn   = document.getElementById('podcast-play-seg-btn');
@@ -11719,6 +11720,13 @@ function toggleCompletion(symbolElement) {
                 const embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId + '?rel=0&modestbranding=1';
                 if (videoFrameEl.src !== embedUrl) videoFrameEl.src = embedUrl;
                 videoFrameEl.title = String((podcast && podcast.title) || 'Video Podcast');
+                if (videoNoteEl) {
+                    const isLddPracticeEdition = Number(podcast && podcast.id) === 16;
+                    videoNoteEl.style.display = isLddPracticeEdition ? '' : 'none';
+                    videoNoteEl.textContent = isLddPracticeEdition
+                        ? 'Video gốc dùng để tham khảo. Script và audio luyện nghe LDD bên dưới là bản biên soạn mới cùng chủ đề, không phải transcript nguyên văn.'
+                        : '';
+                }
             } else {
                 videoFrameEl.src = 'about:blank';
             }
