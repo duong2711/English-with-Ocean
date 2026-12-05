@@ -346,9 +346,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-tv-no-full-page1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-tv-dash-player1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-bilibili-tv-no-full-page1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-bilibili-tv-dash-player1/);
 });
 
 
@@ -490,17 +490,35 @@ test('dialogue controls stay visible and evenly spaced at phone, tablet and lapt
 });
 
 
-test('Bilibili videos use the official iframe player and remain watch-only', () => {
-  assert.match(js, /host === 'b23\.tv' \|\| host === 'bili\.im'/);
-  assert.match(js, /https:\/\/player\.bilibili\.com\/player\.html/);
-  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
-  assert.match(mount, /!\['fsonline', 'bilibili'\]\.includes\(info\.provider\)/);
-  const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /else if \(parsed\.provider === 'bilibili'\)/);
-  assert.match(watch, /parsed\.platform === 'bilibili-tv'/);
-  assert.match(watch, /Mở video trên Bilibili TV/);
-  assert.match(watch, /LDD không nhúng nguyên trang web vào khung video/);
-  assert.match(watch, /iframe\.src = parsed\.embedUrl/);
-  assert.match(watch, /externalOpen\.hidden = !\['fsonline', 'mp4', 'bilibili'\]\.includes\(parsed\.provider\)/);
+test('Bilibili TV uses the standalone DASH player inside LDD, never the full Bilibili website', () => {
+  assert.match(js, /host === 'b23\\.tv' \\|\\| host === 'bili\\.im'/);
   assert.match(js, /platform: 'bilibili-tv'/);
+  assert.match(js, /async function loadDashJs\\(\\)/);
+  assert.match(js, /https:\\/\\/cdn\\.dashjs\\.org\\/v5\\.3\\.0\\/modern\\/umd\\/dash\\.all\\.min\\.js/);
+  assert.match(js, /client\\.functions\\.invoke\\('bilibili-tv-player'/);
+  assert.match(js, /dashPlayer\\.initialize\\(video, manifestUrl, false\\)/);
+  assert.match(js, /<SegmentBase indexRange=/);
+  assert.match(js, /probeBrowserAccess/);
+
+  const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
+  assert.match(watch, /parsed\\.platform === 'bilibili-tv'/);
+  assert.match(watch, /hasScript = parsed\\.provider !== 'fsonline'/);
+  assert.match(watch, /adapter\\.play\\(\\);\\s*emptyNote\\('Video Bilibili TV đang phát trực tiếp trong LDD/);
+  assert.doesNotMatch(watch, /LDD không nhúng nguyên trang web vào khung video/);
+  assert.match(watch, /externalOpen\\.href = parsed\\.originalUrl \\|\\| parsed\\.url/);
+  assert.match(watch, /Mở video trên Bilibili TV/);
+});
+
+test('Bilibili TV resolver interprets only the serialized state data and checks browser CORS plus byte ranges', () => {
+  const edge = fs.readFileSync(path.resolve(__dirname, '../supabase/functions/bilibili-tv-player/index.ts'), 'utf8');
+  assert.match(edge, /npm:acorn@/);
+  assert.match(edge, /function evaluateData/);
+  assert.match(edge, /function extractDashFromStateScript/);
+  assert.match(edge, /function probeBrowserAccess/);
+  assert.match(edge, /Access-Control-Allow-Origin/);
+  assert.match(edge, /Range": "bytes=0-1"/);
+  assert.match(edge, /Cache-Control": "private, no-store/);
+  assert.doesNotMatch(edge, /\\beval\\s*\\(/);
+  assert.doesNotMatch(edge, /new\\s+Function\\s*\\(/);
+  assert.doesNotMatch(edge, /client\\.from\\(/);
 });
