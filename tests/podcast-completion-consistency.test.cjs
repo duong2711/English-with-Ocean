@@ -97,5 +97,5 @@ test('Every Podcast segment has exactly four blanks, including custom-phrase seg
   assert.ok(core.includes('takeWeighted(hardPool);\n            takeWeighted(easyPool);\n            takeWeighted(shortPool);'));
   assert.ok(core.includes('if (selectedPhraseCount >= target) break;'));
   assert.ok(core.includes('podAppendRandomWordBlanks(lines, target - selectedPhraseCount, seedText)'));
-  assert.ok(core.includes('podAppendRandomWordBlanks(lines, podBlanksTargetForChunk(totalWords), seedText)'));
+  assert.ok(core.includes('const pool = hardPool.length ? hardPool : candidates;'));
 });
