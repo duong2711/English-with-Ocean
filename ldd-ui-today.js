@@ -279,13 +279,15 @@
                 query('kid_topic_progress', 'topic_key,times_completed,completed_at', {}),
                 query('thcs_unit_progress', 'grade,unit_id,completed,times_completed,completed_at', {}),
                 query('vocab_weekly_tests', 'id,created_at,status', { order: 'created_at.desc', limit: '1' }),
-                query('diligence_scores', 'user_id,display_name,avatar_url,diligence_score,excluded', { excluded: 'eq.false', order: 'diligence_score.desc', limit: '10' })
+                query('diligence_scores', 'user_id,display_name,avatar_url,diligence_score,excluded', { excluded: 'eq.false', order: 'diligence_score.desc', limit: '10' }),
+                query('podcast_stage1_completions', 'podcast_id,completed_at', { user_id: 'eq.' + uid })
             ]);
 
             const state = {
                 comments: result[0], completions: result[1], vocab: result[2], vocabProgress: result[3],
                 articles: result[4], reads: result[5], conjToday: result[6], podcasts: result[7], podcastProgress: result[8],
-                kid: result[9], thcs: result[10], vocabTests: result[11], rank: result[12], day: day
+                kid: result[9], thcs: result[10], vocabTests: result[11], rank: result[12],
+                podcastCompletions: result[13], day: day
             };
 
             state.progressReliable = result.slice(0, 9).every(rows => !rows.lddFailed);
@@ -374,31 +376,34 @@
     }
 
     function computePodcastState(state) {
-        const byPodcast = {};
-        (state.podcastProgress || []).filter(function (r) { return Number(r.stage) === 1; }).forEach(function (r) {
-            const key = String(r.podcast_id);
-            if (!byPodcast[key]) byPodcast[key] = [];
-            byPodcast[key].push(r);
+        const completedAtByPodcast = new Map();
+        (state.podcastCompletions || []).forEach(function (row) {
+            completedAtByPodcast.set(String(row.podcast_id), row.completed_at || null);
         });
+        // Existing Stage 2 activity proves that Stage 1 was completed before the learner entered it.
+        (state.podcastProgress || []).forEach(function (row) {
+            if (Number(row.stage) !== 2) return;
+            const key = String(row.podcast_id);
+            if (!completedAtByPodcast.has(key)) completedAtByPodcast.set(key, row.created_at || null);
+        });
+
         state.podcastInfo = {};
         state.podcastIncomplete = 0;
         state.podcastCompletedToday = false;
-
         (state.podcasts || []).forEach(function (pod) {
             const key = String(pod.id);
-            const rows = byPodcast[key] || [];
-            const expected = estimatePodcastBlankCount(pod);
-            const ratio = expected > 0 ? Math.min(1, rows.length / expected) : 0;
-            const locallyDone = localPodcastDone(key);
-            const complete = locallyDone || (expected > 0 && rows.length >= expected);
-            const latestAt = rows.reduce(function (max, r) {
-                const t = Date.parse(r.created_at || 0);
-                return Number.isFinite(t) ? Math.max(max, t) : max;
-            }, 0);
-            const doneToday = complete && latestAt && new Date(latestAt).toISOString().slice(0, 10) === state.day;
-            state.podcastInfo[key] = { expected: expected, done: rows.length, ratio: ratio, complete: complete, doneToday: !!doneToday };
+            const completedAt = completedAtByPodcast.get(key) || null;
+            const complete = !!completedAt;
+            const doneToday = complete && new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Ho_Chi_Minh'
+            }).format(new Date(completedAt)) === state.day;
+            state.podcastInfo[key] = {
+                complete: complete,
+                doneToday: !!doneToday,
+                completedAt: completedAt
+            };
             if (!complete) state.podcastIncomplete += 1;
-            if (doneToday || localPodcastDoneToday(key)) state.podcastCompletedToday = true;
+            if (doneToday) state.podcastCompletedToday = true;
         });
     }
 
@@ -434,31 +439,6 @@
         const snapshot = { uid: String(uid), articles, podcasts };
         window.LDDOciCandidateSnapshot = snapshot;
         window.dispatchEvent(new CustomEvent('ldd:oci-candidates', { detail: snapshot }));
-    }
-
-    function estimatePodcastBlankCount(pod) {
-        const segments = Array.isArray(pod.segments) ? pod.segments : [];
-        if (!segments.length) return 0;
-        let chunks = 0, lines = 0, words = 0;
-        segments.forEach(function (seg, idx) {
-            const count = String((seg && seg.en) || '').trim().split(/\s+/).filter(Boolean).length;
-            if (lines && (lines >= 6 || words + count > 80)) { chunks += 1; lines = 0; words = 0; }
-            lines += 1;
-            words += count;
-            if (idx === segments.length - 1 && lines) chunks += 1;
-        });
-        return Math.max(1, chunks * 4);
-    }
-
-    function localPodcastDone(id) {
-        const uid = userId();
-        if (!uid) return false;
-        return localStorage.getItem('ldd_podcast_stage1_done::' + uid + '::' + id) === '1';
-    }
-    function localPodcastDoneToday(id) {
-        const uid = userId();
-        if (!uid) return false;
-        return localStorage.getItem('ldd_podcast_today_done::' + uid + '::' + id) === todayIso();
     }
 
     function ensureTodayHost() {
@@ -1293,10 +1273,7 @@
         if (!stage2) return;
         const inspect = function () {
             if (!currentPodcastId || stage2.classList.contains('pod-stage-locked')) return;
-            const uid = userId();
-            if (!uid) return;
-            localStorage.setItem('ldd_podcast_stage1_done::' + uid + '::' + currentPodcastId, '1');
-            localStorage.setItem('ldd_podcast_today_done::' + uid + '::' + currentPodcastId, todayIso());
+            // Completion is persisted by the Podcast progress module after server verification.
             queueRefresh(250);
         };
         new MutationObserver(inspect).observe(stage2, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
