@@ -458,3 +458,23 @@ test('Vietnamese film gloss highlights only explicitly aligned blanks and opens 
   assert.match(js, /decodeViFocus\(translated\[i\], segment\.text\)/);
   assert.match(js, /bọc \*\*nghĩa cần tô đậm\*\*/);
 });
+
+
+test('caption auto-scroll never competes with its own smooth-scroll animation', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /let codeScrollInProgress = false;/);
+  assert.match(exercise, /list\.addEventListener\('scroll',[\s\S]*?codeScrollInProgress = false;/);
+  assert.match(exercise, /if \(codeScrollInProgress \|\| \(!changed && !forceScroll\)\) return;/);
+  assert.match(exercise, /list\.scrollTo\(\{ top: targetTop, behavior: reduceMotion \? 'auto' : 'smooth' \}\)/);
+  assert.doesNotMatch(exercise, /list\.scrollTop = targetTop/);
+  assert.match(css, /\.ldd-film-caption-practice-list\{scroll-behavior:auto\}/);
+  assert.match(css, /\.ldd-film-caption-exercise\.is-current\{animation:none!important\}/);
+});
+
+test('dialogue buttons remain visible and usable across narrow phones, tablets and desktops', () => {
+  assert.match(css, /\.ldd-film-caption-play-controls\{[\s\S]*?flex-wrap:wrap/);
+  assert.match(css, /@media\(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(max-width:380px\)[\s\S]*?font-size:10px/);
+  assert.match(css, /@media\(min-width:761px\) and \(max-width:1100px\)/);
+  assert.match(css, /\.ldd-film-fullscreen-toggle\{[\s\S]*?min-height:40px/);
+});
