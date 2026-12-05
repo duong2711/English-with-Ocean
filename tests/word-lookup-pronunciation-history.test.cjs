@@ -6,6 +6,7 @@ const path = require('node:path');
 const main = fs.readFileSync(path.resolve(__dirname, '../scriptphonetics.js'), 'utf8');
 const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 
+// Keep the HTML asset-version assertion synchronized with the production cache-bust.
 function testHistory(entries, progress) {
   const begin = main.indexOf('function savedPronunciationScore(progress) {');
   const end = main.indexOf('// [MỚI] Badge số', begin);
