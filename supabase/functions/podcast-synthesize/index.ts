@@ -110,7 +110,7 @@ async function generatePodcastAudio(admin: ReturnType<typeof createClient>) {
     const mp3=parseMp3(new Uint8Array(await tts.arrayBuffer()));
     if (mp3.audio.length<12000 || mp3.duration<60 || mp3.duration>600) throw new Error("Generated MP3 did not pass size or duration validation.");
 
-    const weights=english.map(s=>s.split(/\\s+/).length*0.4+0.32);
+    const weights=english.map(s=>s.split(/\s+/).length*0.4+0.32);
     const totalWeight=weights.reduce((a,b)=>a+b,0);
     let elapsedWeight=0;
     const timedSegments=segments.map((s:any,i:number)=>{
