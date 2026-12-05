@@ -11242,9 +11242,6 @@ function toggleCompletion(symbolElement) {
         const studentView = document.getElementById('podcast-student-view');
 
         const audioBoxEl   = document.getElementById('podcast-audio-box');
-        const videoBoxEl   = document.getElementById('podcast-video-box');
-        const videoFrameEl = document.getElementById('podcast-video-frame');
-        const videoNoteEl = document.getElementById('podcast-video-note');
         const resourceLinkEl = document.getElementById('podcast-resource-link');
         const audioEl      = document.getElementById('podcast-player');
         const playSegBtn   = document.getElementById('podcast-play-seg-btn');
@@ -11705,9 +11702,9 @@ function toggleCompletion(symbolElement) {
             } catch (_) { return ''; }
         }
 
-        function renderPodcastVideo(podcast) {
-            if (!videoBoxEl || !videoFrameEl) return;
-            const videoId = parsePodcastYoutubeId(podcast && podcast.video_url);
+        // YouTube remains a source reference for the teacher-authored lesson.
+        // Students use the same native MP3 player as every existing LDD podcast.
+        function renderPodcastResourceLink(podcast) {
             const resourceUrl = String((podcast && podcast.resource_url) || '').trim();
             let safeResourceUrl = '';
             try {
@@ -11715,21 +11712,6 @@ function toggleCompletion(symbolElement) {
                 if (parsed.protocol === 'https:') safeResourceUrl = parsed.href;
             } catch (_) {}
 
-            videoBoxEl.style.display = (videoId || safeResourceUrl) ? '' : 'none';
-            if (videoId) {
-                const embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId + '?rel=0&modestbranding=1';
-                if (videoFrameEl.src !== embedUrl) videoFrameEl.src = embedUrl;
-                videoFrameEl.title = String((podcast && podcast.title) || 'Video Podcast');
-                if (videoNoteEl) {
-                    const isLddPracticeEdition = Number(podcast && podcast.id) === 16;
-                    videoNoteEl.style.display = isLddPracticeEdition ? '' : 'none';
-                    videoNoteEl.textContent = isLddPracticeEdition
-                        ? 'Video gốc dùng để tham khảo. Script và audio luyện nghe LDD bên dưới là bản biên soạn mới cùng chủ đề, không phải transcript nguyên văn.'
-                        : '';
-                }
-            } else {
-                videoFrameEl.src = 'about:blank';
-            }
             if (resourceLinkEl) {
                 resourceLinkEl.style.display = safeResourceUrl ? '' : 'none';
                 if (safeResourceUrl) resourceLinkEl.href = safeResourceUrl;
@@ -11798,7 +11780,6 @@ function toggleCompletion(symbolElement) {
                 card.setAttribute('aria-label', 'Mở podcast ' + String(p.title || 'Podcast'));
 
                 const segCount = Array.isArray(p.segments) ? p.segments.length : 0;
-                const videoId = parsePodcastYoutubeId(p.video_url);
                 const art = document.createElement('div');
                 art.className = 'ldd-podcast-art';
                 art.setAttribute('aria-hidden', 'true');
@@ -11810,23 +11791,11 @@ function toggleCompletion(symbolElement) {
                 brand.textContent = 'LDD ENGLISH';
                 const format = document.createElement('span');
                 format.className = 'ldd-podcast-art-format';
-                format.textContent = videoId ? 'VIDEO PODCAST' : 'PODCAST';
+                format.textContent = 'PODCAST';
                 artTop.append(brand, format);
 
                 const visual = document.createElement('div');
                 visual.className = 'ldd-podcast-art-visual';
-                if (videoId) {
-                    const thumb = document.createElement('img');
-                    thumb.className = 'ldd-podcast-art-thumb';
-                    thumb.src = 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg';
-                    thumb.alt = '';
-                    thumb.loading = 'eager';
-                    thumb.decoding = 'async';
-                    thumb.referrerPolicy = 'no-referrer';
-                    thumb.onerror = function () { thumb.remove(); };
-                    visual.appendChild(thumb);
-                    card.classList.add('ldd-podcast-card--video');
-                }
                 const disc = document.createElement('span');
                 disc.className = 'ldd-podcast-art-disc';
                 disc.textContent = '♫';
@@ -11842,7 +11811,7 @@ function toggleCompletion(symbolElement) {
 
                 const artFooter = document.createElement('div');
                 artFooter.className = 'ldd-podcast-art-footer';
-                artFooter.textContent = videoId ? 'WATCH  ·  LISTEN  ·  LEARN' : 'LISTEN  ·  LEARN  ·  GROW';
+                artFooter.textContent = 'LISTEN  ·  LEARN  ·  GROW';
                 art.append(artTop, visual, artFooter);
 
                 const copy = document.createElement('div');
@@ -11852,9 +11821,9 @@ function toggleCompletion(symbolElement) {
                 title.textContent = String(p.title || 'Podcast');
                 const meta = document.createElement('small');
                 meta.className = 'ldd-podcast-card-meta';
-                meta.textContent = videoId
-                    ? (segCount ? segCount + ' đoạn nghe  ·  Video + dictation' : 'Video YouTube  ·  B1  ·  Chưa có transcript')
-                    : segCount + ' đoạn nghe  ·  Luyện nghe & dictation';
+                meta.textContent = segCount
+                    ? segCount + ' đoạn nghe  ·  Luyện nghe & dictation'
+                    : 'Luyện nghe & dictation';
                 copy.append(title, meta);
 
                 card.append(art, copy);
@@ -11918,6 +11887,9 @@ function toggleCompletion(symbolElement) {
             }
         });
 
+        // Prevent duplicate automatic synthesis requests during the same page session.
+        const podcastAudioAutoStarted = new Set();
+
         // ================= MỞ 1 PODCAST =================
         async function openPodcast(p) {
             currentPodcast = p;
@@ -11961,7 +11933,7 @@ function toggleCompletion(symbolElement) {
                 renderAdminSegments();
             }
 
-            renderPodcastVideo(p);
+            renderPodcastResourceLink(p);
             podStopAudio();
             if (p.audio_url) {
                 audioEl.src = p.audio_url;
@@ -11970,12 +11942,9 @@ function toggleCompletion(symbolElement) {
             }
 
             const hasSegments = Array.isArray(p.segments) && p.segments.length > 0;
-            const hasVideo = !!parsePodcastYoutubeId(p.video_url);
             emptyMsg.textContent = hasSegments
                 ? ''
-                : (hasVideo
-                    ? 'Video đã sẵn sàng. Phần transcript và dictation sẽ được mở khi giảng viên bổ sung lời thoại và bản dịch.'
-                    : 'Giảng viên chưa cập nhật nội dung podcast cho phần này.');
+                : 'Giảng viên chưa cập nhật nội dung podcast cho phần này.';
             emptyMsg.style.display = hasSegments ? 'none' : 'block';
             studentView.style.display = hasSegments ? '' : 'none';
             if (!hasSegments) return;
@@ -11999,6 +11968,23 @@ function toggleCompletion(symbolElement) {
                 }));
             }
             renderSegment();
+
+            // Podcast 16 already has a reviewed script and a fixed YouTube source.
+            // Generate its persistent MP3 once when the teacher opens it. Learners then
+            // receive the same audio bar as older podcasts on their next visit.
+            const podcastId = Number(p && p.id);
+            if (isTeacher &&
+                podcastId === 16 &&
+                !String(p.audio_url || '').trim() &&
+                parsePodcastYoutubeId(p.video_url) &&
+                Array.isArray(p.segments) &&
+                p.segments.length >= 10 &&
+                !podcastAudioAutoStarted.has(podcastId) &&
+                adminGenerateAudioBtn &&
+                !adminGenerateAudioBtn.disabled) {
+                podcastAudioAutoStarted.add(podcastId);
+                adminGenerateAudioBtn.click();
+            }
         }
 
         // ================= TIẾN ĐỘ (điểm chăm chỉ) =================
@@ -12796,7 +12782,7 @@ function toggleCompletion(symbolElement) {
             }
         });
 
-        // Save a validated YouTube URL independently from the direct MP3 source.
+        // Save the validated YouTube source reference; playback is always through the generated MP3 player.
         if (adminVideoSaveBtn) adminVideoSaveBtn.addEventListener('click', async () => {
             const url = adminVideoInput.value.trim();
             if (url && !parsePodcastYoutubeId(url)) {
@@ -12806,11 +12792,11 @@ function toggleCompletion(symbolElement) {
             currentPodcast.video_url = url || null;
             adminVideoStatus.textContent = 'Đang lưu...';
             const ok = await savePodcastContent();
-            adminVideoStatus.textContent = ok ? '💾 Đã lưu video YouTube.' : '❌ Lưu thất bại, thử lại.';
+            adminVideoStatus.textContent = ok ? '💾 Đã lưu nguồn YouTube.' : '❌ Lưu thất bại, thử lại.';
             if (ok) {
                 const row = PODCASTS.find(x => x.id === currentPodcast.id);
                 if (row) row.video_url = currentPodcast.video_url;
-                renderPodcastVideo(currentPodcast);
+                renderPodcastResourceLink(currentPodcast);
             }
         });
 
@@ -12832,7 +12818,7 @@ function toggleCompletion(symbolElement) {
             if (ok) {
                 const row = PODCASTS.find(x => x.id === currentPodcast.id);
                 if (row) row.resource_url = currentPodcast.resource_url;
-                renderPodcastVideo(currentPodcast);
+                renderPodcastResourceLink(currentPodcast);
             }
         });
 
