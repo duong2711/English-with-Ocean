@@ -1214,12 +1214,14 @@
     const captionPanel = $el('section', 'ldd-film-caption-panel');
     captionPanel.setAttribute('aria-label', 'Bài luyện nghe hoặc phụ đề của video');
     const state = $el('p', 'ldd-film-caption-state', 'Đang chuẩn bị bài luyện nghe…');
-    const externalOpen = $el('a', 'ldd-film-external-open', '↗ Mở player ở tab mới');
+    const externalOpen = $el('a', 'ldd-film-external-open',
+      parsed.provider === 'mp4' ? '↗ Mở file video trong tab mới' : '↗ Mở player ở tab mới');
     externalOpen.href = parsed.url;
     externalOpen.target = '_blank';
     externalOpen.rel = 'noopener noreferrer';
-    externalOpen.hidden = parsed.provider !== 'fsonline';
-    externalOpen.setAttribute('aria-label', 'Mở trình phát Fresh Off the Boat trong tab mới');
+    externalOpen.hidden = !['fsonline', 'mp4'].includes(parsed.provider);
+    externalOpen.setAttribute('aria-label', parsed.provider === 'mp4'
+      ? 'Mở file video trong tab mới' : 'Mở trình phát Fresh Off the Boat trong tab mới');
     captionPanel.append(state, externalOpen);
     stage.append(screen, captionPanel);
     wrap.append(stage);
@@ -1269,6 +1271,20 @@
         video.playsInline = true;
         video.preload = 'auto';
         video.autoplay = true;
+        video.addEventListener('error', () => {
+          const mediaError = video.error;
+          const code = Number(mediaError?.code) || 0;
+          const reason = code === 2 ? 'lỗi mạng' :
+            code === 3 ? 'lỗi giải mã video' :
+            code === 4 ? 'định dạng hoặc đường dẫn file không được hỗ trợ' :
+            'không rõ nguyên nhân';
+          showPlaybackError('Không tải được file video từ máy chủ B2 (' + reason +
+            '). Dùng liên kết “Mở file video trong tab mới” bên dưới để kiểm tra trực tiếp.');
+        });
+        video.addEventListener('loadeddata', () => {
+          state.classList.remove('is-error');
+          state.textContent = 'Video đã sẵn sàng.';
+        }, {once:true});
         video.src = parsed.url;
         screen.append(video);
         video.play().catch(() => {
