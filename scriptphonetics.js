@@ -11893,16 +11893,24 @@ function toggleCompletion(symbolElement) {
         function recomputeStage1Done() {
             const totalBlanks = podTotalBlanksAllSegments();
             if (!totalBlanks) { stage1AllDone = false; return; }
-            const doneCount = progressRows.filter(r => r.stage === 1).length;
-            stage1AllDone = doneCount >= totalBlanks;
+            const completed = new Set();
+            progressRows.forEach(r => {
+                if (Number(r.stage) === 1) {
+                    completed.add(String(r.segment_index) + ':' + String(r.blank_index));
+                }
+            });
+            stage1AllDone = completed.size >= totalBlanks;
         }
 
         // Trả về true nếu đây là lần ĐẦU TIÊN ô này được ghi đúng (mới thực sự cộng điểm).
         async function markBlankDone(segIndex, blankIndex, stage) {
             if (isBlankDone(segIndex, blankIndex, stage)) return false;
-            progressRows.push({ segment_index: segIndex, blank_index: blankIndex, stage });
-            recomputeStage1Done();
-            if (!currentUserId || isTeacher) return true; // chưa đăng nhập / đang xem thử (giảng viên) -> không lưu lên Supabase
+            const savedRow = { segment_index: segIndex, blank_index: blankIndex, stage };
+            if (!currentUserId || isTeacher) {
+                progressRows.push(savedRow);
+                recomputeStage1Done();
+                return true; // Xem thử / phiên chưa đăng nhập
+            }
             try {
                 const { error } = await sb.from('podcast_fill_progress').upsert({
                     user_id: currentUserId,
@@ -11913,10 +11921,17 @@ function toggleCompletion(symbolElement) {
                     created_at: new Date().toISOString()
                 }, { onConflict: 'user_id,podcast_id,segment_index,blank_index,stage' });
                 if (error) throw error;
+                // Only committed server progress may unlock the next stage.
+                progressRows.push(savedRow);
+                recomputeStage1Done();
+                return true;
             } catch (err) {
                 console.error('Lỗi khi lưu tiến độ podcast:', err.message);
+                if (window.vocabTap && window.vocabTap.toast) {
+                    window.vocabTap.toast('⚠️ Chưa lưu được câu trả lời Podcast. Hãy kiểm tra kết nối rồi thử lại.', 'info');
+                }
+                return false;
             }
-            return true;
         }
 
         // [SỬA] "seg" giờ là 1 đoạn script (gồm nhiều dòng) — coi là điền xong khi TẤT CẢ chỗ
@@ -12276,10 +12291,16 @@ function toggleCompletion(symbolElement) {
                     const expected = podNormWord(slot.dataset.answer);
                     const given = podNormWord(slot.textContent);
                     if (given === expected) {
-                        slot.classList.add('pod-blank-correct');
-                        slot.classList.remove('pod-blank-wrong');
-                        slot.innerHTML = wrapFn(slot.textContent); // [MỚI] cho bấm tra nghĩa từ vừa điền đúng
-                        if (await markBlankDone(line.index, bi, 1)) earnedAny = true;
+                        const saved = await markBlankDone(line.index, bi, 1);
+                        if (saved) {
+                            slot.classList.add('pod-blank-correct');
+                            slot.classList.remove('pod-blank-wrong');
+                            slot.innerHTML = wrapFn(slot.textContent); // cho bấm tra nghĩa từ vừa điền đúng
+                            earnedAny = true;
+                        } else {
+                            slot.classList.add('pod-blank-wrong');
+                            anyWrong = true;
+                        }
                     } else {
                         slot.classList.add('pod-blank-wrong');
                         anyWrong = true;
@@ -12295,13 +12316,19 @@ function toggleCompletion(symbolElement) {
                     const expected = podNormWord(input.dataset.answer);
                     const given = podNormWord(input.value);
                     if (given && given === expected) {
-                        const span = document.createElement('span');
-                        span.className = 'pod-blank pod-blank-correct';
-                        span.dataset.lineI = lineI;
-                        span.dataset.blankI = String(bi);
-                        span.innerHTML = wrapFn(input.value.trim()); // [MỚI] cho bấm tra nghĩa từ vừa điền đúng
-                        input.replaceWith(span);
-                        if (await markBlankDone(line.index, bi, 2)) earnedAny = true;
+                        const saved = await markBlankDone(line.index, bi, 2);
+                        if (saved) {
+                            const span = document.createElement('span');
+                            span.className = 'pod-blank pod-blank-correct';
+                            span.dataset.lineI = lineI;
+                            span.dataset.blankI = String(bi);
+                            span.innerHTML = wrapFn(input.value.trim()); // cho bấm tra nghĩa từ vừa điền đúng
+                            input.replaceWith(span);
+                            earnedAny = true;
+                        } else {
+                            input.classList.add('pod-blank-wrong');
+                            anyWrong = true;
+                        }
                     } else {
                         input.classList.add('pod-blank-wrong');
                         anyWrong = true;
