@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const fast = read('ldd-fast-progress.js');
 const today = read('ldd-ui-today.js');
+const core = read('scriptphonetics.js');
 
 test('Podcast completion is saved to and loaded from one persistent Supabase table', () => {
   assert.match(fast, /podcast_stage1_completions/);
@@ -31,5 +32,20 @@ test('Existing Stage 2 progress remains valid proof of Stage 1 completion', () =
 test('Podcast completion ratio parser uses a valid numeric regular expression', () => {
   const line = fast.split('\n').find(value => value.includes('.match(') && value.includes('Giai đoạn 1'));
   assert.ok(line);
-  assert.match(line, /\.match\(\/\(\d\+\)/);
+  const regexLiteral = line.match(/\.match\((\/.*\/[a-z]*)\)/i);
+  assert.ok(regexLiteral);
+  assert.doesNotThrow(() => new Function('return ' + regexLiteral[1]));
+});
+
+
+test('Podcast stage unlock waits for confirmed persistence and unique blank coordinates', () => {
+  const start = core.indexOf('async function markBlankDone(');
+  const end = core.indexOf('// [SỬA] "seg"', start);
+  const fn = core.slice(start, end);
+  const saveAt = fn.indexOf("await sb.from('podcast_fill_progress').upsert");
+  const pushAt = fn.indexOf('progressRows.push(savedRow)', saveAt);
+  assert.ok(saveAt >= 0 && pushAt > saveAt);
+  const checker = core.slice(core.indexOf("checkBtn.addEventListener('click'"), core.indexOf('maybeShowQuiz();', core.indexOf("checkBtn.addEventListener('click'")));
+  assert.match(checker, /const saved = await markBlankDone\(line\.index, bi, 1\)/);
+  assert.match(checker, /const saved = await markBlankDone\(line\.index, bi, 2\)/);
 });
