@@ -163,6 +163,20 @@
         return null;
       }
 
+      if (host === 'bilibili.tv' || host === 'www.bilibili.tv') {
+        const tvVideo = url.pathname.match(/^\/([a-z]{2})\/video\/(\d{1,20})\/?$/i) ||
+          url.pathname.match(/^\/video\/(\d{1,20})\/?$/i);
+        if (tvVideo) {
+          const locale = (tvVideo.length === 3 ? tvVideo[1] : 'en').toLowerCase();
+          const id = tvVideo[tvVideo.length - 1];
+          const canonical = 'https://www.bilibili.tv/' + locale + '/video/' + id;
+          return {
+            provider: 'bilibili', videoId: id, url: canonical,
+            originalUrl: canonical, embedUrl: canonical, thumbnail: '', platform: 'bilibili-tv'
+          };
+        }
+      }
+
       if (host === 'bilibili.com' || host === 'www.bilibili.com' || host === 'm.bilibili.com') {
         const parts = url.pathname.split('/').filter(Boolean);
         if (parts.length === 2 && parts[0].toLowerCase() === 'video') {
@@ -1370,8 +1384,9 @@
         screen.append(iframe);
         playerCleanup = () => { iframe.removeAttribute('src'); };
       } else if (parsed.provider === 'bilibili') {
-        // Use Bilibili's documented external player. It remains cross-origin,
-        // with no LDD playback-time API, so Bilibili entries are watch-only.
+        // Bilibili China uses its official player endpoint; Bilibili TV's
+        // international player is served from its canonical /en/video/ page.
+        // Both remain cross-origin and view-only for LDD timestamp syncing.
         const iframe = $el('iframe', 'ldd-film-video');
         iframe.title = lesson.title || 'Bilibili video';
         iframe.loading = 'eager';
