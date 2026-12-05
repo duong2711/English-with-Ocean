@@ -225,7 +225,7 @@
         const project = 'ywqbaksmmtvwbojcgsdd';
         const apiKey = 'sb_publishable_AQZ6Jc8ZGID7kfRYPe9fLQ_Wmy7ekp_';
         const token = comicSessionToken();
-        if (!token) return new Map();
+        if (!token) throw Error('Phiên đăng nhập không khả dụng để tải ảnh bìa truyện.');
         const params = new URLSearchParams({
             select: 'unit_id,frame_index,image_url',
             grade: 'eq.' + Number(grade),
