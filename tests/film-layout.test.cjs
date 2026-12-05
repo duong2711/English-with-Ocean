@@ -155,7 +155,7 @@ test('correct answer resumes video naturally without skipping intervening music 
   assert.match(exercise, /waitingForAnswer && gateIndex >= 0 \? gateIndex : spokenIndex/);
   assert.match(exercise, /activateCue\(current\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
-  assert.match(exercise, /row\.classList\.add\('is-current'\)/);
+  assert.match(exercise, /items\[activeIndex\]\.item\.classList\.add\('is-current'\)/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\)/);
   assert.match(exercise, /playCue = idx => \{[\s\S]*?adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);/);
   // Only the inner transcript scrolls, never the window or video.
