@@ -11605,10 +11605,14 @@ function toggleCompletion(symbolElement) {
                 }
             }
         };
-        // Mỗi đoạn hiển thị luôn có đúng 4 ô trống, kể cả đoạn có câu rất dài.
-        // Cụm từ giáo viên đặt làm mục tiêu được ưu tiên; các ô còn lại lấy từ vựng trong đoạn.
+        // Chỉ bài What Do You Do on Weekends? (ID 16) áp dụng quy tắc đúng 4 ô cho mọi đoạn.
+        // Giữ nguyên ngưỡng cũ cho các podcast đã có tiến độ, tránh thay đổi tọa độ ô đã lưu.
+        const MAX_BLANKS_PER_SEGMENT = 12;
         function podBlanksTargetForChunk(totalWords) {
-            return BLANKS_PER_SEGMENT;
+            if (Number(currentPodcast && currentPodcast.id) === 16) return BLANKS_PER_SEGMENT;
+            if (totalWords <= WORDS_PER_SEGMENT_SOFT_CAP) return BLANKS_PER_SEGMENT;
+            const scaled = Math.round(totalWords / 20);
+            return Math.min(MAX_BLANKS_PER_SEGMENT, Math.max(BLANKS_PER_SEGMENT, scaled));
         }
 
         // Thêm các ô từ đơn còn thiếu sau khi đã ưu tiên cụm từ mục tiêu.
@@ -11670,15 +11674,49 @@ function toggleCompletion(symbolElement) {
             return picks.length;
         }
 
-        // Chọn đúng 4 từ khuyết cho toàn bộ đoạn (được tạo từ nhiều câu).
-        // Ưu tiên từ vựng khó, nhưng tự bổ sung từ dễ/ngắn nếu cần để luôn đủ số ô.
+        // Chọn từ khuyết ngẫu nhiên theo cơ chế lịch sử cho các podcast không có cụm từ tùy chỉnh.
+        // Giữ nguyên seed, trọng số và cách dự phòng để không làm lệch tiến độ đã lưu của bài cũ.
         function podPickChunkBlanks(chunk) {
             const lines = chunk.lines || [];
             lines.forEach(line => { line.blanks = []; });
-            const totalWords = lines.reduce((sum, line) =>
-                sum + line.parts.filter(p => p.isWord).length, 0);
+
+            const candidates = [];
+            let totalWords = 0;
+            lines.forEach((line, lineListI) => {
+                line.parts.forEach((p, pi) => {
+                    if (!p.isWord) return;
+                    totalWords++;
+                    if (p.core.length < 3) return;
+                    candidates.push({ lineListI, partIndex: pi, core: p.core, easy: podIsEasyWord(p.core) });
+                });
+            });
+            if (!candidates.length) return;
+
+            const hardPool = candidates.filter(c => !c.easy);
+            const pool = hardPool.length ? hardPool : candidates;
+            const wantBlanks = Math.min(pool.length, podBlanksTargetForChunk(totalWords));
+
             const seedText = lines.map(l => l.en).join(' \n ');
-            podAppendRandomWordBlanks(lines, podBlanksTargetForChunk(totalWords), seedText);
+            const rand = podSeedFromString(seedText);
+            const weightOf = c => c.core.length;
+            const remaining = pool.slice();
+            const picks = [];
+            while (picks.length < wantBlanks && remaining.length) {
+                let totalWeight = 0;
+                for (const c of remaining) totalWeight += weightOf(c);
+                let threshold = rand() * totalWeight;
+                let chosenI = remaining.length - 1;
+                for (let i = 0; i < remaining.length; i++) {
+                    threshold -= weightOf(remaining[i]);
+                    if (threshold <= 0) { chosenI = i; break; }
+                }
+                picks.push(remaining[chosenI]);
+                remaining.splice(chosenI, 1);
+            }
+
+            picks
+                .sort((a, b) => (a.lineListI - b.lineListI) || (a.partIndex - b.partIndex))
+                .forEach(c => { lines[c.lineListI].blanks.push({ partIndex: c.partIndex, answer: c.core }); });
         }
 
         // [MỚI] Tìm 1 CỤM TỪ (có thể nhiều từ) trong "parts" (đã tách theo podTokenizeLine) của
@@ -11711,6 +11749,33 @@ function toggleCompletion(symbolElement) {
         function podPickChunkCustomBlanks(chunk) {
             const lines = chunk.lines || [];
             lines.forEach(line => { line.blanks = []; });
+
+            // Giữ nguyên cơ chế của các podcast cũ đã có tiến độ: chỉ khuyết cụm từ giáo viên chọn.
+            if (Number(currentPodcast && currentPodcast.id) !== 16) {
+                (currentPodcast.customPhrases || []).forEach(cp => {
+                    lines.forEach(line => {
+                        const span = podFindPhraseSpanInParts(line.parts, cp.phrase);
+                        if (!span) return;
+                        const overlaps = line.blanks.some(b => {
+                            const end = b.partEnd != null ? b.partEnd : b.partIndex;
+                            return !(span.partEnd < b.partIndex || span.partStart > end);
+                        });
+                        if (overlaps) return;
+                        const answer = line.parts.slice(span.partStart, span.partEnd + 1)
+                            .map((x, i, arr) => {
+                                if (!x.isWord) return x.text;
+                                let t = x.core;
+                                if (i > 0) t = x.lead + t;
+                                if (i < arr.length - 1) t = t + x.trail;
+                                return t;
+                            }).join('');
+                        line.blanks.push({ partIndex: span.partStart, partEnd: span.partEnd, answer, meaning: cp.meaning });
+                    });
+                });
+                lines.forEach(line => line.blanks.sort((a, b) => a.partIndex - b.partIndex));
+                return;
+            }
+
             const totalWords = lines.reduce((sum, line) =>
                 sum + line.parts.filter(p => p.isWord).length, 0);
             const target = podBlanksTargetForChunk(totalWords);
