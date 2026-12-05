@@ -1183,7 +1183,13 @@
     const captionPanel = $el('section', 'ldd-film-caption-panel');
     captionPanel.setAttribute('aria-label', 'Bài luyện nghe hoặc phụ đề của video');
     const state = $el('p', 'ldd-film-caption-state', 'Đang chuẩn bị bài luyện nghe…');
-    captionPanel.append(state);
+    const externalOpen = $el('a', 'ldd-film-external-open', '↗ Mở player ở tab mới');
+    externalOpen.href = parsed.url;
+    externalOpen.target = '_blank';
+    externalOpen.rel = 'noopener noreferrer';
+    externalOpen.hidden = parsed.provider !== 'fsonline';
+    externalOpen.setAttribute('aria-label', 'Mở trình phát Fresh Off the Boat trong tab mới');
+    captionPanel.append(state, externalOpen);
     stage.append(screen, captionPanel);
     wrap.append(stage);
 
@@ -1247,7 +1253,9 @@
         iframe.loading = 'eager';
         iframe.allowFullscreen = true;
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+        // Permit the embedded provider's internal form posts, but continue
+        // blocking popups and top-level navigation inside the LDD frame.
+        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
         iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
         iframe.src = parsed.url;
         screen.append(iframe);
