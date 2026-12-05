@@ -22,6 +22,12 @@ test('Only the signed-in LDD teacher can request MP3 generation', () => {
   assert.match(edge, /SPEECH_ENABLED/);
 });
 
+test('Podcast 16 starts synthesis directly when the teacher opens the detail view', () => {
+  assert.match(core, /Kick off Podcast 16 synthesis immediately on detail entry/);
+  assert.match(core, /void startPodcastAudioGeneration\(16\)/);
+  assert.doesNotMatch(core, /adminGenerateAudioBtn\.click\(\)/);
+});
+
 test('Long-running MP3 synthesis responds immediately and continues as a Supabase background task', () => {
   assert.match(edge, /EdgeRuntime\.waitUntil\(generatePodcastAudio\(admin\)\)/);
   assert.match(edge, /status:"processing"/);
