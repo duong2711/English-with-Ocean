@@ -11523,6 +11523,32 @@ function toggleCompletion(symbolElement) {
             return chunks;
         }
 
+        // Shared exact Stage 1 target for card and dashboard progress indicators.
+        // Uses the same grouping and blank selection as the live lesson, including custom phrases.
+        window.LDDPodcastProgressTools = {
+            expectedStage1BlankCount: function (pod) {
+                const previousPodcast = currentPodcast;
+                const normalized = Object.assign({}, pod || {});
+                normalized.customPhrases = Array.isArray(normalized.custom_phrases)
+                    ? normalized.custom_phrases
+                    : (Array.isArray(normalized.customPhrases) ? normalized.customPhrases : []);
+                currentPodcast = normalized;
+                try {
+                    const lines = podPrepareLines(Array.isArray(normalized.segments) ? normalized.segments : []);
+                    const chunks = podGroupIntoChunks(lines);
+                    return chunks.reduce(function (total, chunk) {
+                        return total + (chunk.lines || []).reduce(function (count, line) {
+                            return count + (Array.isArray(line.blanks) ? line.blanks.length : 0);
+                        }, 0);
+                    }, 0);
+                } catch (error) {
+                    console.warn('Không thể tính số ô Podcast cần hoàn thành:', error);
+                    return 0;
+                } finally {
+                    currentPodcast = previousPodcast;
+                }
+            }
+        };
         // [MỚI] Số chỗ trống cho 1 "đoạn script": mặc định CỐ ĐỊNH BLANKS_PER_SEGMENT (4) cho các
         // đoạn có độ dài bình thường (<= WORDS_PER_SEGMENT_SOFT_CAP từ). Trường hợp hiếm gặp: 1
         // CÂU tự nó đã dài hơn hẳn ngưỡng (không thể tách nhỏ vì luật "không cắt ngang giữa câu" ở
@@ -11858,6 +11884,18 @@ function toggleCompletion(symbolElement) {
             selectedChipEl = null;
             await loadProgressForPodcast();
             renderStageButtons();
+            if (stage1AllDone && !isTeacher && currentUserId) {
+                const completedKeys = new Set(progressRows.filter(r => Number(r.stage) === 1)
+                    .map(r => String(r.segment_index) + ':' + String(r.blank_index)));
+                document.dispatchEvent(new CustomEvent('ldd:podcast-stage1-completed', {
+                    detail: {
+                        podcastId: String(currentPodcast.id),
+                        userId: String(currentUserId),
+                        expectedBlankCount: podTotalBlanksAllSegments(),
+                        completedBlankCount: completedKeys.size
+                    }
+                }));
+            }
             renderSegment();
         }
 
@@ -11924,6 +11962,18 @@ function toggleCompletion(symbolElement) {
                 // Only committed server progress may unlock the next stage.
                 progressRows.push(savedRow);
                 recomputeStage1Done();
+                if (Number(stage) === 1 && stage1AllDone && currentPodcast && currentUserId) {
+                    const completedKeys = new Set(progressRows.filter(r => Number(r.stage) === 1)
+                        .map(r => String(r.segment_index) + ':' + String(r.blank_index)));
+                    document.dispatchEvent(new CustomEvent('ldd:podcast-stage1-completed', {
+                        detail: {
+                            podcastId: String(currentPodcast.id),
+                            userId: String(currentUserId),
+                            expectedBlankCount: podTotalBlanksAllSegments(),
+                            completedBlankCount: completedKeys.size
+                        }
+                    }));
+                }
                 return true;
             } catch (err) {
                 console.error('Lỗi khi lưu tiến độ podcast:', err.message);
