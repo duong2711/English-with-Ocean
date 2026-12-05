@@ -23,7 +23,7 @@ test('Podcast AI generator uses the signed-in teacher session, not a browser-sid
 
 test('Podcast synthesis Edge Function checks teacher identity and explicitly refuses non-F0 tiers', () => {
   assert.match(edge, /TEACHERS\.has\(user\.email\.toLowerCase\(\)\)/);
-  assert.match(edge, /SPEECH_TIER !==? ?["']F0["']/);
+  assert.match(edge, /SPEECH_TIER!==?["']F0["']/);
   assert.match(edge, /SPEECH_ENABLED/);
 });
 
