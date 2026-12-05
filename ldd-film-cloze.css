@@ -989,3 +989,16 @@
 #tab-giai-tri .ldd-film-continue:focus-visible {
   outline:3px solid #8cbeff;outline-offset:2px;
 }
+
+/* Direct fallback for providers that limit cross-site iframe playback. */
+#tab-giai-tri .ldd-film-external-open {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;min-height:42px;margin:0 0 12px;padding:9px 13px;
+  border:1px solid var(--border,#dce5f4);border-radius:10px;
+  background:var(--surface,#fff);color:var(--accent,#1769cf);
+  font:inherit;font-size:13px;font-weight:700;text-align:center;
+  text-decoration:none;box-sizing:border-box;
+}
+#tab-giai-tri .ldd-film-external-open:hover {background:var(--surface-muted,#f3f7fc)}
+#tab-giai-tri .ldd-film-external-open[hidden] {display:none!important}
+#tab-giai-tri .ldd-film-external-open:focus-visible {outline:3px solid #8cbeff;outline-offset:2px}
