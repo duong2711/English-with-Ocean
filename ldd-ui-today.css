@@ -3040,9 +3040,22 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
    Keep thumbnail proportions unchanged so portrait comic pages are not cropped. */
 #tab-trang-chu .ldd-home-discovery-card,
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
-    column-gap: 4px !important;
+    column-gap: 10px !important;
 }
 
+/* Balanced media-to-copy spacing at compact widths. */
+@media (max-width: 670px) {
+  #tab-trang-chu .ldd-home-discovery-card,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
+    column-gap: 8px !important;
+  }
+}
+@container ldd-today (max-width: 360px) {
+  #tab-trang-chu .ldd-today-shell .ldd-home-discovery-card,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-card {
+    column-gap: 7px !important;
+  }
+}
 
 /* Mobile streak lock: number and flame always sit above the day-streak caption. */
 @container ldd-today (max-width: 670px) {
