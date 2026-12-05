@@ -928,29 +928,29 @@
         if (homeDiscoveryTimer) clearInterval(homeDiscoveryTimer);
 
         homeDiscoveryTimer = setInterval(function () {
-            if (!section.isConnected) {
-                clearInterval(homeDiscoveryTimer);
-                homeDiscoveryTimer = null;
-                return;
-            }
-
             const homeTab = document.getElementById('tab-trang-chu');
+            // Resolve the live section on every tick. The dashboard may rebuild its
+            // cards after a progress refresh; an old detached node must not kill rotation.
+            const liveSection = document.querySelector('#tab-trang-chu .ldd-home-discovery');
+            const target = liveSection && liveSection.isConnected ? liveSection : section;
+            if (!target || !target.isConnected) return;
+
             const homeIsVisible = !!(
                 homeTab
                 && homeTab.classList.contains('active')
                 && homeTab.getClientRects().length
-                && section.getClientRects().length
+                && target.getClientRects().length
             );
-            const interactionPaused = section.matches(':hover')
-                || section.contains(document.activeElement);
+            // Do not pause just because the mouse is resting over the card. This was
+            // making the carousel appear frozen during ordinary desktop use.
+            const keyboardInteractionPaused = target.contains(document.activeElement);
+            if (document.hidden || !homeIsVisible || keyboardInteractionPaused) return;
+
+            // Reduced-motion preference disables the transition, not the content cycle.
             const reducedMotion = window.matchMedia
                 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-            // Do not rotate hidden content, or move a card while the learner is using it.
-            if (document.hidden || !homeIsVisible || interactionPaused || reducedMotion) return;
-
             homeDiscoverySlideIndex = (homeDiscoverySlideIndex + 1) % homeDiscoveryKinds.length;
-            paintHomeDiscovery(section, true);
+            paintHomeDiscovery(target, !reducedMotion);
         }, 5500);
     }
 
