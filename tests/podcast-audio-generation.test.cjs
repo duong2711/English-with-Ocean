@@ -6,29 +6,26 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const core = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
+const edge = fs.readFileSync(path.join(root, 'supabase/functions/podcast-synthesize/index.ts'), 'utf8');
 
-test('Podcast 16 uses the shared native audio controls when a direct audio URL exists', () => {
+test('Podcast audio uses the shared native player and a direct MP3 URL', () => {
   assert.match(html, /id="podcast-player"[^>]*controls/);
   assert.match(html, /id="podcast-audio-box"/);
-  assert.match(core, /audioEl\.src = p\.audio_url/);
-  assert.match(core, /function updateAudioBox\(\)/);
+  assert.match(html, /Link audio MP3 \(Backblaze B2\)/);
+  assert.ok(core.includes('audioEl.src = p.audio_url;'));
+  assert.ok(core.includes('function updateAudioBox()'));
 });
 
-test('A YouTube watch URL is not incorrectly assigned to the HTML audio element', () => {
-  assert.doesNotMatch(core, /audioEl\.src = p\.video_url/);
-  assert.doesNotMatch(core, /youtube\.com\/watch[^\n]*audioEl\.src/);
+test('Podcast pages no longer invoke TTS or expose a generate-audio control', () => {
+  assert.ok(!html.includes('podcast-admin-generate-audio-btn'));
+  assert.ok(!html.includes('podcast-audio-pending'));
+  assert.ok(!core.includes('podcast-synthesize'));
+  assert.ok(!core.includes('startPodcastAudioGeneration'));
+  assert.ok(!core.includes('watchPodcastAudioGeneration'));
+  assert.ok(!core.includes('audio_generation_status'));
 });
 
-test('Podcast 16 automatically starts teacher-authorized MP3 generation and exposes retry', () => {
-  assert.match(html, /id="podcast-admin-generate-audio-btn"/);
-  assert.match(html, /id="podcast-audio-pending"/);
-  assert.match(core, /async function startPodcastAudioGeneration\(\)/);
-  assert.match(core, /sb\.functions\.invoke\('podcast-synthesize'/);
-  assert.match(core, /async function watchPodcastAudioGeneration\(\)/);
-  assert.match(core, /audioEl\.src = data\.audio_url/);
-});
-
-test('YouTube video player is not embedded or disguised as a hidden audio player', () => {
-  assert.doesNotMatch(core, /youtube-nocookie\.com\/embed\//);
-  assert.doesNotMatch(html, /podcast-video-frame|podcast-video-box/);
+test('The legacy server-side synthesis endpoint is disabled', () => {
+  assert.ok(edge.includes('PODCAST_SYNTHESIS_DISABLED'));
+  assert.ok(edge.includes('status: 410'));
 });
