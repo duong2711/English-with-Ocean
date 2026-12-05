@@ -211,9 +211,9 @@ test('film lesson omits redundant headings, explanation text and running status'
 
 test('read-only film transcripts hide Vietnamese gloss placeholders when no translation is supplied', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const viText = String\\(cue\\.translation_vi \\|\\| ''\\)\\.trim\\(\\);/);
-  assert.match(exercise, /translation\\.hidden = !viText;/);
-  assert.match(exercise, /item\\.append\\(heading, sentence, translation, actionRow, feedback\\)/);
+  assert.ok(exercise.includes("const viText = String(cue.translation_vi || '').trim();"));
+  assert.ok(exercise.includes("translation.hidden = !viText;"));
+  assert.ok(exercise.includes('item.append(heading, sentence, translation, actionRow, feedback)'));
 });
 
 test('film transcript height follows the visible video without an unused band', () => {
