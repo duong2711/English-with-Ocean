@@ -39,11 +39,12 @@ test('The YouTube URL remains a validated teacher-only source reference, not a p
   assert.match(core, /resource_url: currentPodcast\.resource_url/);
 });
 
-test('A YouTube URL is not treated as a native MP3 source or converted through hidden TTS', () => {
-  assert.doesNotMatch(core, /podcast-synthesize/);
-  assert.doesNotMatch(core, /startPodcastAudioGeneration/);
-  assert.doesNotMatch(core, /adminGenerateAudioBtn\.click\(\)/);
-  assert.match(core, /audioEl\.src = p\.audio_url/);
+test('YouTube remains only the source reference; the player uses a separately generated MP3', () => {
+  assert.doesNotMatch(core, /audioEl\.src = p\.video_url/);
+  assert.match(core, /sb\.functions\.invoke\('podcast-synthesize'/);
+  assert.match(core, /audioEl\.src = data\.audio_url/);
+  assert.match(edge, /const english=segments\.map/);
+  assert.match(edge, /contentType:"audio\/mpeg"/);
 });
 
 test('MP3 generation remains protected by teacher authentication and Azure F0 checks', () => {
