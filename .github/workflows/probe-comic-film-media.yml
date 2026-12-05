@@ -13,21 +13,29 @@ permissions:
 jobs:
   probe-media-origins:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
-      - name: Check public image and MP4 URLs
+      - name: Check public image and video object access
         shell: bash
         run: |
           set +e
           probe() {
             local label="$1"
             local url="$2"
+            local body_file="/tmp/ldd-media-probe-body"
             echo "::group::$label"
-            curl -sSIL -L --max-time 25 -H 'Range: bytes=0-1' "$url" -o /dev/null \
-              -w 'http=%{http_code} type=%{content_type} bytes=%{size_download} final=%{url_effective}\n'
+            curl -sSL --range 0-1023 --max-time 25 "$url" -o "$body_file" \
+              -w 'http=%{http_code} type=%{content_type} downloaded=%{size_download} final=%{url_effective}\n'
             echo "curl_exit=$?"
+            if [ -f "$body_file" ]; then
+              echo "body_preview:"
+              head -c 450 "$body_file" | tr '\n' ' '
+              echo
+            fi
             echo "::endgroup::"
           }
-          probe "Comic image sample" "https://i.ibb.co/HSdWfhB/1.png"
-          probe "MP4 as saved (+ encoding)" "https://f005.backblazeb2.com/file/lddenglish/Fresh+off+boat+ep+1+s1.mp4"
-          probe "MP4 with space encoding" "https://f005.backblazeb2.com/file/lddenglish/Fresh%20off%20boat%20ep%201%20s1.mp4"
+          probe "Comic image sample (i.ibb.co)" "https://i.ibb.co/HSdWfhB/1.png"
+          probe "Existing mascot image in B2" "https://f005.backblazeb2.com/file/lddenglish/b60b6190-93e6-4bd5-b197-9a1da90c5ce9.png"
+          probe "Existing listening audio in B2" "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/cat-gb.mp3"
+          probe "Fresh Off the Boat MP4 (+ encoding)" "https://f005.backblazeb2.com/file/lddenglish/Fresh+off+boat+ep+1+s1.mp4"
+          probe "Fresh Off the Boat MP4 (space encoding)" "https://f005.backblazeb2.com/file/lddenglish/Fresh%20off%20boat%20ep%201%20s1.mp4"
