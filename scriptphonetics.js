@@ -11605,73 +11605,80 @@ function toggleCompletion(symbolElement) {
                 }
             }
         };
-        // [MỚI] Số chỗ trống cho 1 "đoạn script": mặc định CỐ ĐỊNH BLANKS_PER_SEGMENT (4) cho các
-        // đoạn có độ dài bình thường (<= WORDS_PER_SEGMENT_SOFT_CAP từ). Trường hợp hiếm gặp: 1
-        // CÂU tự nó đã dài hơn hẳn ngưỡng (không thể tách nhỏ vì luật "không cắt ngang giữa câu" ở
-        // podGroupIntoChunks) khiến đoạn đó phải đứng riêng với rất nhiều từ — nếu vẫn giữ cứng 4
-        // chỗ trống thì tỉ lệ đọc/tương tác quá lệch, dễ nản. Nên khi đoạn vượt ngưỡng, số chỗ
-        // trống TĂNG DẦN THEO TỈ LỆ số từ (cứ khoảng 20 từ thêm 1 chỗ), có trần MAX_BLANKS_PER_SEGMENT
-        // để không bị quá tải chỗ trống. Với đoạn <= ngưỡng, công thức vẫn ra đúng 4 như cũ.
-        const MAX_BLANKS_PER_SEGMENT = 12;
+        // Mỗi đoạn hiển thị luôn có đúng 4 ô trống, kể cả đoạn có câu rất dài.
+        // Cụm từ giáo viên đặt làm mục tiêu được ưu tiên; các ô còn lại lấy từ vựng trong đoạn.
         function podBlanksTargetForChunk(totalWords) {
-            if (totalWords <= WORDS_PER_SEGMENT_SOFT_CAP) return BLANKS_PER_SEGMENT;
-            const scaled = Math.round(totalWords / 20);
-            return Math.min(MAX_BLANKS_PER_SEGMENT, Math.max(BLANKS_PER_SEGMENT, scaled));
+            return BLANKS_PER_SEGMENT;
         }
 
-        // [SỬA] Chọn số chỗ trống cho CẢ 1 "đoạn script" (nhiều dòng đã gộp lại) theo
-        // podBlanksTargetForChunk() ở trên — mặc định cố định 4, chỉ tăng khi đoạn bị buộc phải
-        // dài hơn bình thường do 1 câu quá dài. Gom hết các từ hợp lệ (>= 3 ký tự chữ cái) trong
-        // TOÀN ĐOẠN thành 1 danh sách ứng viên chung, LOẠI HẲN các từ có trong POD_EASY_WORDS (đại
-        // từ nhân xưng, mạo từ, giới từ, trợ động từ...), rồi CHỌN CÓ TRỌNG SỐ (seeded, không hoàn
-        // lại): từ càng DÀI càng dễ được chọn hơn — xấp xỉ ưu tiên từ vựng "hay"/khó hơn (B1 trở
-        // lên) khi không có kho dữ liệu CEFR thật để tra. Nếu sau khi loại từ dễ mà không còn đủ
-        // ứng viên (đoạn toàn từ cơ bản) thì mới nới ra dùng luôn cả từ dễ, để đoạn vẫn có ít nhất
-        // vài chỗ trống. Kết quả được gán ngược lại vào "blanks" của TỪNG DÒNG trong đoạn (phần
-        // hiển thị/chấm điểm vẫn dùng "line.blanks" y như cũ, không đổi). Seed theo nội dung CẢ
-        // ĐOẠN nên vị trí chỗ trống KHÔNG đổi mỗi lần render lại (ổn định giữa Giai đoạn 1/2, giữa
-        // các lần mở lại).
-        function podPickChunkBlanks(chunk) {
-            const lines = chunk.lines || [];
-            lines.forEach(line => { line.blanks = []; });
-
+        // Thêm các ô từ đơn còn thiếu sau khi đã ưu tiên cụm từ mục tiêu.
+        // Chọn có trọng số và seed theo nội dung đoạn để vị trí ô ổn định giữa các lần mở.
+        // Khi hết từ vựng khó, tiếp tục lấy từ thông dụng rồi đến từ ngắn để vẫn đủ 4 ô.
+        function podAppendRandomWordBlanks(lines, slotsNeeded, seedText) {
+            if (slotsNeeded <= 0) return 0;
             const candidates = [];
-            let totalWords = 0;
-            lines.forEach((line, lineListI) => {
-                line.parts.forEach((p, pi) => {
+            (lines || []).forEach((line, lineListI) => {
+                (line.parts || []).forEach((p, pi) => {
                     if (!p.isWord) return;
-                    totalWords++;
-                    if (p.core.length < 3) return;
-                    candidates.push({ lineListI, partIndex: pi, core: p.core, easy: podIsEasyWord(p.core) });
+                    const covered = (line.blanks || []).some(b => {
+                        const end = b.partEnd != null ? b.partEnd : b.partIndex;
+                        return pi >= b.partIndex && pi <= end;
+                    });
+                    if (covered) return;
+                    candidates.push({
+                        lineListI,
+                        partIndex: pi,
+                        core: p.core,
+                        easy: podIsEasyWord(p.core),
+                        short: p.core.length < 3
+                    });
                 });
             });
-            if (!candidates.length) return;
+            if (!candidates.length) return 0;
 
-            const hardPool = candidates.filter(c => !c.easy);
-            const pool = hardPool.length ? hardPool : candidates;
-            const wantBlanks = Math.min(pool.length, podBlanksTargetForChunk(totalWords));
-
-            const seedText = lines.map(l => l.en).join(' \n ');
-            const rand = podSeedFromString(seedText);
-            const weightOf = c => c.core.length; // từ càng dài -> trọng số càng cao
-            const remaining = pool.slice();
+            const hardPool = candidates.filter(c => !c.easy && !c.short);
+            const easyPool = candidates.filter(c => c.easy && !c.short);
+            const shortPool = candidates.filter(c => c.short);
+            const rand = podSeedFromString(String(seedText || '') + '|podcast-four-blanks');
             const picks = [];
-            while (picks.length < wantBlanks && remaining.length) {
-                let totalWeight = 0;
-                for (const c of remaining) totalWeight += weightOf(c);
-                let threshold = rand() * totalWeight;
-                let chosenI = remaining.length - 1;
-                for (let i = 0; i < remaining.length; i++) {
-                    threshold -= weightOf(remaining[i]);
-                    if (threshold <= 0) { chosenI = i; break; }
+
+            function takeWeighted(pool) {
+                const remaining = pool.slice();
+                while (picks.length < slotsNeeded && remaining.length) {
+                    let totalWeight = 0;
+                    for (const c of remaining) totalWeight += Math.max(1, c.core.length);
+                    let threshold = rand() * totalWeight;
+                    let chosenI = remaining.length - 1;
+                    for (let i = 0; i < remaining.length; i++) {
+                        threshold -= Math.max(1, remaining[i].core.length);
+                        if (threshold <= 0) { chosenI = i; break; }
+                    }
+                    picks.push(remaining[chosenI]);
+                    remaining.splice(chosenI, 1);
                 }
-                picks.push(remaining[chosenI]);
-                remaining.splice(chosenI, 1);
             }
+
+            takeWeighted(hardPool);
+            takeWeighted(easyPool);
+            takeWeighted(shortPool);
 
             picks
                 .sort((a, b) => (a.lineListI - b.lineListI) || (a.partIndex - b.partIndex))
-                .forEach(c => { lines[c.lineListI].blanks.push({ partIndex: c.partIndex, answer: c.core }); });
+                .forEach(c => {
+                    lines[c.lineListI].blanks.push({ partIndex: c.partIndex, answer: c.core });
+                });
+            return picks.length;
+        }
+
+        // Chọn đúng 4 từ khuyết cho toàn bộ đoạn (được tạo từ nhiều câu).
+        // Ưu tiên từ vựng khó, nhưng tự bổ sung từ dễ/ngắn nếu cần để luôn đủ số ô.
+        function podPickChunkBlanks(chunk) {
+            const lines = chunk.lines || [];
+            lines.forEach(line => { line.blanks = []; });
+            const totalWords = lines.reduce((sum, line) =>
+                sum + line.parts.filter(p => p.isWord).length, 0);
+            const seedText = lines.map(l => l.en).join(' \n ');
+            podAppendRandomWordBlanks(lines, podBlanksTargetForChunk(totalWords), seedText);
         }
 
         // [MỚI] Tìm 1 CỤM TỪ (có thể nhiều từ) trong "parts" (đã tách theo podTokenizeLine) của
@@ -11699,34 +11706,48 @@ function toggleCompletion(symbolElement) {
             return null;
         }
 
-        // [MỚI] Chọn chỗ trống theo DANH SÁCH CỤM TỪ TÙY CHỈNH của giáo viên (currentPodcast.
-        // customPhrases) — THAY THẾ hoàn toàn cơ chế khuyết ngẫu nhiên (podPickChunkBlanks) cho cả
-        // đoạn script này. Với MỖI cụm từ trong danh sách, tìm trong TỪNG DÒNG của đoạn xem có
-        // xuất hiện không — có thì tạo 1 chỗ trống SPAN NHIỀU "part" (partIndex..partEnd) kèm
-        // "meaning" (nghĩa tiếng Việt) để hiện cạnh ô trống. Dòng/đoạn KHÔNG chứa cụm từ nào thì
-        // KHÔNG có chỗ trống (giữ nguyên văn bản, không khuyết ngẫu nhiên nữa).
+        // Ưu tiên các cụm từ do giáo viên chọn, sau đó bổ sung từ đơn cho đủ đúng 4 ô.
+        // Mỗi cụm từ nhiều tiếng vẫn chỉ tính là MỘT ô; không để cụm vượt số ô của đoạn.
         function podPickChunkCustomBlanks(chunk) {
             const lines = chunk.lines || [];
             lines.forEach(line => { line.blanks = []; });
-            (currentPodcast.customPhrases || []).forEach(cp => {
-                lines.forEach(line => {
+            const totalWords = lines.reduce((sum, line) =>
+                sum + line.parts.filter(p => p.isWord).length, 0);
+            const target = podBlanksTargetForChunk(totalWords);
+            let selectedPhraseCount = 0;
+
+            for (const cp of (currentPodcast.customPhrases || [])) {
+                if (selectedPhraseCount >= target) break;
+                for (const line of lines) {
+                    if (selectedPhraseCount >= target) break;
                     const span = podFindPhraseSpanInParts(line.parts, cp.phrase);
-                    if (!span) return;
-                    // Bỏ qua nếu vùng này đã bị 1 cụm khác (khai báo trước) chiếm mất — ưu tiên
-                    // theo đúng thứ tự giáo viên liệt kê trong danh sách.
-                    const overlaps = line.blanks.some(b => !(span.partEnd < b.partIndex || span.partStart > b.partEnd));
-                    if (overlaps) return;
+                    if (!span) continue;
+                    const overlaps = line.blanks.some(b => {
+                        const end = b.partEnd != null ? b.partEnd : b.partIndex;
+                        return !(span.partEnd < b.partIndex || span.partStart > end);
+                    });
+                    if (overlaps) continue;
+
                     const answer = line.parts.slice(span.partStart, span.partEnd + 1)
                         .map((x, i, arr) => {
                             if (!x.isWord) return x.text;
                             let t = x.core;
-                            if (i > 0) t = x.lead + t; // giữ dấu câu/khoảng trắng nằm GIỮA cụm (không phải lead của từ đầu/trail của từ cuối)
+                            if (i > 0) t = x.lead + t;
                             if (i < arr.length - 1) t = t + x.trail;
                             return t;
                         }).join('');
-                    line.blanks.push({ partIndex: span.partStart, partEnd: span.partEnd, answer, meaning: cp.meaning });
-                });
-            });
+                    line.blanks.push({
+                        partIndex: span.partStart,
+                        partEnd: span.partEnd,
+                        answer,
+                        meaning: cp.meaning
+                    });
+                    selectedPhraseCount++;
+                }
+            }
+
+            const seedText = lines.map(l => l.en).join(' \n ');
+            podAppendRandomWordBlanks(lines, target - selectedPhraseCount, seedText);
             lines.forEach(line => line.blanks.sort((a, b) => a.partIndex - b.partIndex));
         }
 
