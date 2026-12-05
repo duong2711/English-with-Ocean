@@ -11219,6 +11219,12 @@ function toggleCompletion(symbolElement) {
         const adminAudioInput   = document.getElementById('podcast-admin-audio-input');
         const adminAudioSaveBtn = document.getElementById('podcast-admin-audio-save-btn');
         const adminAudioStatus  = document.getElementById('podcast-admin-audio-status');
+        const adminVideoInput   = document.getElementById('podcast-admin-video-input');
+        const adminVideoSaveBtn = document.getElementById('podcast-admin-video-save-btn');
+        const adminVideoStatus  = document.getElementById('podcast-admin-video-status');
+        const adminResourceInput   = document.getElementById('podcast-admin-resource-input');
+        const adminResourceSaveBtn = document.getElementById('podcast-admin-resource-save-btn');
+        const adminResourceStatus  = document.getElementById('podcast-admin-resource-status');
         const importEnInput     = document.getElementById('podcast-admin-import-en');
         const importViInput     = document.getElementById('podcast-admin-import-vi');
         const importBtn         = document.getElementById('podcast-admin-import-btn');
@@ -11234,6 +11240,9 @@ function toggleCompletion(symbolElement) {
         const studentView = document.getElementById('podcast-student-view');
 
         const audioBoxEl   = document.getElementById('podcast-audio-box');
+        const videoBoxEl   = document.getElementById('podcast-video-box');
+        const videoFrameEl = document.getElementById('podcast-video-frame');
+        const resourceLinkEl = document.getElementById('podcast-resource-link');
         const audioEl      = document.getElementById('podcast-player');
         const playSegBtn   = document.getElementById('podcast-play-seg-btn');
         const audioHintEl  = document.getElementById('podcast-audio-hint');
@@ -11674,6 +11683,50 @@ function toggleCompletion(symbolElement) {
             lines.forEach(line => line.blanks.sort((a, b) => a.partIndex - b.partIndex));
         }
 
+        // Parse only supported YouTube URL formats; do not accept arbitrary iframe hosts.
+        function parsePodcastYoutubeId(value) {
+            try {
+                const url = new URL(String(value || '').trim());
+                const host = url.hostname.toLowerCase().replace(/^www\./, '');
+                let id = '';
+                if (host === 'youtu.be') {
+                    id = url.pathname.split('/').filter(Boolean)[0] || '';
+                } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+                    id = url.searchParams.get('v') || '';
+                    if (!id) {
+                        const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})(?:\/|$)/);
+                        if (match) id = match[1];
+                    }
+                }
+                return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
+            } catch (_) { return ''; }
+        }
+
+        function renderPodcastVideo(podcast) {
+            if (!videoBoxEl || !videoFrameEl) return;
+            const videoId = parsePodcastYoutubeId(podcast && podcast.video_url);
+            const resourceUrl = String((podcast && podcast.resource_url) || '').trim();
+            let safeResourceUrl = '';
+            try {
+                const parsed = new URL(resourceUrl);
+                if (parsed.protocol === 'https:') safeResourceUrl = parsed.href;
+            } catch (_) {}
+
+            videoBoxEl.style.display = (videoId || safeResourceUrl) ? '' : 'none';
+            if (videoId) {
+                const embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId + '?rel=0&modestbranding=1';
+                if (videoFrameEl.src !== embedUrl) videoFrameEl.src = embedUrl;
+                videoFrameEl.title = String((podcast && podcast.title) || 'Video Podcast');
+            } else {
+                videoFrameEl.src = 'about:blank';
+            }
+            if (resourceLinkEl) {
+                resourceLinkEl.style.display = safeResourceUrl ? '' : 'none';
+                if (safeResourceUrl) resourceLinkEl.href = safeResourceUrl;
+                else resourceLinkEl.removeAttribute('href');
+            }
+        }
+
         // ================= SUPABASE: TẢI / LƯU / XOÁ NỘI DUNG =================
         async function loadPodcastsFromDB() {
             const { data, error } = await sb.from('podcast_content').select('*').order('id', { ascending: true });
@@ -11697,7 +11750,9 @@ function toggleCompletion(symbolElement) {
                     title: currentPodcast.title,
                     audio_url: currentPodcast.audio_url,
                     segments: currentPodcast.segments,
-                    custom_phrases: currentPodcast.customPhrases || [] // [MỚI] danh sách cụm từ khuyết tùy chỉnh
+                    custom_phrases: currentPodcast.customPhrases || [], // [MỚI] danh sách cụm từ khuyết tùy chỉnh
+                    video_url: currentPodcast.video_url || null,
+                    resource_url: currentPodcast.resource_url || null
                 }).eq('id', currentPodcast.id);
                 if (error) throw error;
                 return true;
@@ -11744,11 +11799,24 @@ function toggleCompletion(symbolElement) {
                 brand.textContent = 'LDD ENGLISH';
                 const format = document.createElement('span');
                 format.className = 'ldd-podcast-art-format';
-                format.textContent = 'PODCAST';
+                format.textContent = videoId ? 'VIDEO PODCAST' : 'PODCAST';
                 artTop.append(brand, format);
 
                 const visual = document.createElement('div');
                 visual.className = 'ldd-podcast-art-visual';
+                const videoId = parsePodcastYoutubeId(p.video_url);
+                if (videoId) {
+                    const thumb = document.createElement('img');
+                    thumb.className = 'ldd-podcast-art-thumb';
+                    thumb.src = 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg';
+                    thumb.alt = '';
+                    thumb.loading = 'eager';
+                    thumb.decoding = 'async';
+                    thumb.referrerPolicy = 'no-referrer';
+                    thumb.onerror = function () { thumb.remove(); };
+                    visual.appendChild(thumb);
+                    card.classList.add('ldd-podcast-card--video');
+                }
                 const disc = document.createElement('span');
                 disc.className = 'ldd-podcast-art-disc';
                 disc.textContent = '♫';
@@ -11764,7 +11832,7 @@ function toggleCompletion(symbolElement) {
 
                 const artFooter = document.createElement('div');
                 artFooter.className = 'ldd-podcast-art-footer';
-                artFooter.textContent = 'LISTEN  ·  LEARN  ·  GROW';
+                artFooter.textContent = videoId ? 'WATCH  ·  LISTEN  ·  LEARN' : 'LISTEN  ·  LEARN  ·  GROW';
                 art.append(artTop, visual, artFooter);
 
                 const copy = document.createElement('div');
@@ -11774,7 +11842,9 @@ function toggleCompletion(symbolElement) {
                 title.textContent = String(p.title || 'Podcast');
                 const meta = document.createElement('small');
                 meta.className = 'ldd-podcast-card-meta';
-                meta.textContent = segCount + ' đoạn nghe  ·  Luyện nghe & dictation';
+                meta.textContent = videoId
+                    ? (segCount ? segCount + ' đoạn nghe  ·  Video + dictation' : 'Video YouTube  ·  B1  ·  Chưa có transcript')
+                    : segCount + ' đoạn nghe  ·  Luyện nghe & dictation';
                 copy.append(title, meta);
 
                 card.append(art, copy);
@@ -11862,10 +11932,13 @@ function toggleCompletion(symbolElement) {
             if (isTeacher) {
                 adminTitleInput.value = p.title || '';
                 adminAudioInput.value = p.audio_url || '';
+                adminVideoInput.value = p.video_url || '';
+                adminResourceInput.value = p.resource_url || '';
                 adminPhrasesInput.value = currentPodcast.customPhrases.map(cp => cp.phrase + ' = ' + cp.meaning).join('\n');
                 renderAdminSegments();
             }
 
+            renderPodcastVideo(p);
             podStopAudio();
             if (p.audio_url) {
                 audioEl.src = p.audio_url;
@@ -11874,6 +11947,12 @@ function toggleCompletion(symbolElement) {
             }
 
             const hasSegments = Array.isArray(p.segments) && p.segments.length > 0;
+            const hasVideo = !!parsePodcastYoutubeId(p.video_url);
+            emptyMsg.textContent = hasSegments
+                ? ''
+                : (hasVideo
+                    ? 'Video đã sẵn sàng. Phần transcript và dictation sẽ được mở khi giảng viên bổ sung lời thoại và bản dịch.'
+                    : 'Giảng viên chưa cập nhật nội dung podcast cho phần này.');
             emptyMsg.style.display = hasSegments ? 'none' : 'block';
             studentView.style.display = hasSegments ? '' : 'none';
             if (!hasSegments) return;
@@ -12627,6 +12706,46 @@ function toggleCompletion(symbolElement) {
                 if (url) audioEl.src = url;
                 else audioEl.removeAttribute('src');
                 if (studentView.style.display !== 'none') updateAudioBox();
+            }
+        });
+
+        // Save a validated YouTube URL independently from the direct MP3 source.
+        if (adminVideoSaveBtn) adminVideoSaveBtn.addEventListener('click', async () => {
+            const url = adminVideoInput.value.trim();
+            if (url && !parsePodcastYoutubeId(url)) {
+                adminVideoStatus.textContent = '❌ Link YouTube chưa hợp lệ. Hãy dán link youtube.com hoặc youtu.be.';
+                return;
+            }
+            currentPodcast.video_url = url || null;
+            adminVideoStatus.textContent = 'Đang lưu...';
+            const ok = await savePodcastContent();
+            adminVideoStatus.textContent = ok ? '💾 Đã lưu video YouTube.' : '❌ Lưu thất bại, thử lại.';
+            if (ok) {
+                const row = PODCASTS.find(x => x.id === currentPodcast.id);
+                if (row) row.video_url = currentPodcast.video_url;
+                renderPodcastVideo(currentPodcast);
+            }
+        });
+
+        // Save an optional companion resource over HTTPS only.
+        if (adminResourceSaveBtn) adminResourceSaveBtn.addEventListener('click', async () => {
+            const url = adminResourceInput.value.trim();
+            if (url) {
+                let valid = false;
+                try { valid = new URL(url).protocol === 'https:'; } catch (_) {}
+                if (!valid) {
+                    adminResourceStatus.textContent = '❌ Vui lòng nhập đường dẫn HTTPS hợp lệ.';
+                    return;
+                }
+            }
+            currentPodcast.resource_url = url || null;
+            adminResourceStatus.textContent = 'Đang lưu...';
+            const ok = await savePodcastContent();
+            adminResourceStatus.textContent = ok ? '💾 Đã lưu tài liệu.' : '❌ Lưu thất bại, thử lại.';
+            if (ok) {
+                const row = PODCASTS.find(x => x.id === currentPodcast.id);
+                if (row) row.resource_url = currentPodcast.resource_url;
+                renderPodcastVideo(currentPodcast);
             }
         });
 
