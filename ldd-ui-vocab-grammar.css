@@ -817,3 +817,30 @@ body[data-ldd-web-skin] #grammar-folder-grid .grammar-folder-card.grammar-folder
     #podcast-grid > .ldd-podcast-card { transition:none; }
     #podcast-grid > .ldd-podcast-card:hover { transform:none; }
 }
+
+
+/* Podcast video: responsive YouTube player, independent from direct MP3/dictation controls. */
+.ldd-podcast-video-box { width:min(100%,860px); margin:14px auto 18px; }
+.ldd-podcast-video-frame {
+    position:relative; width:100%; aspect-ratio:16 / 9; overflow:hidden;
+    border:1px solid var(--border,rgba(100,116,139,.22)); border-radius:16px;
+    background:#0b1020; box-shadow:var(--shadow-sm,0 8px 24px rgba(15,23,42,.12));
+}
+.ldd-podcast-video-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.ldd-podcast-resource-link {
+    display:inline-flex; align-items:center; gap:7px; margin-top:10px;
+    color:var(--primary,#4969d8); font-size:.88rem; font-weight:750; text-decoration:none;
+}
+.ldd-podcast-resource-link:hover { text-decoration:underline; }
+#podcast-grid .ldd-podcast-art-visual { overflow:hidden; }
+#podcast-grid .ldd-podcast-art-thumb {
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+    opacity:.72; border-radius:9px;
+}
+#podcast-grid .ldd-podcast-card--video .ldd-podcast-art-disc,
+#podcast-grid .ldd-podcast-card--video .ldd-podcast-waveform { position:relative; z-index:1; }
+@media(max-width:600px) {
+    .ldd-podcast-video-box { margin:10px auto 14px; }
+    .ldd-podcast-video-frame { border-radius:12px; }
+    .ldd-podcast-resource-link { font-size:.82rem; }
+}
