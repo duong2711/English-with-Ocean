@@ -85,7 +85,7 @@ test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => 
   assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
   assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation')"));
   assert.ok(watch.includes('iframe.src = parsed.url'));
-  assert.ok(watch.includes("externalOpen.href = parsed.url"));
+  assert.ok(watch.includes("externalOpen.href = parsed.originalUrl || parsed.url"));
   assert.ok(watch.includes("externalOpen.target = '_blank'"));
   assert.ok(watch.includes('script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích'));
 });
@@ -286,7 +286,7 @@ test('mixed cue scripts skip unanswerable lines without blocking graded progress
 
 test('one visual template spans supported players, with FSOnline remaining view-only', () => {
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /const hasScript = parsed\.provider !== 'fsonline' &&\s*Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
+  assert.match(watch, /const hasScript = !\['fsonline', 'bilibili'\]\.includes\(parsed\.provider\) &&\s*Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
   assert.match(watch, /if \(hasScript \|\| parsed\.provider === 'youtube'\)/);
   assert.match(watch, /await makePlayer\(screen, lesson, showPlaybackError\)/);
   assert.match(watch, /parsed\.provider === 'mp4'/);
