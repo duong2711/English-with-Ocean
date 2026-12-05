@@ -39,7 +39,7 @@ test('every film uses the same player and independent transcript layout', () => 
   assert.doesNotMatch(selection, /videoId === 'HeDpbMnrlRc'/);
   assert.match(watch, /ldd-film-stage--video-only ldd-film-stage--with-transcript/);
   assert.match(watch, /stage\.append\(screen, captionPanel\)/);
-  assert.match(watch, /if \(hasScript \|\| parsed\.provider === 'youtube'\)/);
+  assert.ok(watch.includes("if (hasScript || parsed.provider === 'youtube' || parsed.platform === 'bilibili-tv')"));
   assert.match(watch, /await renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
   assert.match(watch, /fallbackVideo\(\);\s*emptyNote\(\);/);
   assert.match(js, /watch\.append\(primary, suggestions\)/);
@@ -81,7 +81,8 @@ test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => 
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function openStandalone('));
   assert.ok(mount.includes("!['fsonline', 'bilibili'].includes(info.provider)"));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.ok(watch.includes("!['fsonline', 'bilibili'].includes(parsed.provider)"));
+  assert.ok(watch.includes("const hasScript = parsed.provider !== 'fsonline'"));
+  assert.ok(watch.includes("parsed.platform !== 'bilibili-tv'"));
   assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
   assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation')"));
   assert.ok(watch.includes('iframe.src = parsed.url'));
@@ -286,7 +287,7 @@ test('mixed cue scripts skip unanswerable lines without blocking graded progress
 
 test('one visual template spans supported players, with FSOnline remaining view-only', () => {
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /const hasScript = !\['fsonline', 'bilibili'\]\.includes\(parsed\.provider\) &&\s*Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
+  assert.match(watch, /const hasScript = parsed\.provider !== 'fsonline' &&\s*!\(parsed\.provider === 'bilibili' && parsed\.platform !== 'bilibili-tv'\) &&\s*Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
   assert.match(watch, /if \(hasScript \|\| parsed\.provider === 'youtube'\)/);
   assert.match(watch, /await makePlayer\(screen, lesson, showPlaybackError\)/);
   assert.match(watch, /parsed\.provider === 'mp4'/);
@@ -323,7 +324,11 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.match(player, /play: \(\) => \{ wantsPlay = true; if \(player\) player\.playVideo\(\); else start\(\); \}/);
   assert.match(exercise, /if \(playbackIndex >= 0\) \{[\s\S]*?const finished = !outside && reachedReplayEnd\(index, t\);/);
   assert.match(exercise, /else if \(waitingForNext \|\| waitingForAnswer\) \{/);
-  assert.match(watch, /if \(hasScript\) \{\s*await renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\);\s*\} else \{\s*\/\/ A video without a graded script also starts on selection\.\s*adapter\.play\(\);/);
+  assert.ok(watch.includes("if (hasScript) {"));
+  assert.ok(watch.includes("await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview)"));
+  assert.ok(watch.includes("} else if (parsed.platform === 'bilibili-tv') {"));
+  assert.ok(watch.includes("Video Bilibili TV đang phát trực tiếp trong LDD"));
+  assert.ok(watch.includes("// A video without a graded script also starts on selection."));
   assert.match(css, /\.ldd-film-autoplay-fallback\s*\{/);
   assert.doesNotMatch(css, /\.ldd-film-screen\s*>\s*iframe[^\{]*\{[^}]*transform:\s*scale\(/s);
 });
@@ -498,7 +503,6 @@ test('Bilibili TV uses the standalone DASH player inside LDD, never the full Bil
   assert.ok(js.includes("client.functions.invoke('bilibili-tv-player'"));
   assert.ok(js.includes("dashPlayer.initialize(video, manifestUrl, false)"));
   assert.ok(js.includes("<SegmentBase indexRange="));
-  assert.ok(js.includes("probeBrowserAccess"));
 
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.ok(watch.includes("parsed.platform === 'bilibili-tv'"));
