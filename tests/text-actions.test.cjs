@@ -120,7 +120,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261205-media-loading-fix1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261206-bilibili-tv-share2/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
