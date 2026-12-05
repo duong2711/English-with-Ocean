@@ -10,6 +10,7 @@ create table if not exists public.podcast_stage1_completions (
 alter table public.podcast_stage1_completions enable row level security;
 revoke all on table public.podcast_stage1_completions from anon;
 grant select, insert, update on table public.podcast_stage1_completions to authenticated;
+revoke delete on table public.podcast_stage1_completions from anon, authenticated;
 
 drop policy if exists podcast_stage1_completions_select_own on public.podcast_stage1_completions;
 create policy podcast_stage1_completions_select_own
