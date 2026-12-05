@@ -66,7 +66,7 @@ test('opening Phim ảnh first shows all videos and never automatically selects 
 
 test('all YouTube videos without a verified script show source captions or a clear empty state', () => {
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /if \(hasScript \|\| parsed\.provider === 'youtube'\)/);
+  assert.ok(watch.includes("if (hasScript || parsed.provider === 'youtube' || parsed.platform === 'bilibili-tv')"));
   assert.match(watch, /client\.functions\.invoke\('movie-caption-reader'/);
   assert.match(watch, /captionPanel\.append\(transcriptList\)/);
   assert.match(watch, /adapter\.seek\(first\); adapter\.play\(\)/);
@@ -288,7 +288,7 @@ test('mixed cue scripts skip unanswerable lines without blocking graded progress
 test('one visual template spans supported players, with FSOnline remaining view-only', () => {
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.match(watch, /const hasScript = parsed\.provider !== 'fsonline' &&\s*!\(parsed\.provider === 'bilibili' && parsed\.platform !== 'bilibili-tv'\) &&\s*Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
-  assert.match(watch, /if \(hasScript \|\| parsed\.provider === 'youtube'\)/);
+  assert.ok(watch.includes("if (hasScript || parsed.provider === 'youtube' || parsed.platform === 'bilibili-tv')"));
   assert.match(watch, /await makePlayer\(screen, lesson, showPlaybackError\)/);
   assert.match(watch, /parsed\.provider === 'mp4'/);
   assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
