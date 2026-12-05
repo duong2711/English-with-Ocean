@@ -262,6 +262,45 @@ function makeMpd(video, audio, duration) {
     throw new Error('No supported __initialState script found in current page');
   }
   console.log('Serialized state script bytes:', scriptEnd - stateStart);
+  const scriptUrls = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)]
+    .map(match => {
+      try { return new URL(match[1].replace(/&amp;/g, '&'), page.url).href; } catch { return ''; }
+    }).filter(Boolean);
+  const uniqueScriptUrls = [...new Set(scriptUrls)].slice(0, 40);
+  console.log('Frontend script asset paths:', JSON.stringify(uniqueScriptUrls.map(raw => {
+    const url = new URL(raw);
+    return url.hostname + url.pathname;
+  })));
+  const endpointSnippets = [];
+  for (const assetUrl of uniqueScriptUrls) {
+    let asset;
+    try {
+      const response = await fetch(assetUrl, {
+        headers: { 'User-Agent': UA, Referer: VIDEO_PAGE },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) continue;
+      asset = await response.text();
+    } catch { continue; }
+    for (const term of ['intl/gateway', 'playurl', 'playUrl', 'play_url']) {
+      let from = 0;
+      let found = 0;
+      while (found < 3) {
+        const at = asset.toLowerCase().indexOf(term.toLowerCase(), from);
+        if (at < 0) break;
+        endpointSnippets.push({
+          asset: new URL(assetUrl).pathname,
+          term,
+          snippet: asset.slice(Math.max(0, at - 170), Math.min(asset.length, at + 320))
+            .replace(/https?:\\/\\/[^"'\\s]{20,}/g, '[URL]')
+        });
+        from = at + term.length;
+        found++;
+      }
+    }
+    if (endpointSnippets.length >= 24) break;
+  }
+  console.log('Frontend player API references:', JSON.stringify(endpointSnippets.slice(0, 24)));
   const dash = extractDash(html.slice(stateStart, scriptEnd));
   const duration = Number(dash.duration);
   if (!Number.isFinite(duration) || duration <= 0 || duration > 36000) throw new Error('Invalid DASH duration');
