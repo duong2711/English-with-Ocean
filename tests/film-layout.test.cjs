@@ -348,7 +348,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-tv-share2/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-media-loading-fix1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-bilibili-tv-share2/);
 });
 
 
