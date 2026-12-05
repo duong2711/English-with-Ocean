@@ -262,12 +262,14 @@ function makeMpd(video, audio, duration) {
     throw new Error('No supported __initialState script found in current page');
   }
   console.log('Serialized state script bytes:', scriptEnd - stateStart);
-  const scriptUrls = [...html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)]
+  const scriptTags = [...html.matchAll(/<script\\b[^>]*>/gi)].map(match => match[0]);
+  const jsRefs = [...html.matchAll(/(?:src|href)=["']([^"']+\\.m?js(?:[?#][^"']*)?)["']/gi)]
     .map(match => {
       try { return new URL(match[1].replace(/&amp;/g, '&'), page.url).href; } catch { return ''; }
     }).filter(Boolean);
-  const uniqueScriptUrls = [...new Set(scriptUrls)].slice(0, 40);
-  console.log('Frontend script asset paths:', JSON.stringify(uniqueScriptUrls.map(raw => {
+  const uniqueScriptUrls = [...new Set(jsRefs)].slice(0, 80);
+  console.log('HTML script tag count:', scriptTags.length);
+  console.log('HTML JavaScript asset paths:', JSON.stringify(uniqueScriptUrls.map(raw => {
     const url = new URL(raw);
     return url.hostname + url.pathname;
   })));
