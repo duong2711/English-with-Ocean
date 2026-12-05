@@ -791,7 +791,10 @@
       // aligned to each English blank in translation_focus, not guessed from
       // nearby Vietnamese words (which can be a completely different sense).
       const translation = $el('p', 'ldd-film-caption-translation');
-      const viText = String(cue.translation_vi || 'Bản dịch chưa có.');
+      const viText = String(cue.translation_vi || '').trim();
+      // Read-only transcripts without a Vietnamese gloss should not display
+      // a repeated placeholder panel beneath every English subtitle.
+      translation.hidden = !viText;
       const focus = Array.isArray(cue.translation_focus) ? cue.translation_focus :
         (typeof cue.translation_focus === 'string' ? [cue.translation_focus] : []);
       const targets = blanksIn(cue.text);
