@@ -17,6 +17,16 @@ test('Podcast editor keeps YouTube and companion resources separate from MP3', (
   assert.match(core, /resource_url: currentPodcast\.resource_url/);
 });
 
+test('Podcast cards declare the video ID before using it in card labels and thumbnails', () => {
+  const cardStart = core.indexOf("PODCASTS.forEach((p, index) => {");
+  const idDeclaration = core.indexOf("const videoId = parsePodcastYoutubeId(p.video_url);", cardStart);
+  const labelUse = core.indexOf("format.textContent = videoId ?", cardStart);
+  const thumbnailUse = core.indexOf("thumb.src = 'https://i.ytimg.com/vi/' + videoId", cardStart);
+  assert.ok(cardStart >= 0 && idDeclaration > cardStart);
+  assert.ok(labelUse > idDeclaration, 'videoId must exist before setting the format label');
+  assert.ok(thumbnailUse > idDeclaration, 'videoId must exist before constructing the thumbnail');
+});
+
 test('Podcast embeds only validated YouTube IDs using the privacy-enhanced player', () => {
   assert.match(core, /function parsePodcastYoutubeId/);
   assert.match(core, /https:\/\/www\.youtube-nocookie\.com\/embed\//);
