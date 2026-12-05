@@ -113,10 +113,18 @@ function extractDash(script) {
   }
 
   if (root?.type !== 'ObjectExpression') throw new Error('Bilibili TV state object missing');
+  const rootKeys = root.properties.map(item => item.type === 'Property' ? keyOf(item.key) : item.type);
   const prop = root.properties.find(item => item.type === 'Property' && keyOf(item.key) === 'player');
   const player = prop ? evaluateData(prop.value, env) : null;
-  const dash = player?.playUrl?.dash;
+  const playerKeys = player && typeof player === 'object' ? Object.keys(player) : [];
+  const playUrl = player?.playUrl || player?.playurl || player?.playURL;
+  const playUrlKeys = playUrl && typeof playUrl === 'object' ? Object.keys(playUrl) : [];
+  const dash = playUrl?.dash || playUrl?.DASH;
   if (!dash || !Array.isArray(dash.video) || !Array.isArray(dash.audio)) {
+    console.log('State root keys:', JSON.stringify(rootKeys));
+    console.log('Player keys:', JSON.stringify(playerKeys));
+    console.log('Play URL keys:', JSON.stringify(playUrlKeys));
+    console.log('Player shape:', JSON.stringify(player ? Object.fromEntries(Object.entries(player).map(([key,value]) => [key, value && typeof value === 'object' ? Object.keys(value) : typeof value])) : null));
     throw new Error('DASH audio/video arrays missing');
   }
   return dash;
