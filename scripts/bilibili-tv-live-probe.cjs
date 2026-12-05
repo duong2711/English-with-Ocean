@@ -117,13 +117,27 @@ function extractDash(script) {
   const prop = root.properties.find(item => item.type === 'Property' && keyOf(item.key) === 'player');
   const player = prop ? evaluateData(prop.value, env) : null;
   const playerKeys = player && typeof player === 'object' ? Object.keys(player) : [];
-  const playUrl = player?.playUrl || player?.playurl || player?.playURL;
+  const rawPlayUrl = player?.playUrl || player?.playurl || player?.playURL;
+  let playUrl = rawPlayUrl;
+  if (typeof rawPlayUrl === 'string') {
+    try { playUrl = JSON.parse(rawPlayUrl); } catch { playUrl = null; }
+  }
   const playUrlKeys = playUrl && typeof playUrl === 'object' ? Object.keys(playUrl) : [];
   const dash = playUrl?.dash || playUrl?.DASH;
   if (!dash || !Array.isArray(dash.video) || !Array.isArray(dash.audio)) {
+    const rawInfo = typeof rawPlayUrl === 'string' ? {
+      type: 'string', length: rawPlayUrl.length,
+      startsWith: rawPlayUrl.slice(0,1),
+      looksJson: /^[\\s]*[\\[{]/.test(rawPlayUrl),
+      includesDash: /dash/i.test(rawPlayUrl),
+      includesVideo: /video/i.test(rawPlayUrl),
+      includesAudio: /audio/i.test(rawPlayUrl),
+      includesMpd: /mpd|m3u8/i.test(rawPlayUrl)
+    } : { type: typeof rawPlayUrl };
     console.log('State root keys:', JSON.stringify(rootKeys));
     console.log('Player keys:', JSON.stringify(playerKeys));
-    console.log('Play URL keys:', JSON.stringify(playUrlKeys));
+    console.log('Raw playUrl classification:', JSON.stringify(rawInfo));
+    console.log('Parsed playUrl keys:', JSON.stringify(playUrlKeys));
     console.log('Player shape:', JSON.stringify(player ? Object.fromEntries(Object.entries(player).map(([key,value]) => [key, value && typeof value === 'object' ? Object.keys(value) : typeof value])) : null));
     throw new Error('DASH audio/video arrays missing');
   }
