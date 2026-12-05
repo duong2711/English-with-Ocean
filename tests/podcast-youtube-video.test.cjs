@@ -6,41 +6,56 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const core = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
+const audioCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'podcast_youtube_support_20261205.sql'), 'utf8');
+const edge = fs.readFileSync(path.join(root, 'supabase/functions/podcast-synthesize/index.ts'), 'utf8');
 
-test('Podcast editor keeps YouTube and companion resources separate from MP3', () => {
-  assert.match(html, /podcast-admin-video-input/);
-  assert.match(html, /podcast-admin-resource-input/);
-  assert.match(html, /podcast-video-frame/);
+test('YouTube source is never rendered as a video; podcast detail keeps the shared MP3 player', () => {
+  assert.match(html, /id="podcast-player"[^>]*controls/);
+  assert.match(html, /id="podcast-audio-box"/);
+  assert.doesNotMatch(html, /podcast-video-frame|podcast-video-box/);
+  assert.doesNotMatch(core, /youtube-nocookie\.com\/embed\//);
+  assert.match(core, /audioEl\.src = p\.audio_url/);
+});
+
+test('Podcast cards use the same audio-podcast cover and metadata style for every source', () => {
+  assert.match(core, /format\.textContent = 'PODCAST'/);
+  assert.match(core, /LISTEN\s+·\s+LEARN\s+·\s+GROW/);
+  assert.doesNotMatch(core, /VIDEO PODCAST|WATCH\s+·\s+LISTEN|hqdefault\.jpg/);
+});
+
+test('The native podcast audio bar retains full-width controls and existing dictation synchronization', () => {
+  assert.match(audioCss, /\.pod-audio-box audio\s*\{[^}]*width:\s*100%/s);
+  assert.match(core, /function updateAudioBox\(\)/);
+  assert.match(core, /podChunkStartSec\(chunk\)/);
+  assert.match(core, /podPlayCurrentSegment\(\)/);
+});
+
+test('The YouTube URL remains a validated teacher-only source reference, not a playback element', () => {
+  assert.match(html, /Nguồn YouTube \(chỉ dùng để soạn script, không phát video\)/);
+  assert.match(core, /function parsePodcastYoutubeId/);
+  assert.match(core, /\^\[A-Za-z0-9_-\]\{11\}\$/);
   assert.match(core, /video_url: currentPodcast\.video_url/);
   assert.match(core, /resource_url: currentPodcast\.resource_url/);
 });
 
-test('Podcast cards declare the video ID before using it in card labels and thumbnails', () => {
-  const cardStart = core.indexOf("PODCASTS.forEach((p, index) => {");
-  const idDeclaration = core.indexOf("const videoId = parsePodcastYoutubeId(p.video_url);", cardStart);
-  const labelUse = core.indexOf("format.textContent = videoId ?", cardStart);
-  const thumbnailUse = core.indexOf("thumb.src = 'https://i.ytimg.com/vi/' + videoId", cardStart);
-  assert.ok(cardStart >= 0 && idDeclaration > cardStart);
-  assert.ok(labelUse > idDeclaration, 'videoId must exist before setting the format label');
-  assert.ok(thumbnailUse > idDeclaration, 'videoId must exist before constructing the thumbnail');
+test('Podcast 16 automatically requests a single MP3 synthesis when the teacher opens the prepared script', () => {
+  assert.match(core, /const podcastAudioAutoStarted = new Set\(\)/);
+  assert.match(core, /podcastId === 16/);
+  assert.match(core, /!String\(p\.audio_url \|\| ''\)\.trim\(\)/);
+  assert.match(core, /adminGenerateAudioBtn\.click\(\)/);
 });
 
-test('Podcast embeds only validated YouTube IDs using the privacy-enhanced player', () => {
-  assert.match(core, /function parsePodcastYoutubeId/);
-  assert.match(core, /https:\/\/www\.youtube-nocookie\.com\/embed\//);
-  assert.match(core, /\^\[A-Za-z0-9_-\]\{11\}\$/);
-  assert.match(core, /Video đã sẵn sàng/);
+test('MP3 generation remains protected by teacher authentication and Azure F0 checks', () => {
+  assert.match(edge, /TEACHERS\.has\(user\.email\.toLowerCase\(\)\)/);
+  assert.match(edge, /SPEECH_TIER!==["']F0["']/);
+  assert.match(edge, /SPEECH_ENABLED/);
+  assert.match(edge, /contentType:"audio\/mpeg"/);
+  assert.match(edge, /audio_url:audioUrl,segments:timedSegments/);
+  assert.match(edge, /eq\("video_url",SOURCE_VIDEO\)/);
 });
 
-test('Podcast video player and thumbnail are responsive', () => {
-  assert.match(css, /\.ldd-podcast-video-frame/);
-  assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
-  assert.match(css, /\.ldd-podcast-art-thumb/);
-});
-
-test('Database migration adds optional fields without changing existing MP3 data', () => {
+test('Database migration adds source metadata without replacing existing audio URLs', () => {
   assert.match(migration, /add column if not exists video_url text/i);
   assert.match(migration, /add column if not exists resource_url text/i);
   assert.doesNotMatch(migration, /update public\.podcast_content\s+set\s+audio_url/i);
