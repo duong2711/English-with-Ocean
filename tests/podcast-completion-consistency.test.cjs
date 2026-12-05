@@ -26,3 +26,10 @@ test('Existing Stage 2 progress remains valid proof of Stage 1 completion', () =
   assert.match(fast, /Number\(row\.stage\)\s*===\s*2/);
   assert.match(today, /Number\(row\.stage\)\s*!==\s*2/);
 });
+
+
+test('Podcast completion ratio parser uses a valid numeric regular expression', () => {
+  const line = fast.split('\n').find(value => value.includes('.match(') && value.includes('Giai đoạn 1'));
+  assert.ok(line);
+  assert.match(line, /\.match\(\/\(\d\+\)/);
+});
