@@ -298,10 +298,18 @@ function makeMpd(video, audio, duration) {
         searchFrom = at + 7;
       }
       console.log('Player bundle playurl contexts:', JSON.stringify(allPlayUrlHits));
-      const apiCalls = [...asset.matchAll(/\\.api\\.(?:get|post|put|delete)\\((.{0,260})/g)]
-        .slice(0, 80).map(match => match[0]);
+      const apiCalls = [];
+      for (const method of ['.api.get(', '.api.post(', '.api.put(', '.api.delete(']) {
+        let from = 0;
+        while (apiCalls.length < 100) {
+          const at = asset.indexOf(method, from);
+          if (at < 0) break;
+          apiCalls.push(asset.slice(at, Math.min(asset.length, at + 280)));
+          from = at + method.length;
+        }
+      }
       console.log('Player bundle API method calls:', JSON.stringify(apiCalls));
-      const routeStrings = [...asset.matchAll(/["'`]([^"'\\`]{1,120})["'`]/g)]
+      const routeStrings = [...asset.matchAll(/"([^"]{1,120})"/g)]
         .map(match => match[1])
         .filter(value => value.includes('/') && /video|play|ugc|ogv|media|season|page/i.test(value));
       console.log('Player bundle route-like strings:', JSON.stringify([...new Set(routeStrings)].slice(0, 120)));
