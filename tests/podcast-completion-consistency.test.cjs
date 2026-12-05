@@ -86,3 +86,14 @@ test('Revised podcast transcript can use a separate progress-index namespace', (
   assert.ok(core.includes('const storedProgressIndex = Number(seg.progress_index)'));
   assert.ok(core.includes('index: progressIndex'));
 });
+
+
+test('Every Podcast segment has exactly four blanks, including custom-phrase segments', () => {
+  assert.match(core, /const BLANKS_PER_SEGMENT = 4/);
+  assert.match(core, /function podBlanksTargetForChunk\\(totalWords\\)\\s*\\{\\s*return BLANKS_PER_SEGMENT;/);
+  assert.match(core, /function podAppendRandomWordBlanks\\(lines, slotsNeeded, seedText\\)/);
+  assert.match(core, /takeWeighted\\(hardPool\\);\\s*takeWeighted\\(easyPool\\);\\s*takeWeighted\\(shortPool\\);/);
+  assert.match(core, /if \\(selectedPhraseCount >= target\\) break/);
+  assert.match(core, /podAppendRandomWordBlanks\\(lines, target - selectedPhraseCount, seedText\\)/);
+  assert.match(core, /function podPickChunkBlanks\\(chunk\\)[\\s\\S]*?podAppendRandomWordBlanks\\(lines, podBlanksTargetForChunk\\(totalWords\\), seedText\\)/);
+});
