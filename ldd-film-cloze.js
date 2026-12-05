@@ -742,12 +742,21 @@
     raw.forEach((cue, idx) => {
       const item = $el('li', 'ldd-film-caption-item ldd-film-caption-exercise');
       const heading = $el('div', 'ldd-film-caption-line-heading');
+      const previous = button('← Câu trước', 'ldd-film-caption-previous');
+      previous.title = 'Phát lại câu liền trước câu ' + (idx + 1);
+      previous.setAttribute('aria-label', 'Về câu trước câu ' + (idx + 1));
+      previous.disabled = idx === 0;
+      previous.addEventListener('click', () => {
+        if (idx > 0) playCue(idx - 1, true);
+      });
       const seek = button('▶ Nghe lại · ' + padTime(Number(cue.start)), 'ldd-film-caption-seek');
       seek.title = 'Nghe lại câu ' + (idx + 1) + ' (khoảng đệm tự điều chỉnh theo câu trước và sau)';
       seek.setAttribute('aria-label', 'Nghe lại câu ' + (idx + 1));
       seek.addEventListener('click', () => playCue(idx));
       const number = $el('span', 'ldd-film-caption-number', 'Câu ' + (idx + 1));
-      heading.append(number, seek);
+      const playControls = $el('div', 'ldd-film-caption-play-controls');
+      playControls.append(previous, seek);
+      heading.append(number, playControls);
 
       const sentence = $el('div', 'ldd-film-caption-sentence');
       const parts = String(cue.text || '').split(/\{([^{}]+)\}/g);
@@ -939,7 +948,7 @@
 
       item.append(heading, sentence, translation, actionRow, feedback);
       list.append(item);
-      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, fields });
+      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, fields });
     });
 
     // A script with no cloze targets is still a valid read-only transcript.
@@ -984,6 +993,7 @@
         row.item.classList.toggle('is-locked', locked);
         row.item.classList.toggle('is-next', idx === gateIndex);
         row.seek.disabled = locked;
+        row.previous.disabled = locked || idx === 0;
         row.fields.forEach(({ input, key, check, hint }) => {
           if (answers.has(key)) return;
           const enabled = idx === gateIndex && !awaitingContinue;
@@ -1038,7 +1048,7 @@
         target >= duration - 0.05 && time >= duration - 0.35 &&
         adapter.isPlaying?.() === false;
     };
-    playCue = idx => {
+    playCue = (idx, forceSingle = false) => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
       // Only teachers can preview future segments without unlocking their answers.
       // Students must still complete each line in order.
@@ -1048,7 +1058,7 @@
         continueButton.focus();
         return;
       }
-      if (isComplete(idx)) {
+      if (isComplete(idx) && !forceSingle) {
         // Replaying an already answered line is continuous playback: do not
         // stop again at completed blanks, only at the earliest unfinished one.
         playbackIndex = -1;

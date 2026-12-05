@@ -126,7 +126,7 @@
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261115-five-choices1');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261025-valid2');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1');
-        ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261205-film-replay-gap3');
+        ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261205-film-prev-cue1');
         ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261201-shared-marks1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
         ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1');
@@ -154,7 +154,7 @@
         ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
         ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261204-thumbnail-eager1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261029-transcript-import1');
-        ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261205-film-replay-gap3');
+        ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261205-film-prev-cue1');
         ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261201-shared-marks1');
         ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261201-shared-marks3');
         ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');

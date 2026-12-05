@@ -724,6 +724,22 @@
   display:flex;align-items:center;justify-content:space-between;
   gap:8px;min-width:0;margin-bottom:8px;
 }
+#tab-giai-tri .ldd-film-caption-play-controls {
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;
+}
+#tab-giai-tri .ldd-film-caption-previous {
+  font:inherit;font-size:12px;font-weight:750;
+  padding:5px 8px;min-height:30px;white-space:nowrap;
+  border:1px solid var(--border,#d5dee3);border-radius:9px;
+  background:var(--surface-2,#f1f5f7);color:var(--text,#344b60);
+  cursor:pointer;
+}
+#tab-giai-tri .ldd-film-caption-previous:focus-visible {
+  outline:2px solid #0c8a78;outline-offset:2px;
+}
+#tab-giai-tri .ldd-film-caption-previous[disabled] {
+  cursor:not-allowed;opacity:.48;
+}
 #tab-giai-tri .ldd-film-caption-number {
   font-size:11.5px;font-weight:750;color:var(--text-muted,#6b7c8d);
 }
