@@ -26,7 +26,7 @@ test('Podcast status does not use device-local completion flags', () => {
 
 test('Existing Stage 2 progress remains valid proof of Stage 1 completion', () => {
   assert.match(fast, /Number\(row\.stage\)\s*===\s*2/);
-  assert.match(today, /Number\(row\.stage\)\s*!==\s*2/);
+  assert.match(today, /Number\(row\.stage\)\s*===\s*2/);
 });
 
 
