@@ -485,6 +485,10 @@
         : 'Thư viện chưa có video. Giáo viên có thể dán link YouTube hoặc Facebook để thêm.';
 
       const catalog = [];
+      const playlistNameOf = item => safeText(item.playlist_name) ||
+        filmTiming?.seriesMetaForTitle(item.title)?.playlist_name || '';
+      const playlistPositionOf = item => Number(item.playlist_position || 0) ||
+        Number(filmTiming?.seriesMetaForTitle(item.title)?.playlist_position || 0);
       const seen = new Set();
       const put = lesson => {
         if (!lesson?.video_url) return;
@@ -560,10 +564,10 @@
         playerWrap.classList.remove('ldd-film-paused');
         recList.replaceChildren();
         const current = providerOf(lesson.video_url).url;
-        const playlistName = safeText(lesson.playlist_name);
+        const playlistName = playlistNameOf(lesson);
         const siblings = playlistName
-          ? catalog.filter(item => safeText(item.playlist_name) === playlistName)
-            .sort((a, b) => Number(a.playlist_position || 0) - Number(b.playlist_position || 0))
+          ? catalog.filter(item => playlistNameOf(item) === playlistName)
+            .sort((a, b) => playlistPositionOf(a) - playlistPositionOf(b))
           : [];
         const related = siblings.length ? siblings : catalog;
         const other = related.filter(item => providerOf(item.video_url)?.url !== current);
@@ -620,7 +624,7 @@
       const playlistGroups = new Map();
       const standaloneFilms = [];
       catalog.forEach(item => {
-        const playlistName = safeText(item.playlist_name);
+        const playlistName = playlistNameOf(item);
         if (!playlistName) { standaloneFilms.push(item); return; }
         if (!playlistGroups.has(playlistName)) playlistGroups.set(playlistName, []);
         playlistGroups.get(playlistName).push(item);
@@ -1738,6 +1742,20 @@
     fresh.value = '';
     existing.append(fresh);
     const editable = lessons || [];
+    const episodePreset = $el('select', 'ldd-film-series-episode-preset');
+    const episodePrompt = $el('option', '', 'Tạo nhanh tập Fresh Off the Boat · Season 1');
+    episodePrompt.value = '';
+    episodePreset.append(episodePrompt);
+    [
+      { episode: 2, label: 'Episode 2 — Home Sweet Home-School' },
+      { episode: 3, label: 'Episode 3 — The Shunning' },
+      { episode: 4, label: 'Episode 4 — Success Perm' }
+    ].forEach(item => {
+      const option = $el('option', '', item.label);
+      option.value = String(item.episode);
+      episodePreset.append(option);
+    });
+
     editable.forEach(m => {
       const option = $el('option', '', 'Chỉnh sửa: ' + m.title);
       option.value = String(m.id);
@@ -2206,7 +2224,8 @@
               .eq('id', Number(existing.value)).eq('video_url', info.url)
           : await client.from('movie_lessons').insert({
               title: title.value.trim(), video_url: info.url, provider: info.provider,
-              thumbnail_url: info.thumbnail || null, segments: withTranslations, created_by: auth.user.id
+              thumbnail_url: info.thumbnail || null, segments: withTranslations, created_by: auth.user.id,
+              ...(filmTiming?.seriesMetaForTitle(title.value) || {})
             });
         if (error) throw error;
         notice.textContent = 'Đã lưu trên website.';
@@ -2214,6 +2233,40 @@
       } catch (error) {
         notice.textContent = 'Không lưu được: ' + (error.message || 'Lỗi mạng');
       } finally { save.disabled = false; }
+    });
+    episodePreset.addEventListener('change', () => {
+      const episode = Number(episodePreset.value);
+      const titles = {
+        2: 'Home Sweet Home-School',
+        3: 'The Shunning',
+        4: 'Success Perm'
+      };
+      if (!titles[episode]) return;
+
+      existing.value = '';
+      title.value = 'Fresh off the boat ep ' + episode + ' season 1 — ' + titles[episode];
+      title.readOnly = false;
+      link.value = '';
+      link.readOnly = false;
+      updateTranscriptSiteLink();
+      captions.value = '';
+      translations.value = '';
+      copiedTranscript.value = '';
+      copiedDuration.value = '';
+      generated = null;
+      generatedCaption = '';
+      generatedTranslation = '';
+      pendingAudioReview = false;
+      verifiedCheckbox.checked = false;
+      timingConfirm.checked = false;
+      renameSave.hidden = true;
+      saveDraft.hidden = true;
+      save.textContent = 'Lưu video / script';
+      scriptDetails.open = true;
+      noticePreview();
+      notice.textContent = 'Mẫu Episode ' + episode +
+        ' đã sẵn sàng. Dán link video vào ô phía trên; có thể thêm phụ đề và timestamp sau.';
+      link.focus();
     });
     const description = $el('p', 'ldd-film-editor-help',
       'Với video đã đăng, bạn có thể đổi tên riêng bằng nút “Lưu tên video”; không cần kiểm tra lại script. Link, thumbnail và bài làm học viên được giữ nguyên.');
@@ -2233,6 +2286,7 @@
     scriptDetails.append(scriptSummary, scriptFields);
     form.append(
       $el('label', '', 'Chọn video / thao tác'), existing,
+      $el('label', '', 'Tạo nhanh tập trong playlist Fresh Off the Boat Season 1'), episodePreset,
       titleLabel, titleRow, titleNotice, scriptDetails
     );
     wrap.append(toggle, form);
