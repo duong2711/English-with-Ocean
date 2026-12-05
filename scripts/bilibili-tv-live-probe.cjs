@@ -270,6 +270,11 @@ function makeMpd(video, audio, duration) {
   console.log('CDN Range/CORS video:', JSON.stringify(videoProbe));
   console.log('CDN Range/CORS audio:', JSON.stringify(audioProbe));
 
+  if (process.env.SKIP_BROWSER === '1') {
+    console.log('BILIBILI_TV_METADATA_AND_CORS_OK');
+    return;
+  }
+
   const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     const context = await browser.newContext({ ignoreHTTPSErrors: false });
