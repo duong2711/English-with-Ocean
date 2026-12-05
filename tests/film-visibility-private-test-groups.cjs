@@ -54,5 +54,5 @@ test('grouped teacher layout is responsive, and new assets are cache-busted', ()
   assert.match(boot, /ldd-ctest-student-groups\.css\?v=20261116-grouped1/);
   assert.match(boot, /ldd-film-cloze\.js\?v=20261205-fsonline-viewonly1/);
   assert.match(page, /scriptphonetics\.js\?v=20261205-diligence-realtime1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-auto-motion-fix1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-fsonline-viewonly1/);
 });
