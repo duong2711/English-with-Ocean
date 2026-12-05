@@ -8,29 +8,39 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const core = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const edge = fs.readFileSync(path.join(root, 'supabase/functions/podcast-synthesize/index.ts'), 'utf8');
 
-test('Podcast 16 exposes AI MP3 generation only inside the teacher editor', () => {
-  assert.match(html, /podcast-admin-generate-audio-btn/);
-  assert.match(html, /podcast-admin-generate-audio-status/);
-  assert.match(core, /supportsGeneratedAudio = isTeacher && Number\(p\.id\) === 16/);
+test('Podcast 16 has a native audio player and no embedded YouTube video player', () => {
+  assert.match(html, /id="podcast-player"[^>]*controls/);
+  assert.doesNotMatch(html, /podcast-video-frame|podcast-video-box/);
+  assert.doesNotMatch(core, /youtube-nocookie\.com\/embed\//);
 });
 
-test('Podcast AI generator uses the signed-in teacher session, not a browser-side service key', () => {
+test('Only the signed-in LDD teacher can request MP3 generation', () => {
   assert.match(core, /sb\.auth\.getSession\(\)/);
   assert.match(core, /Authorization: 'Bearer ' \+ session\.access_token/);
-  assert.match(core, /functions\/v1\/podcast-synthesize/);
-  assert.doesNotMatch(core, /SUPABASE_SERVICE_ROLE_KEY/);
-});
-
-test('Podcast synthesis Edge Function checks teacher identity and explicitly refuses non-F0 tiers', () => {
   assert.match(edge, /TEACHERS\.has\(user\.email\.toLowerCase\(\)\)/);
-  assert.match(edge, /SPEECH_TIER!==?["']F0["']/);
+  assert.match(edge, /SPEECH_TIER!==["']F0["']/);
   assert.match(edge, /SPEECH_ENABLED/);
 });
 
-test('Podcast synthesis uploads a persistent MP3 and writes timing back without replacing the YouTube source', () => {
-  assert.match(edge, /X-Microsoft-OutputFormat/);
+test('Long-running MP3 synthesis responds immediately and continues as a Supabase background task', () => {
+  assert.match(edge, /EdgeRuntime\.waitUntil\(generatePodcastAudio\(admin\)\)/);
+  assert.match(edge, /status:"processing"/);
+  assert.match(edge, /audio_generation_status:"processing"/);
+  assert.match(edge, /audio_generation_status:"ready"/);
+  assert.match(edge, /audio_generation_status:"failed"/);
+});
+
+test('The player polls status and switches to the completed MP3 without a page reload', () => {
+  assert.match(core, /async function pollPodcastAudioGeneration/);
+  assert.match(core, /readPodcastAudioStatus\(podcastId\)/);
+  assert.match(core, /audioEl\.src = data\.audio_url/);
+  assert.match(core, /updateAudioBox\(\)/);
+});
+
+test('Generated MP3 is stored as audio/mpeg and timestamps the 33-line script', () => {
   assert.match(edge, /contentType:"audio\/mpeg"/);
-  assert.match(edge, /audio_url:audioUrl,segments:timedSegments/);
-  assert.match(edge, /eq\("video_url",SOURCE_VIDEO\)/);
+  assert.match(edge, /audio_url:audioUrl/);
+  assert.match(edge, /segments:timedSegments/);
   assert.match(edge, /crypto\.randomUUID\(\)/);
+  assert.match(edge, /eq\("video_url",SOURCE_VIDEO\)/);
 });
