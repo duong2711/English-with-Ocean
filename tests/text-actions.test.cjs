@@ -163,7 +163,7 @@ test('comic and exam word-click modules use the shared three-action menu',()=>{
  assert.match(exam,/window\.LDDTextActions\?\.presentWordElement\?\.\(el\)/);
  assert.equal((comic.match(/window\.LDDTextActions\?\.presentWordElement\?\.\(word\)/g)||[]).length,2);
  assert.match(page,/ldd-exam-word-lookup\.js\?v=20261122-universal-three-actions1/);
- assert.match(boot,/ldd-entertainment\.js\?v=20261204-thumbnail-eager1/);
+ assert.match(boot,/ldd-entertainment\.js\?v=20261205-comic-session-storage1/);
 });
 
 test('fallback notes never leak between two accounts sharing one device',()=>{
