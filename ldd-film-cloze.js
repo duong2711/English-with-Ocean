@@ -743,7 +743,7 @@
       const item = $el('li', 'ldd-film-caption-item ldd-film-caption-exercise');
       const heading = $el('div', 'ldd-film-caption-line-heading');
       const seek = button('▶ Nghe lại · ' + padTime(Number(cue.start)), 'ldd-film-caption-seek');
-      seek.title = 'Nghe lại câu ' + (idx + 1) + ' (dư 1 giây trước và sau)';
+      seek.title = 'Nghe lại câu ' + (idx + 1) + ' (khoảng đệm tự điều chỉnh theo câu trước và sau)';
       seek.setAttribute('aria-label', 'Nghe lại câu ' + (idx + 1));
       seek.addEventListener('click', () => playCue(idx));
       const number = $el('span', 'ldd-film-caption-number', 'Câu ' + (idx + 1));
@@ -997,23 +997,37 @@
       if (seq !== generation || idx < 0 || idx >= items.length) return;
       activateCue(idx, true);
     };
-    // Apply one-second padding at both ends to every script cue at playback
-    // time. Keep stored timestamps, answer indices and progress unchanged.
+    // Keep one second of context when captions are far apart. For nearby
+    // captions, shrink the replay padding to the available silence (up to 0.4s)
+    // so replay starts promptly and does not run into the neighboring line.
+    // Stored timestamps, answer indices and student progress stay unchanged.
     const CUE_PADDING_SECONDS = 1;
-    const replayStartOf = idx => Math.max(0, items[idx].start - CUE_PADDING_SECONDS);
-    // When consecutive cues touch or overlap after padding, repeat at most
-    // the tiny boundary needed to give the next unanswered cue its full
-    // one-second lead-in. Otherwise resume naturally without jumping.
-    const resumeFrom = () => gateIndex >= 0
-      ? Math.min(resumeAt, replayStartOf(gateIndex))
-      : resumeAt;
+    const SHORT_GAP_THRESHOLD_SECONDS = 2;
+    const SHORT_GAP_PADDING_SECONDS = 0.4;
+    const paddingForGap = gap => Number.isFinite(gap) && gap < SHORT_GAP_THRESHOLD_SECONDS
+      ? Math.min(SHORT_GAP_PADDING_SECONDS, Math.max(0, gap / 2))
+      : CUE_PADDING_SECONDS;
+    const replayStartOf = idx => {
+      const previous = items[idx - 1];
+      const gapBefore = previous ? items[idx].start - previous.end : Infinity;
+      return Math.max(0, items[idx].start - paddingForGap(gapBefore));
+    };
+    // If the next cue is close, end this replay before it; when cues touch or
+    // overlap there is no extra tail padding to avoid replaying the next line.
     const replayEndOf = idx => {
-      const padded = items[idx].end + CUE_PADDING_SECONDS;
+      const next = items[idx + 1];
+      const gapAfter = next ? next.start - items[idx].end : Infinity;
+      const padded = items[idx].end + paddingForGap(gapAfter);
       const duration = Number(adapter.getDuration?.());
       return Number.isFinite(duration) && duration > 0
         ? Math.min(padded, duration)
         : padded;
     };
+    // Resume before the next unanswered cue only when that cue is close;
+    // otherwise leave all intervening dialogue and music untouched.
+    const resumeFrom = () => gateIndex >= 0
+      ? Math.min(resumeAt, replayStartOf(gateIndex))
+      : resumeAt;
     const reachedReplayEnd = (idx, time) => {
       const target = replayEndOf(idx);
       if (time >= target - 0.055) return true;
@@ -1048,7 +1062,7 @@
           adapter.seek(replayStartOf(idx));
           adapter.play();
           state.textContent = gateIndex >= 0
-            ? 'Đang phát từ 1 giây trước câu đã chọn, đến câu chưa điền tiếp theo.'
+            ? 'Đang phát từ trước câu đã chọn, đến câu chưa điền tiếp theo.'
             : 'Các ô trống đều đã hoàn thành. Video sẽ phát liền mạch.';
         } catch (_) {
           state.textContent = 'Không phát lại được. Hãy thử nút Nghe lại.';
@@ -1066,8 +1080,7 @@
         adapter.pause();
         adapter.seek(replayStartTime);
         adapter.play();
-        state.textContent = 'Đang nghe từ 1 giây trước câu ' +
-          (idx + 1) + '. Video dừng sau câu 1 giây để bạn điền từ.';
+        state.textContent = 'Đang nghe lại câu ' + (idx + 1) + '. Video dừng ở cuối câu để bạn điền từ.';
       } catch (_) {
         playbackIndex = -1;
         state.textContent = 'Không phát lại được câu này. Hãy thử nút Nghe lại.';
