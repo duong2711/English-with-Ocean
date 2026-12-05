@@ -12779,7 +12779,7 @@ function toggleCompletion(symbolElement) {
                 adminGenerateAudioStatus.textContent = '✅ Đã tạo MP3 (' +
                     Math.floor(Number(result.duration_seconds || 0) / 60) + ':' +
                     String(Number(result.duration_seconds || 0) % 60).padStart(2, '0') +
-                    '), đồng bộ ' + (Array.isArray(result.segments) ? result.segments.length : Number(result.segments || currentPodcast.segments.length)) + ' câu. Giọng Azure Neural Jenny (F0).';
+                    '), đồng bộ ' + (Array.isArray(result.segments) ? result.segments.length : Number(result.segments || currentPodcast.segments.length)) + ' câu. Giọng Azure Neural Sonia (Anh-Anh, F0).';
                 adminGenerateAudioBtn.textContent = '✅ Audio đã sẵn sàng';
                 adminGenerateAudioBtn.disabled = true;
             } catch (error) {
