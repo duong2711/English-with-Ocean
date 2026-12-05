@@ -11219,6 +11219,8 @@ function toggleCompletion(symbolElement) {
         const adminAudioInput   = document.getElementById('podcast-admin-audio-input');
         const adminAudioSaveBtn = document.getElementById('podcast-admin-audio-save-btn');
         const adminAudioStatus  = document.getElementById('podcast-admin-audio-status');
+        const adminGenerateAudioBtn = document.getElementById('podcast-admin-generate-audio-btn');
+        const adminGenerateAudioStatus = document.getElementById('podcast-admin-generate-audio-status');
         const adminVideoInput   = document.getElementById('podcast-admin-video-input');
         const adminVideoSaveBtn = document.getElementById('podcast-admin-video-save-btn');
         const adminVideoStatus  = document.getElementById('podcast-admin-video-status');
@@ -11920,6 +11922,19 @@ function toggleCompletion(symbolElement) {
             detailView.style.display = '';
             deleteBtn.style.display = isTeacher ? '' : 'none';
             adminBar.style.display = isTeacher ? '' : 'none';
+            if (adminGenerateAudioBtn) {
+                const supportsGeneratedAudio = isTeacher && Number(p.id) === 16;
+                adminGenerateAudioBtn.style.display = supportsGeneratedAudio ? '' : 'none';
+                adminGenerateAudioBtn.disabled = !supportsGeneratedAudio || !!String(p.audio_url || '').trim() || !Array.isArray(p.segments) || !p.segments.length;
+                adminGenerateAudioBtn.textContent = p.audio_url ? '✅ Audio đã sẵn sàng' : '🎙️ Tạo audio MP3 từ script';
+            }
+            if (adminGenerateAudioStatus) {
+                adminGenerateAudioStatus.textContent = (Number(p.id) === 16 && p.audio_url)
+                    ? 'Audio MP3 đã được lưu và sẵn sàng phát.'
+                    : (Number(p.id) === 16 && (!Array.isArray(p.segments) || !p.segments.length)
+                        ? 'Hãy lưu script B1 trước khi tạo audio.'
+                        : '');
+            }
 
             // [MỚI] Mở podcast MỚI thì luôn reset panel "Luyện tập dịch cụm từ" về trạng thái ẩn
             // ban đầu (tránh còn hiện trạng thái luyện tập dở của podcast đã xem trước đó).
@@ -12706,6 +12721,70 @@ function toggleCompletion(symbolElement) {
                 if (url) audioEl.src = url;
                 else audioEl.removeAttribute('src');
                 if (studentView.style.display !== 'none') updateAudioBox();
+            }
+        });
+
+        // Generate a persistent MP3 from the LDD-authored script. The Edge Function verifies
+        // the signed-in teacher and refuses to use any Azure tier other than F0.
+        if (adminGenerateAudioBtn) adminGenerateAudioBtn.addEventListener('click', async () => {
+            if (!isTeacher || !currentPodcast || Number(currentPodcast.id) !== 16) return;
+            if (!Array.isArray(currentPodcast.segments) || !currentPodcast.segments.length) {
+                if (adminGenerateAudioStatus) adminGenerateAudioStatus.textContent = '❌ Chưa có script để tạo audio.';
+                return;
+            }
+            if (String(currentPodcast.audio_url || '').trim()) {
+                if (adminGenerateAudioStatus) adminGenerateAudioStatus.textContent = 'Audio của podcast này đã tồn tại.';
+                adminGenerateAudioBtn.disabled = true;
+                return;
+            }
+            adminGenerateAudioBtn.disabled = true;
+            adminGenerateAudioStatus.textContent = 'Đang tạo giọng đọc B1 và MP3... Không đóng trang trong lúc này.';
+            try {
+                const sessionResult = await sb.auth.getSession();
+                const session = sessionResult && sessionResult.data && sessionResult.data.session;
+                if (sessionResult.error || !session || !session.access_token) {
+                    throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại bằng tài khoản giảng viên.');
+                }
+                const response = await fetch(SUPABASE_URL + '/functions/v1/podcast-synthesize', {
+                    method: 'POST',
+                    headers: {
+                        apikey: SUPABASE_ANON_KEY,
+                        Authorization: 'Bearer ' + session.access_token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ podcast_id: Number(currentPodcast.id) })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.ok) {
+                    throw new Error(result.error || ('Tạo audio thất bại (HTTP ' + response.status + ').'));
+                }
+                currentPodcast.audio_url = result.audio_url;
+                if (Array.isArray(result.segments)) currentPodcast.segments = result.segments;
+                adminAudioInput.value = result.audio_url;
+                adminAudioStatus.textContent = '💾 Audio MP3 đã được lưu.';
+                const saved = PODCASTS.find(item => Number(item.id) === Number(currentPodcast.id));
+                if (saved) {
+                    saved.audio_url = result.audio_url;
+                    if (Array.isArray(result.segments)) saved.segments = result.segments;
+                }
+                podStopAudio();
+                audioEl.src = result.audio_url;
+                audioEl.load();
+                currentSegments = podGroupIntoChunks(podPrepareLines(currentPodcast.segments));
+                currentSegIndex = Math.min(currentSegIndex, Math.max(0, currentSegments.length - 1));
+                recomputeStage1Done();
+                renderStageButtons();
+                renderSegment();
+                updateAudioBox();
+                adminGenerateAudioStatus.textContent = '✅ Đã tạo MP3 (' +
+                    Math.floor(Number(result.duration_seconds || 0) / 60) + ':' +
+                    String(Number(result.duration_seconds || 0) % 60).padStart(2, '0') +
+                    '), đồng bộ ' + Number(result.segments || currentPodcast.segments.length) + ' câu. Giọng Azure Neural Jenny (F0).';
+                adminGenerateAudioBtn.textContent = '✅ Audio đã sẵn sàng';
+                adminGenerateAudioBtn.disabled = true;
+            } catch (error) {
+                adminGenerateAudioStatus.textContent = '❌ ' + String(error && error.message ? error.message : error);
+                adminGenerateAudioBtn.disabled = false;
             }
         });
 
