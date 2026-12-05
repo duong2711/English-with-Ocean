@@ -2629,7 +2629,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     .eq('user_id', currentUserId)
                     .select('user_id');
                 if (scoreSyncError) throw scoreSyncError;
-                leaderboardSynced = !!(updatedScoreRows && updatedScoreRows.length);
+                leaderboardSynced = isTeacher || !!(updatedScoreRows && updatedScoreRows.length);
             } catch (scoreSyncError) {
                 console.warn('Tên đã lưu nhưng chưa đồng bộ được tên trên bảng chăm chỉ:', scoreSyncError);
             }
