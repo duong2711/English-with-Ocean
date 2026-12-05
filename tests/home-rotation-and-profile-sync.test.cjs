@@ -42,6 +42,11 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(profile, /\.eq\('user_id', currentUserId\)[\s\S]*?\.select\('user_id'\)/);
   assert.match(profile, /renderDiligenceLeaderboard\(boardEl\)/);
   assert.match(profile, /new CustomEvent\('ldd:today-refresh'\)/);
+  assert.match(profile, /ensureDiligenceLeaderboardRealtime\(\)/);
+  assert.match(profile, /stopDiligenceLeaderboardRealtime\(\)/);
+  assert.match(profile, /sb\\s*\\.channel\\('ldd-diligence-leaderboard-' \\+ currentUserId\\)/);
+  assert.match(profile, /\.on\('postgres_changes', \\{[\\s\\S]*?table: 'diligence_scores'/);
+  assert.match(html, /scriptphonetics\\.js\\?v=20261205-diligence-realtime1/);
   assert.match(today, /addEventListener\('ldd:today-refresh'/);
 });
 
