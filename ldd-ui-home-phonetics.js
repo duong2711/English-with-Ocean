@@ -22,8 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261204-mobile-streak-viewport8');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261205-podcast-live-card1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261205-balanced-discovery-gap1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261205-home-rotation-visible1');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1');
     }
 
