@@ -144,7 +144,7 @@
         ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261204-news-podcast-ipa-30s');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
         ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
-        ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=1');
+        ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261205-podcast-completion-db1');
         ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
         ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
         ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261116-fast1');
