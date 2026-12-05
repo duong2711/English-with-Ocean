@@ -46,7 +46,7 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(profile, /stopDiligenceLeaderboardRealtime\(\)/);
   assert.match(profile, /sb\s*\.channel\('ldd-diligence-leaderboard-' \+ currentUserId\)/);
   assert.match(profile, /\.on\('postgres_changes', \{[\s\S]*?table: 'diligence_scores'/);
-  assert.match(html, /scriptphonetics\\.js\\?v=20261205-diligence-realtime1/);
+  assert.match(html, /scriptphonetics\.js\?v=20261205-diligence-realtime1/);
   assert.match(today, /addEventListener\('ldd:today-refresh'/);
 });
 
