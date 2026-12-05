@@ -1018,3 +1018,104 @@
 #tab-giai-tri .ldd-film-external-open:hover {background:var(--surface-muted,#f3f7fc)}
 #tab-giai-tri .ldd-film-external-open[hidden] {display:none!important}
 #tab-giai-tri .ldd-film-external-open:focus-visible {outline:3px solid #8cbeff;outline-offset:2px}
+
+
+/* Step-by-step film dialogue controls, smooth transcript transitions and focus fullscreen. */
+#tab-giai-tri .ldd-film-caption-progress-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-width:0;margin:1px 0 10px;
+}
+#tab-giai-tri .ldd-film-caption-progress-row .ldd-film-caption-progress{
+  flex:1 1 auto;min-width:0;margin:0;
+}
+#tab-giai-tri .ldd-film-fullscreen-toggle{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-height:32px;padding:5px 10px;border:1px solid var(--border,#cbd8e4);
+  border-radius:9px;background:var(--surface-2,#f3f7fa);
+  color:var(--text,#29425e);font:inherit;font-size:11.5px;font-weight:750;
+  white-space:nowrap;cursor:pointer;
+}
+#tab-giai-tri .ldd-film-fullscreen-toggle:hover{background:var(--surface-2,#eaf3f8)}
+#tab-giai-tri .ldd-film-fullscreen-toggle:focus-visible,
+#tab-giai-tri .ldd-film-caption-next:focus-visible{
+  outline:2px solid #0c8a78;outline-offset:2px;
+}
+#tab-giai-tri .ldd-film-caption-next{
+  font:inherit;font-size:12px;font-weight:750;
+  padding:5px 9px;min-height:30px;white-space:nowrap;
+  border:1px solid #a8d5c7;border-radius:9px;
+  background:#e6f7ef;color:#08694f;cursor:pointer;
+}
+#tab-giai-tri .ldd-film-caption-next:not([disabled]):hover{background:#d3f0e3}
+#tab-giai-tri .ldd-film-caption-next[disabled]{
+  background:var(--surface-2,#eef1f4);border-color:var(--border,#dfe6ea);
+  color:var(--text-muted,#8a9ba6);cursor:not-allowed;opacity:.62;
+}
+#tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:smooth}
+#tab-giai-tri .ldd-film-caption-exercise.is-current{
+  animation:ldd-film-cue-arrive .28s ease-out;
+}
+@keyframes ldd-film-cue-arrive{
+  from{transform:translateY(9px);opacity:.68}
+  to{transform:translateY(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  #tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:auto}
+  #tab-giai-tri .ldd-film-caption-exercise.is-current{animation:none}
+}
+
+/* Dedicated fullscreen focus: video plus one synchronized dialogue bar. */
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen{
+  position:fixed;inset:0;z-index:2147483000;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:stretch;
+  width:100vw;max-width:none;height:100dvh;min-height:0;
+  margin:0;padding:12px;box-sizing:border-box;gap:10px;
+  overflow:hidden;background:#050a12;
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen:fullscreen{
+  width:100vw;height:100dvh;max-width:none;max-height:100dvh;
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen>.ldd-film-screen{
+  flex:1 1 auto;width:100%;max-width:none;height:auto;min-height:0;
+  aspect-ratio:auto;margin:0;border-radius:12px;background:#050a12;
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen>.ldd-film-caption-panel{
+  flex:0 0 auto;display:flex;width:100%;height:auto;min-height:0;max-height:none;
+  overflow:visible;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen>.ldd-film-caption-panel>*:not(.ldd-film-caption-progress-row){
+  display:none!important;
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress-row{
+  margin:0;padding:8px 10px;border:1px solid rgba(255,255,255,.16);
+  border-radius:10px;background:rgba(15,28,43,.96);
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress{
+  color:#f1f6fb;
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-fullscreen-caption:not([hidden]){
+  position:absolute;z-index:10;left:clamp(10px,3vw,42px);right:clamp(10px,3vw,42px);
+  bottom:clamp(12px,3vh,34px);display:flex;flex-direction:column;align-items:center;
+  gap:4px;padding:clamp(10px,1.7vw,18px) clamp(14px,3vw,30px);
+  border:1px solid rgba(255,255,255,.18);border-radius:12px;
+  background:rgba(5,12,20,.82);backdrop-filter:blur(7px);
+  color:#fff;text-align:center;pointer-events:none;
+}
+#tab-giai-tri .ldd-film-fullscreen-english{
+  margin:0;font-size:clamp(17px,2.4vw,28px);line-height:1.45;
+  font-weight:750;color:#fff;overflow-wrap:anywhere;
+}
+#tab-giai-tri .ldd-film-fullscreen-vietnamese{
+  margin:0;font-size:clamp(12px,1.5vw,17px);line-height:1.4;
+  color:rgba(255,255,255,.88);overflow-wrap:anywhere;
+}
+#tab-giai-tri .ldd-film-fullscreen-caption[hidden]{display:none!important}
+@media(max-width:600px){
+  #tab-giai-tri .ldd-film-caption-play-controls{gap:4px}
+  #tab-giai-tri .ldd-film-caption-previous,
+  #tab-giai-tri .ldd-film-caption-next{padding:5px 6px;font-size:11px}
+  #tab-giai-tri .ldd-film-caption-seek{padding:5px 7px;font-size:11px}
+  #tab-giai-tri .ldd-film-fullscreen-toggle{padding:5px 7px;font-size:10.5px}
+  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen{padding:7px;gap:7px}
+}
