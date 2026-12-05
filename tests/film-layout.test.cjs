@@ -460,16 +460,17 @@ test('Vietnamese film gloss highlights only explicitly aligned blanks and opens 
 });
 
 
-test('caption auto-scroll never competes with its own smooth-scroll animation', () => {
+test('caption auto-scroll runs once per dialogue and waits for browser scroll completion', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /let codeScrollInProgress = false;/);
-  assert.match(exercise, /list\.addEventListener\('scroll',[\s\S]*?codeScrollInProgress = false;/);
-  assert.match(exercise, /if \(codeScrollInProgress \|\| \(!changed && !forceScroll\)\) return;/);
-  assert.match(exercise, /list\.scrollTo\(\{ top: targetTop, behavior: reduceMotion \? 'auto' : 'smooth' \}\)/);
-  assert.doesNotMatch(exercise, /list\.scrollTop = targetTop/);
+  assert.match(exercise, /list\.addEventListener\('scrollend', finishCodeScroll/);
+  assert.match(exercise, /if \(codeScrollInProgress \|\| !changed\) return;/);
+  assert.match(exercise, /if \(!isOutside\) return;/);
+  assert.match(exercise, /codeScrollTimer = setTimeout\(finishCodeScroll, 900\)/);
+  assert.match(exercise, /list\.scrollTo\(\{ top: targetTop, behavior: 'smooth' \}\)/);
+  assert.doesNotMatch(exercise, /list\.scrollIntoView|window\.scrollTo/);
   assert.match(css, /\.ldd-film-caption-practice-list\{scroll-behavior:auto\}/);
-  assert.match(css, /\.ldd-film-caption-exercise\.is-current\{animation:none!important\}/);
 });
+
 
 test('dialogue buttons remain visible and usable across narrow phones, tablets and desktops', () => {
   assert.match(css, /\.ldd-film-caption-play-controls\{[\s\S]*?flex-wrap:wrap/);
@@ -477,4 +478,13 @@ test('dialogue buttons remain visible and usable across narrow phones, tablets a
   assert.match(css, /@media\(max-width:380px\)[\s\S]*?font-size:10px/);
   assert.match(css, /@media\(min-width:761px\) and \(max-width:1100px\)/);
   assert.match(css, /\.ldd-film-fullscreen-toggle\{[\s\S]*?min-height:40px/);
+});
+
+test('dialogue controls stay visible and evenly spaced at phone, tablet and laptop widths', () => {
+  assert.match(css, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media\(min-width:761px\) and \(max-width:1100px\)/);
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /@media\(max-width:380px\)/);
+  assert.match(css, /min-width:0;max-width:100%;min-height:40px/);
+  assert.match(css, /grid-template-columns:minmax\(0,1fr\) auto/);
 });
