@@ -782,11 +782,25 @@
     list.tabIndex = 0;
     list.setAttribute('aria-label', 'Bài luyện nghe: cuộn danh sách câu hỏi mà không cuộn video');
     let activeIndex = -1;
+    let codeScrollInProgress = false;
+    let codeScrollTimer = 0;
+    let lastCodeScrollTarget = null;
+    // A smooth scroll itself emits many timeupdate callbacks. Do not let those
+    // callbacks repeatedly reset scrollTop while the browser is animating.
+    list.addEventListener('scroll', () => {
+      if (!codeScrollInProgress) return;
+      clearTimeout(codeScrollTimer);
+      codeScrollTimer = setTimeout(() => {
+        codeScrollInProgress = false;
+        lastCodeScrollTarget = null;
+      }, 220);
+    }, { passive: true });
     // The active transcript row follows the exact cue under the playhead.
-    // Keep scrolling inside this list so the video and page never jump.
+    // Scroll only this list, once per cue change, without page-level jumps.
     const activateCue = (idx, forceScroll = false) => {
       const next = Number.isInteger(idx) && idx >= 0 && idx < items.length ? idx : -1;
-      if (next !== activeIndex) {
+      const changed = next !== activeIndex;
+      if (changed) {
         if (activeIndex >= 0 && items[activeIndex])
           items[activeIndex].item.classList.remove('is-current');
         activeIndex = next;
@@ -794,18 +808,24 @@
       }
       if (next < 0) return;
       updateFullscreenCaption(next);
+      // Never issue another programmatic scroll while the previous smooth
+      // scroll is settling. In particular, ignore repeated 100ms playhead ticks.
+      if (codeScrollInProgress || (!changed && !forceScroll)) return;
       const row = items[next].item;
       const rowRect = row.getBoundingClientRect();
       const listRect = list.getBoundingClientRect();
-      if (forceScroll || rowRect.top < listRect.top + 8 || rowRect.bottom > listRect.bottom - 8) {
-        const targetTop = list.scrollTop + rowRect.top - listRect.top - (forceScroll ? 8 : 12);
-        if (forceScroll) {
-          const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-          list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
-        } else {
-          list.scrollTop = targetTop;
-        }
-      }
+      const isOutside = rowRect.top < listRect.top + 12 || rowRect.bottom > listRect.bottom - 12;
+      if (!forceScroll && !isOutside) return;
+      const targetTop = Math.max(0, Math.min(
+        list.scrollHeight - list.clientHeight,
+        list.scrollTop + rowRect.top - listRect.top - 12
+      ));
+      if (Math.abs(targetTop - list.scrollTop) < 3) return;
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      codeScrollInProgress = !reduceMotion;
+      lastCodeScrollTarget = targetTop;
+      list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (reduceMotion) lastCodeScrollTarget = null;
     };
     const padTime = seconds => Math.floor(seconds / 60) + ':' +
       String(Math.floor(seconds % 60)).padStart(2, '0');
