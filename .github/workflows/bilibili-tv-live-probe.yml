@@ -21,7 +21,11 @@ jobs:
           node-version: '22'
       - name: Install browser probe dependencies
         run: npm install --no-save --no-package-lock acorn@8.15.0 playwright@1.65.2
+      - name: Resolve current DASH tracks and verify CORS plus byte ranges
+        env:
+          SKIP_BROWSER: '1'
+        run: node scripts/bilibili-tv-live-probe.cjs
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Resolve fresh DASH tracks and test playback from LDD origin
+      - name: Test actual DASH playback from LDD origin
         run: node scripts/bilibili-tv-live-probe.cjs
