@@ -90,3 +90,21 @@ test('scene titles are not quiz questions and existing segment indices stay stab
   assert.equal(timing.cueAtTime(source, 58.02, i => !exerciseIndices.includes(i)), -1);
   assert.equal(timing.cueAtTime(source, 70.24, i => !exerciseIndices.includes(i)), 2);
 });
+
+
+test('Fresh Off the Boat Season 1 episode titles produce ordered playlist metadata', () => {
+  assert.deepEqual(timing.seriesMetaForTitle('Fresh off the boat ep 1 season 1'), {
+    playlist_name: 'Fresh Off the Boat · Season 1',
+    playlist_position: 1
+  });
+  assert.deepEqual(timing.seriesMetaForTitle('Fresh off the boat ep 2 season 1 — Home Sweet Home-School'), {
+    playlist_name: 'Fresh Off the Boat · Season 1',
+    playlist_position: 2
+  });
+  assert.deepEqual(timing.seriesMetaForTitle('Fresh Off the Boat S1E4 — Success Perm'), {
+    playlist_name: 'Fresh Off the Boat · Season 1',
+    playlist_position: 4
+  });
+  assert.equal(timing.seriesMetaForTitle('Fresh Off the Boat Season 2 Episode 2'), null);
+  assert.equal(timing.seriesMetaForTitle('Another show S1E2'), null);
+});
