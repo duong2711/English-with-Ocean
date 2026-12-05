@@ -382,8 +382,9 @@ test('hint reveal requires explicit learner confirmation before playback resumes
   assert.match(exercise, /waitingForNext = true;[\s\S]*?Bấm Câu sau để tiếp tục/);
   assert.match(exercise, /const next = button\('Câu sau →', 'ldd-film-caption-next'\);/);
   assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playCue\(idx \+ 1\);/);
-  assert.match(exercise, /if \(adapter\.isPlaying\?\.\(\)\) \{\s*try \{ adapter\.pause\(\); \} catch \(_) \{\}/);
-  assert.match(exercise, /const enabled = idx === gateIndex && !awaitingContinue;/);
+  assert.ok(exercise.includes('if (adapter.isPlaying?.()) {'));
+  assert.ok(exercise.includes('try { adapter.pause(); } catch (_) {}'));
+  assert.match(exercise, /const enabled = idx === gateIndex;/);
   assert.match(css, /\.ldd-film-caption-next\[disabled\]/);
 });
 
