@@ -75,6 +75,18 @@ test('all YouTube videos without a verified script show source captions or a cle
   assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*\.ldd-film-stage--with-transcript\s*\{/);
 });
 
+test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
+  assert.match(js, /host === 'player\\.fsonline\\.app' && url\\.pathname === '\/players\\.php'/);
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function openStandalone('));
+  assert.match(mount, /info\\.provider !== 'fsonline'/);
+  const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
+  assert.match(watch, /parsed\\.provider !== 'fsonline'[\\s\\S]*?lesson\\.segments/);
+  assert.match(watch, /else if \\(parsed\\.provider === 'fsonline'\\)/);
+  assert.match(watch, /iframe\\.setAttribute\\('sandbox', 'allow-scripts allow-same-origin allow-presentation'\\)/);
+  assert.match(watch, /iframe\\.src = parsed\\.url/);
+  assert.match(watch, /player exposes no playback clock/i);
+});
+
 test('captions scroll within their own area without sending the video off screen', () => {
   assert.match(css, /\.ldd-film-caption-panel\s*\{[^}]*display:flex;flex-direction:column;[^}]*height:var\(--ldd-film-video-height,360px\);[^}]*overflow:hidden;/s);
   assert.match(css, /\.ldd-film-caption-list\s*\{[^}]*flex:1 1 auto;min-height:0;[^}]*overflow-y:auto;overflow-x:hidden;[^}]*overscroll-behavior-y:contain;/s);
