@@ -65,3 +65,23 @@ test('Dashboard and Podcast cards share the exact lesson blank count', () => {
   assert.match(today, /expectedStage1BlankCount\(pod\)/);
   assert.match(today, /stage1ByPodcast/);
 });
+
+test('Blank-free podcast chunks are not falsely marked as completed', () => {
+  assert.match(core, /function podChunkBlankCount\\(chunk\\)/);
+  assert.match(core, /return blankCount > 0 && chunk\\.lines\\.every/);
+  assert.match(core, /function podChunkCanAdvance\\(chunk, stage\\)/);
+  assert.match(core, /podChunkBlankCount\\(chunk\\) === 0 \\|\\| podChunkAllBlanksDone\\(chunk, stage\\)/);
+  assert.match(core, /Đoạn này không có cụm từ mục tiêu cần điền/);
+  assert.match(core, /Đoạn này không có ô trống để điền/);
+});
+
+test('Blank-free podcast chunks remain skippable without counting as completed exercises', () => {
+  assert.match(core, /segNextBtn\\.disabled = !\\(isTeacher \\|\\| podChunkCanAdvance\\(chunk, currentStage\\)\\)/);
+  assert.match(core, /if \\(!podChunkCanAdvance\\(chunk, currentStage\\)\\) return/);
+  assert.match(core, /checkBtn\\.style\\.display = hasBlanks \\? '' : 'none'/);
+});
+
+test('Revised podcast transcript can use a separate progress-index namespace', () => {
+  assert.match(core, /const storedProgressIndex = Number\\(seg\\.progress_index\\)/);
+  assert.match(core, /index: progressIndex/);
+});
