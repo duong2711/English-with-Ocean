@@ -346,7 +346,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-provider1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-tv-share2/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-media-loading-fix1/);
 });
