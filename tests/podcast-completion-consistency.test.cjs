@@ -50,3 +50,18 @@ test('Podcast stage unlock waits for confirmed persistence and unique blank coor
   assert.match(checker, /const saved = await markBlankDone\(line\.index, bi, 1\)/);
   assert.match(checker, /const saved = await markBlankDone\(line\.index, bi, 2\)/);
 });
+
+test('Final confirmed Stage 1 answer immediately updates the outer Podcast card', () => {
+  assert.match(core, /ldd:podcast-stage1-completed/);
+  assert.match(fast, /addEventListener\('ldd:podcast-stage1-completed'/);
+  assert.match(fast, /podcastCompletionIds\.add\(id\);\s*currentPodcastId = id;\s*renderPodcastState\(\)/);
+});
+
+test('Dashboard and Podcast cards share the exact lesson blank count', () => {
+  assert.match(core, /LDDPodcastProgressTools/);
+  assert.match(core, /podGroupIntoChunks\(lines\)/);
+  assert.match(fast, /expectedStage1BlankCount\(pod\)/);
+  assert.match(fast, /id,title,segments,custom_phrases/);
+  assert.match(today, /expectedStage1BlankCount\(pod\)/);
+  assert.match(today, /stage1ByPodcast/);
+});
