@@ -284,8 +284,8 @@ function makeMpd(video, audio, duration) {
       if (!response.ok) continue;
       asset = await response.text();
     } catch { continue; }
-    if (new URL(assetUrl).pathname.includes('biliintl-player')) {
-      const literals = [...asset.matchAll(/["'`]([^"'\x60]{1,160})["'`]/g)]
+    if (/index-|vendor-|biliintl-player/.test(new URL(assetUrl).pathname)) {
+      const literals = [...asset.matchAll(/"([^"]{1,160})"/g)]
         .map(match => match[1])
         .filter(value => /playurl|play.?url|video\/play|ugc|ogv/i.test(value));
       console.log('Player bundle API-like string literals:', JSON.stringify([...new Set(literals)].slice(0, 100)));
@@ -312,7 +312,29 @@ function makeMpd(video, audio, duration) {
       const routeStrings = [...asset.matchAll(/"([^"]{1,120})"/g)]
         .map(match => match[1])
         .filter(value => value.includes('/') && /video|play|ugc|ogv|media|season|page/i.test(value));
-      console.log('Player bundle route-like strings:', JSON.stringify([...new Set(routeStrings)].slice(0, 120)));
+      console.log('Player bundle route-like strings:', JSON.stringify([...new Set(routeStrings)].slice(0, 160)));
+      const getCalls = [];
+      for (const method of ['.get(', '.post(', '.getJson(', '.request(']) {
+        let from = 0;
+        while (getCalls.length < 180) {
+          const at = asset.indexOf(method, from);
+          if (at < 0) break;
+          getCalls.push(asset.slice(Math.max(0, at - 90), Math.min(asset.length, at + 240)));
+          from = at + method.length;
+        }
+      }
+      console.log('Application bundle request call contexts:', JSON.stringify(getCalls));
+      const urlTerms = [];
+      for (const term of ['playurl', 'playUrl', 'play_url', 'video/play', 'ugc/', 'web/v2/']) {
+        let from = 0;
+        while (urlTerms.length < 120) {
+          const at = asset.toLowerCase().indexOf(term.toLowerCase(), from);
+          if (at < 0) break;
+          urlTerms.push({term, context: asset.slice(Math.max(0, at - 100), Math.min(asset.length, at + 220))});
+          from = at + term.length;
+        }
+      }
+      console.log('Application bundle play-related contexts:', JSON.stringify(urlTerms));
     }
     for (const term of ['intl/gateway', 'playurl', 'playUrl', 'play_url']) {
       let from = 0;
