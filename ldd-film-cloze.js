@@ -279,6 +279,27 @@
     }
     return window.__lddYouTubeApiPromise;
   }
+  async function loadDashJs() {
+    if (window.dashjs?.MediaPlayer) return;
+    if (!window.__lddDashJsPromise) {
+      window.__lddDashJsPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.dashjs.org/v5.3.0/modern/umd/dash.all.min.js';
+        script.async = true;
+        script.dataset.lddDashjs = 'true';
+        script.onload = () => window.dashjs?.MediaPlayer
+          ? resolve()
+          : reject(Error('Đã tải dash.js nhưng không tìm thấy bộ giải mã DASH.'));
+        script.onerror = () => reject(Error('Không tải được thư viện phát DASH.'));
+        document.head.appendChild(script);
+      }).catch(error => {
+        window.__lddDashJsPromise = null;
+        throw error;
+      });
+    }
+    return window.__lddDashJsPromise;
+  }
+
   async function makePlayer(container, lesson, onError) {
     const parsed = providerOf(lesson.video_url);
     if (!parsed) throw Error('Liên kết video không hợp lệ');
@@ -411,6 +432,130 @@
           player = null;
           loadingPlayer = null;
           poster.remove();
+        }
+      };
+    }
+    if (parsed.provider === 'bilibili' && parsed.platform === 'bilibili-tv') {
+      if (!client) throw Error('Bạn cần đăng nhập LDD để tải video Bilibili TV.');
+      const resolved = await client.functions.invoke('bilibili-tv-player', {
+        body: { videoId: parsed.videoId }
+      });
+      if (resolved.error || resolved.data?.error) {
+        throw Error(resolved.data?.error || resolved.error?.message ||
+          'Không lấy được luồng video từ Bilibili TV.');
+      }
+      const info = resolved.data;
+      const videoTrack = info?.video;
+      const audioTrack = info?.audio;
+      if (!videoTrack?.baseUrl || !audioTrack?.baseUrl ||
+          !videoTrack?.initialization || !videoTrack?.indexRange ||
+          !audioTrack?.initialization || !audioTrack?.indexRange) {
+        throw Error('Bilibili TV không trả về đủ dữ liệu hình và tiếng.');
+      }
+
+      await loadDashJs();
+      const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
+      })[char]);
+      const trackXml = (track, type) => {
+        const dimensions = type === 'video'
+          ? ` width="${Number(track.width)}" height="${Number(track.height)}"`
+          : '';
+        return `<AdaptationSet mimeType="${escapeXml(track.mimeType || (type === 'video' ? 'video/mp4' : 'audio/mp4'))}" segmentAlignment="true" startWithSAP="1">
+          <Representation id="${type}" bandwidth="${Number(track.bandwidth)}"${dimensions} codecs="${escapeXml(track.codecs)}">
+            <BaseURL>${escapeXml(track.baseUrl)}</BaseURL>
+            <SegmentBase indexRange="${escapeXml(track.indexRange)}">
+              <Initialization range="${escapeXml(track.initialization)}"/>
+            </SegmentBase>
+          </Representation>
+        </AdaptationSet>`;
+      };
+      const duration = Number(info.duration);
+      if (!Number.isFinite(duration) || duration <= 0 || duration > 36000) {
+        throw Error('Thời lượng luồng Bilibili TV không hợp lệ.');
+      }
+      const manifest = `<?xml version="1.0" encoding="UTF-8"?>
+        <MPD xmlns="urn:mpeg:dash:schema:mpd:2011"
+             profiles="urn:mpeg:dash:profile:isoff-on-demand:2011"
+             type="static"
+             minBufferTime="PT1.5S"
+             mediaPresentationDuration="PT${duration}S">
+          <Period id="1" start="PT0S">
+            ${trackXml(videoTrack, 'video')}
+            ${trackXml(audioTrack, 'audio')}
+          </Period>
+        </MPD>`;
+      const video = $el('video', 'ldd-film-video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.setAttribute('aria-label', lesson.title || 'Video Bilibili TV');
+      container.append(video);
+
+      const manifestBlob = new Blob([manifest], { type: 'application/dash+xml' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const dashPlayer = window.dashjs.MediaPlayer().create();
+      let destroyed = false;
+      let ready = false;
+      try {
+        await new Promise((resolve, reject) => {
+          let settled = false;
+          const finish = (error) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            if (error) reject(error);
+            else { ready = true; resolve(); }
+          };
+          const timeout = setTimeout(() => {
+            finish(Error('Bilibili TV không gửi được metadata video. Hãy thử mở lại hoặc dùng link gốc.'));
+          }, 18000);
+          video.addEventListener('loadedmetadata', () => finish(), { once: true });
+          video.addEventListener('error', () => {
+            const reason = video.error?.message || 'Trình duyệt không đọc được luồng video.';
+            if (!ready) finish(Error(reason));
+            else if (!destroyed) onError(reason);
+          });
+          const errorEvent = window.dashjs.MediaPlayer.events?.ERROR;
+          if (errorEvent) {
+            dashPlayer.on(errorEvent, event => {
+              const message = event?.error?.message || event?.event?.message ||
+                'Luồng DASH bị lỗi khi tải dữ liệu.';
+              if (!ready) finish(Error(message));
+              else if (!destroyed) onError(message);
+            });
+          }
+          dashPlayer.initialize(video, manifestUrl, false);
+        });
+      } catch (error) {
+        destroyed = true;
+        try { dashPlayer.reset(); } catch (_) {}
+        URL.revokeObjectURL(manifestUrl);
+        video.remove();
+        throw error;
+      }
+
+      return {
+        getTime: () => Number(video.currentTime),
+        getDuration: () => Number(video.duration) || duration,
+        isPlaying: () => !video.paused && !video.ended,
+        pause: () => video.pause(),
+        play: () => video.play().catch(() =>
+          onError('Trình duyệt chặn tự phát. Hãy nhấn nút Phát ngay trên video.')
+        ),
+        seek: time => {
+          const target = Number(time);
+          if (!Number.isFinite(target)) return;
+          try { video.currentTime = Math.max(0, Math.min(duration, target)); } catch (_) {}
+        },
+        destroy: () => {
+          if (destroyed) return;
+          destroyed = true;
+          video.pause();
+          try { dashPlayer.reset(); } catch (_) {}
+          URL.revokeObjectURL(manifestUrl);
+          video.removeAttribute('src');
+          video.remove();
         }
       };
     }
@@ -1276,7 +1421,8 @@
       return;
     }
 
-    const hasScript = !['fsonline', 'bilibili'].includes(parsed.provider) &&
+    const hasScript = parsed.provider !== 'fsonline' &&
+      !(parsed.provider === 'bilibili' && parsed.platform !== 'bilibili-tv') &&
       Array.isArray(lesson.segments) && lesson.segments.length > 0;
     const stage = $el('div', 'ldd-film-stage ldd-film-stage--video-only ldd-film-stage--with-transcript');
     stage.setAttribute('aria-label', 'Video và bài luyện nghe: ' + (lesson.title || 'Phim ảnh'));
@@ -1311,7 +1457,7 @@
       const defaultInfo = providerOf(lesson.video_url);
       const defaultProvider = defaultInfo?.provider;
       const defaultMessage = defaultInfo?.platform === 'bilibili-tv'
-        ? 'Bilibili TV không cung cấp đường dẫn player nhúng độc lập trong link chia sẻ. LDD không nhúng nguyên trang Bilibili vào khung video; hãy dùng nút “Mở video trên Bilibili TV” bên trên để xem tại nguồn.'
+        ? 'LDD chưa tải được video Bilibili TV. Bạn vẫn có thể mở video gốc bằng nút “Mở video trên Bilibili TV” bên trên.'
         : defaultProvider === 'fsonline'
           ? 'Player bên ngoài hiện không cung cấp dữ liệu thời gian cho LDD. Bạn vẫn có thể xem video; script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích.'
           : defaultProvider === 'bilibili'
@@ -1397,7 +1543,7 @@
           const note = $el('div', 'ldd-film-bilibili-tv-external');
           note.append(
             $el('strong', '', 'Bilibili TV'),
-            $el('p', '', 'Nguồn chia sẻ này chưa có player nhúng độc lập được xác nhận. LDD không nhúng nguyên trang web vào khung video.')
+            $el('p', '', 'LDD chưa lấy được luồng DASH để phát video này. Bạn có thể mở video gốc bằng nút bên cạnh.')
           );
           screen.append(note);
           playerCleanup = () => note.remove();
@@ -1430,12 +1576,17 @@
     };
 
     try {
-      if (hasScript || parsed.provider === 'youtube') {
+      if (hasScript || parsed.provider === 'youtube' || parsed.platform === 'bilibili-tv') {
         const adapter = await makePlayer(screen, lesson, showPlaybackError);
         if (seq !== generation) { adapter.destroy(); observer?.disconnect(); return; }
         usePlayer(adapter);
         if (hasScript) {
           await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview);
+        } else if (parsed.platform === 'bilibili-tv') {
+          // Bilibili TV now uses a clean DASH video element inside LDD.
+          // Only ask the YouTube caption reader for YouTube videos.
+          adapter.play();
+          emptyNote('Video Bilibili TV đang phát trực tiếp trong LDD. Khi giáo viên thêm script có mốc thời gian, hệ thống sẽ đồng bộ câu thoại và bài luyện nghe.');
         } else {
           // A video without a graded script also starts on selection.
           adapter.play();
