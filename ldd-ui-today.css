@@ -564,7 +564,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
     #tab-trang-chu .ldd-study-companion.is-animating[data-milestone="4"] .ldd-owl-body { animation:lddOwlJump .55s ease-in-out 4; }
     #tab-trang-chu .ldd-study-companion.is-animating[data-milestone="4"] .ldd-owl-stars { animation:lddOwlSpark .65s ease-in-out 4; }
 }
-@keyframes lddOwlBlink { 0%,6%,9%,100%{transform:scaleY(1)} 7.5%{transform:scaleY(.12)} }
+@keyframes lddOwlBlink { 0%,6%,9%,100%{transform:scaleY(1)} 7.5%{transform:scaleY(.04)} }
 @keyframes lddOwlWave { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-22deg)} }
 @keyframes lddOwlNod { 0%,100%{transform:rotate(0)} 50%{transform:rotate(5deg)} }
 @keyframes lddOwlJump { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
@@ -3179,4 +3179,13 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
     white-space: nowrap !important;
     text-align: center !important;
   }
+}
+
+
+/* Final override: the owl must blink even when another theme or reduced-motion
+   rule disabled the earlier animation declaration. Keep the blink subtle and brief. */
+#tab-trang-chu .ldd-study-companion .ldd-owl-eye-opening {
+  transform-box: fill-box !important;
+  transform-origin: center !important;
+  animation: lddOwlBlink 7s ease-in-out infinite !important;
 }
