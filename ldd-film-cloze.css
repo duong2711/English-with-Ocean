@@ -1167,3 +1167,18 @@
 @media(min-width:761px) and (max-width:1100px){
   #tab-giai-tri .ldd-film-caption-play-controls{flex-basis:100%;justify-content:flex-start}
 }
+
+
+/* Stable responsive dialogue controls across phones, tablets and laptops. */
+#tab-giai-tri .ldd-film-caption-line-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;min-width:0}
+#tab-giai-tri .ldd-film-caption-number{flex:0 0 auto;white-space:nowrap}
+#tab-giai-tri .ldd-film-caption-play-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 1 auto;min-width:min(100%,360px);max-width:100%;align-items:stretch;justify-content:stretch;gap:7px}
+#tab-giai-tri .ldd-film-caption-play-controls>button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:100%;min-height:40px;padding:7px clamp(5px,1vw,11px);margin:0;font-size:clamp(10px,1vw,12px);line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#tab-giai-tri .ldd-film-caption-progress-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-width:0}
+#tab-giai-tri .ldd-film-caption-progress-row .ldd-film-caption-progress{min-width:0;margin:0;overflow-wrap:anywhere}
+#tab-giai-tri .ldd-film-fullscreen-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:40px;min-height:40px;max-width:100%;padding:6px 9px;font-size:clamp(10px,1vw,12px);white-space:normal;line-height:1.2;text-align:center}
+#tab-giai-tri .ldd-film-caption-panel,#tab-giai-tri .ldd-film-caption-practice-list,#tab-giai-tri .ldd-film-caption-exercise,#tab-giai-tri .ldd-film-caption-sentence{min-width:0;max-width:100%}
+@media(min-width:761px) and (max-width:1100px){#tab-giai-tri .ldd-film-caption-line-heading{align-items:center}#tab-giai-tri .ldd-film-caption-play-controls{flex:1 1 100%;width:min(100%,520px);margin-left:auto}}
+@media(max-width:760px){#tab-giai-tri .ldd-film-caption-line-heading{align-items:flex-start;gap:7px}#tab-giai-tri .ldd-film-caption-play-controls{flex:1 1 100%;width:100%;min-width:0;gap:6px}#tab-giai-tri .ldd-film-caption-play-controls>button{min-height:42px;padding:7px 4px;font-size:clamp(9px,2.7vw,12px)}#tab-giai-tri .ldd-film-fullscreen-toggle{min-height:40px;padding:6px 7px}}
+@media(max-width:380px){#tab-giai-tri .ldd-film-caption-play-controls{gap:4px}#tab-giai-tri .ldd-film-caption-play-controls>button{min-height:40px;padding:6px 2px;font-size:9.5px;letter-spacing:-.15px}#tab-giai-tri .ldd-film-caption-progress{font-size:10.5px}#tab-giai-tri .ldd-film-fullscreen-toggle{font-size:9.5px;padding:5px}}
+@media(prefers-reduced-motion:reduce){#tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:auto!important}}
