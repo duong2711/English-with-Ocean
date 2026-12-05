@@ -1051,18 +1051,9 @@
   background:var(--surface-2,#eef1f4);border-color:var(--border,#dfe6ea);
   color:var(--text-muted,#8a9ba6);cursor:not-allowed;opacity:.62;
 }
-#tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:smooth}
-#tab-giai-tri .ldd-film-caption-exercise.is-current{
-  animation:ldd-film-cue-arrive .28s ease-out;
-}
-@keyframes ldd-film-cue-arrive{
-  from{transform:translateY(9px);opacity:.68}
-  to{transform:translateY(0);opacity:1}
-}
-@media(prefers-reduced-motion:reduce){
-  #tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:auto}
-  #tab-giai-tri .ldd-film-caption-exercise.is-current{animation:none}
-}
+/* Keep the highlight static: the scroll motion is controlled in one place. */
+#tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:auto}
+#tab-giai-tri .ldd-film-caption-exercise.is-current{animation:none!important}
 
 /* Dedicated fullscreen focus: video plus one synchronized dialogue bar. */
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen{
@@ -1118,4 +1109,61 @@
   #tab-giai-tri .ldd-film-caption-seek{padding:5px 7px;font-size:11px}
   #tab-giai-tri .ldd-film-fullscreen-toggle{padding:5px 7px;font-size:10.5px}
   #tab-giai-tri .ldd-film-stage.is-focus-fullscreen{padding:7px;gap:7px}
+}
+
+
+/* Responsive dialogue controls: preserve all three actions on phones,
+   tablets and wide laptop/desktop layouts without squeezing or overflow. */
+#tab-giai-tri .ldd-film-caption-line-heading{
+  align-items:center;flex-wrap:wrap;row-gap:7px;
+}
+#tab-giai-tri .ldd-film-caption-number{flex:0 0 auto}
+#tab-giai-tri .ldd-film-caption-play-controls{
+  display:flex;flex:1 1 360px;min-width:0;flex-wrap:wrap;
+  justify-content:flex-end;align-items:center;gap:7px;
+}
+#tab-giai-tri .ldd-film-caption-play-controls>button{
+  flex:0 1 auto;min-width:0;max-width:100%;min-height:36px;
+  padding:7px 10px;line-height:1.25;white-space:normal;
+}
+#tab-giai-tri .ldd-film-caption-seek{font-variant-numeric:tabular-nums}
+#tab-giai-tri .ldd-film-caption-progress-row{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;column-gap:10px;
+}
+#tab-giai-tri .ldd-film-caption-progress-row .ldd-film-caption-progress{
+  overflow-wrap:anywhere;
+}
+#tab-giai-tri .ldd-film-fullscreen-toggle{
+  min-width:40px;min-height:38px;max-width:100%;
+}
+#tab-giai-tri .ldd-film-caption-panel,
+#tab-giai-tri .ldd-film-caption-practice-list,
+#tab-giai-tri .ldd-film-caption-exercise{min-width:0;max-width:100%}
+@media(max-width:760px){
+  #tab-giai-tri .ldd-film-caption-line-heading{align-items:flex-start}
+  #tab-giai-tri .ldd-film-caption-play-controls{
+    flex:1 1 100%;width:100%;justify-content:stretch;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  }
+  #tab-giai-tri .ldd-film-caption-play-controls>button{
+    width:100%;min-width:0;min-height:42px;padding:7px 5px;
+    font-size:clamp(10px,2.7vw,12px);overflow-wrap:anywhere;
+  }
+  #tab-giai-tri .ldd-film-caption-number{font-size:12px}
+  #tab-giai-tri .ldd-film-caption-progress-row{column-gap:7px}
+  #tab-giai-tri .ldd-film-fullscreen-toggle{
+    min-height:40px;padding:6px 8px;font-size:11px;
+  }
+}
+@media(max-width:380px){
+  #tab-giai-tri .ldd-film-caption-play-controls{gap:4px}
+  #tab-giai-tri .ldd-film-caption-play-controls>button{
+    padding:6px 3px;font-size:10px;letter-spacing:-.1px;
+  }
+  #tab-giai-tri .ldd-film-caption-progress{font-size:11px}
+  #tab-giai-tri .ldd-film-fullscreen-toggle{font-size:10px;padding:5px 6px}
+}
+@media(min-width:761px) and (max-width:1100px){
+  #tab-giai-tri .ldd-film-caption-play-controls{flex-basis:100%;justify-content:flex-start}
 }
