@@ -11521,8 +11521,12 @@ function toggleCompletion(symbolElement) {
         // podPickChunkBlanks() bên dưới.
         function podPrepareLines(rawSegments) {
             return (rawSegments || []).map((seg, i) => {
+                const storedProgressIndex = Number(seg.progress_index);
+                const progressIndex = Number.isSafeInteger(storedProgressIndex) && storedProgressIndex >= 0
+                    ? storedProgressIndex
+                    : i;
                 return {
-                    index: i,
+                    index: progressIndex,
                     en: seg.en || '',
                     vi: seg.vi || '',
                     speaker: seg.speaker || '', // [MỚI] tên người nói (tuỳ chọn) — chỉ hiển thị, không bị khuyết
@@ -12089,8 +12093,23 @@ function toggleCompletion(symbolElement) {
         // [SỬA] "seg" giờ là 1 đoạn script (gồm nhiều dòng) — coi là điền xong khi TẤT CẢ chỗ
         // trống của TẤT CẢ các dòng bên trong đều đã đúng (mỗi dòng dùng đúng chỉ số ổn định
         // "line.index" của nó để tra/lưu tiến độ, không phụ thuộc cách gộp đoạn).
+        function podChunkBlankCount(chunk) {
+            return (chunk && Array.isArray(chunk.lines) ? chunk.lines : []).reduce((total, line) => {
+                return total + (Array.isArray(line.blanks) ? line.blanks.length : 0);
+            }, 0);
+        }
+
+        // A blank-free chunk is readable/listenable content, not a completed exercise.
+        // Keep that distinction separate from navigation so learners can still move on.
         function podChunkAllBlanksDone(chunk, stage) {
-            return chunk.lines.every(line => line.blanks.every((b, bi) => isBlankDone(line.index, bi, stage)));
+            const blankCount = podChunkBlankCount(chunk);
+            return blankCount > 0 && chunk.lines.every(line =>
+                line.blanks.every((b, bi) => isBlankDone(line.index, bi, stage))
+            );
+        }
+
+        function podChunkCanAdvance(chunk, stage) {
+            return podChunkBlankCount(chunk) === 0 || podChunkAllBlanksDone(chunk, stage);
         }
 
         // ================= GIAI ĐOẠN 1 / 2 =================
@@ -12267,12 +12286,17 @@ function toggleCompletion(symbolElement) {
             const chunk = currentSegments[currentSegIndex];
             segIdxEl.textContent = 'Đoạn ' + (currentSegIndex + 1) + '/' + currentSegments.length;
             segPrevBtn.disabled = currentSegIndex === 0;
-            segNextBtn.disabled = !(isTeacher || podChunkAllBlanksDone(chunk, currentStage)) || currentSegIndex === currentSegments.length - 1;
+            const hasBlanks = podChunkBlankCount(chunk) > 0;
+            segNextBtn.disabled = !(isTeacher || podChunkCanAdvance(chunk, currentStage)) || currentSegIndex === currentSegments.length - 1;
+            checkBtn.style.display = hasBlanks ? '' : 'none';
             renderProgressBar();
             updateAudioBox();
 
             feedbackEl.className = 'pod-feedback';
             feedbackEl.innerHTML = '';
+            if (!hasBlanks) {
+                feedbackEl.textContent = 'ℹ️ Đoạn này không có cụm từ mục tiêu cần điền. Hãy nghe và đọc nội dung, sau đó chuyển sang đoạn tiếp theo.';
+            }
             quizBox.style.display = 'none';
             quizFeedbackEl.innerHTML = '';
 
@@ -12303,9 +12327,11 @@ function toggleCompletion(symbolElement) {
                     });
                 });
                 const shuffled = remainingWords.slice().sort(() => Math.random() - 0.5);
-                wordboxEl.innerHTML = shuffled.length
-                    ? shuffled.map(w => `<button type="button" class="pod-chip">${escapeHtmlPod(w)}</button>`).join('')
-                    : '<span class="pod-wordbox-empty">✅ Đã điền đúng hết ô trống trong đoạn này!</span>';
+                wordboxEl.innerHTML = !hasBlanks
+                    ? '<span class="pod-wordbox-empty">ℹ️ Đoạn này không có ô trống để điền.</span>'
+                    : (shuffled.length
+                        ? shuffled.map(w => `<button type="button" class="pod-chip">${escapeHtmlPod(w)}</button>`).join('')
+                        : '<span class="pod-wordbox-empty">✅ Đã điền đúng hết ô trống trong đoạn này!</span>');
             } else {
                 wordboxEl.style.display = 'none';
                 wordboxEl.innerHTML = '';
@@ -12323,7 +12349,7 @@ function toggleCompletion(symbolElement) {
             const quiz = chunk.lines.map(l => l.quiz).find(Boolean);
             currentChunkQuiz = quiz || null;
             if (!currentChunkQuiz) return;
-            if (!podChunkAllBlanksDone(chunk, currentStage)) return;
+            if (!podChunkCanAdvance(chunk, currentStage)) return;
             quizBox.style.display = '';
             quizQuestionEl.textContent = currentChunkQuiz.question;
             quizOptionsEl.innerHTML = currentChunkQuiz.options.map((opt, oi) =>
@@ -12494,7 +12520,7 @@ function toggleCompletion(symbolElement) {
             renderProgressBar();
             renderStageButtons(); // [Giai đoạn 1] có thể vừa đủ điều kiện mở khoá Giai đoạn 2
             const nowDone = podChunkAllBlanksDone(chunk, currentStage);
-            segNextBtn.disabled = !(isTeacher || nowDone) || currentSegIndex === currentSegments.length - 1;
+            segNextBtn.disabled = !(isTeacher || podChunkCanAdvance(chunk, currentStage)) || currentSegIndex === currentSegments.length - 1;
 
             if (anyWrong) {
                 podPlayWrong();
