@@ -1468,6 +1468,26 @@
                     </div>
 
                     <div class="dub-field">
+                        <label class="news-quiz-edit-label" for="podcast-admin-video-input">Link video YouTube (không thay thế link MP3)</label>
+                        <p class="news-quiz-edit-hint">Dán link video YouTube hoặc youtu.be. Video sẽ hiển thị riêng trong bài Podcast; link MP3 vẫn dùng cho chức năng nghe và đồng bộ dictation.</p>
+                        <div class="dub-admin-inline-row">
+                            <input type="url" id="podcast-admin-video-input" class="news-edit-input" placeholder="https://www.youtube.com/watch?v=...">
+                            <button type="button" class="loto-btn-secondary" id="podcast-admin-video-save-btn">Lưu video</button>
+                        </div>
+                        <div class="dub-admin-status" id="podcast-admin-video-status"></div>
+                    </div>
+
+                    <div class="dub-field">
+                        <label class="news-quiz-edit-label" for="podcast-admin-resource-input">Tài liệu đi kèm (tuỳ chọn)</label>
+                        <p class="news-quiz-edit-hint">Link PDF transcript, từ vựng hoặc worksheet chính thức của bài.</p>
+                        <div class="dub-admin-inline-row">
+                            <input type="url" id="podcast-admin-resource-input" class="news-edit-input" placeholder="https://drive.google.com/file/d/...">
+                            <button type="button" class="loto-btn-secondary" id="podcast-admin-resource-save-btn">Lưu tài liệu</button>
+                        </div>
+                        <div class="dub-admin-status" id="podcast-admin-resource-status"></div>
+                    </div>
+
+                    <div class="dub-field">
                         <label class="news-quiz-edit-label">Nhập nhanh transcript (thay thế toàn bộ danh sách dòng hiện có)</label>
                         <p class="news-quiz-edit-hint">Dán transcript có mốc thời gian đầy đủ dạng <code>giờ:phút:giây.mili</code> (ví dụ xuất từ tactiq.io hoặc YouTube), mỗi dòng 1 câu, có thể kèm tên người nói trước dấu hai chấm — ví dụ: <code>00:00:00.000 Georgie: Hello, I'm Georgie.</code> (phần "Tên người nói:" là tuỳ chọn, có thể bỏ qua nếu chỉ có 1 người nói). Dán bản dịch tiếng Việt tương ứng vào ô bên dưới, ĐÚNG THEO THỨ TỰ với các câu ở trên — có thể dán mỗi câu 1 dòng liên tục (KHÔNG cần dòng trống ở giữa, giống hệt cách dán transcript tiếng Anh ở trên) HOẶC cách nhau bằng 1 dòng trống đều được, hệ thống tự nhận diện. Có thể để trống ô tiếng Việt rồi dịch sau ở khung "Danh sách các dòng" bên dưới, HOẶC dán riêng bản dịch tiếng Việt vào ô này rồi bấm nút (để trống ô tiếng Anh) — hệ thống sẽ tự PHÂN BỔ từng câu dịch, ĐÚNG THEO THỨ TỰ, vào các dòng ĐÃ CÓ SẴN mà không cần dán lại transcript tiếng Anh. Lưu ý: mỗi "đoạn transcript" (tối đa 6 câu, hoặc chốt sớm hơn nếu đã đủ dài — xem hướng dẫn bên dưới) tự động khuyết CỐ ĐỊNH 4 từ, ưu tiên các từ vựng hay/khó hơn (không khuyết các từ quá dễ/thông dụng như đại từ nhân xưng, mạo từ...).</p>
                         <textarea id="podcast-admin-import-en" class="news-edit-input dub-admin-import-textarea" placeholder="00:00:00.000 Georgie: Hello, I'm Georgie.&#10;00:00:02.500 Georgie: Today we're talking about...&#10;00:00:05.800 Nghe được không kèm tên người nói cũng được."></textarea>
@@ -1491,6 +1511,16 @@
                         <button class="loto-btn-secondary" id="podcast-admin-add-segment-btn">+ Thêm dòng</button>
                         <div class="dub-admin-status" id="podcast-admin-segments-status"></div>
                     </div>
+                </div>
+
+                <div id="podcast-video-box" class="ldd-podcast-video-box" style="display:none;">
+                    <div class="ldd-podcast-video-frame">
+                        <iframe id="podcast-video-frame" title="Video Podcast" src="about:blank"
+                            loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen></iframe>
+                    </div>
+                    <a id="podcast-resource-link" class="ldd-podcast-resource-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">📄 Mở tài liệu và từ vựng kèm theo</a>
                 </div>
 
                 <div id="podcast-empty-msg" class="dub-empty-msg" style="display:none;">Giảng viên chưa cập nhật nội dung podcast cho phần này.</div>
@@ -8602,7 +8632,7 @@
     <link rel="stylesheet" href="ldd-test-skills.css?v=1">
     <script src="ldd-test-skills.js?v=1"></script>
     <script src="ldd-news-content.js?v=20261122-news-content-clean3"></script>
-    <script src="scriptphonetics.js?v=20261205-podcast-live-card1"></script>
+    <script src="scriptphonetics.js?v=20261205-youtube-podcast1"></script>
     <script src="ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2"></script>
     <link rel="stylesheet" href="ldd-whisper-annotations.css?v=20261128-2">
     <script src="ldd-test-annotations.js?v=20261201-shared-marks3"></script>
