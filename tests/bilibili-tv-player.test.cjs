@@ -8,31 +8,31 @@ const js = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf
 const css = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.css'), 'utf8');
 const edge = fs.readFileSync(path.resolve(__dirname, '../supabase/functions/bilibili-tv-player/index.ts'), 'utf8');
 
-test('Bilibili TV is served by a video-only DASH player, not an embedded source website', () => {
-  assert.match(js, /async function loadDashJs\(\)/);
-  assert.match(js, /dashPlayer\.initialize\(video, manifestUrl, false\)/);
-  assert.match(js, /client\.functions\.invoke\('bilibili-tv-player'/);
-  assert.match(js, /parsed\.platform === 'bilibili-tv'/);
-  assert.match(js, /function providerOf\(raw\)/);
-  assert.match(css, /\.ldd-film-screen>iframe,#tab-giai-tri \.ldd-film-screen>video/);
+test('Bilibili TV is served by an in-page DASH video player, never by the source website iframe', () => {
+  assert.ok(js.includes('async function loadDashJs()'));
+  assert.ok(js.includes('dashPlayer.initialize(video, manifestUrl, false)'));
+  assert.ok(js.includes("client.functions.invoke('bilibili-tv-player'"));
+  assert.ok(js.includes("parsed.platform === 'bilibili-tv'"));
+  assert.ok(js.includes("platform: 'bilibili-tv'"));
+  assert.ok(css.includes('#tab-giai-tri .ldd-film-screen>video'));
   const biliBranch = js.slice(
     js.indexOf("if (parsed.provider === 'bilibili' && parsed.platform === 'bilibili-tv')"),
     js.indexOf("if (parsed.provider === 'mp4') {")
   );
   assert.ok(biliBranch.length > 0);
-  assert.doesNotMatch(biliBranch, /iframe/);
-  assert.match(js, /LDD chưa lấy được luồng DASH để phát video này/);
+  assert.ok(!biliBranch.includes('iframe'));
+  assert.ok(js.includes('LDD chưa lấy được luồng DASH để phát video này'));
 });
 
-test('Bilibili TV playback uses temporary upstream metadata and checks CORS/range support', () => {
-  assert.match(edge, /window\\.__initialState=/);
-  assert.match(edge, /function evaluateData/);
-  assert.match(edge, /function extractDashFromStateScript/);
-  assert.match(edge, /function probeBrowserAccess/);
-  assert.match(edge, /Range\": \"bytes=0-1\"/);
-  assert.match(edge, /Cache-Control\": \"private, no-store/);
-  assert.match(edge, /Deno\.serve/);
-  assert.doesNotMatch(edge, /\\beval\\s*\\(/);
-  assert.doesNotMatch(edge, /new\\s+Function\\s*\\(/);
-  assert.doesNotMatch(edge, /client\\.from\\(/);
+test('Bilibili TV playback uses temporary metadata and checks CORS/range support without eval or media storage', () => {
+  assert.ok(edge.includes('window.__initialState='));
+  assert.ok(edge.includes('function evaluateData'));
+  assert.ok(edge.includes('function extractDashFromStateScript'));
+  assert.ok(edge.includes('function probeBrowserAccess'));
+  assert.ok(edge.includes('"Range": "bytes=0-1"'));
+  assert.ok(edge.includes('"Cache-Control": "private, no-store'));
+  assert.ok(edge.includes('Deno.serve'));
+  assert.ok(!/\beval\s*\(/.test(edge));
+  assert.ok(!/new\s+Function\s*\(/.test(edge));
+  assert.ok(!edge.includes('client.from('));
 });
