@@ -244,7 +244,7 @@
         const stage2 = document.getElementById('podcast-stage2-btn');
         const progressText = document.getElementById('podcast-progress-text');
         const match = String(progressText && progressText.textContent || '')
-            .match(/(\\d+)\\s*\\/\\s*(\\d+).*Giai đoạn 1/i);
+            .match(/(\d+)\s*\/\s*(\d+).*Giai đoạn 1/i);
         if (!stage2 || stage2.classList.contains('pod-stage-locked') || !match) return;
         const expected = Number(match[2]);
         if (!expected || Number(match[1]) < expected) return;
