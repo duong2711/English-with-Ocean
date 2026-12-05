@@ -11219,8 +11219,6 @@ function toggleCompletion(symbolElement) {
         const adminAudioInput   = document.getElementById('podcast-admin-audio-input');
         const adminAudioSaveBtn = document.getElementById('podcast-admin-audio-save-btn');
         const adminAudioStatus  = document.getElementById('podcast-admin-audio-status');
-        const adminGenerateAudioBtn = document.getElementById('podcast-admin-generate-audio-btn');
-        const adminGenerateAudioStatus = document.getElementById('podcast-admin-generate-audio-status');
         const adminVideoInput   = document.getElementById('podcast-admin-video-input');
         const adminVideoSaveBtn = document.getElementById('podcast-admin-video-save-btn');
         const adminVideoStatus  = document.getElementById('podcast-admin-video-status');
@@ -11242,7 +11240,6 @@ function toggleCompletion(symbolElement) {
         const studentView = document.getElementById('podcast-student-view');
 
         const audioBoxEl   = document.getElementById('podcast-audio-box');
-        const audioPendingEl = document.getElementById('podcast-audio-pending');
         const resourceLinkEl = document.getElementById('podcast-resource-link');
         const audioEl      = document.getElementById('podcast-player');
         const playSegBtn   = document.getElementById('podcast-play-seg-btn');
@@ -11888,144 +11885,7 @@ function toggleCompletion(symbolElement) {
             }
         });
 
-        // ===== Podcast 16: generate and attach the real MP3 to the shared native audio player =====
-        const PODCAST_AUTO_AUDIO_ID = 16;
-        const PODCAST_AUTO_AUDIO_SOURCE = 'https://www.youtube.com/watch?v=FRI8QjViK7s';
-        let podcastAudioGenerationBusy = false;
-        let podcastAudioMonitorPromise = null;
-
-        function setPodcastAudioAdminStatus(message) {
-            if (adminGenerateAudioStatus) adminGenerateAudioStatus.textContent = message || '';
-        }
-
-        async function refreshPodcastAudioRecord() {
-            const { data, error } = await sb.from('podcast_content')
-                .select('id,audio_url,audio_generation_status,audio_generation_error,audio_generation_updated_at,segments')
-                .eq('id', PODCAST_AUTO_AUDIO_ID)
-                .maybeSingle();
-            if (error) throw error;
-            if (!data) throw new Error('Không tìm thấy dữ liệu Podcast 16.');
-
-            if (currentPodcast && Number(currentPodcast.id) === PODCAST_AUTO_AUDIO_ID) {
-                currentPodcast.audio_url = data.audio_url || '';
-                currentPodcast.audio_generation_status = data.audio_generation_status || 'idle';
-                currentPodcast.audio_generation_error = data.audio_generation_error || null;
-                if (Array.isArray(data.segments) && data.segments.length) currentPodcast.segments = data.segments;
-
-                const listRow = PODCASTS.find(row => Number(row.id) === PODCAST_AUTO_AUDIO_ID);
-                if (listRow) Object.assign(listRow, {
-                    audio_url: currentPodcast.audio_url,
-                    audio_generation_status: currentPodcast.audio_generation_status,
-                    audio_generation_error: currentPodcast.audio_generation_error,
-                    segments: currentPodcast.segments
-                });
-
-                if (String(data.audio_url || '').trim()) {
-                    currentSegments = podGroupIntoChunks(podPrepareLines(currentPodcast.segments || []));
-                    if (currentSegments.length) {
-                        currentSegIndex = Math.min(currentSegIndex, currentSegments.length - 1);
-                    }
-                    podStopAudio();
-                    audioEl.src = data.audio_url;
-                    audioEl.load();
-                    if (isTeacher && adminAudioInput) adminAudioInput.value = data.audio_url;
-                    if (adminGenerateAudioBtn) adminGenerateAudioBtn.style.display = 'none';
-                    if (currentSegments.length) renderSegment();
-                    else updateAudioBox();
-                    setPodcastAudioAdminStatus('✅ MP3 đã sẵn sàng và được gắn vào thanh audio.');
-                } else {
-                    updateAudioBox();
-                    if (data.audio_generation_status === 'failed') {
-                        setPodcastAudioAdminStatus('❌ Tạo MP3 thất bại: ' + String(data.audio_generation_error || 'Không có thông tin lỗi.'));
-                    } else if (data.audio_generation_status === 'processing') {
-                        setPodcastAudioAdminStatus('⏳ Đang tạo MP3. Thanh audio sẽ tự hiện khi hoàn tất.');
-                    }
-                }
-            }
-            return data;
-        }
-
-        async function watchPodcastAudioGeneration() {
-            if (podcastAudioMonitorPromise) return podcastAudioMonitorPromise;
-            podcastAudioMonitorPromise = (async () => {
-                const deadline = Date.now() + 155000;
-                while (Date.now() < deadline) {
-                    await new Promise(resolve => setTimeout(resolve, 4500));
-                    const state = await refreshPodcastAudioRecord();
-                    if (String(state.audio_url || '').trim()) return true;
-                    if (String(state.audio_generation_status || '').toLowerCase() === 'failed') return false;
-                }
-                setPodcastAudioAdminStatus('⚠️ MP3 vẫn đang xử lý. Mở lại podcast để kiểm tra trạng thái mới nhất.');
-                return false;
-            })();
-            try {
-                return await podcastAudioMonitorPromise;
-            } catch (err) {
-                setPodcastAudioAdminStatus('❌ Không kiểm tra được trạng thái audio: ' + (err.message || err));
-                return false;
-            } finally {
-                podcastAudioMonitorPromise = null;
-            }
-        }
-
-        async function startPodcastAudioGeneration() {
-            if (!isTeacher || !currentPodcast || Number(currentPodcast.id) !== PODCAST_AUTO_AUDIO_ID) return;
-            if (String(currentPodcast.audio_url || '').trim()) {
-                updateAudioBox();
-                return;
-            }
-            if (podcastAudioGenerationBusy) return;
-            if (podcastAudioMonitorPromise) {
-                await watchPodcastAudioGeneration();
-                return;
-            }
-            if (String(currentPodcast.video_url || '') !== PODCAST_AUTO_AUDIO_SOURCE) {
-                setPodcastAudioAdminStatus('❌ Nguồn YouTube không khớp với kịch bản đã chuẩn bị cho Podcast 16.');
-                return;
-            }
-
-            podcastAudioGenerationBusy = true;
-            if (adminGenerateAudioBtn) adminGenerateAudioBtn.disabled = true;
-            setPodcastAudioAdminStatus('⏳ Đang khởi tạo MP3 từ kịch bản tiếng Anh...');
-            try {
-                const { data, error } = await sb.functions.invoke('podcast-synthesize', {
-                    body: { podcast_id: PODCAST_AUTO_AUDIO_ID }
-                });
-                if (error) {
-                    let message = error.message || 'Không thể gọi chức năng tạo audio.';
-                    if (error.context && typeof error.context.json === 'function') {
-                        try {
-                            const details = await error.context.json();
-                            if (details && details.error) message = details.error;
-                        } catch (_) {}
-                    }
-                    throw new Error(message);
-                }
-
-                if (data && data.status === 'ready') {
-                    const state = await refreshPodcastAudioRecord();
-                    if (!String(state.audio_url || '').trim()) {
-                        throw new Error('Hệ thống báo sẵn sàng nhưng chưa tìm thấy URL MP3 trong cơ sở dữ liệu.');
-                    }
-                } else if (data && data.status === 'processing') {
-                    currentPodcast.audio_generation_status = 'processing';
-                    updateAudioBox();
-                    setPodcastAudioAdminStatus('⏳ Đã bắt đầu tạo MP3. Tự động kiểm tra cho đến khi thanh audio sẵn sàng...');
-                    await watchPodcastAudioGeneration();
-                } else {
-                    throw new Error((data && data.error) || 'Phản hồi tạo audio không hợp lệ.');
-                }
-            } catch (err) {
-                currentPodcast.audio_generation_status = 'failed';
-                updateAudioBox();
-                setPodcastAudioAdminStatus('❌ ' + (err.message || 'Không tạo được MP3.'));
-            } finally {
-                podcastAudioGenerationBusy = false;
-                if (adminGenerateAudioBtn) adminGenerateAudioBtn.disabled = false;
-            }
-        }
-
-        // ================= MỞ 1 PODCAST =================
+// ================= MỞ 1 PODCAST =================
         async function openPodcast(p) {
             currentPodcast = p;
 
@@ -12059,6 +11919,7 @@ function toggleCompletion(symbolElement) {
             podStopAudio();
             if (p.audio_url) {
                 audioEl.src = p.audio_url;
+                audioEl.load();
             } else {
                 audioEl.removeAttribute('src');
             }
@@ -12091,25 +11952,8 @@ function toggleCompletion(symbolElement) {
             }
             renderSegment();
 
-            // Teacher opens Podcast 16: start the guarded F0 narration job automatically.
-            // Students opening it while the job is running monitor the same database row and
-            // receive the exact same MP3 through the existing native audio player.
-            if (Number(p.id) === PODCAST_AUTO_AUDIO_ID && !String(p.audio_url || '').trim()) {
-                if (adminGenerateAudioBtn) {
-                    adminGenerateAudioBtn.style.display = isTeacher ? '' : 'none';
-                    adminGenerateAudioBtn.textContent =
-                        String(p.audio_generation_status || '').toLowerCase() === 'failed'
-                            ? '↻ Thử tạo lại audio MP3'
-                            : '🎧 Tạo audio MP3 từ kịch bản';
-                }
-                if (String(p.audio_generation_status || '').toLowerCase() === 'processing') {
-                    void watchPodcastAudioGeneration();
-                } else if (isTeacher && String(p.video_url || '') === PODCAST_AUTO_AUDIO_SOURCE) {
-                    void startPodcastAudioGeneration();
-                }
-            } else if (adminGenerateAudioBtn) {
-                adminGenerateAudioBtn.style.display = 'none';
-            }
+            // Audio is not generated here; the native player only uses p.audio_url.
+
         }
 
         // ================= TIẾN ĐỘ (điểm chăm chỉ) =================
@@ -12298,13 +12142,7 @@ function toggleCompletion(symbolElement) {
         function updateAudioBox() {
             const hasAudio = !!(currentPodcast && String(currentPodcast.audio_url || '').trim());
             audioBoxEl.style.display = hasAudio ? '' : 'none';
-            const audioPending = !hasAudio
-                && currentPodcast
-                && Number(currentPodcast.id) === 16
-                && String(currentPodcast.audio_generation_status || '').toLowerCase() === 'processing';
-            if (audioPendingEl) audioPendingEl.style.display = audioPending ? '' : 'none';
             if (!hasAudio) return;
-            if (audioPendingEl) audioPendingEl.style.display = 'none';
             const chunk = currentSegments[currentSegIndex];
             const startSec = podChunkStartSec(chunk);
             playSegBtn.disabled = (startSec == null);
@@ -12854,12 +12692,6 @@ function toggleCompletion(symbolElement) {
                 if (studentView.style.display !== 'none') updateAudioBox();
             }
         });
-
-        if (adminGenerateAudioBtn) {
-            adminGenerateAudioBtn.addEventListener('click', () => {
-                void startPodcastAudioGeneration();
-            });
-        }
 
         if (adminVideoSaveBtn) adminVideoSaveBtn.addEventListener('click', async () => {
             const url = adminVideoInput.value.trim();
