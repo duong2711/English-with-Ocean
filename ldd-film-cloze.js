@@ -126,8 +126,51 @@
       if (host === 'fb.watch' || host === 'www.fb.watch' || host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.com' || host === 'www.fb.com') {
         return { provider: 'facebook', url: url.href, thumbnail: '' };
       }
-      // A narrowly allow-listed third-party player can be viewed, but it exposes
-      // no playback clock/API; it is deliberately treated as video-only.
+      // Bilibili mobile-share links are resolved by a teacher-only Edge Function
+      // before saving. Never embed an unresolved short URL directly.
+      if (host === 'b23.tv' || host === 'bili.im') {
+        return { provider: 'bilibili-short', url: url.href, thumbnail: '' };
+      }
+      const buildBilibiliInfo = (kind, id, page = 1) => {
+        const player = new URL('https://player.bilibili.com/player.html');
+        if (kind === 'bvid') player.searchParams.set('bvid', id);
+        else if (kind === 'aid') player.searchParams.set('aid', id);
+        else player.searchParams.set('episodeId', id);
+        if (page > 1 && kind !== 'episode') player.searchParams.set('p', String(page));
+        player.searchParams.set('autoplay', '0');
+        player.searchParams.set('danmaku', '0');
+        const canonical = kind === 'episode'
+          ? 'https://www.bilibili.com/bangumi/play/ep' + id + '/'
+          : 'https://www.bilibili.com/video/' + (kind === 'aid' ? 'av' : '') + id +
+            (page > 1 ? '/?p=' + page : '/');
+        return {
+          provider: 'bilibili', videoId: id, page, url: canonical,
+          originalUrl: canonical, embedUrl: player.href, thumbnail: ''
+        };
+      };
+      if (host === 'player.bilibili.com' && url.pathname === '/player.html') {
+        const bvid = url.searchParams.get('bvid') || '';
+        const aid = url.searchParams.get('aid') || '';
+        const episodeId = url.searchParams.get('episodeId') || '';
+        const page = Math.max(1, Math.min(1000, Number(url.searchParams.get('p')) || 1));
+        if (/^BV[0-9A-Za-z]{10}$/.test(bvid)) return buildBilibiliInfo('bvid', bvid, page);
+        if (/^\\d{1,15}$/.test(aid)) return buildBilibiliInfo('aid', aid, page);
+        if (/^\\d{1,15}$/.test(episodeId)) return buildBilibiliInfo('episode', episodeId);
+        return null;
+      }
+      if (host === 'bilibili.com' || host === 'www.bilibili.com' || host === 'm.bilibili.com') {
+        const video = url.pathname.match(/^\\/video\\/(BV[0-9A-Za-z]{10}|av\\d+)\\/?$/i);
+        if (video) {
+          const rawId = video[1];
+          const page = Math.max(1, Math.min(1000, Number(url.searchParams.get('p')) || 1));
+          return rawId.toLowerCase().startsWith('av')
+            ? buildBilibiliInfo('aid', rawId.slice(2), page)
+            : buildBilibiliInfo('bvid', rawId, page);
+        }
+        const episode = url.pathname.match(/^\\/bangumi\\/play\\/ep(\\d+)\\/?$/i);
+        if (episode) return buildBilibiliInfo('episode', episode[1]);
+      }
+      // FSOnline and Bilibili do not expose a supported playback clock to LDD.
       if (host === 'player.fsonline.app' && url.pathname === '/players.php' &&
           (url.searchParams.get('h') || '').length >= 24) {
         return { provider: 'fsonline', url: url.href, thumbnail: '' };
@@ -482,7 +525,7 @@
       }
       status.textContent = lessons.length
         ? 'Chọn video để xem và luyện nghe. Các video đề xuất nằm bên dưới bài học.'
-        : 'Thư viện chưa có video. Giáo viên có thể dán link YouTube hoặc Facebook để thêm.';
+        : 'Thư viện chưa có video. Giáo viên có thể dán link YouTube, Facebook hoặc Bilibili để thêm.';
 
       const catalog = [];
       const playlistNameOf = item => safeText(item.playlist_name) ||
@@ -494,11 +537,11 @@
         if (!lesson?.video_url) return;
         const info = providerOf(lesson.video_url);
         if (!info) return;
-        // Ordinary scriptless videos remain teacher-only. The explicitly
-        // allow-listed FSOnline entry is published as watch-only because its
-        // external iframe exposes no player clock for LDD caption sync.
+        // Ordinary scriptless videos remain teacher-only. FSOnline and Bilibili
+        // are published as watch-only because their external players expose no
+        // supported playback clock for LDD caption synchronization.
         if (!isTeacher && (!Array.isArray(lesson.segments) || !lesson.segments.length) &&
-            info.provider !== 'fsonline') return;
+            !['fsonline', 'bilibili'].includes(info.provider)) return;
         const id = info.url;
         if (seen.has(id)) return;
         seen.add(id);
@@ -1210,7 +1253,7 @@
       return;
     }
 
-    const hasScript = parsed.provider !== 'fsonline' &&
+    const hasScript = !['fsonline', 'bilibili'].includes(parsed.provider) &&
       Array.isArray(lesson.segments) && lesson.segments.length > 0;
     const stage = $el('div', 'ldd-film-stage ldd-film-stage--video-only ldd-film-stage--with-transcript');
     stage.setAttribute('aria-label', 'Video và bài luyện nghe: ' + (lesson.title || 'Phim ảnh'));
@@ -1219,13 +1262,16 @@
     captionPanel.setAttribute('aria-label', 'Bài luyện nghe hoặc phụ đề của video');
     const state = $el('p', 'ldd-film-caption-state', 'Đang chuẩn bị bài luyện nghe…');
     const externalOpen = $el('a', 'ldd-film-external-open',
-      parsed.provider === 'mp4' ? '↗ Mở file video trong tab mới' : '↗ Mở player ở tab mới');
-    externalOpen.href = parsed.url;
+      parsed.provider === 'mp4' ? '↗ Mở file video trong tab mới' :
+        parsed.provider === 'bilibili' ? '↗ Mở video trên Bilibili' : '↗ Mở player ở tab mới');
+    externalOpen.href = parsed.originalUrl || parsed.url;
     externalOpen.target = '_blank';
     externalOpen.rel = 'noopener noreferrer';
-    externalOpen.hidden = !['fsonline', 'mp4'].includes(parsed.provider);
+    externalOpen.hidden = !['fsonline', 'mp4', 'bilibili'].includes(parsed.provider);
     externalOpen.setAttribute('aria-label', parsed.provider === 'mp4'
-      ? 'Mở file video trong tab mới' : 'Mở trình phát Fresh Off the Boat trong tab mới');
+      ? 'Mở file video trong tab mới' : parsed.provider === 'bilibili'
+        ? 'Mở video gốc trên Bilibili trong tab mới'
+        : 'Mở trình phát bên ngoài trong tab mới');
     captionPanel.append(state, externalOpen);
     stage.append(screen, captionPanel);
     wrap.append(stage);
@@ -1236,9 +1282,12 @@
       captionPanel.querySelector('.ldd-film-caption-empty')?.remove();
       captionPanel.classList.add('is-empty');
       const empty = $el('div', 'ldd-film-caption-empty');
-      const defaultMessage = providerOf(lesson.video_url)?.provider === 'fsonline'
+      const defaultProvider = providerOf(lesson.video_url)?.provider;
+      const defaultMessage = defaultProvider === 'fsonline'
         ? 'Player bên ngoài hiện không cung cấp dữ liệu thời gian cho LDD. Bạn vẫn có thể xem video; script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích.'
-        : 'Giáo viên đang chuẩn bị script và bản dịch cho video này. Bạn vẫn có thể xem video.';
+        : defaultProvider === 'bilibili'
+          ? 'Video Bilibili đang chạy bằng trình phát nhúng chính thức. Player này chưa cung cấp đồng hồ phát cho LDD, nên hiện tại chỉ hỗ trợ xem video, chưa thể đồng bộ từng câu hoặc bài điền từ.'
+          : 'Giáo viên đang chuẩn bị script và bản dịch cho video này. Bạn vẫn có thể xem video.';
       empty.append(
         $el('strong', 'ldd-film-caption-empty-title', 'Chưa có bài luyện nghe'),
         $el('p', 'ldd-film-caption-empty-desc', message || defaultMessage)
@@ -1309,6 +1358,18 @@
         iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
         iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
         iframe.src = parsed.url;
+        screen.append(iframe);
+        playerCleanup = () => { iframe.removeAttribute('src'); };
+      } else if (parsed.provider === 'bilibili') {
+        // Use Bilibili's documented external player. It remains cross-origin,
+        // with no LDD playback-time API, so Bilibili entries are watch-only.
+        const iframe = $el('iframe', 'ldd-film-video');
+        iframe.title = lesson.title || 'Bilibili video';
+        iframe.loading = 'eager';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.src = parsed.embedUrl;
         screen.append(iframe);
         playerCleanup = () => { iframe.removeAttribute('src'); };
       } else {
@@ -1768,7 +1829,7 @@
     const link = $el('input');
     link.required = true;
     link.type = 'url';
-    link.placeholder = 'https://youtu.be/... hoặc Facebook / MP4';
+    link.placeholder = 'YouTube, Facebook, Bilibili / bili.im hoặc MP4';
     const captions = $el('textarea');
     captions.rows = 8;
     captions.placeholder = 'Script tiếng Anh dạng SRT/VTT có mốc thời gian. Có thể bỏ trống khi chỉ thêm video.\n00:00:01,000 --> 00:00:03,000\nI like this movie.';
@@ -2005,7 +2066,7 @@
     generate.addEventListener('click', async () => {
       const info = providerOf(link.value.trim());
       if (!info || info.provider !== 'youtube') {
-        notice.textContent = 'Tự động nhận dạng hiện hỗ trợ YouTube công khai. Facebook/MP4 cần nhập phụ đề.';
+        notice.textContent = 'Tự động nhận dạng transcript hiện chỉ hỗ trợ YouTube công khai. Bilibili dùng để xem video; MP4/Facebook cần nhập transcript thủ công.';
         return;
       }
       generate.disabled = true;
@@ -2067,6 +2128,10 @@
     saveDraft.addEventListener('click', async () => {
       const selectedId = Number(existing.value);
       const info = providerOf(link.value.trim());
+      if (info?.provider === 'bilibili') {
+        notice.textContent = 'Bilibili hiện chỉ hỗ trợ xem video; chưa thể lưu script có timestamp cho nguồn này.';
+        return;
+      }
       if (!selectedId || !info) {
         notice.textContent = 'Chọn video đã lưu để chỉnh sửa bản nháp.';
         return;
@@ -2164,9 +2229,33 @@
     });
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const info = providerOf(link.value.trim());
-      if (!info) { notice.textContent = 'Link phải là YouTube, Facebook công khai hoặc video MP4 HTTPS.'; return; }
+      let info = providerOf(link.value.trim());
+      if (!info) { notice.textContent = 'Link phải là YouTube, Facebook công khai, Bilibili (video/BV hoặc link chia sẻ), hoặc MP4 HTTPS.'; return; }
       if (!title.value.trim()) { notice.textContent = 'Vui lòng nhập tên video.'; return; }
+      if (info.provider === 'bilibili-short') {
+        save.disabled = true;
+        notice.textContent = 'Đang nhận diện link chia sẻ Bilibili…';
+        try {
+          const { data, error } = await client.functions.invoke('resolve-bilibili-link', {
+            body: { url: info.url }
+          });
+          if (error || !data?.url) throw Error(data?.error || error?.message || 'Không phân giải được link ngắn.');
+          link.value = data.url;
+          info = providerOf(data.url);
+          if (!info || info.provider !== 'bilibili') throw Error('Link chưa dẫn tới video Bilibili được hỗ trợ.');
+          updateTranscriptSiteLink();
+        } catch (error) {
+          notice.textContent = 'Không đọc được link chia sẻ Bilibili: ' +
+            (error.message || 'Hãy mở link và dán URL video bilibili.com/video/BV…');
+          return;
+        } finally {
+          save.disabled = false;
+        }
+      }
+      if (info.provider === 'bilibili' && captions.value.trim()) {
+        notice.textContent = 'Bilibili hiện chỉ hỗ trợ xem video. Player nhúng chưa đồng bộ được timestamp, nên hãy lưu video trước; dùng YouTube hoặc MP4 để tạo bài luyện nghe từng câu.';
+        return;
+      }
       const useGenerated = generated && captions.value === generatedCaption &&
         translations.value === generatedTranslation;
       const segments = useGenerated ? generated : captions.value.trim() ? parseSubtitles(captions.value, true) : [];
