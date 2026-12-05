@@ -87,7 +87,7 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(boot,/ldd-text-actions\.css\?v=20261201-shared-marks1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
  assert.match(page,/ldd-ui-upgrade\.js\?v=20261204-owl-eye-size2/);
- assert.match(page,/scriptphonetics\.js\?v=20261205-podcast-audio-background1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261205-podcast-audio-trigger-fix2/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
  assert.match(annotations,/student_test_annotations/);
@@ -266,7 +266,7 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/📝 Ghi chú GV/);
  assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(page,/scriptphonetics\.js\?v=20261205-podcast-audio-background1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261205-podcast-audio-trigger-fix2/);
 });
 
 
