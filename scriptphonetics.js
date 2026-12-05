@@ -2614,10 +2614,55 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const { error } = await sb.auth.updateUser({ data: { display_name: newName } });
             if (error) throw error;
+
             currentDisplayName = newName;
             applyAccountIdentityToUI();
-            profileSaveStatus.textContent = 'Đã lưu ✓';
-            profileSaveStatus.className = 'profile-save-status success';
+
+            // The public leaderboard reads diligence_scores.display_name, not auth metadata.
+            // Update that mirror immediately so the new name appears without waiting for
+            // the next full achievement recalculation or the 30-second dashboard refresh.
+            let leaderboardSynced = isTeacher;
+            try {
+                const { data: updatedScoreRows, error: scoreSyncError } = await sb
+                    .from('diligence_scores')
+                    .update({ display_name: newName, updated_at: new Date().toISOString() })
+                    .eq('user_id', currentUserId)
+                    .select('user_id');
+                if (scoreSyncError) throw scoreSyncError;
+                leaderboardSynced = !!(updatedScoreRows && updatedScoreRows.length);
+            } catch (scoreSyncError) {
+                console.warn('Tên đã lưu nhưng chưa đồng bộ được tên trên bảng chăm chỉ:', scoreSyncError);
+            }
+
+            // A newly registered learner may not have a score row yet. Build it once,
+            // then verify that the public name mirror now matches the profile.
+            if (!leaderboardSynced && !isTeacher) {
+                try {
+                    await renderProfileAchievements();
+                    const { data: scoreRow, error: verifyError } = await sb
+                        .from('diligence_scores')
+                        .select('display_name')
+                        .eq('user_id', currentUserId)
+                        .maybeSingle();
+                    if (verifyError) throw verifyError;
+                    leaderboardSynced = !!scoreRow && scoreRow.display_name === newName;
+                } catch (syncFallbackError) {
+                    console.warn('Không thể tạo/đồng bộ hồ sơ điểm chăm chỉ sau khi đổi tên:', syncFallbackError);
+                }
+            }
+
+            // Refresh the profile leaderboard (and its Top 3 observer) plus the Home Top 10.
+            const boardEl = document.getElementById('profile-leaderboard-list');
+            if (boardEl) await renderDiligenceLeaderboard(boardEl);
+            document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
+
+            if (leaderboardSynced) {
+                profileSaveStatus.textContent = 'Đã lưu ✓';
+                profileSaveStatus.className = 'profile-save-status success';
+            } else {
+                profileSaveStatus.textContent = 'Đã lưu tên; bảng chăm chỉ chưa đồng bộ được hồ sơ điểm.';
+                profileSaveStatus.className = 'profile-save-status error';
+            }
         } catch (err) {
             console.error('Lỗi khi lưu tên hiển thị:', err);
             profileSaveStatus.textContent = 'Lỗi khi lưu, vui lòng thử lại.';
