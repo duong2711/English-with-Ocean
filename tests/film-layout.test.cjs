@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const css = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.css'), 'utf8');
+  assert.match(css, /\\.ldd-film-external-open/);
 const js = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
 
 const tabletStart = css.lastIndexOf('@media (min-width:740px) {');
@@ -82,8 +83,10 @@ test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => 
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.ok(watch.includes("parsed.provider !== 'fsonline'"));
   assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
-  assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation')"));
+  assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation')"));
   assert.ok(watch.includes('iframe.src = parsed.url'));
+  assert.ok(watch.includes("externalOpen.href = parsed.url"));
+  assert.ok(watch.includes("externalOpen.target = '_blank'"));
   assert.ok(watch.includes('script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích'));
 });
 
@@ -320,9 +323,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-fsonline-viewonly1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-caption-follow2/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-fsonline-viewonly1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-fsonline-playerfix1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-fsonline-playerfix1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-fsonline-playerfix1/);
 });
 
 
