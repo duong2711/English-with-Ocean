@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const ssmlText=english.map(s=>xmlEscape(s)+"<break time='320ms'/>").join(" ");
-    const ssml="<speak version='1.0' xml:lang='en-US'><voice name='en-US-JennyNeural'><prosody rate='95%'>"+ssmlText+"</prosody></voice></speak>";
+    const ssml="<speak version='1.0' xml:lang='en-GB'><voice name='en-GB-SoniaNeural'><prosody rate='95%'>"+ssmlText+"</prosody></voice></speak>";
     const tts=await fetch("https://"+SPEECH_REGION+".tts.speech.microsoft.com/cognitiveservices/v1",{
       method:"POST",
       headers:{
@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
     return json({
       ok:true,podcast_id:PODCAST_ID,title:updated.title,audio_url:audioUrl,
       audio_http_status:publicResponse.status,duration_seconds:Math.round(mp3.duration),
-      audio_bytes:mp3.audio.length,segments:timedSegments,voice:"en-US-JennyNeural",tier:"F0",
+      audio_bytes:mp3.audio.length,segments:timedSegments,voice:"en-GB-SoniaNeural",tier:"F0",
       video_url_preserved:updated.video_url===SOURCE_VIDEO,resource_url_preserved:!!updated.resource_url
     },200,cors(req));
   } catch (error) {
