@@ -284,6 +284,21 @@ function makeMpd(video, audio, duration) {
       if (!response.ok) continue;
       asset = await response.text();
     } catch { continue; }
+    if (new URL(assetUrl).pathname.includes('biliintl-player')) {
+      const literals = [...asset.matchAll(/["'`]([^"'\x60]{1,160})["'`]/g)]
+        .map(match => match[1])
+        .filter(value => /playurl|play.?url|video\/play|ugc|ogv/i.test(value));
+      console.log('Player bundle API-like string literals:', JSON.stringify([...new Set(literals)].slice(0, 100)));
+      const allPlayUrlHits = [];
+      let searchFrom = 0;
+      while (allPlayUrlHits.length < 30) {
+        const at = asset.toLowerCase().indexOf('playurl', searchFrom);
+        if (at < 0) break;
+        allPlayUrlHits.push(asset.slice(Math.max(0, at - 240), Math.min(asset.length, at + 380)));
+        searchFrom = at + 7;
+      }
+      console.log('Player bundle playurl contexts:', JSON.stringify(allPlayUrlHits));
+    }
     for (const term of ['intl/gateway', 'playurl', 'playUrl', 'play_url']) {
       let from = 0;
       let found = 0;
