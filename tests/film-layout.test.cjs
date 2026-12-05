@@ -80,8 +80,8 @@ test('captions scroll within their own area without sending the video off screen
   assert.match(css, /\.ldd-film-caption-list\s*\{[^}]*flex:1 1 auto;min-height:0;[^}]*overflow-y:auto;overflow-x:hidden;[^}]*overscroll-behavior-y:contain;/s);
   assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*?height:clamp\(210px,40dvh,350px\);/);
   assert.match(js, /transcriptList\.tabIndex = 0;/);
-  assert.match(js, /transcriptList\.addEventListener\('wheel', hold/);
-  assert.match(js, /transcriptList\.addEventListener\('touchstart', hold/);
+  assert.doesNotMatch(js, /manualHoldUntil|transcriptList\.addEventListener\('(wheel|touchstart)', hold/);
+  assert.match(js, /if \(idx !== active\) \{[\s\S]*?transcriptList\.scrollTop \+= rect\.top - view\.top - 10/);
   assert.match(js, /observer\?\.disconnect\(\)/);
   assert.match(js, /transcriptList\.scrollTop \+= rect\.top - view\.top - 10/);
   const standalone = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
@@ -150,13 +150,30 @@ test('correct answer resumes video naturally without skipping intervening music 
   const completion = exercise.slice(exercise.indexOf('if (isComplete(idx) && idx === gateIndex) {'),
     exercise.indexOf('} catch (err)', exercise.indexOf('if (isComplete(idx) && idx === gateIndex) {')));
   assert.doesNotMatch(completion, /playCue\(gateIndex\)|adapter\.seek\(items\[gateIndex\]\.start\)/);
-  assert.match(exercise, /showCue = idx => \{[\s\S]*?manualScrollUntil = 0;[\s\S]*?list\.scrollTop \+= rowRect\.top - listRect\.top - 8;/);
+  assert.match(exercise, /showCue = idx => \{[\s\S]*?activateCue\(idx, true\);/);
+  assert.match(exercise, /const spokenIndex = items\.findIndex\(row => t >= row\.start && t <= row\.end\)/);
+  assert.match(exercise, /waitingForAnswer && gateIndex >= 0 \? gateIndex : spokenIndex/);
+  assert.match(exercise, /activateCue\(current\);/);
+  assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.match(exercise, /row\.classList\.add\('is-current'\)/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\)/);
   assert.match(exercise, /playCue = idx => \{[\s\S]*?adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);/);
   // Only the inner transcript scrolls, never the window or video.
   const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = idx => {'));
   assert.doesNotMatch(show, /scrollIntoView\(|window\.scrollTo\(|document\.scrollTop/);
+});
+
+test('the current spoken dialogue stays highlighted and visible throughout playback', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
+  assert.match(exercise, /const activateCue = \(idx, forceScroll = false\) =>/);
+  assert.match(exercise, /const spokenIndex = items\.findIndex\(row => t >= row\.start && t <= row\.end\)/);
+  assert.match(exercise, /activateCue\(current\);/);
+  assert.doesNotMatch(exercise, /manualScrollUntil/);
+  assert.match(watch, /if \(idx !== active\) \{[\s\S]*?transcriptList\.scrollTop \+= rect\.top - view\.top - 10/);
+  assert.doesNotMatch(watch, /manualHoldUntil/);
+  assert.match(css, /\.ldd-film-caption-jump\.is-current\s*\{[^}]*box-shadow:inset 3px 0/s);
+  assert.match(css, /\.ldd-film-caption-exercise\.is-current\s*\{[^}]*border-left:4px solid #0c8a78/s);
 });
 
 test('film lesson omits redundant headings, explanation text and running status', () => {
