@@ -355,8 +355,8 @@ test('teacher can rename a film directly beside the title without editing subtit
 test('season playlists keep their ordered clips together without breaking standalone films', () => {
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
   assert.match(mount, /const playlistGroups = new Map\(\)/);
-  assert.match(mount, /const playlistNameOf = item =>[\\s\\S]*?seriesMetaForTitle\\(item\\.title\\)/);
-  assert.match(mount, /playlistPositionOf\\(a\\) - playlistPositionOf\\(b\\)/);
+  assert.match(mount, /const playlistNameOf = item =>[\s\S]*?seriesMetaForTitle\(item\.title\)/);
+  assert.match(mount, /playlistPositionOf\(a\) - playlistPositionOf\(b\)/);
   assert.match(mount, /\$el\('details', 'ldd-film-playlist'\)/);
   assert.match(mount, /members\.forEach\(item => drawCard\(item, contents\)\)/);
   assert.match(mount, /standaloneFilms\.forEach\(item => drawCard\(item, grid\)\)/);
