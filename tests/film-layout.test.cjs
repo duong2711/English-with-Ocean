@@ -418,7 +418,7 @@ test('film replay keeps long-gap context and allows up to 0.8 seconds of padding
   assert.ok(Math.abs(widerGap.replayEndOf(0) - 3.8) < 1e-9,
     '1.7-second gap allows the full 0.8 seconds of tail audio');
   const tinyGap = makeHelpers([{start:0,end:3},{start:3.6,end:5}], adapter, 1, 5);
-  assert.equal(tinyGap.replayStartOf(1), 3.3, 'a 0.6-second gap uses half the available silence');
+  assert.ok(Math.abs(tinyGap.replayStartOf(1) - 3.3) < 1e-9, 'a 0.6-second gap uses half the available silence');
   assert.ok(Math.abs(tinyGap.replayEndOf(0) - 3.3) < 1e-9, 'replay does not run into the neighboring caption');
   assert.equal(timing.reachedReplayEnd(1, 16.2), false);
   assert.equal(timing.reachedReplayEnd(1, 16.36), true);
