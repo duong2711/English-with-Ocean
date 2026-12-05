@@ -330,9 +330,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-film-replay-gap2/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-replay-gap2/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-film-replay-gap2/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-film-replay-gap3/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-replay-gap3/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-film-replay-gap3/);
 });
 
 
@@ -386,7 +386,7 @@ test('film replay adapts its lead-in and tail to nearby captions without changin
   assert.doesNotMatch(exercise, /playbackRate|setPlaybackRate/);
 });
 
-test('film replay keeps long-gap context and trims padding to 0.3–0.4 seconds for short gaps', () => {
+test('film replay keeps long-gap context and allows up to 0.8 seconds of padding for short gaps', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const helperStart = exercise.indexOf('    const CUE_PADDING_SECONDS = 1;');
   const helperEnd = exercise.indexOf('    playCue = idx => {', helperStart);
@@ -399,8 +399,8 @@ test('film replay keeps long-gap context and trims padding to 0.3–0.4 seconds 
   const timing = makeHelpers(source, adapter, 1, 16);
   assert.equal(timing.replayStartOf(0), 0, 'the first cue never seeks before zero');
   assert.equal(timing.replayStartOf(1), 11, 'long gaps retain one second of lead-in');
-  assert.equal(timing.replayEndOf(1), 16.4, 'a one-second gap gets only 0.4 seconds of tail audio');
-  assert.equal(timing.replayStartOf(2), 16.6, 'a one-second gap gets only 0.4 seconds of lead-in');
+  assert.equal(timing.replayEndOf(1), 16.5, 'a one-second gap gets 0.5 seconds of tail audio');
+  assert.equal(timing.replayStartOf(2), 16.5, 'a one-second gap gets 0.5 seconds of lead-in');
   assert.equal(timing.resumeFrom(), 11, 'long lead-in remains available when resuming');
   assert.equal(makeHelpers(source, adapter, 2, 3).resumeFrom(), 3, 'distant next cue never jumps forward');
   assert.equal(makeHelpers(source, adapter, -1, 16).resumeFrom(), 16, 'finished lessons continue normally');
@@ -409,9 +409,12 @@ test('film replay keeps long-gap context and trims padding to 0.3–0.4 seconds 
     [{start:0,end:3},{start:4,end:7},{start:8.5,end:10}],
     adapter, 1, 7
   );
-  assert.equal(shortGaps.replayStartOf(1), 3.6, 'one-second gap uses 0.4 seconds before the cue');
-  assert.equal(shortGaps.replayEndOf(1), 7.4, '1.5-second gap uses 0.4 seconds after the cue');
-  assert.equal(shortGaps.replayStartOf(2), 8.1, '1.5-second gap uses 0.4 seconds before the next cue');
+  assert.equal(shortGaps.replayStartOf(1), 3.5, 'one-second gap uses half the available silence before the cue');
+  assert.equal(shortGaps.replayEndOf(1), 7.75, '1.5-second gap uses 0.75 seconds after the cue');
+  assert.equal(shortGaps.replayStartOf(2), 7.75, '1.5-second gap uses 0.75 seconds before the next cue');
+  const widerGap = makeHelpers([{start:0,end:3},{start:4.7,end:6}], adapter, 1, 6);
+  assert.equal(widerGap.replayStartOf(1), 3.9, '1.7-second gap allows the full 0.8 seconds of lead-in');
+  assert.equal(widerGap.replayEndOf(0), 3.8, '1.7-second gap allows the full 0.8 seconds of tail audio');
   const tinyGap = makeHelpers([{start:0,end:3},{start:3.6,end:5}], adapter, 1, 5);
   assert.equal(tinyGap.replayStartOf(1), 3.3, 'a 0.6-second gap uses half the available silence');
   assert.equal(tinyGap.replayEndOf(0), 3.3, 'replay does not run into the neighboring caption');
