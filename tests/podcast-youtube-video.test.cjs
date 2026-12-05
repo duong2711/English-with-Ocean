@@ -41,7 +41,7 @@ test('The YouTube URL remains a validated teacher-only source reference, not a p
 
 test('Podcast 16 automatically requests a single MP3 synthesis when the teacher opens the prepared script', () => {
   assert.match(core, /const podcastAudioAutoStarted = new Set\(\)/);
-  assert.match(core, /podcastId === 16/);
+  assert.match(core, /autoPodcastId === 16/);
   assert.match(core, /!String\(p\.audio_url \|\| ''\)\.trim\(\)/);
   assert.match(core, /adminGenerateAudioBtn\.click\(\)/);
 });
