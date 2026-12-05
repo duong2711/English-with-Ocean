@@ -709,12 +709,25 @@
     const list = $el('ol', 'ldd-film-caption-list ldd-film-caption-practice-list');
     list.tabIndex = 0;
     list.setAttribute('aria-label', 'Bài luyện nghe: cuộn danh sách câu hỏi mà không cuộn video');
-    let manualScrollUntil = 0;
     let activeIndex = -1;
-    const holdScroll = () => { manualScrollUntil = Date.now() + 7000; };
-    list.addEventListener('wheel', holdScroll, { passive: true });
-    list.addEventListener('touchstart', holdScroll, { passive: true });
-    list.addEventListener('keydown', holdScroll);
+    // The active transcript row follows the exact cue under the playhead.
+    // Keep scrolling inside this list so the video and page never jump.
+    const activateCue = (idx, forceScroll = false) => {
+      const next = Number.isInteger(idx) && idx >= 0 && idx < items.length ? idx : -1;
+      if (next !== activeIndex) {
+        if (activeIndex >= 0 && items[activeIndex])
+          items[activeIndex].item.classList.remove('is-current');
+        activeIndex = next;
+        if (activeIndex >= 0) items[activeIndex].item.classList.add('is-current');
+      }
+      if (next < 0) return;
+      const row = items[next].item;
+      const rowRect = row.getBoundingClientRect();
+      const listRect = list.getBoundingClientRect();
+      if (forceScroll || rowRect.top < listRect.top + 8 || rowRect.bottom > listRect.bottom - 8) {
+        list.scrollTop += rowRect.top - listRect.top - (forceScroll ? 8 : 12);
+      }
+    };
     const padTime = seconds => Math.floor(seconds / 60) + ':' +
       String(Math.floor(seconds % 60)).padStart(2, '0');
     const items = [];
@@ -969,21 +982,10 @@
         });
       });
     };
-    // Scroll only inside the transcript container, even if the learner had
-    // manually scrolled earlier. Finishing a question is an explicit request
-    // to advance; it takes priority over the usual 7-second scroll hold.
+    // Explicitly opening a question brings it into view immediately.
     showCue = idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
-      manualScrollUntil = 0;
-      const row = items[idx].item;
-      const rowRect = row.getBoundingClientRect();
-      const listRect = list.getBoundingClientRect();
-      list.scrollTop += rowRect.top - listRect.top - 8;
-      if (activeIndex >= 0 && items[activeIndex]) {
-        items[activeIndex].item.classList.remove('is-current');
-      }
-      activeIndex = idx;
-      row.classList.add('is-current');
+      activateCue(idx, true);
     };
     // Apply one-second padding at both ends to every script cue at playback
     // time. Keep stored timestamps, answer indices and progress unchanged.
@@ -1119,7 +1121,6 @@
       } else if (gateIndex >= 0) {
         // Normal playback: allow everything from the video beginning through
         // the current graded sentence, including every non-graded cue and gap.
-        const cue = items[gateIndex];
         if (waitingForAnswer) {
           // Learners must not bypass a question by restarting the player.
           if (adapter.isPlaying?.()) {
@@ -1137,24 +1138,17 @@
           updateRowStates();
           showCue(gateIndex);
           state.textContent = 'Đã dừng. Điền từ rồi bấm Kiểm tra hoặc Gợi ý.';
-        } else if (t >= cue.start && activeIndex !== gateIndex) {
-          showCue(gateIndex);
         }
       }
 
-      // Highlight the current exercise without moving the document or video.
-      const current = playbackIndex >= 0 ? playbackIndex : gateIndex;
-      if (current === activeIndex) return;
-      if (activeIndex >= 0) items[activeIndex].item.classList.remove('is-current');
-      activeIndex = current;
-      if (current < 0) return;
-      const row = items[current].item;
-      row.classList.add('is-current');
-      if (Date.now() <= manualScrollUntil) return;
-      const rect = row.getBoundingClientRect();
-      const view = list.getBoundingClientRect();
-      if (rect.top < view.top + 8 || rect.bottom > view.bottom - 8)
-        list.scrollTop += rect.top - view.top - 12;
+      // During continuous playback, highlight the caption whose timestamp
+      // contains the playhead, including non-graded dialogue between questions.
+      const spokenIndex = items.findIndex(row => t >= row.start && t <= row.end);
+      const current = playbackIndex >= 0 ? playbackIndex :
+        (waitingForAnswer && gateIndex >= 0 ? gateIndex : spokenIndex);
+      // Check visibility on every tick as well: manual scrolling must not leave
+      // the currently spoken line stranded outside the transcript viewport.
+      activateCue(current);
     }, 100);
     // The gate and timer are ready before the first playback frame.
     // This also starts the YouTube iframe directly from the selected card.
@@ -1300,23 +1294,20 @@
               if (!rows.length) throw Error('Chưa có phụ đề phù hợp.');
               captionPanel.append(transcriptList);
               state.textContent = 'Chạm vào một câu phụ đề để phát từ thời điểm đó.';
-              let manualHoldUntil = 0;
-              const hold = () => { manualHoldUntil = Date.now() + 7000; };
-              transcriptList.addEventListener('wheel', hold, { passive:true });
-              transcriptList.addEventListener('touchstart', hold, { passive:true });
-              transcriptList.addEventListener('keydown', hold);
               let active = -1;
               timer = setInterval(() => {
                 if (seq !== generation) return;
                 const now = Number(adapter.getTime());
                 if (!Number.isFinite(now)) return;
                 const idx = rows.findIndex(row => now >= row.start && now <= row.end);
-                if (idx === active) return;
-                if (active >= 0) rows[active].jump.classList.remove('is-current');
-                active = idx;
+                if (idx !== active) {
+                  if (active >= 0) rows[active].jump.classList.remove('is-current');
+                  active = idx;
+                  if (active >= 0) rows[active].jump.classList.add('is-current');
+                }
                 if (idx < 0) return;
-                rows[idx].jump.classList.add('is-current');
-                if (Date.now() < manualHoldUntil) return;
+                // Re-check visibility while a cue is playing, so the active
+                // subtitle remains on screen even after manual transcript scrolling.
                 const rect = rows[idx].jump.getBoundingClientRect();
                 const view = transcriptList.getBoundingClientRect();
                 if (rect.top < view.top + 10 || rect.bottom > view.bottom - 10) {
