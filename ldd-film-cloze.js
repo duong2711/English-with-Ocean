@@ -1286,15 +1286,18 @@
     const state = $el('p', 'ldd-film-caption-state', 'Đang chuẩn bị bài luyện nghe…');
     const externalOpen = $el('a', 'ldd-film-external-open',
       parsed.provider === 'mp4' ? '↗ Mở file video trong tab mới' :
+        parsed.platform === 'bilibili-tv' ? '↗ Mở video trên Bilibili TV' :
         parsed.provider === 'bilibili' ? '↗ Mở video trên Bilibili' : '↗ Mở player ở tab mới');
     externalOpen.href = parsed.originalUrl || parsed.url;
     externalOpen.target = '_blank';
     externalOpen.rel = 'noopener noreferrer';
     externalOpen.hidden = !['fsonline', 'mp4', 'bilibili'].includes(parsed.provider);
     externalOpen.setAttribute('aria-label', parsed.provider === 'mp4'
-      ? 'Mở file video trong tab mới' : parsed.provider === 'bilibili'
-        ? 'Mở video gốc trên Bilibili trong tab mới'
-        : 'Mở trình phát bên ngoài trong tab mới');
+      ? 'Mở file video trong tab mới' : parsed.platform === 'bilibili-tv'
+        ? 'Mở video gốc trên Bilibili TV trong tab mới'
+        : parsed.provider === 'bilibili'
+          ? 'Mở video gốc trên Bilibili trong tab mới'
+          : 'Mở trình phát bên ngoài trong tab mới');
     captionPanel.append(state, externalOpen);
     stage.append(screen, captionPanel);
     wrap.append(stage);
@@ -1305,12 +1308,15 @@
       captionPanel.querySelector('.ldd-film-caption-empty')?.remove();
       captionPanel.classList.add('is-empty');
       const empty = $el('div', 'ldd-film-caption-empty');
-      const defaultProvider = providerOf(lesson.video_url)?.provider;
-      const defaultMessage = defaultProvider === 'fsonline'
-        ? 'Player bên ngoài hiện không cung cấp dữ liệu thời gian cho LDD. Bạn vẫn có thể xem video; script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích.'
-        : defaultProvider === 'bilibili'
-          ? 'Video Bilibili đang chạy bằng trình phát nhúng chính thức. Player này chưa cung cấp đồng hồ phát cho LDD, nên hiện tại chỉ hỗ trợ xem video, chưa thể đồng bộ từng câu hoặc bài điền từ.'
-          : 'Giáo viên đang chuẩn bị script và bản dịch cho video này. Bạn vẫn có thể xem video.';
+      const defaultInfo = providerOf(lesson.video_url);
+      const defaultProvider = defaultInfo?.provider;
+      const defaultMessage = defaultInfo?.platform === 'bilibili-tv'
+        ? 'Bilibili TV không cung cấp đường dẫn player nhúng độc lập trong link chia sẻ. LDD không nhúng nguyên trang Bilibili vào khung video; hãy dùng nút “Mở video trên Bilibili TV” bên trên để xem tại nguồn.'
+        : defaultProvider === 'fsonline'
+          ? 'Player bên ngoài hiện không cung cấp dữ liệu thời gian cho LDD. Bạn vẫn có thể xem video; script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích.'
+          : defaultProvider === 'bilibili'
+            ? 'Video Bilibili đang chạy bằng player chính thức. Player này chưa cung cấp đồng hồ phát cho LDD, nên hiện tại chỉ hỗ trợ xem video, chưa thể đồng bộ từng câu hoặc bài điền từ.'
+            : 'Giáo viên đang chuẩn bị script và bản dịch cho video này. Bạn vẫn có thể xem video.';
       empty.append(
         $el('strong', 'ldd-film-caption-empty-title', 'Chưa có bài luyện nghe'),
         $el('p', 'ldd-film-caption-empty-desc', message || defaultMessage)
@@ -1384,18 +1390,29 @@
         screen.append(iframe);
         playerCleanup = () => { iframe.removeAttribute('src'); };
       } else if (parsed.provider === 'bilibili') {
-        // Bilibili China uses its official player endpoint; Bilibili TV's
-        // international player is served from its canonical /en/video/ page.
-        // Both remain cross-origin and view-only for LDD timestamp syncing.
-        const iframe = $el('iframe', 'ldd-film-video');
-        iframe.title = lesson.title || 'Bilibili video';
-        iframe.loading = 'eager';
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-        iframe.src = parsed.embedUrl;
-        screen.append(iframe);
-        playerCleanup = () => { iframe.removeAttribute('src'); };
+        if (parsed.platform === 'bilibili-tv') {
+          // Bilibili TV's share URL is a full Vue app page, not a standalone
+          // embed player. Do not put the complete website inside LDD's video
+          // frame; keep a clear source-only card and the external-open link.
+          const note = $el('div', 'ldd-film-bilibili-tv-external');
+          note.append(
+            $el('strong', '', 'Bilibili TV'),
+            $el('p', '', 'Nguồn chia sẻ này chưa có player nhúng độc lập được xác nhận. LDD không nhúng nguyên trang web vào khung video.')
+          );
+          screen.append(note);
+          playerCleanup = () => note.remove();
+        } else {
+          // Mainland Bilibili supports the official standalone iframe player.
+          const iframe = $el('iframe', 'ldd-film-video');
+          iframe.title = lesson.title || 'Bilibili video';
+          iframe.loading = 'eager';
+          iframe.allowFullscreen = true;
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+          iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          iframe.src = parsed.embedUrl;
+          screen.append(iframe);
+          playerCleanup = () => { iframe.removeAttribute('src'); };
+        }
       } else {
         const iframe = $el('iframe', 'ldd-film-video');
         iframe.title = lesson.title || 'Video';
