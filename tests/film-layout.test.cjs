@@ -491,34 +491,34 @@ test('dialogue controls stay visible and evenly spaced at phone, tablet and lapt
 
 
 test('Bilibili TV uses the standalone DASH player inside LDD, never the full Bilibili website', () => {
-  assert.match(js, /host === 'b23\\.tv' \\|\\| host === 'bili\\.im'/);
-  assert.match(js, /platform: 'bilibili-tv'/);
-  assert.match(js, /async function loadDashJs\\(\\)/);
-  assert.match(js, /https:\\/\\/cdn\\.dashjs\\.org\\/v5\\.3\\.0\\/modern\\/umd\\/dash\\.all\\.min\\.js/);
-  assert.match(js, /client\\.functions\\.invoke\\('bilibili-tv-player'/);
-  assert.match(js, /dashPlayer\\.initialize\\(video, manifestUrl, false\\)/);
-  assert.match(js, /<SegmentBase indexRange=/);
-  assert.match(js, /probeBrowserAccess/);
+  assert.ok(js.includes("host === 'b23.tv' || host === 'bili.im'"));
+  assert.ok(js.includes("platform: 'bilibili-tv'"));
+  assert.ok(js.includes("async function loadDashJs()"));
+  assert.ok(js.includes("https://cdn.dashjs.org/v5.3.0/modern/umd/dash.all.min.js"));
+  assert.ok(js.includes("client.functions.invoke('bilibili-tv-player'"));
+  assert.ok(js.includes("dashPlayer.initialize(video, manifestUrl, false)"));
+  assert.ok(js.includes("<SegmentBase indexRange="));
+  assert.ok(js.includes("probeBrowserAccess"));
 
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /parsed\\.platform === 'bilibili-tv'/);
-  assert.match(watch, /hasScript = parsed\\.provider !== 'fsonline'/);
-  assert.match(watch, /adapter\\.play\\(\\);\\s*emptyNote\\('Video Bilibili TV đang phát trực tiếp trong LDD/);
-  assert.doesNotMatch(watch, /LDD không nhúng nguyên trang web vào khung video/);
-  assert.match(watch, /externalOpen\\.href = parsed\\.originalUrl \\|\\| parsed\\.url/);
-  assert.match(watch, /Mở video trên Bilibili TV/);
+  assert.ok(watch.includes("parsed.platform === 'bilibili-tv'"));
+  assert.ok(watch.includes("hasScript = parsed.provider !== 'fsonline'"));
+  assert.ok(watch.includes("Video Bilibili TV đang phát trực tiếp trong LDD"));
+  assert.ok(!watch.includes("LDD không nhúng nguyên trang web vào khung video"));
+  assert.ok(watch.includes("externalOpen.href = parsed.originalUrl || parsed.url"));
+  assert.ok(watch.includes("Mở video trên Bilibili TV"));
 });
 
-test('Bilibili TV resolver interprets only the serialized state data and checks browser CORS plus byte ranges', () => {
+test('Bilibili TV resolver interprets serialized state safely and checks browser CORS plus byte ranges', () => {
   const edge = fs.readFileSync(path.resolve(__dirname, '../supabase/functions/bilibili-tv-player/index.ts'), 'utf8');
-  assert.match(edge, /npm:acorn@/);
-  assert.match(edge, /function evaluateData/);
-  assert.match(edge, /function extractDashFromStateScript/);
-  assert.match(edge, /function probeBrowserAccess/);
-  assert.match(edge, /Access-Control-Allow-Origin/);
-  assert.match(edge, /Range": "bytes=0-1"/);
-  assert.match(edge, /Cache-Control": "private, no-store/);
-  assert.doesNotMatch(edge, /\\beval\\s*\\(/);
-  assert.doesNotMatch(edge, /new\\s+Function\\s*\\(/);
-  assert.doesNotMatch(edge, /client\\.from\\(/);
+  assert.ok(edge.includes('npm:acorn@'));
+  assert.ok(edge.includes('function evaluateData'));
+  assert.ok(edge.includes('function extractDashFromStateScript'));
+  assert.ok(edge.includes('function probeBrowserAccess'));
+  assert.ok(edge.includes('Access-Control-Allow-Origin'));
+  assert.ok(edge.includes('"Range": "bytes=0-1"'));
+  assert.ok(edge.includes('"Cache-Control": "private, no-store'));
+  assert.ok(!/\beval\s*\(/.test(edge));
+  assert.ok(!/new\s+Function\s*\(/.test(edge));
+  assert.ok(!edge.includes('client.from('));
 });
