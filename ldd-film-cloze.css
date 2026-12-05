@@ -614,6 +614,10 @@
 #tab-giai-tri .ldd-film-caption-jump:focus-visible {
   outline:2px solid #0c8a78;outline-offset:1px;
 }
+#tab-giai-tri .ldd-film-caption-jump.is-current {
+  box-shadow:inset 3px 0 0 #0c8a78;
+  font-weight:650;
+}
 #tab-giai-tri .ldd-film-caption-clock {
   color:#087b69;font-variant-numeric:tabular-nums;font-weight:700;
   font-size:12px;line-height:1.65;
@@ -712,6 +716,7 @@
 }
 #tab-giai-tri .ldd-film-caption-exercise.is-current {
   border-color:#4c9d8a;
+  border-left:4px solid #0c8a78;
   background:var(--surface-2,#f1f9f6);
   box-shadow:0 0 0 1px rgba(12,138,120,.1);
 }
