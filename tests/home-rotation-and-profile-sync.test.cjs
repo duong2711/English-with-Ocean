@@ -32,7 +32,7 @@ test('The home recommendation carousel still rotates News, Podcast and IPA every
 
 test('Owl blinking uses an unconditional final animation rule without losing progress-based eye aperture', () => {
   assert.match(todayCss, /--ldd-owl-eye-radius/);
-  assert.match(todayCss, /@keyframes lddOwlBlink\s*\{[^}]*7\.5%\s*\{transform:scaleY\(\.04\)\}/s);
+  assert.match(todayCss, /@keyframes lddOwlBlink\s*\{[\s\S]*?7\.5%\s*\{transform:scaleY\(\.04\)\}/s);
   assert.match(todayCss, /#tab-trang-chu \.ldd-study-companion \.ldd-owl-eye-opening\s*\{[^}]*animation: lddOwlBlink 7s ease-in-out infinite !important/s);
 });
 
