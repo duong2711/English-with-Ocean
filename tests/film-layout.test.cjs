@@ -143,8 +143,7 @@ test('film autoplays from zero and pauses only after the first unanswered cloze 
   assert.match(exercise, /else if \(finished\) \{/);
   assert.match(exercise, /const unansweredGate = index === gateIndex && !isComplete\(index\);\s*heardGate = unansweredGate;\s*waitingForAnswer = unansweredGate;/);
   assert.match(exercise, /try \{ adapter\.seek\(0\); adapter\.play\(\); \}/);
-  assert.ok(exercise.indexOf('timer = setInterval(') < exercise.indexOf('if (items.length) {'),
-    'playback-state monitoring is installed before the initial cue is shown');
+  assert.match(exercise, /adapter\.seek\(replayStartTime\);\s*adapter\.play\(\);/);
   assert.match(exercise, /check\.disabled = hint\.disabled = !enabled \|\| !heardGate;/);
   assert.match(exercise, /if \(!heardGate\) \{/);
   assert.match(exercise, /if \(data\?\.status === 'wrong'\) \{/);
@@ -249,9 +248,10 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const previous = button\('← Câu trước', 'ldd-film-caption-previous'\);/);
   assert.match(exercise, /previous\.addEventListener\('click', \(\) => \{\s*if \(idx > 0\) playCue\(idx - 1\);\s*\}\);/);
-  assert.match(exercise, /playControls\.append\(previous, seek\);/);
+  assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
-  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, fields \}\);/);
+  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields \}\);/);
+  assert.match(exercise, /row\.next\.disabled = locked \|\| idx !== stoppedCueIndex/);
   assert.match(exercise, /row\.previous\.disabled = locked \|\| idx === 0;/);
   assert.match(exercise, /playCue = idx => \{/);
   assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && idx > gateIndex\) return;/);
@@ -347,7 +347,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-fresh-off-boat-mp4-fallback1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-cue-smooth-responsive2/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-media-loading-fix1/);
 });
 
@@ -398,8 +398,8 @@ test('film replay adapts its lead-in and tail to nearby captions without changin
   assert.match(exercise, /replayStartTime = replayStartOf\(idx\);/);
   assert.match(exercise, /adapter\.seek\(replayStartTime\);/);
   assert.match(exercise, /const outside = t < replayStartTime - 0\.45 \|\| t > paddedEnd \+ 0\.25;/);
-  assert.match(exercise, /if \(outside\) adapter\.seek\(replayStartTime\);/);
-  assert.match(exercise, /if \(index === gateIndex && finished && !outside\) \{/);
+  assert.match(exercise, /if \(outside && Date\.now\(\) >= seekPendingUntil\) \{[\s\S]*?adapter\.pause\(\);\s*adapter\.seek\(replayStartTime\);/);
+  assert.match(exercise, /const unansweredGate = index === gateIndex && !isComplete\(index\);/);
   assert.doesNotMatch(exercise, /playbackRate|setPlaybackRate/);
 });
 
@@ -441,9 +441,8 @@ test('film replay keeps long-gap context and trims padding to 0.3–0.4 seconds 
   assert.equal(timing.reachedReplayEnd(2, 20.12), true, 'end of video releases final answer');
   assert.match(exercise, /const paddedEnd = replayEndOf\(index\);/);
   assert.match(exercise, /const finished = !outside && reachedReplayEnd\(index, t\);/);
-  assert.match(exercise, /resumeAt = paddedEnd;/);
-  assert.match(exercise, /else if \(reachedReplayEnd\(gateIndex, t\)\) \{/);
-  assert.match(exercise, /if \(t > paddedEnd \+ 0\.25\) adapter\.seek\(paddedEnd\);/);
+  assert.match(exercise, /else if \(finished\) \{/);
+  assert.match(exercise, /if \(outside && Date\.now\(\) >= seekPendingUntil\)/);
 });
 
 test('Vietnamese film gloss highlights only explicitly aligned blanks and opens dictionary', () => {
