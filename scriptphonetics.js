@@ -689,6 +689,64 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentAccountCreatedAt = null; // [MỚI] ngày tạo tài khoản (auth.users.created_at) - dùng làm mốc "bắt đầu học" mặc định khi giảng viên chưa set riêng
     let isTeacher = false; // true nếu email đăng nhập nằm trong TEACHER_EMAILS
 
+    // Keep every open leaderboard in sync when any permitted diligence-score row changes.
+    // The database publication and SELECT RLS policy decide which rows each session receives.
+    let diligenceLeaderboardRealtimeChannel = null;
+    let diligenceLeaderboardRealtimeUserId = null;
+    let diligenceLeaderboardRealtimeRefreshTimer = null;
+
+    function stopDiligenceLeaderboardRealtime() {
+        if (diligenceLeaderboardRealtimeRefreshTimer) {
+            clearTimeout(diligenceLeaderboardRealtimeRefreshTimer);
+            diligenceLeaderboardRealtimeRefreshTimer = null;
+        }
+        if (diligenceLeaderboardRealtimeChannel) {
+            const channel = diligenceLeaderboardRealtimeChannel;
+            diligenceLeaderboardRealtimeChannel = null;
+            diligenceLeaderboardRealtimeUserId = null;
+            void sb.removeChannel(channel);
+        }
+    }
+
+    function ensureDiligenceLeaderboardRealtime() {
+        if (!currentUserId || typeof sb.channel !== 'function') return;
+        if (diligenceLeaderboardRealtimeChannel &&
+            diligenceLeaderboardRealtimeUserId === currentUserId) return;
+
+        stopDiligenceLeaderboardRealtime();
+        diligenceLeaderboardRealtimeUserId = currentUserId;
+        diligenceLeaderboardRealtimeChannel = sb
+            .channel('ldd-diligence-leaderboard-' + currentUserId)
+            .on('postgres_changes', {
+                event: '*',
+                schema: 'public',
+                table: 'diligence_scores'
+            }, function () {
+                if (!currentUserId) return;
+                clearTimeout(diligenceLeaderboardRealtimeRefreshTimer);
+                diligenceLeaderboardRealtimeRefreshTimer = setTimeout(function () {
+                    diligenceLeaderboardRealtimeRefreshTimer = null;
+                    if (!currentUserId) return;
+
+                    // Refresh the Home Top 10 on every connected device.
+                    document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
+
+                    // Refresh the profile leaderboard immediately when its modal is open.
+                    const modal = document.getElementById('profile-modal');
+                    const boardEl = document.getElementById('profile-leaderboard-list');
+                    if (modal && boardEl && boardEl.isConnected &&
+                        window.getComputedStyle(modal).display !== 'none') {
+                        void renderDiligenceLeaderboard(boardEl);
+                    }
+                }, 180);
+            })
+            .subscribe(function (status) {
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    console.warn('[LDD leaderboard] Realtime subscription status:', status);
+                }
+            });
+    }
+
     // Đây chỉ là chốt tiện ích ở giao diện; quyền thực tế luôn do Supabase RLS kiểm tra
     // bằng JWT đã xác thực, không dựa vào mật khẩu hay biến JavaScript phía trình duyệt.
     function requireTeacherAccess() {
@@ -1346,6 +1404,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentUserId = user.id;
             currentEmail = user.email;
             isTeacher = TEACHER_EMAILS.includes((user.email || '').toLowerCase());
+            ensureDiligenceLeaderboardRealtime();
             // [MỚI] Giảng viên không tham gia bảng xếp hạng — dọn luôn điểm cũ (nếu trót có
             // từ trước) ngay khi đăng nhập, không cần đợi họ mở hồ sơ mới dọn.
             if (isTeacher) {
@@ -1451,6 +1510,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentSymbol = ''; // Reset ký tự đang chọn
 
         } else {
+            stopDiligenceLeaderboardRealtime();
             currentAuthUser = null;
             completionStatusLoadedUserId = null;
             completionStatusLoadPromise = null;
