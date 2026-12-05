@@ -785,19 +785,18 @@
     let codeScrollInProgress = false;
     let codeScrollTimer = 0;
     let lastCodeScrollTarget = null;
-    // A smooth scroll itself emits many timeupdate callbacks. Do not let those
-    // callbacks repeatedly reset scrollTop while the browser is animating.
-    list.addEventListener('scroll', () => {
-      if (!codeScrollInProgress) return;
+    const finishCodeScroll = () => {
       clearTimeout(codeScrollTimer);
-      codeScrollTimer = setTimeout(() => {
-        codeScrollInProgress = false;
-        lastCodeScrollTarget = null;
-      }, 220);
-    }, { passive: true });
-    // The active transcript row follows the exact cue under the playhead.
-    // Scroll only this list, once per cue change, without page-level jumps.
-    const activateCue = (idx, forceScroll = false) => {
+      codeScrollTimer = 0;
+      codeScrollInProgress = false;
+      lastCodeScrollTarget = null;
+    };
+    // Keep the lock until scrolling ends. A short idle debounce can unlock
+    // midway through momentum on touchscreens and trigger repeated jumps.
+    list.addEventListener('scrollend', finishCodeScroll, { passive: true });
+    list.addEventListener('wheel', finishCodeScroll, { passive: true });
+    list.addEventListener('touchstart', finishCodeScroll, { passive: true });
+    const activateCue = idx => {
       const next = Number.isInteger(idx) && idx >= 0 && idx < items.length ? idx : -1;
       const changed = next !== activeIndex;
       if (changed) {
@@ -808,24 +807,27 @@
       }
       if (next < 0) return;
       updateFullscreenCaption(next);
-      // Never issue another programmatic scroll while the previous smooth
-      // scroll is settling. In particular, ignore repeated 100ms playhead ticks.
-      if (codeScrollInProgress || (!changed && !forceScroll)) return;
+      if (codeScrollInProgress || !changed) return;
       const row = items[next].item;
       const rowRect = row.getBoundingClientRect();
       const listRect = list.getBoundingClientRect();
-      const isOutside = rowRect.top < listRect.top + 12 || rowRect.bottom > listRect.bottom - 12;
-      if (!forceScroll && !isOutside) return;
+      const isOutside = rowRect.top < listRect.top + 16 || rowRect.bottom > listRect.bottom - 16;
+      if (!isOutside) return;
       const targetTop = Math.max(0, Math.min(
         list.scrollHeight - list.clientHeight,
-        list.scrollTop + rowRect.top - listRect.top - 12
+        list.scrollTop + rowRect.top - listRect.top - 16
       ));
       if (Math.abs(targetTop - list.scrollTop) < 3) return;
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      codeScrollInProgress = !reduceMotion;
+      if (reduceMotion) {
+        list.scrollTop = targetTop;
+        finishCodeScroll();
+        return;
+      }
+      codeScrollInProgress = true;
       lastCodeScrollTarget = targetTop;
-      list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
-      if (reduceMotion) lastCodeScrollTarget = null;
+      list.scrollTo({ top: targetTop, behavior: 'smooth' });
+      codeScrollTimer = setTimeout(finishCodeScroll, 900);
     };
     const padTime = seconds => Math.floor(seconds / 60) + ':' +
       String(Math.floor(seconds % 60)).padStart(2, '0');
@@ -1057,7 +1059,7 @@
     // Explicitly opening a question brings it into view immediately.
     showCue = idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
-      activateCue(idx, true);
+      activateCue(idx);
     };
     // Keep one second of context when captions are far apart. For nearby
     // captions, shrink the replay padding to the available silence (up to 0.4s)
