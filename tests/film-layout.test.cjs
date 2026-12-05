@@ -330,9 +330,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-film-script-sync1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-script-sync1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-film-script-sync1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-film-replay-gap2/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-replay-gap2/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-film-replay-gap2/);
 });
 
 
@@ -371,10 +371,11 @@ test('hint reveal requires explicit learner confirmation before playback resumes
   assert.match(css, /\.ldd-film-continue\[hidden\] \{display:none!important\}/);
 });
 
-test('film replay uses exactly one second of pre-roll before the chosen caption', () => {
+test('film replay adapts its lead-in and tail to nearby captions without changing playback speed', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const replayStartOf = idx => Math\.max\(0, items\[idx\]\.start - CUE_PADDING_SECONDS\);/);
-  assert.doesNotMatch(exercise, /items\[idx - 1\]\.start/);
+  assert.match(exercise, /const paddingForGap = gap =>/);
+  assert.match(exercise, /const previous = items\[idx - 1\];/);
+  assert.match(exercise, /const next = items\[idx \+ 1\];/);
   assert.match(exercise, /continuousReplayTarget = replayStartOf\(idx\);/);
   assert.match(exercise, /adapter\.seek\(replayStartOf\(idx\)\);/);
   assert.match(exercise, /replayStartTime = replayStartOf\(idx\);/);
@@ -382,9 +383,10 @@ test('film replay uses exactly one second of pre-roll before the chosen caption'
   assert.match(exercise, /const outside = t < replayStartTime - 0\.45 \|\| t > paddedEnd \+ 0\.25;/);
   assert.match(exercise, /if \(outside\) adapter\.seek\(replayStartTime\);/);
   assert.match(exercise, /if \(index === gateIndex && finished && !outside\) \{/);
+  assert.doesNotMatch(exercise, /playbackRate|setPlaybackRate/);
 });
 
-test('every film cue plays one second before and after its original timestamps', () => {
+test('film replay keeps long-gap context and trims padding to 0.3–0.4 seconds for short gaps', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const helperStart = exercise.indexOf('    const CUE_PADDING_SECONDS = 1;');
   const helperEnd = exercise.indexOf('    playCue = idx => {', helperStart);
@@ -396,14 +398,25 @@ test('every film cue plays one second before and after its original timestamps',
   const adapter = {getDuration: () => 20.4, isPlaying: () => true};
   const timing = makeHelpers(source, adapter, 1, 16);
   assert.equal(timing.replayStartOf(0), 0, 'the first cue never seeks before zero');
-  assert.equal(timing.replayStartOf(1), 11, 'one second of lead-in');
-  assert.equal(timing.replayEndOf(1), 17, 'one second of tail audio');
-  assert.equal(timing.resumeFrom(), 11, 'adjacent cue resumes at its one-second lead-in');
+  assert.equal(timing.replayStartOf(1), 11, 'long gaps retain one second of lead-in');
+  assert.equal(timing.replayEndOf(1), 16.4, 'a one-second gap gets only 0.4 seconds of tail audio');
+  assert.equal(timing.replayStartOf(2), 16.6, 'a one-second gap gets only 0.4 seconds of lead-in');
+  assert.equal(timing.resumeFrom(), 11, 'long lead-in remains available when resuming');
   assert.equal(makeHelpers(source, adapter, 2, 3).resumeFrom(), 3, 'distant next cue never jumps forward');
   assert.equal(makeHelpers(source, adapter, -1, 16).resumeFrom(), 16, 'finished lessons continue normally');
   assert.equal(timing.replayEndOf(2), 20.4, 'never play past the real video end');
-  assert.equal(timing.reachedReplayEnd(1, 16.8), false);
-  assert.equal(timing.reachedReplayEnd(1, 16.96), true);
+  const shortGaps = makeHelpers(
+    [{start:0,end:3},{start:4,end:7},{start:8.5,end:10}],
+    adapter, 1, 7
+  );
+  assert.equal(shortGaps.replayStartOf(1), 3.6, 'one-second gap uses 0.4 seconds before the cue');
+  assert.equal(shortGaps.replayEndOf(1), 7.4, '1.5-second gap uses 0.4 seconds after the cue');
+  assert.equal(shortGaps.replayStartOf(2), 8.1, '1.5-second gap uses 0.4 seconds before the next cue');
+  const tinyGap = makeHelpers([{start:0,end:3},{start:3.6,end:5}], adapter, 1, 5);
+  assert.equal(tinyGap.replayStartOf(1), 3.3, 'a 0.6-second gap uses half the available silence');
+  assert.equal(tinyGap.replayEndOf(0), 3.3, 'replay does not run into the neighboring caption');
+  assert.equal(timing.reachedReplayEnd(1, 16.2), false);
+  assert.equal(timing.reachedReplayEnd(1, 16.36), true);
   adapter.isPlaying = () => false;
   assert.equal(timing.reachedReplayEnd(2, 20.12), true, 'end of video releases final answer');
   assert.match(exercise, /const paddedEnd = replayEndOf\(index\);/);
