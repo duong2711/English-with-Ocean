@@ -1465,6 +1465,11 @@
                             <button class="loto-btn-secondary" id="podcast-admin-audio-save-btn">Lưu link</button>
                         </div>
                         <div class="dub-admin-status" id="podcast-admin-audio-status"></div>
+                        <div class="podcast-admin-audio-generation">
+                            <button type="button" class="loto-btn-secondary" id="podcast-admin-generate-audio-btn">🎧 Tạo audio MP3 từ kịch bản</button>
+                            <p class="news-quiz-edit-hint">Tạo bản đọc tiếng Anh từ 33 câu trong kịch bản bằng Azure Speech F0. Không phát hoặc tải âm thanh trực tiếp từ YouTube.</p>
+                            <div class="dub-admin-status" id="podcast-admin-generate-audio-status" role="status" aria-live="polite"></div>
+                        </div>
                     </div>
 
                     <div class="dub-field">
@@ -1519,6 +1524,7 @@
 
                 <!-- ===== Phần học viên luyện dictation ===== -->
                 <div id="podcast-student-view" style="display:none;">
+                    <p class="kid-hint" id="podcast-audio-pending" role="status" aria-live="polite" style="display:none;">🎧 Bản audio đang được chuẩn bị. Thanh phát sẽ xuất hiện ngay khi MP3 sẵn sàng.</p>
                     <div class="pod-audio-box" id="podcast-audio-box" style="display:none;">
                         <audio id="podcast-player" preload="metadata" controls></audio>
                         <div class="pod-audio-controls">
@@ -8624,7 +8630,7 @@
     <link rel="stylesheet" href="ldd-test-skills.css?v=1">
     <script src="ldd-test-skills.js?v=1"></script>
     <script src="ldd-news-content.js?v=20261122-news-content-clean3"></script>
-    <script src="scriptphonetics.js?v=20261205-podcast-youtube-source-honest1"></script>
+    <script src="scriptphonetics.js?v=20261205-podcast-audio-generation-autofix1"></script>
     <script src="ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2"></script>
     <link rel="stylesheet" href="ldd-whisper-annotations.css?v=20261128-2">
     <script src="ldd-test-annotations.js?v=20261201-shared-marks3"></script>
