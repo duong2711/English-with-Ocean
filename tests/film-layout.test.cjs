@@ -75,6 +75,18 @@ test('all YouTube videos without a verified script show source captions or a cle
   assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*\.ldd-film-stage--with-transcript\s*\{/);
 });
 
+test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
+  assert.ok(js.includes("host === 'player.fsonline.app' && url.pathname === '/players.php'"));
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function openStandalone('));
+  assert.ok(mount.includes("info.provider !== 'fsonline'"));
+  const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
+  assert.ok(watch.includes("parsed.provider !== 'fsonline'"));
+  assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
+  assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation')"));
+  assert.ok(watch.includes('iframe.src = parsed.url'));
+  assert.ok(watch.includes('script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích'));
+});
+
 test('captions scroll within their own area without sending the video off screen', () => {
   assert.match(css, /\.ldd-film-caption-panel\s*\{[^}]*display:flex;flex-direction:column;[^}]*height:var\(--ldd-film-video-height,360px\);[^}]*overflow:hidden;/s);
   assert.match(css, /\.ldd-film-caption-list\s*\{[^}]*flex:1 1 auto;min-height:0;[^}]*overflow-y:auto;overflow-x:hidden;[^}]*overscroll-behavior-y:contain;/s);
@@ -246,12 +258,13 @@ test('mixed cue scripts skip unanswerable lines without blocking graded progress
   assert.doesNotMatch(exercise, /throw Error\('Không tìm thấy câu hỏi điền từ\.'\)/);
 });
 
-test('one visual template spans Youtube, Facebook and MP4, with no fabricated exercises', () => {
+test('one visual template spans supported players, with FSOnline remaining view-only', () => {
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(watch, /const hasScript = Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
+  assert.match(watch, /const hasScript = parsed\.provider !== 'fsonline' &&\s*Array\.isArray\(lesson\.segments\) && lesson\.segments\.length > 0;/);
   assert.match(watch, /if \(hasScript \|\| parsed\.provider === 'youtube'\)/);
   assert.match(watch, /await makePlayer\(screen, lesson, showPlaybackError\)/);
   assert.match(watch, /parsed\.provider === 'mp4'/);
+  assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
   assert.match(watch, /https:\/\/www\.facebook\.com\/plugins\/video\.php/);
   assert.match(watch, /fallbackVideo\(\);\s*emptyNote\(\);/);
   assert.match(watch, /const observer = typeof ResizeObserver === 'function'/);

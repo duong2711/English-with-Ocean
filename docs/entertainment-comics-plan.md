@@ -6,7 +6,7 @@ Tab Giải trí có 4 mục: Trò chơi, Phim ảnh, Truyện tranh và Lồng t
 
 Trò chơi gom Lô tô, Bắn từ vựng và Đua xe từ vựng. Cả 3 dùng lại game room, realtime, vòng đời và dữ liệu cũ; không đổi luật chơi.
 
-Phim ảnh là danh mục video ngắn theo thumbnail, tên, mô tả và thời lượng. Chưa có video do người quản trị cung cấp, nên danh sách hiện trống, không có đường link giả. Media sẽ chỉ được nạp sau khi chọn phim.
+Phim ảnh là danh mục video theo thumbnail và tên; media chỉ được nạp sau khi học viên chọn phim. Đã thêm “Fresh off the boat ep 1 season 1” dưới dạng player bên ngoài, chỉ xem. Player FSOnline không cung cấp API thời gian phát nên không gắn script đồng bộ/chấm nghe cho mục này; iframe được giới hạn trong một host/path được cho phép và sandbox để hạn chế popup/điều hướng.
 
 Truyện tranh gồm bộ "Truyện học đường" và các chương từ Unit lớp 6–12. Đã kiểm tra 84 Unit, 336 storyFrames trong các file tĩnh (lớp 6–9 có 12 Unit/lớp, lớp 10–12 có 10 Unit/lớp, mỗi Unit 4 khung). Toàn bộ image_url trong bản nháp tĩnh đều trống. Ảnh do giáo viên lưu trong bảng Supabase không được tính trong thống kê này.
 

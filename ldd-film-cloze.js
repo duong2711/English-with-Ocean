@@ -126,6 +126,12 @@
       if (host === 'fb.watch' || host === 'www.fb.watch' || host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.com' || host === 'www.fb.com') {
         return { provider: 'facebook', url: url.href, thumbnail: '' };
       }
+      // A narrowly allow-listed third-party player can be viewed, but it exposes
+      // no playback clock/API; it is deliberately treated as video-only.
+      if (host === 'player.fsonline.app' && url.pathname === '/players.php' &&
+          (url.searchParams.get('h') || '').length >= 24) {
+        return { provider: 'fsonline', url: url.href, thumbnail: '' };
+      }
       if (url.pathname.match(/\.(mp4|webm)(?:$)/i)) return { provider: 'mp4', url: url.href, thumbnail: '' };
       return null;
     } catch (_) { return null; }
@@ -482,12 +488,13 @@
       const seen = new Set();
       const put = lesson => {
         if (!lesson?.video_url) return;
-        // Defense in depth: students must never see scriptless films, including
-        // legacy video entries outside the server-side movie_list_lessons RPC.
-        // Teachers still see these videos so they can attach/publish scripts.
-        if (!isTeacher && (!Array.isArray(lesson.segments) || !lesson.segments.length)) return;
         const info = providerOf(lesson.video_url);
         if (!info) return;
+        // Ordinary scriptless videos remain teacher-only. The explicitly
+        // allow-listed FSOnline entry is published as watch-only because its
+        // external iframe exposes no player clock for LDD caption sync.
+        if (!isTeacher && (!Array.isArray(lesson.segments) || !lesson.segments.length) &&
+            info.provider !== 'fsonline') return;
         const id = info.url;
         if (seen.has(id)) return;
         seen.add(id);
@@ -1168,7 +1175,8 @@
       return;
     }
 
-    const hasScript = Array.isArray(lesson.segments) && lesson.segments.length > 0;
+    const hasScript = parsed.provider !== 'fsonline' &&
+      Array.isArray(lesson.segments) && lesson.segments.length > 0;
     const stage = $el('div', 'ldd-film-stage ldd-film-stage--video-only ldd-film-stage--with-transcript');
     stage.setAttribute('aria-label', 'Video và bài luyện nghe: ' + (lesson.title || 'Phim ảnh'));
     const screen = $el('div', 'ldd-film-screen');
@@ -1185,10 +1193,12 @@
       captionPanel.querySelector('.ldd-film-caption-empty')?.remove();
       captionPanel.classList.add('is-empty');
       const empty = $el('div', 'ldd-film-caption-empty');
+      const defaultMessage = providerOf(lesson.video_url)?.provider === 'fsonline'
+        ? 'Player bên ngoài hiện không cung cấp dữ liệu thời gian cho LDD. Bạn vẫn có thể xem video; script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích.'
+        : 'Giáo viên đang chuẩn bị script và bản dịch cho video này. Bạn vẫn có thể xem video.';
       empty.append(
         $el('strong', 'ldd-film-caption-empty-title', 'Chưa có bài luyện nghe'),
-        $el('p', 'ldd-film-caption-empty-desc', message ||
-          'Giáo viên đang chuẩn bị script và bản dịch cho video này. Bạn vẫn có thể xem video.')
+        $el('p', 'ldd-film-caption-empty-desc', message || defaultMessage)
       );
       captionPanel.append(empty);
       state.textContent = 'Video chưa có bài luyện nghe.';
@@ -1229,6 +1239,19 @@
           showPlaybackError('Trình duyệt yêu cầu chạm Phát để bắt đầu video.');
         });
         playerCleanup = () => { video.pause(); video.removeAttribute('src'); video.load(); };
+      } else if (parsed.provider === 'fsonline') {
+        // The third-party page is isolated: no top navigation or pop-up windows.
+        // It remains view-only because cross-origin playback time is inaccessible.
+        const iframe = $el('iframe', 'ldd-film-video');
+        iframe.title = lesson.title || 'External video player';
+        iframe.loading = 'eager';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+        iframe.src = parsed.url;
+        screen.append(iframe);
+        playerCleanup = () => { iframe.removeAttribute('src'); };
       } else {
         const iframe = $el('iframe', 'ldd-film-video');
         iframe.title = lesson.title || 'Video';
