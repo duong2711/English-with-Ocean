@@ -34,8 +34,7 @@
     const homeDiscoveryLabels = { video: 'VIDEO', comic: 'TRUYỆN TRANH', game: 'TRÒ CHƠI' };
     let homeDiscoverySlideIndex = 0;
     let homeDiscoveryTimer = null;
-    let homeDiscoveryPaused = false;
-
+    
 
     let feedbackOwner = null;
     let feedbackVersion = 0;
@@ -927,14 +926,6 @@
 
     function startHomeDiscoveryAutoSlide(section) {
         if (homeDiscoveryTimer) clearInterval(homeDiscoveryTimer);
-        homeDiscoveryPaused = false;
-
-        section.addEventListener('mouseenter', function () { homeDiscoveryPaused = true; });
-        section.addEventListener('mouseleave', function () { homeDiscoveryPaused = false; });
-        section.addEventListener('focusin', function () { homeDiscoveryPaused = true; });
-        section.addEventListener('focusout', function (event) {
-            if (!section.contains(event.relatedTarget)) homeDiscoveryPaused = false;
-        });
 
         homeDiscoveryTimer = setInterval(function () {
             if (!section.isConnected) {
@@ -942,8 +933,22 @@
                 homeDiscoveryTimer = null;
                 return;
             }
-            if (document.hidden || homeDiscoveryPaused) return;
-            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const homeTab = document.getElementById('tab-trang-chu');
+            const homeIsVisible = !!(
+                homeTab
+                && homeTab.classList.contains('active')
+                && homeTab.getClientRects().length
+                && section.getClientRects().length
+            );
+            const interactionPaused = section.matches(':hover')
+                || section.contains(document.activeElement);
+            const reducedMotion = window.matchMedia
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Do not rotate hidden content, or move a card while the learner is using it.
+            if (document.hidden || !homeIsVisible || interactionPaused || reducedMotion) return;
+
             homeDiscoverySlideIndex = (homeDiscoverySlideIndex + 1) % homeDiscoveryKinds.length;
             paintHomeDiscovery(section, true);
         }, 5500);
