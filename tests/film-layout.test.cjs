@@ -346,9 +346,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-tv-share2/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-tv-no-full-page1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-bilibili-tv-share2/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-bilibili-tv-no-full-page1/);
 });
 
 
@@ -497,8 +497,10 @@ test('Bilibili videos use the official iframe player and remain watch-only', () 
   assert.match(mount, /!\['fsonline', 'bilibili'\]\.includes\(info\.provider\)/);
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.match(watch, /else if \(parsed\.provider === 'bilibili'\)/);
+  assert.match(watch, /parsed\.platform === 'bilibili-tv'/);
+  assert.match(watch, /Mở video trên Bilibili TV/);
+  assert.match(watch, /LDD không nhúng nguyên trang web vào khung video/);
   assert.match(watch, /iframe\.src = parsed\.embedUrl/);
   assert.match(watch, /externalOpen\.hidden = !\['fsonline', 'mp4', 'bilibili'\]\.includes\(parsed\.provider\)/);
-  assert.match(watch, /chưa thể đồng bộ từng câu hoặc bài điền từ/);
   assert.match(js, /platform: 'bilibili-tv'/);
 });
