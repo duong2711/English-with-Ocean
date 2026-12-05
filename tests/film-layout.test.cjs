@@ -243,6 +243,20 @@ test('teacher editor prioritizes an unpublished merged draft and saves drafts se
   assert.match(js, /Bài và điểm học viên hiện tại không thay đổi/);
 });
 
+test('caption rows provide a previous-cue button immediately to the left of replay', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /const previous = button\('← Câu trước', 'ldd-film-caption-previous'\);/);
+  assert.match(exercise, /previous\.addEventListener\('click', \(\) => \{\s*if \(idx > 0\) playCue\(idx - 1, true\);\s*\}\);/);
+  assert.match(exercise, /playControls\.append\(previous, seek\);/);
+  assert.match(exercise, /heading\.append\(number, playControls\);/);
+  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, fields \}\);/);
+  assert.match(exercise, /row\.previous\.disabled = locked \|\| idx === 0;/);
+  assert.match(exercise, /playCue = \(idx, forceSingle = false\) => \{/);
+  assert.match(exercise, /if \(isComplete\(idx\) && !forceSingle\) \{/);
+  assert.match(css, /\.ldd-film-caption-play-controls\s*\{[^}]*display:flex;[^}]*gap:6px;/s);
+  assert.match(css, /\.ldd-film-caption-previous\s*\{[^}]*white-space:nowrap;/s);
+});
+
 test('teacher can replay any subtitle while students remain gated in order', () => {
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
@@ -330,9 +344,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-film-replay-gap3/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-replay-gap3/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-film-replay-gap3/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261205-film-prev-cue1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-prev-cue1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261205-film-prev-cue1/);
 });
 
 
