@@ -686,20 +686,85 @@
     let playbackIndex = -1;
     let waitingForAnswer = false;
     let heardGate = false;
-    // A successful hint requires an explicit Continue click before advancing.
-    // Remember hinted multi-blank lines until all their blanks are completed.
-    const hintedIndices = new Set();
-    let awaitingContinue = false;
+    let waitingForNext = false;
+    let stoppedCueIndex = -1;
     let seekPendingUntil = 0;
     let replayStartTime = NaN;
-    let continuousReplayTarget = NaN;
-    let continuousReplayUntil = 0;
-    let resumeAt = 0;
     let updateRowStates = () => {};
     let playCue = () => {};
     let showCue = () => {};
+    const progressRow = $el('div', 'ldd-film-caption-progress-row');
     const tally = $el('p', 'ldd-film-caption-progress');
     tally.setAttribute('aria-live', 'polite');
+    const stage = panel.closest('.ldd-film-stage');
+    const screen = stage?.querySelector('.ldd-film-screen');
+    const fullscreenCaption = $el('div', 'ldd-film-fullscreen-caption');
+    const fullscreenEnglish = $el('p', 'ldd-film-fullscreen-english');
+    const fullscreenVietnamese = $el('p', 'ldd-film-fullscreen-vietnamese');
+    fullscreenVietnamese.hidden = true;
+    fullscreenCaption.append(fullscreenEnglish, fullscreenVietnamese);
+    fullscreenCaption.hidden = true;
+    screen?.append(fullscreenCaption);
+    const fullscreenButton = button('⛶ Toàn màn hình', 'ldd-film-fullscreen-toggle');
+    fullscreenButton.setAttribute('aria-label', 'Bật chế độ toàn màn hình chỉ hiển thị video và hội thoại');
+    fullscreenButton.setAttribute('aria-pressed', 'false');
+    let fallbackFullscreen = false;
+    const syncFullscreen = () => {
+      const active = !!stage && (document.fullscreenElement === stage || fallbackFullscreen);
+      stage?.classList.toggle('is-focus-fullscreen', active);
+      fullscreenCaption.hidden = !active;
+      fullscreenButton.textContent = active ? '✕ Thoát toàn màn hình' : '⛶ Toàn màn hình';
+      fullscreenButton.setAttribute('aria-label', active ? 'Thoát chế độ toàn màn hình' :
+        'Bật chế độ toàn màn hình chỉ hiển thị video và hội thoại');
+      fullscreenButton.setAttribute('aria-pressed', String(active));
+    };
+    const onFullscreenChange = () => {
+      fallbackFullscreen = false;
+      syncFullscreen();
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    const priorCleanup = cleanup;
+    cleanup = () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      fallbackFullscreen = false;
+      stage?.classList.remove('is-focus-fullscreen');
+      if (document.fullscreenElement === stage) {
+        try { void document.exitFullscreen?.(); } catch (_) {}
+      }
+      priorCleanup?.();
+    };
+    fullscreenButton.disabled = !stage || !screen;
+    fullscreenButton.addEventListener('click', async () => {
+      if (!stage) return;
+      try {
+        if (document.fullscreenElement === stage) {
+          await document.exitFullscreen?.();
+          fallbackFullscreen = false;
+        } else if (fallbackFullscreen) {
+          fallbackFullscreen = false;
+        } else if (typeof stage.requestFullscreen === 'function') {
+          await stage.requestFullscreen();
+          fallbackFullscreen = false;
+        } else {
+          fallbackFullscreen = true;
+        }
+      } catch (_) {
+        // If browser fullscreen is unavailable or denied, use the same focused
+        // layout as a fixed, viewport-sized fallback.
+        fallbackFullscreen = !fallbackFullscreen;
+      }
+      syncFullscreen();
+    });
+    const updateFullscreenCaption = idx => {
+      const cue = raw[idx];
+      fullscreenEnglish.textContent = cue
+        ? String(cue.text || '').replace(/\{[^{}]+\}/g, '_____')
+        : '';
+      const vietnamese = String(cue?.translation_vi || '').trim();
+      fullscreenVietnamese.textContent = vietnamese;
+      fullscreenVietnamese.hidden = !vietnamese;
+    };
+    progressRow.append(tally, fullscreenButton);
     const count = () => {
       const currentKeys = gradedIndices.flatMap(idx =>
         blanksIn(raw[idx].text).map((_, j) => keyOf(idx, j)));
@@ -728,11 +793,18 @@
         if (activeIndex >= 0) items[activeIndex].item.classList.add('is-current');
       }
       if (next < 0) return;
+      updateFullscreenCaption(next);
       const row = items[next].item;
       const rowRect = row.getBoundingClientRect();
       const listRect = list.getBoundingClientRect();
       if (forceScroll || rowRect.top < listRect.top + 8 || rowRect.bottom > listRect.bottom - 8) {
-        list.scrollTop += rowRect.top - listRect.top - (forceScroll ? 8 : 12);
+        const targetTop = list.scrollTop + rowRect.top - listRect.top - (forceScroll ? 8 : 12);
+        if (forceScroll) {
+          const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
+        } else {
+          list.scrollTop = targetTop;
+        }
       }
     };
     const padTime = seconds => Math.floor(seconds / 60) + ':' +
@@ -747,15 +819,22 @@
       previous.setAttribute('aria-label', 'Về câu trước câu ' + (idx + 1));
       previous.disabled = idx === 0;
       previous.addEventListener('click', () => {
-        if (idx > 0) playCue(idx - 1, true);
+        if (idx > 0) playCue(idx - 1);
       });
       const seek = button('▶ Nghe lại · ' + padTime(Number(cue.start)), 'ldd-film-caption-seek');
       seek.title = 'Nghe lại câu ' + (idx + 1) + ' (khoảng đệm tự điều chỉnh theo câu trước và sau)';
       seek.setAttribute('aria-label', 'Nghe lại câu ' + (idx + 1));
       seek.addEventListener('click', () => playCue(idx));
+      const next = button('Câu sau →', 'ldd-film-caption-next');
+      next.title = 'Phát hội thoại tiếp theo sau khi câu hiện tại kết thúc';
+      next.setAttribute('aria-label', 'Phát câu tiếp theo sau câu ' + (idx + 1));
+      next.disabled = true;
+      next.addEventListener('click', () => {
+        if (stoppedCueIndex === idx && waitingForNext) playCue(idx + 1);
+      });
       const number = $el('span', 'ldd-film-caption-number', 'Câu ' + (idx + 1));
       const playControls = $el('div', 'ldd-film-caption-play-controls');
-      playControls.append(previous, seek);
+      playControls.append(previous, seek, next);
       heading.append(number, playControls);
 
       const sentence = $el('div', 'ldd-film-caption-sentence');
@@ -882,7 +961,6 @@
               status: data.status,
               answer_word: data.word
             });
-            if (askHint) hintedIndices.add(idx);
             field.input.value = data.word || field.input.value;
             field.input.disabled = true;
             field.input.classList.add('done');
@@ -895,41 +973,18 @@
             document.dispatchEvent(new Event('ldd:today-refresh'));
             document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
             if (isComplete(idx) && idx === gateIndex) {
-              const requiresConfirmation = hintedIndices.has(idx);
-              hintedIndices.delete(idx);
               gateIndex = gradedIndices.find(i => !isComplete(i)) ?? -1;
               heardGate = false;
-              playbackIndex = -1;
-              if (requiresConfirmation) {
-                // Reveal the answer and leave the video paused; the student
-                // must explicitly resume, even if this was the final blank.
-                awaitingContinue = true;
-                waitingForAnswer = true;
-                try { adapter.pause(); } catch (_) {}
-                continueButton.hidden = false;
-                updateRowStates();
-                state.textContent = 'Đã dùng Gợi ý. Nhấn Tiếp tục video khi bạn đã sẵn sàng.';
-                feedback.textContent += ' · Nhấn Tiếp tục video để phát tiếp.';
-              } else {
-                waitingForAnswer = false;
-                updateRowStates();
-                // Continue from the end of the answered line, including any
-                // intervening dialogue or music: never jump to the next cue.
-                try {
-                  const from = resumeFrom();
-                  if (Math.abs(Number(adapter.getTime()) - from) > 0.35)
-                    adapter.seek(from);
-                  adapter.play();
-                } catch (_) {
-                  state.textContent = 'Nhấn phát để tiếp tục video.';
-                }
-                if (gateIndex >= 0) {
-                  showCue(gateIndex);
-                  state.textContent = 'Đang phát tiếp đến câu có ô trống tiếp theo.';
-                } else {
-                  state.textContent = 'Đã hoàn thành bài luyện nghe. Video tiếp tục đến hết.';
-                }
-              }
+              waitingForAnswer = false;
+              // Completing an answer never starts the next sentence itself.
+              // The stopped line owns the enabled Câu sau button.
+              waitingForNext = true;
+              stoppedCueIndex = idx;
+              updateRowStates();
+              state.textContent = gateIndex >= 0
+                ? 'Đã hoàn thành câu ' + (idx + 1) + '. Bấm Câu sau để nghe hội thoại tiếp theo.'
+                : 'Đã hoàn thành phần điền từ. Bấm Câu sau để nghe tiếp các hội thoại còn lại.';
+              feedback.textContent += ' · Bấm Câu sau để tiếp tục.';
             }
           } catch (err) {
             if (seq === generation) feedback.textContent = 'Chưa lưu được: ' + (err.message || 'Lỗi kết nối');
@@ -948,43 +1003,15 @@
 
       item.append(heading, sentence, translation, actionRow, feedback);
       list.append(item);
-      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, fields });
+      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields });
     });
 
-    // A script with no cloze targets is still a valid read-only transcript.
-    // Listeners can replay each caption, but no answer/score is recorded.
+    // Every caption is a deliberate stop. Learners move forward with the
+    // Câu sau button only after the current cue has finished and its blanks
+    // (when present) have been completed.
     const state = panel.querySelector('.ldd-film-caption-state');
     state.setAttribute('aria-live', 'polite');
-    const continueButton = button('▶ Tiếp tục video', 'ldd-film-continue');
-    continueButton.hidden = true;
-    continueButton.setAttribute('aria-label', 'Xác nhận tiếp tục phát video sau khi dùng gợi ý');
-    continueButton.addEventListener('click', () => {
-      if (!awaitingContinue || seq !== generation) return;
-      awaitingContinue = false;
-      continueButton.hidden = true;
-      waitingForAnswer = false;
-      heardGate = false;
-      updateRowStates();
-      try {
-        const from = resumeFrom();
-        if (Math.abs(Number(adapter.getTime()) - from) > 0.35)
-          adapter.seek(from);
-        adapter.play();
-      } catch (_) {
-        state.textContent = 'Không phát tiếp được. Hãy thử lại.';
-        awaitingContinue = true;
-        waitingForAnswer = true;
-        continueButton.hidden = false;
-        return;
-      }
-      if (gateIndex >= 0) {
-        showCue(gateIndex);
-        state.textContent = 'Đang phát đến câu chưa hoàn thành tiếp theo.';
-      } else {
-        state.textContent = 'Đã hoàn thành bài luyện nghe. Video tiếp tục đến hết.';
-      }
-    });
-    panel.append(tally, continueButton, list);
+    panel.append(progressRow, list);
 
     // Keep all controls locked ahead of the earliest unanswered cue.
     updateRowStates = () => {
@@ -994,9 +1021,14 @@
         row.item.classList.toggle('is-next', idx === gateIndex);
         row.seek.disabled = locked;
         row.previous.disabled = locked || idx === 0;
+        const nextIndex = idx + 1;
+        const nextWouldSkipGate = !teacherPreview && gateIndex >= 0 && nextIndex > gateIndex;
+        const currentGateIncomplete = !teacherPreview && idx === gateIndex && !isComplete(idx);
+        row.next.disabled = locked || idx !== stoppedCueIndex || !waitingForNext ||
+          nextIndex >= items.length || nextWouldSkipGate || currentGateIncomplete;
         row.fields.forEach(({ input, key, check, hint }) => {
           if (answers.has(key)) return;
-          const enabled = idx === gateIndex && !awaitingContinue;
+          const enabled = idx === gateIndex;
           input.disabled = !enabled;
           check.disabled = hint.disabled = !enabled || !heardGate;
         });
@@ -1010,7 +1042,8 @@
     // Keep one second of context when captions are far apart. For nearby
     // captions, shrink the replay padding to the available silence (up to 0.4s)
     // so replay starts promptly and does not run into the neighboring line.
-    // Stored timestamps, answer indices and student progress stay unchanged.
+    // Each cue is paused at the padded end; the following dialogue never starts
+    // automatically, regardless of the amount of lead-in/tail padding.
     const CUE_PADDING_SECONDS = 1;
     const SHORT_GAP_THRESHOLD_SECONDS = 2;
     const SHORT_GAP_PADDING_SECONDS = 0.4;
@@ -1022,8 +1055,6 @@
       const gapBefore = previous ? items[idx].start - previous.end : Infinity;
       return Math.max(0, items[idx].start - paddingForGap(gapBefore));
     };
-    // If the next cue is close, end this replay before it; when cues touch or
-    // overlap there is no extra tail padding to avoid replaying the next line.
     const replayEndOf = idx => {
       const next = items[idx + 1];
       const gapAfter = next ? next.start - items[idx].end : Infinity;
@@ -1033,11 +1064,6 @@
         ? Math.min(padded, duration)
         : padded;
     };
-    // Resume before the next unanswered cue only when that cue is close;
-    // otherwise leave all intervening dialogue and music untouched.
-    const resumeFrom = () => gateIndex >= 0
-      ? Math.min(resumeAt, replayStartOf(gateIndex))
-      : resumeAt;
     const reachedReplayEnd = (idx, time) => {
       const target = replayEndOf(idx);
       if (time >= target - 0.055) return true;
@@ -1048,145 +1074,102 @@
         target >= duration - 0.05 && time >= duration - 0.35 &&
         adapter.isPlaying?.() === false;
     };
-    playCue = (idx, forceSingle = false) => {
+    playCue = idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
-      // Only teachers can preview future segments without unlocking their answers.
-      // Students must still complete each line in order.
+      // Students can move only forward to (not beyond) the first unanswered
+      // graded cue. Earlier dialogue remains available for replay.
       if (!teacherPreview && gateIndex >= 0 && idx > gateIndex) return;
-      if (awaitingContinue) {
-        state.textContent = 'Hãy nhấn Tiếp tục video sau khi dùng Gợi ý.';
-        continueButton.focus();
-        return;
-      }
-      if (isComplete(idx) && !forceSingle) {
-        // Replaying an already answered line is continuous playback: do not
-        // stop again at completed blanks, only at the earliest unfinished one.
-        playbackIndex = -1;
-        waitingForAnswer = false;
-        heardGate = false;
-        continuousReplayTarget = replayStartOf(idx);
-        continuousReplayUntil = Date.now() + 3200;
-        updateRowStates();
-        try {
-          adapter.pause();
-          adapter.seek(replayStartOf(idx));
-          adapter.play();
-          state.textContent = gateIndex >= 0
-            ? 'Đang phát từ trước câu đã chọn, đến câu chưa điền tiếp theo.'
-            : 'Các ô trống đều đã hoàn thành. Video sẽ phát liền mạch.';
-        } catch (_) {
-          state.textContent = 'Không phát lại được. Hãy thử nút Nghe lại.';
-        }
-        return;
-      }
-      continuousReplayTarget = NaN;
       replayStartTime = replayStartOf(idx);
       playbackIndex = idx;
+      stoppedCueIndex = -1;
+      waitingForNext = false;
       waitingForAnswer = false;
-      // YouTube seeks can be asynchronous, especially after long music gaps.
-      // Don't mistake the previous timecode for an attempt to skip this cue.
+      heardGate = false;
       seekPendingUntil = Date.now() + 2800;
+      updateRowStates();
+      showCue(idx);
       try {
         adapter.pause();
         adapter.seek(replayStartTime);
         adapter.play();
-        state.textContent = 'Đang nghe lại câu ' + (idx + 1) + '. Video dừng ở cuối câu để bạn điền từ.';
+        state.textContent = 'Đang phát câu ' + (idx + 1) + '. Video sẽ dừng ở cuối câu để bạn tự chuyển tiếp.';
       } catch (_) {
         playbackIndex = -1;
-        state.textContent = 'Không phát lại được câu này. Hãy thử nút Nghe lại.';
+        state.textContent = 'Không phát lại được câu này. Hãy thử lại.';
+        updateRowStates();
       }
     };
+    // Begin at the first dialogue and stop after every single cue, including
+    // lines without blanks. The learner explicitly starts each next cue.
     updateRowStates();
-
-    // On opening a lesson, play from the very beginning. Non-graded dialogue
-    // and music are part of the video and should not be skipped.
-    if (gateIndex >= 0) showCue(gateIndex);
-    state.textContent = gateIndex >= 0
-      ? 'Video đang phát. Hết câu có ô trống, video sẽ dừng để bạn điền.'
-      : 'Video đang phát. Bạn đã hoàn thành các ô trống, vẫn có thể nghe lại.';
+    if (items.length) {
+      showCue(0);
+      playbackIndex = 0;
+      replayStartTime = 0;
+      seekPendingUntil = Date.now() + 2800;
+      state.textContent = 'Video đang phát lần lượt từng hội thoại. Mỗi câu sẽ dừng lại để bạn chủ động chuyển tiếp.';
+    } else {
+      state.textContent = 'Video chưa có dòng hội thoại để luyện nghe.';
+    }
 
     timer = setInterval(() => {
       if (seq !== generation) return;
       const t = Number(adapter.getTime());
       if (!Number.isFinite(t)) return;
-      if (awaitingContinue) {
-        // Never let a late YouTube autoplay state bypass a hint confirmation.
-        if (adapter.isPlaying?.()) {
-          try { adapter.pause(); } catch (_) {}
-        }
-        return;
-      }
-      if (Number.isFinite(continuousReplayTarget)) {
-        // YouTube seeks asynchronously. Ignore the stale timestamp at the
-        // previous unanswered gate until the completed-cue replay has landed.
-        const landed = Math.abs(t - continuousReplayTarget) <= 1.5 ||
-          (gateIndex >= 0 && t < items[gateIndex].start - 0.25);
-        if (!landed && Date.now() < continuousReplayUntil) return;
-        continuousReplayTarget = NaN;
-      }
 
       if (playbackIndex >= 0) {
-        // The teacher/student explicitly chose a single line to replay.
         const index = playbackIndex;
-        const cue = items[index];
         const paddedEnd = replayEndOf(index);
         const outside = t < replayStartTime - 0.45 || t > paddedEnd + 0.25;
         const finished = !outside && reachedReplayEnd(index, t);
-        if ((outside && Date.now() >= seekPendingUntil) || finished) {
+        if (outside && Date.now() >= seekPendingUntil) {
           try {
             adapter.pause();
-            if (outside) adapter.seek(replayStartTime);
+            adapter.seek(replayStartTime);
           } catch (_) {}
           playbackIndex = -1;
-          if (index === gateIndex && finished && !outside) {
-            heardGate = true;
-            waitingForAnswer = true;
-            resumeAt = paddedEnd;
-            updateRowStates();
-            showCue(gateIndex);
-            state.textContent = 'Đã dừng. Điền từ rồi bấm Kiểm tra hoặc Gợi ý.';
+          waitingForNext = false;
+          waitingForAnswer = false;
+          heardGate = false;
+          state.textContent = 'Chưa căn đúng thời điểm của câu. Hãy nhấn Nghe lại để thử lần nữa.';
+          updateRowStates();
+        } else if (finished) {
+          try { adapter.pause(); } catch (_) {}
+          playbackIndex = -1;
+          stoppedCueIndex = index;
+          waitingForNext = true;
+          const unansweredGate = index === gateIndex && !isComplete(index);
+          heardGate = unansweredGate;
+          waitingForAnswer = unansweredGate;
+          updateRowStates();
+          showCue(index);
+          if (unansweredGate) {
+            state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Hãy điền từ, kiểm tra hoặc dùng Gợi ý; sau đó bấm Câu sau.';
+          } else if (index < items.length - 1) {
+            state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Bấm Câu sau để chuyển sang hội thoại tiếp theo.';
           } else {
-            state.textContent = waitingForAnswer
-              ? 'Nghe lại câu có ô trống hoặc điền đáp án để tiếp tục.'
-              : 'Đã nghe lại đoạn này. Nhấn phát để tiếp tục video.';
+            state.textContent = 'Đã đến hội thoại cuối cùng. Bạn có thể nghe lại câu này hoặc xem lại các câu trước.';
           }
         }
-      } else if (gateIndex >= 0) {
-        // Normal playback: allow everything from the video beginning through
-        // the current graded sentence, including every non-graded cue and gap.
-        if (waitingForAnswer) {
-          // Learners must not bypass a question by restarting the player.
-          if (adapter.isPlaying?.()) {
-            try { adapter.pause(); } catch (_) {}
-          }
-        } else if (reachedReplayEnd(gateIndex, t)) {
-          const paddedEnd = replayEndOf(gateIndex);
-          try {
-            adapter.pause();
-            if (t > paddedEnd + 0.25) adapter.seek(paddedEnd);
-          } catch (_) {}
-          heardGate = true;
-          waitingForAnswer = true;
-          resumeAt = paddedEnd;
-          updateRowStates();
-          showCue(gateIndex);
-          state.textContent = 'Đã dừng. Điền từ rồi bấm Kiểm tra hoặc Gợi ý.';
+      } else if (waitingForNext || waitingForAnswer) {
+        // A learner must not bypass the explicit next-cue control by pressing
+        // the native/provider play surface or using the keyboard.
+        if (adapter.isPlaying?.()) {
+          try { adapter.pause(); } catch (_) {}
         }
       }
 
-      // During continuous playback, highlight the caption whose timestamp
-      // contains the playhead, including non-graded dialogue between questions.
       const spokenIndex = items.findIndex(row => t >= row.start && t <= row.end);
       const current = playbackIndex >= 0 ? playbackIndex :
-        (waitingForAnswer && gateIndex >= 0 ? gateIndex : spokenIndex);
-      // Check visibility on every tick as well: manual scrolling must not leave
-      // the currently spoken line stranded outside the transcript viewport.
+        (stoppedCueIndex >= 0 ? stoppedCueIndex : spokenIndex);
       activateCue(current);
     }, 100);
-    // The gate and timer are ready before the first playback frame.
-    // This also starts the YouTube iframe directly from the selected card.
-    try { adapter.seek(0); adapter.play(); }
-    catch (_) { state.textContent = 'Nhấn phát để bắt đầu video.'; }
+
+    // Install pause gating before the first playback frame.
+    if (items.length) {
+      try { adapter.seek(0); adapter.play(); }
+      catch (_) { state.textContent = 'Nhấn phát để bắt đầu video.'; }
+    }
   }
 
   // Shared watch layout for all saved and legacy film entries. A saved script
