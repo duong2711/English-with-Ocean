@@ -44,6 +44,16 @@ function canonicalVideoUrl(input: URL): string | null {
     return null;
   }
 
+  // Bilibili TV (international/Bstar) uses a numeric video ID and a
+  // locale-prefixed route such as /en/video/4801865070812160.
+  if (["bilibili.tv", "www.bilibili.tv"].includes(host)) {
+    const tvVideo = input.pathname.match(/^\/([a-z]{2})\/video\/(\d{1,20})\/?$/i) ||
+      input.pathname.match(/^\/video\/(\d{1,20})\/?$/i);
+    if (!tvVideo) return null;
+    const locale = tvVideo.length === 3 ? tvVideo[1].toLowerCase() : "en";
+    return "https://www.bilibili.tv/" + locale + "/video/" + tvVideo[tvVideo.length - 1];
+  }
+
   if (!["bilibili.com", "www.bilibili.com", "m.bilibili.com"].includes(host)) return null;
   const video = input.pathname.match(/^\/video\/(BV[0-9A-Za-z]{10}|av\d+)\/?$/i);
   if (video) {
@@ -57,9 +67,12 @@ function canonicalVideoUrl(input: URL): string | null {
 }
 
 function canonicalFromHtml(html: string): string | null {
+  // Bilibili TV serializes shareInfo URLs with escaped slashes in its app state.
+  const decoded = html.replace(/\\u002f/gi, "/").replace(/\\\//g, "/");
   const candidates = [
-    html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)?.[1],
-    html.match(/<meta[^>]+property=["']og:url["'][^>]+content=["']([^"']+)["']/i)?.[1],
+    decoded.match(/https?:\/\/(?:www\.)?bilibili\.tv\/(?:[a-z]{2}\/)?video\/\d{1,20}/i)?.[0],
+    decoded.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i)?.[1],
+    decoded.match(/<meta[^>]+property=["']og:url["'][^"']+content=["']([^"']+)["']/i)?.[1],
     html.match(/https?:\\?\/\\?\/(?:www\\?\.)?bilibili\\?\.com\\?\/(?:video\\?\/(?:BV[0-9A-Za-z]{10}|av[0-9]+)|bangumi\\?\/play\\?\/ep[0-9]+)/i)?.[0],
   ].filter(Boolean) as string[];
 
