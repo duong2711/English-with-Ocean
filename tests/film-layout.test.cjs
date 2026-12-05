@@ -499,5 +499,6 @@ test('Bilibili videos use the official iframe player and remain watch-only', () 
   assert.match(watch, /else if \(parsed\.provider === 'bilibili'\)/);
   assert.match(watch, /iframe\.src = parsed\.embedUrl/);
   assert.match(watch, /externalOpen\.hidden = !\['fsonline', 'mp4', 'bilibili'\]\.includes\(parsed\.provider\)/);
-  assert.match(watch, /Player nhúng chưa đồng bộ được timestamp/);\n  assert.match(js, /platform: 'bilibili-tv'/);
+  assert.match(watch, /Player nhúng chưa đồng bộ được timestamp/);
+  assert.match(js, /platform: 'bilibili-tv'/);
 });
