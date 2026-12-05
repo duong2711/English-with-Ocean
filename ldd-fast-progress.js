@@ -270,7 +270,7 @@
                     apikey: key,
                     Authorization: 'Bearer ' + token,
                     'Content-Type': 'application/json',
-                    Prefer: 'resolution=merge-duplicates,return=minimal'
+                    Prefer: 'resolution=ignore-duplicates,return=minimal'
                 },
                 body: JSON.stringify({
                     user_id: uid,
