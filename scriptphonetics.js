@@ -6727,6 +6727,8 @@ function toggleCompletion(symbolElement) {
         let myVocabList = [];             // từ vựng cá nhân đã tải từ Supabase (của học viên đang đăng nhập)
         let myVocabNormSet = new Set();   // tập hợp từ (đã chuẩn hóa) để tô sáng nhanh trong bài đọc
         let myVocabLoadedForUser = null;  // userId đã tải xong — tránh gọi Supabase lặp lại không cần thiết
+        let lookupHistoryNormSet = new Set(); // từ đã tra ở mọi khu vực, tách riêng khỏi kho từ vựng
+        let lookupHistoryLoadedForUser = null;
         // Listening stage 1 reads the signed-in student's own bank through the existing client.
         // Keep only a per-user word cache in RAM; never expose the Supabase client or credentials.
         let listeningVocabCache = null;
@@ -6783,15 +6785,109 @@ function toggleCompletion(symbolElement) {
             }
         }
 
+        // Tải lịch sử tra từ theo từng tài khoản. Phân trang để không bị giới hạn
+        // mặc định của Data API khi học viên có nhiều từ đã tra.
+        async function loadWordLookupHistory() {
+            const userId = currentUserId;
+            if (!userId) {
+                lookupHistoryNormSet = new Set();
+                lookupHistoryLoadedForUser = null;
+                return;
+            }
+            if (lookupHistoryLoadedForUser === userId) return;
+            const loaded = new Set();
+            let from = 0;
+            const pageSize = 1000;
+            while (true) {
+                const { data, error } = await sb
+                    .from('user_word_lookup_history')
+                    .select('word_norm')
+                    .eq('user_id', userId)
+                    .order('word_norm', { ascending: true })
+                    .range(from, from + pageSize - 1);
+                if (error) throw error;
+                (data || []).forEach(row => {
+                    const norm = normalizeWord(row.word_norm);
+                    if (norm) loaded.add(norm);
+                });
+                if (!data || data.length < pageSize) break;
+                from += pageSize;
+            }
+            if (currentUserId !== userId) return;
+            lookupHistoryNormSet = loaded;
+            lookupHistoryLoadedForUser = userId;
+        }
+
+        // Ghi nhận một từ đã tra mà không tự động thêm nghĩa vào "Từ vựng của tôi".
+        // Cách này giữ nguyên quy tắc tra trong đề thi là chỉ tra, không phát sinh mục từ/điểm.
+        async function recordWordLookupHistory(rawWord) {
+            const userId = currentUserId;
+            const word = String(rawWord || '').trim();
+            const norm = normalizeWord(word);
+            if (!userId || !norm || norm.length > 80 || word.length > 80) return false;
+            lookupHistoryNormSet.add(norm);
+            if (lookupHistoryLoadedForUser !== userId) lookupHistoryLoadedForUser = userId;
+            markKnownWordsInDom();
+            if (currentUserId !== userId) return false;
+            try {
+                const { error } = await sb.from('user_word_lookup_history').upsert({
+                    user_id: userId,
+                    word,
+                    word_norm: norm,
+                    last_looked_up_at: new Date().toISOString()
+                }, { onConflict: 'user_id,word_norm' });
+                if (error) throw error;
+                return true;
+            } catch (error) {
+                console.warn('[LDD word history] Could not persist lookup:', error?.message || error);
+                return false;
+            }
+        }
+
         // Chỉ tải lại khi đổi tài khoản, để không gọi Supabase mỗi lần chạm từ
         async function ensureMyVocabLoaded() {
-            if (!currentUserId) { myVocabList = []; myVocabNormSet = new Set(); myVocabLoadedForUser = null; vocabWordProgressMap = {}; vocabLearnedNormSet = new Set(); return; }
-            if (myVocabLoadedForUser === currentUserId) return;
+            if (!currentUserId) {
+                myVocabList = [];
+                myVocabNormSet = new Set();
+                myVocabLoadedForUser = null;
+                vocabWordProgressMap = {};
+                vocabLearnedNormSet = new Set();
+                lookupHistoryNormSet = new Set();
+                lookupHistoryLoadedForUser = null;
+                markKnownWordsInDom();
+                return;
+            }
+            if (myVocabLoadedForUser === currentUserId) {
+                if (lookupHistoryLoadedForUser !== currentUserId) {
+                    try { await loadWordLookupHistory(); }
+                    catch (error) { console.warn('[LDD word history] Load failed:', error?.message || error); }
+                    markKnownWordsInDom();
+                }
+                return;
+            }
+            const loadingUser = currentUserId;
+            // Never let one account's words remain highlighted while another account loads.
+            myVocabList = [];
+            myVocabNormSet = new Set();
+            lookupHistoryNormSet = new Set();
+            lookupHistoryLoadedForUser = null;
+            vocabWordProgressMap = {};
+            vocabLearnedNormSet = new Set();
+            markKnownWordsInDom();
             await loadMyVocabulary();
+            if (currentUserId !== loadingUser) return;
             rebuildVocabNormSet();
-            await loadVocabWordProgress(); // [MỚI] tải luôn tiến độ "đã học" của từng từ
-            updateMyVocabPronBadge(); // [MỚI] hiện số từ chưa chấm phát âm lên thẻ folder
-            myVocabLoadedForUser = currentUserId;
+            await loadVocabWordProgress();
+            try { await loadWordLookupHistory(); }
+            catch (error) {
+                lookupHistoryNormSet = new Set();
+                lookupHistoryLoadedForUser = null;
+                console.warn('[LDD word history] Load failed:', error?.message || error);
+            }
+            if (currentUserId !== loadingUser) return;
+            updateMyVocabPronBadge();
+            myVocabLoadedForUser = loadingUser;
+            markKnownWordsInDom();
         }
 
         // [MỚI] Tải tiến độ học từng từ (bảng "vocab_word_progress") của học viên đang đăng
@@ -6977,11 +7073,18 @@ function toggleCompletion(symbolElement) {
         // render lại toàn bộ câu. Dùng chung cho mọi khu vực có từ tappable (Tin ngắn,
         // THCS/THPT: Dịch câu, Câu chuyện...).
         function markKnownWordsInDom() {
+            const known = new Set([...myVocabNormSet, ...lookupHistoryNormSet]);
             document.querySelectorAll('.tappable-word').forEach(el => {
-                const norm = normalizeWord(el.dataset.word);
-                el.classList.toggle('known-word', myVocabNormSet.has(norm));
+                const norm = normalizeWord(el.dataset.word || el.textContent);
+                el.classList.toggle('known-word', known.has(norm));
                 el.classList.toggle('word-learned', vocabLearnedNormSet.has(norm));
             });
+            document.dispatchEvent(new CustomEvent('ldd:known-words-changed', {
+                detail: {
+                    knownWords: Array.from(known),
+                    learnedWords: Array.from(vocabLearnedNormSet)
+                }
+            }));
         }
 
         // Gọi AI tra nghĩa 1 từ, dựa theo ngữ cảnh câu đang dịch
@@ -7632,6 +7735,7 @@ function toggleCompletion(symbolElement) {
             //  nhau dù cùng 1 nghĩa — nếu cứ tra lại rồi so khớp chuỗi thì sẽ bị lưu
             //  trùng. Cách chắc chắn nhất là KHÔNG tra lại khi từ đã biết rồi.)
             if (existingEntries.length > 0) {
+                void recordWordLookupHistory(rawWord);
                 renderKnownWordPopup(rawWord, existingEntries, norm, contextSentence, sourceTitle);
                 return;
             }
@@ -7744,6 +7848,9 @@ function toggleCompletion(symbolElement) {
                     return;
                 }
 
+                // Tra từ thành công ở bất kỳ bối cảnh nào (kể cả đề thi chỉ tra cứu)
+                // đều được ghi vào lịch sử riêng để tô sáng toàn website.
+                void recordWordLookupHistory(rawWord);
                 if (readOnlyExam) examWordLookupCache.set(cacheKey, info);
                 if (wordLookupPhoneticEl) {
                     const cleanIpa = (info.phonetic || '').replace(/^\/|\/$/g, '').trim();
@@ -8673,16 +8780,27 @@ function toggleCompletion(symbolElement) {
         // Cho phép các khu vực khác trong app (VD: THCS/THPT — Dịch câu, Câu chuyện)
         // dùng lại đúng 1 bộ logic tra từ + lưu từ vựng này, tránh viết trùng lặp.
         window.vocabTap = {
-            wrap: wrapWordsForTap,           // bọc 1 câu thuần văn bản để tra từ
-            wrapHtml: wrapWordsForTapHtml,   // bọc nội dung có thể chứa thẻ <br>...
-            handleTap: handleWordTap,        // xử lý khi chạm vào 1 từ đã bọc
-            markKnown: markKnownWordsInDom,  // tô lại các từ đã biết sau khi lưu/xóa từ vựng
-            ensureLoaded: ensureMyVocabLoaded,// tải từ vựng cá nhân (chỉ tải lại khi đổi tài khoản)
+            wrap: wrapWordsForTap,
+            wrapHtml: wrapWordsForTapHtml,
+            handleTap: handleWordTap,
+            markKnown: markKnownWordsInDom,
+            ensureLoaded: ensureMyVocabLoaded,
             normalize: normalizeWord,
             toast: showVocabToast,
-            // [MỚI] Trả về toàn bộ danh sách từ vựng cá nhân — dùng cho mục "Luyện nghe" (tab
-            // Luyện kỹ năng) để gộp vào kho từ vựng luyện nghe. Nhớ gọi ensureLoaded() trước.
-            getList: () => myVocabList
+            getList: () => myVocabList,
+            getKnownWords: () => Array.from(new Set([...myVocabNormSet, ...lookupHistoryNormSet])),
+            getLearnedWords: () => Array.from(vocabLearnedNormSet),
+            recordLookup: recordWordLookupHistory,
+            clearAccountCache: () => {
+                myVocabList = [];
+                myVocabNormSet = new Set();
+                myVocabLoadedForUser = null;
+                lookupHistoryNormSet = new Set();
+                lookupHistoryLoadedForUser = null;
+                vocabWordProgressMap = {};
+                vocabLearnedNormSet = new Set();
+                markKnownWordsInDom();
+            }
         };
         // Cho các module khác (VD: tab "Luyện kỹ năng" > "✍️ Viết") dùng lại đúng 1 bộ
         // logic gọi AI (Gemini -> Mistral) để chấm bài/tạo hội thoại giả lập, tránh phải
