@@ -11788,6 +11788,7 @@ function toggleCompletion(symbolElement) {
                 card.setAttribute('aria-label', 'Mở podcast ' + String(p.title || 'Podcast'));
 
                 const segCount = Array.isArray(p.segments) ? p.segments.length : 0;
+                const videoId = parsePodcastYoutubeId(p.video_url);
                 const art = document.createElement('div');
                 art.className = 'ldd-podcast-art';
                 art.setAttribute('aria-hidden', 'true');
@@ -11804,7 +11805,6 @@ function toggleCompletion(symbolElement) {
 
                 const visual = document.createElement('div');
                 visual.className = 'ldd-podcast-art-visual';
-                const videoId = parsePodcastYoutubeId(p.video_url);
                 if (videoId) {
                     const thumb = document.createElement('img');
                     thumb.className = 'ldd-podcast-art-thumb';
