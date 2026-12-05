@@ -51,7 +51,9 @@ test('MP3 generation remains protected by teacher authentication and Azure F0 ch
   assert.match(edge, /SPEECH_TIER!==["']F0["']/);
   assert.match(edge, /SPEECH_ENABLED/);
   assert.match(edge, /contentType:"audio\/mpeg"/);
-  assert.match(edge, /audio_url:audioUrl,segments:timedSegments/);
+  assert.match(edge, /audio_url:audioUrl/);
+  assert.match(edge, /segments:timedSegments/);
+  assert.match(edge, /audio_generation_status:"ready"/);
   assert.match(edge, /eq\("video_url",SOURCE_VIDEO\)/);
 });
 
