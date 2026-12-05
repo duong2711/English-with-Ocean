@@ -19,10 +19,13 @@ test('A YouTube watch URL is not incorrectly assigned to the HTML audio element'
   assert.doesNotMatch(core, /youtube\.com\/watch[^\n]*audioEl\.src/);
 });
 
-test('Opening Podcast 16 does not trigger substitute text-to-speech generation', () => {
-  assert.doesNotMatch(core, /podcast-synthesize/);
-  assert.doesNotMatch(core, /startPodcastAudioGeneration/);
-  assert.doesNotMatch(core, /adminGenerateAudioBtn\.click\(\)/);
+test('Podcast 16 automatically starts teacher-authorized MP3 generation and exposes retry', () => {
+  assert.match(html, /id="podcast-admin-generate-audio-btn"/);
+  assert.match(html, /id="podcast-audio-pending"/);
+  assert.match(core, /async function startPodcastAudioGeneration\(\)/);
+  assert.match(core, /sb\.functions\.invoke\('podcast-synthesize'/);
+  assert.match(core, /async function watchPodcastAudioGeneration\(\)/);
+  assert.match(core, /audioEl\.src = data\.audio_url/);
 });
 
 test('YouTube video player is not embedded or disguised as a hidden audio player', () => {
