@@ -2142,11 +2142,11 @@
         // seekTo() and playVideo() in the same tick can leave YouTube paused at
         // the requested timestamp; the learner should never need a second click.
         adapter.pause();
-        await waitForPlayer(isYouTube ? 180 : 60);
+        if (isYouTube) await waitForPlayer(180);
         if (seq !== generation || commandId !== playbackCommandId) return;
         const seekResult = adapter.seek(replayStartTime);
         if (seekResult && typeof seekResult.then === 'function') await seekResult;
-        await waitForPlayer(isYouTube ? 420 : 80);
+        if (isYouTube) await waitForPlayer(420);
         if (seq !== generation || commandId !== playbackCommandId) return;
 
         seekingForPlayback = false;
