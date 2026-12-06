@@ -1347,7 +1347,42 @@
     fullscreenButton.setAttribute('aria-label', 'Bật chế độ toàn màn hình chỉ hiển thị video và hội thoại');
     fullscreenButton.setAttribute('aria-pressed', 'false');
     let fallbackFullscreen = false;
+    let fallbackPlaceholder = null;
+    let fallbackOriginalParent = null;
+    let fallbackOriginalNextSibling = null;
+    let fallbackPreviousRootOverflow = '';
     let refreshFullscreenTranscript = () => {};
+    const enterFallbackFullscreen = () => {
+      if (!stage || fallbackFullscreen) return;
+      // Move the stage to <body> so transformed, clipped or height-limited
+      // tab wrappers cannot constrain the fixed fullscreen fallback.
+      fallbackOriginalParent = stage.parentNode;
+      fallbackOriginalNextSibling = stage.nextSibling;
+      if (fallbackOriginalParent) {
+        fallbackPlaceholder = document.createComment('ldd-film-fullscreen-placeholder');
+        fallbackOriginalParent.insertBefore(fallbackPlaceholder, stage);
+      }
+      fallbackPreviousRootOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.append(stage);
+      fallbackFullscreen = true;
+    };
+    const leaveFallbackFullscreen = () => {
+      if (!fallbackFullscreen) return;
+      fallbackFullscreen = false;
+      document.documentElement.style.overflow = fallbackPreviousRootOverflow;
+      if (fallbackPlaceholder?.parentNode) {
+        fallbackPlaceholder.parentNode.insertBefore(stage, fallbackPlaceholder);
+        fallbackPlaceholder.remove();
+      } else if (fallbackOriginalParent?.isConnected) {
+        const reference = fallbackOriginalNextSibling?.parentNode === fallbackOriginalParent
+          ? fallbackOriginalNextSibling : null;
+        fallbackOriginalParent.insertBefore(stage, reference);
+      }
+      fallbackPlaceholder = null;
+      fallbackOriginalParent = null;
+      fallbackOriginalNextSibling = null;
+    };
     const syncFullscreen = () => {
       const active = !!stage && (document.fullscreenElement === fullscreenHost || fallbackFullscreen);
       stage?.classList.toggle('is-focus-fullscreen', active);
@@ -1359,14 +1394,22 @@
       if (active) refreshFullscreenTranscript();
     };
     const onFullscreenChange = () => {
-      fallbackFullscreen = false;
+      if (document.fullscreenElement !== fullscreenHost) fallbackFullscreen = false;
+      syncFullscreen();
+    };
+    const onFallbackEscape = event => {
+      if (event.key !== 'Escape' || !fallbackFullscreen) return;
+      event.preventDefault();
+      leaveFallbackFullscreen();
       syncFullscreen();
     };
     document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('keydown', onFallbackEscape);
     const priorCleanup = cleanup;
     cleanup = () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange);
-      fallbackFullscreen = false;
+      document.removeEventListener('keydown', onFallbackEscape);
+      leaveFallbackFullscreen();
       stage?.classList.remove('is-focus-fullscreen');
       if (document.fullscreenElement === fullscreenHost) {
         try { void document.exitFullscreen?.(); } catch (_) {}
@@ -1376,22 +1419,23 @@
     fullscreenButton.disabled = !fullscreenHost || !screen;
     fullscreenButton.addEventListener('click', async () => {
       if (!fullscreenHost) return;
+      if (document.fullscreenElement === fullscreenHost) {
+        try { await document.exitFullscreen?.(); } catch (_) {}
+        syncFullscreen();
+        return;
+      }
+      if (fallbackFullscreen) {
+        leaveFallbackFullscreen();
+        syncFullscreen();
+        return;
+      }
       try {
-        if (document.fullscreenElement === fullscreenHost) {
-          await document.exitFullscreen?.();
-          fallbackFullscreen = false;
-        } else if (fallbackFullscreen) {
-          fallbackFullscreen = false;
-        } else if (typeof fullscreenHost.requestFullscreen === 'function') {
-          await fullscreenHost.requestFullscreen();
-          fallbackFullscreen = false;
-        } else {
-          fallbackFullscreen = true;
-        }
+        if (typeof fullscreenHost.requestFullscreen !== 'function')
+          throw new Error('Fullscreen API unavailable');
+        await fullscreenHost.requestFullscreen();
+        if (document.fullscreenElement !== fullscreenHost) enterFallbackFullscreen();
       } catch (_) {
-        // If browser fullscreen is unavailable or denied, use the same focused
-        // layout as a fixed, viewport-sized fallback.
-        fallbackFullscreen = !fallbackFullscreen;
+        enterFallbackFullscreen();
       }
       syncFullscreen();
     });
