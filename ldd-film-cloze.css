@@ -1098,60 +1098,6 @@
 #tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:auto}
 #tab-giai-tri .ldd-film-caption-exercise.is-current{animation:none!important}
 
-/* Dedicated fullscreen focus: video plus one synchronized dialogue bar. */
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen{
-  position:fixed;inset:0;z-index:2147483000;
-  display:flex;flex-direction:column;align-items:stretch;justify-content:stretch;
-  width:100vw;max-width:none;height:100dvh;min-height:0;
-  margin:0;padding:12px;box-sizing:border-box;gap:10px;
-  overflow:hidden;background:#050a12;
-}
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen:fullscreen{
-  width:100vw;height:100dvh;max-width:none;max-height:100dvh;
-}
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen>.ldd-film-screen{
-  flex:1 1 auto;width:100%;max-width:none;height:auto;min-height:0;
-  aspect-ratio:auto;margin:0;border-radius:12px;background:#050a12;
-}
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen>.ldd-film-caption-panel{
-  flex:0 0 auto;display:flex;width:100%;height:auto;min-height:0;max-height:none;
-  overflow:visible;margin:0;padding:0;border:0;border-radius:0;
-  background:transparent;box-shadow:none;
-}
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress-row{
-  margin:0;padding:8px 10px;border:1px solid rgba(255,255,255,.16);
-  border-radius:10px;background:rgba(15,28,43,.96);
-}
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress{
-  color:#f1f6fb;
-}
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-fullscreen-caption:not([hidden]){
-  position:absolute;z-index:10;left:clamp(10px,3vw,42px);right:clamp(10px,3vw,42px);
-  bottom:clamp(12px,3vh,34px);display:flex;flex-direction:column;align-items:center;
-  gap:4px;padding:clamp(10px,1.7vw,18px) clamp(14px,3vw,30px);
-  border:1px solid rgba(255,255,255,.18);border-radius:12px;
-  background:rgba(5,12,20,.82);backdrop-filter:blur(7px);
-  color:#fff;text-align:center;pointer-events:none;
-}
-#tab-giai-tri .ldd-film-fullscreen-english{
-  margin:0;font-size:clamp(17px,2.4vw,28px);line-height:1.45;
-  font-weight:750;color:#fff;overflow-wrap:anywhere;
-}
-#tab-giai-tri .ldd-film-fullscreen-vietnamese{
-  margin:0;font-size:clamp(12px,1.5vw,17px);line-height:1.4;
-  color:rgba(255,255,255,.88);overflow-wrap:anywhere;
-}
-#tab-giai-tri .ldd-film-fullscreen-caption[hidden]{display:none!important}
-@media(max-width:600px){
-  #tab-giai-tri .ldd-film-caption-play-controls{gap:4px}
-  #tab-giai-tri .ldd-film-caption-previous,
-  #tab-giai-tri .ldd-film-caption-next{padding:5px 6px;font-size:11px}
-  #tab-giai-tri .ldd-film-caption-seek{padding:5px 7px;font-size:11px}
-  #tab-giai-tri .ldd-film-fullscreen-toggle{padding:5px 7px;font-size:10.5px}
-  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen{padding:7px;gap:7px}
-}
-
-
 /* Responsive dialogue controls: preserve all three actions on phones,
    tablets and wide laptop/desktop layouts without squeezing or overflow. */
 #tab-giai-tri .ldd-film-caption-line-heading{
@@ -1334,85 +1280,87 @@
 }
 
 
-/* Fullscreen player: selectors must also match after the stage enters the browser top layer. */
+/* Fullscreen player: native fullscreen is styled directly, without waiting for JS classes. */
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen,
-.ldd-film-stage.is-focus-fullscreen:fullscreen{
+.ldd-film-stage:fullscreen{
   position:fixed!important;inset:0!important;z-index:2147483000;
   display:grid!important;
   grid-template-columns:minmax(0,1.45fr) minmax(260px,.9fr);
   grid-template-rows:minmax(0,1fr);
   grid-template-areas:"screen captions";
-  align-items:stretch;justify-items:stretch;
+  align-items:stretch;justify-items:stretch;align-content:stretch;
   width:100vw!important;max-width:none!important;
-  height:100dvh!important;min-width:0;min-height:0;
-  margin:0!important;padding:12px;box-sizing:border-box;gap:12px;
+  height:100dvh!important;max-height:100dvh!important;
+  min-width:0!important;min-height:0!important;
+  margin:0!important;padding:12px!important;box-sizing:border-box;gap:12px;
   overflow:hidden!important;background:#050a12!important;
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen,
-.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen{
-  grid-area:screen;
-  position:relative!important;isolation:isolate;
+.ldd-film-stage:fullscreen > .ldd-film-screen{
+  grid-area:screen;position:relative!important;isolation:isolate;
   width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
   min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
   align-self:stretch;margin:0!important;border-radius:12px;background:#050a12;
-  overflow:hidden;box-sizing:border-box;
+  overflow:hidden!important;box-sizing:border-box;
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen > iframe,
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen > video,
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen > .ldd-film-video,
-.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > iframe,
-.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > video,
-.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > .ldd-film-video{
+.ldd-film-stage:fullscreen > .ldd-film-screen > iframe,
+.ldd-film-stage:fullscreen > .ldd-film-screen > video,
+.ldd-film-stage:fullscreen > .ldd-film-screen > .ldd-film-video{
   position:absolute!important;inset:0!important;display:block!important;
   width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
-  padding:0!important;margin:0!important;border:0!important;object-fit:contain!important;
+  min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+  border:0!important;object-fit:contain!important;
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel,
-.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-caption-panel{
-  grid-area:captions;
-  display:flex!important;flex-direction:column!important;
-  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
-  max-height:none!important;box-sizing:border-box;overflow:hidden!important;
+.ldd-film-stage:fullscreen > .ldd-film-caption-panel{
+  grid-area:captions;display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:none!important;
+  min-width:0!important;min-height:0!important;box-sizing:border-box;overflow:hidden!important;
   margin:0!important;padding:12px!important;
   border:1px solid var(--border,#dce5ee)!important;border-radius:14px!important;
   background:var(--surface,#fff)!important;color:var(--text,#243a59)!important;
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress-row,
-.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-progress-row{
+.ldd-film-stage:fullscreen .ldd-film-caption-progress-row{
   flex:0 0 auto;margin:0 0 10px;padding:8px 10px;
   border:1px solid var(--border,#dce5ee);border-radius:10px;
   background:var(--surface-2,#f3f7fa);
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress,
-.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-progress{
+.ldd-film-stage:fullscreen .ldd-film-caption-progress{
   color:var(--text,#243a59);
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-list,
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list,
-.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-list,
-.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-practice-list{
-  min-width:0;min-height:0;flex:1 1 auto;overflow-y:auto!important;overflow-x:hidden!important;
+.ldd-film-stage:fullscreen .ldd-film-caption-list,
+.ldd-film-stage:fullscreen .ldd-film-caption-practice-list{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-fullscreen-caption,
-.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-fullscreen-caption{
+.ldd-film-stage:fullscreen .ldd-film-fullscreen-caption{
   display:none!important;
 }
 @media(max-width:739px){
   #tab-giai-tri .ldd-film-stage.is-focus-fullscreen,
-  .ldd-film-stage.is-focus-fullscreen:fullscreen{
+  .ldd-film-stage:fullscreen{
     grid-template-columns:minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);
     grid-template-areas:"screen" "captions";
-    gap:8px;padding:8px;
+    gap:8px;padding:8px!important;
   }
   #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen,
-  .ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen{
+  .ldd-film-stage:fullscreen > .ldd-film-screen{
     width:100%!important;height:auto!important;max-height:40dvh!important;min-height:0!important;
     aspect-ratio:16/9!important;
   }
   #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel,
-  .ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-caption-panel{
+  .ldd-film-stage:fullscreen > .ldd-film-caption-panel{
     width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:9px!important;
   }
 }
