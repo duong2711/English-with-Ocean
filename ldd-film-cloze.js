@@ -3083,9 +3083,6 @@
       } catch (error) {
         notice.textContent = 'Không lưu được: ' + (error.message || 'Lỗi mạng');
       } finally { save.disabled = false; }
-      } catch (error) {
-        notice.textContent = 'Không lưu được: ' + (error.message || 'Lỗi mạng');
-      } finally { save.disabled = false; }
     });
     const description = $el('p', 'ldd-film-editor-help',
       'Với video đã đăng, bạn có thể đổi tên riêng bằng nút “Lưu tên video”; không cần kiểm tra lại script. Link, thumbnail và bài làm học viên được giữ nguyên.');
