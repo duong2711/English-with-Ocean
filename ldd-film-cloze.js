@@ -845,9 +845,9 @@
             if (remove.disabled) return;
             const title = safeText(item.title) || 'video này';
             const confirmed = window.confirm(
-              'Xóa "' + title + '" khỏi thư viện LDD English?\\n\\n' +
+              'Xóa "' + title + '" khỏi thư viện LDD English?\n\n' +
               'Toàn bộ tiến độ luyện nghe và điểm của học viên gắn với video này cũng sẽ bị xóa. ' +
-              'Thao tác không thể hoàn tác.\\n\\n' +
+              'Thao tác không thể hoàn tác.\n\n' +
               'Tệp video gốc trên nền tảng lưu trữ sẽ không bị xóa.'
             );
             if (!confirmed) return;
@@ -2378,7 +2378,7 @@
         return;
       }
       const translated = translations.value.trim()
-        ? translations.value.replace(/\\r/g, '').split(/\\n/).map(x => x.trim())
+        ? translations.value.replace(/\\r/g, '').split(/\n/).map(x => x.trim())
         : [];
       if (translated.length && translated.length !== segments.length) {
         notice.textContent = 'Số dòng dịch phải bằng số câu trong script: ' + segments.length + '.';
