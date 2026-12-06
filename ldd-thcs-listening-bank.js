@@ -17,9 +17,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 1 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/u1-getting-started-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/u1-getting-started-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/u1-getting-started-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/u1-getting-started-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -70,9 +70,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 1 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -123,9 +123,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 1 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex1-1-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex1-1-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex1-1-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex1-1-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -176,9 +176,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 2 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -229,9 +229,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 2 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act1-1-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act1-1-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act1-1-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act1-1-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -282,9 +282,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 2 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act2.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act2.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act2.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act2.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -335,9 +335,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 3 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -388,9 +388,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 3 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-1-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-1-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-1-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-1-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -441,9 +441,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 3 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act2.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act2.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act2.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act2.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -494,9 +494,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 4 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0720/20201130-tienganh6-kntt-b1-23.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0720/20201130-tienganh6-kntt-b1-23.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0720/20201130-tienganh6-kntt-b1-23.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0720/20201130-tienganh6-kntt-b1-23.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -547,9 +547,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 4 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-2-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-2-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-2-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-2-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -600,9 +600,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 4 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-3-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-3-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-3-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-3-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -653,9 +653,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 5 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-4-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-4-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-4-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-4-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -706,9 +706,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 5 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-5-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-5-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-5-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-5-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -759,9 +759,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 5 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-6-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-6-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-6-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-6-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -812,9 +812,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 6 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-7-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-7-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-7-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-7-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -865,9 +865,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 6 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -918,9 +918,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 6 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-1-.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-1-.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-1-.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-1-.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -971,9 +971,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 7 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1111/u7-getting-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1111/u7-getting-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1111/u7-getting-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1111/u7-getting-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1024,9 +1024,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 7 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u7-communication-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u7-communication-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u7-communication-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u7-communication-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1077,9 +1077,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 7 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u7-skills-2-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u7-skills-2-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u7-skills-2-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u7-skills-2-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1130,9 +1130,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 8 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0427/tieng-anh-6-tap-2-global-success-unit-8-sports-and-games-getting-started-1-listen-and-read-sach-mem.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0427/tieng-anh-6-tap-2-global-success-unit-8-sports-and-games-getting-started-1-listen-and-read-sach-mem.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0427/tieng-anh-6-tap-2-global-success-unit-8-sports-and-games-getting-started-1-listen-and-read-sach-mem.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0427/tieng-anh-6-tap-2-global-success-unit-8-sports-and-games-getting-started-1-listen-and-read-sach-mem.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1183,9 +1183,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 8 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u8-communication-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u8-communication-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u8-communication-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u8-communication-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1236,9 +1236,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 8 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u8-skills2-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u8-skills2-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/u8-skills2-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/u8-skills2-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1289,9 +1289,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 9 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/gs-u9-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/gs-u9-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1104/gs-u9-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1104/gs-u9-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1342,9 +1342,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 9 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u9-communication-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u9-communication-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u9-communication-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u9-communication-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1395,9 +1395,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 9 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u9-skills2-ex2-1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u9-skills2-ex2-1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u9-skills2-ex2-1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u9-skills2-ex2-1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1448,9 +1448,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 10 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u10-getting-started-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u10-getting-started-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u10-getting-started-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u10-getting-started-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1501,9 +1501,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 10 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u10-communication-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u10-communication-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u10-communication-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u10-communication-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1554,9 +1554,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 10 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u10-skills1-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u10-skills1-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u10-skills1-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u10-skills1-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1607,9 +1607,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 11 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u11-getting-started-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u11-getting-started-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u11-getting-started-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u11-getting-started-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1660,9 +1660,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 11 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/ta6-u11-communication-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/ta6-u11-communication-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/ta6-u11-communication-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/ta6-u11-communication-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1713,9 +1713,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 11 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u11-skills-2-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u11-skills-2-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u11-skills-2-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u11-skills-2-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1766,9 +1766,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 12 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u12-getting-started-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u12-getting-started-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u12-getting-started-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u12-getting-started-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1819,9 +1819,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 12 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u12-communication-ex1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u12-communication-ex1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/1105/gs-u12-communication-ex1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2021/1105/gs-u12-communication-ex1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1872,9 +1872,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 12 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0419/unit-12-skills-2-ex-1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0419/unit-12-skills-2-ex-1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0419/unit-12-skills-2-ex-1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0419/unit-12-skills-2-ex-1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1925,9 +1925,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 1 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0704/002.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0704/002.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0704/002.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0704/002.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -1978,9 +1978,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 1 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0704/006.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0704/006.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0704/006.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0704/006.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2031,9 +2031,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 1 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/007.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/007.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/007.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/007.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2084,9 +2084,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 2 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/008.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/008.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/008.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/008.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2137,9 +2137,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 2 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/011.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/011.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/011.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/011.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2190,9 +2190,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 2 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/012.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/012.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/012.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/012.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2243,9 +2243,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 3 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/014.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/014.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/014.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/014.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2296,9 +2296,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 3 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/017.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/017.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/017.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/017.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2349,9 +2349,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 3 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/018.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/018.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/018.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/018.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2402,9 +2402,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 4 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0706/022.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0706/022.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0706/022.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0706/022.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2455,9 +2455,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 4 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0706/027.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0706/027.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0706/027.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0706/027.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2508,9 +2508,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 4 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0706/028_1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0706/028_1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0706/028_1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0706/028_1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2561,9 +2561,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 5 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0707/030.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0707/030.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0707/030.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0707/030.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2614,9 +2614,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 5 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0707/034.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0707/034.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0707/034.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0707/034.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2667,9 +2667,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 5 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0712/036.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0712/036.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0712/036.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0712/036.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2720,9 +2720,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 6 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0713/038.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0713/038.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0713/038.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0713/038.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2773,9 +2773,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 6 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0713/041.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0713/041.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0713/041.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0713/041.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2826,9 +2826,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 6 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0713/042.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0713/042.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0713/042.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0713/042.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2879,9 +2879,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 7 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0111/047.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0111/047.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0111/047.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0111/047.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2932,9 +2932,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 7 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/050.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/050.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/050.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/050.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -2985,9 +2985,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 7 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/052.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/052.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/052.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/052.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3038,9 +3038,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 8 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/054.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/054.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/054.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/054.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3091,9 +3091,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 8 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/056_1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/056_1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/056_1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/056_1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3144,9 +3144,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 8 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/059.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/059.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/059.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/059.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3197,9 +3197,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 9 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/061.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/061.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/061.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/061.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3250,9 +3250,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 9 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/064.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/064.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/064.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/064.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3303,9 +3303,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 9 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/066.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/066.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/066.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/066.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3356,9 +3356,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 10 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/069.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/069.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/069.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/069.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3409,9 +3409,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 10 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/072.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/072.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/072.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/072.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3462,9 +3462,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 10 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/073.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/073.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/073.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/073.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3515,9 +3515,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 11 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/075.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/075.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/075.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/075.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3568,9 +3568,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 11 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/079.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/079.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/079.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/079.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3621,9 +3621,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 11 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/080.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/080.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0816/080.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0816/080.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3674,9 +3674,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 12 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0817/082.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0817/082.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0817/082.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0817/082.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3727,9 +3727,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 12 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0817/085.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0817/085.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0817/085.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0817/085.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3780,9 +3780,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 12 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0817/086.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2022/0817/086.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0817/086.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2022/0817/086.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3833,9 +3833,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 1 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3886,9 +3886,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 1 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-4_1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-4_1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-4_1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-4_1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3939,9 +3939,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 1 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-5.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-5.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-5.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-5.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -3992,9 +3992,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 2 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-7.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-7.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-7.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-7.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4045,9 +4045,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 2 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-10.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-10.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-10.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-10.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4098,9 +4098,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 2 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0703/track-11.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0703/track-11.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0703/track-11.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0703/track-11.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4151,9 +4151,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 3 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-13_1.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-13_1.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-13_1.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-13_1.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4204,9 +4204,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 3 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-16.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-16.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-16.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-16.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4257,9 +4257,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 3 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-18.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-18.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-18.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-18.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4310,9 +4310,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 4 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-20.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-20.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-20.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-20.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4363,9 +4363,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 4 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-23.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-23.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-23.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-23.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4416,9 +4416,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 4 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-24.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-24.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-24.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-24.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4469,9 +4469,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 5 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-26.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-26.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-26.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-26.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4522,9 +4522,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 5 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-29.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-29.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-29.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-29.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4575,9 +4575,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 5 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0616/track-30.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0616/track-30.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0616/track-30.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0616/track-30.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4628,9 +4628,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 6 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-32.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-32.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-32.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-32.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4681,9 +4681,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 6 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-35.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-35.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-35.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-35.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4734,9 +4734,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 6 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-36.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-36.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-36.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-36.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4787,9 +4787,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 7 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-40.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-40.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-40.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-40.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4840,9 +4840,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 7 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-43.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-43.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-43.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-43.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4893,9 +4893,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 7 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-44.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-44.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-44.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-44.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4946,9 +4946,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 8 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0616/track-46.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0616/track-46.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0616/track-46.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0616/track-46.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -4999,9 +4999,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 8 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0616/track-49.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0616/track-49.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0616/track-49.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0616/track-49.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5052,9 +5052,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 8 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-51.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-51.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-51.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-51.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5105,9 +5105,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 9 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-53.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-53.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-53.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-53.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5158,9 +5158,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 9 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-57.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-57.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-57.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-57.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5211,9 +5211,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 9 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-58.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-58.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-58.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-58.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5264,9 +5264,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 10 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-62.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-62.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-62.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-62.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5317,9 +5317,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 10 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-65.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-65.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-65.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-65.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5370,9 +5370,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 10 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-66.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-66.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-66.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-66.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5423,9 +5423,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 11 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-68.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-68.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-68.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-68.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5476,9 +5476,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 11 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-71.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-71.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-71.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-71.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5529,9 +5529,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 11 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-72.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-72.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-72.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-72.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5582,9 +5582,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 12 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-74.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-74.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-74.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-74.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5635,9 +5635,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 12 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-77.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-77.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-77.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-77.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5688,9 +5688,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 12 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-78.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-78.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0804/track-78.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2023/0804/track-78.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5741,9 +5741,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 1 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-getting-u1-ta9-global.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-getting-u1-ta9-global.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-getting-u1-ta9-global.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-getting-u1-ta9-global.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5794,9 +5794,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 1 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-communication-u1-ta9-global.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-communication-u1-ta9-global.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-communication-u1-ta9-global.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-communication-u1-ta9-global.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5847,9 +5847,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 1 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5900,9 +5900,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 2 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-getting-u2-ta9-global.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-getting-u2-ta9-global.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-getting-u2-ta9-global.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-getting-u2-ta9-global.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -5953,9 +5953,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 2 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-communication-u2-ta9-global.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-communication-u2-ta9-global.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-communication-u2-ta9-global.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-communication-u2-ta9-global.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6006,9 +6006,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 2 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6059,9 +6059,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 3 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-getting-u3-ta9-global.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-getting-u3-ta9-global.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-getting-u3-ta9-global.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-getting-u3-ta9-global.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6112,9 +6112,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 3 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/17.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/17.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/17.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/17.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6165,9 +6165,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 3 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/18.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/18.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/18.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/18.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6218,9 +6218,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 4 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/21.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/21.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/21.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/21.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6271,9 +6271,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 4 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/24.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/24.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/24.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/24.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6324,9 +6324,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 4 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/25.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/25.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/25.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/25.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6377,9 +6377,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 5 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/27.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/27.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/27.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/27.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6430,9 +6430,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 5 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/30.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/30.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/30.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/30.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6483,9 +6483,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 5 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/31.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/31.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/31.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/31.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6536,9 +6536,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 6 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/33.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/33.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/33.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/33.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6589,9 +6589,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 6 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/36.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/36.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/36.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/36.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6642,9 +6642,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 6 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/37.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/37.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/37.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/37.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6695,9 +6695,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 7 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/41.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/41.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/41.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/41.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6748,9 +6748,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 7 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/44.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/44.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/44.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/44.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6801,9 +6801,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 7 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2025/0212/listen-to-the-passage-and-tick-the-things-you-hear-hc-liu.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2025/0212/listen-to-the-passage-and-tick-the-things-you-hear-hc-liu.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2025/0212/listen-to-the-passage-and-tick-the-things-you-hear-hc-liu.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2025/0212/listen-to-the-passage-and-tick-the-things-you-hear-hc-liu.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6854,9 +6854,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 8 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/47.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/47.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/47.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/47.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6907,9 +6907,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 8 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/50.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/50.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/50.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/50.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -6960,9 +6960,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 8 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/51.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/51.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/51.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/51.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7013,9 +7013,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 9 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/53.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/53.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/53.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/53.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7066,9 +7066,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 9 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/56.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/56.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/56.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/56.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7119,9 +7119,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 9 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/57.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/57.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/57.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/57.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7172,9 +7172,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 10 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/61.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/61.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/61.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/61.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7225,9 +7225,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 10 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/64.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/64.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/64.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/64.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7278,9 +7278,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 10 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/65.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/65.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/65.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/65.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7331,9 +7331,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 11 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/67.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/67.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/67.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/67.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7384,9 +7384,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 11 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/70.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/70.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/70.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/70.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7437,9 +7437,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 11 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/71.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/71.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/71.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/71.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7490,9 +7490,9 @@
     "section": "Getting Started",
     "type": "mcq_set",
     "title": "Unit 12 · Hội thoại mở đầu",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/73.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/73.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/73.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/73.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7543,9 +7543,9 @@
     "section": "Communication",
     "type": "mcq_set",
     "title": "Unit 12 · Giao tiếp",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/75.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/75.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/75.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/75.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
@@ -7596,9 +7596,9 @@
     "section": "Skills 2",
     "type": "mcq_set",
     "title": "Unit 12 · Bài nghe theo Unit",
-    "audioUrl": "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/76.mp3",
+    "audioUrl": "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/76.mp3",
     "referenceAudioUrls": [
-      "https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0516/76.mp3"
+      "https://cdn.lddenglish.page/listening/loigiaihay/2024/0516/76.mp3"
     ],
     "taskPrompt": "Nghe toàn bộ bản ghi rồi trả lời 3 câu: (1) True/False; (2) chọn đáp án ngắn, tối đa 5 từ; (3) chọn đáp án dài, trên 5 từ. Chọn một đáp án cho mỗi câu.",
     "questions": [
