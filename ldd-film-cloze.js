@@ -74,7 +74,7 @@
   const validClozeAnswer = value => {
     const answer = String(value || '').trim();
     return answer.length > 0 && answer.length <= 240 &&
-      /^[A-Za-z][A-Za-z0-9 '&.,!?;:()\/-]*$/.test(answer);
+      /^[A-Za-z][A-Za-z0-9 '’&.,!?;:()\/-]*$/.test(answer);
   };
   // The teacher can mark the Vietnamese meaning of each blank as **...**;
   // plain prose remains unchanged and only the aligned phrases are decorated.
