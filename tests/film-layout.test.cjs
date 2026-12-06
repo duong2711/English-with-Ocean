@@ -643,8 +643,8 @@ test('teacher loads the unmasked source and can edit dialogue plus timestamps in
   assert.match(mount, /playerLesson = \{[\s\S]*?segments: Array\.isArray\(source\.segments\)/);
   assert.match(exercise, /if \(teacherPreview\) \{[\s\S]*?Sửa câu/);
   assert.match(exercise, /HH:MM:SS,mmm/);
-  assert.match(exercise, /formatEditableTime\(Number\(cue\.start\)\)/);
-  assert.match(exercise, /formatEditableTime\(Number\(cue\.end\)\)/);
+  assert.match(exercise, /inlineEditor\.startField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.start\)\)/);
+  assert.match(exercise, /inlineEditor\.endField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.end\)\)/);
   assert.match(exercise, /client\.from\('movie_lessons'\)[\s\S]*?\.update\(\{ segments: latestSegments \}\)/);
   assert.match(exercise, /client\.from\('movie_cloze_progress'\)[\s\S]*?\.eq\('segment_index', idx\)/);
   assert.match(exercise, /Đã lưu ngay vào script đang xuất bản/);
