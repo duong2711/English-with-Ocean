@@ -40,7 +40,7 @@ begin
     into v_answers
   from pg_catalog.regexp_matches(
     v_segment ->> 'text',
-    '\\{([^{}]+)\\}',
+    '\{([^{}]+)\}',
     'g'
   ) as t(capture);
 
@@ -52,7 +52,7 @@ begin
   -- Normalize whitespace but preserve the teacher's intended punctuation.
   v_expected := pg_catalog.regexp_replace(
     pg_catalog.btrim(v_answers[p_blank_index + 1]),
-    '\\s+',
+    '\s+',
     ' ',
     'g'
   );
@@ -83,7 +83,7 @@ begin
   if not p_hint then
     v_answer := pg_catalog.lower(pg_catalog.regexp_replace(
       pg_catalog.btrim(coalesce(p_answer, '')),
-      '\\s+',
+      '\s+',
       ' ',
       'g'
     ));
