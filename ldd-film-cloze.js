@@ -1347,11 +1347,11 @@
     let fullscreenInlineStyleSnapshot = null;
     const applyFullscreenInlineLayout = active => {
       const media = screen ? Array.from(screen.querySelectorAll('iframe,video,.ldd-film-video')) : [];
-      const lists = captionPanel
-        ? Array.from(captionPanel.querySelectorAll('.ldd-film-caption-list,.ldd-film-caption-practice-list'))
+      const lists = panel
+        ? Array.from(panel.querySelectorAll('.ldd-film-caption-list,.ldd-film-caption-practice-list'))
         : [];
-      const progress = captionPanel?.querySelector('.ldd-film-caption-progress-row');
-      const elements = [stage, screen, ...media, captionPanel, ...lists, progress].filter(Boolean);
+      const progress = panel?.querySelector('.ldd-film-caption-progress-row');
+      const elements = [stage, screen, ...media, panel, ...lists, progress].filter(Boolean);
 
       if (!active) {
         if (fullscreenInlineStyleSnapshot) {
@@ -1403,7 +1403,7 @@
           margin: '0', padding: '0', border: '0', 'object-fit': 'contain'
         });
       }
-      set(captionPanel, {
+      set(panel, {
         'grid-area': 'captions', display: 'flex', 'flex-direction': 'column',
         width: '100%', height: '100%', 'min-width': '0', 'min-height': '0',
         'max-width': '100%', 'max-height': 'none',
