@@ -1275,14 +1275,12 @@
     const canEditScript = teacherPreview &&
       Number.isInteger(Number(lesson.id)) && Number(lesson.id) > 0;
     // Several published Fresh Off the Boat scripts contain timestamp blocks
-    // saved out of chronological order. Sort learner-facing rows by time, but
-    // retain each original database index for progress and grading.
-    // Teacher preview stays in source order so inline edits target the right row.
+    // saved out of chronological order. Always sort both learner and teacher
+    // views by playback time. Keep the original database index alongside each
+    // displayed row so grading, progress and inline teacher edits stay aligned.
     const displayEntries = raw.map((cue, sourceIndex) => ({ cue, sourceIndex }));
-    if (!teacherPreview) {
-      displayEntries.sort((a, b) =>
-        Number(a.cue?.start) - Number(b.cue?.start) || a.sourceIndex - b.sourceIndex);
-    }
+    displayEntries.sort((a, b) =>
+      Number(a.cue?.start) - Number(b.cue?.start) || a.sourceIndex - b.sourceIndex);
     const cues = displayEntries.map(entry => entry.cue);
     const sourceIndexAt = idx => displayEntries[idx]?.sourceIndex ?? idx;
     // Overlaps can be displayed; invalid timestamps or missing text still block.
