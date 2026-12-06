@@ -128,7 +128,7 @@ test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => 
 test('captions scroll within their own area without sending the video off screen', () => {
   assert.match(css, /\.ldd-film-caption-panel\s*\{[^}]*display:flex;flex-direction:column;[^}]*height:var\(--ldd-film-video-height,360px\);[^}]*overflow:hidden;/s);
   assert.match(css, /\.ldd-film-caption-list\s*\{[^}]*flex:1 1 auto;min-height:0;[^}]*overflow-y:auto;overflow-x:hidden;[^}]*overscroll-behavior-y:contain;/s);
-  assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*?height:clamp\(210px,40dvh,350px\);/);
+  assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*?height:min\(36dvh,290px\);/);
   assert.match(js, /transcriptList\.tabIndex = 0;/);
   assert.doesNotMatch(js, /manualHoldUntil|transcriptList\.addEventListener\('(wheel|touchstart)', hold/);
   assert.match(js, /if \(idx !== active\) \{[\s\S]*?transcriptList\.scrollTop \+= rect\.top - view\.top - 10/);
@@ -434,9 +434,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-film-playback-reliable4/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-playback-reliable4/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-film-playback-reliable4/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-mobile-scroll-stability1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-mobile-scroll-stability1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-mobile-scroll-stability1/);
 });
 
 
