@@ -355,6 +355,16 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.doesNotMatch(css, /\.ldd-film-screen\s*>\s*iframe[^\{]*\{[^}]*transform:\s*scale\(/s);
 });
 
+test('MP4 autoplay blocking shows a tap-to-play control inside the video and resumes the playback clock', () => {
+  const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
+  assert.match(player, /const showBlockedPlayButton = \(\) => \{/);
+  assert.match(player, /blockedPlayButton = button\('▶ Nhấn để phát video', 'ldd-film-autoplay-fallback'\)/);
+  assert.match(player, /if \(error\?\.name === 'NotAllowedError'\) \{/);
+  assert.match(player, /Promise\.resolve\(video\.play\(\)\)\.catch\(handlePlayFailure\)/);
+  assert.match(player, /video\.addEventListener\('playing', \(\) => \{\s*loading\.hide\(\);\s*clearBlockedPlayButton\(\);/);
+  assert.match(css, /\.ldd-film-screen \.ldd-film-autoplay-fallback\s*\{/);
+});
+
 test('video loading overlay stays visible until the provider is ready', () => {
   assert.match(js, /function createPlayerLoading\(container, heading, detail\)/);
   const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
