@@ -309,7 +309,7 @@ test('teacher can replay any subtitle while students remain gated in order', () 
 test('learner transcripts sort by timestamp while preserving original indices for saved answers and grading', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const displayEntries = raw\.map\(\(cue, sourceIndex\) => \(\{ cue, sourceIndex \}\)\);/);
-  assert.match(exercise, /if \(!teacherPreview\) \{\s*displayEntries\.sort\(\(a, b\) =>\s*Number\(a\.cue\?\.start\) - Number\(b\.cue\?\.start\) \|\| a\.sourceIndex - b\.sourceIndex\);/);
+  assert.match(exercise, /displayEntries\.sort\(\(a, b\) =>\s*Number\(a\.cue\?\.start\) - Number\(b\.cue\?\.start\) \|\| a\.sourceIndex - b\.sourceIndex\);/);
   assert.match(exercise, /const cues = displayEntries\.map\(entry => entry\.cue\);/);
   assert.match(exercise, /const sourceIndexAt = idx => displayEntries\[idx\]\?\.sourceIndex \?\? idx;/);
   assert.match(exercise, /answers\.has\(keyOf\(sourceIndex, j\)\)/);
