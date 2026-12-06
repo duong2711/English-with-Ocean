@@ -1229,3 +1229,18 @@
 #tab-giai-tri .ldd-film-playlist-status {
   min-height:0;
 }
+
+
+/* Empty playlists can be removed; populated playlists remain locked. */
+#tab-giai-tri .ldd-film-delete-playlist {
+  justify-self:start;display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;padding:7px 13px;border:1px solid rgba(168,54,65,.28);
+  border-radius:10px;background:transparent;color:#a33b47;
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+}
+#tab-giai-tri .ldd-film-delete-playlist:hover:not(:disabled) {
+  background:rgba(168,54,65,.08);border-color:rgba(168,54,65,.5);
+}
+#tab-giai-tri .ldd-film-delete-playlist:disabled {
+  opacity:.48;cursor:not-allowed;
+}
