@@ -138,7 +138,7 @@ test('caption lesson renders a blank, always-visible Vietnamese, check and hint 
   assert.match(func, /button\('Gợi ý', 'ldd-film-hint ldd-film-caption-hint'\)/);
   assert.match(func, /client\.rpc\('movie_cloze_answer'/);
   assert.match(func, /client\.from\('movie_cloze_progress'\)/);
-  assert.match(func, /p_segment_index: idx/);
+  assert.match(func, /p_segment_index: sourceIndexAt\(idx\)/);
   assert.ok(func.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(func.includes('rowBottom > currentTop + viewportHeight - margin'));
   assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
@@ -299,9 +299,22 @@ test('teacher can replay any subtitle while students remain gated in order', () 
   assert.match(exercise, /adapter\.pause\(\);\s*adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);/);
 });
 
+test('learner transcripts sort by timestamp while preserving original indices for saved answers and grading', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /const displayEntries = raw\.map\(\(cue, sourceIndex\) => \(\{ cue, sourceIndex \}\)\);/);
+  assert.match(exercise, /if \(!teacherPreview\) \{\s*displayEntries\.sort\(\(a, b\) =>\s*Number\(a\.cue\?\.start\) - Number\(b\.cue\?\.start\) \|\| a\.sourceIndex - b\.sourceIndex\);/);
+  assert.match(exercise, /const cues = displayEntries\.map\(entry => entry\.cue\);/);
+  assert.match(exercise, /const sourceIndexAt = idx => displayEntries\[idx\]\?\.sourceIndex \?\? idx;/);
+  assert.match(exercise, /answers\.has\(keyOf\(sourceIndex, j\)\)/);
+  assert.match(exercise, /keyOf\(sourceIndexAt\(idx\), j\)/);
+  assert.match(exercise, /p_segment_index: sourceIndexAt\(idx\)/);
+  assert.match(exercise, /p_segment_index: sourceIndex/);
+  assert.match(exercise, /raw\[sourceIndex\] = updatedCue;/);
+});
+
 test('mixed cue scripts skip unanswerable lines without blocking graded progress', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const gradedIndices = raw\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
+  assert.match(exercise, /const gradedIndices = cues\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
   assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
   assert.match(exercise, /gradedIndices\.flatMap\(idx =>/);
   assert.doesNotMatch(exercise, /throw Error\('Không tìm thấy câu hỏi điền từ\.'\)/);
