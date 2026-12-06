@@ -209,7 +209,7 @@ test('the current spoken dialogue stays highlighted and visible throughout playb
   assert.match(exercise, /activateCue\(current\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
-  assert.ok(exercise.includes('if (changed || forceScroll) scrollCueIntoView(next, forceScroll);'));
+  assert.ok(exercise.includes('if (changed || forceScroll || document.fullscreenElement === fullscreenHost || fallbackFullscreen)'));
   assert.doesNotMatch(watch, /manualHoldUntil/);
   assert.match(css, /\.ldd-film-caption-jump\.is-current\s*\{[^}]*box-shadow:inset 3px 0/s);
   assert.match(css, /\.ldd-film-caption-exercise\.is-current\s*\{[^}]*border-left:4px solid #0c8a78/s);
