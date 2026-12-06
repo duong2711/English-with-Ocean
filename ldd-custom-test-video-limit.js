@@ -4,7 +4,7 @@
     // This rule applies only to HV3's Global Success 4 Units 1–6 assessment.
     const SLOT_ID = 'ldd-hv3-look1-u8-player';
     const TEST_ID = 'a49908b3-160f-4701-b8cf-935d7e569f2a';
-    const VIDEO_URL = 'https://f005.backblazeb2.com/file/lddenglish/Look1_unit8_video10.mp4';
+    const VIDEO_URL = 'https://cdn.lddenglish.page/Look1_unit8_video10.mp4';
     const MAX_PLAYS = 2;
     const STORAGE_KEY = 'ldd:custom-test-video-plays:' + TEST_ID + ':v1';
     const root = document.getElementById('ctest-take-sections');
@@ -128,7 +128,7 @@
     // This additional rule applies to HV3's Look 2 Unit 1 + Global Success 4 Unit 7 assessment.
     const SLOT_ID = 'ldd-hv3-look2-u1-player';
     const TEST_ID = '59672cdf-14c0-44bd-bfaa-0b05514a8590';
-    const VIDEO_URL = 'https://f005.backblazeb2.com/file/lddenglish/e500988cb6bb5408ce5d8bf93acdfcf971026481-240p.mp4';
+    const VIDEO_URL = 'https://cdn.lddenglish.page/e500988cb6bb5408ce5d8bf93acdfcf971026481-240p.mp4';
     const MAX_PLAYS = 2;
     const STORAGE_KEY = 'ldd:custom-test-video-plays:' + TEST_ID + ':v1';
     const root = document.getElementById('ctest-take-sections');
