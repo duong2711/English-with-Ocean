@@ -9968,3 +9968,24 @@ body.about-me-open { overflow: hidden; }
         border-radius: 0 !important;
     }
 }
+
+/* ===== FIX: ABOUT ME POPUP MUST COVER THE SITE HEADER/NAV ===== */
+#about-me-modal.about-me-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+    isolation: isolate !important;
+}
+#about-me-modal .about-me-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+}
+#about-me-modal .about-linkbio-shell {
+    position: relative !important;
+    z-index: 1 !important;
+}
