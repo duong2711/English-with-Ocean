@@ -619,7 +619,7 @@ test('automatic thumbnails use the signed video proxy and the secure movie thumb
   assert.match(edge, /async function mintVideoProxyUrl\(request: Request/);
   assert.match(edge, /Range/);
   assert.match(edge, /SUPABASE_SERVICE_ROLE_KEY/);
-  assert.match(edge, /comics\/movie-thumbnails\//);
+  assert.match(edge, /comics\/dung-duong\/movie-thumbnails\//);
   assert.match(edge, /x-ldd-action/);
   assert.match(edge, /action === "upload-frame"/);
   assert.match(edge, /movie_lessons/);
