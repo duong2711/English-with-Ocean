@@ -155,7 +155,7 @@ test('caption lesson renders a blank, always-visible Vietnamese, check and hint 
   assert.match(func, /p_segment_index: sourceIndexAt\(idx\)/);
   assert.ok(func.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(func.includes('rowBottom > currentTop + viewportHeight - margin'));
-  assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
+  assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen || compactViewport ? 'auto' : 'smooth' })"));
   assert.doesNotMatch(func, /scrollIntoView\(/);
 });
 
@@ -557,12 +557,21 @@ test('Vietnamese film gloss highlights only explicitly aligned blanks and opens 
 });
 
 
+test('short mobile screens keep tall dialogue cards inside a bounded, independently scrollable transcript', () => {
+  assert.match(css, /height:min\(36dvh,290px\);[\s\S]*?min-height:0;[\s\S]*?max-height:min\(42dvh,320px\)/);
+  assert.match(css, /touch-action:pan-y;\s*overflow-anchor:none;/);
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.ok(exercise.includes('const rowTooTall = rowRect.height >= viewportHeight - margin * 2;'));
+  assert.ok(exercise.includes('if (rowTooTall) {'));
+  assert.ok(exercise.includes("const compactViewport = window.matchMedia?.('(max-width: 739px), (max-height: 520px)').matches === true;"));
+});
+
 test('caption auto-scroll keeps the active line visible and refreshes after fullscreen reflow', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(exercise.includes('rowBottom > currentTop + viewportHeight - margin'));
   assert.ok(exercise.includes('const contentTop = listRect.top + list.clientTop;'));
-  assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
+  assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen || compactViewport ? 'auto' : 'smooth' })"));
   assert.ok(exercise.includes('refreshFullscreenTranscript = () =>'));
   assert.ok(exercise.includes('if (list.clientHeight < 24 && settleFrames < 6)'));
   assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost || fallbackFullscreen'));
