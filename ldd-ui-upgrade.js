@@ -446,8 +446,9 @@
     }
 
     function initAboutMeModal() {
-        const section = document.getElementById('about-me-modal');
+        const modal = document.getElementById('about-me-modal');
         const openBtn = document.getElementById('about-me-open-btn');
+        const closeBtn = document.getElementById('about-me-close-btn');
         const homeBtn = document.getElementById('about-linkbio-home-btn');
         const galleryLightbox = document.getElementById('about-gallery-lightbox');
         const galleryImage = document.getElementById('about-gallery-lightbox-image');
@@ -460,17 +461,27 @@
             return img ? { src: img.src, alt: img.alt || 'Ảnh giới thiệu' } : null;
         }).filter(Boolean);
         let galleryIndex = 0;
+        if (!modal || !openBtn || !closeBtn) return;
 
-        if (!section) return;
-
-        // About Me is now a normal, public section at the top of the page.
-        // The footer shortcut simply takes visitors back to this section.
-        if (openBtn) {
-            openBtn.addEventListener('click', function () {
-                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
+        // Keep the popup outside tab containers so it can open on every page and for guests.
+        if (modal.parentElement !== document.body) document.body.appendChild(modal);
+        if (galleryLightbox && galleryLightbox.parentElement !== document.body) {
+            document.body.appendChild(galleryLightbox);
         }
 
+        function openModal() {
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('about-me-open');
+            closeBtn.focus();
+        }
+        function closeModal() {
+            closeGallery();
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('about-me-open');
+            openBtn.focus();
+        }
         function closeGallery() {
             if (!galleryLightbox) return;
             galleryLightbox.classList.remove('is-open');
@@ -480,7 +491,6 @@
                 galleryImage.alt = '';
             }
         }
-
         function renderGalleryImage() {
             if (!galleryItems.length || !galleryImage) return;
             const item = galleryItems[galleryIndex];
@@ -488,7 +498,6 @@
             galleryImage.alt = item.alt;
             if (galleryLightbox) galleryLightbox.scrollTop = 0;
         }
-
         function openGallery(index) {
             if (!galleryLightbox || !galleryItems.length) return;
             galleryIndex = Math.max(0, Math.min(galleryItems.length - 1, Number(index) || 0));
@@ -499,61 +508,59 @@
             if (galleryClose) galleryClose.focus();
         }
 
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        modal.querySelectorAll('[data-about-close]').forEach(function (el) {
+            el.addEventListener('click', closeModal);
+        });
         galleryButtons.forEach(function (btn) {
             btn.addEventListener('click', function () {
                 openGallery(parseInt(btn.dataset.aboutGalleryIndex || '0', 10));
             });
         });
-
         if (galleryClose) galleryClose.addEventListener('click', closeGallery);
         if (galleryLightbox) {
             galleryLightbox.querySelectorAll('[data-gallery-close]').forEach(function (el) {
                 el.addEventListener('click', closeGallery);
             });
         }
-        if (galleryPrev) {
-            galleryPrev.addEventListener('click', function () {
-                if (!galleryItems.length) return;
-                galleryIndex = (galleryIndex - 1 + galleryItems.length) % galleryItems.length;
-                renderGalleryImage();
-            });
-        }
-        if (galleryNext) {
-            galleryNext.addEventListener('click', function () {
-                if (!galleryItems.length) return;
-                galleryIndex = (galleryIndex + 1) % galleryItems.length;
-                renderGalleryImage();
-            });
-        }
+        if (galleryPrev) galleryPrev.addEventListener('click', function () {
+            if (!galleryItems.length) return;
+            galleryIndex = (galleryIndex - 1 + galleryItems.length) % galleryItems.length;
+            renderGalleryImage();
+        });
+        if (galleryNext) galleryNext.addEventListener('click', function () {
+            if (!galleryItems.length) return;
+            galleryIndex = (galleryIndex + 1) % galleryItems.length;
+            renderGalleryImage();
+        });
+        if (homeBtn) homeBtn.addEventListener('click', function () {
+            closeModal();
+            if (window.LDDNavigation && typeof window.LDDNavigation.goToTab === 'function') {
+                window.LDDNavigation.goToTab('tab-trang-chu');
+            } else {
+                const tab = document.querySelector('.main-tab-btn[data-main-target="tab-trang-chu"]');
+                if (tab) tab.click();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
 
-        if (homeBtn) {
-            homeBtn.addEventListener('click', function () {
-                if (window.LDDNavigation && typeof window.LDDNavigation.goToTab === 'function') {
-                    window.LDDNavigation.goToTab('tab-trang-chu');
-                } else {
-                    const tab = document.querySelector('.main-tab-btn[data-main-target="tab-trang-chu"]');
-                    if (tab) tab.click();
-                }
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        }
-
-        // The shareable /about-me link lands on the same page with this section at the top.
-        if (new URLSearchParams(window.location.search).get('about-me') === '1') {
-            section.scrollIntoView({ behavior: 'auto', block: 'start' });
-        }
+        // Explicit share links may still open the popup; normal page load keeps it hidden.
+        if (new URLSearchParams(window.location.search).get('about-me') === '1') openModal();
 
         document.addEventListener('keydown', function (event) {
-            if (!galleryLightbox || !galleryLightbox.classList.contains('is-open')) return;
-            if (event.key === 'Escape') {
-                closeGallery();
-            } else if (event.key === 'ArrowLeft' && galleryItems.length) {
-                galleryIndex = (galleryIndex - 1 + galleryItems.length) % galleryItems.length;
-                renderGalleryImage();
-            } else if (event.key === 'ArrowRight' && galleryItems.length) {
-                galleryIndex = (galleryIndex + 1) % galleryItems.length;
-                renderGalleryImage();
+            if (galleryLightbox && galleryLightbox.classList.contains('is-open')) {
+                if (event.key === 'Escape') { closeGallery(); return; }
+                if (event.key === 'ArrowLeft' && galleryItems.length) {
+                    galleryIndex = (galleryIndex - 1 + galleryItems.length) % galleryItems.length;
+                    renderGalleryImage(); return;
+                }
+                if (event.key === 'ArrowRight' && galleryItems.length) {
+                    galleryIndex = (galleryIndex + 1) % galleryItems.length;
+                    renderGalleryImage(); return;
+                }
             }
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
         });
     }
 
