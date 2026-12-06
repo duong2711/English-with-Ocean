@@ -40,15 +40,15 @@ test('published MP4 lessons are included in the student view-only catalog', () =
   assert.match(migration, /or jsonb_array_length\(segments\) > 0/);
 });
 
-test('MP4 player exposes a direct-open fallback and explains media load failures', () => {
-  assert.match(film, /parsed\.provider === 'mp4' \? '↗ Mở file video trong tab mới'/);
-  assert.match(film, /externalOpen\.hidden = !\['fsonline', 'mp4', 'bilibili'\]\.includes\(parsed\.provider\)/);
-  assert.match(film, /video\.addEventListener\('error',[\s\S]*Không tải được file video từ máy chủ B2/);
-  assert.match(film, /video\.addEventListener\('loadeddata'/);
+test('MP4 player stays inside LDD and explains media load failures in place', () => {
+  assert.doesNotMatch(film, /externalOpen|ldd-film-external-open|target = '_blank'/);
+  assert.match(film, /video\\.addEventListener\\('error',[\\s\\S]*Không tải được file video từ máy chủ B2/);
+  assert.match(film, /Hãy kiểm tra lại đường dẫn video và quyền truy cập nguồn trong LDD/);
+  assert.match(film, /video\\.addEventListener\\('loadeddata'/);
 });
 
 test('UI loader requests cache-busted comic and film player assets', () => {
   assert.match(loader, /ldd-entertainment\.js\?v=20261205-comic-session-storage1/);
-  assert.match(loader, /ldd-film-cloze\.js\?v=20261206-automatic-film-thumbnails1/);
-  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261206-automatic-film-thumbnails1'));
+  assert.match(loader, /ldd-film-cloze\.js\?v=20261206-film-fullscreen-layout1/);
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261206-film-fullscreen-layout1'));
 });
