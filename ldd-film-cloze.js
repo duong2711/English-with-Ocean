@@ -806,13 +806,48 @@
       video.controls = true;
       video.playsInline = true;
       video.preload = 'metadata';
+      let destroyed = false;
+      let blockedPlayButton = null;
+      const clearBlockedPlayButton = () => {
+        blockedPlayButton?.remove();
+        blockedPlayButton = null;
+      };
+      // MP4 autoplay is often rejected because the player is initialized after
+      // async lesson/progress loading. Put the retry control over the video,
+      // not only in the transcript panel, so learners can start it with a tap.
+      const showBlockedPlayButton = () => {
+        if (destroyed || !video.paused || video.error || blockedPlayButton) return;
+        loading.hide();
+        blockedPlayButton = button('▶ Nhấn để phát video', 'ldd-film-autoplay-fallback');
+        blockedPlayButton.setAttribute('aria-label',
+          'Trình duyệt chặn tự phát. Nhấn để bắt đầu video và đồng bộ hội thoại.');
+        blockedPlayButton.addEventListener('click', () => {
+          clearBlockedPlayButton();
+          loading.show('Đang tải video…', 'Đang bắt đầu phát video');
+          Promise.resolve(video.play()).catch(handlePlayFailure);
+        });
+        container.append(blockedPlayButton);
+      };
+      const handlePlayFailure = error => {
+        loading.hide();
+        if (error?.name === 'NotAllowedError') {
+          showBlockedPlayButton();
+          onError('Trình duyệt đã chặn tự phát. Nhấn nút Phát ngay giữa video; hội thoại sẽ tự đồng bộ và cuộn theo lời thoại khi video chạy.');
+        } else {
+          onError('Không thể phát video MP4. Hãy kiểm tra kết nối hoặc nhấn phát lại.');
+        }
+      };
       video.addEventListener('loadeddata', loading.hide);
       video.addEventListener('canplay', loading.hide);
-      video.addEventListener('playing', loading.hide);
+      video.addEventListener('playing', () => {
+        loading.hide();
+        clearBlockedPlayButton();
+      });
       video.addEventListener('waiting', () => loading.show('Đang tải video…', 'Đang nạp thêm dữ liệu'));
       video.addEventListener('stalled', () => loading.show('Đang tải video…', 'Kết nối video đang chậm'));
       video.addEventListener('error', () => {
         loading.hide();
+        clearBlockedPlayButton();
         onError('Không tải được video MP4. Hãy kiểm tra đường dẫn hoặc thử lại sau.');
       });
       video.src = parsed.url;
@@ -821,13 +856,18 @@
         isPlaying: () => !video.paused, pause: () => { loading.hide(); video.pause(); },
         play: () => {
           loading.show('Đang tải video…', 'Đang bắt đầu phát');
-          return video.play().catch(() => {
-            loading.hide();
-            onError('Trình duyệt yêu cầu nhấn phát để bắt đầu video.');
-          });
+          return Promise.resolve(video.play()).catch(handlePlayFailure);
         },
         seek: t => { video.currentTime = t; },
-        destroy: () => { loading.destroy(); video.pause(); video.removeAttribute('src'); video.load(); video.remove(); } };
+        destroy: () => {
+          destroyed = true;
+          clearBlockedPlayButton();
+          loading.destroy();
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          video.remove();
+        } };
     }
     // FB SDK provides controls for supported public embedded videos only.
     try {
