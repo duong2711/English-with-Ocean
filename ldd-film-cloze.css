@@ -1244,3 +1244,18 @@
 #tab-giai-tri .ldd-film-delete-playlist:disabled {
   opacity:.48;cursor:not-allowed;
 }
+
+
+/* Automatic video thumbnail tools for the teacher. */
+#tab-giai-tri .ldd-film-thumbnail-tools {
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin:4px 0 12px;min-width:0;
+}
+#tab-giai-tri .ldd-film-thumbnail-backfill {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:36px;padding:7px 12px;border:1px solid var(--line,#d6dfeb);
+  border-radius:10px;background:var(--surface,#fff);color:var(--text,#243954);
+  font:inherit;font-size:12px;font-weight:700;cursor:pointer;
+}
+#tab-giai-tri .ldd-film-thumbnail-backfill:disabled {opacity:.6;cursor:wait}
+#tab-giai-tri .ldd-film-thumbnail-status {margin:0;min-width:0;flex:1 1 220px}
