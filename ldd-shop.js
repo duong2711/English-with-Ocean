@@ -1009,20 +1009,10 @@
         if (!observedUserId) return;
         observedUserId = null;
 
-        // Invalidate any shop request started before logout so it cannot re-apply
-        // the previous account's cosmetics after the session has ended.
+        // Invalidate pending shop requests and remove all cosmetics from the signed-out account.
         ++state.request;
         state.loading = false;
-        state.loadedUser = null;
-        state.previewSkin = null;
-        state.owned.clear();
-        state.equipped = {};
-        state.balance = state.earned = state.spent = 0;
-
-        // Keep the current page skin; the next login applies that account's own skin.
-        // The reset is one-shot, even if removing an old frame causes another class mutation.
-        applyAvatar(null);
-        applyNameFrame(null);
+        clearShopSessionState();
       }).observe(account, {attributes:true,attributeFilter:['style','class']});
     }
     const impersonationBanner = $('impersonation-banner');
