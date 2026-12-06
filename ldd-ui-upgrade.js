@@ -446,9 +446,8 @@
     }
 
     function initAboutMeModal() {
-        const modal = document.getElementById('about-me-modal');
+        const section = document.getElementById('about-me-modal');
         const openBtn = document.getElementById('about-me-open-btn');
-        const closeBtn = document.getElementById('about-me-close-btn');
         const homeBtn = document.getElementById('about-linkbio-home-btn');
         const galleryLightbox = document.getElementById('about-gallery-lightbox');
         const galleryImage = document.getElementById('about-gallery-lightbox-image');
@@ -461,20 +460,15 @@
             return img ? { src: img.src, alt: img.alt || 'Ảnh giới thiệu' } : null;
         }).filter(Boolean);
         let galleryIndex = 0;
-        if (!modal || !openBtn || !closeBtn) return;
 
-        // The About Me popup is public: render it outside #inside so links also
-        // work for visitors who have not logged in (#inside is hidden then).
-        if (modal.parentElement !== document.body) document.body.appendChild(modal);
-        if (galleryLightbox && galleryLightbox.parentElement !== document.body) {
-            document.body.appendChild(galleryLightbox);
-        }
+        if (!section) return;
 
-        function openModal() {
-            modal.classList.add('is-open');
-            modal.setAttribute('aria-hidden', 'false');
-            document.body.classList.add('about-me-open');
-            window.setTimeout(function () { closeBtn.focus(); }, 0);
+        // About Me is now a normal, public section at the top of the page.
+        // The footer shortcut simply takes visitors back to this section.
+        if (openBtn) {
+            openBtn.addEventListener('click', function () {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
         }
 
         function closeGallery() {
@@ -505,37 +499,12 @@
             if (galleryClose) galleryClose.focus();
         }
 
-        function closeModal() {
-            closeGallery();
-            modal.classList.remove('is-open');
-            modal.setAttribute('aria-hidden', 'true');
-            document.body.classList.remove('about-me-open');
-            openBtn.focus();
-        }
-
-        openBtn.addEventListener('click', openModal);
-        closeBtn.addEventListener('click', closeModal);
-        modal.querySelectorAll('[data-about-close]').forEach(function (el) {
-            el.addEventListener('click', closeModal);
-        });
-
-        if (homeBtn) {
-            homeBtn.addEventListener('click', function () {
-                closeModal();
-                if (window.LDDNavigation && typeof window.LDDNavigation.goToTab === 'function') {
-                    window.LDDNavigation.goToTab('tab-trang-chu');
-                } else {
-                    const tab = document.querySelector('.main-tab-btn[data-main-target="tab-trang-chu"]');
-                    if (tab) tab.click();
-                }
-            });
-        }
-
         galleryButtons.forEach(function (btn) {
             btn.addEventListener('click', function () {
                 openGallery(parseInt(btn.dataset.aboutGalleryIndex || '0', 10));
             });
         });
+
         if (galleryClose) galleryClose.addEventListener('click', closeGallery);
         if (galleryLightbox) {
             galleryLightbox.querySelectorAll('[data-gallery-close]').forEach(function (el) {
@@ -557,28 +526,34 @@
             });
         }
 
-        // Shareable public link: https://lddenglish.page/?about-me=1
-        // Reuse the existing About Me modal and content; no duplicate page.
+        if (homeBtn) {
+            homeBtn.addEventListener('click', function () {
+                if (window.LDDNavigation && typeof window.LDDNavigation.goToTab === 'function') {
+                    window.LDDNavigation.goToTab('tab-trang-chu');
+                } else {
+                    const tab = document.querySelector('.main-tab-btn[data-main-target="tab-trang-chu"]');
+                    if (tab) tab.click();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        // The shareable /about-me link lands on the same page with this section at the top.
         if (new URLSearchParams(window.location.search).get('about-me') === '1') {
-            openModal();
+            section.scrollIntoView({ behavior: 'auto', block: 'start' });
         }
 
         document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && galleryLightbox && galleryLightbox.classList.contains('is-open')) {
+            if (!galleryLightbox || !galleryLightbox.classList.contains('is-open')) return;
+            if (event.key === 'Escape') {
                 closeGallery();
-                return;
-            }
-            if (event.key === 'ArrowLeft' && galleryLightbox && galleryLightbox.classList.contains('is-open') && galleryItems.length) {
+            } else if (event.key === 'ArrowLeft' && galleryItems.length) {
                 galleryIndex = (galleryIndex - 1 + galleryItems.length) % galleryItems.length;
                 renderGalleryImage();
-                return;
-            }
-            if (event.key === 'ArrowRight' && galleryLightbox && galleryLightbox.classList.contains('is-open') && galleryItems.length) {
+            } else if (event.key === 'ArrowRight' && galleryItems.length) {
                 galleryIndex = (galleryIndex + 1) % galleryItems.length;
                 renderGalleryImage();
-                return;
             }
-            if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
         });
     }
 
