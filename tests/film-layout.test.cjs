@@ -641,7 +641,7 @@ test('teacher loads the unmasked source and can edit dialogue plus timestamps in
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(mount, /select\('segments'\)/);
   assert.match(mount, /playerLesson = \{[\s\S]*?segments: Array\.isArray\(source\.segments\)/);
-  assert.match(exercise, /if \(teacherPreview\) \{[\s\S]*?Sửa câu/);
+  assert.match(exercise, /if \(canEditScript\) \{[\s\S]*?Sửa câu/);
   assert.match(exercise, /HH:MM:SS,mmm/);
   assert.match(exercise, /inlineEditor\.startField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.start\)\)/);
   assert.match(exercise, /inlineEditor\.endField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.end\)\)/);
