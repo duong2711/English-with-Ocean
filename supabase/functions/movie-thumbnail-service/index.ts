@@ -282,8 +282,20 @@ function imageUrlAllowed(value: string): boolean {
 }
 
 function attribute(tag: string, name: string): string {
-  const match = tag.match(new RegExp(name + "\\s*=\\s*([\\"'])(.*?)\\1", "i"));
-  return match?.[2]?.replace(/&amp;/g, "&").replace(/&#38;/g, "&") || "";
+  const lower = tag.toLowerCase();
+  const key = name.toLowerCase();
+  const position = lower.indexOf(key);
+  if (position < 0) return "";
+  let cursor = position + key.length;
+  while (cursor < tag.length && /\s/.test(tag[cursor])) cursor++;
+  if (tag[cursor] !== "=") return "";
+  cursor++;
+  while (cursor < tag.length && /\s/.test(tag[cursor])) cursor++;
+  const quote = tag[cursor];
+  if (quote !== '"' && quote !== "'") return "";
+  const end = tag.indexOf(quote, cursor + 1);
+  return end < 0 ? "" : tag.slice(cursor + 1, end)
+    .replace(/&amp;/g, "&").replace(/&#38;/g, "&");
 }
 
 function extractOpenGraphImage(html: string): string {
