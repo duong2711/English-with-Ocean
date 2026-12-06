@@ -619,7 +619,7 @@ test('automatic thumbnails use B2 CORS, frame capture and the secure movie thumb
   assert.match(edge, /writeBuckets/);
   assert.match(edge, /movie-thumbnails\//);
   assert.match(edge, /x-ldd-action/);
-  assert.match(edge, /action === \\"upload-frame\\"/);
+  assert.match(edge, /action === "upload-frame"/);
   assert.match(edge, /movie_lessons/);
   assert.match(edge, /lddbaiu@gmail\.com/);
 });
