@@ -151,7 +151,7 @@ test('caption-practice controls remain usable on tablets and phones inside bound
   assert.match(css, /\.ldd-film-caption-translation\s*\{[^}]*display:block;/s);
   assert.doesNotMatch(css, /\.ldd-film-caption-translation\[hidden\]/);
   assert.match(css, /\.ldd-film-caption-input\s*\{[^}]*min-height:40px;/s);
-  assert.match(css, /@media\(max-width:739px\)\{[\s\S]*?\.ldd-film-caption-input\s*\{width:110px;min-height:44px\}/);
+  assert.match(css, /@media\(max-width:739px\)\{[\s\S]*?\.ldd-film-caption-input\s*\{width:clamp\(124px,48vw,190px\);max-width:70vw;min-height:44px\}/);
   assert.match(js, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
   assert.doesNotMatch(js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {')), /openLesson\(/);
 });
@@ -395,8 +395,8 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-mp4-play-fallback1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-mp4-play-fallback1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-multiword-cloze1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-multiword-cloze1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-mp4-play-fallback1/);
 });
 
