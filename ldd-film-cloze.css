@@ -1259,3 +1259,69 @@
 }
 #tab-giai-tri .ldd-film-thumbnail-backfill:disabled {opacity:.6;cursor:wait}
 #tab-giai-tri .ldd-film-thumbnail-status {margin:0;min-width:0;flex:1 1 220px}
+
+
+/* Teacher-only inline dialogue and timestamp editor. No modal or confirmation step. */
+#tab-giai-tri .ldd-film-caption-teacher-edit{
+  flex:0 0 auto;min-height:36px;padding:6px 10px;
+  border:1px solid var(--accent,#2b70b8);border-radius:9px;
+  background:var(--surface,#fff);color:var(--accent,#1769cf);
+  font:inherit;font-size:12px;font-weight:750;cursor:pointer;
+}
+#tab-giai-trai .ldd-film-caption-teacher-edit:hover,
+#tab-giai-trai .ldd-film-inline-save:hover{filter:brightness(.97)}
+#tab-giai-trai .ldd-film-inline-editor[hidden]{display:none!important}
+#tab-giai-trai .ldd-film-inline-editor{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:9px;
+  width:100%;min-width:0;margin:10px 0 2px;padding:12px;
+  border:1px solid var(--border,#d7e1eb);border-radius:12px;
+  background:var(--surface-2,#f6f9fc);box-sizing:border-box;
+}
+#tab-giai-trai .ldd-film-inline-editor-label{
+  display:grid;gap:5px;min-width:0;
+  color:var(--text,#263a51);font-size:12px;font-weight:750;
+}
+#tab-giai-trai .ldd-film-inline-script,
+#tab-giai-trai .ldd-film-inline-time{
+  display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
+  border:1px solid var(--border,#cbd7e3);border-radius:8px;
+  background:var(--surface,#fff);color:var(--text,#25384d);
+  font:inherit;font-size:13px;line-height:1.45;padding:8px 10px;
+}
+#tab-giai-trai .ldd-film-inline-script{min-height:72px;resize:vertical}
+#tab-giai-trai .ldd-film-inline-time-fields{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;
+}
+#tab-giai-trai .ldd-film-inline-editor-actions{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+}
+#tab-giai-trai .ldd-film-inline-save,
+#tab-giai-trai .ldd-film-inline-close{
+  min-height:36px;padding:7px 13px;border:1px solid var(--border,#cbd7e3);
+  border-radius:9px;background:var(--surface,#fff);color:var(--text,#263a51);
+  font:inherit;font-size:12px;font-weight:750;cursor:pointer;
+}
+#tab-giai-trai .ldd-film-inline-save{
+  border-color:var(--accent,#2b70b8);background:var(--accent,#1769cf);color:#fff;
+}
+#tab-giai-trai .ldd-film-inline-save:disabled{opacity:.6;cursor:wait}
+#tab-giai-trai .ldd-film-inline-editor-status{
+  min-height:0;margin:0;color:var(--text-muted,#62748a);
+  font-size:12px;line-height:1.4;overflow-wrap:anywhere;
+}
+#tab-giai-trai .ldd-film-teacher-answer{
+  color:var(--accent,#1769cf);font-weight:800;text-decoration:underline;
+  text-decoration-style:dotted;text-underline-offset:3px;
+}
+#tab-giai-trai .ldd-film-caption-teacher-edit:focus-visible,
+#tab-giai-trai .ldd-film-inline-save:focus-visible,
+#tab-giai-trai .ldd-film-inline-close:focus-visible,
+#tab-giai-trai .ldd-film-inline-script:focus-visible,
+#tab-giai-trai .ldd-film-inline-time:focus-visible{
+  outline:2px solid #68a8ef;outline-offset:2px;
+}
+@media(max-width:520px){
+  #tab-giai-trai .ldd-film-inline-time-fields{grid-template-columns:minmax(0,1fr)}
+  #tab-giai-trai .ldd-film-inline-editor{padding:10px}
+  #tab-giai-trai .ldd-film-caption-teacher-edit{min-height:40px}
+}
