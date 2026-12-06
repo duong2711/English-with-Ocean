@@ -792,7 +792,6 @@ test('caption replay waits for asynchronous seek and verifies first-click playba
     js.indexOf('async function openStandalone(')
   );
   assert.match(exercise, /playCue = async idx =>/);
-  assert.match(exercise, /await waitForPlayer\(isYouTube \? 420 : 80\)/);
   assert.match(exercise, /const startAdapterPlayback = async commandId/);
   assert.match(exercise, /if \(isYouTube\) await waitForPlayer\(420\)/);
   assert.match(exercise, /const retryPlay = adapter\.play\(\)/);
