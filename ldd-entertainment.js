@@ -32,7 +32,8 @@
     function safeAsset(value) {
         if (typeof value !== 'string' || !value.trim()) return '';
         try {
-            const url = new URL(value, document.baseURI);
+            const normalized = window.LDDMedia?.toCdnUrl ? window.LDDMedia.toCdnUrl(value) : value;
+            const url = new URL(normalized, document.baseURI);
             if (url.protocol !== 'https:' && url.origin !== location.origin) return '';
             if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
             return url.href;
@@ -539,7 +540,7 @@
             else comicBody.append(placeholder('Chưa có truyện', 'Bộ truyện sẽ xuất hiện ở đây khi có dữ liệu.'));
         }
 
-        const WIMPY_ROOT = 'https://f005.backblazeb2.com/file/lddenglish/comics/wimpy-kid-book-1/';
+        const WIMPY_ROOT = 'https://cdn.lddenglish.page/comics/wimpy-kid-book-1/';
         const wimpyPageUrl = name => WIMPY_ROOT + encodeURIComponent(name);
         let wimpyWordPositionsPromise = null;
         function wimpyWordPositions() {
