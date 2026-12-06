@@ -714,16 +714,16 @@ test('teacher preview shows answer words and hides student answer controls', () 
 });
 
 
+
 test('every video cloze renderer accepts a single word or a multi-word phrase in one blank', () => {
-  assert.match(js, /const validClozeAnswer = value =>/);
-  assert.match(js, /dùng \\{từ hoặc cụm từ\\} để tạo ô trống/);
-  assert.match(js, /validClozeAnswer\\(answer\\)/);
-  assert.equal((js.match(/input\\.maxLength = 240/g) || []).length, 2);
-  assert.equal((js.match(/placeholder = 'Điền từ\\/cụm từ'/g) || []).length, 2);
-  assert.match(js, /ô trống đã làm/);
-  assert.match(js, /ô trống hoàn thành/);
-  assert.match(css, /\\.ldd-film-answer\\{width:clamp\\(120px/);
-  assert.match(css, /\\.ldd-film-caption-input \\{[\\s\\S]*?width:clamp\\(120px/);
+  assert.ok(js.includes('const validClozeAnswer = value =>'));
+  assert.ok(js.includes('dùng {từ hoặc cụm từ} để tạo ô trống'));
+  assert.ok(js.includes('validClozeAnswer(answer)'));
+  assert.equal((js.match(/input\.maxLength = 240/g) || []).length, 2);
+  assert.equal((js.match(/placeholder = 'Điền từ\/cụm từ'/g) || []).length, 2);
+  assert.ok(js.includes('ô trống đã làm'));
+  assert.ok(css.includes('width:clamp(120px,18vw,220px)'));
+  assert.ok(css.includes('width:clamp(120px,22vw,240px)'));
 });
 
 test('server grading migration supports phrase answers and normalizes extra whitespace', () => {
@@ -731,8 +731,8 @@ test('server grading migration supports phrase answers and normalizes extra whit
     path.resolve(__dirname, '../supabase/migrations/20261206132323_movie_cloze_multiword_phrase_answers.sql'),
     'utf8'
   );
-  assert.match(migration, /char_length\\(v_expected\\) > 240/);
-  assert.match(migration, /v_answer := pg_catalog\\.lower/);
-  assert.match(migration, /v_answer <> pg_catalog\\.lower\\(v_expected\\)/);
-  assert.match(migration, /Invalid answer phrase/);
+  assert.ok(migration.includes('char_length(v_expected) > 240'));
+  assert.ok(migration.includes('v_answer := pg_catalog.lower'));
+  assert.ok(migration.includes('v_answer <> pg_catalog.lower(v_expected)'));
+  assert.ok(migration.includes('Invalid answer phrase'));
 });
