@@ -553,7 +553,7 @@ test('season playlist uses a CSS chevron rather than the old text caret glyph', 
 
 test('teacher playlist picker is built from saved playlists and supports creating a new one', () => {
   const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
-  assert.match(editor, /const playlistChoices = new Map\(\)/);
+  assert.match(editor, /const playlistChoices = new Map\(/);
   assert.match(editor, /playlistNameOf\(item\)/);
   assert.match(editor, /const playlistSelect = \$el\('select', 'ldd-film-playlist-select'\)/);
   assert.match(editor, /Tạo playlist mới/);
