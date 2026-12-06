@@ -67,6 +67,23 @@
     return { ok: !errors.length, errors, warnings };
   }
 
+  // A transcript can still be read even when adjacent timing windows overlap.
+  // Keep the strict check() for publishing/edits; this relaxed result is only
+  // used by the learner-facing renderer so one bad end time cannot hide 300+
+  // otherwise usable lines.
+  function checkForDisplay(segments, options = {}) {
+    const result = check(segments, options);
+    const isOverlap = message => /thời gian chồng lên câu trước/i.test(String(message));
+    const overlaps = result.errors.filter(isOverlap);
+    const blockingErrors = result.errors.filter(message => !isOverlap(message));
+    return {
+      ...result,
+      ok: blockingErrors.length === 0,
+      errors: blockingErrors,
+      overlapCount: overlaps.length
+    };
+  }
+
   function cueAtTime(segments, time, completed = () => false) {
     if (!Array.isArray(segments) || !Number.isFinite(Number(time))) return -1;
     const seconds = Number(time);
@@ -164,5 +181,5 @@
     };
   }
 
-  return { check, cueAtTime, parseTimestampedTranscript, parseClock, seriesMetaForTitle };
+  return { check, checkForDisplay, cueAtTime, parseTimestampedTranscript, parseClock, seriesMetaForTitle };
 });
