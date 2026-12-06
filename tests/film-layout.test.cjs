@@ -75,18 +75,17 @@ test('all YouTube videos without a verified script show source captions or a cle
   assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*\.ldd-film-stage--with-transcript\s*\{/);
 });
 
-test('fullscreen preserves tab-scoped controls and stacks the conversation on phones', () => {
-  assert.ok(css.includes('#tab-giai-tri:fullscreen{'));
-  assert.ok(css.includes('#tab-giai-tri:fullscreen .ldd-film-stage.is-focus-fullscreen{'));
+test('fullscreen promotes only the player stage and stacks the conversation on phones', () => {
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen'));
   assert.ok(css.includes('grid-template-areas:"screen captions";'));
   assert.ok(css.includes('grid-template-areas:"screen" "captions";'));
   assert.ok(css.includes('#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list'));
   assert.ok(css.includes('overflow-y:auto!important;'));
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.ok(exercise.includes("const fullscreenHost = stage?.closest('#tab-giai-tri') || stage;"));
+  assert.ok(exercise.includes('const fullscreenHost = stage;'));
   assert.ok(exercise.includes('await fullscreenHost.requestFullscreen();'));
   assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost'));
-  assert.doesNotMatch(exercise, /document\.fullscreenElement === stage|stage\.requestFullscreen/);
+  assert.doesNotMatch(exercise, /closest\('#tab-giai-tri'\)/);
 });
 
 
@@ -504,9 +503,10 @@ test('caption auto-scroll keeps the active line visible and refreshes after full
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(exercise.includes('rowBottom > currentTop + viewportHeight - margin'));
-  assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' })"));
+  assert.ok(exercise.includes('const contentTop = listRect.top + list.clientTop;'));
+  assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
   assert.ok(exercise.includes('refreshFullscreenTranscript = () =>'));
-  assert.ok(exercise.includes('requestAnimationFrame(() => requestAnimationFrame(() => {'));
+  assert.ok(exercise.includes('if (list.clientHeight < 24 && settleFrames < 6)'));
   assert.ok(exercise.includes('if (active) refreshFullscreenTranscript();'));
   assert.doesNotMatch(exercise, /codeScrollInProgress|codeScrollTimer|finishCodeScroll/);
   assert.ok(css.includes('.ldd-film-caption-practice-list{scroll-behavior:auto}'));

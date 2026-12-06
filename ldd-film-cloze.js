@@ -1274,9 +1274,9 @@
     const tally = $el('p', 'ldd-film-caption-progress');
     tally.setAttribute('aria-live', 'polite');
     const stage = panel.closest('.ldd-film-stage');
-    // Fullscreen the Entertainment tab itself so tab-scoped dialogue styles
-    // stay in scope when the browser promotes the element to the top layer.
-    const fullscreenHost = stage?.closest('#tab-giai-tri') || stage;
+    // Promote only the player to fullscreen so the video and transcript are
+    // the fullscreen element itself, independent of the surrounding tab layout.
+    const fullscreenHost = stage;
     const screen = stage?.querySelector('.ldd-film-screen');
     const fullscreenCaption = $el('div', 'ldd-film-fullscreen-caption');
     const fullscreenEnglish = $el('p', 'ldd-film-fullscreen-english');
@@ -1377,7 +1377,8 @@
       const listRect = list.getBoundingClientRect();
       const rowRect = row.getBoundingClientRect();
       const currentTop = list.scrollTop;
-      const rowTop = currentTop + rowRect.top - listRect.top;
+      const contentTop = listRect.top + list.clientTop;
+      const rowTop = currentTop + rowRect.top - contentTop;
       const rowBottom = rowTop + rowRect.height;
       const margin = Math.min(18, Math.max(8, viewportHeight * 0.06));
       let targetTop = currentTop;
@@ -1396,7 +1397,12 @@
       if (Math.abs(targetTop - currentTop) < 3) return;
 
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
+      const inFullscreen = document.fullscreenElement === fullscreenHost || fallbackFullscreen;
+      try {
+        list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' });
+      } catch (_) {
+        list.scrollTop = targetTop;
+      }
     };
     const activateCue = (idx, forceScroll = false) => {
       const next = Number.isInteger(idx) && idx >= 0 && idx < items.length ? idx : -1;
@@ -1412,14 +1418,20 @@
       if (changed || forceScroll) scrollCueIntoView(next, forceScroll);
     };
     refreshFullscreenTranscript = () => {
-      const current = activeIndex;
-      if (current < 0) return;
-      // Two frames allow the :fullscreen top layer and grid to settle before
-      // measuring the transcript viewport.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (document.fullscreenElement === fullscreenHost || fallbackFullscreen)
-          scrollCueIntoView(current, true);
-      }));
+      let settleFrames = 0;
+      const alignCurrentCue = () => {
+        if (!(document.fullscreenElement === fullscreenHost || fallbackFullscreen)) return;
+        if (activeIndex < 0) return;
+        // A fullscreen transition can need more than one frame before the
+        // transcript receives its final height. Retry until its scrollport exists.
+        if (list.clientHeight < 24 && settleFrames < 6) {
+          settleFrames += 1;
+          requestAnimationFrame(alignCurrentCue);
+          return;
+        }
+        scrollCueIntoView(activeIndex, true);
+      };
+      requestAnimationFrame(alignCurrentCue);
     };
     const padTime = seconds => Math.floor(seconds / 60) + ':' +
       String(Math.floor(seconds % 60)).padStart(2, '0');
