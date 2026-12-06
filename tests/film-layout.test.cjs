@@ -344,7 +344,7 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.match(player, /onAutoplayBlocked: \(\) => showPlayFallback\(\)/);
   assert.match(player, /blockedPlayButton = button\('▶ Nhấn để phát video', 'ldd-film-autoplay-fallback'\)/);
   assert.match(player, /if \(wantsPlay\) \{\s*player\.playVideo\(\);/);
-  assert.match(player, /play: \(\) => \{ wantsPlay = true; if \(player\) player\.playVideo\(\); else start\(\); \}/);
+  assert.match(player, /play:\s*\(\) => \{\s*wantsPlay = true;\s*if \(player\) \{ loading\.show\('Đang tải video…', 'Đang tiếp tục phát'\); player\.playVideo\(\); \}\s*else start\(\);\s*\},/);
   assert.match(exercise, /if \(playbackIndex >= 0\) \{[\s\S]*?const finished = !outside && reachedReplayEnd\(index, t\);/);
   assert.match(exercise, /else if \(waitingForNext \|\| waitingForAnswer\) \{/);
   assert.ok(watch.includes("if (hasScript) {"));
