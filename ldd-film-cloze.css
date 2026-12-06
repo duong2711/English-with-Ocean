@@ -1313,59 +1313,85 @@
 }
 
 
-/* Fullscreen player: keep the full conversation beside the video. */
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen{
-  display:grid;
+/* Fullscreen player: selectors must also match after the stage enters the browser top layer. */
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen,
+.ldd-film-stage.is-focus-fullscreen:fullscreen{
+  position:fixed!important;inset:0!important;z-index:2147483000;
+  display:grid!important;
   grid-template-columns:minmax(0,1.45fr) minmax(260px,.9fr);
   grid-template-rows:minmax(0,1fr);
   grid-template-areas:"screen captions";
-  align-items:stretch;
-  justify-items:stretch;
-  gap:12px;
-  padding:12px;
+  align-items:stretch;justify-items:stretch;
+  width:100vw!important;max-width:none!important;
+  height:100dvh!important;min-width:0;min-height:0;
+  margin:0!important;padding:12px;box-sizing:border-box;gap:12px;
+  overflow:hidden!important;background:#050a12!important;
 }
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen{
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen,
+.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen{
   grid-area:screen;
-  width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;
-  aspect-ratio:auto;align-self:stretch;
+  position:relative!important;isolation:isolate;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+  align-self:stretch;margin:0!important;border-radius:12px;background:#050a12;
+  overflow:hidden;box-sizing:border-box;
 }
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel{
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen > iframe,
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen > video,
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen > .ldd-film-video,
+.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > iframe,
+.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > video,
+.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > .ldd-film-video{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  padding:0!important;margin:0!important;border:0!important;object-fit:contain!important;
+}
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel,
+.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-caption-panel{
   grid-area:captions;
-  display:flex;flex-direction:column;
-  width:100%;height:100%;min-width:0;min-height:0;max-height:none;
-  box-sizing:border-box;overflow:hidden;
-  margin:0;padding:12px;
-  border:1px solid var(--border,#dce5ee);border-radius:14px;
-  background:var(--surface,#fff);color:var(--text,#243a59);
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-height:none!important;box-sizing:border-box;overflow:hidden!important;
+  margin:0!important;padding:12px!important;
+  border:1px solid var(--border,#dce5ee)!important;border-radius:14px!important;
+  background:var(--surface,#fff)!important;color:var(--text,#243a59)!important;
 }
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress-row{
-  flex:0 0 auto;
-  margin:0 0 10px;padding:8px 10px;
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress-row,
+.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-progress-row{
+  flex:0 0 auto;margin:0 0 10px;padding:8px 10px;
   border:1px solid var(--border,#dce5ee);border-radius:10px;
   background:var(--surface-2,#f3f7fa);
 }
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress{
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-progress,
+.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-progress{
   color:var(--text,#243a59);
 }
 #tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-list,
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list{
-  min-height:0;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list,
+.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-list,
+.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-practice-list{
+  min-width:0;min-height:0;flex:1 1 auto;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
-#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-fullscreen-caption{
+#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-fullscreen-caption,
+.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-fullscreen-caption{
   display:none!important;
 }
 @media(max-width:739px){
-  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen{
+  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen,
+  .ldd-film-stage.is-focus-fullscreen:fullscreen{
     grid-template-columns:minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);
     grid-template-areas:"screen" "captions";
     gap:8px;padding:8px;
   }
-  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen{
-    width:100%;height:min(38dvh,56.25vw);max-height:42dvh;min-height:0;
-    aspect-ratio:auto;
+  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen,
+  .ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen{
+    width:100%!important;height:auto!important;max-height:40dvh!important;min-height:0!important;
+    aspect-ratio:16/9!important;
   }
-  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel{
-    width:100%;height:100%;min-height:0;max-height:none;padding:9px;
+  #tab-giai-tri .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel,
+  .ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-caption-panel{
+    width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:9px!important;
   }
 }
