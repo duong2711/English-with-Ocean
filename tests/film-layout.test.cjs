@@ -133,7 +133,6 @@ test('caption lesson renders a blank, always-visible Vietnamese, check and hint 
   assert.ok(func.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(func.includes('rowBottom > currentTop + viewportHeight - margin'));
   assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' })"));
-  assert.match(func, /list\.scrollTo\(\{ top: targetTop, behavior: 'smooth' \}\)/);
   assert.doesNotMatch(func, /scrollIntoView\(/);
 });
 
