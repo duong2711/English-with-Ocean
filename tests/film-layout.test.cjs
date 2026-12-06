@@ -351,9 +351,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-bilibili-tv-dash-player1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261205-film-scroll-stable-responsive3/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-bilibili-tv-dash-player1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-teacher-video-delete-chevron1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-teacher-video-delete-chevron1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-teacher-video-delete-chevron1/);
 });
 
 
@@ -525,4 +525,27 @@ test('Bilibili TV resolver interprets serialized state safely and checks browser
   assert.ok(!/\beval\s*\(/.test(edge));
   assert.ok(!/new\s+Function\s*\(/.test(edge));
   assert.ok(!edge.includes('client.from('));
+});
+
+
+
+test('teacher can delete saved videos from the library with a clear warning about learner progress', () => {
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
+  assert.match(mount, /if \(isTeacher && savedLesson\)/);
+  assert.match(mount, /const remove = button\('Xóa video', 'ldd-film-delete-card'\)/);
+  assert.match(mount, /window\.confirm\([\s\S]*?tiến độ luyện nghe và điểm của học viên[\s\S]*?Tệp video gốc[\s\S]*?\)/);
+  assert.match(mount, /client\.from\('movie_lessons'\)[\s\S]*?\.delete\(\)\.eq\('id', String\(item\.id\)\)\.select\('id'\)\.single\(\)/);
+  assert.match(mount, /String\(auth\?\.user\?\.email \|\| ''\)\.toLowerCase\(\) !== TEACHER/);
+  assert.match(mount, /await mount\(body, legacyMovies\)/);
+  assert.match(css, /\.ldd-film-card-shell/);
+  assert.match(css, /\.ldd-film-delete-card/);
+});
+
+test('season playlist uses a CSS chevron rather than the old text caret glyph', () => {
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
+  assert.match(mount, /const chevron = \$el\('span', 'ldd-film-playlist-chevron'\)/);
+  assert.match(mount, /chevron\.setAttribute\('aria-hidden', 'true'\)/);
+  assert.doesNotMatch(mount, /ldd-film-playlist-chevron', '⌄'/);
+  assert.match(css, /\.ldd-film-playlist-chevron\s*\{[^}]*border-right:[^}]*border-bottom:/s);
+  assert.match(css, /\.ldd-film-playlist\[open\] \.ldd-film-playlist-chevron\s*\{[^}]*rotate\(225deg\)/);
 });
