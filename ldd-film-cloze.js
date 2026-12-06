@@ -1394,7 +1394,8 @@
       if (active) refreshFullscreenTranscript();
     };
     const onFullscreenChange = () => {
-      if (document.fullscreenElement !== fullscreenHost) fallbackFullscreen = false;
+      if (document.fullscreenElement !== fullscreenHost && fallbackFullscreen)
+        leaveFallbackFullscreen();
       syncFullscreen();
     };
     const onFallbackEscape = event => {
