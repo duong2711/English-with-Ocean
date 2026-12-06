@@ -974,11 +974,44 @@
 #tab-giai-tri .ldd-film-playlist-details {display:flex;flex:1;min-width:0;flex-direction:column;gap:6px}
 #tab-giai-tri .ldd-film-playlist-title {font-size:clamp(16px,2.3vw,21px);line-height:1.35;overflow-wrap:anywhere}
 #tab-giai-tri .ldd-film-playlist-count {font-size:13px;color:var(--text-muted,#65758a);line-height:1.5}
-#tab-giai-tri .ldd-film-playlist-chevron {font-size:24px;color:var(--text-muted,#65758a);transition:transform .15s ease}
-#tab-giai-tri .ldd-film-playlist[open] .ldd-film-playlist-chevron {transform:rotate(180deg)}
+#tab-giai-tri .ldd-film-playlist-chevron {
+  flex:0 0 10px;width:10px;height:10px;margin:0 5px 5px 10px;
+  border-right:2px solid var(--text-muted,#65758a);
+  border-bottom:2px solid var(--text-muted,#65758a);
+  border-radius:1px;transform:rotate(45deg);
+  transition:transform .18s ease,border-color .18s ease;
+}
+#tab-giai-tri .ldd-film-playlist-heading:hover .ldd-film-playlist-chevron {
+  border-color:var(--text,#243954);
+}
+#tab-giai-tri .ldd-film-playlist[open] .ldd-film-playlist-chevron {
+  transform:rotate(225deg);margin-bottom:0;
+}
 #tab-giai-tri .ldd-film-playlist-grid {
   display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));
   gap:14px;padding:16px;border-top:1px solid var(--border,#dce5f4);margin:0;
+}
+#tab-giai-tri .ldd-film-card-shell {
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+}
+#tab-giai-tri .ldd-film-card-shell > .ldd-ent-media-card {
+  width:100%;height:100%;
+}
+#tab-giai-tri .ldd-film-delete-card {
+  align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;
+  min-height:30px;padding:5px 11px;border:1px solid rgba(168,54,65,.22);
+  border-radius:999px;background:transparent;color:#a33b47;
+  font:inherit;font-size:12px;font-weight:700;line-height:1.2;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease;
+}
+#tab-giai-tri .ldd-film-delete-card:hover {
+  background:rgba(168,54,65,.08);border-color:rgba(168,54,65,.42);
+}
+#tab-giai-tri .ldd-film-delete-card:focus-visible {
+  outline:2px solid #a33b47;outline-offset:2px;
+}
+#tab-giai-tri .ldd-film-delete-card:disabled {
+  opacity:.6;cursor:wait;
 }
 #tab-giai-tri .ldd-film-next {
   display:block;width:100%;padding:12px 16px;text-align:center;
