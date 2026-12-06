@@ -128,7 +128,7 @@ test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => 
 test('captions scroll within their own area without sending the video off screen', () => {
   assert.match(css, /\.ldd-film-caption-panel\s*\{[^}]*display:flex;flex-direction:column;[^}]*height:var\(--ldd-film-video-height,360px\);[^}]*overflow:hidden;/s);
   assert.match(css, /\.ldd-film-caption-list\s*\{[^}]*flex:1 1 auto;min-height:0;[^}]*overflow-y:auto;overflow-x:hidden;[^}]*overscroll-behavior-y:contain;/s);
-  assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*?height:min\(36dvh,290px\);/);
+  assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*?height:clamp\(210px,40dvh,350px\);/);
   assert.match(js, /transcriptList\.tabIndex = 0;/);
   assert.doesNotMatch(js, /manualHoldUntil|transcriptList\.addEventListener\('(wheel|touchstart)', hold/);
   assert.match(js, /if \(idx !== active\) \{[\s\S]*?transcriptList\.scrollTop \+= rect\.top - view\.top - 10/);
@@ -155,7 +155,7 @@ test('caption lesson renders a blank, always-visible Vietnamese, check and hint 
   assert.match(func, /p_segment_index: sourceIndexAt\(idx\)/);
   assert.ok(func.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(func.includes('rowBottom > currentTop + viewportHeight - margin'));
-  assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen || compactViewport ? 'auto' : 'smooth' })"));
+  assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
   assert.doesNotMatch(func, /scrollIntoView\(/);
 });
 
@@ -223,7 +223,7 @@ test('the current spoken dialogue stays highlighted and visible throughout playb
   assert.match(exercise, /activateCue\(current\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
-  assert.ok(exercise.includes('if (changed || forceScroll || document.fullscreenElement === fullscreenHost || fallbackFullscreen)'));
+  assert.ok(exercise.includes('if (changed || forceScroll)'));
   assert.doesNotMatch(watch, /manualHoldUntil/);
   assert.match(css, /\.ldd-film-caption-jump\.is-current\s*\{[^}]*box-shadow:inset 3px 0/s);
   assert.match(css, /\.ldd-film-caption-exercise\.is-current\s*\{[^}]*border-left:4px solid #0c8a78/s);
@@ -434,7 +434,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-mobile-scroll-stability1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-film-fullscreen-scroll-fix1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-mobile-scroll-stability1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-mobile-scroll-stability1/);
 });
@@ -561,9 +561,12 @@ test('short mobile screens keep tall dialogue cards inside a bounded, independen
   assert.match(css, /height:min\(36dvh,290px\);[\s\S]*?min-height:0;[\s\S]*?max-height:min\(42dvh,320px\)/);
   assert.match(css, /touch-action:pan-y;\s*overflow-anchor:none;/);
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.ok(exercise.includes('const rowTooTall = rowRect.height >= viewportHeight - margin * 2;'));
+  assert.ok(exercise.includes('const rowTooTall = inFullscreen && rowRect.height >= viewportHeight - margin * 2;'));
   assert.ok(exercise.includes('if (rowTooTall) {'));
-  assert.ok(exercise.includes("const compactViewport = window.matchMedia?.('(max-width: 739px), (max-height: 520px)').matches === true;"));
+  assert.ok(exercise.includes('if (changed || forceScroll)'));
+  assert.doesNotMatch(exercise, /if \(changed \|\| forceScroll \|\| document\.fullscreenElement/);
+  assert.ok(css.includes('overscroll-behavior:none!important'));
+  assert.ok(css.includes('overflow-anchor:none;scroll-behavior:auto!important;touch-action:pan-y;'));
 });
 
 test('caption auto-scroll keeps the active line visible and refreshes after fullscreen reflow', () => {
@@ -571,7 +574,7 @@ test('caption auto-scroll keeps the active line visible and refreshes after full
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(exercise.includes('rowBottom > currentTop + viewportHeight - margin'));
   assert.ok(exercise.includes('const contentTop = listRect.top + list.clientTop;'));
-  assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen || compactViewport ? 'auto' : 'smooth' })"));
+  assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
   assert.ok(exercise.includes('refreshFullscreenTranscript = () =>'));
   assert.ok(exercise.includes('if (list.clientHeight < 24 && settleFrames < 6)'));
   assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost || fallbackFullscreen'));
