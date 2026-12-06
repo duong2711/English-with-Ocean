@@ -351,9 +351,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-playlist-manager1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-playlist-manager1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-playlist-manager1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-playlist-manager-empty-delete1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-playlist-manager-empty-delete1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-playlist-manager-empty-delete1/);
 });
 
 
@@ -575,4 +575,30 @@ test('teacher can move an existing video into or out of a playlist without editi
   assert.match(mount, /const playlistNameOf = item => safeText\(item\.playlist_name\)/);
   assert.match(mount, /const playlistGroups = new Map\(\)/);
   assert.match(mount, /members\.forEach\(item => drawCard\(item, contents\)\)/);
+});
+
+
+test('playlists are first-class records and can only be deleted while empty', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(js, /client\.from\('movie_playlists'\)\.select\('name'\)/);
+  assert.match(editor, /playlistCatalog = Array\.isArray\(savedPlaylists\)/);
+  assert.match(editor, /const playlistVideoCount = name => playlistRows\.filter/);
+  assert.match(editor, /playlistDelete\.disabled = !selectedName \|\| selectedCount > 0/);
+  assert.match(editor, /if \(count > 0\) \{[\s\S]*?Không thể xóa playlist/);
+  assert.match(editor, /client\.from\('movie_playlists'\)[\s\S]*?\.delete\(\)\.eq\('name', name\)/);
+  assert.match(editor, /Chỉ giảng viên mới được xóa playlist/);
+  const migration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261206021500_movie_playlist_catalog_empty_playlist_lifecycle.sql'), 'utf8');
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /movie_playlists_teacher_delete_empty/);
+  assert.match(migration, /not exists\s*\([\s\S]*?public\.movie_lessons/s);
+  assert.match(migration, /on delete restrict/i);
+});
+
+test('teacher can create an empty playlist before adding any videos', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /playlistSave\.addEventListener\('click'/);
+  assert.match(editor, /if \(creating\) \{[\s\S]*?client\.from\('movie_playlists'\)[\s\S]*?\.insert\(\{ name \}\)/);
+  assert.match(editor, /Đã tạo playlist trống/);
+  assert.match(editor, /playlistCatalog\.push\(data\)/);
+  assert.match(editor, /Tạo playlist/);
 });
