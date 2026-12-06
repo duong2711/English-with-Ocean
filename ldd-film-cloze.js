@@ -1843,8 +1843,8 @@
             field.input.classList.add('done');
             check.hidden = hint.hidden = true;
             feedback.textContent = data.already_done ? 'Đáp án này đã được ghi nhận.' : data.status === 'correct' ? 'Chính xác! +5 điểm' :
-              data.status === 'hint_known' ? 'Từ đã có trong kho: 0 điểm.' :
-              data.status === 'hint_new' ? 'Đã lưu từ gợi ý vào kho từ vựng: 0 điểm.' :
+              data.status === 'hint_known' ? 'Đáp án đã có trong kho: 0 điểm.' :
+              data.status === 'hint_new' ? 'Đã lưu đáp án gợi ý vào kho từ vựng: 0 điểm.' :
               'Đáp án này đã được ghi nhận.';
             count();
             document.dispatchEvent(new Event('ldd:today-refresh'));
@@ -1860,7 +1860,7 @@
               updateRowStates();
               state.textContent = gateIndex >= 0
                 ? 'Đã hoàn thành câu ' + (idx + 1) + '. Bấm Câu sau để nghe hội thoại tiếp theo.'
-                : 'Đã hoàn thành phần điền từ. Bấm Câu sau để nghe tiếp các hội thoại còn lại.';
+                : 'Đã hoàn thành phần điền đáp án. Bấm Câu sau để nghe tiếp các hội thoại còn lại.';
               feedback.textContent += ' · Bấm Câu sau để tiếp tục.';
             }
           } catch (err) {
