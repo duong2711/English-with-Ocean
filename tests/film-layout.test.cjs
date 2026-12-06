@@ -434,9 +434,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-film-playback-reliable3/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-playback-reliable3/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-film-playback-reliable3/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-film-playback-reliable4/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-playback-reliable4/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-film-playback-reliable4/);
 });
 
 
@@ -794,6 +794,7 @@ test('caption replay waits for asynchronous seek and verifies first-click playba
   assert.match(exercise, /playCue = async idx =>/);
   assert.match(exercise, /await waitForPlayer\(isYouTube \? 420 : 80\)/);
   assert.match(exercise, /const startAdapterPlayback = async commandId/);
+  assert.match(exercise, /if \(isYouTube\) await waitForPlayer\(420\)/);
   assert.match(exercise, /const retryPlay = adapter\.play\(\)/);
   assert.match(exercise, /adapter\.isBuffering\?\.\(\)/);
   assert.match(exercise, /if \(seekingForPlayback\) return/);
