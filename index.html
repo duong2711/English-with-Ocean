@@ -16,7 +16,7 @@
          thư viện độc lập của Google, KHÔNG phải OAuth provider "Google" của Supabase (nút "Đăng
          nhập bằng Google" ở form đăng nhập vẫn hoạt động bình thường như cũ, không liên quan). -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <link rel="stylesheet" href="stylephonetics.css?v=20261204-conj-practice-vi1">
+    <link rel="stylesheet" href="stylephonetics.css?v=20261206-about-me-top1">
     <link rel="stylesheet" href="ldd-ui-upgrade.css?v=20261201-mobile-account-menu-bounds1">
     <link rel="stylesheet" href="ldd-skill-roadmap.css?v=20261109-thcs-long-answer">
     <link rel="stylesheet" href="ldd-exam-navigation.css?v=20261025-2">
@@ -113,6 +113,121 @@
             </div>
         </div>
     </header>
+
+    <!-- ===== ABOUT ME — clone giao diện Linkbio, chạy native trong LDD English ===== -->
+    <section id="about-me-modal" class="about-me-modal about-me-inline" aria-hidden="false">
+        <section class="about-linkbio-shell" role="region" aria-labelledby="about-linkbio-name">
+
+            <div class="about-linkbio-page">
+                <img
+                    class="about-linkbio-cover"
+                    src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026082215/1787412066087.png"
+                    alt="Ảnh bìa Lê Đại Dương"
+                >
+
+                <img
+                    class="about-linkbio-avatar"
+                    src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026082215/1787412011157.png"
+                    alt="Lê Đại Dương"
+                >
+
+                <section class="about-linkbio-profile">
+                    <h2 id="about-linkbio-name">Lê Đại Dương</h2>
+                    <p>- Dạy Tiếng Anh 1-1 online</p>
+                    <p>- Nhận dạy người đi làm, người mất gốc, học sinh THCS/THPT và người luyện IELTS</p>
+                    <p>- Inbox zalo: <a href="https://zalo.me/0988007529" target="_blank" rel="noopener noreferrer">0988007529</a></p>
+                </section>
+
+                <div class="about-linkbio-socials" aria-label="Mạng xã hội">
+                    <a href="https://www.facebook.com/le.jerry.271105" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4.5c-.5-.1-1.8-.2-3.2-.2-3.1 0-5.2 1.9-5.2 5.4V12H5v4h3.6v8h4.4v-8h3.4l.6-4H13V10c0-1.2.3-2 1-2z"/></svg>
+                    </a>
+                    <a href="https://zalo.me/0988007529" target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo">
+                        <span class="about-social-zalo">Zalo</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@ldd.english" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3c.3 2.2 1.6 3.6 3.8 3.8v3.1c-1.4.1-2.7-.3-3.8-1v6.1a6 6 0 1 1-5.2-5.9v3.2a2.8 2.8 0 1 0 2.1 2.7V3h3.1z"/></svg>
+                    </a>
+                    <a href="https://www.youtube.com/@ldd_english" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7.3a3 3 0 0 0-2.1-2.1C18 4.7 12 4.7 12 4.7s-6 0-7.9.5A3 3 0 0 0 2 7.3 31 31 0 0 0 1.5 12c0 1.6.2 3.2.5 4.7a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.5.5-3.1.5-4.7s-.2-3.2-.5-4.7zM10 15.5v-7l6 3.5-6 3.5z"/></svg>
+                    </a>
+                    <button type="button" class="is-placeholder" aria-label="Instagram" title="Instagram chưa gắn link">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.8A4.2 4.2 0 1 1 12 16.2 4.2 4.2 0 0 1 12 7.8zm0 2A2.2 2.2 0 1 0 12 14.2 2.2 2.2 0 0 0 12 9.8zM17.7 6.3a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>
+                    </button>
+                </div>
+
+                <button type="button" class="about-linkbio-main-link" id="about-linkbio-home-btn">
+                    <span class="about-linkbio-main-logo">
+                        <img src="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png" alt="" loading="lazy" decoding="async">
+                    </span>
+                    <strong>Website tự học</strong>
+                    <span class="about-linkbio-main-spacer"></span>
+                </button>
+
+                <div class="about-linkbio-gallery" aria-label="Ảnh giới thiệu">
+                    <button type="button" class="about-linkbio-gallery-button" data-about-gallery-index="0" aria-label="Phóng to ảnh giới thiệu 1">
+                        <img
+                            class="about-linkbio-gallery-item"
+                            src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026081806/1787033980454.png"
+                            alt="Ảnh giới thiệu LDD English 1"
+                        >
+                        <span class="about-gallery-zoom">⌕</span>
+                    </button>
+                    <button type="button" class="about-linkbio-gallery-button" data-about-gallery-index="1" aria-label="Phóng to ảnh giới thiệu 2">
+                        <img
+                            class="about-linkbio-gallery-item"
+                            src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026081806/1787034932102.jpeg"
+                            alt="Ảnh giới thiệu LDD English 2"
+                        >
+                        <span class="about-linkbio-gallery-next">›</span>
+                        <span class="about-gallery-zoom">⌕</span>
+                    </button>
+                </div>
+
+                <div class="about-linkbio-divider"></div>
+
+                <section class="about-linkbio-box about-linkbio-rules">
+                    <h3>Quy định lớp học</h3>
+                    <p><strong>TÔN CHỈ &amp; NỘI QUY LỚP HỌC 1-1 KIM CHỈ NAM:</strong> Học tiếng Anh đi đôi với rèn luyện đạo đức. Thầy không chỉ truyền đạt kiến thức mà còn là người hướng dẫn bạn đi đúng đường.</p>
+
+                    <p><strong>1. Tác phong trong lớp học:</strong> Đã ngồi vào bàn là phải nghiêm túc và tập trung. Thầy giảng bài không tự ý rời đi, không nói bậy, không xúc phạm, không nhảm, hạn chế đi trễ.</p>
+
+                    <p><strong>2. Quy định Nghỉ &amp; Học bù Nguyên tắc chung:</strong> Mọi buổi nghỉ (dù có phép hay không phép) đều sẽ được dạy bù đầy đủ.</p>
+                    <ul>
+                        <li><strong>Nghỉ có phép</strong> (nghỉ có báo trước ít nhất 2 tiếng): Thầy sẽ là người chủ động liên hệ với bạn để sắp xếp lịch bù.</li>
+                        <li><strong>Nghỉ không phép</strong> (nghỉ không báo trước hoặc vô trễ quá 20 phút): Bạn bắt buộc phải chủ động hẹn Thầy gặp online 15 phút để trực tiếp trao đổi. Tuyệt đối không chấp nhận bất kỳ tin nhắn giải thích nào. Hãy học cách đối diện và chịu trách nhiệm. Thầy luôn lắng nghe bạn.</li>
+                        <li><strong>Thầy vào trễ:</strong> Khi có việc đột xuất, Thầy có thể vào trễ (không quá 10 phút, có báo trước). Thời gian trễ sẽ được bù.</li>
+                    </ul>
+                </section>
+
+                <section class="about-linkbio-box about-linkbio-faq">
+                    <h3>Câu hỏi thường gặp</h3>
+
+                    <details>
+                        <summary>Những lợi ích khi học cùng Dương là gì</summary>
+                        <div class="about-linkbio-answer">- Học viên được chủ động luyện tập Tiếng Anh trên web tự học LDD<br>- Gia sư soạn bài kiểm tra hằng tuần riêng cho từng học viên<br>- Học viên được tư vấn và thiết kế lộ trình riêng phù hợp với mục tiêu và khả năng Tiếng Anh</div>
+                    </details>
+
+                    <details>
+                        <summary>Học online qua nền tảng nào và học bao lâu</summary>
+                        <div class="about-linkbio-answer">Mỗi buổi học diễn ra qua Google Meet và kéo dài 1 tiếng 30 phút</div>
+                    </details>
+
+                    <details>
+                        <summary>Học phí tính thế nào? Có hoàn học phí nếu không học nữa không?</summary>
+                        <div class="about-linkbio-answer">- Học phí đóng theo tháng, tính theo từng buổi học, 1 tuần học tối thiểu 2 buổi. Lưu ý, học phí phải đóng trước buổi học. (gia sư sẽ không lên lớp nếu học viên chưa hoàn thành đóng học phí)<br>- Có. Trong quá trình học, nếu học viên xin nghỉ thì gia sư sẽ hoàn lại tiền tương ứng với những buổi chưa dạy.</div>
+                    </details>
+
+                    <details>
+                        <summary>Có học thử không?</summary>
+                        <div class="about-linkbio-answer">Có. Gia sư sẽ hẹn với học viên để có một bài kiểm tra về nền tảng của học viên. Buổi test này không lấy phí.</div>
+                    </details>
+                </section>
+            </div>
+        </section>
+    </section>
+
+
 
     <h1></h1>
     <div id="auth-container">
@@ -8354,121 +8469,6 @@
         <button type="button" class="footer-link footer-about-btn" id="about-me-open-btn">About me</button>
     </footer>
 
-    <!-- ===== ABOUT ME — clone giao diện Linkbio, chạy native trong LDD English ===== -->
-    <div id="about-me-modal" class="about-me-modal" aria-hidden="true">
-        <div class="about-me-backdrop" data-about-close></div>
-        <section class="about-linkbio-shell" role="dialog" aria-modal="true" aria-labelledby="about-linkbio-name">
-            <button type="button" class="about-linkbio-close" id="about-me-close-btn" aria-label="Đóng About me">✕</button>
-
-            <div class="about-linkbio-page">
-                <img
-                    class="about-linkbio-cover"
-                    src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026082215/1787412066087.png"
-                    alt="Ảnh bìa Lê Đại Dương"
-                >
-
-                <img
-                    class="about-linkbio-avatar"
-                    src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026082215/1787412011157.png"
-                    alt="Lê Đại Dương"
-                >
-
-                <section class="about-linkbio-profile">
-                    <h2 id="about-linkbio-name">Lê Đại Dương</h2>
-                    <p>- Dạy Tiếng Anh 1-1 online</p>
-                    <p>- Nhận dạy người đi làm, người mất gốc, học sinh THCS/THPT và người luyện IELTS</p>
-                    <p>- Inbox zalo: <a href="https://zalo.me/0988007529" target="_blank" rel="noopener noreferrer">0988007529</a></p>
-                </section>
-
-                <div class="about-linkbio-socials" aria-label="Mạng xã hội">
-                    <a href="https://www.facebook.com/le.jerry.271105" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4.5c-.5-.1-1.8-.2-3.2-.2-3.1 0-5.2 1.9-5.2 5.4V12H5v4h3.6v8h4.4v-8h3.4l.6-4H13V10c0-1.2.3-2 1-2z"/></svg>
-                    </a>
-                    <a href="https://zalo.me/0988007529" target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo">
-                        <span class="about-social-zalo">Zalo</span>
-                    </a>
-                    <a href="https://www.tiktok.com/@ldd.english" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3c.3 2.2 1.6 3.6 3.8 3.8v3.1c-1.4.1-2.7-.3-3.8-1v6.1a6 6 0 1 1-5.2-5.9v3.2a2.8 2.8 0 1 0 2.1 2.7V3h3.1z"/></svg>
-                    </a>
-                    <a href="https://www.youtube.com/@ldd_english" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7.3a3 3 0 0 0-2.1-2.1C18 4.7 12 4.7 12 4.7s-6 0-7.9.5A3 3 0 0 0 2 7.3 31 31 0 0 0 1.5 12c0 1.6.2 3.2.5 4.7a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.5.5-3.1.5-4.7s-.2-3.2-.5-4.7zM10 15.5v-7l6 3.5-6 3.5z"/></svg>
-                    </a>
-                    <button type="button" class="is-placeholder" aria-label="Instagram" title="Instagram chưa gắn link">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.8A4.2 4.2 0 1 1 12 16.2 4.2 4.2 0 0 1 12 7.8zm0 2A2.2 2.2 0 1 0 12 14.2 2.2 2.2 0 0 0 12 9.8zM17.7 6.3a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>
-                    </button>
-                </div>
-
-                <button type="button" class="about-linkbio-main-link" id="about-linkbio-home-btn">
-                    <span class="about-linkbio-main-logo">
-                        <img src="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png" alt="" loading="lazy" decoding="async">
-                    </span>
-                    <strong>Website tự học</strong>
-                    <span class="about-linkbio-main-spacer"></span>
-                </button>
-
-                <div class="about-linkbio-gallery" aria-label="Ảnh giới thiệu">
-                    <button type="button" class="about-linkbio-gallery-button" data-about-gallery-index="0" aria-label="Phóng to ảnh giới thiệu 1">
-                        <img
-                            class="about-linkbio-gallery-item"
-                            src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026081806/1787033980454.png"
-                            alt="Ảnh giới thiệu LDD English 1"
-                        >
-                        <span class="about-gallery-zoom">⌕</span>
-                    </button>
-                    <button type="button" class="about-linkbio-gallery-button" data-about-gallery-index="1" aria-label="Phóng to ảnh giới thiệu 2">
-                        <img
-                            class="about-linkbio-gallery-item"
-                            src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026081806/1787034932102.jpeg"
-                            alt="Ảnh giới thiệu LDD English 2"
-                        >
-                        <span class="about-linkbio-gallery-next">›</span>
-                        <span class="about-gallery-zoom">⌕</span>
-                    </button>
-                </div>
-
-                <div class="about-linkbio-divider"></div>
-
-                <section class="about-linkbio-box about-linkbio-rules">
-                    <h3>Quy định lớp học</h3>
-                    <p><strong>TÔN CHỈ &amp; NỘI QUY LỚP HỌC 1-1 KIM CHỈ NAM:</strong> Học tiếng Anh đi đôi với rèn luyện đạo đức. Thầy không chỉ truyền đạt kiến thức mà còn là người hướng dẫn bạn đi đúng đường.</p>
-
-                    <p><strong>1. Tác phong trong lớp học:</strong> Đã ngồi vào bàn là phải nghiêm túc và tập trung. Thầy giảng bài không tự ý rời đi, không nói bậy, không xúc phạm, không nhảm, hạn chế đi trễ.</p>
-
-                    <p><strong>2. Quy định Nghỉ &amp; Học bù Nguyên tắc chung:</strong> Mọi buổi nghỉ (dù có phép hay không phép) đều sẽ được dạy bù đầy đủ.</p>
-                    <ul>
-                        <li><strong>Nghỉ có phép</strong> (nghỉ có báo trước ít nhất 2 tiếng): Thầy sẽ là người chủ động liên hệ với bạn để sắp xếp lịch bù.</li>
-                        <li><strong>Nghỉ không phép</strong> (nghỉ không báo trước hoặc vô trễ quá 20 phút): Bạn bắt buộc phải chủ động hẹn Thầy gặp online 15 phút để trực tiếp trao đổi. Tuyệt đối không chấp nhận bất kỳ tin nhắn giải thích nào. Hãy học cách đối diện và chịu trách nhiệm. Thầy luôn lắng nghe bạn.</li>
-                        <li><strong>Thầy vào trễ:</strong> Khi có việc đột xuất, Thầy có thể vào trễ (không quá 10 phút, có báo trước). Thời gian trễ sẽ được bù.</li>
-                    </ul>
-                </section>
-
-                <section class="about-linkbio-box about-linkbio-faq">
-                    <h3>Câu hỏi thường gặp</h3>
-
-                    <details>
-                        <summary>Những lợi ích khi học cùng Dương là gì</summary>
-                        <div class="about-linkbio-answer">- Học viên được chủ động luyện tập Tiếng Anh trên web tự học LDD<br>- Gia sư soạn bài kiểm tra hằng tuần riêng cho từng học viên<br>- Học viên được tư vấn và thiết kế lộ trình riêng phù hợp với mục tiêu và khả năng Tiếng Anh</div>
-                    </details>
-
-                    <details>
-                        <summary>Học online qua nền tảng nào và học bao lâu</summary>
-                        <div class="about-linkbio-answer">Mỗi buổi học diễn ra qua Google Meet và kéo dài 1 tiếng 30 phút</div>
-                    </details>
-
-                    <details>
-                        <summary>Học phí tính thế nào? Có hoàn học phí nếu không học nữa không?</summary>
-                        <div class="about-linkbio-answer">- Học phí đóng theo tháng, tính theo từng buổi học, 1 tuần học tối thiểu 2 buổi. Lưu ý, học phí phải đóng trước buổi học. (gia sư sẽ không lên lớp nếu học viên chưa hoàn thành đóng học phí)<br>- Có. Trong quá trình học, nếu học viên xin nghỉ thì gia sư sẽ hoàn lại tiền tương ứng với những buổi chưa dạy.</div>
-                    </details>
-
-                    <details>
-                        <summary>Có học thử không?</summary>
-                        <div class="about-linkbio-answer">Có. Gia sư sẽ hẹn với học viên để có một bài kiểm tra về nền tảng của học viên. Buổi test này không lấy phí.</div>
-                    </details>
-                </section>
-            </div>
-        </section>
-    </div>
-
     <div id="about-gallery-lightbox" class="about-gallery-lightbox" aria-hidden="true">
         <div class="about-gallery-lightbox-backdrop" data-gallery-close></div>
         <div class="about-gallery-lightbox-dialog" role="dialog" aria-modal="true" aria-label="Ảnh giới thiệu phóng to">
@@ -8639,7 +8639,7 @@
     <script src="ldd-teacher-accounts.js?v=20261204-student-account-manage1"></script>
     <!-- Nạp trực tiếp bộ gán học viên, không phụ thuộc loader nạp động của UI. -->
     <script id="ldd-student-grade-script" src="ldd-student-grade.js?v=20261124-zalo-teacher-1"></script>
-    <script src="ldd-ui-upgrade.js?v=20261206-film-playback-reliable4"></script>
+    <script src="ldd-ui-upgrade.js?v=20261206-about-me-top1"></script>
     <script src="ldd-mascot-oci.js?v=20261203-oci-tablet-show-full1"></script>
     <script id="ldd-reward-shop-script" src="ldd-shop.js?v=20261206-logout-reset1"></script>
     <script src="ldd-listening-curriculum.js?v=20261001-thcs-unit1"></script>
