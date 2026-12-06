@@ -75,17 +75,20 @@ test('all YouTube videos without a verified script show source captions or a cle
   assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*\.ldd-film-stage--with-transcript\s*\{/);
 });
 
-test('fullscreen styles keep the video visible in the browser top layer and stack on phones', () => {
-  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen{'));
-  assert.ok(css.includes('display:grid!important;'));
+test('fullscreen preserves tab-scoped controls and stacks the conversation on phones', () => {
+  assert.ok(css.includes('#tab-giai-tri:fullscreen{'));
+  assert.ok(css.includes('#tab-giai-tri:fullscreen .ldd-film-stage.is-focus-fullscreen{'));
   assert.ok(css.includes('grid-template-areas:"screen captions";'));
-  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen{'));
-  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > iframe,'));
-  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-caption-panel{'));
   assert.ok(css.includes('grid-template-areas:"screen" "captions";'));
-  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-practice-list'));
+  assert.ok(css.includes('#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list'));
   assert.ok(css.includes('overflow-y:auto!important;'));
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.ok(exercise.includes("const fullscreenHost = stage?.closest('#tab-giai-tri') || stage;"));
+  assert.ok(exercise.includes('await fullscreenHost.requestFullscreen();'));
+  assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost'));
+  assert.doesNotMatch(exercise, /document\.fullscreenElement === stage|stage\.requestFullscreen/);
 });
+
 
 
 test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
