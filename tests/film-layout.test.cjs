@@ -34,7 +34,7 @@ test('recommended videos are below the lesson and form 3/2/1 grid by width', () 
 test('every film uses the same player and independent transcript layout', () => {
   const selection = js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {'));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(selection, /void openStandalone\(lesson, playerWrap, isTeacher\)/);
+  assert.match(selection, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
   assert.doesNotMatch(selection, /openLesson\(/);
   assert.doesNotMatch(selection, /videoId === 'HeDpbMnrlRc'/);
   assert.match(watch, /ldd-film-stage--video-only ldd-film-stage--with-transcript/);
@@ -131,7 +131,7 @@ test('caption-practice controls remain usable on tablets and phones inside bound
   assert.doesNotMatch(css, /\.ldd-film-caption-translation\[hidden\]/);
   assert.match(css, /\.ldd-film-caption-input\s*\{[^}]*min-height:40px;/s);
   assert.match(css, /@media\(max-width:739px\)\{[\s\S]*?\.ldd-film-caption-input\s*\{width:110px;min-height:44px\}/);
-  assert.match(js, /void openStandalone\(lesson, playerWrap, isTeacher\)/);
+  assert.match(js, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
   assert.doesNotMatch(js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {')), /openLesson\(/);
 });
 
@@ -265,7 +265,7 @@ test('teacher can replay any subtitle while students remain gated in order', () 
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const standalone = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.match(mount, /const isTeacher = String\(user\?\.email \|\| ''\)\.toLowerCase\(\) === TEACHER/);
-  assert.match(mount, /void openStandalone\(lesson, playerWrap, isTeacher\)/);
+  assert.match(mount, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
   assert.match(standalone, /async function openStandalone\(lesson, wrap, teacherPreview = false\)/);
   assert.match(standalone, /renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
   assert.match(exercise, /const locked = !teacherPreview && gateIndex >= 0 && idx > gateIndex;/);
