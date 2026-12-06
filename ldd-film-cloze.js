@@ -28,6 +28,44 @@
     el.type = 'button';
     return el;
   };
+  function createPlayerLoading(container, heading, detail) {
+    const layer = $el('div', 'ldd-film-loading');
+    layer.setAttribute('role', 'status');
+    layer.setAttribute('aria-live', 'polite');
+    layer.setAttribute('aria-label', 'Đang tải video');
+    const spinner = $el('span', 'ldd-film-loading-spinner');
+    spinner.setAttribute('aria-hidden', 'true');
+    const title = $el('strong', 'ldd-film-loading-title', heading || 'Đang tải video…');
+    const note = $el('span', 'ldd-film-loading-detail', detail || 'Đang kết nối trình phát video');
+    layer.append(spinner, title, note);
+    container.append(layer);
+
+    let slowTimer = null;
+    let disposed = false;
+    function show(nextHeading, nextDetail) {
+      if (disposed) return;
+      layer.classList.remove('is-hidden');
+      if (nextHeading) title.textContent = nextHeading;
+      if (nextDetail) note.textContent = nextDetail;
+      if (slowTimer) clearTimeout(slowTimer);
+      slowTimer = setTimeout(() => {
+        if (!disposed && !layer.classList.contains('is-hidden')) {
+          note.textContent = 'Đường truyền hơi chậm, video vẫn đang được tải…';
+        }
+      }, 9000);
+    }
+    function hide() {
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      if (!disposed) layer.classList.add('is-hidden');
+    }
+    function destroy() {
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      disposed = true;
+      layer.remove();
+    }
+    show();
+    return { element: layer, show, hide, destroy };
+  }
   const safeText = value => String(value || '').trim();
   const scoreLabel = number => (number > 0 ? '+' : '') + number + ' điểm';
   const keyOf = (segment, blank) => segment + ':' + blank;
@@ -465,6 +503,7 @@
   async function makePlayer(container, lesson, onError) {
     const parsed = providerOf(lesson.video_url);
     if (!parsed) throw Error('Liên kết video không hợp lệ');
+    const loading = createPlayerLoading(container, 'Đang tải video…', 'Đang khởi tạo trình phát');
     if (parsed.provider === 'youtube') {
       // Keep the clean preview during load. Choosing a film triggers play()
       // automatically; only show a play button if the browser blocks autoplay.
@@ -494,6 +533,7 @@
       };
       const showPlayFallback = () => {
         if (destroyed || !wantsPlay || !player || blockedPlayButton) return;
+        loading.hide();
         blockedPlayButton = button('▶ Nhấn để phát video', 'ldd-film-autoplay-fallback');
         blockedPlayButton.setAttribute('aria-label', 'Trình duyệt chặn tự phát: nhấn để bắt đầu video');
         blockedPlayButton.addEventListener('click', () => {
@@ -513,10 +553,11 @@
       const start = () => {
         if (destroyed || player || startPromise) return;
         startPromise = (async () => {
+          loading.show('Đang tải video…', 'Đang kết nối YouTube');
           await loadYT();
           if (destroyed) return;
           const host = $el('div', 'ldd-film-video');
-          container.replaceChildren(host);
+          container.replaceChildren(host, loading.element);
           const readyPlayer = await new Promise((resolve, reject) => {
             loadingPlayer = new window.YT.Player(host, {
               videoId: parsed.videoId,
@@ -540,9 +581,19 @@
                 onApiChange: e => disableInitialCaptions(e.target),
                 onAutoplayBlocked: () => showPlayFallback(),
                 onStateChange: e => {
-                  if (e.data === window.YT.PlayerState.PLAYING) clearPlayFallback();
+                  if (e.data === window.YT.PlayerState.PLAYING) {
+                    loading.hide();
+                    clearPlayFallback();
+                  } else if (e.data === window.YT.PlayerState.BUFFERING && wantsPlay) {
+                    loading.show('Đang tải video…', 'Đang nạp dữ liệu phát');
+                  } else if (e.data === window.YT.PlayerState.PAUSED) {
+                    loading.hide();
+                  }
                 },
-                onError: e => reject(Error('YouTube không cho phép phát video này (' + e.data + ').'))
+                onError: e => {
+                  loading.hide();
+                  reject(Error('YouTube không cho phép phát video này (' + e.data + ').'));
+                }
               }
             });
           });
@@ -562,9 +613,10 @@
           } else player.pauseVideo();
         })().catch(error => {
           if (destroyed) return;
+          loading.hide();
           try { loadingPlayer?.destroy(); } catch (_) {}
           loadingPlayer = null;
-          container.replaceChildren(poster);
+          container.replaceChildren(poster, loading.element);
           onError(error?.message || 'Không tải được YouTube Player.');
         }).finally(() => { startPromise = null; });
       };
@@ -576,8 +628,12 @@
         getTime: () => player ? player.getCurrentTime() : NaN,
         getDuration: () => player ? player.getDuration() : NaN,
         isPlaying: () => !!player && player.getPlayerState() === window.YT.PlayerState.PLAYING,
-        pause: () => { wantsPlay = false; clearPlayFallback(); player?.pauseVideo(); },
-        play: () => { wantsPlay = true; if (player) player.playVideo(); else start(); },
+        pause: () => { wantsPlay = false; loading.hide(); clearPlayFallback(); player?.pauseVideo(); },
+        play: () => {
+          wantsPlay = true;
+          if (player) { loading.show('Đang tải video…', 'Đang tiếp tục phát'); player.playVideo(); }
+          else start();
+        },
         seek: t => {
           if (!Number.isFinite(Number(t))) return;
           pendingSeek = Number(t);
@@ -587,6 +643,7 @@
           destroyed = true;
           wantsPlay = false;
           clearPlayFallback();
+          loading.destroy();
           try { player?.destroy(); } catch (_) {}
           if (loadingPlayer && loadingPlayer !== player) {
             try { loadingPlayer.destroy(); } catch (_) {}
@@ -598,7 +655,7 @@
       };
     }
     if (parsed.provider === 'bilibili' && parsed.platform === 'bilibili-tv') {
-      if (!client) throw Error('Bạn cần đăng nhập LDD để tải video Bilibili TV.');
+      if (!client) { loading.destroy(); throw Error('Bạn cần đăng nhập LDD để tải video Bilibili TV.'); }
       const resolved = await client.functions.invoke('bilibili-tv-player', {
         body: { videoId: parsed.videoId }
       });
@@ -653,6 +710,10 @@
       video.preload = 'auto';
       video.setAttribute('aria-label', lesson.title || 'Video Bilibili TV');
       container.append(video);
+      video.addEventListener('canplay', loading.hide);
+      video.addEventListener('playing', loading.hide);
+      video.addEventListener('waiting', () => loading.show('Đang tải video…', 'Đang nạp thêm dữ liệu'));
+      video.addEventListener('stalled', () => loading.show('Đang tải video…', 'Kết nối video đang chậm'));
 
       const manifestBlob = new Blob([manifest], { type: 'application/dash+xml' });
       const manifestUrl = URL.createObjectURL(manifestBlob);
@@ -674,6 +735,7 @@
           }, 18000);
           video.addEventListener('loadedmetadata', () => finish(), { once: true });
           video.addEventListener('error', () => {
+            loading.hide();
             const reason = video.error?.message || 'Trình duyệt không đọc được luồng video.';
             if (!ready) finish(Error(reason));
             else if (!destroyed) onError(reason);
@@ -691,6 +753,8 @@
         });
       } catch (error) {
         destroyed = true;
+        loading.hide();
+        loading.destroy();
         try { dashPlayer.reset(); } catch (_) {}
         URL.revokeObjectURL(manifestUrl);
         video.remove();
@@ -701,10 +765,14 @@
         getTime: () => Number(video.currentTime),
         getDuration: () => Number(video.duration) || duration,
         isPlaying: () => !video.paused && !video.ended,
-        pause: () => video.pause(),
-        play: () => video.play().catch(() =>
-          onError('Trình duyệt chặn tự phát. Hãy nhấn nút Phát ngay trên video.')
-        ),
+        pause: () => { loading.hide(); video.pause(); },
+        play: () => {
+          loading.show('Đang tải video…', 'Đang bắt đầu phát');
+          return video.play().catch(() => {
+            loading.hide();
+            onError('Trình duyệt chặn tự phát. Hãy nhấn nút Phát ngay trên video.');
+          });
+        },
         seek: time => {
           const target = Number(time);
           if (!Number.isFinite(target)) return;
@@ -713,6 +781,7 @@
         destroy: () => {
           if (destroyed) return;
           destroyed = true;
+          loading.destroy();
           video.pause();
           try { dashPlayer.reset(); } catch (_) {}
           URL.revokeObjectURL(manifestUrl);
@@ -726,13 +795,28 @@
       video.controls = true;
       video.playsInline = true;
       video.preload = 'metadata';
+      video.addEventListener('loadeddata', loading.hide);
+      video.addEventListener('canplay', loading.hide);
+      video.addEventListener('playing', loading.hide);
+      video.addEventListener('waiting', () => loading.show('Đang tải video…', 'Đang nạp thêm dữ liệu'));
+      video.addEventListener('stalled', () => loading.show('Đang tải video…', 'Kết nối video đang chậm'));
+      video.addEventListener('error', () => {
+        loading.hide();
+        onError('Không tải được video MP4. Hãy kiểm tra đường dẫn hoặc thử lại sau.');
+      });
       video.src = parsed.url;
       container.append(video);
       return { getTime: () => video.currentTime, getDuration: () => video.duration,
-        isPlaying: () => !video.paused, pause: () => video.pause(),
-        play: () => video.play().catch(() => onError('Trình duyệt yêu cầu nhấn phát để bắt đầu video.')),
+        isPlaying: () => !video.paused, pause: () => { loading.hide(); video.pause(); },
+        play: () => {
+          loading.show('Đang tải video…', 'Đang bắt đầu phát');
+          return video.play().catch(() => {
+            loading.hide();
+            onError('Trình duyệt yêu cầu nhấn phát để bắt đầu video.');
+          });
+        },
         seek: t => { video.currentTime = t; },
-        destroy: () => { video.pause(); video.removeAttribute('src'); video.load(); video.remove(); } };
+        destroy: () => { loading.destroy(); video.pause(); video.removeAttribute('src'); video.load(); video.remove(); } };
     }
     // FB SDK provides controls for supported public embedded videos only.
     if (!window.FB) {
@@ -764,10 +848,16 @@
       });
       window.FB.XFBML.parse(container);
     });
-    if (typeof instance.getCurrentPosition !== 'function' || typeof instance.pause !== 'function')
+    if (typeof instance.getCurrentPosition !== 'function' || typeof instance.pause !== 'function') {
+      loading.hide();
       throw Error('Facebook không cung cấp điều khiển tạm dừng cho video này.');
-    return { getTime: () => instance.getCurrentPosition(), getDuration: () => Number(instance.getDuration?.()) || NaN, pause: () => instance.pause(),
-      play: () => instance.play(), seek: t => instance.seek(t), destroy: () => { try { instance.pause(); } catch (_) {} widget.remove(); } };
+    }
+    loading.hide();
+    return { getTime: () => instance.getCurrentPosition(), getDuration: () => Number(instance.getDuration?.()) || NaN,
+      pause: () => { loading.hide(); instance.pause(); },
+      play: () => { loading.show('Đang tải video…', 'Đang tiếp tục phát'); return instance.play(); },
+      seek: t => instance.seek(t),
+      destroy: () => { loading.destroy(); try { instance.pause(); } catch (_) {} widget.remove(); } };
   }
 
   async function mount(body, legacyMovies) {
