@@ -2616,11 +2616,23 @@
       notice.textContent = 'AI đang nghe video, xác định thời gian từng câu và dịch sang tiếng Việt…';
       try {
         const isMp4 = info.provider === 'mp4';
-        const { data, error } = await client.functions.invoke(
-          isMp4 ? 'movie-transcribe-mp4' : 'movie-transcribe-youtube',
-          { body: isMp4 ? { lessonId: Number(existing.value) } : { videoId: info.videoId } }
-        );
-        if (error) throw Error(data?.error || error.message || 'Không thể tạo script.');
+        let data = null;
+        const maxMp4Checks = isMp4 ? 6 : 1;
+        for (let attempt = 0; attempt < maxMp4Checks; attempt++) {
+          const result = await client.functions.invoke(
+            isMp4 ? 'movie-transcribe-mp4' : 'movie-transcribe-youtube',
+            { body: isMp4 ? { lessonId: Number(existing.value) } : { videoId: info.videoId } }
+          );
+          data = result.data;
+          if (result.error) throw Error(data?.error || result.error.message || 'Không thể tạo script.');
+          if (!isMp4 || !data?.pending) break;
+          if (attempt === maxMp4Checks - 1) {
+            throw Error('Gemini vẫn đang xử lý video. File đã được giữ trên máy chủ; bấm tạo lại sau sẽ tiếp tục từ bước này, không tải video lên lần nữa.');
+          }
+          notice.textContent = 'Video đã tải lên Gemini. Hệ thống đang tiếp tục xử lý phụ đề (' +
+            (attempt + 1) + '/' + maxMp4Checks + ')… Không đóng cửa sổ này.';
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        }
         const raw = Array.isArray(data?.segments) ? data.segments : [];
         const segments = raw.map(item => {
           const start = Number(item.start), end = Number(item.end);
