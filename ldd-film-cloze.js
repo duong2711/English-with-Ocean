@@ -825,12 +825,54 @@
       }
 
       const drawCard = (item, target) => {
+        const shell = $el('div', 'ldd-film-card-shell');
         const card = button('', 'ldd-ent-media-card');
         if (item.id != null) card.dataset.filmId = String(item.id);
         card.append(coverOf(item), $el('strong', 'ldd-film-card-title', item.title || 'Video'),
           $el('small', '', labelOf(item)), completionMark(item));
         card.addEventListener('click', () => select(item));
-        target.append(card);
+        shell.append(card);
+
+        const savedLesson = item.id != null &&
+          lessons.some(saved => String(saved.id) === String(item.id));
+        if (isTeacher && savedLesson) {
+          const remove = button('Xóa video', 'ldd-film-delete-card');
+          remove.title = 'Xóa video khỏi thư viện';
+          remove.setAttribute('aria-label', 'Xóa video ' + String(item.title || 'không có tên'));
+          remove.addEventListener('click', async event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (remove.disabled) return;
+            const title = safeText(item.title) || 'video này';
+            const confirmed = window.confirm(
+              'Xóa "' + title + '" khỏi thư viện LDD English?\\n\\n' +
+              'Toàn bộ tiến độ luyện nghe và điểm của học viên gắn với video này cũng sẽ bị xóa. ' +
+              'Thao tác không thể hoàn tác.\\n\\n' +
+              'Tệp video gốc trên nền tảng lưu trữ sẽ không bị xóa.'
+            );
+            if (!confirmed) return;
+
+            remove.disabled = true;
+            remove.textContent = 'Đang xóa…';
+            status.textContent = 'Đang xóa video "' + title + '"…';
+            try {
+              const { data: auth, error: authError } = await client.auth.getUser();
+              if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+                throw Error('Chỉ tài khoản giảng viên mới được xóa video.');
+
+              const { data, error } = await client.from('movie_lessons')
+                .delete().eq('id', String(item.id)).select('id').single();
+              if (error || !data) throw error || Error('Không tìm thấy video để xóa.');
+              await mount(body, legacyMovies);
+            } catch (error) {
+              status.textContent = 'Không xóa được video: ' + (error.message || 'Lỗi kết nối');
+              remove.disabled = false;
+              remove.textContent = 'Xóa video';
+            }
+          });
+          shell.append(remove);
+        }
+        target.append(shell);
       };
       const playlistGroups = new Map();
       const standaloneFilms = [];
@@ -850,7 +892,9 @@
         description.append(
           $el('strong', 'ldd-film-playlist-title', playlistName),
           $el('small', 'ldd-film-playlist-count', members.length + ' video · Xem theo thứ tự'));
-        heading.append(cover, description, $el('span', 'ldd-film-playlist-chevron', '⌄'));
+        const chevron = $el('span', 'ldd-film-playlist-chevron');
+        chevron.setAttribute('aria-hidden', 'true');
+        heading.append(cover, description, chevron);
         const contents = $el('div', 'ldd-ent-media-grid ldd-film-playlist-grid');
         members.forEach(item => drawCard(item, contents));
         folder.append(heading, contents);
