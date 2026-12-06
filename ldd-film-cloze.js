@@ -70,6 +70,12 @@
   const scoreLabel = number => (number > 0 ? '+' : '') + number + ' điểm';
   const keyOf = (segment, blank) => segment + ':' + blank;
   const blanksIn = text => Array.from(String(text || '').matchAll(/\{([^{}]+)\}/g), m => m[1]);
+  // A single answer slot may contain one word or an entire English phrase.
+  const validClozeAnswer = value => {
+    const answer = String(value || '').trim();
+    return answer.length > 0 && answer.length <= 240 &&
+      /^[A-Za-z][A-Za-z0-9 '&.,!?;:()\/-]*$/.test(answer);
+  };
   // The teacher can mark the Vietnamese meaning of each blank as **...**;
   // plain prose remains unchanged and only the aligned phrases are decorated.
   function decodeViFocus(line, english) {
@@ -1396,7 +1402,7 @@
         blanksIn(raw[idx].text).map((_, j) => keyOf(idx, j)));
       const completed = currentKeys.map(key => answers.get(key)).filter(Boolean);
       const earned = completed.reduce((sum, row) => sum + Number(row.score_change || 0), 0);
-      tally.textContent = completed.length + ' / ' + gradedBlanks + ' từ đã làm · ' + earned + ' điểm';
+      tally.textContent = completed.length + ' / ' + gradedBlanks + ' ô trống đã làm · ' + earned + ' điểm';
       if (gradedBlanks > 0 && completed.length === gradedBlanks) {
         tally.textContent += ' · Đã hoàn thành';
         panel.dispatchEvent(new CustomEvent('ldd:film-complete', {bubbles:true, detail:{movieId:lesson.id}}));
@@ -1531,7 +1537,7 @@
           box.hidden = true;
 
           const scriptLabel = $el('label', 'ldd-film-inline-editor-label',
-            'Lời thoại tiếng Anh · dùng {từ} để tạo ô trống');
+            'Lời thoại tiếng Anh · dùng {từ hoặc cụm từ} để tạo ô trống');
           const scriptField = $el('textarea', 'ldd-film-inline-script');
           scriptField.rows = 3;
           scriptField.spellcheck = false;
@@ -1587,8 +1593,8 @@
               return;
             }
             const newAnswers = blanksIn(newText);
-            if (newAnswers.some(word => !/^[A-Za-z][A-Za-z'’\-]{0,59}$/.test(word))) {
-              editorStatus.textContent = 'Đáp án trong { } phải là một từ tiếng Anh hợp lệ.';
+            if (newAnswers.some(answer => !validClozeAnswer(answer))) {
+              editorStatus.textContent = 'Đáp án trong { } phải bắt đầu bằng chữ cái tiếng Anh; có thể là một từ hoặc cụm từ (tối đa 240 ký tự).';
               scriptField.focus();
               return;
             }
@@ -1727,12 +1733,12 @@
         const key = keyOf(idx, blankIndex);
         const input = $el('input', 'ldd-film-answer ldd-film-caption-input');
         input.type = 'text';
-        input.maxLength = 64;
+        input.maxLength = 240;
         input.autocomplete = 'off';
         input.autocapitalize = 'off';
         input.spellcheck = false;
-        input.placeholder = 'Điền từ';
-        input.setAttribute('aria-label', 'Câu ' + (idx + 1) + ': từ còn thiếu');
+        input.placeholder = 'Điền từ/cụm từ';
+        input.setAttribute('aria-label', 'Câu ' + (idx + 1) + ': từ hoặc cụm từ còn thiếu');
         input.value = drafts.get(key) || '';
         input.addEventListener('input', () => drafts.set(key, input.value));
         if (answers.has(key)) {
@@ -1803,7 +1809,7 @@
             return;
           }
           if (!askHint && !field.input.value.trim()) {
-            feedback.textContent = 'Hãy điền từ trước khi kiểm tra.';
+            feedback.textContent = 'Hãy điền từ hoặc cụm từ trước khi kiểm tra.';
             field.input.focus();
             return;
           }
@@ -2015,7 +2021,7 @@
           updateRowStates();
           showCue(index);
           if (unansweredGate) {
-            state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Hãy điền từ, kiểm tra hoặc dùng Gợi ý; sau đó bấm Câu sau.';
+            state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Hãy điền phần còn thiếu, kiểm tra hoặc dùng Gợi ý; sau đó bấm Câu sau.';
           } else if (index < items.length - 1) {
             state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Bấm Câu sau để chuyển sang hội thoại tiếp theo.';
           } else {
@@ -2415,7 +2421,7 @@
         blanksIn(segments[i].text).map((_, j) => keyOf(i, j))
       );
       const currentAnswers = applicable.map(key => answers.get(key)).filter(Boolean);
-      progress.textContent = currentAnswers.length + '/' + total + ' từ hoàn thành · ' +
+      progress.textContent = currentAnswers.length + '/' + total + ' ô trống hoàn thành · ' +
         currentAnswers.reduce((n, a) => n + (Number(a.score_change) || 0), 0) + ' điểm';
       meter.max = total || 1;
       meter.value = currentAnswers.length;
@@ -2468,14 +2474,14 @@
         const field = $el('span', 'ldd-film-blank');
         const input = $el('input', 'ldd-film-answer');
         input.type = 'text';
-        input.maxLength = 64;
+        input.maxLength = 240;
         input.autocapitalize = 'off';
         input.autocomplete = 'off';
         input.spellcheck = false;
-        input.placeholder = 'Điền từ';
+        input.placeholder = 'Điền từ/cụm từ';
         input.value = drafts.get(itemKey) || '';
         input.addEventListener('input', () => drafts.set(itemKey, input.value));
-        input.setAttribute('aria-label', 'Từ còn trống ' + (blankIndex + 1));
+        input.setAttribute('aria-label', 'Từ/cụm từ còn trống ' + (blankIndex + 1));
         const check = button('Kiểm tra', 'ldd-film-check');
         const hint = button('Gợi ý', 'ldd-film-hint');
         if (done) {
