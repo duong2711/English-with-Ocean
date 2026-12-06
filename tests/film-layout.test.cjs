@@ -5,7 +5,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const css = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.css'), 'utf8');
-  assert.match(css, /\.ldd-film-external-open/);
 const js = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
 
 const tabletStart = css.lastIndexOf('@media (min-width:740px) {');
@@ -76,6 +75,14 @@ test('all YouTube videos without a verified script show source captions or a cle
   assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*\.ldd-film-stage--with-transcript\s*\{/);
 });
 
+test('fullscreen keeps the full conversation beside the video and stacks it below on phones', () => {
+  assert.match(css, /\.ldd-film-stage\.is-focus-fullscreen\s*\{[\s\S]*?display:grid;[\s\S]*?grid-template-areas:"screen captions"/);
+  assert.match(css, /\.ldd-film-stage\.is-focus-fullscreen\s*>\.ldd-film-caption-panel\s*\{[\s\S]*?height:100%;[\s\S]*?overflow:hidden/);
+  assert.doesNotMatch(css, /is-focus-fullscreen>\.ldd-film-caption-panel>\*:not\(\.ldd-film-caption-progress-row\)\{\s*display:none/);
+  assert.match(css, /@media\(max-width:739px\)[\s\S]*?grid-template-areas:"screen" "captions"/);
+  assert.match(css, /is-focus-fullscreen\s*>\.ldd-film-screen\s*\{[\s\S]*?height:min\(38dvh,56\.25vw\)/);
+});
+
 test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
   assert.ok(js.includes("host === 'player.fsonline.app' && url.pathname === '/players.php'"));
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function openStandalone('));
@@ -86,8 +93,7 @@ test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => 
   assert.match(watch, /else if \(parsed\.provider === 'fsonline'\)/);
   assert.ok(watch.includes("iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation')"));
   assert.ok(watch.includes('iframe.src = parsed.url'));
-  assert.ok(watch.includes("externalOpen.href = parsed.originalUrl || parsed.url"));
-  assert.ok(watch.includes("externalOpen.target = '_blank'"));
+  assert.doesNotMatch(watch, /externalOpen|ldd-film-external-open|target = '_blank'/);
   assert.ok(watch.includes('script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích'));
 });
 
@@ -509,8 +515,8 @@ test('Bilibili TV uses the standalone DASH player inside LDD, never the full Bil
   assert.ok(watch.includes("hasScript = parsed.provider !== 'fsonline'"));
   assert.ok(watch.includes("Video Bilibili TV đang phát trực tiếp trong LDD"));
   assert.ok(!watch.includes("LDD không nhúng nguyên trang web vào khung video"));
-  assert.ok(watch.includes("externalOpen.href = parsed.originalUrl || parsed.url"));
-  assert.ok(watch.includes("Mở video trên Bilibili TV"));
+  assert.doesNotMatch(watch, /externalOpen|ldd-film-external-open|target = '_blank'/);
+  assert.ok(watch.includes("LDD chưa lấy được luồng DASH"));
 });
 
 test('Bilibili TV resolver interprets serialized state safely and checks browser CORS plus byte ranges', () => {
