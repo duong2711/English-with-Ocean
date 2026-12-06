@@ -1120,6 +1120,8 @@
 
   async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
+    const canEditScript = teacherPreview &&
+      Number.isInteger(Number(lesson.id)) && Number(lesson.id) > 0;
     const checkTiming = filmTiming?.check(raw);
     if (!raw.length || !checkTiming?.ok) {
       throw Error('Dữ liệu thời gian bài tập chưa hợp lệ.');
@@ -1342,7 +1344,7 @@
       const parts = String(cue.text || '').split(/\{([^{}]+)\}/g);
       let blanks = 0;
       const inputs = [];
-      if (teacherPreview) {
+      if (canEditScript) {
         const edit = button('✎ Sửa câu', 'ldd-film-caption-teacher-edit');
         edit.setAttribute('aria-label', 'Sửa lời thoại và timestamp câu ' + (idx + 1));
         heading.append(edit);
