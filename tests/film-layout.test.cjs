@@ -351,9 +351,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-teacher-video-delete-chevron1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-teacher-video-delete-chevron1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-teacher-video-delete-chevron1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-playlist-manager-empty-delete1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-playlist-manager-empty-delete1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-playlist-manager-empty-delete1/);
 });
 
 
@@ -548,4 +548,57 @@ test('season playlist uses a CSS chevron rather than the old text caret glyph', 
   assert.doesNotMatch(mount, /ldd-film-playlist-chevron', '⌄'/);
   assert.match(css, /\.ldd-film-playlist-chevron\s*\{[^}]*border-right:[^}]*border-bottom:/s);
   assert.match(css, /\.ldd-film-playlist\[open\] \.ldd-film-playlist-chevron\s*\{[^}]*rotate\(225deg\)/);
+});
+
+
+test('teacher playlist picker is built from saved playlists and supports creating a new one', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /const playlistChoices = new Map\(/);
+  assert.match(editor, /playlistNameOf\(item\)/);
+  assert.match(editor, /const playlistSelect = \$el\('select', 'ldd-film-playlist-select'\)/);
+  assert.match(editor, /Tạo playlist mới/);
+  assert.match(editor, /const newPlaylistName = \$el\('input', 'ldd-film-new-playlist'\)/);
+  assert.match(editor, /playlist_name: playlistTarget\.name/);
+  assert.match(editor, /playlist_position: playlistTarget\.position/);
+  assert.match(editor, /nextPlaylistPosition\(name/);
+  assert.doesNotMatch(editor, /Tạo nhanh tập trong playlist Fresh Off the Boat Season 1/);
+  assert.doesNotMatch(editor, /episodePreset/);
+});
+
+test('teacher can move an existing video into or out of a playlist without editing its script', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /playlistSave\.addEventListener\('click'/);
+  assert.match(editor, /client\.from\('movie_lessons'\)[\s\S]*?playlist_name: target\.name,[\s\S]*?playlist_position: target\.position/);
+  assert.match(editor, /await refresh\(\)/);
+  assert.match(editor, /playlistSelect\.value = selected \? playlistNameOf\(selected\) : ''/);
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
+  assert.match(mount, /const playlistNameOf = item => safeText\(item\.playlist_name\)/);
+  assert.match(mount, /const playlistGroups = new Map\(\)/);
+  assert.match(mount, /members\.forEach\(item => drawCard\(item, contents\)\)/);
+});
+
+
+test('playlists are first-class records and can only be deleted while empty', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(js, /client\.from\('movie_playlists'\)\.select\('name'\)/);
+  assert.match(editor, /playlistCatalog = Array\.isArray\(savedPlaylists\)/);
+  assert.match(editor, /const playlistVideoCount = name => playlistRows\.filter/);
+  assert.match(editor, /playlistDelete\.disabled = !selectedName \|\| selectedCount > 0/);
+  assert.match(editor, /if \(count > 0\) \{[\s\S]*?Không thể xóa playlist/);
+  assert.match(editor, /client\.from\('movie_playlists'\)[\s\S]*?\.delete\(\)\.eq\('name', name\)/);
+  assert.match(editor, /Chỉ giảng viên mới được xóa playlist/);
+  const migration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261206021350_movie_playlist_catalog_empty_playlist_lifecycle.sql'), 'utf8');
+  assert.match(migration, /enable row level security/i);
+  assert.match(migration, /movie_playlists_teacher_delete_empty/);
+  assert.match(migration, /not exists\s*\([\s\S]*?public\.movie_lessons/s);
+  assert.match(migration, /on delete restrict/i);
+});
+
+test('teacher can create an empty playlist before adding any videos', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /playlistSave\.addEventListener\('click'/);
+  assert.match(editor, /if \(creating\) \{[\s\S]*?client\.from\('movie_playlists'\)[\s\S]*?\.insert\(\{ name \}\)/);
+  assert.match(editor, /Đã tạo playlist trống/);
+  assert.match(editor, /playlistCatalog\.push\(data\)/);
+  assert.match(editor, /Tạo playlist/);
 });

@@ -1215,3 +1215,32 @@
 @media(max-width:760px){#tab-giai-tri .ldd-film-caption-line-heading{align-items:flex-start;gap:7px}#tab-giai-tri .ldd-film-caption-play-controls{flex:1 1 100%;width:100%;min-width:0;gap:6px}#tab-giai-tri .ldd-film-caption-play-controls>button{min-height:42px;padding:7px 4px;font-size:clamp(9px,2.7vw,12px)}#tab-giai-tri .ldd-film-fullscreen-toggle{min-height:40px;padding:6px 7px}}
 @media(max-width:380px){#tab-giai-tri .ldd-film-caption-play-controls{gap:4px}#tab-giai-tri .ldd-film-caption-play-controls>button{min-height:40px;padding:6px 2px;font-size:9.5px;letter-spacing:-.15px}#tab-giai-tri .ldd-film-caption-progress{font-size:10.5px}#tab-giai-tri .ldd-film-fullscreen-toggle{font-size:9.5px;padding:5px}}
 @media(prefers-reduced-motion:reduce){#tab-giai-tri .ldd-film-caption-practice-list{scroll-behavior:auto!important}}
+
+
+/* Teacher playlist picker: existing groups, new group name and independent save. */
+#tab-giai-tri .ldd-film-new-playlist-wrap {
+  display:grid;grid-template-columns:1fr;gap:7px;min-width:0;
+}
+#tab-giai-tri .ldd-film-new-playlist-wrap[hidden] {display:none!important}
+#tab-giai-tri .ldd-film-new-playlist-wrap label {font-weight:700;font-size:13px}
+#tab-giai-tri .ldd-film-playlist-save {
+  justify-self:start;min-width:132px;
+}
+#tab-giai-tri .ldd-film-playlist-status {
+  min-height:0;
+}
+
+
+/* Empty playlists can be removed; populated playlists remain locked. */
+#tab-giai-tri .ldd-film-delete-playlist {
+  justify-self:start;display:inline-flex;align-items:center;justify-content:center;
+  min-height:38px;padding:7px 13px;border:1px solid rgba(168,54,65,.28);
+  border-radius:10px;background:transparent;color:#a33b47;
+  font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+}
+#tab-giai-tri .ldd-film-delete-playlist:hover:not(:disabled) {
+  background:rgba(168,54,65,.08);border-color:rgba(168,54,65,.5);
+}
+#tab-giai-tri .ldd-film-delete-playlist:disabled {
+  opacity:.48;cursor:not-allowed;
+}

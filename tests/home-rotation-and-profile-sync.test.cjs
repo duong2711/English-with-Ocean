@@ -61,5 +61,5 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261205-owl-blink-fix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261205-home-autoslide-fix1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261205-home-rotation-fix2/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261206-teacher-video-delete-chevron1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261206-playlist-manager-empty-delete1/);
 });
