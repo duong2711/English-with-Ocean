@@ -141,7 +141,7 @@ test('caption lesson renders a blank, always-visible Vietnamese, check and hint 
   assert.match(func, /p_segment_index: idx/);
   assert.ok(func.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(func.includes('rowBottom > currentTop + viewportHeight - margin'));
-  assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' })"));
+  assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
   assert.doesNotMatch(func, /scrollIntoView\(/);
 });
 
@@ -385,9 +385,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-video-loading1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-video-loading1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-video-loading1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-player-stage-fullscreen1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-player-stage-fullscreen1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-player-stage-fullscreen1/);
 });
 
 
