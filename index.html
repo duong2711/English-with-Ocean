@@ -16,7 +16,7 @@
          thư viện độc lập của Google, KHÔNG phải OAuth provider "Google" của Supabase (nút "Đăng
          nhập bằng Google" ở form đăng nhập vẫn hoạt động bình thường như cũ, không liên quan). -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <link rel="stylesheet" href="stylephonetics.css?v=20261206-about-me-top1">
+    <link rel="stylesheet" href="stylephonetics.css?v=20261206-about-me-popup2">
     <link rel="stylesheet" href="ldd-ui-upgrade.css?v=20261201-mobile-account-menu-bounds1">
     <link rel="stylesheet" href="ldd-skill-roadmap.css?v=20261109-thcs-long-answer">
     <link rel="stylesheet" href="ldd-exam-navigation.css?v=20261025-2">
@@ -115,9 +115,10 @@
     </header>
 
     <!-- ===== ABOUT ME — clone giao diện Linkbio, chạy native trong LDD English ===== -->
-    <section id="about-me-modal" class="about-me-modal about-me-inline" aria-hidden="false">
-        <section class="about-linkbio-shell" role="region" aria-labelledby="about-linkbio-name">
-
+    <div id="about-me-modal" class="about-me-modal" aria-hidden="true">
+        <div class="about-me-backdrop" data-about-close></div>
+        <section class="about-linkbio-shell" role="dialog" aria-modal="true" aria-labelledby="about-linkbio-name">
+            <button type="button" class="about-linkbio-close" id="about-me-close-btn" aria-label="Đóng cửa sổ About Me">✕</button>
             <div class="about-linkbio-page">
                 <img
                     class="about-linkbio-cover"
@@ -136,9 +137,7 @@
                     <p>- Dạy Tiếng Anh 1-1 online</p>
                     <p>- Nhận dạy người đi làm, người mất gốc, học sinh THCS/THPT và người luyện IELTS</p>
                     <p>- Inbox zalo: <a href="https://zalo.me/0988007529" target="_blank" rel="noopener noreferrer">0988007529</a></p>
-                </section>
-
-                <div class="about-linkbio-socials" aria-label="Mạng xã hội">
+                </div>                <div class="about-linkbio-socials" aria-label="Mạng xã hội">
                     <a href="https://www.facebook.com/le.jerry.271105" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4.5c-.5-.1-1.8-.2-3.2-.2-3.1 0-5.2 1.9-5.2 5.4V12H5v4h3.6v8h4.4v-8h3.4l.6-4H13V10c0-1.2.3-2 1-2z"/></svg>
                     </a>
@@ -8639,7 +8638,7 @@
     <script src="ldd-teacher-accounts.js?v=20261204-student-account-manage1"></script>
     <!-- Nạp trực tiếp bộ gán học viên, không phụ thuộc loader nạp động của UI. -->
     <script id="ldd-student-grade-script" src="ldd-student-grade.js?v=20261124-zalo-teacher-1"></script>
-    <script src="ldd-ui-upgrade.js?v=20261206-about-me-top1"></script>
+    <script src="ldd-ui-upgrade.js?v=20261206-about-me-popup2"></script>
     <script src="ldd-mascot-oci.js?v=20261203-oci-tablet-show-full1"></script>
     <script id="ldd-reward-shop-script" src="ldd-shop.js?v=20261206-logout-reset1"></script>
     <script src="ldd-listening-curriculum.js?v=20261001-thcs-unit1"></script>
