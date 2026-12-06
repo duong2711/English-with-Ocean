@@ -646,7 +646,7 @@ test('teacher loads the unmasked source and can edit dialogue plus timestamps in
   assert.match(exercise, /inlineEditor\.startField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.start\)\)/);
   assert.match(exercise, /inlineEditor\.endField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.end\)\)/);
   assert.match(exercise, /client\.from\('movie_lessons'\)[\s\S]*?\.update\(\{ segments: latestSegments \}\)/);
-  assert.match(exercise, /client\.from\('movie_cloze_progress'\)[\s\S]*?\.eq\('segment_index', idx\)/);
+  assert.match(exercise, /client\.rpc\('movie_cloze_segment_has_progress'/);
   assert.match(exercise, /Đã lưu ngay vào script đang xuất bản/);
   assert.match(exercise, /Không thể đổi đáp án ô trống đã được chấm/);
   assert.doesNotMatch(exercise, /window\.confirm\(/);
