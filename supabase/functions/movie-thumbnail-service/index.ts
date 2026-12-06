@@ -96,7 +96,7 @@ async function uploadToB2(
   const config = bucketConfig(auth);
   const sha1 = await digest(bytes, "SHA-1");
   const sha256 = await digest(bytes, "SHA-256");
-  const key = "comics/movie-thumbnails/" + lessonId + "/" + sha256.slice(0, 20) + extensionForMime(mime);
+  const key = "comics/dung-duong/movie-thumbnails/" + lessonId + "/" + sha256.slice(0, 20) + extensionForMime(mime);
 
   const urlResponse = await fetch(auth.apiUrl + "/b2api/v2/b2_get_upload_url", {
     method: "POST",
