@@ -351,9 +351,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-teacher-video-delete-chevron1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-teacher-video-delete-chevron1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-teacher-video-delete-chevron1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-playlist-manager1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-playlist-manager1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-playlist-manager1/);
 });
 
 
@@ -548,4 +548,31 @@ test('season playlist uses a CSS chevron rather than the old text caret glyph', 
   assert.doesNotMatch(mount, /ldd-film-playlist-chevron', '⌄'/);
   assert.match(css, /\.ldd-film-playlist-chevron\s*\{[^}]*border-right:[^}]*border-bottom:/s);
   assert.match(css, /\.ldd-film-playlist\[open\] \.ldd-film-playlist-chevron\s*\{[^}]*rotate\(225deg\)/);
+});
+
+
+test('teacher playlist picker is built from saved playlists and supports creating a new one', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /const playlistChoices = new Map\(\)/);
+  assert.match(editor, /playlistNameOf\(item\)/);
+  assert.match(editor, /const playlistSelect = \$el\('select', 'ldd-film-playlist-select'\)/);
+  assert.match(editor, /Tạo playlist mới/);
+  assert.match(editor, /const newPlaylistName = \$el\('input', 'ldd-film-new-playlist'\)/);
+  assert.match(editor, /playlist_name: playlistTarget\.name/);
+  assert.match(editor, /playlist_position: playlistTarget\.position/);
+  assert.match(editor, /nextPlaylistPosition\(name/);
+  assert.doesNotMatch(editor, /Tạo nhanh tập trong playlist Fresh Off the Boat Season 1/);
+  assert.doesNotMatch(editor, /episodePreset/);
+});
+
+test('teacher can move an existing video into or out of a playlist without editing its script', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /playlistSave\.addEventListener\('click'/);
+  assert.match(editor, /client\.from\('movie_lessons'\)[\s\S]*?playlist_name: target\.name,[\s\S]*?playlist_position: target\.position/);
+  assert.match(editor, /await refresh\(\)/);
+  assert.match(editor, /playlistSelect\.value = selected \? playlistNameOf\(selected\) : ''/);
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
+  assert.match(mount, /const playlistNameOf = item => safeText\(item\.playlist_name\)/);
+  assert.match(mount, /const playlistGroups = new Map\(\)/);
+  assert.match(mount, /members\.forEach\(item => drawCard\(item, contents\)\)/);
 });
