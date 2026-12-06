@@ -76,7 +76,9 @@ test('all YouTube videos without a verified script show source captions or a cle
 });
 
 test('fullscreen promotes only the player stage and stacks the conversation on phones', () => {
-  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen'));
+  assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-screen'));
+  assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-caption-panel'));
+  assert.ok(css.includes('.ldd-film-stage:fullscreen .ldd-film-caption-practice-list'));
   assert.ok(css.includes('grid-template-areas:"screen captions";'));
   assert.ok(css.includes('grid-template-areas:"screen" "captions";'));
   assert.ok(css.includes('#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list'));
