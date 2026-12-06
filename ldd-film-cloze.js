@@ -202,6 +202,177 @@
     } catch (_) { return null; }
   }
 
+  let movieThumbnailCorsPromise = null;
+
+  async function ensureMovieThumbnailCors() {
+    if (!movieThumbnailCorsPromise) {
+      movieThumbnailCorsPromise = (async () => {
+        const { data, error } = await client.functions.invoke('movie-thumbnail-service', {
+          body: { action: 'ensure-cors' }
+        });
+        if (error || !data?.ok) {
+          throw Error(data?.error || error?.message || 'Không thể bật quyền CORS cho CDN video.');
+        }
+        return data;
+      })().catch(error => {
+        movieThumbnailCorsPromise = null;
+        throw error;
+      });
+    }
+    return movieThumbnailCorsPromise;
+  }
+
+  function waitForVideoEvent(video, eventName, timeoutMs = 12000) {
+    return new Promise((resolve, reject) => {
+      let done = false;
+      const finish = (error) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        video.removeEventListener(eventName, onReady);
+        video.removeEventListener('error', onError);
+        if (error) reject(error);
+        else resolve();
+      };
+      const onReady = () => finish();
+      const onError = () => finish(Error('CDN không cho phép đọc video để tạo ảnh. Hãy kiểm tra CORS của B2.'));
+      const timer = setTimeout(() => finish(Error('Hết thời gian chờ video để cắt thumbnail.')), timeoutMs);
+      video.addEventListener(eventName, onReady, { once: true });
+      video.addEventListener('error', onError, { once: true });
+      if (eventName === 'loadedmetadata' && video.readyState >= 1) finish();
+      if (eventName === 'seeked' && !video.seeking) finish();
+    });
+  }
+
+  async function captureBestMp4Frame(videoUrl) {
+    await ensureMovieThumbnailCors();
+    const video = document.createElement('video');
+    video.crossOrigin = 'anonymous';
+    video.preload = 'auto';
+    video.muted = true;
+    video.playsInline = true;
+    video.setAttribute('aria-hidden', 'true');
+    video.style.cssText = 'position:fixed;left:-10000px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;';
+    document.body.appendChild(video);
+
+    try {
+      const source = new URL(videoUrl);
+      source.searchParams.set('_ldd_thumbnail_capture', '1');
+      const metadataReady = waitForVideoEvent(video, 'loadedmetadata', 20000);
+      video.src = source.href;
+      video.load();
+      await metadataReady;
+
+      const duration = Number(video.duration);
+      if (!Number.isFinite(duration) || duration < 3 || !video.videoWidth || !video.videoHeight)
+        throw Error('Video không có thông tin thời lượng hoặc kích thước hợp lệ.');
+
+      const ratios = [0.12, 0.27, 0.42, 0.57, 0.72, 0.86];
+      let best = null;
+      for (const ratio of ratios) {
+        const time = Math.min(duration - 0.75, Math.max(1, duration * ratio));
+        if (Math.abs(video.currentTime - time) > 0.15) {
+          const seeked = waitForVideoEvent(video, 'seeked', 12000);
+          video.currentTime = time;
+          await seeked;
+        }
+
+        const probe = document.createElement('canvas');
+        probe.width = 96;
+        probe.height = Math.max(1, Math.round(96 * video.videoHeight / video.videoWidth));
+        const probeContext = probe.getContext('2d', { willReadFrequently: true });
+        if (!probeContext) throw Error('Trình duyệt không hỗ trợ tạo thumbnail.');
+        probeContext.drawImage(video, 0, 0, probe.width, probe.height);
+        const pixels = probeContext.getImageData(0, 0, probe.width, probe.height).data;
+        let sum = 0, sumSquares = 0, count = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          const luma = pixels[i] * 0.2126 + pixels[i + 1] * 0.7152 + pixels[i + 2] * 0.0722;
+          sum += luma;
+          sumSquares += luma * luma;
+          count++;
+        }
+        const mean = sum / Math.max(1, count);
+        const variance = Math.max(0, sumSquares / Math.max(1, count) - mean * mean);
+        const contrast = Math.sqrt(variance);
+        const score = mean < 24 ? -1 : Math.min(mean, 210) * 0.45 + contrast * 1.15;
+        if (!best || score > best.score) best = { score, time };
+      }
+
+      if (!best || best.score < 28) throw Error('Không tìm được khung hình đủ sáng để làm thumbnail.');
+      if (Math.abs(video.currentTime - best.time) > 0.15) {
+        const seeked = waitForVideoEvent(video, 'seeked', 12000);
+        video.currentTime = best.time;
+        await seeked;
+      }
+
+      const scale = Math.min(1, 1280 / video.videoWidth, 720 / video.videoHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw Error('Trình duyệt không hỗ trợ canvas.');
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(file => file ? resolve(file) : reject(Error('Không xuất được ảnh thumbnail.')),
+          'image/jpeg', 0.84);
+      });
+      if (!blob || blob.size < 200 || blob.size > 4 * 1024 * 1024)
+        throw Error('Ảnh thumbnail không hợp lệ hoặc vượt 4 MB.');
+      return blob;
+    } catch (error) {
+      if (error?.name === 'SecurityError') {
+        throw Error('CDN chưa cho phép CORS. Hệ thống đã yêu cầu cấu hình B2; hãy thử lại sau khi cấu hình được áp dụng.');
+      }
+      throw error;
+    } finally {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video.remove();
+    }
+  }
+
+  async function generateFilmThumbnail(lesson) {
+    if (!client || !lesson?.id || !lesson?.video_url) throw Error('Thiếu thông tin video.');
+    const info = providerOf(lesson.video_url);
+    if (!info) throw Error('Link video không hợp lệ.');
+
+    if (info.provider === 'mp4') {
+      const blob = await captureBestMp4Frame(info.url);
+      const { data: auth, error: authError } = await client.auth.getSession();
+      const token = auth?.session?.access_token;
+      if (authError || !token) throw Error('Phiên đăng nhập đã hết hạn.');
+      const response = await fetch('https://' + PROJECT + '.supabase.co/functions/v1/movie-thumbnail-service', {
+        method: 'POST',
+        headers: {
+          apikey: KEY,
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'image/jpeg',
+          'x-ldd-action': 'upload-frame',
+          'x-ldd-lesson-id': String(lesson.id),
+          'x-ldd-video-url': encodeURIComponent(lesson.video_url)
+        },
+        body: blob
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result?.ok || !result?.thumbnail_url)
+        throw Error(result?.error || 'Không tải được thumbnail lên B2.');
+      return result.thumbnail_url;
+    }
+
+    const { data, error } = await client.functions.invoke('movie-thumbnail-service', {
+      body: {
+        action: 'from-url',
+        lesson_id: Number(lesson.id),
+        video_url: lesson.video_url
+      }
+    });
+    if (error || !data?.ok || !data?.thumbnail_url)
+      throw Error(data?.error || error?.message || 'Nguồn video chưa cung cấp được ảnh bìa.');
+    return data.thumbnail_url;
+  }
+
   function toSeconds(value) {
     const m = String(value || '').trim().match(/^(\d{1,2}:)?(\d{2}):(\d{2})[,.](\d{1,3})$/);
     if (!m) return NaN;
@@ -2108,6 +2279,23 @@
       'Chọn một playlist để gom các video cùng nhóm. Có thể tạo playlist trống trước khi thêm video. Chỉ xóa được playlist khi không còn video nào.'
     );
 
+    const thumbnailTools = $el('div', 'ldd-film-thumbnail-tools');
+    const thumbnailBackfill = button('Tạo thumbnail cho video cũ còn thiếu', 'ldd-film-thumbnail-backfill');
+    const thumbnailStatus = $el('p', 'ldd-film-editor-help ldd-film-thumbnail-status');
+    thumbnailStatus.setAttribute('role', 'status');
+    thumbnailStatus.setAttribute('aria-live', 'polite');
+    const countMissingThumbnails = () => editable.filter(item =>
+      item?.id && item?.video_url && !safeText(item.thumbnail_url)
+    ).length;
+    function syncThumbnailBackfill() {
+      const count = countMissingThumbnails();
+      thumbnailBackfill.hidden = count === 0;
+      thumbnailBackfill.textContent = 'Tạo thumbnail cho ' + count + ' video còn thiếu';
+    }
+    thumbnailTools.append(thumbnailBackfill, thumbnailStatus);
+    syncThumbnailBackfill();
+
+
     function syncPlaylistControls() {
       const selectedValue = playlistSelect.value;
       const creating = selectedValue === NEW_PLAYLIST_VALUE;
@@ -2650,6 +2838,45 @@
       }
     });
 
+    thumbnailBackfill.addEventListener('click', async () => {
+      const missing = editable.filter(item => item?.id && item?.video_url && !safeText(item.thumbnail_url));
+      if (!missing.length) {
+        syncThumbnailBackfill();
+        return;
+      }
+      thumbnailBackfill.disabled = true;
+      const failures = [];
+      let completed = 0;
+      try {
+        for (const item of missing) {
+          thumbnailStatus.textContent = 'Đang tạo thumbnail ' + (completed + 1) +
+            '/' + missing.length + ': ' + (item.title || 'Video');
+          try {
+            const thumbnailUrl = await generateFilmThumbnail(item);
+            item.thumbnail_url = thumbnailUrl;
+            completed++;
+            const panel = wrap.closest('#ldd-ent-movies-panel');
+            panel?.querySelectorAll('[data-film-id="' + String(item.id) + '"] .ldd-film-cover')
+              .forEach(node => {
+                const image = $el('img', 'ldd-ent-thumb-image');
+                image.src = thumbnailUrl;
+                image.loading = 'lazy';
+                image.decoding = 'async';
+                image.alt = 'Ảnh bìa ' + (item.title || 'video');
+                node.replaceChildren(image);
+              });
+          } catch (error) {
+            failures.push((item.title || 'Video') + ': ' + (error.message || 'Lỗi tạo ảnh'));
+          }
+        }
+        thumbnailStatus.textContent = completed + '/' + missing.length + ' video đã có thumbnail.' +
+          (failures.length ? ' Chưa tạo được: ' + failures.slice(0, 3).join(' · ') : '');
+        syncThumbnailBackfill();
+      } finally {
+        thumbnailBackfill.disabled = false;
+      }
+    });
+
     playlistDelete.addEventListener('click', async () => {
       const name = safeText(playlistSelect.value);
       if (!name || name === NEW_PLAYLIST_VALUE) return;
@@ -2820,26 +3047,43 @@
         if (userError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
           throw Error('Chỉ giáo viên được thêm video và script.');
         await fillMissingViFocus(withTranslations);
-        const { error } = existing.value
+        const savedResult = existing.value
           ? await client.from('movie_lessons').update({
               title: title.value.trim(),
               segments: withTranslations,
               playlist_name: playlistTarget.name,
               playlist_position: playlistTarget.position
             }).eq('id', Number(existing.value)).eq('video_url', info.url)
+              .select('id,title,video_url,provider,thumbnail_url').single()
           : await client.from('movie_lessons').insert({
               title: title.value.trim(),
               video_url: info.url,
               provider: info.provider,
-              thumbnail_url: info.thumbnail || null,
+              thumbnail_url: null,
               segments: withTranslations,
               created_by: auth.user.id,
               playlist_name: playlistTarget.name,
               playlist_position: playlistTarget.position
-            });
-        if (error) throw error;
+            }).select('id,title,video_url,provider,thumbnail_url').single();
+        if (savedResult.error || !savedResult.data)
+          throw savedResult.error || Error('Không lưu được video.');
+        const savedLesson = savedResult.data;
+        notice.textContent = 'Đã lưu video. Đang tạo thumbnail tự động…';
+        if (!savedLesson.thumbnail_url) {
+          try {
+            const thumbnailUrl = await generateFilmThumbnail(savedLesson);
+            savedLesson.thumbnail_url = thumbnailUrl;
+            thumbnailStatus.textContent = 'Đã tạo thumbnail cho “' + (savedLesson.title || 'video') + '”.';
+          } catch (thumbnailError) {
+            thumbnailStatus.textContent = 'Video đã lưu nhưng chưa tạo được thumbnail: ' +
+              (thumbnailError.message || 'Lỗi tạo ảnh') + '. Có thể thử lại bằng nút tạo thumbnail cho video còn thiếu.';
+          }
+        }
         notice.textContent = 'Đã lưu trên website.';
         await refresh();
+      } catch (error) {
+        notice.textContent = 'Không lưu được: ' + (error.message || 'Lỗi mạng');
+      } finally { save.disabled = false; }
       } catch (error) {
         notice.textContent = 'Không lưu được: ' + (error.message || 'Lỗi mạng');
       } finally { save.disabled = false; }
@@ -2866,7 +3110,7 @@
       playlistHelp, newPlaylistWrap, playlistSave, playlistDelete, playlistStatus,
       titleLabel, titleRow, titleNotice, scriptDetails
     );
-    wrap.append(toggle, form);
+    wrap.append(toggle, thumbnailTools, form);
     return {
       openFor(lessonId, focusTitle = false) {
         const selectedId = String(lessonId);
