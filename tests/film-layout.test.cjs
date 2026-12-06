@@ -587,7 +587,7 @@ test('playlists are first-class records and can only be deleted while empty', ()
   assert.match(editor, /if \(count > 0\) \{[\s\S]*?Không thể xóa playlist/);
   assert.match(editor, /client\.from\('movie_playlists'\)[\s\S]*?\.delete\(\)\.eq\('name', name\)/);
   assert.match(editor, /Chỉ giảng viên mới được xóa playlist/);
-  const migration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261206021500_movie_playlist_catalog_empty_playlist_lifecycle.sql'), 'utf8');
+  const migration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261206021350_movie_playlist_catalog_empty_playlist_lifecycle.sql'), 'utf8');
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /movie_playlists_teacher_delete_empty/);
   assert.match(migration, /not exists\s*\([\s\S]*?public\.movie_lessons/s);
