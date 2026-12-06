@@ -389,6 +389,18 @@ test('MP4 autoplay blocking shows a tap-to-play control inside the video and res
   assert.match(css, /\.ldd-film-screen \.ldd-film-autoplay-fallback\s*\{/);
 });
 
+test('transcript render failures preserve a working player and still show all saved dialogue lines', () => {
+  const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
+  assert.match(watch, /const renderTranscriptFallback = error => \{/);
+  assert.match(watch, /entries\.forEach\(\(\{cue\}, displayIndex\) => \{/);
+  assert.match(watch, /replace\(\/\\\{\[\^\{\}\\\]\+\\\}\/g, '_____’\)/);
+  assert.match(watch, /let playerReady = false;/);
+  assert.match(watch, /usePlayer\(adapter\);\s*playerReady = true;/);
+  assert.match(watch, /if \(!playerReady\) fallbackVideo\(\);[\s\S]*?if \(hasScript\) \{\s*renderTranscriptFallback\(error\);/);
+  assert.doesNotMatch(watch.slice(watch.indexOf('} catch (error) {'), watch.indexOf('if (seq === generation) {')),
+    /fallbackVideo\(\);\s*showPlaybackError\(hasScript/);
+});
+
 test('video loading overlay stays visible until the provider is ready', () => {
   assert.match(js, /function createPlayerLoading\(container, heading, detail\)/);
   const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
@@ -421,7 +433,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-fullscreen-inline-layout4/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-fullscreen-inline-layout4/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-fullscreen-inline-layout4/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-transcript-fallback1/);
 });
 
 
