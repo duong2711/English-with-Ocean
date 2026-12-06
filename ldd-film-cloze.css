@@ -1395,3 +1395,22 @@
     width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:9px!important;
   }
 }
+
+
+/* Promote the Entertainment tab, not the player stage, to the browser top layer.
+   Keeping the tab as the fullscreen ancestor preserves all tab-scoped dialogue styles. */
+#tab-giai-tri:fullscreen{
+  position:fixed!important;inset:0!important;
+  display:block!important;
+  width:100vw!important;height:100dvh!important;
+  max-width:none!important;max-height:none!important;
+  min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  background:#050a12!important;
+}
+#tab-giai-tri:fullscreen .ldd-film-stage.is-focus-fullscreen{
+  position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  margin:0!important;
+}
