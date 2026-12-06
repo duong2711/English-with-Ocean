@@ -2041,13 +2041,26 @@
     };
     const fallbackVideo = () => {
       screen.replaceChildren();
+      const loading = createPlayerLoading(
+        screen,
+        'Đang tải video…',
+        parsed.provider === 'fsonline' ? 'Đang kết nối trình phát FSOnline' :
+          parsed.provider === 'bilibili' ? 'Đang kết nối trình phát Bilibili' :
+          'Đang nhận dữ liệu video'
+      );
       if (parsed.provider === 'mp4') {
         const video = $el('video', 'ldd-film-video');
         video.controls = true;
         video.playsInline = true;
         video.preload = 'auto';
         video.autoplay = true;
+        video.addEventListener('loadeddata', loading.hide);
+        video.addEventListener('canplay', loading.hide);
+        video.addEventListener('playing', loading.hide);
+        video.addEventListener('waiting', () => loading.show('Đang tải video…', 'Đang nạp thêm dữ liệu'));
+        video.addEventListener('stalled', () => loading.show('Đang tải video…', 'Kết nối video đang chậm'));
         video.addEventListener('error', () => {
+          loading.hide();
           const mediaError = video.error;
           const code = Number(mediaError?.code) || 0;
           const reason = code === 2 ? 'lỗi mạng' :
@@ -2065,9 +2078,10 @@
         screen.append(video);
         video.play().catch(() => {
           // The native play control remains available if the browser blocks it.
+          loading.hide();
           showPlaybackError('Trình duyệt yêu cầu chạm Phát để bắt đầu video.');
         });
-        playerCleanup = () => { video.pause(); video.removeAttribute('src'); video.load(); };
+        playerCleanup = () => { loading.destroy(); video.pause(); video.removeAttribute('src'); video.load(); };
       } else if (parsed.provider === 'fsonline') {
         // The third-party page is isolated: no top navigation or pop-up windows.
         // It remains view-only because cross-origin playback time is inaccessible.
@@ -2080,9 +2094,14 @@
         // blocking popups and top-level navigation inside the LDD frame.
         iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
         iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+        iframe.addEventListener('load', loading.hide, { once:true });
+        iframe.addEventListener('error', () => {
+          loading.hide();
+          showPlaybackError('Không kết nối được trình phát FSOnline. Hãy thử tải lại video.');
+        }, { once:true });
         iframe.src = parsed.url;
         screen.append(iframe);
-        playerCleanup = () => { iframe.removeAttribute('src'); };
+        playerCleanup = () => { loading.destroy(); iframe.removeAttribute('src'); };
       } else if (parsed.provider === 'bilibili') {
         if (parsed.platform === 'bilibili-tv') {
           // Bilibili TV's share URL is a full Vue app page, not a standalone
@@ -2093,6 +2112,7 @@
             $el('strong', '', 'Bilibili TV'),
             $el('p', '', 'LDD chưa lấy được luồng DASH để phát video này. Hãy kiểm tra lại đường dẫn nguồn đã lưu hoặc thử lại sau.')
           );
+          loading.destroy();
           screen.append(note);
           playerCleanup = () => note.remove();
         } else {
@@ -2103,9 +2123,14 @@
           iframe.allowFullscreen = true;
           iframe.referrerPolicy = 'strict-origin-when-cross-origin';
           iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          iframe.addEventListener('load', loading.hide, { once:true });
+          iframe.addEventListener('error', () => {
+            loading.hide();
+            showPlaybackError('Không kết nối được trình phát Bilibili. Hãy thử tải lại video.');
+          }, { once:true });
           iframe.src = parsed.embedUrl;
           screen.append(iframe);
-          playerCleanup = () => { iframe.removeAttribute('src'); };
+          playerCleanup = () => { loading.destroy(); iframe.removeAttribute('src'); };
         }
       } else {
         const iframe = $el('iframe', 'ldd-film-video');
@@ -2114,11 +2139,16 @@
         iframe.allowFullscreen = true;
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
         iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.addEventListener('load', loading.hide, { once:true });
+        iframe.addEventListener('error', () => {
+          loading.hide();
+          showPlaybackError('Không kết nối được trình phát video. Hãy thử lại sau.');
+        }, { once:true });
         iframe.src = parsed.provider === 'youtube'
           ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(parsed.videoId) + '?rel=0&cc_load_policy=0&controls=0&fs=0&disablekb=1&iv_load_policy=3&playsinline=1'
           : 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(parsed.url) + '&show_text=false';
         screen.append(iframe);
-        playerCleanup = () => { iframe.removeAttribute('src'); };
+        playerCleanup = () => { loading.destroy(); iframe.removeAttribute('src'); };
       }
       cleanup = () => { observer?.disconnect(); playerCleanup(); };
     };
