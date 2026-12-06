@@ -1443,13 +1443,12 @@
               const oldAnswers = blanksIn(latestSegments[idx].text);
               const changedAnswers = JSON.stringify(oldAnswers) !== JSON.stringify(newAnswers);
               if (changedAnswers) {
-                const { count: attempts, error: attemptsError } = await client
-                  .from('movie_cloze_progress')
-                  .select('movie_id', { count: 'exact', head: true })
-                  .eq('movie_id', lesson.id)
-                  .eq('segment_index', idx);
-                if (attemptsError) throw attemptsError;
-                if (Number(attempts || 0) > 0)
+                const { data: hasProgress, error: progressError } = await client.rpc(
+                  'movie_cloze_segment_has_progress',
+                  { p_movie_id: lesson.id, p_segment_index: idx }
+                );
+                if (progressError) throw progressError;
+                if (hasProgress)
                   throw Error('Học viên đã làm câu này. Bạn vẫn có thể chỉnh timestamp và lời thoại, nhưng không thể đổi đáp án ô trống đã được chấm.');
               }
 
