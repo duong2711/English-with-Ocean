@@ -634,3 +634,28 @@ test('thumbnail backfill is limited to saved videos that do not already have an 
   assert.match(editor, /for \(const item of missing\)/);
   assert.match(editor, /item\.thumbnail_url = thumbnailUrl/);
 });
+
+
+test('teacher loads the unmasked source and can edit dialogue plus timestamps inline without confirmation', () => {
+  const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(mount, /select\('segments'\)/);
+  assert.match(mount, /playerLesson = \{[\s\S]*?segments: Array\.isArray\(source\.segments\)/);
+  assert.match(exercise, /if \(teacherPreview\) \{[\s\S]*?Sửa câu/);
+  assert.match(exercise, /HH:MM:SS,mmm/);
+  assert.match(exercise, /formatEditableTime\(Number\(cue\.start\)\)/);
+  assert.match(exercise, /formatEditableTime\(Number\(cue\.end\)\)/);
+  assert.match(exercise, /client\.from\('movie_lessons'\)[\s\S]*?\.update\(\{ segments: latestSegments \}\)/);
+  assert.match(exercise, /client\.from\('movie_cloze_progress'\)[\s\S]*?\.eq\('segment_index', idx\)/);
+  assert.match(exercise, /Đã lưu ngay vào script đang xuất bản/);
+  assert.match(exercise, /Không thể đổi đáp án ô trống đã được chấm/);
+  assert.doesNotMatch(exercise, /window\.confirm\(/);
+});
+
+test('teacher preview shows answer words and hides student answer controls', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /if \(teacherPreview\) \{[\s\S]*?ldd-film-teacher-answer/);
+  assert.match(exercise, /actionRow\.hidden = teacherPreview/);
+  assert.match(exercise, /feedback\.hidden = teacherPreview/);
+  assert.match(exercise, /Chế độ giáo viên/);
+});
