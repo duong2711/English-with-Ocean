@@ -1,0 +1,82 @@
+/* LDD English: clear transient interface state when an account signs out. */
+(function () {
+  'use strict';
+  const account = document.getElementById('account-area');
+  if (!account || window.__lddLogoutResetInstalled) return;
+  window.__lddLogoutResetInstalled = true;
+  let hadSignedInView = false;
+  let done = false;
+
+  function readUserId() {
+    const key = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
+    for (const store of [window.localStorage, window.sessionStorage]) {
+      try {
+        const value = JSON.parse(store.getItem(key) || 'null');
+        const session = value && value.access_token ? value :
+          value && value.currentSession && value.currentSession.access_token ? value.currentSession :
+          value && value.session && value.session.access_token ? value.session :
+          Array.isArray(value) ? value[0] : null;
+        if (session && session.user && session.user.id) return String(session.user.id);
+      } catch (_) {}
+    }
+    return '';
+  }
+
+  function visible() {
+    return getComputedStyle(account).display !== 'none' && account.getClientRects().length > 0;
+  }
+
+  function resetTransientUI() {
+    if (done) return;
+    done = true;
+    try { localStorage.removeItem('ldd_active_main_tab'); } catch (_) {}
+    try { localStorage.removeItem('ldd_active_ipa_subtab'); } catch (_) {}
+    try { sessionStorage.removeItem('ldd_last_reading_position_v4'); } catch (_) {}
+
+    document.body.removeAttribute('data-ldd-web-skin');
+    document.querySelectorAll('.header-tab-dropdown.open').forEach(node => node.classList.remove('open'));
+    const menu = document.getElementById('account-menu');
+    if (menu) {
+      menu.classList.remove('open', 'active');
+      menu.setAttribute('aria-hidden', 'true');
+    }
+    ['profile-modal','avatar-crop-modal','create-student-account-modal',
+     'vocab-weekly-test-overlay','kid-topic-complete-modal','kid-stage-hint-modal',
+     'word-lookup-popup','about-gallery-lightbox'].forEach(id => {
+      const node = document.getElementById(id);
+      if (node) node.style.display = 'none';
+    });
+    const banner = document.getElementById('impersonation-banner');
+    if (banner) banner.style.display = 'none';
+    document.querySelectorAll('audio,video').forEach(media => {
+      try { media.pause(); } catch (_) {}
+    });
+
+    document.querySelectorAll('.main-tab-btn.active,.main-tab-content.active')
+      .forEach(node => node.classList.remove('active'));
+    const panel = document.getElementById('tab-phien-am');
+    const button = document.querySelector('.main-tab-btn[data-main-target="tab-phien-am"]');
+    if (panel) panel.classList.add('active');
+    if (button) button.classList.add('active');
+
+    window.dispatchEvent(new CustomEvent('ldd:account-logout-reset'));
+  }
+
+  function check() {
+    const hasSession = !!readUserId();
+    const isVisible = visible();
+    if (hasSession && isVisible) {
+      hadSignedInView = true;
+      done = false;
+      return;
+    }
+    if (hadSignedInView && !hasSession && !isVisible) resetTransientUI();
+  }
+
+  new MutationObserver(check).observe(account, {
+    attributes: true,
+    attributeFilter: ['style','class','hidden']
+  });
+  window.addEventListener('storage', check);
+  setTimeout(check, 0);
+})();
