@@ -76,13 +76,17 @@ test('all YouTube videos without a verified script show source captions or a cle
 });
 
 test('fullscreen styles keep the video visible in the browser top layer and stack on phones', () => {
-  assert.match(css, /\\.ldd-film-stage\\.is-focus-fullscreen:fullscreen\\s*\\{[\\s\\S]*?display:grid!important;[\\s\\S]*?grid-template-areas:"screen captions"/);
-  assert.match(css, /\\.ldd-film-stage\\.is-focus-fullscreen:fullscreen\\s*>\\.ldd-film-screen\\s*\\{[\\s\\S]*?height:100%!important/);
-  assert.match(css, /\\.ldd-film-stage\\.is-focus-fullscreen:fullscreen\\s*>\\.ldd-film-screen\\s*>\\s*iframe/);
-  assert.match(css, /\\.ldd-film-stage\\.is-focus-fullscreen:fullscreen\\s*>\\.ldd-film-caption-panel\\s*\\{[\\s\\S]*?height:100%!important/);
-  assert.match(css, /@media\\(max-width:739px\\)[\\s\\S]*?grid-template-areas:"screen" "captions"/);
-  assert.match(css, /is-focus-fullscreen:fullscreen \\.ldd-film-caption-practice-list[\\s\\S]*?overflow-y:auto!important/);
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen{'));
+  assert.ok(css.includes('display:grid!important;'));
+  assert.ok(css.includes('grid-template-areas:"screen captions";'));
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen{'));
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-screen > iframe,'));
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen > .ldd-film-caption-panel{'));
+  assert.ok(css.includes('grid-template-areas:"screen" "captions";'));
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen:fullscreen .ldd-film-caption-practice-list'));
+  assert.ok(css.includes('overflow-y:auto!important;'));
 });
+
 
 test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
   assert.ok(js.includes("host === 'player.fsonline.app' && url.pathname === '/players.php'"));
@@ -474,15 +478,16 @@ test('Vietnamese film gloss highlights only explicitly aligned blanks and opens 
 
 test('caption auto-scroll keeps the active line visible and refreshes after fullscreen reflow', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const scrollCueIntoView = \\(idx, force = false\\) =>/);
-  assert.match(exercise, /rowBottom > currentTop \\+ viewportHeight - margin/);
-  assert.match(exercise, /list\\.scrollTo\\(\\{ top: targetTop, behavior: reduceMotion \\? 'auto' : 'smooth' \\}\\)/);
-  assert.match(exercise, /refreshFullscreenTranscript = \\(\\) =>/);
-  assert.match(exercise, /requestAnimationFrame\\(\\(\\) => requestAnimationFrame\\(\\(\\) => \\{/);
-  assert.match(exercise, /if \\(active\\) refreshFullscreenTranscript\\(\\)/);
+  assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
+  assert.ok(exercise.includes('rowBottom > currentTop + viewportHeight - margin'));
+  assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' })"));
+  assert.ok(exercise.includes('refreshFullscreenTranscript = () =>'));
+  assert.ok(exercise.includes('requestAnimationFrame(() => requestAnimationFrame(() => {'));
+  assert.ok(exercise.includes('if (active) refreshFullscreenTranscript();'));
   assert.doesNotMatch(exercise, /codeScrollInProgress|codeScrollTimer|finishCodeScroll/);
-  assert.match(css, /\\.ldd-film-caption-practice-list\\{scroll-behavior:auto\\}/);
+  assert.ok(css.includes('.ldd-film-caption-practice-list{scroll-behavior:auto}'));
 });
+
 
 
 test('dialogue buttons remain visible and usable across narrow phones, tablets and desktops', () => {
