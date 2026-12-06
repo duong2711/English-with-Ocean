@@ -351,9 +351,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-playlist-manager-empty-delete1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-playlist-manager-empty-delete1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-playlist-manager-empty-delete1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-automatic-film-thumbnails1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-automatic-film-thumbnails1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-automatic-film-thumbnails1/);
 });
 
 
@@ -601,4 +601,33 @@ test('teacher can create an empty playlist before adding any videos', () => {
   assert.match(editor, /Đã tạo playlist trống/);
   assert.match(editor, /playlistCatalog\.push\(data\)/);
   assert.match(editor, /Tạo playlist/);
+});
+
+
+test('automatic thumbnails use B2 CORS, frame capture and the secure movie thumbnail service', () => {
+  const edge = fs.readFileSync(path.resolve(__dirname, '../supabase/functions/movie-thumbnail-service/index.ts'), 'utf8');
+  assert.match(js, /async function ensureMovieThumbnailCors\(\)/);
+  assert.match(js, /async function captureBestMp4Frame\(videoUrl\)/);
+  assert.match(js, /video\.crossOrigin = 'anonymous'/);
+  assert.match(js, /_ldd_thumbnail_capture/);
+  assert.match(js, /async function generateFilmThumbnail\(lesson\)/);
+  assert.match(js, /client\.functions\.invoke\('movie-thumbnail-service'/);
+  assert.match(js, /Tạo thumbnail cho video cũ còn thiếu/);
+  assert.match(js, /thumbnail_url: null/);
+  assert.match(edge, /b2_update_bucket/);
+  assert.match(edge, /b2_download_file_by_name/);
+  assert.match(edge, /writeBuckets/);
+  assert.match(edge, /movie-thumbnails\//);
+  assert.match(edge, /x-ldd-action.*upload-frame/);
+  assert.match(edge, /movie_lessons/);
+  assert.match(edge, /lddbaiu@gmail\.com/);
+});
+
+test('thumbnail backfill is limited to saved videos that do not already have an image', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /const countMissingThumbnails = \(\) => editable\.filter/);
+  assert.match(editor, /!safeText\(item\.thumbnail_url\)/);
+  assert.match(editor, /const missing = editable\.filter/);
+  assert.match(editor, /for \(const item of missing\)/);
+  assert.match(editor, /item\.thumbnail_url = thumbnailUrl/);
 });
