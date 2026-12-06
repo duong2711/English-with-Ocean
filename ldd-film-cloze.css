@@ -15,7 +15,6 @@
   transition:opacity .22s ease,visibility .22s ease;
 }
 #tab-giai-tri .ldd-film-loading.is-hidden{opacity:0;visibility:hidden}
-#tab-giai-trai .ldd-film-loading-spinner,
 #tab-giai-tri .ldd-film-loading-spinner{
   display:block;width:42px;height:42px;flex:0 0 auto;border-radius:50%;
   border:3px solid rgba(255,255,255,.22);border-top-color:#8fb1ff;
