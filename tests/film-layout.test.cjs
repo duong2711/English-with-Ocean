@@ -179,7 +179,7 @@ test('film autoplays from zero and pauses only after the first unanswered cloze 
   assert.match(exercise, /else if \(finished\) \{/);
   assert.match(exercise, /const unansweredGate = index === gateIndex && !isComplete\(index\);\s*heardGate = unansweredGate;\s*waitingForAnswer = unansweredGate;/);
   assert.match(exercise, /try \{ adapter\.seek\(0\); adapter\.play\(\); \}/);
-  assert.match(exercise, /adapter\.seek\(replayStartTime\);\s*adapter\.play\(\);/);
+  assert.match(exercise, /adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   assert.match(exercise, /check\.disabled = hint\.disabled = !enabled \|\| !heardGate;/);
   assert.match(exercise, /if \(!heardGate\) \{/);
   assert.match(exercise, /if \(data\?\.status === 'wrong'\) \{/);
@@ -209,9 +209,9 @@ test('a completed answer leaves playback stopped until the learner selects the n
   assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.match(exercise, /items\[activeIndex\]\.item\.classList\.add\('is-current'\)/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\)/);
-  assert.match(exercise, /playCue = idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);\s*adapter\.play\(\);/);
+  assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   // Only the inner transcript scrolls, never the window or video.
-  const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = idx => {'));
+  const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = async idx => {'));
   assert.doesNotMatch(show, /scrollIntoView\(|window\.scrollTo\(|document\.scrollTop/);
 });
 
@@ -290,7 +290,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields \}\);/);
   assert.match(exercise, /row\.next\.disabled = locked \|\| idx !== stoppedCueIndex/);
   assert.match(exercise, /row\.previous\.disabled = locked \|\| idx === 0;/);
-  assert.match(exercise, /playCue = idx => \{/);
+  assert.match(exercise, /playCue = async idx => \{/);
   assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && idx > gateIndex\) return;/);
   assert.match(css, /\.ldd-film-caption-play-controls\s*\{[^}]*display:flex;[^}]*gap:6px;/s);
   assert.match(css, /\.ldd-film-caption-previous\s*\{[^}]*white-space:nowrap;/s);
@@ -305,12 +305,12 @@ test('teacher can replay any subtitle while students remain gated in order', () 
   assert.match(standalone, /async function openStandalone\(lesson, wrap, teacherPreview = false\)/);
   assert.match(standalone, /renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
   assert.match(exercise, /const locked = !teacherPreview && gateIndex >= 0 && idx > gateIndex;/);
-  assert.match(exercise, /row\.seek\.disabled = locked;/);
+  assert.match(exercise, /row\.seek\.disabled = locked \|\| seekingForPlayback;/);
   assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && idx > gateIndex\) return;/);
   assert.match(exercise, /const enabled = idx === gateIndex;/);
   assert.match(exercise, /if \(busy \|\| answers\.has\(field\.key\) \|\| idx !== gateIndex\) return;/);
   assert.match(exercise, /const unansweredGate = index === gateIndex && !isComplete\(index\);/);
-  assert.match(exercise, /adapter\.pause\(\);\s*adapter\.seek\((?:replayStartOf\(idx\)|replayStartTime)\);\s*adapter\.play\(\);/);
+  assert.match(exercise, /adapter\.pause\(\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
 });
 
 test('learner transcripts sort by timestamp while preserving original indices for saved answers and grading', () => {
@@ -456,7 +456,7 @@ test('season playlists keep their ordered clips together without breaking standa
 test('replaying completed film cues continues through answered blanks to the next unfinished cue', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
-  assert.match(exercise, /playCue = idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);\s*adapter\.play\(\);/);
+  assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   assert.match(exercise, /replayStartTime = replayStartOf\(idx\);/);
   assert.match(exercise, /const reachedReplayEnd = \(idx, time\) => \{/);
   assert.match(exercise, /else if \(waitingForNext \|\| waitingForAnswer\) \{/);
@@ -465,7 +465,7 @@ test('replaying completed film cues continues through answered blanks to the nex
 test('YouTube Câu sau resumes from the previous stop through the next cue while replay and previous still seek', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playNextCue\(idx \+ 1\);/);
-  assert.match(exercise, /playNextCue = idx => \{[\s\S]*?providerOf\(lesson\.video_url\)\?\.provider === 'youtube'[\s\S]*?replayStartTime = Math\.max\(0, currentTime\);[\s\S]*?adapter\.play\(\);/);
+  assert.match(exercise, /playNextCue = async idx => \{[\s\S]*?providerOf\(lesson\.video_url\)\?\.provider === 'youtube'[\s\S]*?replayStartTime = Math\.max\(0, currentTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   assert.match(exercise, /playCue = idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);\s*adapter\.play\(\);/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\);/);
   assert.match(exercise, /previous\.addEventListener\('click', \(\) => \{\s*if \(idx > 0\) playCue\(idx - 1\);/);
@@ -503,7 +503,7 @@ test('film replay adapts its lead-in and tail to nearby captions without changin
 test('film replay keeps long-gap context and trims padding to 0.3–0.4 seconds for short gaps', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const helperStart = exercise.indexOf('    const CUE_PADDING_SECONDS = 1;');
-  const helperEnd = exercise.indexOf('    playCue = idx => {', helperStart);
+  const helperEnd = exercise.indexOf('    playCue = async idx => {', helperStart);
   assert.ok(helperStart >= 0 && helperEnd > helperStart);
   const makeHelpers = new Function('items', 'adapter', 'gateIndex', 'resumeAt',
     exercise.slice(helperStart, helperEnd) +
