@@ -240,7 +240,6 @@
       video.addEventListener(eventName, onReady, { once: true });
       video.addEventListener('error', onError, { once: true });
       if (eventName === 'loadedmetadata' && video.readyState >= 1) finish();
-      if (eventName === 'seeked' && !video.seeking) finish();
     });
   }
 
@@ -2856,7 +2855,7 @@
             item.thumbnail_url = thumbnailUrl;
             completed++;
             const panel = wrap.closest('#ldd-ent-movies-panel');
-            panel?.querySelectorAll('[data-film-id="' + String(item.id) + '"] .ldd-film-cover')
+            panel?.querySelectorAll('[data-film-id="' + String(item.id) + '"] .ldd-ent-film-cover')
               .forEach(node => {
                 const image = $el('img', 'ldd-ent-thumb-image');
                 image.src = thumbnailUrl;
