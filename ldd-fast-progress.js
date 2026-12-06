@@ -133,6 +133,24 @@
         return Number(tools.expectedStage1BlankCount(pod)) || 0;
     }
 
+    // Count unique Stage 1 answer cells from the rows already loaded for
+    // this account. Keep the count local; never call an undefined global helper.
+    function podcastSavedCount(podcastId) {
+        const id = String(podcastId || '');
+        if (!id) return 0;
+        const savedCells = new Set();
+        (Array.isArray(podcastProgress) ? podcastProgress : []).forEach(function (row) {
+            if (String(row.podcast_id) !== id) return;
+            if (Number(row.stage == null ? 1 : row.stage) !== 1) return;
+            const segmentIndex = Number(row.segment_index);
+            const blankIndex = Number(row.blank_index);
+            if (!Number.isInteger(segmentIndex) || segmentIndex < 0 ||
+                !Number.isInteger(blankIndex) || blankIndex < 0) return;
+            savedCells.add(segmentIndex + ':' + blankIndex);
+        });
+        return savedCells.size;
+    }
+
     function isPodcastComplete(pod) {
         const id = String(pod && pod.id || '');
         if (!id) return false;
