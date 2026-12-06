@@ -1315,6 +1315,7 @@
     let replayStartTime = NaN;
     let updateRowStates = () => {};
     let playCue = () => {};
+    let playNextCue = () => {};
     let showCue = () => {};
     const progressRow = $el('div', 'ldd-film-caption-progress-row');
     const tally = $el('p', 'ldd-film-caption-progress');
@@ -1514,7 +1515,7 @@
       next.setAttribute('aria-label', 'Phát câu tiếp theo sau câu ' + (idx + 1));
       next.disabled = true;
       next.addEventListener('click', () => {
-        if (stoppedCueIndex === idx && waitingForNext) playCue(idx + 1);
+        if (stoppedCueIndex === idx && waitingForNext) playNextCue(idx + 1);
       });
       const number = $el('span', 'ldd-film-caption-number', 'Câu ' + (idx + 1));
       const playControls = $el('div', 'ldd-film-caption-play-controls');
@@ -1973,6 +1974,43 @@
       } catch (_) {
         playbackIndex = -1;
         state.textContent = 'Không phát lại được câu này. Hãy thử lại.';
+        updateRowStates();
+      }
+    };
+    // YouTube's Câu sau resumes from the exact point where the previous
+    // dialogue stopped. Unlike Nghe lại / Câu trước, it must not seek back
+    // to the replay lead-in; the existing timer then stops at this cue's end.
+    playNextCue = idx => {
+      if (seq !== generation || idx < 0 || idx >= items.length) return;
+      if (!teacherPreview && gateIndex >= 0 && idx > gateIndex) return;
+      const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
+      if (!isYouTube) {
+        playCue(idx);
+        return;
+      }
+      const currentTime = Number(adapter.getTime?.());
+      if (!Number.isFinite(currentTime) || currentTime >= replayEndOf(idx)) {
+        playCue(idx);
+        return;
+      }
+      replayStartTime = Math.max(0, currentTime);
+      playbackIndex = idx;
+      stoppedCueIndex = -1;
+      waitingForNext = false;
+      waitingForAnswer = false;
+      heardGate = false;
+      seekPendingUntil = Date.now() + 1200;
+      updateRowStates();
+      showCue(idx);
+      try {
+        // The player is already paused at the previous cue's boundary.
+        // Resume without pause()/seek() so YouTube keeps natural continuity.
+        adapter.play();
+        state.textContent = 'Đang phát tiếp câu ' + (idx + 1) +
+          '. Video sẽ dừng ở cuối câu để bạn tự chuyển tiếp.';
+      } catch (_) {
+        playbackIndex = -1;
+        state.textContent = 'Không tiếp tục phát được câu này. Hãy thử lại.';
         updateRowStates();
       }
     };
