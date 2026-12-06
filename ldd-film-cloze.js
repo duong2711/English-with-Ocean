@@ -1344,6 +1344,82 @@
     const fullscreenButton = button('⛶ Toàn màn hình', 'ldd-film-fullscreen-toggle');
     fullscreenButton.setAttribute('aria-label', 'Bật chế độ toàn màn hình chỉ hiển thị video và hội thoại');
     fullscreenButton.setAttribute('aria-pressed', 'false');
+    let fullscreenInlineStyleSnapshot = null;
+    const applyFullscreenInlineLayout = active => {
+      const media = screen ? Array.from(screen.querySelectorAll('iframe,video,.ldd-film-video')) : [];
+      const lists = captionPanel
+        ? Array.from(captionPanel.querySelectorAll('.ldd-film-caption-list,.ldd-film-caption-practice-list'))
+        : [];
+      const progress = captionPanel?.querySelector('.ldd-film-caption-progress-row');
+      const elements = [stage, screen, ...media, captionPanel, ...lists, progress].filter(Boolean);
+
+      if (!active) {
+        if (fullscreenInlineStyleSnapshot) {
+          for (const [element, previousStyle] of fullscreenInlineStyleSnapshot) {
+            if (previousStyle === null) element.removeAttribute('style');
+            else element.setAttribute('style', previousStyle);
+          }
+          fullscreenInlineStyleSnapshot = null;
+        }
+        return;
+      }
+
+      if (!fullscreenInlineStyleSnapshot) {
+        fullscreenInlineStyleSnapshot = new Map(
+          elements.map(element => [element, element.getAttribute('style')])
+        );
+      }
+      const set = (element, values) => {
+        if (!element) return;
+        for (const [property, value] of Object.entries(values))
+          element.style.setProperty(property, value, 'important');
+      };
+      const mobile = window.matchMedia?.('(max-width: 739px)').matches === true;
+
+      set(stage, {
+        position: 'fixed', inset: '0', zIndex: '2147483000',
+        display: 'grid', width: '100vw', maxWidth: 'none',
+        height: '100vh', 'min-height': '100vh', 'max-height': '100vh',
+        'box-sizing': 'border-box', margin: '0',
+        padding: mobile ? '8px' : '12px',
+        gap: mobile ? '8px' : '12px',
+        'grid-template-columns': mobile ? 'minmax(0, 1fr)' : 'minmax(0, 1.45fr) minmax(260px, .9fr)',
+        'grid-template-rows': mobile ? 'minmax(0, 40dvh) minmax(0, 1fr)' : 'minmax(0, 1fr)',
+        'grid-template-areas': mobile ? '"screen" "captions"' : '"screen captions"',
+        'align-items': 'stretch', 'justify-items': 'stretch',
+        'overflow': 'hidden', 'background': '#050a12'
+      });
+      set(screen, {
+        'grid-area': 'screen', position: 'relative', display: 'block',
+        width: '100%', height: '100%', 'min-width': '0', 'min-height': '0',
+        'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto',
+        margin: '0', overflow: 'hidden', 'box-sizing': 'border-box'
+      });
+      for (const element of media) {
+        set(element, {
+          position: 'absolute', inset: '0', display: 'block',
+          width: '100%', height: '100%', 'min-width': '0', 'min-height': '0',
+          'max-width': '100%', 'max-height': '100%',
+          margin: '0', padding: '0', border: '0', 'object-fit': 'contain'
+        });
+      }
+      set(captionPanel, {
+        'grid-area': 'captions', display: 'flex', 'flex-direction': 'column',
+        width: '100%', height: '100%', 'min-width': '0', 'min-height': '0',
+        'max-width': '100%', 'max-height': 'none',
+        margin: '0', padding: mobile ? '9px' : '12px',
+        overflow: 'hidden', 'box-sizing': 'border-box'
+      });
+      for (const list of lists) {
+        set(list, {
+          display: 'flex', 'flex-direction': 'column', flex: '1 1 0',
+          width: '100%', height: 'auto', 'min-width': '0', 'min-height': '0',
+          'max-height': 'none', 'overflow-y': 'auto', 'overflow-x': 'hidden'
+        });
+      }
+      set(progress, { flex: '0 0 auto', width: '100%' });
+    };
+
     let fallbackFullscreen = false;
     let fallbackPlaceholder = null;
     let fallbackOriginalParent = null;
@@ -1384,6 +1460,7 @@
     const syncFullscreen = () => {
       const active = !!stage && (document.fullscreenElement === fullscreenHost || fallbackFullscreen);
       stage?.classList.toggle('is-focus-fullscreen', active);
+      applyFullscreenInlineLayout(active);
       fullscreenCaption.hidden = !active;
       fullscreenButton.textContent = active ? '✕ Thoát toàn màn hình' : '⛶ Toàn màn hình';
       fullscreenButton.setAttribute('aria-label', active ? 'Thoát chế độ toàn màn hình' :
