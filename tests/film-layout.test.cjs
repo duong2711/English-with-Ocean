@@ -646,7 +646,7 @@ test('teacher loads the unmasked source and can edit dialogue plus timestamps in
   assert.match(exercise, /inlineEditor\.startField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.start\)\)/);
   assert.match(exercise, /inlineEditor\.endField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.end\)\)/);
   assert.match(exercise, /\.from\('movie_lessons'\)[\s\S]*?\.update\(\{ segments: latestSegments \}\)/);
-  assert.match(exercise, /client\.rpc\('movie_cloze_segment_has_progress'/);
+  assert.match(exercise, /client\.rpc\(\s*'movie_cloze_segment_has_progress'/);
   const migration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261206094500_movie_cloze_teacher_progress_guard.sql'), 'utf8');
   assert.match(migration, /security definer/i);
   assert.match(migration, /Teacher access required/);
