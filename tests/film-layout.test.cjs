@@ -423,6 +423,15 @@ test('replaying completed film cues continues through answered blanks to the nex
   assert.match(exercise, /else if \(waitingForNext \|\| waitingForAnswer\) \{/);
 });
 
+test('YouTube Câu sau resumes from the previous stop through the next cue while replay and previous still seek', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playNextCue\(idx \+ 1\);/);
+  assert.match(exercise, /playNextCue = idx => \{[\s\S]*?providerOf\(lesson\.video_url\)\?\.provider === 'youtube'[\s\S]*?replayStartTime = Math\.max\(0, currentTime\);[\s\S]*?adapter\.play\(\);/);
+  assert.match(exercise, /playCue = idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);\s*adapter\.play\(\);/);
+  assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\);/);
+  assert.match(exercise, /previous\.addEventListener\('click', \(\) => \{\s*if \(idx > 0\) playCue\(idx - 1\);/);
+});
+
 test('hint reveal requires explicit learner confirmation before playback resumes', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const hint = button\('Gợi ý', 'ldd-film-hint ldd-film-caption-hint'\);/);
@@ -430,7 +439,7 @@ test('hint reveal requires explicit learner confirmation before playback resumes
   assert.match(exercise, /if \(!heardGate\) \{[\s\S]*?Hãy nghe hết đoạn này trước khi kiểm tra hoặc dùng Gợi ý/);
   assert.match(exercise, /waitingForNext = true;[\s\S]*?Bấm Câu sau để tiếp tục/);
   assert.match(exercise, /const next = button\('Câu sau →', 'ldd-film-caption-next'\);/);
-  assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playCue\(idx \+ 1\);/);
+  assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playNextCue\(idx \+ 1\);/);
   assert.ok(exercise.includes('if (adapter.isPlaying?.()) {'));
   assert.ok(exercise.includes('try { adapter.pause(); } catch (_) {}'));
   assert.match(exercise, /const enabled = idx === gateIndex;/);
