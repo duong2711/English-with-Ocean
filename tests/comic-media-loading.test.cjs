@@ -49,6 +49,6 @@ test('MP4 player exposes a direct-open fallback and explains media load failures
 
 test('UI loader requests cache-busted comic and film player assets', () => {
   assert.match(loader, /ldd-entertainment\.js\?v=20261205-comic-session-storage1/);
-  assert.match(loader, /ldd-film-cloze\.js\?v=20261206-playlist-manager-empty-delete1/);
-  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261206-playlist-manager-empty-delete1'));
+  assert.match(loader, /ldd-film-cloze\.js\?v=20261206-automatic-film-thumbnails1/);
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261206-automatic-film-thumbnails1'));
 });
