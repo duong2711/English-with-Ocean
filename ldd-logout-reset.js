@@ -64,10 +64,44 @@
     window.setTimeout(function () { window.location.reload(); }, 180);
   }
 
+  function syncLoggedOutVisibility(isLoggedIn) {
+    document.body.classList.toggle('ldd-auth-logged-out', !isLoggedIn);
+    const inside = document.getElementById('inside');
+    const nav = document.getElementById('header-tabs-nav');
+    const previewSidebar = document.getElementById('ldd-home-preview-sidebar');
+    [inside, nav, previewSidebar].forEach(function (node) {
+      if (!node) return;
+      node.setAttribute('aria-hidden', isLoggedIn ? 'false' : 'true');
+      node.inert = !isLoggedIn;
+    });
+  }
+
+  // CSS guard is intentionally independent from per-tab styles: no private learning
+  // panel may remain visible behind the login form after the auth state has ended.
+  if (!document.getElementById('ldd-logout-visibility-guard')) {
+    const style = document.createElement('style');
+    style.id = 'ldd-logout-visibility-guard';
+    style.textContent = [
+      'body.ldd-auth-logged-out #inside,',
+      'body.ldd-auth-logged-out #inside > .main-tab-content,',
+      'body.ldd-auth-logged-out #site-header #header-tabs-nav,',
+      'body.ldd-auth-logged-out #ldd-home-preview-sidebar,',
+      'body.ldd-auth-logged-out #ldd-tab-history-nav {',
+      '  display: none !important;',
+      '  visibility: hidden !important;',
+      '  pointer-events: none !important;',
+      '}'
+    ].join('\\n');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
   function check() {
     const hasSession = !!readUserId();
     const isVisible = visible();
-    if (hasSession && isVisible) {
+    const isLoggedIn = hasSession && isVisible;
+    syncLoggedOutVisibility(isLoggedIn);
+
+    if (isLoggedIn) {
       hadSignedInView = true;
       done = false;
       return;
