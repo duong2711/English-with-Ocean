@@ -607,6 +607,8 @@
   overflow-y:auto;overflow-x:hidden;
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  overflow-anchor:none;
   scrollbar-width:thin;
   scrollbar-color:var(--border,#b6cbd8) transparent;
   scrollbar-gutter:stable;
@@ -673,8 +675,11 @@
   }
   #tab-giai-tri .ldd-film-caption-panel {
     border-radius:14px;padding:13px;
-    height:clamp(210px,40dvh,350px);
-    max-height:48dvh;
+    /* Keep the transcript compact on short phones; its list scrolls internally. */
+    height:min(36dvh,290px);
+    min-height:0;
+    max-height:min(42dvh,320px);
+    flex:0 1 auto;
   }
 }
 
