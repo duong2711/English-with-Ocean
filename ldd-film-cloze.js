@@ -2255,7 +2255,7 @@
     timingConfirmRow.append(timingConfirm, document.createTextNode(
       ' Đã đối chiếu khoảng trống thời gian bất thường với video.'
     ));
-    const generate = button('✨ Tạo script + dịch tự động từ YouTube', 'ldd-film-generate');
+    const generate = button('✨ Tạo script + dịch tự động từ YouTube / MP4', 'ldd-film-generate');
     let generated = null;
     let generatedCaption = '';
     let generatedTranslation = '';
@@ -2424,17 +2424,23 @@
     });
     generate.addEventListener('click', async () => {
       const info = providerOf(link.value.trim());
-      if (!info || info.provider !== 'youtube') {
-        notice.textContent = 'Tự động nhận dạng transcript hiện chỉ hỗ trợ YouTube công khai. Bilibili dùng để xem video; MP4/Facebook cần nhập transcript thủ công.';
+      if (!info || !['youtube', 'mp4'].includes(info.provider)) {
+        notice.textContent = 'Tự động nhận dạng hiện hỗ trợ YouTube công khai và MP4 đã lưu trên CDN LDD. Bilibili/Facebook cần nhập phụ đề thủ công.';
+        return;
+      }
+      if (info.provider === 'mp4' && !Number(existing.value)) {
+        notice.textContent = 'Hãy chọn EP 2, 3, 4 hoặc 5 đã lưu trong playlist trước khi tạo transcript MP4.';
         return;
       }
       generate.disabled = true;
       save.disabled = true;
       notice.textContent = 'AI đang nghe video, xác định thời gian từng câu và dịch sang tiếng Việt…';
       try {
-        const { data, error } = await client.functions.invoke('movie-transcribe-youtube', {
-          body: { videoId: info.videoId }
-        });
+        const isMp4 = info.provider === 'mp4';
+        const { data, error } = await client.functions.invoke(
+          isMp4 ? 'movie-transcribe-mp4' : 'movie-transcribe-youtube',
+          { body: isMp4 ? { lessonId: Number(existing.value) } : { videoId: info.videoId } }
+        );
         if (error) throw Error(data?.error || error.message || 'Không thể tạo script.');
         const raw = Array.isArray(data?.segments) ? data.segments : [];
         const segments = raw.map(item => {
@@ -2455,6 +2461,21 @@
           throw Error('Mốc thời gian AI không hợp lệ. Kiểm tra và tạo lại script.');
         }
         if (segments.length < 3) throw Error('Không nhận diện đủ câu nói. Video có thể hạn chế truy cập âm thanh.');
+        if (isMp4) {
+          const { data: authData, error: authError } = await client.auth.getUser();
+          if (authError || String(authData?.user?.email || '').toLowerCase() !== TEACHER) {
+            throw Error('Chỉ giảng viên mới được tạo transcript cho video MP4.');
+          }
+          const { data: savedDraft, error: savedDraftError } = await client.from('movie_lessons')
+            .update({ draft_segments: segments })
+            .eq('id', Number(existing.value))
+            .eq('video_url', info.url)
+            .select('id').single();
+          if (savedDraftError || !savedDraft) {
+            throw savedDraftError || Error('AI đã tạo transcript nhưng không lưu được bản nháp vào video.');
+          }
+          pendingAudioReview = true;
+        }
         generated = segments;
         captions.value = segments.map((segment, i) =>
           (i + 1) + '\n' + toSrtTime(segment.start) + ' --> ' + toSrtTime(segment.end) + '\n' +
@@ -2465,7 +2486,9 @@
         generatedTranslation = translations.value;
         noticePreview();
         notice.textContent = 'AI đã tạo ' + segments.length +
-          ' câu. Kiểm tra lại lời thoại, mốc dừng và bản dịch trước khi lưu vì AI có thể nghe nhầm.';
+          ' câu. ' + (isMp4
+            ? 'Đã tự lưu vào BẢN NHÁP của video. Học viên chưa thấy nội dung này; hãy nghe đối chiếu từng câu rồi mới xuất bản.'
+            : 'Hãy kiểm tra lời thoại, mốc dừng và bản dịch trước khi lưu vì AI có thể nghe nhầm.');
       } catch (error) {
         generated = null;
         notice.textContent = 'Không tạo được script: ' + (error.message || 'Lỗi xử lý video');
