@@ -2039,18 +2039,98 @@
     fresh.value = '';
     existing.append(fresh);
     const editable = lessons || [];
-    const episodePreset = $el('select', 'ldd-film-series-episode-preset');
-    const episodePrompt = $el('option', '', 'Tạo nhanh tập Fresh Off the Boat · Season 1');
-    episodePrompt.value = '';
-    episodePreset.append(episodePrompt);
-    [
-      { episode: 2, label: 'Episode 2 — Home Sweet Home-School' },
-      { episode: 3, label: 'Episode 3 — The Shunning' },
-      { episode: 4, label: 'Episode 4 — Success Perm' }
-    ].forEach(item => {
-      const option = $el('option', '', item.label);
-      option.value = String(item.episode);
-      episodePreset.append(option);
+    const NEW_PLAYLIST_VALUE = '__ldd_create_playlist__';
+    const playlistNameOf = item => safeText(item?.playlist_name) ||
+      filmTiming?.seriesMetaForTitle(item?.title)?.playlist_name || '';
+    const playlistPositionOf = item => Number(item?.playlist_position || 0) ||
+      Number(filmTiming?.seriesMetaForTitle(item?.title)?.playlist_position || 0);
+    const playlistChoices = new Map();
+    editable.forEach(item => {
+      const name = playlistNameOf(item);
+      if (!name) return;
+      const key = name.toLocaleLowerCase('vi');
+      const entry = playlistChoices.get(key) || { name, count: 0 };
+      entry.count += 1;
+      playlistChoices.set(key, entry);
+    });
+
+    const playlistSelect = $el('select', 'ldd-film-playlist-select');
+    const noPlaylist = $el('option', '', 'Không thuộc playlist nào');
+    noPlaylist.value = '';
+    playlistSelect.append(noPlaylist);
+    Array.from(playlistChoices.values())
+      .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+      .forEach(entry => {
+        const option = $el('option', '', entry.name + ' · ' + entry.count + ' video');
+        option.value = entry.name;
+        playlistSelect.append(option);
+      });
+    const newPlaylistOption = $el('option', '', '＋ Tạo playlist mới…');
+    newPlaylistOption.value = NEW_PLAYLIST_VALUE;
+    playlistSelect.append(newPlaylistOption);
+
+    const newPlaylistWrap = $el('div', 'ldd-film-new-playlist-wrap');
+    newPlaylistWrap.hidden = true;
+    const newPlaylistLabel = $el('label', '', 'Tên playlist mới');
+    const newPlaylistName = $el('input', 'ldd-film-new-playlist');
+    newPlaylistName.type = 'text';
+    newPlaylistName.maxLength = 80;
+    newPlaylistName.placeholder = 'Ví dụ: Fresh Off the Boat · Season 1';
+    newPlaylistLabel.htmlFor = 'ldd-film-new-playlist-name';
+    newPlaylistName.id = 'ldd-film-new-playlist-name';
+    newPlaylistWrap.append(newPlaylistLabel, newPlaylistName);
+
+    const playlistSave = button('Lưu playlist', 'ldd-film-save ldd-film-playlist-save');
+    playlistSave.hidden = true;
+    const playlistStatus = $el('p', 'ldd-film-editor-help ldd-film-playlist-status');
+    playlistStatus.setAttribute('role', 'status');
+    playlistStatus.setAttribute('aria-live', 'polite');
+    const playlistHelp = $el('p', 'ldd-film-editor-help',
+      'Chọn playlist có sẵn để gom video vào cùng nhóm. Muốn tạo nhóm mới, chọn “Tạo playlist mới…” rồi nhập tên; playlist sẽ xuất hiện trong danh sách sau khi lưu video đầu tiên.'
+    );
+
+    function nextPlaylistPosition(name, excludeId = '') {
+      let highest = 0;
+      editable.forEach(item => {
+        if (excludeId && String(item.id) === String(excludeId)) return;
+        if (playlistNameOf(item) !== name) return;
+        highest = Math.max(highest, playlistPositionOf(item));
+      });
+      return highest + 1;
+    }
+
+    function resolvePlaylistTarget(selectedItem = null) {
+      let name = playlistSelect.value === NEW_PLAYLIST_VALUE
+        ? newPlaylistName.value.replace(/\\s+/g, ' ').trim()
+        : safeText(playlistSelect.value).replace(/\\s+/g, ' ');
+      if (name.length > 80) throw Error('Tên playlist không được vượt quá 80 ký tự.');
+      if (playlistSelect.value === NEW_PLAYLIST_VALUE && !name)
+        throw Error('Hãy nhập tên cho playlist mới.');
+
+      if (name) {
+        const existingName = playlistChoices.get(name.toLocaleLowerCase('vi'));
+        if (existingName) name = existingName.name;
+      }
+      if (!name) return { name: null, position: null };
+
+      const currentName = playlistNameOf(selectedItem);
+      const currentPosition = playlistPositionOf(selectedItem);
+      const samePlaylist = currentName &&
+        currentName.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi');
+      const position = samePlaylist && currentPosition > 0
+        ? currentPosition
+        : nextPlaylistPosition(name, selectedItem?.id || '');
+      return { name, position };
+    }
+
+    playlistSelect.addEventListener('change', () => {
+      const creating = playlistSelect.value === NEW_PLAYLIST_VALUE;
+      newPlaylistWrap.hidden = !creating;
+      playlistStatus.textContent = '';
+      if (creating) {
+        newPlaylistName.value = '';
+        newPlaylistName.focus();
+      }
     });
 
     editable.forEach(m => {
@@ -2178,6 +2258,12 @@
       pendingAudioReview = false;
       titleNotice.textContent = '';
       title.value = selected?.title || '';
+      playlistSelect.value = selected ? playlistNameOf(selected) : '';
+      newPlaylistWrap.hidden = true;
+      newPlaylistName.value = '';
+      playlistSave.hidden = !selected;
+      playlistSave.disabled = false;
+      playlistStatus.textContent = '';
       // Renaming never needs the lengthy script editor.
       scriptDetails.open = !selected;
       link.value = selected?.video_url || '';
@@ -2416,6 +2502,53 @@
         saveDraft.disabled = false;
       }
     });
+    playlistSave.addEventListener('click', async () => {
+      const selected = editable.find(item => String(item.id) === String(existing.value));
+      if (!selected) return;
+      let target;
+      try {
+        target = resolvePlaylistTarget(selected);
+      } catch (error) {
+        playlistStatus.textContent = error.message;
+        return;
+      }
+      const currentName = playlistNameOf(selected);
+      const currentPosition = playlistPositionOf(selected);
+      if (target.name === (currentName || null) &&
+          (target.position || null) === (currentPosition || null)) {
+        playlistStatus.textContent = 'Playlist của video không thay đổi.';
+        return;
+      }
+
+      playlistSave.disabled = true;
+      playlistStatus.textContent = 'Đang lưu playlist…';
+      try {
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+          throw Error('Chỉ giảng viên mới được thay đổi playlist.');
+
+        const { data, error } = await client.from('movie_lessons')
+          .update({
+            playlist_name: target.name,
+            playlist_position: target.position
+          })
+          .eq('id', Number(selected.id))
+          .eq('video_url', selected.video_url)
+          .select('id,playlist_name,playlist_position').single();
+        if (error || !data) throw error || Error('Không tìm thấy video để chuyển playlist.');
+
+        selected.playlist_name = data.playlist_name;
+        selected.playlist_position = data.playlist_position;
+        playlistStatus.textContent = target.name
+          ? 'Đã chuyển video vào playlist “' + target.name + '”.'
+          : 'Đã bỏ video khỏi playlist.';
+        await refresh();
+      } catch (error) {
+        playlistStatus.textContent = 'Không lưu được playlist: ' + (error.message || 'Lỗi kết nối');
+        playlistSave.disabled = false;
+      }
+    });
+
     // Renaming is intentionally separate from script publishing: it must not
     // rewrite captions, clear draft work, or affect any student's answers.
     renameSave.addEventListener('click', async () => {
@@ -2537,6 +2670,16 @@
         timingConfirmRow.style.display = 'block';
         return;
       }
+      const selectedLesson = existing.value
+        ? editable.find(item => String(item.id) === String(existing.value))
+        : null;
+      let playlistTarget;
+      try {
+        playlistTarget = resolvePlaylistTarget(selectedLesson);
+      } catch (error) {
+        notice.textContent = error.message;
+        return;
+      }
       save.disabled = true;
       notice.textContent = 'Đang lưu dữ liệu…';
       try {
@@ -2545,12 +2688,21 @@
           throw Error('Chỉ giáo viên được thêm video và script.');
         await fillMissingViFocus(withTranslations);
         const { error } = existing.value
-          ? await client.from('movie_lessons').update({ title: title.value.trim(), segments: withTranslations })
-              .eq('id', Number(existing.value)).eq('video_url', info.url)
+          ? await client.from('movie_lessons').update({
+              title: title.value.trim(),
+              segments: withTranslations,
+              playlist_name: playlistTarget.name,
+              playlist_position: playlistTarget.position
+            }).eq('id', Number(existing.value)).eq('video_url', info.url)
           : await client.from('movie_lessons').insert({
-              title: title.value.trim(), video_url: info.url, provider: info.provider,
-              thumbnail_url: info.thumbnail || null, segments: withTranslations, created_by: auth.user.id,
-              ...(filmTiming?.seriesMetaForTitle(title.value) || {})
+              title: title.value.trim(),
+              video_url: info.url,
+              provider: info.provider,
+              thumbnail_url: info.thumbnail || null,
+              segments: withTranslations,
+              created_by: auth.user.id,
+              playlist_name: playlistTarget.name,
+              playlist_position: playlistTarget.position
             });
         if (error) throw error;
         notice.textContent = 'Đã lưu trên website.';
@@ -2558,40 +2710,6 @@
       } catch (error) {
         notice.textContent = 'Không lưu được: ' + (error.message || 'Lỗi mạng');
       } finally { save.disabled = false; }
-    });
-    episodePreset.addEventListener('change', () => {
-      const episode = Number(episodePreset.value);
-      const titles = {
-        2: 'Home Sweet Home-School',
-        3: 'The Shunning',
-        4: 'Success Perm'
-      };
-      if (!titles[episode]) return;
-
-      existing.value = '';
-      title.value = 'Fresh off the boat ep ' + episode + ' season 1 — ' + titles[episode];
-      title.readOnly = false;
-      link.value = '';
-      link.readOnly = false;
-      updateTranscriptSiteLink();
-      captions.value = '';
-      translations.value = '';
-      copiedTranscript.value = '';
-      copiedDuration.value = '';
-      generated = null;
-      generatedCaption = '';
-      generatedTranslation = '';
-      pendingAudioReview = false;
-      verifiedCheckbox.checked = false;
-      timingConfirm.checked = false;
-      renameSave.hidden = true;
-      saveDraft.hidden = true;
-      save.textContent = 'Lưu video / script';
-      scriptDetails.open = true;
-      noticePreview();
-      notice.textContent = 'Mẫu Episode ' + episode +
-        ' đã sẵn sàng. Dán link video vào ô phía trên; có thể thêm phụ đề và timestamp sau.';
-      link.focus();
     });
     const description = $el('p', 'ldd-film-editor-help',
       'Với video đã đăng, bạn có thể đổi tên riêng bằng nút “Lưu tên video”; không cần kiểm tra lại script. Link, thumbnail và bài làm học viên được giữ nguyên.');
@@ -2611,7 +2729,8 @@
     scriptDetails.append(scriptSummary, scriptFields);
     form.append(
       $el('label', '', 'Chọn video / thao tác'), existing,
-      $el('label', '', 'Tạo nhanh tập trong playlist Fresh Off the Boat Season 1'), episodePreset,
+      $el('label', '', 'Playlist của video'), playlistSelect,
+      playlistHelp, newPlaylistWrap, playlistSave, playlistStatus,
       titleLabel, titleRow, titleNotice, scriptDetails
     );
     wrap.append(toggle, form);
