@@ -507,6 +507,7 @@ test('caption auto-scroll keeps the active line visible and refreshes after full
   assert.ok(exercise.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' })"));
   assert.ok(exercise.includes('refreshFullscreenTranscript = () =>'));
   assert.ok(exercise.includes('if (list.clientHeight < 24 && settleFrames < 6)'));
+  assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost || fallbackFullscreen'));
   assert.ok(exercise.includes('if (active) refreshFullscreenTranscript();'));
   assert.doesNotMatch(exercise, /codeScrollInProgress|codeScrollTimer|finishCodeScroll/);
   assert.ok(css.includes('.ldd-film-caption-practice-list{scroll-behavior:auto}'));

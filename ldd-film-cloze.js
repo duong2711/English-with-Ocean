@@ -1415,7 +1415,11 @@
       }
       if (next < 0) return;
       updateFullscreenCaption(next);
-      if (changed || forceScroll) scrollCueIntoView(next, forceScroll);
+      if (changed || forceScroll || document.fullscreenElement === fullscreenHost || fallbackFullscreen) {
+        // In fullscreen, keep the speaking line in view even if the learner
+        // manually scrolls the list between dialogue changes.
+        scrollCueIntoView(next, forceScroll);
+      }
     };
     refreshFullscreenTranscript = () => {
       let settleFrames = 0;
