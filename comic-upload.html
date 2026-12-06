@@ -27,6 +27,7 @@ html.ldd-comic-embedded .picker { padding: 18px 12px; }
 }
 </style>
 <script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("ldd-comic-embedded");</script>
+<script src="ldd-cdn-media.js?v=20261206-b2-cdn1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="grade6-data.js"></script><script src="grade7-data.js"></script><script src="grade8-data.js"></script><script src="grade9-data.js"></script><script src="grade10-data.js"></script><script src="grade11-data.js"></script><script src="grade12-data.js"></script>
 </head>
@@ -36,7 +37,7 @@ html.ldd-comic-embedded .picker { padding: 18px 12px; }
 <p id="account" role="status">Đang kiểm tra tài khoản...</p>
 <div id="teacher-controls" hidden>
 <h1>📤 Quản lý ảnh truyện</h1>
-<p class="sub">Tải ảnh truyện lên Backblaze B2.</p>
+<p class="sub">Ảnh được lưu tại Backblaze B2 và hiển thị qua Cloudflare CDN.</p>
 <label for="archive">Chọn tệp ZIP chứa ảnh truyện</label>
 <input class="picker" id="archive" type="file" accept=".zip,application/zip">
 <p class="sub">Tên file mẫu: <code>g06-u01-f01.webp</code> (lớp 6, Unit 1, khung 1). Hỗ trợ ảnh PNG, JPG, WebP và nhiều Unit trong cùng một ZIP. Giới hạn 20 MB/ZIP, 100 ảnh.</p>
@@ -119,7 +120,7 @@ status.textContent="Đang tải ảnh lên Backblaze B2...";
 const response=await fetch(ENDPOINT,{method:"POST",headers:{"Authorization":"Bearer "+session.access_token,"apikey":KEY,"Content-Type":"application/zip"},body:file});
 const json=await response.json().catch(function(){return{}});
 if(!response.ok||!json.ok)throw Error(json.error||json.detail||"Không tải được lên B2 ("+response.status+")");
-const items=json.uploaded||[];let successful=0;const errors=[];
+const items=(json.uploaded||[]).map(function(item){return Object.assign({},item,{url:window.LDDMedia?.toCdnUrl?window.LDDMedia.toCdnUrl(item.url):item.url});});let successful=0;const errors=[];
 status.textContent="Đã tải "+items.length+" ảnh lên B2. Đang cập nhật nội dung truyện...";
 for(const item of items){
 const grade=Number(item.grade),index=Number(item.frame_index),unitId=String(item.unit_id||"");
