@@ -196,7 +196,7 @@ test('a completed answer leaves playback stopped until the learner selects the n
 test('the current spoken dialogue stays highlighted and visible throughout playback', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(exercise, /const activateCue = \\(idx, forceScroll = false\\) =>/);
+  assert.ok(exercise.includes('const activateCue = (idx, forceScroll = false) =>'));
   assert.match(exercise, /const spokenIndex = items\.findIndex\(row => t >= row\.start && t <= row\.end\)/);
   assert.match(exercise, /activateCue\(current\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
