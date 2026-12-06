@@ -932,8 +932,11 @@
         Array.isArray(lesson.segments) && lesson.segments.length
           ? lesson.segments.length + ' câu luyện nghe'
           : 'Xem video';
+      let openingVideo = 0;
       const select = lesson => {
         if (!providerOf(lesson.video_url)) return;
+        const openToken = ++openingVideo;
+        stopPlayer();
         library.hidden = true;
         watch.hidden = false;
         watch.classList.remove('ldd-film-focus-mode');
@@ -985,10 +988,35 @@
             recList.append(card);
           });
         }
-        // One shared watch template for all video providers and every lesson.
-        // Saved scripts use the scrollable, sentence-level practice layout.
-        // Missing scripts get an honest empty state rather than a fake quiz.
-        void openStandalone(lesson, playerWrap, isTeacher);
+        // The public lesson RPC intentionally masks answer words. Only the
+        // teacher may load the source row so inline editing can show and retain
+        // the real cloze answers. Students continue to receive {_____}.
+        const openSelectedLesson = async () => {
+          try {
+            let playerLesson = lesson;
+            if (isTeacher && lesson.id != null) {
+              const { data: source, error: sourceError } = await client
+                .from('movie_lessons')
+                .select('segments')
+                .eq('id', Number(lesson.id))
+                .single();
+              if (sourceError || !source)
+                throw sourceError || Error('Không tải được script gốc của giáo viên.');
+              if (openToken !== openingVideo) return;
+              playerLesson = {
+                ...lesson,
+                segments: Array.isArray(source.segments) ? source.segments : []
+              };
+            }
+            if (openToken !== openingVideo) return;
+            void openStandalone(playerLesson, playerWrap, isTeacher);
+          } catch (error) {
+            if (openToken !== openingVideo) return;
+            playerWrap.replaceChildren($el('p', 'ldd-film-feedback',
+              'Không tải được script để sửa: ' + (error.message || 'Lỗi kết nối.')));
+          }
+        };
+        void openSelectedLesson();
       };
 
       // Home cards may request a published lesson before the movie library
@@ -1096,10 +1124,14 @@
       throw Error('Dữ liệu thời gian bài tập chưa hợp lệ.');
     }
     if (!client) throw Error('Bạn cần đăng nhập để làm bài.');
-    const { data: saved, error } = await client.from('movie_cloze_progress')
-      .select('segment_index,blank_index,status,score_change,answer_word')
-      .eq('movie_id', lesson.id);
-    if (error) throw error;
+    let saved = [];
+    if (!teacherPreview) {
+      const { data, error } = await client.from('movie_cloze_progress')
+        .select('segment_index,blank_index,status,score_change,answer_word')
+        .eq('movie_id', lesson.id);
+      if (error) throw error;
+      saved = Array.isArray(data) ? data : [];
+    }
     if (seq !== generation) return;
 
     const answers = new Map((saved || []).map(item =>
@@ -1200,6 +1232,10 @@
     };
     progressRow.append(tally, fullscreenButton);
     const count = () => {
+      if (teacherPreview) {
+        tally.textContent = 'Chế độ giáo viên · Sửa lời thoại và timestamp ngay tại từng câu';
+        return;
+      }
       const currentKeys = gradedIndices.flatMap(idx =>
         blanksIn(raw[idx].text).map((_, j) => keyOf(idx, j)));
       const completed = currentKeys.map(key => answers.get(key)).filter(Boolean);
@@ -1265,6 +1301,14 @@
     };
     const padTime = seconds => Math.floor(seconds / 60) + ':' +
       String(Math.floor(seconds % 60)).padStart(2, '0');
+    const formatEditableTime = seconds => {
+      const ms = Math.max(0, Math.round(Number(seconds) * 1000));
+      const hours = Math.floor(ms / 3600000);
+      const minutes = Math.floor(ms / 60000) % 60;
+      const wholeSeconds = Math.floor(ms / 1000) % 60;
+      return [hours, minutes, wholeSeconds].map(value => String(value).padStart(2, '0')).join(':') +
+        ',' + String(ms % 1000).padStart(3, '0');
+    };
     const items = [];
 
     raw.forEach((cue, idx) => {
@@ -1297,11 +1341,201 @@
       const parts = String(cue.text || '').split(/\{([^{}]+)\}/g);
       let blanks = 0;
       const inputs = [];
+      if (teacherPreview) {
+        const edit = button('✎ Sửa câu', 'ldd-film-caption-teacher-edit');
+        edit.setAttribute('aria-label', 'Sửa lời thoại và timestamp câu ' + (idx + 1));
+        heading.append(edit);
+
+        let inlineEditor = null;
+        let editorStatus = null;
+        const buildInlineEditor = () => {
+          const box = $el('div', 'ldd-film-inline-editor');
+          box.hidden = true;
+
+          const scriptLabel = $el('label', 'ldd-film-inline-editor-label',
+            'Lời thoại tiếng Anh · dùng {từ} để tạo ô trống');
+          const scriptField = $el('textarea', 'ldd-film-inline-script');
+          scriptField.rows = 3;
+          scriptField.spellcheck = false;
+          scriptField.maxLength = 1200;
+          scriptField.setAttribute('aria-label', 'Lời thoại tiếng Anh của câu ' + (idx + 1));
+          scriptLabel.append(scriptField);
+
+          const timeFields = $el('div', 'ldd-film-inline-time-fields');
+          const startLabel = $el('label', 'ldd-film-inline-editor-label', 'Bắt đầu (HH:MM:SS,mmm)');
+          const startField = $el('input', 'ldd-film-inline-time');
+          startField.type = 'text';
+          startField.inputMode = 'decimal';
+          startField.autocomplete = 'off';
+          startField.setAttribute('aria-label', 'Thời gian bắt đầu câu ' + (idx + 1));
+          startLabel.append(startField);
+          const endLabel = $el('label', 'ldd-film-inline-editor-label', 'Kết thúc (HH:MM:SS,mmm)');
+          const endField = $el('input', 'ldd-film-inline-time');
+          endField.type = 'text';
+          endField.inputMode = 'decimal';
+          endField.autocomplete = 'off';
+          endField.setAttribute('aria-label', 'Thời gian kết thúc câu ' + (idx + 1));
+          endLabel.append(endField);
+          timeFields.append(startLabel, endLabel);
+
+          const actions = $el('div', 'ldd-film-inline-editor-actions');
+          const saveInline = button('Lưu ngay', 'ldd-film-inline-save');
+          const closeInline = button('Đóng', 'ldd-film-inline-close');
+          editorStatus = $el('p', 'ldd-film-inline-editor-status');
+          editorStatus.setAttribute('role', 'status');
+          editorStatus.setAttribute('aria-live', 'polite');
+          actions.append(saveInline, closeInline);
+          box.append(scriptLabel, timeFields, actions, editorStatus);
+
+          closeInline.addEventListener('click', () => {
+            box.hidden = true;
+            edit.textContent = '✎ Sửa câu';
+          });
+
+          saveInline.addEventListener('click', async () => {
+            if (saveInline.disabled) return;
+            const newText = String(scriptField.value || '').trim();
+            const newStart = toSeconds(startField.value);
+            const newEnd = toSeconds(endField.value);
+            if (!newText) {
+              editorStatus.textContent = 'Lời thoại không được để trống.';
+              scriptField.focus();
+              return;
+            }
+            const validBraces = newText.replace(/\{[^{}]+\}/g, '');
+            if (/[{}]/.test(validBraces)) {
+              editorStatus.textContent = 'Dấu ô trống chưa hợp lệ. Hãy dùng dạng {answer}.';
+              scriptField.focus();
+              return;
+            }
+            const newAnswers = blanksIn(newText);
+            if (newAnswers.some(word => !/^[A-Za-z][A-Za-z'’\-]{0,59}$/.test(word))) {
+              editorStatus.textContent = 'Đáp án trong { } phải là một từ tiếng Anh hợp lệ.';
+              scriptField.focus();
+              return;
+            }
+            if (!Number.isFinite(newStart) || !Number.isFinite(newEnd) || newStart < 0 || newEnd <= newStart) {
+              editorStatus.textContent = 'Timestamp chưa hợp lệ. Ví dụ: 00:00:12,350.';
+              return;
+            }
+
+            saveInline.disabled = true;
+            saveInline.textContent = 'Đang lưu…';
+            editorStatus.textContent = 'Đang lưu trực tiếp vào script…';
+            try {
+              const { data: auth, error: authError } = await client.auth.getUser();
+              if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+                throw Error('Chỉ giáo viên được sửa script.');
+
+              const { data: current, error: currentError } = await client
+                .from('movie_lessons')
+                .select('segments')
+                .eq('id', Number(lesson.id))
+                .single();
+              if (currentError || !Array.isArray(current?.segments))
+                throw currentError || Error('Không đọc được script đang lưu.');
+
+              const latestSegments = current.segments.map(segment => ({ ...segment }));
+              if (!latestSegments[idx])
+                throw Error('Câu này không còn tồn tại. Hãy tải lại video.');
+
+              const oldAnswers = blanksIn(latestSegments[idx].text);
+              const changedAnswers = JSON.stringify(oldAnswers) !== JSON.stringify(newAnswers);
+              if (changedAnswers) {
+                const { count: attempts, error: attemptsError } = await client
+                  .from('movie_cloze_progress')
+                  .select('movie_id', { count: 'exact', head: true })
+                  .eq('movie_id', lesson.id)
+                  .eq('segment_index', idx);
+                if (attemptsError) throw attemptsError;
+                if (Number(attempts || 0) > 0)
+                  throw Error('Học viên đã làm câu này. Bạn vẫn có thể chỉnh timestamp và lời thoại, nhưng không thể đổi đáp án ô trống đã được chấm.');
+              }
+
+              const originalCue = latestSegments[idx];
+              const updatedCue = {
+                ...originalCue,
+                start: Math.round(newStart * 1000) / 1000,
+                end: Math.round(newEnd * 1000) / 1000,
+                text: newText
+              };
+              if (newText !== String(originalCue.text || '')) delete updatedCue.translation_focus;
+              latestSegments[idx] = updatedCue;
+
+              const timingCheck = filmTiming?.check(latestSegments);
+              if (!timingCheck?.ok)
+                throw Error((timingCheck?.errors || ['Timestamp không hợp lệ.']).join(' '));
+
+              const { data: write, error: writeError } = await client
+                .from('movie_lessons')
+                .update({ segments: latestSegments })
+                .eq('id', Number(lesson.id))
+                .eq('video_url', lesson.video_url)
+                .select('id')
+                .single();
+              if (writeError || !write)
+                throw writeError || Error('Không lưu được câu thoại.');
+
+              raw[idx] = updatedCue;
+              lesson.segments = latestSegments;
+              items[idx].start = updatedCue.start;
+              items[idx].end = updatedCue.end;
+              seek.textContent = '▶ Nghe lại · ' + padTime(updatedCue.start);
+              seek.title = 'Nghe lại câu ' + (idx + 1);
+              sentence.replaceChildren();
+              String(updatedCue.text).split(/\{([^{}]+)\}/g).forEach((part, partIndex) => {
+                if (partIndex % 2 === 0) sentence.append(document.createTextNode(part));
+                else sentence.append($el('strong', 'ldd-film-teacher-answer', part));
+              });
+              updateFullscreenCaption(idx);
+              editorStatus.textContent = 'Đã lưu ngay vào script đang xuất bản.';
+              box.hidden = true;
+              edit.textContent = '✎ Sửa câu';
+              updateRowStates();
+            } catch (error) {
+              editorStatus.textContent = 'Không lưu được: ' + (error.message || 'Lỗi kết nối.');
+            } finally {
+              saveInline.disabled = false;
+              saveInline.textContent = 'Lưu ngay';
+            }
+          });
+
+          return { box, scriptField, startField, endField };
+        };
+
+        edit.addEventListener('click', () => {
+          if (!inlineEditor) {
+            inlineEditor = buildInlineEditor();
+            inlineEditor.box.hidden = true;
+            item.append(inlineEditor.box);
+          }
+          if (!inlineEditor.box.hidden) {
+            inlineEditor.box.hidden = true;
+            edit.textContent = '✎ Sửa câu';
+            return;
+          }
+          try { adapter.pause(); } catch (_) {}
+          playbackIndex = -1;
+          stoppedCueIndex = idx;
+          waitingForNext = true;
+          waitingForAnswer = false;
+          heardGate = false;
+          inlineEditor.scriptField.value = String(raw[idx]?.text || '');
+          inlineEditor.startField.value = formatEditableTime(Number(raw[idx]?.start));
+          inlineEditor.endField.value = formatEditableTime(Number(raw[idx]?.end));
+          inlineEditor.box.hidden = false;
+          edit.textContent = 'Đóng phần sửa';
+          inlineEditor.scriptField.focus();
+          updateRowStates();
+        });
+      }
       const actionRow = $el('div', 'ldd-film-caption-actions');
       const fields = [];
       const feedback = $el('p', 'ldd-film-caption-feedback');
       feedback.setAttribute('role', 'status');
       feedback.setAttribute('aria-live', 'polite');
+      actionRow.hidden = teacherPreview;
+      feedback.hidden = teacherPreview;
 
       parts.forEach((part, i) => {
         if (i % 2 === 0) {
@@ -1309,6 +1543,10 @@
           return;
         }
         const blankIndex = blanks++;
+        if (teacherPreview) {
+          sentence.append($el('strong', 'ldd-film-teacher-answer', part));
+          return;
+        }
         const key = keyOf(idx, blankIndex);
         const input = $el('input', 'ldd-film-answer ldd-film-caption-input');
         input.type = 'text';
