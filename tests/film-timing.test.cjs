@@ -34,6 +34,20 @@ test('reversed, overlapping and invalid timestamps are rejected', () => {
   assert.equal(timing.check([segment(2, 2)]).ok, false);
 });
 
+test('overlapping captions remain displayable while strict publication validation stays blocked', () => {
+  const overlapping = [segment(1, 10), segment(8, 12)];
+  const strict = timing.check(overlapping);
+  const display = timing.checkForDisplay(overlapping);
+
+  assert.equal(strict.ok, false);
+  assert.equal(display.ok, true);
+  assert.equal(display.overlapCount, 1);
+  assert.deepEqual(display.errors, []);
+
+  const reversed = timing.checkForDisplay([segment(12, 14), segment(2, 5)]);
+  assert.equal(reversed.ok, false);
+});
+
 test('seeking does not trigger an old unanswered question', () => {
   const cues = [segment(1, 5), segment(7, 10), segment(12, 15)];
   assert.equal(timing.cueAtTime(cues, 5.03), 0);
