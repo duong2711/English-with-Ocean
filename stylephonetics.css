@@ -9907,82 +9907,64 @@ body.about-me-open { overflow: hidden; }
 }
 
 
-/* ===== ABOUT ME: ALWAYS VISIBLE AT THE TOP OF THE WEBSITE ===== */
-#about-me-modal.about-me-modal.about-me-inline {
-    position: relative !important;
-    inset: auto !important;
-    z-index: 1 !important;
-    display: block !important;
-    align-items: initial !important;
-    justify-content: initial !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 auto 18px !important;
-    padding: 10px 12px !important;
-    overflow: visible !important;
-    background: transparent !important;
-    scroll-margin-top: calc(var(--total-top, 0px) + 14px);
-}
-#about-me-modal.about-me-modal.about-me-inline .about-me-backdrop,
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-close {
+
+
+/* ===== ABOUT ME: HIDDEN BY DEFAULT, OPEN ONLY ON BUTTON CLICK ===== */
+#about-me-modal.about-me-modal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10050 !important;
     display: none !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    padding: 14px !important;
+    overflow-y: auto !important;
+    background: transparent !important;
 }
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-shell {
-    width: min(760px, 100%) !important;
-    max-height: none !important;
-    min-height: 0 !important;
-    margin: 0 auto !important;
+#about-me-modal.about-me-modal.is-open {
+    display: flex !important;
+}
+#about-me-modal .about-me-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    display: block !important;
+    background: rgba(15, 23, 42, .68) !important;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+#about-me-modal .about-linkbio-shell {
+    position: relative !important;
+    z-index: 1 !important;
+    width: min(700px, 100%) !important;
+    max-height: calc(100dvh - 28px) !important;
+    margin: auto !important;
+    overflow-y: auto !important;
     border-radius: 20px !important;
-    box-shadow: 0 12px 36px rgba(15, 23, 42, .16) !important;
 }
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-page {
+#about-me-modal .about-linkbio-page {
     min-height: 0 !important;
     max-height: none !important;
     overflow: visible !important;
     padding: 10px 18px 24px !important;
-    border-radius: 20px !important;
 }
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-cover {
-    display: block;
-    width: 100%;
-    max-height: 230px;
-    object-fit: cover;
-}
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-profile p {
-    font-size: .72rem;
-    line-height: 1.5;
-}
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-rules p,
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-rules li,
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-faq details {
-    font-size: .68rem;
-}
-#about-me-modal.about-me-modal.about-me-inline .about-linkbio-box h3 {
-    font-size: .9rem;
+#about-me-modal .about-linkbio-close {
+    position: sticky !important;
+    top: 7px !important;
+    float: right !important;
+    z-index: 5 !important;
+    display: grid !important;
 }
 @media (max-width: 699px) {
-    #about-me-modal.about-me-modal.about-me-inline {
-        padding: 8px 0 14px !important;
-        margin-bottom: 14px !important;
-    }
-    #about-me-modal.about-me-modal.about-me-inline .about-linkbio-shell {
+    #about-me-modal.about-me-modal { padding: 0 !important; }
+    #about-me-modal .about-linkbio-shell {
         width: 100% !important;
-        border-radius: 16px !important;
+        min-height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
     }
-    #about-me-modal.about-me-modal.about-me-inline .about-linkbio-page {
-        min-height: 0 !important;
-        padding: 8px 12px 20px !important;
-        border-radius: 16px !important;
-    }
-    #about-me-modal.about-me-modal.about-me-inline .about-linkbio-cover {
-        max-height: 170px;
-    }
-    #about-me-modal.about-me-modal.about-me-inline .about-linkbio-profile p {
-        font-size: .68rem;
-    }
-    #about-me-modal.about-me-modal.about-me-inline .about-linkbio-rules p,
-    #about-me-modal.about-me-modal.about-me-inline .about-linkbio-rules li,
-    #about-me-modal.about-me-modal.about-me-inline .about-linkbio-faq details {
-        font-size: .64rem;
+    #about-me-modal .about-linkbio-page {
+        padding: 8px 12px calc(20px + env(safe-area-inset-bottom)) !important;
+        border-radius: 0 !important;
     }
 }
