@@ -241,7 +241,7 @@
     const proxyUrl = await createMovieVideoProxyUrl(lesson);
     const video = document.createElement('video');
     video.crossOrigin = 'anonymous';
-    video.preload = 'auto';
+    video.preload = 'metadata';
     video.muted = true;
     video.playsInline = true;
     video.setAttribute('aria-hidden', 'true');
