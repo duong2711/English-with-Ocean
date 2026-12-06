@@ -126,7 +126,7 @@
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261115-five-choices1');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261025-valid2');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1');
-        ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261206-fullscreen-body-portal3');
+        ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261206-transcript-display-all-views1');
         ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261201-shared-marks1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
         ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1');
