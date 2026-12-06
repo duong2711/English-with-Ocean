@@ -557,14 +557,13 @@ test('Vietnamese film gloss highlights only explicitly aligned blanks and opens 
 });
 
 
-test('short mobile screens keep tall dialogue cards inside a bounded, independently scrollable transcript', () => {
-  assert.match(css, /height:min\(36dvh,290px\);[\s\S]*?min-height:0;[\s\S]*?max-height:min\(42dvh,320px\)/);
-  assert.match(css, /touch-action:pan-y;\s*overflow-anchor:none;/);
+test('fullscreen transcript does not fight manual scrolling through long dialogue cards', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.ok(exercise.includes('const inFullscreen = document.fullscreenElement === fullscreenHost || fallbackFullscreen;'));
   assert.ok(exercise.includes('const rowTooTall = inFullscreen && rowRect.height >= viewportHeight - margin * 2;'));
-  assert.ok(exercise.includes('if (rowTooTall) {'));
   assert.ok(exercise.includes('if (changed || forceScroll)'));
   assert.doesNotMatch(exercise, /if \(changed \|\| forceScroll \|\| document\.fullscreenElement/);
+  assert.ok(js.includes("height: '100dvh'"));
   assert.ok(css.includes('overscroll-behavior:none!important'));
   assert.ok(css.includes('overflow-anchor:none;scroll-behavior:auto!important;touch-action:pan-y;'));
 });
