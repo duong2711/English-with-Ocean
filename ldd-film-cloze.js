@@ -1274,10 +1274,20 @@
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
     const canEditScript = teacherPreview &&
       Number.isInteger(Number(lesson.id)) && Number(lesson.id) > 0;
-    // Timing overlaps should warn learners, not hide an otherwise complete transcript.
-    // Publication and teacher edits still use the strict check() elsewhere.
-    const checkTiming = filmTiming?.checkForDisplay(raw);
-    if (!raw.length || !checkTiming?.ok) {
+    // Several published Fresh Off the Boat scripts contain timestamp blocks
+    // saved out of chronological order. Sort learner-facing rows by time, but
+    // retain each original database index for progress and grading.
+    // Teacher preview stays in source order so inline edits target the right row.
+    const displayEntries = raw.map((cue, sourceIndex) => ({ cue, sourceIndex }));
+    if (!teacherPreview) {
+      displayEntries.sort((a, b) =>
+        Number(a.cue?.start) - Number(b.cue?.start) || a.sourceIndex - b.sourceIndex);
+    }
+    const cues = displayEntries.map(entry => entry.cue);
+    const sourceIndexAt = idx => displayEntries[idx]?.sourceIndex ?? idx;
+    // Overlaps can be displayed; invalid timestamps or missing text still block.
+    const checkTiming = filmTiming?.checkForDisplay(cues);
+    if (!cues.length || !checkTiming?.ok) {
       throw Error('Dữ liệu thời gian bài tập chưa hợp lệ.');
     }
     if (!client) throw Error('Bạn cần đăng nhập để làm bài.');
@@ -1296,12 +1306,13 @@
     const drafts = new Map();
     // Only the earliest unfinished sentence is unlocked. Previously answered
     // sentences remain replayable, but later subtitles cannot skip the exercise.
-    const gradedIndices = raw.map((cue, idx) => blanksIn(cue?.text).length ? idx : -1)
+    const gradedIndices = cues.map((cue, idx) => blanksIn(cue?.text).length ? idx : -1)
       .filter(idx => idx >= 0);
-    const gradedBlanks = gradedIndices.reduce((total, idx) => total + blanksIn(raw[idx].text).length, 0);
+    const gradedBlanks = gradedIndices.reduce((total, idx) => total + blanksIn(cues[idx].text).length, 0);
     const isComplete = idx => {
-      const blanks = blanksIn(raw[idx]?.text);
-      return blanks.length > 0 && blanks.every((_, j) => answers.has(keyOf(idx, j)));
+      const blanks = blanksIn(cues[idx]?.text);
+      const sourceIndex = sourceIndexAt(idx);
+      return blanks.length > 0 && blanks.every((_, j) => answers.has(keyOf(sourceIndex, j)));
     };
     // Some scripts mix spoken captions with scene headings or narration.
     // Display non-graded lines, but never block the lesson on an empty cue.
@@ -1385,7 +1396,7 @@
       syncFullscreen();
     });
     const updateFullscreenCaption = idx => {
-      const cue = raw[idx];
+      const cue = cues[idx];
       fullscreenEnglish.textContent = cue
         ? String(cue.text || '').replace(/\{[^{}]+\}/g, '_____')
         : '';
@@ -1400,7 +1411,7 @@
         return;
       }
       const currentKeys = gradedIndices.flatMap(idx =>
-        blanksIn(raw[idx].text).map((_, j) => keyOf(idx, j)));
+        blanksIn(cues[idx].text).map((_, j) => keyOf(sourceIndexAt(idx), j)));
       const completed = currentKeys.map(key => answers.get(key)).filter(Boolean);
       const earned = completed.reduce((sum, row) => sum + Number(row.score_change || 0), 0);
       tally.textContent = completed.length + ' / ' + gradedBlanks + ' ô trống đã làm · ' + earned + ' điểm';
@@ -1621,22 +1632,23 @@
                 throw currentError || Error('Không đọc được script đang lưu.');
 
               const latestSegments = current.segments.map(segment => ({ ...segment }));
-              if (!latestSegments[idx])
+              const sourceIndex = sourceIndexAt(idx);
+              if (!latestSegments[sourceIndex])
                 throw Error('Câu này không còn tồn tại. Hãy tải lại video.');
 
-              const oldAnswers = blanksIn(latestSegments[idx].text);
+              const oldAnswers = blanksIn(latestSegments[sourceIndex].text);
               const changedAnswers = JSON.stringify(oldAnswers) !== JSON.stringify(newAnswers);
               if (changedAnswers) {
                 const { data: hasProgress, error: progressError } = await client.rpc(
                   'movie_cloze_segment_has_progress',
-                  { p_movie_id: lesson.id, p_segment_index: idx }
+                  { p_movie_id: lesson.id, p_segment_index: sourceIndex }
                 );
                 if (progressError) throw progressError;
                 if (hasProgress)
                   throw Error('Học viên đã làm câu này. Bạn vẫn có thể chỉnh timestamp và lời thoại, nhưng không thể đổi đáp án ô trống đã được chấm.');
               }
 
-              const originalCue = latestSegments[idx];
+              const originalCue = latestSegments[sourceIndex];
               const updatedCue = {
                 ...originalCue,
                 start: Math.round(newStart * 1000) / 1000,
@@ -1644,7 +1656,7 @@
                 text: newText
               };
               if (newText !== String(originalCue.text || '')) delete updatedCue.translation_focus;
-              latestSegments[idx] = updatedCue;
+              latestSegments[sourceIndex] = updatedCue;
 
               const timingCheck = filmTiming?.check(latestSegments);
               if (!timingCheck?.ok)
@@ -1660,7 +1672,9 @@
               if (writeError || !write)
                 throw writeError || Error('Không lưu được câu thoại.');
 
-              raw[idx] = updatedCue;
+              raw[sourceIndex] = updatedCue;
+              displayEntries[idx].cue = updatedCue;
+              cues[idx] = updatedCue;
               lesson.segments = latestSegments;
               items[idx].start = updatedCue.start;
               items[idx].end = updatedCue.end;
@@ -1704,9 +1718,9 @@
           waitingForNext = true;
           waitingForAnswer = false;
           heardGate = false;
-          inlineEditor.scriptField.value = String(raw[idx]?.text || '');
-          inlineEditor.startField.value = formatEditableTime(Number(raw[idx]?.start));
-          inlineEditor.endField.value = formatEditableTime(Number(raw[idx]?.end));
+          inlineEditor.scriptField.value = String(cues[idx]?.text || '');
+          inlineEditor.startField.value = formatEditableTime(Number(cues[idx]?.start));
+          inlineEditor.endField.value = formatEditableTime(Number(cues[idx]?.end));
           inlineEditor.box.hidden = false;
           edit.textContent = 'Đóng phần sửa';
           inlineEditor.scriptField.focus();
@@ -1731,7 +1745,7 @@
           sentence.append($el('strong', 'ldd-film-teacher-answer', part));
           return;
         }
-        const key = keyOf(idx, blankIndex);
+        const key = keyOf(sourceIndexAt(idx), blankIndex);
         const input = $el('input', 'ldd-film-answer ldd-film-caption-input');
         input.type = 'text';
         input.maxLength = 240;
@@ -1820,7 +1834,7 @@
           try {
             const { data, error } = await client.rpc('movie_cloze_answer', {
               p_movie_id: lesson.id,
-              p_segment_index: idx,
+              p_segment_index: sourceIndexAt(idx),
               p_blank_index: field.blankIndex,
               p_answer: askHint ? null : field.input.value.trim(),
               p_hint: askHint
