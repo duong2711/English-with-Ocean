@@ -1562,9 +1562,16 @@
       const margin = Math.min(18, Math.max(8, viewportHeight * 0.06));
       let targetTop = currentTop;
 
-      // Keep the whole active line visible. On fullscreen entry, force-align
-      // the current line after the browser completes top-layer layout changes.
-      if (force || rowTop < currentTop + margin) {
+      // A dialogue card can be taller than the available scrollport on a short phone.
+      // In that case align its top edge only; trying to expose both ends causes
+      // repeated corrections between the top and bottom of the same oversized card.
+      const rowTooTall = rowRect.height >= viewportHeight - margin * 2;
+      if (rowTooTall) {
+        if (force || rowTop < currentTop + margin ||
+            rowTop > currentTop + viewportHeight - margin) {
+          targetTop = Math.max(0, rowTop - margin);
+        }
+      } else if (force || rowTop < currentTop + margin) {
         targetTop = Math.max(0, rowTop - margin);
       } else if (rowBottom > currentTop + viewportHeight - margin) {
         targetTop = Math.min(list.scrollHeight - viewportHeight,
@@ -1577,8 +1584,10 @@
 
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const inFullscreen = document.fullscreenElement === fullscreenHost || fallbackFullscreen;
+      const compactViewport = window.matchMedia?.('(max-width: 739px), (max-height: 520px)').matches === true;
       try {
-        list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' });
+        // Avoid overlapping smooth-scroll animations while cues change on phones.
+        list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen || compactViewport ? 'auto' : 'smooth' });
       } catch (_) {
         list.scrollTop = targetTop;
       }
