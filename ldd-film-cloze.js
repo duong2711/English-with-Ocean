@@ -1178,6 +1178,7 @@
     fullscreenButton.setAttribute('aria-label', 'Bật chế độ toàn màn hình chỉ hiển thị video và hội thoại');
     fullscreenButton.setAttribute('aria-pressed', 'false');
     let fallbackFullscreen = false;
+    let refreshFullscreenTranscript = () => {};
     const syncFullscreen = () => {
       const active = !!stage && (document.fullscreenElement === stage || fallbackFullscreen);
       stage?.classList.toggle('is-focus-fullscreen', active);
@@ -1186,6 +1187,7 @@
       fullscreenButton.setAttribute('aria-label', active ? 'Thoát chế độ toàn màn hình' :
         'Bật chế độ toàn màn hình chỉ hiển thị video và hội thoại');
       fullscreenButton.setAttribute('aria-pressed', String(active));
+      if (active) refreshFullscreenTranscript();
     };
     const onFullscreenChange = () => {
       fallbackFullscreen = false;
@@ -1255,21 +1257,37 @@
     list.tabIndex = 0;
     list.setAttribute('aria-label', 'Bài luyện nghe: cuộn danh sách câu hỏi mà không cuộn video');
     let activeIndex = -1;
-    let codeScrollInProgress = false;
-    let codeScrollTimer = 0;
-    let lastCodeScrollTarget = null;
-    const finishCodeScroll = () => {
-      clearTimeout(codeScrollTimer);
-      codeScrollTimer = 0;
-      codeScrollInProgress = false;
-      lastCodeScrollTarget = null;
+    const scrollCueIntoView = (idx, force = false) => {
+      const row = items[idx]?.item;
+      if (!row || !list.isConnected) return;
+      const viewportHeight = list.clientHeight;
+      if (viewportHeight < 24) return;
+
+      const listRect = list.getBoundingClientRect();
+      const rowRect = row.getBoundingClientRect();
+      const currentTop = list.scrollTop;
+      const rowTop = currentTop + rowRect.top - listRect.top;
+      const rowBottom = rowTop + rowRect.height;
+      const margin = Math.min(18, Math.max(8, viewportHeight * 0.06));
+      let targetTop = currentTop;
+
+      // Keep the whole active line visible. On fullscreen entry, force-align
+      // the current line after the browser completes top-layer layout changes.
+      if (force || rowTop < currentTop + margin) {
+        targetTop = Math.max(0, rowTop - margin);
+      } else if (rowBottom > currentTop + viewportHeight - margin) {
+        targetTop = Math.min(list.scrollHeight - viewportHeight,
+          rowBottom - viewportHeight + margin);
+      }
+      targetTop = Math.max(0, Math.min(
+        Math.max(0, list.scrollHeight - viewportHeight), targetTop
+      ));
+      if (Math.abs(targetTop - currentTop) < 3) return;
+
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' });
     };
-    // Keep the lock until scrolling ends. A short idle debounce can unlock
-    // midway through momentum on touchscreens and trigger repeated jumps.
-    list.addEventListener('scrollend', finishCodeScroll, { passive: true });
-    list.addEventListener('wheel', finishCodeScroll, { passive: true });
-    list.addEventListener('touchstart', finishCodeScroll, { passive: true });
-    const activateCue = idx => {
+    const activateCue = (idx, forceScroll = false) => {
       const next = Number.isInteger(idx) && idx >= 0 && idx < items.length ? idx : -1;
       const changed = next !== activeIndex;
       if (changed) {
@@ -1280,27 +1298,17 @@
       }
       if (next < 0) return;
       updateFullscreenCaption(next);
-      if (codeScrollInProgress || !changed) return;
-      const row = items[next].item;
-      const rowRect = row.getBoundingClientRect();
-      const listRect = list.getBoundingClientRect();
-      const isOutside = rowRect.top < listRect.top + 16 || rowRect.bottom > listRect.bottom - 16;
-      if (!isOutside) return;
-      const targetTop = Math.max(0, Math.min(
-        list.scrollHeight - list.clientHeight,
-        list.scrollTop + rowRect.top - listRect.top - 16
-      ));
-      if (Math.abs(targetTop - list.scrollTop) < 3) return;
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (reduceMotion) {
-        list.scrollTop = targetTop;
-        finishCodeScroll();
-        return;
-      }
-      codeScrollInProgress = true;
-      lastCodeScrollTarget = targetTop;
-      list.scrollTo({ top: targetTop, behavior: 'smooth' });
-      codeScrollTimer = setTimeout(finishCodeScroll, 900);
+      if (changed || forceScroll) scrollCueIntoView(next, forceScroll);
+    };
+    refreshFullscreenTranscript = () => {
+      const current = activeIndex;
+      if (current < 0) return;
+      // Two frames allow the :fullscreen top layer and grid to settle before
+      // measuring the transcript viewport.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (document.fullscreenElement === stage || fallbackFullscreen)
+          scrollCueIntoView(current, true);
+      }));
     };
     const padTime = seconds => Math.floor(seconds / 60) + ':' +
       String(Math.floor(seconds % 60)).padStart(2, '0');
@@ -1733,7 +1741,7 @@
     // Explicitly opening a question brings it into view immediately.
     showCue = idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
-      activateCue(idx);
+      activateCue(idx, true);
     };
     // Keep one second of context when captions are far apart. For nearby
     // captions, shrink the replay padding to the available silence (up to 0.4s)
