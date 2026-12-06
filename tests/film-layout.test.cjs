@@ -79,7 +79,7 @@ test('fullscreen promotes only the player stage, fills the viewport and keeps th
   assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-screen'));
   assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-caption-panel'));
   assert.ok(css.includes('.ldd-film-stage:fullscreen .ldd-film-caption-practice-list'));
-  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen,\\n.ldd-film-stage:fullscreen{'));
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen,\n.ldd-film-stage:fullscreen{'));
   assert.ok(css.includes('height:100vh!important;height:100dvh!important;'));
   assert.ok(css.includes('grid-template-areas:"screen captions";'));
   assert.ok(css.includes('grid-template-areas:"screen" "captions";'));
@@ -92,7 +92,7 @@ test('fullscreen promotes only the player stage, fills the viewport and keeps th
   assert.ok(exercise.includes('document.body.append(stage);'));
   assert.ok(exercise.includes('fallbackPlaceholder'));
   assert.ok(exercise.includes("event.key !== 'Escape'"));
-  assert.doesNotMatch(exercise, /closest\\('#tab-giai-tri'\\)/);
+  assert.doesNotMatch(exercise, /closest\('#tab-giai-tri'\)/);
 });
 
 
