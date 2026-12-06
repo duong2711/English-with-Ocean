@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LDD English</title>
+    <script src="ldd-cdn-media.js?v=20261206-b2-cdn1"></script>
     <link rel="preconnect" href="https://i.ibb.co" crossorigin>
     <link rel="dns-prefetch" href="//i.ibb.co">
     <link rel="preload" as="image" href="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png">
@@ -1459,9 +1460,9 @@
 
                     <div class="dub-field">
                         <label class="news-quiz-edit-label" for="podcast-admin-audio-input">Link audio MP3 (Backblaze B2)</label>
-                        <p class="news-quiz-edit-hint">Tải file MP3 mà bạn sở hữu hoặc được cấp quyền sử dụng lên bucket Public trên Backblaze B2, rồi dán URL MP3 trực tiếp vào đây. Thanh audio của học viên sẽ phát đúng file này.</p>
+                        <p class="news-quiz-edit-hint">Tải MP3 mà bạn sở hữu hoặc được cấp quyền sử dụng lên bucket Public trên Backblaze B2, sau đó dán URL CDN công khai (ví dụ https://cdn.lddenglish.page/podcast.mp3) vào đây. Không dán URL f005.backblazeb2.com trực tiếp. Thanh audio của học viên sẽ phát file qua Cloudflare.</p>
                         <div class="dub-admin-inline-row">
-                            <input type="text" id="podcast-admin-audio-input" class="news-edit-input" placeholder="https://f00x.backblazeb2.com/file/ten-bucket/podcast.mp3">
+                            <input type="text" id="podcast-admin-audio-input" class="news-edit-input" placeholder="https://cdn.lddenglish.page/podcast.mp3">
                             <button class="loto-btn-secondary" id="podcast-admin-audio-save-btn">Lưu link</button>
                         </div>
                         <div class="dub-admin-status" id="podcast-admin-audio-status"></div>
@@ -1762,9 +1763,9 @@
 
         <div class="dub-field">
             <label class="news-quiz-edit-label" for="dub-admin-video-input">Link video (Backblaze B2)</label>
-            <p class="news-quiz-edit-hint">Tải video lên trực tiếp qua trang B2 của bạn (backblaze.com), đặt bucket ở chế độ Public, rồi dán link công khai của file vào đây. Trang web KHÔNG tự tải/upload video hộ bạn — làm vậy để không phải lưu mật khẩu B2 trong code, an toàn hơn nhiều.</p>
+            <p class="news-quiz-edit-hint">Tải video lên bucket Public Backblaze B2 như hiện tại, sau đó dán URL qua CDN (ví dụ https://cdn.lddenglish.page/video.mp4). Giữ nguyên phần đường dẫn file sau bucket; không dán URL f005.backblazeb2.com trực tiếp. Trang web không lưu mật khẩu B2.</p>
             <div class="dub-admin-inline-row">
-                <input type="text" id="dub-admin-video-input" class="news-edit-input" placeholder="https://f00x.backblazeb2.com/file/ten-bucket/video.mp4">
+                <input type="text" id="dub-admin-video-input" class="news-edit-input" placeholder="https://cdn.lddenglish.page/video.mp4">
                 <button class="loto-btn-secondary" id="dub-admin-video-save-btn">Lưu link</button>
             </div>
             <div class="dub-admin-status" id="dub-admin-yt-status"></div>
