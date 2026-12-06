@@ -2064,47 +2064,14 @@
       if (seq !== generation || idx < 0 || idx >= items.length) return;
       activateCue(idx, true);
     };
-    // Add up to one second before/after each cue, using only the real gap
-    // between neighboring cues. Never extend a replay window into another cue.
-    // Resolve neighbors by current timestamps (not array position), because a
-    // teacher may edit a cue's time inline without reloading the transcript.
-    // Existing source-caption overlaps are preserved, but padding never widens them.
-    // Each cue is paused at its padded end; the next dialogue never starts by itself.
-    const CUE_PADDING_SECONDS = 1;
-    const playbackOrderForPadding = () => items
-      .map((entry, index) => ({ entry, index }))
-      .sort((a, b) =>
-        Number(a.entry.start) - Number(b.entry.start) ||
-        Number(a.entry.end) - Number(b.entry.end) ||
-        a.index - b.index);
-    const neighborsForPadding = idx => {
-      const ordered = playbackOrderForPadding();
-      const position = ordered.findIndex(entry => entry.index === idx);
-      return {
-        previous: position > 0 ? ordered[position - 1].entry : null,
-        next: position >= 0 && position < ordered.length - 1
-          ? ordered[position + 1].entry
-          : null
-      };
-    };
-    const paddingForGap = gap => Number.isFinite(gap)
-      ? (gap > 0 ? Math.min(CUE_PADDING_SECONDS, gap / 2) : 0)
-      : CUE_PADDING_SECONDS;
-    const replayStartOf = idx => {
-      const cue = items[idx];
-      const { previous } = neighborsForPadding(idx);
-      const gapBefore = previous ? Number(cue.start) - Number(previous.end) : Infinity;
-      return Math.max(0, Number(cue.start) - paddingForGap(gapBefore));
-    };
+    // Replay exactly within the original cue timestamps; no lead-in or tail padding.
+    const replayStartOf = idx => Math.max(0, Number(items[idx].start));
     const replayEndOf = idx => {
-      const cue = items[idx];
-      const { next } = neighborsForPadding(idx);
-      const gapAfter = next ? Number(next.start) - Number(cue.end) : Infinity;
-      const padded = Number(cue.end) + paddingForGap(gapAfter);
+      const cueEnd = Number(items[idx].end);
       const duration = Number(adapter.getDuration?.());
       return Number.isFinite(duration) && duration > 0
-        ? Math.min(padded, duration)
-        : padded;
+        ? Math.min(cueEnd, duration)
+        : cueEnd;
     };
     const reachedReplayEnd = (idx, time) => {
       const target = replayEndOf(idx);
