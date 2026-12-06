@@ -130,7 +130,9 @@ test('caption lesson renders a blank, always-visible Vietnamese, check and hint 
   assert.match(func, /client\.rpc\('movie_cloze_answer'/);
   assert.match(func, /client\.from\('movie_cloze_progress'\)/);
   assert.match(func, /p_segment_index: idx/);
-  assert.match(func, /const targetTop = Math\.max\(0, Math\.min\([\s\S]*?list\.scrollTop \+ rowRect\.top - listRect\.top - 16/);
+  assert.ok(func.includes('const scrollCueIntoView = (idx, force = false) =>'));
+  assert.ok(func.includes('rowBottom > currentTop + viewportHeight - margin'));
+  assert.ok(func.includes("list.scrollTo({ top: targetTop, behavior: reduceMotion ? 'auto' : 'smooth' })"));
   assert.match(func, /list\.scrollTo\(\{ top: targetTop, behavior: 'smooth' \}\)/);
   assert.doesNotMatch(func, /scrollIntoView\(/);
 });
@@ -178,7 +180,7 @@ test('a completed answer leaves playback stopped until the learner selects the n
   const completion = exercise.slice(exercise.indexOf('if (isComplete(idx) && idx === gateIndex) {'),
     exercise.indexOf('} catch (err)', exercise.indexOf('if (isComplete(idx) && idx === gateIndex) {')));
   assert.doesNotMatch(completion, /playCue\(gateIndex\)|adapter\.seek\(items\[gateIndex\]\.start\)/);
-  assert.match(exercise, /showCue = idx => \{[\s\S]*?activateCue\(idx\);/);
+  assert.ok(exercise.includes('showCue = idx => {') && exercise.includes('activateCue(idx, true);'));
   assert.match(exercise, /const spokenIndex = items\.findIndex\(row => t >= row\.start && t <= row\.end\)/);
   assert.match(exercise, /stoppedCueIndex >= 0 \? stoppedCueIndex : spokenIndex/);
   assert.match(exercise, /activateCue\(current\);/);
@@ -194,11 +196,12 @@ test('a completed answer leaves playback stopped until the learner selects the n
 test('the current spoken dialogue stays highlighted and visible throughout playback', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(exercise, /const activateCue = idx =>/);
+  assert.match(exercise, /const activateCue = \\(idx, forceScroll = false\\) =>/);
   assert.match(exercise, /const spokenIndex = items\.findIndex\(row => t >= row\.start && t <= row\.end\)/);
   assert.match(exercise, /activateCue\(current\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
-  assert.match(exercise, /const isOutside = rowRect\.top < listRect\.top \+ 16[\s\S]*?list\.scrollTo\(\{ top: targetTop, behavior: 'smooth' \}\)/);
+  assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
+  assert.ok(exercise.includes('if (changed || forceScroll) scrollCueIntoView(next, forceScroll);'));
   assert.doesNotMatch(watch, /manualHoldUntil/);
   assert.match(css, /\.ldd-film-caption-jump\.is-current\s*\{[^}]*box-shadow:inset 3px 0/s);
   assert.match(css, /\.ldd-film-caption-exercise\.is-current\s*\{[^}]*border-left:4px solid #0c8a78/s);
@@ -362,9 +365,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-inline-dialog-editor1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-inline-dialog-editor1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-inline-dialog-editor1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-film-fullscreen-fix2/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-fullscreen-fix2/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-film-fullscreen-fix2/);
 });
 
 
