@@ -2065,13 +2065,13 @@
       activateCue(idx, true);
     };
     // Keep one second of context when captions are far apart. For nearby
-    // captions, shrink the replay padding to the available silence (up to 0.4s)
+    // captions, shrink the replay padding to the available silence (up to 1s)
     // so replay starts promptly and does not run into the neighboring line.
     // Each cue is paused at the padded end; the following dialogue never starts
     // automatically, regardless of the amount of lead-in/tail padding.
     const CUE_PADDING_SECONDS = 1;
     const SHORT_GAP_THRESHOLD_SECONDS = 2;
-    const SHORT_GAP_PADDING_SECONDS = 0.4;
+    const SHORT_GAP_PADDING_SECONDS = 1;
     const paddingForGap = gap => Number.isFinite(gap) && gap < SHORT_GAP_THRESHOLD_SECONDS
       ? Math.min(SHORT_GAP_PADDING_SECONDS, Math.max(0, gap / 2))
       : CUE_PADDING_SECONDS;
