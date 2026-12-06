@@ -91,6 +91,9 @@ test('fullscreen promotes only the player stage, fills the viewport and keeps th
   assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost'));
   assert.ok(exercise.includes('document.body.append(stage);'));
     assert.ok(exercise.includes('applyFullscreenInlineLayout(active);'));
+    assert.ok(exercise.includes("const lists = panel"));
+    assert.ok(exercise.includes("const progress = panel?.querySelector"));
+    assert.doesNotMatch(exercise.slice(exercise.indexOf('const applyFullscreenInlineLayout'), exercise.indexOf('let fallbackFullscreen')), /captionPanel/);
     assert.ok(exercise.includes("'min-height': '100vh'"));
     assert.ok(exercise.includes("'grid-template-rows': mobile ? 'minmax(0, 40dvh) minmax(0, 1fr)'"));
     assert.ok(exercise.includes("height: '100%'"));
@@ -431,9 +434,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-transcript-fallback1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-fullscreen-inline-layout4/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-transcript-fallback1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-fullscreen-panel-reference-fix2/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-fullscreen-panel-reference-fix2/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-fullscreen-panel-reference-fix2/);
 });
 
 
