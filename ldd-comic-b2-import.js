@@ -46,7 +46,7 @@
   return authClient;
  }
  function textNode(tag,content,cls){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=content;return el;}
- function cdnAsset(value){const raw=String(value||"");return window.LDDMedia?.toCdnUrl?window.LDDMedia.toCdnUrl(raw):raw.replace(/^https?:\\/\\/[^/]+\\.backblazeb2\\.com\\/file\\/lddenglish(?=\\/|[?#]|$)/i,"https://cdn.lddenglish.page");}
+ function cdnAsset(value){const raw=String(value||"");if(window.LDDMedia?.toCdnUrl)return window.LDDMedia.toCdnUrl(raw);const marker="/file/lddenglish/";const host=raw.toLowerCase().indexOf("backblazeb2.com");if(host<0)return raw;const pathAt=raw.indexOf(marker,host);return pathAt<0?raw:"https://cdn.lddenglish.page/"+raw.slice(pathAt+marker.length);}
 
  function gradeData(grade){
   switch(Number(grade)){
