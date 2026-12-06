@@ -91,6 +91,13 @@ test('fullscreen preserves tab-scoped controls and stacks the conversation on ph
 
 
 
+test('overlapping transcript timestamps do not show a learner-facing warning', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /filmTiming\?\.checkForDisplay\(raw\)/);
+  assert.doesNotMatch(exercise, /Transcript đã được tải, nhưng có/);
+  assert.doesNotMatch(exercise, /checkTiming\.overlapCount/);
+});
+
 test('FSOnline is narrowly allow-listed as a sandboxed view-only player', () => {
   assert.ok(js.includes("host === 'player.fsonline.app' && url.pathname === '/players.php'"));
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function openStandalone('));
@@ -367,7 +374,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-ep2-overlap-transcript3/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-ep2-remove-overlap-notice1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-fullscreen-fix3/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-film-fullscreen-fix3/);
 });
