@@ -656,10 +656,17 @@
     }
     if (parsed.provider === 'bilibili' && parsed.platform === 'bilibili-tv') {
       if (!client) { loading.destroy(); throw Error('Bạn cần đăng nhập LDD để tải video Bilibili TV.'); }
-      const resolved = await client.functions.invoke('bilibili-tv-player', {
-        body: { videoId: parsed.videoId }
-      });
+      let resolved;
+      try {
+        resolved = await client.functions.invoke('bilibili-tv-player', {
+          body: { videoId: parsed.videoId }
+        });
+      } catch (error) {
+        loading.destroy();
+        throw error;
+      }
       if (resolved.error || resolved.data?.error) {
+        loading.destroy();
         throw Error(resolved.data?.error || resolved.error?.message ||
           'Không lấy được luồng video từ Bilibili TV.');
       }
@@ -669,10 +676,12 @@
       if (!videoTrack?.baseUrl || !audioTrack?.baseUrl ||
           !videoTrack?.initialization || !videoTrack?.indexRange ||
           !audioTrack?.initialization || !audioTrack?.indexRange) {
+        loading.destroy();
         throw Error('Bilibili TV không trả về đủ dữ liệu hình và tiếng.');
       }
 
-      await loadDashJs();
+      try { await loadDashJs(); }
+      catch (error) { loading.destroy(); throw error; }
       const escapeXml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
       })[char]);
@@ -691,6 +700,7 @@
       };
       const duration = Number(info.duration);
       if (!Number.isFinite(duration) || duration <= 0 || duration > 36000) {
+        loading.destroy();
         throw Error('Thời lượng luồng Bilibili TV không hợp lệ.');
       }
       const manifest = `<?xml version="1.0" encoding="UTF-8"?>
@@ -745,6 +755,7 @@
             dashPlayer.on(errorEvent, event => {
               const message = event?.error?.message || event?.event?.message ||
                 'Luồng DASH bị lỗi khi tải dữ liệu.';
+              loading.hide();
               if (!ready) finish(Error(message));
               else if (!destroyed) onError(message);
             });
@@ -819,8 +830,9 @@
         destroy: () => { loading.destroy(); video.pause(); video.removeAttribute('src'); video.load(); video.remove(); } };
     }
     // FB SDK provides controls for supported public embedded videos only.
-    if (!window.FB) {
-      await new Promise((resolve, reject) => {
+    try {
+      if (!window.FB) {
+        await new Promise((resolve, reject) => {
         const old = window.fbAsyncInit;
         window.fbAsyncInit = function () {
           if (typeof old === 'function') old();
@@ -831,9 +843,9 @@
         script.src = 'https://connect.facebook.net/en_US/sdk.js';
         script.onerror = () => reject(Error('Không tải được Facebook SDK'));
         document.head.append(script);
-      });
-    }
-    const widget = $el('div', 'fb-video');
+        });
+      }
+      const widget = $el('div', 'fb-video');
     widget.setAttribute('data-href', parsed.url);
     widget.setAttribute('data-width', '640');
     widget.setAttribute('data-allowfullscreen', 'true');
@@ -858,6 +870,10 @@
       play: () => { loading.show('Đang tải video…', 'Đang tiếp tục phát'); return instance.play(); },
       seek: t => instance.seek(t),
       destroy: () => { loading.destroy(); try { instance.pause(); } catch (_) {} widget.remove(); } };
+    } catch (error) {
+      loading.destroy();
+      throw error;
+    }
   }
 
   async function mount(body, legacyMovies) {
