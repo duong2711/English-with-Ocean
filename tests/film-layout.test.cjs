@@ -79,6 +79,12 @@ test('fullscreen promotes only the player stage and stacks the conversation on p
   assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-screen'));
   assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-caption-panel'));
   assert.ok(css.includes('.ldd-film-stage:fullscreen .ldd-film-caption-practice-list'));
+    assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen,\n.ldd-film-stage:fullscreen{'));
+    assert.ok(css.includes('height:100vh!important;height:100dvh!important;'));
+    const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+    assert.ok(exercise.includes('document.body.append(stage);'));
+    assert.ok(exercise.includes('fallbackPlaceholder'));
+    assert.ok(exercise.includes("event.key !== 'Escape'"));
   assert.ok(css.includes('grid-template-areas:"screen captions";'));
   assert.ok(css.includes('grid-template-areas:"screen" "captions";'));
   assert.ok(css.includes('#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list'));
