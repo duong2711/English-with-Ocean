@@ -936,6 +936,7 @@
       const select = lesson => {
         if (!providerOf(lesson.video_url)) return;
         const openToken = ++openingVideo;
+        generation++;
         stopPlayer();
         library.hidden = true;
         watch.hidden = false;
