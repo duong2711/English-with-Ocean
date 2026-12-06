@@ -60,6 +60,8 @@
     if (button) button.classList.add('active');
 
     window.dispatchEvent(new CustomEvent('ldd:account-logout-reset'));
+    // Recreate the page runtime so no in-memory cache from the previous account survives.
+    window.setTimeout(function () { window.location.reload(); }, 180);
   }
 
   function check() {
