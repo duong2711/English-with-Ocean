@@ -75,25 +75,24 @@ test('all YouTube videos without a verified script show source captions or a cle
   assert.match(css, /@media\(max-width:739px\)\s*\{[\s\S]*\.ldd-film-stage--with-transcript\s*\{/);
 });
 
-test('fullscreen promotes only the player stage and stacks the conversation on phones', () => {
+test('fullscreen promotes only the player stage, fills the viewport and keeps the transcript scrollable', () => {
   assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-screen'));
   assert.ok(css.includes('.ldd-film-stage:fullscreen > .ldd-film-caption-panel'));
   assert.ok(css.includes('.ldd-film-stage:fullscreen .ldd-film-caption-practice-list'));
-    assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen,\n.ldd-film-stage:fullscreen{'));
-    assert.ok(css.includes('height:100vh!important;height:100dvh!important;'));
-    const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-    assert.ok(exercise.includes('document.body.append(stage);'));
-    assert.ok(exercise.includes('fallbackPlaceholder'));
-    assert.ok(exercise.includes("event.key !== 'Escape'"));
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen,\\n.ldd-film-stage:fullscreen{'));
+  assert.ok(css.includes('height:100vh!important;height:100dvh!important;'));
   assert.ok(css.includes('grid-template-areas:"screen captions";'));
   assert.ok(css.includes('grid-template-areas:"screen" "captions";'));
-  assert.ok(css.includes('#tab-giai-tri .ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list'));
+  assert.ok(css.includes('.ldd-film-stage.is-focus-fullscreen .ldd-film-caption-practice-list'));
   assert.ok(css.includes('overflow-y:auto!important;'));
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.ok(exercise.includes('const fullscreenHost = stage;'));
   assert.ok(exercise.includes('await fullscreenHost.requestFullscreen();'));
   assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost'));
-  assert.doesNotMatch(exercise, /closest\('#tab-giai-tri'\)/);
+  assert.ok(exercise.includes('document.body.append(stage);'));
+  assert.ok(exercise.includes('fallbackPlaceholder'));
+  assert.ok(exercise.includes("event.key !== 'Escape'"));
+  assert.doesNotMatch(exercise, /closest\\('#tab-giai-tri'\\)/);
 });
 
 
