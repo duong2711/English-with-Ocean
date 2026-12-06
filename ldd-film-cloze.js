@@ -1889,21 +1889,7 @@
     const captionPanel = $el('section', 'ldd-film-caption-panel');
     captionPanel.setAttribute('aria-label', 'Bài luyện nghe hoặc phụ đề của video');
     const state = $el('p', 'ldd-film-caption-state', 'Đang chuẩn bị bài luyện nghe…');
-    const externalOpen = $el('a', 'ldd-film-external-open',
-      parsed.provider === 'mp4' ? '↗ Mở file video trong tab mới' :
-        parsed.platform === 'bilibili-tv' ? '↗ Mở video trên Bilibili TV' :
-        parsed.provider === 'bilibili' ? '↗ Mở video trên Bilibili' : '↗ Mở player ở tab mới');
-    externalOpen.href = parsed.originalUrl || parsed.url;
-    externalOpen.target = '_blank';
-    externalOpen.rel = 'noopener noreferrer';
-    externalOpen.hidden = !['fsonline', 'mp4', 'bilibili'].includes(parsed.provider);
-    externalOpen.setAttribute('aria-label', parsed.provider === 'mp4'
-      ? 'Mở file video trong tab mới' : parsed.platform === 'bilibili-tv'
-        ? 'Mở video gốc trên Bilibili TV trong tab mới'
-        : parsed.provider === 'bilibili'
-          ? 'Mở video gốc trên Bilibili trong tab mới'
-          : 'Mở trình phát bên ngoài trong tab mới');
-    captionPanel.append(state, externalOpen);
+    captionPanel.append(state);
     stage.append(screen, captionPanel);
     wrap.append(stage);
 
@@ -1916,7 +1902,7 @@
       const defaultInfo = providerOf(lesson.video_url);
       const defaultProvider = defaultInfo?.provider;
       const defaultMessage = defaultInfo?.platform === 'bilibili-tv'
-        ? 'LDD chưa tải được video Bilibili TV. Bạn vẫn có thể mở video gốc bằng nút “Mở video trên Bilibili TV” bên trên.'
+        ? 'LDD chưa tải được video Bilibili TV. Hãy kiểm tra lại đường dẫn nguồn hoặc thử lại sau.'
         : defaultProvider === 'fsonline'
           ? 'Player bên ngoài hiện không cung cấp dữ liệu thời gian cho LDD. Bạn vẫn có thể xem video; script đồng bộ sẽ được bổ sung khi có phụ đề và player tương thích.'
           : defaultProvider === 'bilibili'
@@ -1966,7 +1952,7 @@
             code === 4 ? 'định dạng hoặc đường dẫn file không được hỗ trợ' :
             'không rõ nguyên nhân';
           showPlaybackError('Không tải được file video từ máy chủ B2 (' + reason +
-            '). Dùng liên kết “Mở file video trong tab mới” bên dưới để kiểm tra trực tiếp.');
+            '). Hãy kiểm tra lại đường dẫn video và quyền truy cập nguồn trong LDD.');
         });
         video.addEventListener('loadeddata', () => {
           state.classList.remove('is-error');
@@ -1998,11 +1984,11 @@
         if (parsed.platform === 'bilibili-tv') {
           // Bilibili TV's share URL is a full Vue app page, not a standalone
           // embed player. Do not put the complete website inside LDD's video
-          // frame; keep a clear source-only card and the external-open link.
+          // frame; show a clear in-player status without sending learners to another tab.
           const note = $el('div', 'ldd-film-bilibili-tv-external');
           note.append(
             $el('strong', '', 'Bilibili TV'),
-            $el('p', '', 'LDD chưa lấy được luồng DASH để phát video này. Bạn có thể mở video gốc bằng nút bên cạnh.')
+            $el('p', '', 'LDD chưa lấy được luồng DASH để phát video này. Hãy kiểm tra lại đường dẫn nguồn đã lưu hoặc thử lại sau.')
           );
           screen.append(note);
           playerCleanup = () => note.remove();
