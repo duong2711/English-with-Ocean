@@ -99,7 +99,7 @@ test('fullscreen promotes only the player stage, fills the viewport and keeps th
 
 test('overlapping transcript timestamps do not show a learner-facing warning', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /filmTiming\?\.checkForDisplay\(raw\)/);
+  assert.match(exercise, /filmTiming\?\.checkForDisplay\(cues\)/);
   assert.doesNotMatch(exercise, /Transcript đã được tải, nhưng có/);
   assert.doesNotMatch(exercise, /checkTiming\.overlapCount/);
 });
