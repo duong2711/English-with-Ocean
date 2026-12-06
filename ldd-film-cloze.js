@@ -2566,12 +2566,17 @@
         '. Với Facebook, cần video công khai và hỗ trợ nhúng; hãy thử video khác.';
       const p = providerOf(lesson.video_url);
       if (p?.provider === 'facebook') {
+        screen.replaceChildren();
+        const fallbackLoading = createPlayerLoading(screen, 'Đang tải video…', 'Đang kết nối Facebook');
         const fallback = $el('iframe', 'ldd-film-video');
         fallback.title = 'Xem video Facebook';
         fallback.loading = 'lazy';
         fallback.allowFullscreen = true;
+        fallback.addEventListener('load', fallbackLoading.hide, { once:true });
+        fallback.addEventListener('error', () => fallbackLoading.hide(), { once:true });
         fallback.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(lesson.video_url) + '&show_text=false';
-        screen.replaceChildren(fallback);
+        screen.append(fallback);
+        cleanup = () => { releaseLayout(); fallbackLoading.destroy(); fallback.removeAttribute('src'); };
       }
     }
     const watchTop = wrap.closest('#ldd-ent-movies-panel') || stage;
