@@ -634,6 +634,7 @@
         getTime: () => player ? player.getCurrentTime() : NaN,
         getDuration: () => player ? player.getDuration() : NaN,
         isPlaying: () => !!player && player.getPlayerState() === window.YT.PlayerState.PLAYING,
+        isBuffering: () => !!player && player.getPlayerState() === window.YT.PlayerState.BUFFERING,
         pause: () => { wantsPlay = false; loading.hide(); clearPlayFallback(); player?.pauseVideo(); },
         play: () => {
           wantsPlay = true;
@@ -2031,13 +2032,13 @@
         const locked = !teacherPreview && gateIndex >= 0 && idx > gateIndex;
         row.item.classList.toggle('is-locked', locked);
         row.item.classList.toggle('is-next', idx === gateIndex);
-        row.seek.disabled = locked;
+        row.seek.disabled = locked || seekingForPlayback;
         row.previous.disabled = locked || idx === 0;
         const nextIndex = idx + 1;
         const nextWouldSkipGate = !teacherPreview && gateIndex >= 0 && nextIndex > gateIndex;
         const currentGateIncomplete = !teacherPreview && idx === gateIndex && !isComplete(idx);
         row.next.disabled = locked || idx !== stoppedCueIndex || !waitingForNext ||
-          nextIndex >= items.length || nextWouldSkipGate || currentGateIncomplete;
+          nextIndex >= items.length || nextWouldSkipGate || currentGateIncomplete || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
           if (answers.has(key)) return;
           const enabled = idx === gateIndex;
@@ -2086,35 +2087,97 @@
         target >= duration - 0.05 && time >= duration - 0.35 &&
         adapter.isPlaying?.() === false;
     };
-    playCue = idx => {
+    // Player APIs (especially YouTube IFrame API) apply seekTo asynchronously.
+    // Wait for the seek command to settle before starting playback, then verify
+    // that the player actually entered PLAYING. Retry once automatically if the
+    // first playVideo command is dropped while the player is changing state.
+    const waitForPlayer = ms => new Promise(resolve => setTimeout(resolve, ms));
+    let playbackCommandId = 0;
+    let seekingForPlayback = false;
+    const startAdapterPlayback = async commandId => {
+      const supportsPlayingState = typeof adapter.isPlaying === 'function';
+      let retried = false;
+      const startedAt = Date.now();
+      const firstPlay = adapter.play();
+      if (firstPlay && typeof firstPlay.then === 'function') await firstPlay;
+      if (!supportsPlayingState) return true;
+
+      while (Date.now() - startedAt < 4200) {
+        if (seq !== generation || commandId !== playbackCommandId) return false;
+        if (adapter.isPlaying()) return true;
+        const buffering = adapter.isBuffering?.() === true;
+        const elapsed = Date.now() - startedAt;
+        if (!retried && !buffering && elapsed >= 850) {
+          retried = true;
+          const retryPlay = adapter.play();
+          if (retryPlay && typeof retryPlay.then === 'function') await retryPlay;
+        }
+        await waitForPlayer(100);
+      }
+      return !!adapter.isPlaying?.();
+    };
+
+    playCue = async idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
       // Students can move only forward to (not beyond) the first unanswered
       // graded cue. Earlier dialogue remains available for replay.
       if (!teacherPreview && gateIndex >= 0 && idx > gateIndex) return;
+
+      const commandId = ++playbackCommandId;
+      const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
       replayStartTime = replayStartOf(idx);
       playbackIndex = idx;
       stoppedCueIndex = -1;
       waitingForNext = false;
       waitingForAnswer = false;
       heardGate = false;
-      seekPendingUntil = Date.now() + 2800;
+      seekingForPlayback = true;
+      seekPendingUntil = Date.now() + 5000;
       updateRowStates();
       showCue(idx);
+      state.textContent = 'Đang tua đến câu ' + (idx + 1) + '…';
+
       try {
+        // Pause first, allow the provider to acknowledge it, then seek. Sending
+        // seekTo() and playVideo() in the same tick can leave YouTube paused at
+        // the requested timestamp; the learner should never need a second click.
         adapter.pause();
-        adapter.seek(replayStartTime);
-        adapter.play();
+        await waitForPlayer(isYouTube ? 180 : 60);
+        if (seq !== generation || commandId !== playbackCommandId) return;
+        const seekResult = adapter.seek(replayStartTime);
+        if (seekResult && typeof seekResult.then === 'function') await seekResult;
+        await waitForPlayer(isYouTube ? 420 : 80);
+        if (seq !== generation || commandId !== playbackCommandId) return;
+
+        seekingForPlayback = false;
+        updateRowStates();
+        const started = await startAdapterPlayback(commandId);
+        if (seq !== generation || commandId !== playbackCommandId) return;
+        if (!started) {
+          playbackIndex = -1;
+          state.textContent = 'Video chưa phản hồi lệnh phát. Hãy thử Nghe lại một lần nữa.';
+          updateRowStates();
+          return;
+        }
         state.textContent = 'Đang phát câu ' + (idx + 1) + '. Video sẽ dừng ở cuối câu để bạn tự chuyển tiếp.';
       } catch (_) {
+        if (commandId !== playbackCommandId) return;
         playbackIndex = -1;
         state.textContent = 'Không phát lại được câu này. Hãy thử lại.';
         updateRowStates();
+      } finally {
+        if (commandId === playbackCommandId) {
+          seekingForPlayback = false;
+          updateRowStates();
+        }
       }
     };
+
     // YouTube's Câu sau resumes from the exact point where the previous
     // dialogue stopped. Unlike Nghe lại / Câu trước, it must not seek back
-    // to the replay lead-in; the existing timer then stops at this cue's end.
-    playNextCue = idx => {
+    // to the replay lead-in; wait until the player's PAUSED transition has
+    // settled, then verify/resubmit playVideo if the first command is dropped.
+    playNextCue = async idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
       if (!teacherPreview && gateIndex >= 0 && idx > gateIndex) return;
       const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
@@ -2127,25 +2190,44 @@
         playCue(idx);
         return;
       }
+
+      const commandId = ++playbackCommandId;
       replayStartTime = Math.max(0, currentTime);
       playbackIndex = idx;
       stoppedCueIndex = -1;
       waitingForNext = false;
       waitingForAnswer = false;
       heardGate = false;
-      seekPendingUntil = Date.now() + 1200;
+      seekingForPlayback = true;
+      seekPendingUntil = Date.now() + 5000;
       updateRowStates();
       showCue(idx);
+      state.textContent = 'Đang chuyển sang câu ' + (idx + 1) + '…';
       try {
-        // The player is already paused at the previous cue's boundary.
-        // Resume without pause()/seek() so YouTube keeps natural continuity.
-        adapter.play();
+        await waitForPlayer(180);
+        if (seq !== generation || commandId !== playbackCommandId) return;
+        seekingForPlayback = false;
+        updateRowStates();
+        const started = await startAdapterPlayback(commandId);
+        if (seq !== generation || commandId !== playbackCommandId) return;
+        if (!started) {
+          playbackIndex = -1;
+          state.textContent = 'Video chưa tiếp tục phát. Hãy bấm Câu sau thêm lần nữa.';
+          updateRowStates();
+          return;
+        }
         state.textContent = 'Đang phát tiếp câu ' + (idx + 1) +
           '. Video sẽ dừng ở cuối câu để bạn tự chuyển tiếp.';
       } catch (_) {
+        if (commandId !== playbackCommandId) return;
         playbackIndex = -1;
         state.textContent = 'Không tiếp tục phát được câu này. Hãy thử lại.';
         updateRowStates();
+      } finally {
+        if (commandId === playbackCommandId) {
+          seekingForPlayback = false;
+          updateRowStates();
+        }
       }
     };
     // Begin at the first dialogue and stop after every single cue, including
@@ -2165,6 +2247,7 @@
       if (seq !== generation) return;
       const t = Number(adapter.getTime());
       if (!Number.isFinite(t)) return;
+      if (seekingForPlayback) return;
 
       if (playbackIndex >= 0) {
         const index = playbackIndex;
