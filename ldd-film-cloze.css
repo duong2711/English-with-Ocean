@@ -50,7 +50,7 @@
 #tab-giai-tri .ldd-film-cue-time{font-size:12px;color:var(--text-muted,#63728e);font-variant-numeric:tabular-nums}
 #tab-giai-tri .ldd-film-sentence{font-size:clamp(16px,2.25vw,20px);font-weight:500;line-height:2.2;white-space:pre-wrap;overflow-wrap:anywhere}
 #tab-giai-tri .ldd-film-blank{display:inline-flex;vertical-align:middle;align-items:center;max-width:100%;margin:3px 4px;padding:0 1px}
-#tab-giai-tri .ldd-film-answer{width:clamp(106px,20vw,156px);max-width:100%;height:auto;min-height:42px;box-sizing:border-box;padding:7px 10px;border:1.5px solid #89a7d6;border-radius:9px;font:inherit;font-size:16px;line-height:1.4;background:var(--surface,#fff);color:var(--text,#1e3656);outline-offset:2px}
+#tab-giai-tri .ldd-film-answer{width:clamp(120px,22vw,240px);max-width:min(100%,70vw);height:auto;min-height:42px;box-sizing:border-box;padding:7px 10px;border:1.5px solid #89a7d6;border-radius:9px;font:inherit;font-size:16px;line-height:1.4;background:var(--surface,#fff);color:var(--text,#1e3656);outline-offset:2px}
 #tab-giai-tri .ldd-film-answer:focus-visible{outline:2px solid #487ab5}
 #tab-giai-tri .ldd-film-blank.done .ldd-film-answer{border-color:#60a37d}
 #tab-giai-tri .ldd-film-answer:disabled{background:#ecf8ef;color:#244d33;opacity:1}
@@ -136,7 +136,7 @@
   #tab-giai-tri .ldd-film-question-body{padding:14px 13px}
   #tab-giai-tri .ldd-film-sentence{font-size:16px;line-height:2.1}
   #tab-giai-tri .ldd-film-blank{vertical-align:middle;margin:2px 1px}
-  #tab-giai-tri .ldd-film-answer{width:clamp(96px,30vw,138px);min-height:44px}
+  #tab-giai-tri .ldd-film-answer{width:clamp(124px,48vw,190px);max-width:70vw;min-height:44px}
   #tab-giai-tri .ldd-film-actions{gap:8px;margin-top:14px}
   #tab-giai-tri .ldd-film-check,#tab-giai-tri .ldd-film-hint{min-height:44px;padding:9px 15px}
   #tab-giai-tri .ldd-film-feedback{padding-inline:13px}
@@ -337,7 +337,7 @@
 #tab-giai-tri.ldd-film-is-watching .ldd-film-question-top {grid-column:1/-1;margin:0;gap:9px}
 #tab-giai-tri.ldd-film-is-watching .ldd-film-question-count {background:#e9f5f1;color:#087360;font-size:11px;padding:5px 9px}
 #tab-giai-tri.ldd-film-is-watching .ldd-film-sentence {grid-column:1;grid-row:2;font-size:18px;line-height:2.1;align-self:start}
-#tab-giai-tri.ldd-film-is-watching .ldd-film-answer {width:126px;max-width:100%;background:var(--surface,#fff);border:1.5px solid #69ae9e;border-radius:8px;min-height:42px;font-size:16px}
+#tab-giai-tri.ldd-film-is-watching .ldd-film-answer {width:clamp(120px,22vw,220px);max-width:70vw;background:var(--surface,#fff);border:1.5px solid #69ae9e;border-radius:8px;min-height:42px;font-size:16px}
 #tab-giai-tri.ldd-film-is-watching .ldd-film-answer:focus-visible {outline:3px solid #0b887928;outline-offset:2px;border-color:#0c8a78}
 #tab-giai-tri.ldd-film-is-watching .ldd-film-translation {
   grid-column:2;grid-row:2 / span 2;align-self:stretch;margin:0;padding:14px 16px;
@@ -777,7 +777,7 @@
 }
 #tab-giai-tri .ldd-film-caption-input {
   display:inline-block;vertical-align:middle;
-  width:clamp(96px,12vw,134px);max-width:100%;
+  width:clamp(120px,18vw,220px);max-width:min(100%,70vw);
   min-height:40px;padding:7px 9px;
   margin:2px 4px;
   font-size:16px;line-height:1.45;
@@ -813,7 +813,7 @@
 #tab-giai-tri .ldd-film-caption-feedback:empty {display:none}
 @media(max-width:739px){
   #tab-giai-tri .ldd-film-caption-exercise {padding:10px}
-  #tab-giai-tri .ldd-film-caption-input {width:110px;min-height:44px}
+  #tab-giai-tri .ldd-film-caption-input {width:clamp(124px,48vw,190px);max-width:70vw;min-height:44px}
   #tab-giai-tri .ldd-film-caption-actions .ldd-film-check,
   #tab-giai-tri .ldd-film-caption-actions .ldd-film-hint {min-height:42px}
 }
