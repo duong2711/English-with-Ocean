@@ -282,12 +282,12 @@ function imageUrlAllowed(value: string): boolean {
 }
 
 function attribute(tag: string, name: string): string {
-  const match = tag.match(new RegExp(name + "\\\\s*=\\\\s*([\\\"'])(.*?)\\\\1", "i"));
+  const match = tag.match(new RegExp(name + "\\s*=\\s*([\\"'])(.*?)\\1", "i"));
   return match?.[2]?.replace(/&amp;/g, "&").replace(/&#38;/g, "&") || "";
 }
 
 function extractOpenGraphImage(html: string): string {
-  const tags = html.match(/<meta\\\\b[^>]*>/gi) || [];
+  const tags = html.match(/<meta\\b[^>]*>/gi) || [];
   for (const tag of tags) {
     const property = (attribute(tag, "property") || attribute(tag, "name")).toLowerCase();
     if (property === "og:image" || property === "og:image:url" || property === "twitter:image") {
@@ -312,7 +312,7 @@ async function remoteThumbnailUrl(lesson: Lesson): Promise<string> {
   if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtu.be") {
     const videoId = host === "youtu.be"
       ? source.pathname.split("/")[1]
-      : source.searchParams.get("v") || source.pathname.match(/\\/(?:embed|shorts|live)\\/([^/?]+)/)?.[1];
+      : source.searchParams.get("v") || source.pathname.match(/\/(?:embed|shorts|live)\/([^/?]+)/)?.[1];
     if (!/^[A-Za-z0-9_-]{11}$/.test(videoId || "")) throw new Error("Không đọc được mã YouTube.");
     const candidates = [
       "https://i.ytimg.com/vi/" + videoId + "/maxresdefault.jpg",
@@ -328,8 +328,8 @@ async function remoteThumbnailUrl(lesson: Lesson): Promise<string> {
   }
 
   if (host === "bilibili.com" || host === "www.bilibili.com" || host === "m.bilibili.com") {
-    const bvid = source.pathname.match(/\\/video\\/(BV[A-Za-z0-9]{10})/i)?.[1];
-    const aid = source.pathname.match(/\\/video\\/av(\\d+)/i)?.[1];
+    const bvid = source.pathname.match(/\/video\/(BV[A-Za-z0-9]{10})/i)?.[1];
+    const aid = source.pathname.match(/\/video\/av(\d+)/i)?.[1];
     const query = bvid ? "?bvid=" + encodeURIComponent(bvid) : aid ? "?aid=" + encodeURIComponent(aid) : "";
     if (query) {
       const apiResponse = await fetch("https://api.bilibili.com/x/web-interface/view" + query, {
