@@ -434,9 +434,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-fullscreen-panel-reference-fix2/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-fullscreen-panel-reference-fix2/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-fullscreen-panel-reference-fix2/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-film-playback-reliable3/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-playback-reliable3/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-film-playback-reliable3/);
 });
 
 
@@ -783,4 +783,19 @@ test('server grading migration supports phrase answers and normalizes extra whit
   assert.ok(migration.includes('v_answer := pg_catalog.lower'));
   assert.ok(migration.includes('v_answer <> pg_catalog.lower(v_expected)'));
   assert.ok(migration.includes('Invalid answer phrase'));
+});
+
+
+test('caption replay waits for asynchronous seek and verifies first-click playback', () => {
+  const exercise = js.slice(
+    js.indexOf('async function renderCaptionExercise('),
+    js.indexOf('async function openStandalone(')
+  );
+  assert.match(exercise, /playCue = async idx =>/);
+  assert.match(exercise, /await waitForPlayer\(isYouTube \? 420 : 80\)/);
+  assert.match(exercise, /const startAdapterPlayback = async commandId/);
+  assert.match(exercise, /const retryPlay = adapter\.play\(\)/);
+  assert.match(exercise, /adapter\.isBuffering\?\.\(\)/);
+  assert.match(exercise, /if \(seekingForPlayback\) return/);
+  assert.match(exercise, /playNextCue = async idx =>/);
 });
