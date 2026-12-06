@@ -606,17 +606,18 @@ test('teacher can create an empty playlist before adding any videos', () => {
 
 test('automatic thumbnails use B2 CORS, frame capture and the secure movie thumbnail service', () => {
   const edge = fs.readFileSync(path.resolve(__dirname, '../supabase/functions/movie-thumbnail-service/index.ts'), 'utf8');
-  assert.match(js, /async function ensureMovieThumbnailCors\(\)/);
+  assert.match(js, /async function createMovieVideoProxyUrl\(lesson\)/);
   assert.match(js, /async function captureBestMp4Frame\(videoUrl\)/);
   assert.match(js, /video\.crossOrigin = 'anonymous'/);
-  assert.match(js, /_ldd_thumbnail_capture/);
+  assert.match(js, /action: 'mint-video-proxy'/);
   assert.match(js, /async function generateFilmThumbnail\(lesson\)/);
   assert.match(js, /client\.functions\.invoke\('movie-thumbnail-service'/);
   assert.match(js, /Tạo thumbnail cho video cũ còn thiếu/);
   assert.match(js, /thumbnail_url: null/);
-  assert.match(edge, /b2_update_bucket/);
-  assert.match(edge, /b2_download_file_by_name/);
-  assert.match(edge, /writeBuckets/);
+  assert.match(edge, /async function proxyVideoRange\(request: Request\)/);
+  assert.match(edge, /async function mintVideoProxyUrl\(request: Request/);
+  assert.match(edge, /Range/);
+  assert.match(edge, /SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(edge, /movie-thumbnails\//);
   assert.match(edge, /x-ldd-action/);
   assert.match(edge, /action === "upload-frame"/);
