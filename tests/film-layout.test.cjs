@@ -647,6 +647,11 @@ test('teacher loads the unmasked source and can edit dialogue plus timestamps in
   assert.match(exercise, /inlineEditor\.endField\.value = formatEditableTime\(Number\(raw\[idx\]\?\.end\)\)/);
   assert.match(exercise, /client\.from\('movie_lessons'\)[\s\S]*?\.update\(\{ segments: latestSegments \}\)/);
   assert.match(exercise, /client\.rpc\('movie_cloze_segment_has_progress'/);
+  const migration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261206094500_movie_cloze_teacher_progress_guard.sql'), 'utf8');
+  assert.match(migration, /security definer/i);
+  assert.match(migration, /Teacher access required/);
+  assert.match(migration, /public\.movie_cloze_progress/);
+  assert.match(migration, /grant execute on function public\.movie_cloze_segment_has_progress/);
   assert.match(exercise, /Đã lưu ngay vào script đang xuất bản/);
   assert.match(exercise, /Không thể đổi đáp án ô trống đã được chấm/);
   assert.doesNotMatch(exercise, /window\.confirm\(/);
