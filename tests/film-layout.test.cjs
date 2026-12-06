@@ -356,6 +356,18 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.doesNotMatch(css, /\.ldd-film-screen\s*>\s*iframe[^\{]*\{[^}]*transform:\s*scale\(/s);
 });
 
+test('video loading overlay stays visible until the provider is ready', () => {
+  assert.match(js, /function createPlayerLoading\\(container, heading, detail\\)/);
+  const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
+  assert.match(player, /loading\\.show\\('Đang tải video/);
+  assert.match(player, /loading\\.hide\\(\\)/);
+  assert.match(player, /video\\.addEventListener\\('canplay', loading\\.hide\\)/);
+  assert.match(player, /video\\.addEventListener\\('waiting'/);
+  assert.match(player, /window\\.YT\\.PlayerState\\.PLAYING/);
+  assert.match(css, /\\.ldd-film-loading\\{[^}]*position:absolute;inset:0;[^}]*z-index:40;/s);
+  assert.match(css, /ldd-film-loading-spin/);
+});
+
 test('teacher can rename a film directly beside the title without editing subtitles', () => {
   const editor = js.slice(js.indexOf('function setupEditor('));
   assert.match(editor, /titleRow\.append\(title, renameSave\)/);
