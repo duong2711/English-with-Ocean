@@ -357,14 +357,14 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
 });
 
 test('video loading overlay stays visible until the provider is ready', () => {
-  assert.match(js, /function createPlayerLoading\\(container, heading, detail\\)/);
+  assert.match(js, /function createPlayerLoading\(container, heading, detail\)/);
   const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
-  assert.match(player, /loading\\.show\\('Đang tải video/);
-  assert.match(player, /loading\\.hide\\(\\)/);
-  assert.match(player, /video\\.addEventListener\\('canplay', loading\\.hide\\)/);
-  assert.match(player, /video\\.addEventListener\\('waiting'/);
-  assert.match(player, /window\\.YT\\.PlayerState\\.PLAYING/);
-  assert.match(css, /\\.ldd-film-loading\\{[^}]*position:absolute;inset:0;[^}]*z-index:40;/s);
+  assert.match(player, /loading\.show\('Đang tải video/);
+  assert.match(player, /loading\.hide\(\)/);
+  assert.match(player, /video\.addEventListener\('canplay', loading\.hide\)/);
+  assert.match(player, /video\.addEventListener\('waiting'/);
+  assert.match(player, /window\.YT\.PlayerState\.PLAYING/);
+  assert.match(css, /\.ldd-film-loading\{[^}]*position:absolute;inset:0;[^}]*z-index:40;/s);
   assert.match(css, /ldd-film-loading-spin/);
 });
 
@@ -386,9 +386,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-ep2-remove-overlap-notice1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-fullscreen-fix3/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-ep2-remove-overlap-notice1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-video-loading1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-video-loading1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-video-loading1/);
 });
 
 
