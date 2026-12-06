@@ -287,7 +287,7 @@ function attribute(tag: string, name: string): string {
 }
 
 function extractOpenGraphImage(html: string): string {
-  const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
   for (const tag of tags) {
     const property = (attribute(tag, "property") || attribute(tag, "name")).toLowerCase();
     if (property === "og:image" || property === "og:image:url" || property === "twitter:image") {
