@@ -607,8 +607,6 @@
   overflow-y:auto;overflow-x:hidden;
   overscroll-behavior-y:contain;
   -webkit-overflow-scrolling:touch;
-  touch-action:pan-y;
-  overflow-anchor:none;
   scrollbar-width:thin;
   scrollbar-color:var(--border,#b6cbd8) transparent;
   scrollbar-gutter:stable;
@@ -675,11 +673,8 @@
   }
   #tab-giai-tri .ldd-film-caption-panel {
     border-radius:14px;padding:13px;
-    /* Keep the transcript compact on short phones; its list scrolls internally. */
-    height:min(36dvh,290px);
-    min-height:0;
-    max-height:min(42dvh,320px);
-    flex:0 1 auto;
+    height:clamp(210px,40dvh,350px);
+    max-height:48dvh;
   }
 }
 
@@ -1298,7 +1293,7 @@
   height:100vh!important;height:100dvh!important;max-height:100dvh!important;
   min-width:0!important;min-height:0!important;
   margin:0!important;padding:12px!important;box-sizing:border-box;gap:12px;
-  overflow:hidden!important;background:#050a12!important;
+  overflow:hidden!important;overscroll-behavior:none!important;background:#050a12!important;
 }
 .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen,
 .ldd-film-stage:fullscreen > .ldd-film-screen{
@@ -1346,6 +1341,7 @@
   min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;
   overflow-y:auto!important;overflow-x:hidden!important;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  overflow-anchor:none;scroll-behavior:auto!important;touch-action:pan-y;
 }
 .ldd-film-stage.is-focus-fullscreen .ldd-film-fullscreen-caption,
 .ldd-film-stage:fullscreen .ldd-film-fullscreen-caption{
