@@ -604,10 +604,11 @@ test('teacher can create an empty playlist before adding any videos', () => {
 });
 
 
-test('automatic thumbnails use B2 CORS, frame capture and the secure movie thumbnail service', () => {
+test('automatic thumbnails use the signed video proxy and the secure movie thumbnail service', () => {
   const edge = fs.readFileSync(path.resolve(__dirname, '../supabase/functions/movie-thumbnail-service/index.ts'), 'utf8');
   assert.match(js, /async function createMovieVideoProxyUrl\(lesson\)/);
-  assert.match(js, /async function captureBestMp4Frame\(videoUrl\)/);
+  assert.match(js, /async function captureBestMp4Frame\(lesson\)/);
+  assert.match(js, /video\.src = proxyUrl/);
   assert.match(js, /video\.crossOrigin = 'anonymous'/);
   assert.match(js, /action: 'mint-video-proxy'/);
   assert.match(js, /async function generateFilmThumbnail\(lesson\)/);
