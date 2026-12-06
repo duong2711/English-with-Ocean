@@ -1380,8 +1380,9 @@
       set(stage, {
         position: 'fixed', inset: '0', zIndex: '2147483000',
         display: 'grid', width: '100vw', maxWidth: 'none',
-        height: '100vh', 'min-height': '100vh', 'max-height': '100vh',
+        height: '100dvh', 'min-height': '100dvh', 'max-height': '100dvh',
         'box-sizing': 'border-box', margin: '0',
+        'overscroll-behavior': 'none',
         padding: mobile ? '8px' : '12px',
         gap: mobile ? '8px' : '12px',
         'grid-template-columns': mobile ? 'minmax(0, 1fr)' : 'minmax(0, 1.45fr) minmax(260px, .9fr)',
@@ -1562,10 +1563,10 @@
       const margin = Math.min(18, Math.max(8, viewportHeight * 0.06));
       let targetTop = currentTop;
 
-      // A dialogue card can be taller than the available scrollport on a short phone.
-      // In that case align its top edge only; trying to expose both ends causes
-      // repeated corrections between the top and bottom of the same oversized card.
-      const rowTooTall = rowRect.height >= viewportHeight - margin * 2;
+      const inFullscreen = document.fullscreenElement === fullscreenHost || fallbackFullscreen;
+      // A dialogue card can be taller than the fullscreen scrollport on a short phone.
+      // Align its top edge once; let the learner scroll through the rest of the same card.
+      const rowTooTall = inFullscreen && rowRect.height >= viewportHeight - margin * 2;
       if (rowTooTall) {
         if (force || rowTop < currentTop + margin ||
             rowTop > currentTop + viewportHeight - margin) {
@@ -1583,11 +1584,9 @@
       if (Math.abs(targetTop - currentTop) < 3) return;
 
       const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const inFullscreen = document.fullscreenElement === fullscreenHost || fallbackFullscreen;
-      const compactViewport = window.matchMedia?.('(max-width: 739px), (max-height: 520px)').matches === true;
       try {
-        // Avoid overlapping smooth-scroll animations while cues change on phones.
-        list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen || compactViewport ? 'auto' : 'smooth' });
+        // Fullscreen cues move instantly once per line change, never on every video time update.
+        list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' });
       } catch (_) {
         list.scrollTop = targetTop;
       }
@@ -1603,9 +1602,10 @@
       }
       if (next < 0) return;
       updateFullscreenCaption(next);
-      if (changed || forceScroll || document.fullscreenElement === fullscreenHost || fallbackFullscreen) {
-        // In fullscreen, keep the speaking line in view even if the learner
-        // manually scrolls the list between dialogue changes.
+      if (changed || forceScroll) {
+        // Auto-scroll only when the active dialogue changes (or fullscreen
+        // explicitly requests a one-time alignment). Do not fight a learner
+        // who is manually reading the rest of a tall dialogue card.
         scrollCueIntoView(next, forceScroll);
       }
     };
