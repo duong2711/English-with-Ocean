@@ -202,24 +202,18 @@
     } catch (_) { return null; }
   }
 
-  let movieThumbnailCorsPromise = null;
-
-  async function ensureMovieThumbnailCors() {
-    if (!movieThumbnailCorsPromise) {
-      movieThumbnailCorsPromise = (async () => {
-        const { data, error } = await client.functions.invoke('movie-thumbnail-service', {
-          body: { action: 'ensure-cors' }
-        });
-        if (error || !data?.ok) {
-          throw Error(data?.error || error?.message || 'Không thể bật quyền CORS cho CDN video.');
-        }
-        return data;
-      })().catch(error => {
-        movieThumbnailCorsPromise = null;
-        throw error;
-      });
-    }
-    return movieThumbnailCorsPromise;
+  async function createMovieVideoProxyUrl(lesson) {
+    if (!client || !lesson?.id || !lesson?.video_url) throw Error('Thiếu thông tin video.');
+    const { data, error } = await client.functions.invoke('movie-thumbnail-service', {
+      body: {
+        action: 'mint-video-proxy',
+        lesson_id: Number(lesson.id),
+        video_url: lesson.video_url
+      }
+    });
+    if (error || !data?.ok || !data?.proxy_url)
+      throw Error(data?.error || error?.message || 'Không tạo được đường dẫn cắt thumbnail an toàn.');
+    return data.proxy_url;
   }
 
   function waitForVideoEvent(video, eventName, timeoutMs = 12000) {
@@ -243,8 +237,8 @@
     });
   }
 
-  async function captureBestMp4Frame(videoUrl) {
-    await ensureMovieThumbnailCors();
+  async function captureBestMp4Frame(lesson) {
+    const proxyUrl = await createMovieVideoProxyUrl(lesson);
     const video = document.createElement('video');
     video.crossOrigin = 'anonymous';
     video.preload = 'auto';
@@ -255,10 +249,8 @@
     document.body.appendChild(video);
 
     try {
-      const source = new URL(videoUrl);
-      source.searchParams.set('_ldd_thumbnail_capture', '1');
       const metadataReady = waitForVideoEvent(video, 'loadedmetadata', 20000);
-      video.src = source.href;
+      video.src = proxyUrl;
       video.load();
       await metadataReady;
 
@@ -321,7 +313,7 @@
       return blob;
     } catch (error) {
       if (error?.name === 'SecurityError') {
-        throw Error('CDN chưa cho phép CORS. Hệ thống đã yêu cầu cấu hình B2; hãy thử lại sau khi cấu hình được áp dụng.');
+        throw Error('Không thể đọc frame từ proxy video của LDD. Hãy thử lại hoặc kiểm tra kết nối.');
       }
       throw error;
     } finally {
@@ -338,7 +330,7 @@
     if (!info) throw Error('Link video không hợp lệ.');
 
     if (info.provider === 'mp4') {
-      const blob = await captureBestMp4Frame(info.url);
+      const blob = await captureBestMp4Frame(lesson);
       const { data: auth, error: authError } = await client.auth.getSession();
       const token = auth?.session?.access_token;
       if (authError || !token) throw Error('Phiên đăng nhập đã hết hạn.');
