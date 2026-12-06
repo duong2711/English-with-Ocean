@@ -393,7 +393,7 @@ test('transcript render failures preserve a working player and still show all sa
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.match(watch, /const renderTranscriptFallback = error => \{/);
   assert.match(watch, /entries\.forEach\(\(\{cue\}, displayIndex\) => \{/);
-  assert.match(watch, /replace\(\/\\\{\[\^\{\}\\\]\+\\\}\/g, '_____’\)/);
+  assert.ok(watch.includes("replace(/\\{[^{}]+\\}/g, '_____')"));
   assert.match(watch, /let playerReady = false;/);
   assert.match(watch, /usePlayer\(adapter\);\s*playerReady = true;/);
   assert.match(watch, /if \(!playerReady\) fallbackVideo\(\);[\s\S]*?if \(hasScript\) \{\s*renderTranscriptFallback\(error\);/);
