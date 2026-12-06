@@ -46,6 +46,7 @@
   return authClient;
  }
  function textNode(tag,content,cls){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=content;return el;}
+ function cdnAsset(value){const raw=String(value||"");if(window.LDDMedia?.toCdnUrl)return window.LDDMedia.toCdnUrl(raw);const marker="/file/lddenglish/";const host=raw.toLowerCase().indexOf("backblazeb2.com");if(host<0)return raw;const pathAt=raw.indexOf(marker,host);return pathAt<0?raw:"https://cdn.lddenglish.page/"+raw.slice(pathAt+marker.length);}
 
  function gradeData(grade){
   switch(Number(grade)){
@@ -110,7 +111,7 @@
   const tool=document.createElement("section");
   tool.id="ldd-ent-comic-upload-tool";
   tool.className="ldd-ent-b2-uploader";
-  const title=textNode("h4","📤 Tải ảnh truyện lên Backblaze B2 (ZIP)");
+  const title=textNode("h4","📤 Tải ảnh truyện lên B2 — phân phối qua Cloudflare CDN (ZIP)");
   const desc=textNode("Chọn ZIP chứa ảnh có tên g06-u01-f01.webp (lớp 6, Unit 1, khung 1). Hỗ trợ nhiều lớp/Unit trong một ZIP, JPG/PNG/WebP, tối đa 100 ảnh và 20 MB. Ảnh cũ chỉ thay đổi khi khung tương ứng được cập nhật.","ldd-ent-b2-help");
   const input=document.createElement("input");
   input.type="file";input.accept=".zip,application/zip";input.id="ldd-ent-b2-zip";input.setAttribute("aria-label","Chọn file ZIP ảnh truyện học đường");
@@ -140,9 +141,10 @@
     if(!response.ok||!body.ok)throw Error(body.error||"Upload failed");
 
     status.textContent="Đã tải "+body.uploadedCount+" ảnh lên B2. Đang cập nhật từng khung truyện…";
-    const published=await publishImages(body.uploaded||[],client);
+    const uploaded=(body.uploaded||[]).map(item=>Object.assign({},item,{url:cdnAsset(item&&item.url)}));
+    const published=await publishImages(uploaded,client);
     const paragraph=textNode("p","Ảnh đã tải lên B2:");results.append(paragraph);
-    (body.uploaded||[]).forEach(item=>{
+    uploaded.forEach(item=>{
       if(!item.url||!item.name)return;
       const link=document.createElement("a");link.href=item.url;
       link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.name;

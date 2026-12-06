@@ -480,10 +480,10 @@
           '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Quản lý cửa hàng</h2><p>Thêm avatar bằng link trực tiếp hoặc đổi giá ngay trên từng thẻ sản phẩm. Học viên không có quyền quản lý cửa hàng.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
           '<form id="ldd-shop-avatar-form" class="ldd-shop-admin-form">' +
             '<label class="ldd-shop-admin-field">Tên avatar<input id="ldd-shop-avatar-name" name="name" type="text" maxlength="48" placeholder="Ví dụ: Ocean Star" required></label>' +
-            '<label class="ldd-shop-admin-field ldd-shop-admin-url">Link ảnh động (B2 được hỗ trợ)<input id="ldd-shop-avatar-url" name="asset_url" type="url" placeholder="https://f005.backblazeb2.com/file/lddenglish/avatar.gif" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-url">Link ảnh động (Cloudflare CDN)<input id="ldd-shop-avatar-url" name="asset_url" type="url" placeholder="https://cdn.lddenglish.page/avatar.gif" required></label>' +
             '<label class="ldd-shop-admin-field ldd-shop-admin-price">Giá điểm<input id="ldd-shop-avatar-price" name="price" type="number" min="1" max="5000" value="250" required></label>' +
             '<label class="ldd-shop-admin-field ldd-shop-admin-description">Mô tả<textarea id="ldd-shop-avatar-description" name="description" maxlength="180" rows="2" placeholder="Mô tả ngắn về avatar"></textarea></label>' +
-            '<div class="ldd-shop-admin-footer"><span>Chấp nhận link HTTPS trực tiếp kết thúc bằng .gif, .webp, .apng hoặc .png. B2: dùng Friendly URL của bucket Public. Bucket Private cần download token còn hạn.</span><button type="submit" class="ldd-shop-btn primary" id="ldd-shop-avatar-submit">＋ Thêm avatar vào shop</button></div>' +
+            '<div class="ldd-shop-admin-footer"><span>Chấp nhận link HTTPS trực tiếp kết thúc bằng .gif, .webp, .apng hoặc .png. Nếu ảnh nằm trong bucket lddenglish trên B2, hãy dùng URL cdn.lddenglish.page để phân phối qua Cloudflare.</span><button type="submit" class="ldd-shop-btn primary" id="ldd-shop-avatar-submit">＋ Thêm avatar vào shop</button></div>' +
           '</form>' +
         '</section>' +
         '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +

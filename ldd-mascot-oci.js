@@ -231,11 +231,11 @@
         }
         // Original transparent PNG artwork supplied by the site owner (Backblaze B2).
         // Keep full-resolution source files; CSS scales them with object-fit: contain.
-        const defaultMascot='https://f005.backblazeb2.com/file/lddenglish/b60b6190-93e6-4bd5-b197-9a1da90c5ce9.png';
+        const defaultMascot='https://cdn.lddenglish.page/b60b6190-93e6-4bd5-b197-9a1da90c5ce9.png';
         const mascotBySkin={
-            'pink-dream':'https://f005.backblazeb2.com/file/lddenglish/Untitled+design+(1).png',
-            'nature-forest':'https://f005.backblazeb2.com/file/lddenglish/Untitled+design.png',
-            'sky-paradise':'https://f005.backblazeb2.com/file/lddenglish/Untitled+design+(2).png'
+            'pink-dream':'https://cdn.lddenglish.page/Untitled+design+(1).png',
+            'nature-forest':'https://cdn.lddenglish.page/Untitled+design.png',
+            'sky-paradise':'https://cdn.lddenglish.page/Untitled+design+(2).png'
         };
         function syncMascotToSkin(){
             const skin=document.body ? (document.body.getAttribute('data-ldd-web-skin') || '') : '';

@@ -20,7 +20,7 @@ Mỗi Unit giữ đủ 3 phần **Getting Started / Communication / Skills 2**. 
 
 ## Âm thanh và lưu điểm
 
-- Giữ nguyên 144 MP3 ở bucket Backblaze B2 `lddenglish`, prefix `listening/loigiaihay/`; không thay đổi URL hoặc mã âm thanh.
+- Giữ nguyên 144 MP3 gốc trong bucket Backblaze B2 `lddenglish`, prefix `listening/loigiaihay/`. Website phân phối các file này qua Cloudflare CDN tại `https://cdn.lddenglish.page/listening/loigiaihay/`; không đổi tên file, đường dẫn object hoặc mã âm thanh.
 - Ngân hàng trên web: `ldd-thcs-listening-bank.js`.
 - Mã phiên bản: `2026-11-09-thcs-144-tf-short-long`.
 - Tệp đối chiếu audio, URL và checksum: `THCS_LISTENING_MANIFEST.json`.

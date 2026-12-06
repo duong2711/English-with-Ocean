@@ -44,7 +44,7 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/cat-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/cat-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/cat-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/cat-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -71,7 +71,7 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/book-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/book-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/book-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/book-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -98,13 +98,13 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/cat-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/cat-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/cat-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/cat-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/audio/book-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/book-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/book-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/book-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 3](https://img.loigiaihay.com/picture/audio/sun-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/sun-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/sun-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/sun-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -131,16 +131,16 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/pen-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/pen-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/pen-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/pen-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/audio/dog-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/dog-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/dog-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/dog-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 3](https://img.loigiaihay.com/picture/audio/red-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/red-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/red-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/red-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 4](https://img.loigiaihay.com/picture/audio/milk-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/milk-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/milk-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/milk-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -167,13 +167,13 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/apple-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/apple-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/apple-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/apple-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/audio/fish-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/fish-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/fish-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/fish-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 3](https://img.loigiaihay.com/picture/audio/blue-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/blue-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/blue-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/blue-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -200,13 +200,13 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/table-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/table-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/table-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/table-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/audio/green-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/green-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/green-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/green-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 3](https://img.loigiaihay.com/picture/audio/water-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/water-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/water-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/water-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -233,13 +233,13 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/book-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/book-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/book-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/book-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/audio/cake-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/cake-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/cake-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/cake-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 3](https://img.loigiaihay.com/picture/audio/fish-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/fish-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/fish-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/fish-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -266,13 +266,13 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/school-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/school-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/school-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/school-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/audio/chair-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/chair-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/chair-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/chair-gb.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 3](https://img.loigiaihay.com/picture/audio/juice-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/juice-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/juice-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/juice-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -299,7 +299,7 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/school-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/school-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/school-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/school-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -326,7 +326,7 @@ Giữ đúng thang Dễ → Trung bình → Khá → Khó → Địa ngục củ
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/audio/window-gb.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/audio/window-gb.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/audio/window-gb.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/audio/window-gb.mp3>
 
 > Stage 1: các link trên là audio từ vựng Loigiaihay đã xác minh để tham khảo phát âm. Bản lddenglish vẫn tự thu đúng script đánh vần bên dưới.
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/lop-1.html
@@ -351,7 +351,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-01 — Món đồ mong muốn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0419/de-2.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0419/de-2.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/de-thi-hoc-ki-2-tieng-anh-2-global-success-de-so-2-a137158.html>
 - Câu hỏi theo thứ tự phát:
   - Ở phần âm đầu tiên, người đọc phát âm chữ nào? — **z**
@@ -366,7 +366,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-02 — Con vật yêu thích
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0419/de-2.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0419/de-2.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/de-thi-hoc-ki-2-tieng-anh-2-global-success-de-so-2-a137158.html>
 - Câu hỏi theo thứ tự phát:
   - Ở phần âm đầu tiên, người đọc phát âm chữ nào? — **z**
@@ -381,7 +381,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-03 — Người thân
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-52.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-52.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Đoạn 1 · cặp hỏi–đáp 1): Ghi: Who is this? / It's my father.
@@ -393,7 +393,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-04 — Nghề nghiệp
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-52.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-52.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, người được giới thiệu là ai? — **Bố**
@@ -405,7 +405,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-05 — Phòng khách
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-52.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-52.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, người được giới thiệu là ai? — **Bố**
@@ -417,7 +417,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-06 — Đồ uống
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-52.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-52.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, người được giới thiệu là ai? — **Bố**
@@ -429,7 +429,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-07 — Tuổi của anh trai
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-53.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-53.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Đoạn 2 · cặp hỏi–đáp 1): Ghi: How old is your brother? / He's fourteen years old.
@@ -440,7 +440,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-08 — Công việc của anh ấy
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-53.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-53.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, anh trai bao nhiêu tuổi? — **Mười bốn**
@@ -451,7 +451,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-09 — Những chiếc đèn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-53.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-53.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, anh trai bao nhiêu tuổi? — **Mười bốn**
@@ -462,7 +462,7 @@ Nghe hết MP3: ghi lại cặp hỏi–đáp được chỉ định và nhận 
 
 ### F2-10 — Mời ăn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-53.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-53.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, anh trai bao nhiêu tuổi? — **Mười bốn**
@@ -477,7 +477,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-01 — Hỏi thăm bạn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0523/track-9.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0523/track-9.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-unit-1-lesson-2-trang-12-global-success-a106757.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Đoạn a · cặp hỏi–đáp đầu tiên): Ghi: Hi, Mai. How are you? / Fine, thank you. · Nghĩa: Người nói vẫn khỏe và cảm ơn.
@@ -487,7 +487,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-02 — Đây là ai?
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-52.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-52.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Cặp hỏi–đáp 1): Ghi: Who is this? / It's my father. · Nghĩa: Người nói giới thiệu bố mình.
@@ -499,7 +499,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-03 — Công việc
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-52.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-52.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, người được giới thiệu là ai? — **Bố**
@@ -511,7 +511,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-04 — Những chú thỏ
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0728/track-58.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0728/track-58.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-unit-16-lesson-2-trang-42-global-success-a108135.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Đoạn a · câu hỏi về thỏ): Ghi: How many rabbits do you have? / I have many. · Nghĩa: Người nói có nhiều thỏ.
@@ -522,7 +522,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-05 — Trượt patin
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0818/track-88.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0818/track-88.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-unit-19-lesson-2-trang-60-global-success-a108223.html>
 - Câu hỏi theo thứ tự phát:
   - Ở đoạn a, Bill đang ở đâu? — **Ở công viên**
@@ -531,7 +531,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-06 — Gọi đồ uống
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-52.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-52.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, người được giới thiệu là ai? — **Bố**
@@ -543,7 +543,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-07 — Những chiếc đèn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-53.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-53.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục 1, anh trai bao nhiêu tuổi? — **Mười bốn**
@@ -554,7 +554,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-08 — Đi xe đạp
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0818/track-89.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0818/track-89.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-unit-19-lesson-2-trang-60-global-success-a108223.html>
 - Câu hỏi theo thứ tự phát:
   - Ở mục a, cậu bé đang làm gì? — **Trượt patin**
@@ -565,7 +565,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-09 — Chào Minh
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0523/track-11.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0523/track-11.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-unit-1-lesson-2-trang-12-global-success-a106757.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại 1, Ben nói tên mình là gì? — **Ben**
@@ -576,7 +576,7 @@ Nghe hết MP3: ghi cặp hỏi–đáp, chọn ý nghĩa và trả lời câu h
 
 ### F3-10 — Tuổi của anh trai
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0727/track-53.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0727/track-53.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-3-review-3-trang-36-global-success-a108132.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Đoạn 2 · cặp hỏi–đáp 1): Ghi: How old is your brother? / He's fourteen years old. · Nghĩa: Anh trai của người nói 14 tuổi.
@@ -591,7 +591,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-01 — Bạn mới từ Nhật
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0809/track-10.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0809/track-10.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-unit-1-lesson-2-trang-12-13-global-success-a134621.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Đoạn a · hội thoại đầu tiên): Điền: It's my new friend. / She's from Japan.
@@ -600,7 +600,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-02 — Giờ ăn sáng
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0809/track-56.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0809/track-56.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-1-trang-40-41-global-success-a136098.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại 1, người nói đến từ đâu? — **Nhật Bản**
@@ -612,7 +612,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-03 — Ăn và uống
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0809/track-40.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0809/track-40.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-unit-4-lesson-2-trang-30-31-global-success-a135717.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại a, ai được chúc mừng sinh nhật? — **Lucy**
@@ -623,7 +623,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-04 — Môn học yêu thích
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0809/track-107.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0809/track-107.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-2-trang-74-75-global-success-a138084.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại 1, trường học nằm ở đâu? — **Vùng núi**
@@ -635,7 +635,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-05 — Trượt patin
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0809/track-56.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0809/track-56.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-1-trang-40-41-global-success-a136098.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại 1, người nói đến từ đâu? — **Nhật Bản**
@@ -647,7 +647,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-06 — Thời tiết hôm qua
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0808/track-102.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0808/track-102.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-4-trang-70-global-success-a139728.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Hội thoại số 1): Điền: What was the weather like yesterday? / It was sunny.
@@ -659,7 +659,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-07 — Giá quyển vở
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0808/track-102.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0808/track-102.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-4-trang-70-global-success-a139728.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại 1, thời tiết hôm qua ra sao? — **Nắng**
@@ -671,7 +671,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-08 — Dựng lều
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0808/track-102.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0808/track-102.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-4-trang-70-global-success-a139728.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại 1, thời tiết hôm qua ra sao? — **Nắng**
@@ -683,7 +683,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-09 — Trường trên núi
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0809/track-107.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0809/track-107.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-2-trang-74-75-global-success-a138084.html>
 - Câu hỏi theo thứ tự phát:
   - **Tại đoạn này** (Hội thoại số 1): Điền: Where's your school? / It's in the mountains.
@@ -695,7 +695,7 @@ Nghe hết MP3: điền lời thoại được chỉ định và nhận diện t
 
 ### F4-10 — Ngày thứ Sáu
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0809/track-56.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0809/track-56.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/tieng-anh-lop-4-review-1-trang-40-41-global-success-a136098.html>
 - Câu hỏi theo thứ tự phát:
   - Ở hội thoại 1, người nói đến từ đâu? — **Nhật Bản**
@@ -711,7 +711,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-01 — Công việc của bố
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-45.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-45.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-5-tieng-anh-5-global-success-co-dap-an-a156859.html>
 - Câu hỏi theo thứ tự phát:
   - Người bố làm nghề gì? — **Bác sĩ**
@@ -720,7 +720,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-02 — Bốn nghề tương lai
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-46.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-46.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-5-tieng-anh-5-global-success-co-dap-an-a156859.html>
 - Câu hỏi theo thứ tự phát:
   - Nghề đầu tiên được nhắc tới là gì? — **Lính cứu hỏa**
@@ -730,7 +730,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-03 — Ai muốn làm nghề gì?
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-47.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-47.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-5-tieng-anh-5-global-success-co-dap-an-a156859.html>
 - Câu hỏi theo thứ tự phát:
   - Ở đoạn hội thoại 1, bạn nhỏ muốn làm nghề gì? — **Phóng viên**
@@ -740,7 +740,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-04 — Căn hộ của bạn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-15.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-15.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-2-tieng-anh-5-global-success-co-dap-an-a156771.html>
 - Câu hỏi theo thứ tự phát:
   - Đầu bài nghe, hai người gặp nhau và làm gì? — **Chào hỏi**
@@ -749,7 +749,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-05 — Ngôi nhà và tòa tháp
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-16.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-16.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-2-tieng-anh-5-global-success-co-dap-an-a156771.html>
 - Câu hỏi theo thứ tự phát:
   - Ở lượt hội thoại về ngôi nhà, người được hỏi trả lời thế nào? — **Có**
@@ -759,7 +759,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-06 — Nơi ở của bốn bạn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-17.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-17.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-2-tieng-anh-5-global-success-co-dap-an-a156771.html>
 - Câu hỏi theo thứ tự phát:
   - Trong hội thoại số 1, người được hỏi thực sự sống ở đâu? — **Trong một ngôi nhà khác**
@@ -769,7 +769,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-07 — Người bạn từ Úc
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-25.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-25.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-3-tieng-anh-5-global-success-co-dap-an-a156783.html>
 - Câu hỏi theo thứ tự phát:
   - Người nói kể chuyện bạn mới với ai? — **Mẹ**
@@ -778,7 +778,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-08 — Quốc tịch của các bạn
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-26.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-26.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-3-tieng-anh-5-global-success-co-dap-an-a156783.html>
 - Câu hỏi theo thứ tự phát:
   - Trong mẫu câu đầu, người con trai mang quốc tịch gì? — **Australian**
@@ -788,7 +788,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-09 — Sam và bạn mới
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-27.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-27.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-3-tieng-anh-5-global-success-co-dap-an-a156783.html>
 - Câu hỏi theo thứ tự phát:
   - Sam đang làm gì? — **Chơi bóng đá**
@@ -797,7 +797,7 @@ Nghe trọn MP3 rồi trả lời câu hỏi trải đều từ đầu đến cu
 
 ### F5-10 — Bài hát nghề nghiệp
 
-- MP3 trên web: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0703/track-48.mp3>
+- MP3 trên web: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0703/track-48.mp3>
 - Trang đối chiếu: <https://loigiaihay.com/giai-lesson-1-unit-5-tieng-anh-5-global-success-co-dap-an-a156859.html>
 - Câu hỏi theo thứ tự phát:
   - Nghề đầu tiên trong bài hát là gì? — **Lính cứu hỏa**
@@ -819,10 +819,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0607/ex1-1-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0607/ex1-1-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex1-1-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex1-1-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0607/ex2.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0607/ex2.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex2.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex2.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-13-unit-1-sgk-tieng-anh-6-moi-c134a22004.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 1 My New School: listen to a student talking about school.
@@ -845,10 +845,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0608/act1-2-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0608/act1-2-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act1-2-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act1-2-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0608/act2.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0608/act2.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act2.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act2.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-23-unit-2-sgk-tieng-anh-6-moi-c134a22015.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 My House: identify items; True/False.
@@ -871,7 +871,7 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0610/act2.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0610/act2.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act2.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act2.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-33-unit-3-sgk-tieng-anh-6-moi-c134a22041.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 3 My Friends: listen to students talking about friends.
@@ -894,10 +894,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0610/act1-3-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0610/act1-3-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-3-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-3-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0610/act2-1-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0610/act2-1-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act2-1-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act2-1-.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-45-unit-4-sgk-tieng-anh-6-moi-c134a22090.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 4 My Neighbourhood: conversation + True/False.
@@ -920,10 +920,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0611/act1-6-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0611/act1-6-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-6-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-6-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0611/act2-2-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0611/act2-2-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act2-2-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act2-2-.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-55-unit-5-sgk-tieng-anh-6-moi-c134a22106.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 5 Natural Wonders: listen to a talk and check details.
@@ -946,10 +946,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0607/ex1-1-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0607/ex1-1-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex1-1-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex1-1-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0607/ex2.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0607/ex2.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0607/ex2.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0607/ex2.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-13-unit-1-sgk-tieng-anh-6-moi-c134a22004.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 1 My New School: listen to a student talking about school.
@@ -972,10 +972,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0608/act1-2-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0608/act1-2-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act1-2-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act1-2-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0608/act2.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0608/act2.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0608/act2.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0608/act2.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-23-unit-2-sgk-tieng-anh-6-moi-c134a22015.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 My House: identify items; True/False.
@@ -998,7 +998,7 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0610/act2.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0610/act2.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act2.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act2.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-33-unit-3-sgk-tieng-anh-6-moi-c134a22041.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 3 My Friends: listen to students talking about friends.
@@ -1021,10 +1021,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0610/act1-3-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0610/act1-3-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act1-3-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act1-3-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0610/act2-1-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0610/act2-1-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0610/act2-1-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0610/act2-1-.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-45-unit-4-sgk-tieng-anh-6-moi-c134a22090.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 4 My Neighbourhood: conversation + True/False.
@@ -1047,10 +1047,10 @@ Nghe đoạn nói/hội thoại ngắn và xác định thông tin cụ thể, �
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2021/0611/act1-6-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0611/act1-6-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act1-6-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act1-6-.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2021/0611/act2-2-.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2021/0611/act2-2-.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2021/0611/act2-2-.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2021/0611/act2-2-.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/skills-2-trang-55-unit-5-sgk-tieng-anh-6-moi-c134a22106.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 5 Natural Wonders: listen to a talk and check details.
@@ -1077,10 +1077,10 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0705/012.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/012.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/012.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/012.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2022/0705/013.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/013.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/013.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/013.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-2-skills-2-a106605.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 Healthy Living: tick information + short answers.
@@ -1103,10 +1103,10 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0705/012.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/012.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/012.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/012.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2022/0705/013.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/013.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/013.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/013.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-2-skills-2-a106605.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 Healthy Living: tick information + short answers.
@@ -1129,7 +1129,7 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0815/052.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0815/052.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/052.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/052.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-7-skills-2-a108662.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 7 Traffic: multiple choice + one-word/number gaps.
@@ -1152,7 +1152,7 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0815/052.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0815/052.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/052.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/052.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-7-skills-2-a108662.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 7 Traffic: multiple choice + one-word/number gaps.
@@ -1175,10 +1175,10 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0705/012.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/012.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/012.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/012.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2022/0705/013.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/013.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/013.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/013.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-2-skills-2-a106605.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 Healthy Living: tick information + short answers.
@@ -1201,7 +1201,7 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0815/052.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0815/052.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/052.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/052.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-7-skills-2-a108662.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 7 Traffic: multiple choice + one-word/number gaps.
@@ -1224,10 +1224,10 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0705/012.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/012.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/012.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/012.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2022/0705/013.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/013.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/013.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/013.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-2-skills-2-a106605.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 Healthy Living: tick information + short answers.
@@ -1250,7 +1250,7 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0815/052.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0815/052.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/052.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/052.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-7-skills-2-a108662.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 7 Traffic: multiple choice + one-word/number gaps.
@@ -1273,10 +1273,10 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0705/012.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/012.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/012.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/012.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2022/0705/013.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0705/013.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0705/013.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0705/013.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-2-skills-2-a106605.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 Healthy Living: tick information + short answers.
@@ -1299,7 +1299,7 @@ Nghe bài nói dài hơn, lọc thói quen, số liệu, nguyên nhân và câu 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2022/0815/052.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2022/0815/052.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2022/0815/052.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2022/0815/052.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-7-unit-7-skills-2-a108662.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 7 Traffic: multiple choice + one-word/number gaps.
@@ -1326,10 +1326,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0803/track-5.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-5.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-5.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-5.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0803/track-6.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-6.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-6.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-6.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-1-skills-2-a134923.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 1 Leisure time: interview + table completion.
@@ -1352,10 +1352,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0703/track-11.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0703/track-11.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0703/track-11.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0703/track-11.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0703/track-12.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0703/track-12.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0703/track-12.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0703/track-12.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-2-skills-2-a137295.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 Countryside: match speakers' opinions + MCQ.
@@ -1378,10 +1378,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0803/track-17.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-17.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-17.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-17.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0803/track-18.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-18.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-18.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-18.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-3-skills-2-a137331.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 3 Teenagers: conversation MCQ + one-word gaps.
@@ -1404,10 +1404,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0803/track-51.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-51.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-51.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-51.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0803/track-52.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-52.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-52.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-52.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-8-skills-2-a142616.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 8 Shopping: gap fill + MCQ.
@@ -1430,10 +1430,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0613/track-44.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0613/track-44.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-44.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-44.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0613/track-45.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0613/track-45.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-45.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-45.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-7-skills-2-a141336.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 7 Environmental protection: listen for causes/effects/details.
@@ -1456,10 +1456,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0803/track-17.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-17.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-17.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-17.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0803/track-18.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-18.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-18.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-18.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-3-skills-2-a137331.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 3 Teenagers: conversation MCQ + one-word gaps.
@@ -1482,10 +1482,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0803/track-5.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-5.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-5.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-5.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0803/track-6.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-6.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-6.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-6.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-1-skills-2-a134923.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 1 Leisure time: interview + table completion.
@@ -1508,10 +1508,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0703/track-11.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0703/track-11.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0703/track-11.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0703/track-11.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0703/track-12.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0703/track-12.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0703/track-12.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0703/track-12.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-2-skills-2-a137295.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 Countryside: match speakers' opinions + MCQ.
@@ -1534,10 +1534,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0803/track-51.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-51.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-51.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-51.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0803/track-52.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0803/track-52.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0803/track-52.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0803/track-52.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-8-skills-2-a142616.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 8 Shopping: gap fill + MCQ.
@@ -1560,10 +1560,10 @@ Theo dõi nhiều lượt nói, quan điểm người nói, điền thông tin v
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2023/0613/track-44.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0613/track-44.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-44.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-44.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2023/0613/track-45.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2023/0613/track-45.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2023/0613/track-45.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2023/0613/track-45.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-8-unit-7-skills-2-a141336.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 7 Environmental protection: listen for causes/effects/details.
@@ -1590,10 +1590,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/ex2-skills2-u2-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex2-skills2-u2-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/ex3-skills2-u2-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex3-skills2-u2-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex3-skills2-u2-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex3-skills2-u2-ta9-global.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-2-skills-2-a156636.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 City life: three teenagers + T/F + MCQ.
@@ -1616,10 +1616,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/18.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/18.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/18.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/18.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/19.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/19.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/19.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/19.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-3-skills-2-a156776.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 3: multiple speakers on time management + MCQ.
@@ -1642,10 +1642,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/57.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/57.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/57.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/57.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/58.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/58.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/58.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/58.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-9-skills-2-a163737.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 9 World Englishes: T/F + no-more-than-two-word gaps.
@@ -1668,7 +1668,7 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/ex1-skills2-u1-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex1-skills2-u1-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-1-skills-2-a156628.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 1 Local community: listening for specific information.
@@ -1691,10 +1691,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/ex2-skills2-u2-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex2-skills2-u2-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/ex3-skills2-u2-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex3-skills2-u2-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex3-skills2-u2-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex3-skills2-u2-ta9-global.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-2-skills-2-a156636.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 City life: three teenagers + T/F + MCQ.
@@ -1717,10 +1717,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/18.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/18.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/18.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/18.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/19.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/19.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/19.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/19.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-3-skills-2-a156776.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 3: multiple speakers on time management + MCQ.
@@ -1743,10 +1743,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/57.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/57.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/57.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/57.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/58.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/58.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/58.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/58.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-9-skills-2-a163737.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 9 World Englishes: T/F + no-more-than-two-word gaps.
@@ -1769,7 +1769,7 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/ex1-skills2-u1-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex1-skills2-u1-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex1-skills2-u1-ta9-global.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-1-skills-2-a156628.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 1 Local community: listening for specific information.
@@ -1792,10 +1792,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/18.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/18.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/18.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/18.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/19.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/19.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/19.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/19.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-3-skills-2-a156776.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 3: multiple speakers on time management + MCQ.
@@ -1818,10 +1818,10 @@ Nghe nhiều người nói hoặc đoạn thông tin dài, tổng hợp ý, suy 
 
 - [▶ Mở thẳng MP3 Loigiaihay 1](https://img.loigiaihay.com/picture/2024/0515/ex2-skills2-u2-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex2-skills2-u2-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex2-skills2-u2-ta9-global.mp3>
 - [▶ Mở thẳng MP3 Loigiaihay 2](https://img.loigiaihay.com/picture/2024/0515/ex3-skills2-u2-ta9-global.mp3)
   - Raw URL: <https://img.loigiaihay.com/picture/2024/0515/ex3-skills2-u2-ta9-global.mp3>
-  - B2 URL: <https://f005.backblazeb2.com/file/lddenglish/listening/loigiaihay/2024/0515/ex3-skills2-u2-ta9-global.mp3>
+  - CDN URL: <https://cdn.lddenglish.page/listening/loigiaihay/2024/0515/ex3-skills2-u2-ta9-global.mp3>
 **Trang bài Loigiaihay để đối chiếu:** https://loigiaihay.com/tieng-anh-9-unit-2-skills-2-a156636.html
 
 **Phần cần nghe/đọc trên trang:** Skills 2 – Unit 2 City life: three teenagers + T/F + MCQ.
