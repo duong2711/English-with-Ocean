@@ -90,6 +90,10 @@ test('fullscreen promotes only the player stage, fills the viewport and keeps th
   assert.ok(exercise.includes('await fullscreenHost.requestFullscreen();'));
   assert.ok(exercise.includes('document.fullscreenElement === fullscreenHost'));
   assert.ok(exercise.includes('document.body.append(stage);'));
+    assert.ok(exercise.includes('applyFullscreenInlineLayout(active);'));
+    assert.ok(exercise.includes("'min-height': '100vh'"));
+    assert.ok(exercise.includes("'grid-template-rows': mobile ? 'minmax(0, 40dvh) minmax(0, 1fr)'"));
+    assert.ok(exercise.includes("height: '100%'"));
   assert.ok(exercise.includes('fallbackPlaceholder'));
   assert.ok(exercise.includes("event.key !== 'Escape'"));
   assert.doesNotMatch(exercise, /closest\('#tab-giai-tri'\)/);
