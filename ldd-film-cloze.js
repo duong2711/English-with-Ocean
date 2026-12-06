@@ -681,7 +681,20 @@
       if (seq !== generation) return;
       const lessons = Array.isArray(data) ? data : [];
       if (isTeacher) {
-        editorController = setupEditor(editor, async () => { await mount(body, legacyMovies); }, lessons);
+        const [playlistResult, playlistVideoResult] = await Promise.all([
+          client.from('movie_playlists').select('name').order('name'),
+          client.from('movie_lessons').select('id,title,playlist_name,playlist_position')
+        ]);
+        if (playlistResult.error) throw playlistResult.error;
+        if (playlistVideoResult.error) throw playlistVideoResult.error;
+        if (seq !== generation) return;
+        editorController = setupEditor(
+          editor,
+          async () => { await mount(body, legacyMovies); },
+          lessons,
+          playlistResult.data || [],
+          playlistVideoResult.data || []
+        );
         editScriptButton = button('✎ Sửa script', 'ldd-film-edit-current');
         editScriptButton.hidden = true;
         editScriptButton.setAttribute('aria-label', 'Sửa script của video đang xem');
@@ -2029,7 +2042,7 @@
   }
 
 
-  function setupEditor(wrap, refresh, lessons) {
+  function setupEditor(wrap, refresh, lessons, savedPlaylists = [], playlistVideoRows = []) {
     wrap.hidden = false;
     const toggle = button('＋ Quản lý video / Đổi tên / Sửa script', 'ldd-film-editor-toggle');
     const form = $el('form', 'ldd-film-editor-form');
@@ -2039,35 +2052,39 @@
     fresh.value = '';
     existing.append(fresh);
     const editable = lessons || [];
+    let playlistCatalog = Array.isArray(savedPlaylists) ? savedPlaylists.slice() : [];
+    const playlistRows = Array.isArray(playlistVideoRows) ? playlistVideoRows : [];
     const NEW_PLAYLIST_VALUE = '__ldd_create_playlist__';
     const playlistNameOf = item => safeText(item?.playlist_name) ||
       filmTiming?.seriesMetaForTitle(item?.title)?.playlist_name || '';
     const playlistPositionOf = item => Number(item?.playlist_position || 0) ||
       Number(filmTiming?.seriesMetaForTitle(item?.title)?.playlist_position || 0);
-    const playlistChoices = new Map();
-    editable.forEach(item => {
-      const name = playlistNameOf(item);
-      if (!name) return;
-      const key = name.toLocaleLowerCase('vi');
-      const entry = playlistChoices.get(key) || { name, count: 0 };
-      entry.count += 1;
-      playlistChoices.set(key, entry);
-    });
+    const playlistChoices = new Map(
+      playlistCatalog.map(item => [String(item.name).toLocaleLowerCase('vi'), { name: String(item.name) }])
+    );
+    const playlistVideoCount = name => playlistRows.filter(item =>
+      playlistNameOf(item).toLocaleLowerCase('vi') === String(name || '').toLocaleLowerCase('vi')
+    ).length;
 
     const playlistSelect = $el('select', 'ldd-film-playlist-select');
     const noPlaylist = $el('option', '', 'Không thuộc playlist nào');
     noPlaylist.value = '';
-    playlistSelect.append(noPlaylist);
-    Array.from(playlistChoices.values())
-      .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
-      .forEach(entry => {
-        const option = $el('option', '', entry.name + ' · ' + entry.count + ' video');
-        option.value = entry.name;
-        playlistSelect.append(option);
-      });
     const newPlaylistOption = $el('option', '', '＋ Tạo playlist mới…');
     newPlaylistOption.value = NEW_PLAYLIST_VALUE;
-    playlistSelect.append(newPlaylistOption);
+    function renderPlaylistOptions(selectedValue = playlistSelect.value) {
+      playlistSelect.replaceChildren(noPlaylist);
+      Array.from(playlistCatalog)
+        .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+        .forEach(entry => {
+          const count = playlistVideoCount(entry.name);
+          const option = $el('option', '', entry.name + ' · ' + count + ' video');
+          option.value = entry.name;
+          playlistSelect.append(option);
+        });
+      playlistSelect.append(newPlaylistOption);
+      playlistSelect.value = selectedValue;
+    }
+    renderPlaylistOptions('');
 
     const newPlaylistWrap = $el('div', 'ldd-film-new-playlist-wrap');
     newPlaylistWrap.hidden = true;
@@ -2082,34 +2099,52 @@
 
     const playlistSave = button('Lưu playlist', 'ldd-film-save ldd-film-playlist-save');
     playlistSave.hidden = true;
+    const playlistDelete = button('Xóa playlist', 'ldd-film-delete-playlist');
+    playlistDelete.hidden = true;
     const playlistStatus = $el('p', 'ldd-film-editor-help ldd-film-playlist-status');
     playlistStatus.setAttribute('role', 'status');
     playlistStatus.setAttribute('aria-live', 'polite');
     const playlistHelp = $el('p', 'ldd-film-editor-help',
-      'Chọn playlist có sẵn để gom video vào cùng nhóm. Muốn tạo nhóm mới, chọn “Tạo playlist mới…” rồi nhập tên; playlist sẽ xuất hiện trong danh sách sau khi lưu video đầu tiên.'
+      'Chọn một playlist để gom các video cùng nhóm. Có thể tạo playlist trống trước khi thêm video. Chỉ xóa được playlist khi không còn video nào.'
     );
+
+    function syncPlaylistControls() {
+      const selectedValue = playlistSelect.value;
+      const creating = selectedValue === NEW_PLAYLIST_VALUE;
+      const selectedName = creating ? '' : safeText(selectedValue);
+      const selectedCount = playlistVideoCount(selectedName);
+      newPlaylistWrap.hidden = !creating;
+      playlistSave.hidden = !creating && !existing.value;
+      playlistSave.textContent = creating ? 'Tạo playlist' : 'Lưu playlist';
+      playlistDelete.hidden = creating || !selectedName;
+      playlistDelete.disabled = !selectedName || selectedCount > 0;
+      playlistDelete.title = selectedCount > 0
+        ? 'Không thể xóa: playlist đang có ' + selectedCount + ' video.'
+        : 'Xóa playlist trống';
+      playlistDelete.setAttribute('aria-label', selectedName
+        ? 'Xóa playlist ' + selectedName + (selectedCount ? ' (đang có video)' : ' (đang trống)')
+        : 'Xóa playlist');
+    }
 
     function nextPlaylistPosition(name, excludeId = '') {
       let highest = 0;
-      editable.forEach(item => {
+      playlistRows.forEach(item => {
         if (excludeId && String(item.id) === String(excludeId)) return;
-        if (playlistNameOf(item) !== name) return;
+        if (playlistNameOf(item).toLocaleLowerCase('vi') !== name.toLocaleLowerCase('vi')) return;
         highest = Math.max(highest, playlistPositionOf(item));
       });
       return highest + 1;
     }
 
     function resolvePlaylistTarget(selectedItem = null) {
-      let name = playlistSelect.value === NEW_PLAYLIST_VALUE
-        ? newPlaylistName.value.replace(/\\s+/g, ' ').trim()
-        : safeText(playlistSelect.value).replace(/\\s+/g, ' ');
+      if (playlistSelect.value === NEW_PLAYLIST_VALUE)
+        throw Error('Hãy tạo playlist trước rồi mới thêm video vào playlist đó.');
+      let name = safeText(playlistSelect.value).replace(/\s+/g, ' ');
       if (name.length > 80) throw Error('Tên playlist không được vượt quá 80 ký tự.');
-      if (playlistSelect.value === NEW_PLAYLIST_VALUE && !name)
-        throw Error('Hãy nhập tên cho playlist mới.');
-
       if (name) {
         const existingName = playlistChoices.get(name.toLocaleLowerCase('vi'));
-        if (existingName) name = existingName.name;
+        if (!existingName) throw Error('Playlist này không còn tồn tại. Hãy tải lại danh sách.');
+        name = existingName.name;
       }
       if (!name) return { name: null, position: null };
 
@@ -2125,11 +2160,13 @@
 
     playlistSelect.addEventListener('change', () => {
       const creating = playlistSelect.value === NEW_PLAYLIST_VALUE;
-      newPlaylistWrap.hidden = !creating;
       playlistStatus.textContent = '';
       if (creating) {
         newPlaylistName.value = '';
+        syncPlaylistControls();
         newPlaylistName.focus();
+      } else {
+        syncPlaylistControls();
       }
     });
 
@@ -2259,11 +2296,11 @@
       titleNotice.textContent = '';
       title.value = selected?.title || '';
       playlistSelect.value = selected ? playlistNameOf(selected) : '';
-      newPlaylistWrap.hidden = true;
       newPlaylistName.value = '';
-      playlistSave.hidden = !selected;
       playlistSave.disabled = false;
+      playlistDelete.disabled = false;
       playlistStatus.textContent = '';
+      syncPlaylistControls();
       // Renaming never needs the lengthy script editor.
       scriptDetails.open = !selected;
       link.value = selected?.video_url || '';
@@ -2503,7 +2540,48 @@
       }
     });
     playlistSave.addEventListener('click', async () => {
+      const creating = playlistSelect.value === NEW_PLAYLIST_VALUE;
       const selected = editable.find(item => String(item.id) === String(existing.value));
+
+      if (creating) {
+        const name = newPlaylistName.value.replace(/\s+/g, ' ').trim();
+        if (!name || name.length > 80) {
+          playlistStatus.textContent = 'Tên playlist phải có từ 1 đến 80 ký tự.';
+          newPlaylistName.focus();
+          return;
+        }
+        const existingName = playlistChoices.get(name.toLocaleLowerCase('vi'));
+        if (existingName) {
+          renderPlaylistOptions(existingName.name);
+          syncPlaylistControls();
+          playlistStatus.textContent = 'Playlist này đã tồn tại. Đã chọn playlist có sẵn.';
+          return;
+        }
+
+        playlistSave.disabled = true;
+        playlistStatus.textContent = 'Đang tạo playlist…';
+        try {
+          const { data: auth, error: authError } = await client.auth.getUser();
+          if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+            throw Error('Chỉ giảng viên mới được tạo playlist.');
+          const { data, error } = await client.from('movie_playlists')
+            .insert({ name })
+            .select('name').single();
+          if (error || !data) throw error || Error('Không tạo được playlist.');
+          playlistCatalog.push(data);
+          playlistChoices.set(data.name.toLocaleLowerCase('vi'), { name: data.name });
+          renderPlaylistOptions(data.name);
+          syncPlaylistControls();
+          playlistStatus.textContent = 'Đã tạo playlist trống “' + data.name +
+            '”. Bạn có thể thêm video vào playlist này ngay bên dưới.';
+        } catch (error) {
+          playlistStatus.textContent = 'Không tạo được playlist: ' + (error.message || 'Lỗi kết nối');
+        } finally {
+          playlistSave.disabled = false;
+        }
+        return;
+      }
+
       if (!selected) return;
       let target;
       try {
@@ -2546,6 +2624,38 @@
       } catch (error) {
         playlistStatus.textContent = 'Không lưu được playlist: ' + (error.message || 'Lỗi kết nối');
         playlistSave.disabled = false;
+      }
+    });
+
+    playlistDelete.addEventListener('click', async () => {
+      const name = safeText(playlistSelect.value);
+      if (!name || name === NEW_PLAYLIST_VALUE) return;
+      const count = playlistVideoCount(name);
+      if (count > 0) {
+        playlistStatus.textContent = 'Không thể xóa playlist vì còn ' + count + ' video.';
+        syncPlaylistControls();
+        return;
+      }
+      if (!window.confirm('Xóa playlist trống “' + name + '”? Không có video nào bị ảnh hưởng.'))
+        return;
+
+      playlistDelete.disabled = true;
+      playlistStatus.textContent = 'Đang xóa playlist…';
+      try {
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+          throw Error('Chỉ giảng viên mới được xóa playlist.');
+        const { data, error } = await client.from('movie_playlists')
+          .delete().eq('name', name).select('name').single();
+        if (error || !data) throw error || Error('Không thể xóa playlist. Playlist phải trống.');
+        playlistCatalog = playlistCatalog.filter(item => item.name !== name);
+        playlistChoices.delete(name.toLocaleLowerCase('vi'));
+        renderPlaylistOptions('');
+        syncPlaylistControls();
+        playlistStatus.textContent = 'Đã xóa playlist trống “' + name + '”.';
+      } catch (error) {
+        playlistStatus.textContent = 'Không xóa được playlist: ' + (error.message || 'Playlist có thể vẫn còn video.');
+        syncPlaylistControls();
       }
     });
 
@@ -2730,7 +2840,7 @@
     form.append(
       $el('label', '', 'Chọn video / thao tác'), existing,
       $el('label', '', 'Playlist của video'), playlistSelect,
-      playlistHelp, newPlaylistWrap, playlistSave, playlistStatus,
+      playlistHelp, newPlaylistWrap, playlistSave, playlistDelete, playlistStatus,
       titleLabel, titleRow, titleNotice, scriptDetails
     );
     wrap.append(toggle, form);
