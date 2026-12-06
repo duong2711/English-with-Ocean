@@ -2275,6 +2275,54 @@
       state.textContent = message;
     };
 
+    // Never let a setup failure hide an otherwise valid published transcript.
+    // This read-only fallback keeps dialogue visible while the graded controls
+    // recover; cloze answers stay masked and the saved source indices are untouched.
+    const renderTranscriptFallback = error => {
+      const source = Array.isArray(lesson.segments) ? lesson.segments : [];
+      const entries = source.map((cue, sourceIndex) => ({ cue, sourceIndex }))
+        .sort((a, b) =>
+          Number(a.cue?.start) - Number(b.cue?.start) || a.sourceIndex - b.sourceIndex);
+      if (!entries.length || seq !== generation) return;
+
+      console.error('[LDD Film] Transcript rendered read-only after exercise setup failed', {
+        movieId: lesson.id,
+        error
+      });
+      state.classList.add('is-error');
+      state.textContent = 'Bài điền từ chưa khởi tạo được. Hội thoại vẫn hiển thị ở chế độ đọc.';
+      captionPanel.classList.remove('is-empty');
+      captionPanel.querySelectorAll('.ldd-film-caption-list').forEach(node => node.remove());
+
+      const list = $el('ol', 'ldd-film-caption-list ldd-film-caption-practice-list');
+      list.tabIndex = 0;
+      list.setAttribute('aria-label', 'Toàn bộ hội thoại tiếng Anh và bản dịch');
+      const stamp = value => {
+        const seconds = Math.max(0, Number(value) || 0);
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor(seconds / 60) % 60;
+        const whole = Math.floor(seconds) % 60;
+        return (hours ? String(hours).padStart(2, '0') + ':' : '') +
+          String(minutes).padStart(2, '0') + ':' + String(whole).padStart(2, '0');
+      };
+      entries.forEach(({cue}, displayIndex) => {
+        const item = $el('li', 'ldd-film-caption-item ldd-film-caption-exercise');
+        const heading = $el('div', 'ldd-film-caption-line-heading');
+        heading.append(
+          $el('span', 'ldd-film-caption-number', 'Câu ' + (displayIndex + 1)),
+          $el('time', 'ldd-film-caption-clock', stamp(cue?.start))
+        );
+        const english = $el('p', 'ldd-film-caption-sentence',
+          String(cue?.text || '').replace(/\{[^{}]+\}/g, '_____'));
+        const vietnameseText = String(cue?.translation_vi || '').trim();
+        const vietnamese = $el('p', 'ldd-film-caption-translation', vietnameseText);
+        vietnamese.hidden = !vietnameseText;
+        item.append(heading, english, vietnamese);
+        list.append(item);
+      });
+      captionPanel.append(list);
+    };
+
     const sizeCaptionPanel = () => {
       const height = screen.getBoundingClientRect().height;
       if (height > 0) captionPanel.style.setProperty('--ldd-film-video-height', Math.round(height) + 'px');
@@ -2403,11 +2451,13 @@
       cleanup = () => { observer?.disconnect(); playerCleanup(); };
     };
 
+    let playerReady = false;
     try {
       if (hasScript || parsed.provider === 'youtube' || parsed.platform === 'bilibili-tv') {
         const adapter = await makePlayer(screen, lesson, showPlaybackError);
         if (seq !== generation) { adapter.destroy(); observer?.disconnect(); return; }
         usePlayer(adapter);
+        playerReady = true;
         if (hasScript) {
           await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview);
         } else if (parsed.platform === 'bilibili-tv') {
@@ -2490,14 +2540,15 @@
       }
     } catch (error) {
       if (seq !== generation) return;
-      // The native/provider iframe fallback keeps playback available even
-      // when an external player blocks the controls required for a quiz.
-      fallbackVideo();
-      showPlaybackError(hasScript
-        ? 'Không thể đồng bộ bài luyện nghe với video: ' + (error.message || 'Lỗi trình phát') +
-          '. Bạn vẫn có thể xem video.'
-        : 'Không thể điều khiển video. Bạn vẫn có thể xem video.');
-      if (!hasScript) emptyNote();
+      // Use a native/provider fallback only if player initialization itself
+      // failed. A transcript-render error must not replace a working player.
+      if (!playerReady) fallbackVideo();
+      if (hasScript) {
+        renderTranscriptFallback(error);
+      } else {
+        showPlaybackError('Không thể điều khiển video. Bạn vẫn có thể xem video.');
+        emptyNote();
+      }
     }
 
     if (seq === generation) {
