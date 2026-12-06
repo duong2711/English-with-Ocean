@@ -186,6 +186,7 @@ function imageUrlAllowed(value: string): boolean {
     const host = url.hostname.toLowerCase();
     return host === "i.ytimg.com" || host === "ytimg.com" || host.endsWith(".ytimg.com") ||
       host === "hdslb.com" || host.endsWith(".hdslb.com") ||
+      host === "bstarstatic.com" || host.endsWith(".bstarstatic.com") ||
       host === "bilivideo.com" || host.endsWith(".bilivideo.com") ||
       host === "fbcdn.net" || host.endsWith(".fbcdn.net") ||
       host === "facebook.com" || host.endsWith(".facebook.com");
@@ -306,6 +307,8 @@ async function uploadRemoteThumbnail(client: any, lesson: Lesson): Promise<{ id:
     signal: AbortSignal.timeout(15000),
   });
   if (!imageResponse.ok) throw new Error("Không tải được ảnh bìa từ nguồn video.");
+  if (!imageUrlAllowed(imageResponse.url || imageUrl))
+    throw new Error("Nguồn ảnh bìa chuyển hướng tới một miền không được hỗ trợ.");
   const mime = (imageResponse.headers.get("content-type") || "").split(";")[0].toLowerCase();
   if (!["image/jpeg", "image/png", "image/webp"].includes(mime))
     throw new Error("Nguồn ảnh bìa không trả về JPEG, PNG hoặc WebP.");
