@@ -1386,15 +1386,18 @@
         padding: mobile ? '8px' : '12px',
         gap: mobile ? '8px' : '12px',
         'grid-template-columns': mobile ? 'minmax(0, 1fr)' : 'minmax(0, 1.45fr) minmax(260px, .9fr)',
-        'grid-template-rows': mobile ? 'minmax(0, 40dvh) minmax(0, 1fr)' : 'minmax(0, 1fr)',
+        'grid-template-rows': mobile ? 'auto minmax(0, 1fr)' : 'minmax(0, 1fr)',
         'grid-template-areas': mobile ? '"screen" "captions"' : '"screen captions"',
         'align-items': 'stretch', 'justify-items': 'stretch',
+        'align-content': mobile ? 'start' : 'stretch',
         'overflow': 'hidden', 'background': '#050a12'
       });
       set(screen, {
         'grid-area': 'screen', position: 'relative', display: 'block',
-        width: '100%', height: '100%', 'min-width': '0', 'min-height': '0',
-        'max-width': 'none', 'max-height': 'none', 'aspect-ratio': 'auto',
+        width: '100%', height: mobile ? 'auto' : '100%', 'min-width': '0', 'min-height': '0',
+        'max-width': 'none', 'max-height': 'none',
+        'aspect-ratio': mobile ? '16 / 9' : 'auto',
+        'align-self': mobile ? 'start' : 'stretch',
         margin: '0', overflow: 'hidden', 'box-sizing': 'border-box'
       });
       for (const element of media) {

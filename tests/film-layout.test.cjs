@@ -95,7 +95,12 @@ test('fullscreen promotes only the player stage, fills the viewport and keeps th
     assert.ok(exercise.includes("const progress = panel?.querySelector"));
     assert.doesNotMatch(exercise.slice(exercise.indexOf('const applyFullscreenInlineLayout'), exercise.indexOf('let fallbackFullscreen')), /captionPanel/);
     assert.ok(exercise.includes("'min-height': '100dvh'"));
-    assert.ok(exercise.includes("'grid-template-rows': mobile ? 'minmax(0, 40dvh) minmax(0, 1fr)'"));
+    assert.ok(exercise.includes("'grid-template-rows': mobile ? 'auto minmax(0, 1fr)'"));
+    assert.ok(exercise.includes("'align-content': mobile ? 'start' : 'stretch'"));
+    assert.ok(exercise.includes("height: mobile ? 'auto' : '100%'"));
+    assert.ok(exercise.includes("'aspect-ratio': mobile ? '16 / 9' : 'auto'"));
+    assert.ok(css.includes('height:auto!important;max-height:none!important;min-height:0!important;'));
+    assert.ok(css.includes('aspect-ratio:16/9!important;align-self:start!important;'));
     assert.ok(exercise.includes("height: '100%'"));
   assert.ok(exercise.includes('fallbackPlaceholder'));
   assert.ok(exercise.includes("event.key !== 'Escape'"));
@@ -434,9 +439,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-film-fullscreen-scroll-fix1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-film-fullscreen-scroll-fix1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-film-fullscreen-scroll-fix1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261206-mobile-fullscreen-video-ratio1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261206-mobile-fullscreen-video-ratio1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261206-mobile-fullscreen-video-ratio1/);
 });
 
 

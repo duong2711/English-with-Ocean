@@ -1353,12 +1353,12 @@
     grid-template-columns:minmax(0,1fr);
     grid-template-rows:auto minmax(0,1fr);
     grid-template-areas:"screen" "captions";
-    gap:8px;padding:8px!important;
+    align-content:start!important;gap:8px;padding:8px!important;
   }
   .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen,
   .ldd-film-stage:fullscreen > .ldd-film-screen{
-    width:100%!important;height:auto!important;max-height:40dvh!important;min-height:0!important;
-    aspect-ratio:16/9!important;
+    width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;
+    aspect-ratio:16/9!important;align-self:start!important;
   }
   .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel,
   .ldd-film-stage:fullscreen > .ldd-film-caption-panel{
