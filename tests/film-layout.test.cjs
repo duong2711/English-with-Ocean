@@ -466,7 +466,7 @@ test('YouTube Câu sau resumes from the previous stop through the next cue while
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playNextCue\(idx \+ 1\);/);
   assert.match(exercise, /playNextCue = async idx => \{[\s\S]*?providerOf\(lesson\.video_url\)\?\.provider === 'youtube'[\s\S]*?replayStartTime = Math\.max\(0, currentTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
-  assert.match(exercise, /playCue = idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);\s*adapter\.play\(\);/);
+  assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\);/);
   assert.match(exercise, /previous\.addEventListener\('click', \(\) => \{\s*if \(idx > 0\) playCue\(idx - 1\);/);
 });
