@@ -653,7 +653,7 @@ test('teacher loads the unmasked source and can edit dialogue plus timestamps in
   assert.match(migration, /public\.movie_cloze_progress/);
   assert.match(migration, /grant execute on function public\.movie_cloze_segment_has_progress/);
   assert.match(exercise, /Đã lưu ngay vào script đang xuất bản/);
-  assert.match(exercise, /Không thể đổi đáp án ô trống đã được chấm/);
+  assert.match(exercise, /không thể đổi đáp án ô trống đã được chấm/);
   assert.doesNotMatch(exercise, /window\.confirm\(/);
 });
 
