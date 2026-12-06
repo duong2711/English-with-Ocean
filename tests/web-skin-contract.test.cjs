@@ -293,7 +293,7 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
   assert.ok(index.includes('ldd-shop.css?v=20261203-owned-contrast3'));
-  assert.ok(index.includes('ldd-shop.js?v=20261203-no-dark-sale-owned-retain1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261206-logout-reset1'));
 });
 
 test('Grade 7 book tests use skin tokens instead of white-card fallbacks when a skin is active', () => {
