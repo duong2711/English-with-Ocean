@@ -1168,6 +1168,9 @@
     const tally = $el('p', 'ldd-film-caption-progress');
     tally.setAttribute('aria-live', 'polite');
     const stage = panel.closest('.ldd-film-stage');
+    // Fullscreen the Entertainment tab itself so tab-scoped dialogue styles
+    // stay in scope when the browser promotes the element to the top layer.
+    const fullscreenHost = stage?.closest('#tab-giai-tri') || stage;
     const screen = stage?.querySelector('.ldd-film-screen');
     const fullscreenCaption = $el('div', 'ldd-film-fullscreen-caption');
     const fullscreenEnglish = $el('p', 'ldd-film-fullscreen-english');
@@ -1182,7 +1185,7 @@
     let fallbackFullscreen = false;
     let refreshFullscreenTranscript = () => {};
     const syncFullscreen = () => {
-      const active = !!stage && (document.fullscreenElement === stage || fallbackFullscreen);
+      const active = !!stage && (document.fullscreenElement === fullscreenHost || fallbackFullscreen);
       stage?.classList.toggle('is-focus-fullscreen', active);
       fullscreenCaption.hidden = !active;
       fullscreenButton.textContent = active ? '✕ Thoát toàn màn hình' : '⛶ Toàn màn hình';
@@ -1201,22 +1204,22 @@
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       fallbackFullscreen = false;
       stage?.classList.remove('is-focus-fullscreen');
-      if (document.fullscreenElement === stage) {
+      if (document.fullscreenElement === fullscreenHost) {
         try { void document.exitFullscreen?.(); } catch (_) {}
       }
       priorCleanup?.();
     };
-    fullscreenButton.disabled = !stage || !screen;
+    fullscreenButton.disabled = !fullscreenHost || !screen;
     fullscreenButton.addEventListener('click', async () => {
-      if (!stage) return;
+      if (!fullscreenHost) return;
       try {
-        if (document.fullscreenElement === stage) {
+        if (document.fullscreenElement === fullscreenHost) {
           await document.exitFullscreen?.();
           fallbackFullscreen = false;
         } else if (fallbackFullscreen) {
           fallbackFullscreen = false;
-        } else if (typeof stage.requestFullscreen === 'function') {
-          await stage.requestFullscreen();
+        } else if (typeof fullscreenHost.requestFullscreen === 'function') {
+          await fullscreenHost.requestFullscreen();
           fallbackFullscreen = false;
         } else {
           fallbackFullscreen = true;
@@ -1308,7 +1311,7 @@
       // Two frames allow the :fullscreen top layer and grid to settle before
       // measuring the transcript viewport.
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (document.fullscreenElement === stage || fallbackFullscreen)
+        if (document.fullscreenElement === fullscreenHost || fallbackFullscreen)
           scrollCueIntoView(current, true);
       }));
     };
