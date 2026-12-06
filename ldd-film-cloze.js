@@ -1122,7 +1122,9 @@
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
     const canEditScript = teacherPreview &&
       Number.isInteger(Number(lesson.id)) && Number(lesson.id) > 0;
-    const checkTiming = filmTiming?.check(raw);
+    // Timing overlaps should warn learners, not hide an otherwise complete transcript.
+    // Publication and teacher edits still use the strict check() elsewhere.
+    const checkTiming = filmTiming?.checkForDisplay(raw);
     if (!raw.length || !checkTiming?.ok) {
       throw Error('Dữ liệu thời gian bài tập chưa hợp lệ.');
     }
@@ -1715,6 +1717,14 @@
     // (when present) have been completed.
     const state = panel.querySelector('.ldd-film-caption-state');
     state.setAttribute('aria-live', 'polite');
+    if (checkTiming.overlapCount > 0) {
+      const warning = $el('p', 'ldd-film-feedback',
+        'Transcript đã được tải, nhưng có ' + checkTiming.overlapCount +
+        ' vị trí timestamp chồng lấn. Một số câu có thể được tô sáng hoặc tự dừng chưa đúng ' +
+        'cho đến khi giáo viên hiệu chỉnh mốc thời gian.');
+      warning.setAttribute('role', 'status');
+      panel.append(warning);
+    }
     panel.append(progressRow, list);
 
     // Keep all controls locked ahead of the earliest unanswered cue.
