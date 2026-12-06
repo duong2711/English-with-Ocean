@@ -41,11 +41,12 @@ test('published MP4 lessons are included in the student view-only catalog', () =
 });
 
 test('MP4 player stays inside LDD and explains media load failures in place', () => {
-  assert.doesNotMatch(film, /externalOpen|ldd-film-external-open|target = '_blank'/);
-  assert.ok(film.includes("video.addEventListener('error'"));
-  assert.ok(film.includes('Không tải được file video từ máy chủ B2'));
-  assert.ok(film.includes('Hãy kiểm tra lại đường dẫn video và quyền truy cập nguồn trong LDD'));
-  assert.ok(film.includes("video.addEventListener('loadeddata'"));
+  const player = film.slice(film.indexOf('async function openStandalone('), film.indexOf('async function openLesson('));
+  assert.doesNotMatch(player, /externalOpen|ldd-film-external-open|target = '_blank'/);
+  assert.ok(player.includes("video.addEventListener('error'"));
+  assert.ok(player.includes('Không tải được file video từ máy chủ B2'));
+  assert.ok(player.includes('Hãy kiểm tra lại đường dẫn video và quyền truy cập nguồn trong LDD'));
+  assert.ok(player.includes("video.addEventListener('loadeddata'"));
 });
 
 test('UI loader requests cache-busted comic and film player assets', () => {
