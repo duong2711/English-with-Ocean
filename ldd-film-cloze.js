@@ -464,16 +464,16 @@
 
       if (line.includes('-->')) {
         flush();
-        const times = line.split('-->');
-        if (times.length !== 2) continue;
-        const start = toSeconds(times[0].trim());
-        const endPart = times[1].trim().split(/\s/)[0];
-        const end = toSeconds(endPart);
+        // Also accept a cue index placed on the same line as its timestamp.
+        // This occurs in subtitle files where line breaks were normalized.
+        const match = line.match(/^\\s*(?:\\d{1,4}\\s+)?((?:\\d{1,2}:)?\\d{2}:\\d{2}[,.]\\d{1,3})\\s*-->\\s*((?:\\d{1,2}:)?\\d{2}:\\d{2}[,.]\\d{1,3})(?:\\s+.*)?$/);
+        if (!match) continue;
+        const start = toSeconds(match[1]);
+        const end = toSeconds(match[2]);
         if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
         current = { start, end, text: [] };
         continue;
       }
-
       // Ignore cue sequence numbers, WEBVTT headers and metadata outside a cue.
       if (/^\d+$/.test(line) || !current || /^WEBVTT(?:\s|$)/i.test(line) ||
           /^(NOTE|STYLE|REGION)(?:\s|$)/i.test(line)) continue;
