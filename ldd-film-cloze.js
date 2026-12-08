@@ -429,35 +429,64 @@
     return line.slice(0, picked.index) + '{' + picked[0] + '}' + line.slice(picked.index + picked[0].length);
   }
   function parseSubtitles(source, keepCues = false) {
-    const blocks = safeText(source).replace(/^\uFEFF/, '').replace(/\r/g, '').split(/\n\s*\n/);
+    // SRT/VTT cues are delimited by timestamp lines, not by blank lines.
+    // This also handles files where a missing blank line used to merge cues.
+    // Never invent sentence-level times by splitting a cue in proportion to
+    // its character count: one source cue keeps its original time window.
+    const lines = safeText(source).replace(/^\\uFEFF/, '').replace(/\\r/g, '').split('\\n');
     const result = [];
-    for (const block of blocks) {
-      const lines = block.split('\n').map(x => x.trim()).filter(Boolean);
-      const i = lines.findIndex(x => x.includes('-->'));
-      if (i < 0) continue;
-      const times = lines[i].split('-->');
-      const start = toSeconds(times[0]);
-      const end = toSeconds(times[1].trim().split(/\s/)[0]);
-      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
-      const text = lines.slice(i + 1).join(' ').replace(/<[^>]*>/g, '').replace(/\[[^\]]{1,40}\]/g, '').trim();
-      if (!text) continue;
-      const sentences = keepCues ? [text] : (text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).map(s => s.trim()).filter(Boolean);
-      const totalSize = sentences.reduce((n, s) => n + s.length, 0) || 1;
-      let elapsed = 0;
-      for (const sentence of sentences) {
-        const segStart = start + (end - start) * elapsed / totalSize;
-        elapsed += sentence.length;
-        const segEnd = start + (end - start) * elapsed / totalSize;
-        const marked = markBlank(sentence);
-        if (marked && blanksIn(marked).length) result.push({
-          start: Math.round(segStart * 100) / 100,
-          end: Math.round(segEnd * 100) / 100,
-          text: marked
-        });
+    let current = null;
+
+    const flush = () => {
+      if (!current) return;
+      const text = current.text.join(' ')
+        .replace(/<[^>]*>/g, '')
+        .replace(/\\[[^\\]]{1,80}\\]/g, '')
+        .replace(/\\s+/g, ' ')
+        .trim();
+      if (text && Number.isFinite(current.start) &&
+          Number.isFinite(current.end) && current.end > current.start) {
+        const marked = markBlank(text);
+        if (marked && blanksIn(marked).length) {
+          result.push({
+            start: Math.round(current.start * 1000) / 1000,
+            end: Math.round(current.end * 1000) / 1000,
+            text: marked
+          });
+        }
       }
+      current = null;
+    };
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+
+      if (line.includes('-->')) {
+        flush();
+        const times = line.split('-->');
+        if (times.length !== 2) continue;
+        const start = toSeconds(times[0].trim());
+        const endPart = times[1].trim().split(/\\s/)[0];
+        const end = toSeconds(endPart);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
+        current = { start, end, text: [] };
+        continue;
+      }
+
+      // Ignore cue sequence numbers, WEBVTT headers and metadata outside a cue.
+      if (/^\\d+$/.test(line) || !current || /^WEBVTT(?:\\s|$)/i.test(line) ||
+          /^(NOTE|STYLE|REGION)(?:\\s|$)/i.test(line)) continue;
+      current.text.push(line);
     }
-    return result.sort((a, b) => a.end - b.end).slice(0, 1000);
+    flush();
+
+    // keepCues remains accepted for backwards compatibility. A cue is never
+    // split without real word-level timestamps.
+    void keepCues;
+    return result;
   }
+
   function stopPlayer() {
     if (timer) { clearInterval(timer); timer = null; }
     if (cleanup) { try { cleanup(); } catch (_) {} cleanup = null; }
