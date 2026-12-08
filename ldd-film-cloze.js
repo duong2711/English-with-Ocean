@@ -433,7 +433,7 @@
     // This also handles files where a missing blank line used to merge cues.
     // Never invent sentence-level times by splitting a cue in proportion to
     // its character count: one source cue keeps its original time window.
-    const lines = safeText(source).replace(/^\\uFEFF/, '').replace(/\\r/g, '').split('\\n');
+    const lines = safeText(source).replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n');
     const result = [];
     let current = null;
 
@@ -441,8 +441,8 @@
       if (!current) return;
       const text = current.text.join(' ')
         .replace(/<[^>]*>/g, '')
-        .replace(/\\[[^\\]]{1,80}\\]/g, '')
-        .replace(/\\s+/g, ' ')
+        .replace(/\[[^\]]{1,80}\]/g, '')
+        .replace(/\s+/g, ' ')
         .trim();
       if (text && Number.isFinite(current.start) &&
           Number.isFinite(current.end) && current.end > current.start) {
@@ -467,7 +467,7 @@
         const times = line.split('-->');
         if (times.length !== 2) continue;
         const start = toSeconds(times[0].trim());
-        const endPart = times[1].trim().split(/\\s/)[0];
+        const endPart = times[1].trim().split(/\s/)[0];
         const end = toSeconds(endPart);
         if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
         current = { start, end, text: [] };
@@ -475,8 +475,8 @@
       }
 
       // Ignore cue sequence numbers, WEBVTT headers and metadata outside a cue.
-      if (/^\\d+$/.test(line) || !current || /^WEBVTT(?:\\s|$)/i.test(line) ||
-          /^(NOTE|STYLE|REGION)(?:\\s|$)/i.test(line)) continue;
+      if (/^\d+$/.test(line) || !current || /^WEBVTT(?:\s|$)/i.test(line) ||
+          /^(NOTE|STYLE|REGION)(?:\s|$)/i.test(line)) continue;
       current.text.push(line);
     }
     flush();
