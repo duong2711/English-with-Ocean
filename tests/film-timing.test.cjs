@@ -173,3 +173,27 @@ test('Bilibili short links are recognized for server-side resolution and spoofed
   assert.equal(parse('https://bilibili.com.evil.example/video/BV1WEgJzMEK3'), null);
   assert.equal(parse('https://evil.example/bilibili.com/video/BV1WEgJzMEK3'), null);
 });
+
+test('subtitle parser handles missing blank separators and inline cue index on timestamp lines', () => {
+  const window = { LDDFilmTiming: timing };
+  const script = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
+  vm.runInNewContext(script, { window, URL });
+
+  const malformedSrt = [
+    '1',
+    '00:00:01,000 --> 00:00:02,500',
+    'The first {sentence} is here.',
+    '2',
+    '00:00:02,700 --> 00:00:04,000',
+    'The second {sentence} follows.',
+    '3 00:00:04,200 --> 00:00:05,500',
+    'The third {sentence} uses an inline cue index.'
+  ].join('\\n');
+
+  const cues = window.LDDFilmCloze.parseSubtitles(malformedSrt, true);
+  assert.equal(cues.length, 3);
+  assert.equal(cues[0].text, 'The first {sentence} is here.');
+  assert.equal(cues[1].text, 'The second {sentence} follows.');
+  assert.equal(cues[2].text, 'The third {sentence} uses an inline cue index.');
+  assert.deepEqual(cues.map(cue => cue.start), [1, 2.7, 4.2]);
+});
