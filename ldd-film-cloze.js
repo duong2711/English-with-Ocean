@@ -1065,65 +1065,89 @@
         renameVideoButton.after(alignTimestampsButton);
         alignTimestampsButton.after(alignTimestampsStatus);
 
-        alignTimestampsButton.addEventListener('click', async () => {
-          if (alignTimestampsButton.disabled) return;
-          if (String(activeLesson?.id) !== '62') {
-            alignTimestampsStatus.textContent = 'Chức năng này chỉ áp dụng cho Fresh Off the Boat EP5.';
-            return;
-          }
-          const originalLabel = alignTimestampsButton.textContent;
-          alignTimestampsButton.disabled = true;
-          alignTimestampsButton.textContent = 'Gemini đang phân tích audio…';
-          alignTimestampsStatus.textContent =
-            'Đang đọc MP4 trên R2 và căn từng từ theo script hiện tại. Không đóng tab trong lúc xử lý.';
-          try {
-            const { data: auth, error: authError } = await client.auth.getSession();
-            const accessToken = auth?.session?.access_token;
-            if (authError || !accessToken) throw Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
-            if (String(auth?.session?.user?.email || '').toLowerCase() !== TEACHER)
-              throw Error('Chỉ tài khoản giáo viên mới được chạy đối chiếu.');
+        let geminiAuditPromise = null;
+        let geminiAuditDoneInSession = false;
+        const runGeminiAudit = () => {
+          if (geminiAuditDoneInSession) return Promise.resolve();
+          if (geminiAuditPromise) return geminiAuditPromise;
+          geminiAuditPromise = (async () => {
+            if (String(activeLesson?.id) !== '62') {
+              alignTimestampsStatus.textContent = 'Chức năng này chỉ áp dụng cho Fresh Off the Boat EP5.';
+              return;
+            }
+            const originalLabel = alignTimestampsButton.textContent;
+            alignTimestampsButton.disabled = true;
+            alignTimestampsButton.hidden = false;
+            alignTimestampsButton.textContent = 'Gemini đang phân tích audio…';
+            alignTimestampsStatus.hidden = false;
+            alignTimestampsStatus.textContent =
+              'Đang tự động đọc MP4 trên R2 và căn từng từ theo 262 câu. Timestamp xuất bản được giữ nguyên.';
+            try {
+              const { data: auth, error: authError } = await client.auth.getSession();
+              const accessToken = auth?.session?.access_token;
+              if (authError || !accessToken) throw Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+              if (String(auth?.session?.user?.email || '').toLowerCase() !== TEACHER)
+                throw Error('Chỉ tài khoản giáo viên mới được chạy đối chiếu.');
 
-            const timeoutSignal = typeof AbortSignal !== 'undefined' &&
-              typeof AbortSignal.timeout === 'function'
-              ? AbortSignal.timeout(360000) : undefined;
-            const response = await fetch(
-              'https://' + PROJECT + '.supabase.co/functions/v1/movie-audio-align-r2-probe',
-              {
-                method: 'POST',
-                headers: {
-                  apikey: KEY,
-                  Authorization: 'Bearer ' + accessToken,
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ lessonId: 62 }),
-                signal: timeoutSignal
+              const timeoutSignal = typeof AbortSignal !== 'undefined' &&
+                typeof AbortSignal.timeout === 'function'
+                ? AbortSignal.timeout(360000) : undefined;
+              const response = await fetch(
+                'https://' + PROJECT + '.supabase.co/functions/v1/movie-audio-align-r2-probe',
+                {
+                  method: 'POST',
+                  headers: {
+                    apikey: KEY,
+                    Authorization: 'Bearer ' + accessToken,
+                    'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({ lessonId: 62 }),
+                  signal: timeoutSignal
+                }
+              );
+              const responseText = await response.text();
+              let result = {};
+              try { result = responseText ? JSON.parse(responseText) : {}; } catch (_) {
+                throw Error('Máy chủ trả về dữ liệu không đọc được: ' + responseText.slice(0, 220));
               }
-            );
-            const responseText = await response.text();
-            let result = {};
-            try { result = responseText ? JSON.parse(responseText) : {}; } catch (_) {
-              throw Error('Máy chủ trả về dữ liệu không đọc được: ' + responseText.slice(0, 220));
+              if (!response.ok) {
+                throw Error(result.error || result.message || 'HTTP ' + response.status);
+              }
+              if (!result.run_id || !Array.isArray(result.candidate) || !result.metrics) {
+                throw Error('Gemini chưa trả về đủ dữ liệu kiểm định.');
+              }
+              const metrics = result.metrics;
+              alignTimestampsStatus.textContent =
+                (result.already_completed ? 'Đã có kết quả kiểm định trước đó ' : 'Đã lưu bản nháp kiểm định ') +
+                String(result.run_id).slice(0, 8) +
+                ' · khớp ' + Number(metrics.acceptedCount || 0) + '/' +
+                Number(metrics.cueCount || 262) + ' câu · ' +
+                Number(metrics.unmatchedCount || 0) + ' câu cần xem lại. Timestamp xuất bản chưa thay đổi.';
+              geminiAuditDoneInSession = true;
+              alignTimestampsButton.hidden = true;
+            } catch (error) {
+              alignTimestampsStatus.textContent =
+                'Gemini chưa thể hoàn tất: ' + (error?.message || 'Lỗi kết nối') +
+                '. Có thể bấm nút thử lại; dữ liệu xuất bản vẫn nguyên vẹn.';
+              alignTimestampsButton.disabled = false;
+              alignTimestampsButton.textContent = '↻ Thử lại kiểm định Gemini';
+              alignTimestampsButton.hidden = false;
+            } finally {
+              if (geminiAuditDoneInSession) {
+                alignTimestampsButton.disabled = true;
+                alignTimestampsButton.hidden = true;
+              } else {
+                alignTimestampsButton.disabled = false;
+              }
+              if (!geminiAuditDoneInSession && alignTimestampsButton.textContent === 'Gemini đang phân tích audio…')
+                alignTimestampsButton.textContent = originalLabel;
             }
-            if (!response.ok) {
-              throw Error(result.error || result.message || 'HTTP ' + response.status);
-            }
-            if (!result.run_id || !Array.isArray(result.candidate) || !result.metrics) {
-              throw Error('Gemini chưa trả về đủ dữ liệu kiểm định.');
-            }
-            const metrics = result.metrics;
-            alignTimestampsStatus.textContent =
-              'Đã lưu bản nháp kiểm định ' + String(result.run_id).slice(0, 8) +
-              ' · khớp ' + Number(metrics.acceptedCount || 0) + '/' +
-              Number(metrics.cueCount || 262) + ' câu · ' +
-              Number(metrics.unmatchedCount || 0) + ' câu cần xem lại. Timestamp đang xuất bản chưa thay đổi.';
-          } catch (error) {
-            alignTimestampsStatus.textContent =
-              'Chưa tạo được bản nháp Gemini: ' + (error?.message || 'Lỗi kết nối');
-          } finally {
-            alignTimestampsButton.disabled = false;
-            alignTimestampsButton.textContent = originalLabel;
-          }
-        });
+          })().finally(() => {
+            geminiAuditPromise = null;
+          });
+          return geminiAuditPromise;
+        };
+        alignTimestampsButton.addEventListener('click', () => void runGeminiAudit());
       }
       status.textContent = lessons.length
         ? 'Chọn video để xem và luyện nghe. Các video đề xuất nằm bên dưới bài học.'
@@ -1209,9 +1233,13 @@
           renameVideoButton.hidden = !isSavedLesson;
           renameVideoButton.onclick = isSavedLesson
             ? () => editorController?.openFor(lesson.id, true) : null;
-          alignTimestampsButton.hidden = !(isSavedLesson && Number(lesson.id) === 62);
-          alignTimestampsStatus.hidden = Number(lesson.id) !== 62;
+          alignTimestampsButton.hidden = true;
+          alignTimestampsStatus.hidden = Number(lesson.id) !== 62 || !isTeacher;
           if (Number(lesson.id) !== 62) alignTimestampsStatus.textContent = '';
+          if (isTeacher && isSavedLesson && Number(lesson.id) === 62) {
+            alignTimestampsStatus.textContent = 'Đang tự khởi chạy đối chiếu Gemini cho EP5…';
+            void runGeminiAudit();
+          }
         }
         document.getElementById('tab-giai-tri')?.classList.add('ldd-film-is-watching');
         playerWrap.classList.remove('ldd-film-paused');
