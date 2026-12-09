@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#6f63cf">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>LDD English · Bản demo giao diện mới</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f5fb;color:#292842}
+    .demo-bar{height:62px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px clamp(12px,2vw,26px);background:linear-gradient(115deg,#5147a8,#766bda 58%,#8d83e7);color:#fff;box-shadow:0 4px 18px rgba(52,46,117,.18);position:relative;z-index:2}
+    .demo-brand{display:flex;align-items:center;gap:11px;min-width:0}
+    .demo-mark{width:37px;height:37px;flex:0 0 37px;border-radius:12px;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff45;font-size:20px}
+    .demo-copy{min-width:0}
+    .demo-copy strong{display:block;font-size:14px;line-height:1.2;font-weight:850;letter-spacing:-.02em}
+    .demo-copy small{display:block;margin-top:3px;color:#e5e2ff;font-size:10px;line-height:1.25}
+    .demo-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+    .demo-label{border:1px solid #ffffff45;background:#ffffff18;border-radius:999px;padding:7px 11px;font-size:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+    .demo-link{color:#5147a8;background:#fff;text-decoration:none;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800;white-space:nowrap}
+    .frame-area{height:calc(100dvh - 62px);padding:10px}
+    .frame-shell{height:100%;width:100%;overflow:hidden;border:1px solid #e1e2ef;border-radius:15px;background:#fff;box-shadow:0 8px 28px rgba(45,42,91,.08)}
+    iframe{display:block;width:100%;height:100%;border:0;background:#f5f6fb}
+    @media(max-width:640px){
+      .demo-bar{height:58px;padding:7px 9px;gap:7px}
+      .demo-mark{width:32px;height:32px;flex-basis:32px;font-size:17px}
+      .demo-copy strong{font-size:12px}
+      .demo-copy small{font-size:9px;max-width:205px}
+      .demo-label{display:none}
+      .demo-link{font-size:10px;padding:8px 10px}
+      .frame-area{height:calc(100dvh - 58px);padding:5px}
+      .frame-shell{border-radius:10px}
+    }
+  </style>
+</head>
+<body>
+  <header class="demo-bar">
+    <div class="demo-brand">
+      <div class="demo-mark" aria-hidden="true">✦</div>
+      <div class="demo-copy">
+        <strong>LDD English · Giao diện thử nghiệm</strong>
+        <small>Phong cách dashboard mới · dùng nội dung và hình ảnh LDD hiện tại</small>
+      </div>
+    </div>
+    <div class="demo-actions">
+      <span class="demo-label">DEMO · KHÔNG HIỆN Ở TRANG CHỦ</span>
+      <a class="demo-link" href="/" target="_blank" rel="noopener noreferrer">Mở LDD gốc ↗</a>
+    </div>
+  </header>
+  <main class="frame-area">
+    <div class="frame-shell">
+      <iframe id="ldd-demo-frame" title="LDD English — bản xem thử giao diện" src="/?ldd-home-preview=1" allow="microphone; camera; autoplay; clipboard-read; clipboard-write"></iframe>
+    </div>
+  </main>
+  <script>
+    (function () {
+      'use strict';
+      var frame = document.getElementById('ldd-demo-frame');
+      var applied = false;
+      var customCss = [
+        'body.ldd-blue-app-theme-active {',
+        '  --primary:#7166d8 !important; --primary-dark:#554bb5 !important;',
+        '  --primary-light:#f0efff !important; --primary-glow:rgba(113,102,216,.15) !important;',
+        '  --bg:#f5f6fb !important; --surface:#fff !important; --surface-2:#fbfaff !important;',
+        '  --border:#e7e6f2 !important; --border-strong:#d8d5ef !important;',
+        '  --text:#292842 !important; --text-muted:#77758f !important;',
+        '  background:#f5f6fb !important; background-image:none !important; color:#292842 !important;',
+        '}',
+        'body.ldd-blue-app-theme-active #site-header { background:rgba(255,255,255,.97)!important; border-bottom:1px solid #e7e6f2!important; box-shadow:0 3px 16px rgba(61,55,120,.06)!important; }',
+        'body.ldd-blue-app-theme-active #site-header #account-trigger { border-color:#e7e6f2!important; border-radius:999px!important; box-shadow:0 2px 8px rgba(61,55,120,.05)!important; }',
+        'body.ldd-blue-app-theme-active #site-header .account-name { color:#373354!important; }',
+        'body.ldd-blue-app-theme-active #ldd-home-preview-sidebar { background:#fff!important; border-right:1px solid #e7e6f2!important; box-shadow:3px 0 16px rgba(61,55,120,.035)!important; }',
+        '#ldd-home-preview-sidebar .ldd-preview-brand { color:#554bb5!important; border-bottom-color:#eeedf7!important; }',
+        '#ldd-home-preview-sidebar .ldd-preview-brand-copy strong { color:#554bb5!important; }',
+        '#ldd-home-preview-sidebar .ldd-preview-nav-item, #ldd-home-preview-sidebar .ldd-preview-group summary { color:#595773!important; border-radius:12px!important; }',
+        '#ldd-home-preview-sidebar .ldd-preview-nav-item:hover, #ldd-home-preview-sidebar .ldd-preview-group summary:hover { background:#f5f3ff!important; color:#554bb5!important; }',
+        '#ldd-home-preview-sidebar .ldd-preview-nav-item.is-active, #ldd-home-preview-sidebar .ldd-preview-nav-item[aria-current="page"] { background:#7166d8!important; color:#fff!important; box-shadow:0 4px 12px rgba(113,102,216,.2)!important; }',
+        '#ldd-home-preview-sidebar .ldd-preview-separator, #ldd-home-preview-sidebar .ldd-preview-subnav { border-color:#eeedf7!important; }',
+        '#ldd-home-preview-sidebar .ldd-preview-footer { border-top-color:#eeedf7!important; color:#9693aa!important; }',
+        'body.ldd-blue-app-theme-active #ldd-home-preview-search { border-color:#e7e6f2!important; background:#fbfaff!important; }',
+        'body.ldd-blue-app-theme-active #ldd-home-preview-search svg { stroke:#7166d8!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-dashboard { gap:16px!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-intro { border-color:#e4e0fb!important; background:radial-gradient(ellipse at 82% 12%,rgba(255,255,255,.95),transparent 33%),linear-gradient(118deg,#efedff 0%,#f7f5ff 55%,#eef6ff 100%)!important; box-shadow:0 5px 18px rgba(79,70,150,.055)!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-title, body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-intro .ldd-ux-intro-copy { color:#302d50!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-title strong { color:#665bd0!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-oci-preview { border-color:#e9e6f7!important; background:rgba(255,255,255,.9)!important; border-radius:16px!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action { border-color:#e9e7f3!important; border-radius:16px!important; box-shadow:0 4px 14px rgba(52,48,100,.045)!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action:hover { border-color:#cec9f2!important; box-shadow:0 8px 20px rgba(89,78,180,.09)!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action-icon { background:#f0efff!important; color:#665bd0!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next { background:radial-gradient(circle at 88% 6%,rgba(255,255,255,.2),transparent 34%),linear-gradient(118deg,#655bd0 0%,#887de3 100%)!important; border-color:#746bd7!important; box-shadow:0 8px 22px rgba(102,91,208,.15)!important; border-radius:18px!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next button { color:#554bb5!important; border-radius:11px!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { border-color:#e8e6f3!important; background:linear-gradient(145deg,#fff,#fbfaff)!important; border-radius:18px!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-live-card, body.ldd-blue-app-theme-active #tab-trang-chu #ldd-home-study-feedback { border-color:#e8e6f3!important; border-radius:16px!important; box-shadow:0 4px 14px rgba(52,48,100,.04)!important; }',
+        'body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-live-note { background:#f6f5ff!important; border-color:#e7e4fb!important; color:#68638f!important; }',
+        'body.ldd-blue-app-theme-active #site-footer { background:#fff!important; border-top-color:#e7e6f2!important; color:#88859e!important; }',
+        '@media(max-width:1099px){ body.ldd-blue-app-theme-active #site-header { background:#fff!important; } }',
+        '@media(max-width:670px){ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-intro { padding:15px!important; } body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action { border-radius:13px!important; } }'
+      ].join('\\n');
+
+      function applyPreview() {
+        try {
+          var win = frame.contentWindow;
+          var doc = frame.contentDocument;
+          if (!doc || !doc.head || !doc.body) return;
+          var skinLink = doc.getElementById('ldd-nyan-preview-skin-css');
+          if (!skinLink) {
+            skinLink = doc.createElement('link');
+            skinLink.id = 'ldd-nyan-preview-skin-css';
+            skinLink.rel = 'stylesheet';
+            skinLink.href = new URL('/ldd-web-skins.css?v=20261209-nyan-preview', location.origin).href;
+            doc.head.appendChild(skinLink);
+          }
+          if (!doc.getElementById('ldd-nyan-preview-overrides')) {
+            var style = doc.createElement('style');
+            style.id = 'ldd-nyan-preview-overrides';
+            style.textContent = customCss;
+            doc.head.appendChild(style);
+          }
+          doc.body.setAttribute('data-ldd-web-skin', 'sky-paradise');
+          try { win.sessionStorage.removeItem('ldd-home-blue-preview'); } catch (_) {}
+          try { window.sessionStorage.removeItem('ldd-home-blue-preview'); } catch (_) {}
+          applied = true;
+        } catch (error) {
+          var note = document.getElementById('demo-error');
+          if (note) note.hidden = false;
+        }
+      }
+
+      frame.addEventListener('load', function () {
+        applied = false;
+        applyPreview();
+      });
+      window.addEventListener('pageshow', applyPreview);
+      window.setInterval(function () {
+        if (!applied) applyPreview();
+      }, 600);
+    })();
+  </script>
+  <p id="demo-error" hidden style="position:fixed;bottom:8px;left:12px;right:12px;z-index:9;margin:0;padding:8px 12px;border-radius:9px;background:#fff0f0;color:#8c2f39;font-size:12px;text-align:center">Không thể kích hoạt bản xem thử trong khung. Hãy mở trang bằng tên miền lddenglish.page.</p>
+</body>
+</html>
