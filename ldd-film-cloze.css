@@ -1365,3 +1365,10 @@
     width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;padding:9px!important;
   }
 }
+
+
+/* Teacher-only Gemini EP5 timestamp audit; results are staged, never auto-published. */
+#tab-giai-tri .ldd-film-align-current{border-color:#8aa9d6;background:var(--surface-2,#f2f6fc)}
+#tab-giai-tri .ldd-film-align-current:disabled{opacity:.65;cursor:wait}
+#tab-giai-tri .ldd-film-align-status{flex:1 1 100%;max-width:100%;margin:4px 0 10px}
+#tab-giai-tri .ldd-film-align-status[hidden]{display:none!important}
