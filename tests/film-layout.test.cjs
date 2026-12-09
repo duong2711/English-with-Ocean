@@ -839,3 +839,11 @@ test('pasted B2 links are normalized to CDN for new films and verified script up
   assert.match(editor, /video_url: info\.url,[\s\S]*?provider: info\.provider/);
   assert.match(editor, /info\.url !== normalizeFilmLink\(selectedLesson\.video_url\)/);
 });
+
+
+test('Gemini EP5 audio alignment is teacher-only and remains a review draft', () => {
+  assert.match(js, /movie-audio-align-r2-probe/);
+  assert.match(js, /alignTimestampsButton\.hidden = !\(isSavedLesson && Number\(lesson\.id\) === 62\)/);
+  assert.match(js, /Timestamp đang xuất bản chưa thay đổi/);
+  assert.match(js, /lessonId: 62/);
+});
