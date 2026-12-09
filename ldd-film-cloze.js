@@ -978,6 +978,9 @@
     else primary.prepend(browse);
     let editScriptButton = null;
     let renameVideoButton = null;
+    let alignTimestampsButton = null;
+    let alignTimestampsStatus = null;
+    let activeLesson = null;
     let editorController = null;
     const playerWrap = $el('div', 'ldd-film-lesson');
     primary.append(playerWrap);
@@ -1001,6 +1004,8 @@
       browse.hidden = true;
       if (editScriptButton) editScriptButton.hidden = true;
       if (renameVideoButton) renameVideoButton.hidden = true;
+      if (alignTimestampsButton) alignTimestampsButton.hidden = true;
+      if (alignTimestampsStatus) alignTimestampsStatus.hidden = true;
       watch.hidden = true;
       library.hidden = false;
       library.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -1047,6 +1052,78 @@
         renameVideoButton.hidden = true;
         renameVideoButton.setAttribute('aria-label', 'Đổi tên video đang xem');
         editScriptButton.after(renameVideoButton);
+
+        alignTimestampsButton = button('⏱ Phân tích timestamp bằng Gemini · EP5',
+          'ldd-film-rename-current ldd-film-align-current');
+        alignTimestampsButton.hidden = true;
+        alignTimestampsButton.setAttribute('aria-label', 'Phân tích timestamp Fresh Off the Boat tập 5 bằng Gemini');
+        alignTimestampsButton.title = 'Chạy nhận dạng từ-level trên MP4 R2 và lưu kết quả ở bản nháp kiểm định; không thay đổi timestamp đang xuất bản.';
+        alignTimestampsStatus = $el('p', 'ldd-film-editor-help ldd-film-align-status');
+        alignTimestampsStatus.hidden = true;
+        alignTimestampsStatus.setAttribute('role', 'status');
+        alignTimestampsStatus.setAttribute('aria-live', 'polite');
+        renameVideoButton.after(alignTimestampsButton);
+        alignTimestampsButton.after(alignTimestampsStatus);
+
+        alignTimestampsButton.addEventListener('click', async () => {
+          if (alignTimestampsButton.disabled) return;
+          if (String(activeLesson?.id) !== '62') {
+            alignTimestampsStatus.textContent = 'Chức năng này chỉ áp dụng cho Fresh Off the Boat EP5.';
+            return;
+          }
+          const originalLabel = alignTimestampsButton.textContent;
+          alignTimestampsButton.disabled = true;
+          alignTimestampsButton.textContent = 'Gemini đang phân tích audio…';
+          alignTimestampsStatus.textContent =
+            'Đang đọc MP4 trên R2 và căn từng từ theo script hiện tại. Không đóng tab trong lúc xử lý.';
+          try {
+            const { data: auth, error: authError } = await client.auth.getSession();
+            const accessToken = auth?.session?.access_token;
+            if (authError || !accessToken) throw Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+            if (String(auth?.session?.user?.email || '').toLowerCase() !== TEACHER)
+              throw Error('Chỉ tài khoản giáo viên mới được chạy đối chiếu.');
+
+            const timeoutSignal = typeof AbortSignal !== 'undefined' &&
+              typeof AbortSignal.timeout === 'function'
+              ? AbortSignal.timeout(360000) : undefined;
+            const response = await fetch(
+              'https://' + PROJECT + '.supabase.co/functions/v1/movie-audio-align-r2-probe',
+              {
+                method: 'POST',
+                headers: {
+                  apikey: KEY,
+                  Authorization: 'Bearer ' + accessToken,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ lessonId: 62 }),
+                signal: timeoutSignal
+              }
+            );
+            const responseText = await response.text();
+            let result = {};
+            try { result = responseText ? JSON.parse(responseText) : {}; } catch (_) {
+              throw Error('Máy chủ trả về dữ liệu không đọc được: ' + responseText.slice(0, 220));
+            }
+            if (!response.ok) {
+              throw Error(result.error || result.message || 'HTTP ' + response.status);
+            }
+            if (!result.run_id || !Array.isArray(result.candidate) || !result.metrics) {
+              throw Error('Gemini chưa trả về đủ dữ liệu kiểm định.');
+            }
+            const metrics = result.metrics;
+            alignTimestampsStatus.textContent =
+              'Đã lưu bản nháp kiểm định ' + String(result.run_id).slice(0, 8) +
+              ' · khớp ' + Number(metrics.acceptedCount || 0) + '/' +
+              Number(metrics.cueCount || 262) + ' câu · ' +
+              Number(metrics.unmatchedCount || 0) + ' câu cần xem lại. Timestamp đang xuất bản chưa thay đổi.';
+          } catch (error) {
+            alignTimestampsStatus.textContent =
+              'Chưa tạo được bản nháp Gemini: ' + (error?.message || 'Lỗi kết nối');
+          } finally {
+            alignTimestampsButton.disabled = false;
+            alignTimestampsButton.textContent = originalLabel;
+          }
+        });
       }
       status.textContent = lessons.length
         ? 'Chọn video để xem và luyện nghe. Các video đề xuất nằm bên dưới bài học.'
@@ -1118,6 +1195,7 @@
       const select = lesson => {
         if (!providerOf(lesson.video_url)) return;
         const openToken = ++openingVideo;
+        activeLesson = lesson;
         generation++;
         stopPlayer();
         library.hidden = true;
@@ -1131,6 +1209,9 @@
           renameVideoButton.hidden = !isSavedLesson;
           renameVideoButton.onclick = isSavedLesson
             ? () => editorController?.openFor(lesson.id, true) : null;
+          alignTimestampsButton.hidden = !(isSavedLesson && Number(lesson.id) === 62);
+          alignTimestampsStatus.hidden = Number(lesson.id) !== 62;
+          if (Number(lesson.id) !== 62) alignTimestampsStatus.textContent = '';
         }
         document.getElementById('tab-giai-tri')?.classList.add('ldd-film-is-watching');
         playerWrap.classList.remove('ldd-film-paused');
