@@ -980,6 +980,7 @@
     let renameVideoButton = null;
     let alignTimestampsButton = null;
     let alignTimestampsStatus = null;
+    let runGeminiAudit = null;
     let activeLesson = null;
     let editorController = null;
     const playerWrap = $el('div', 'ldd-film-lesson');
@@ -1067,7 +1068,7 @@
 
         let geminiAuditPromise = null;
         let geminiAuditDoneInSession = false;
-        const runGeminiAudit = () => {
+        runGeminiAudit = () => {
           if (geminiAuditDoneInSession) return Promise.resolve();
           if (geminiAuditPromise) return geminiAuditPromise;
           geminiAuditPromise = (async () => {
@@ -1238,7 +1239,7 @@
           if (Number(lesson.id) !== 62) alignTimestampsStatus.textContent = '';
           if (isTeacher && isSavedLesson && Number(lesson.id) === 62) {
             alignTimestampsStatus.textContent = 'Đang tự khởi chạy đối chiếu Gemini cho EP5…';
-            void runGeminiAudit();
+            void runGeminiAudit?.();
           }
         }
         document.getElementById('tab-giai-tri')?.classList.add('ldd-film-is-watching');
