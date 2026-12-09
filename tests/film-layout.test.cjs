@@ -815,3 +815,27 @@ test('caption replay waits for asynchronous seek and verifies first-click playba
   assert.match(exercise, /if \(seekingForPlayback\) return/);
   assert.match(exercise, /playNextCue = async idx =>/);
 });
+
+
+test('teacher can change a saved film link without overwriting scripts or learner progress', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  const linkWriter = editor.slice(
+    editor.indexOf("linkSave.addEventListener('click'"),
+    editor.indexOf("renameSave.addEventListener('click'")
+  );
+  assert.match(editor, /const normalizeFilmLink = value =>/);
+  assert.match(editor, /window\.LDDMedia\?\.toCdnUrl/);
+  assert.match(editor, /backblazeb2\.com[/]file[/]lddenglish/);
+  assert.match(editor, /linkSave\.hidden = !selected/);
+  assert.match(editor, /link\.value = normalizeFilmLink\(selected\?\.video_url \|\| ''\)/);
+  assert.match(linkWriter, /\.update\(\{ video_url: nextUrl, provider: info\.provider \}\)/);
+  assert.match(linkWriter, /\.eq\('id', Number\(selected\.id\)\)/);
+  assert.doesNotMatch(linkWriter, /segments|draft_segments|movie_cloze_progress/);
+});
+
+test('pasted B2 links are normalized to CDN for new films and verified script updates', () => {
+  const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
+  assert.match(editor, /const normalizedLink = normalizeFilmLink\(link\.value\.trim\(\)\)/);
+  assert.match(editor, /video_url: info\.url,[\s\S]*?provider: info\.provider/);
+  assert.match(editor, /info\.url !== normalizeFilmLink\(selectedLesson\.video_url\)/);
+});
