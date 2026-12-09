@@ -57,7 +57,6 @@
     (function () {
       'use strict';
       var frame = document.getElementById('ldd-demo-frame');
-      var applied = false;
       var customCss = [
         'body.ldd-blue-app-theme-active {',
         '  --primary:#7166d8 !important; --primary-dark:#554bb5 !important;',
@@ -96,7 +95,7 @@
         'body.ldd-blue-app-theme-active #site-footer { background:#fff!important; border-top-color:#e7e6f2!important; color:#88859e!important; }',
         '@media(max-width:1099px){ body.ldd-blue-app-theme-active #site-header { background:#fff!important; } }',
         '@media(max-width:670px){ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-intro { padding:15px!important; } body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-action { border-radius:13px!important; } }'
-      ].join('\\n');
+      ].join('\n');
 
       function applyPreview() {
         try {
@@ -120,21 +119,14 @@
           doc.body.setAttribute('data-ldd-web-skin', 'sky-paradise');
           try { win.sessionStorage.removeItem('ldd-home-blue-preview'); } catch (_) {}
           try { window.sessionStorage.removeItem('ldd-home-blue-preview'); } catch (_) {}
-          applied = true;
         } catch (error) {
           var note = document.getElementById('demo-error');
           if (note) note.hidden = false;
         }
       }
 
-      frame.addEventListener('load', function () {
-        applied = false;
-        applyPreview();
-      });
+      frame.addEventListener('load', applyPreview);
       window.addEventListener('pageshow', applyPreview);
-      window.setInterval(function () {
-        if (!applied) applyPreview();
-      }, 600);
     })();
   </script>
   <p id="demo-error" hidden style="position:fixed;bottom:8px;left:12px;right:12px;z-index:9;margin:0;padding:8px 12px;border-radius:9px;background:#fff0f0;color:#8c2f39;font-size:12px;text-align:center">Không thể kích hoạt bản xem thử trong khung. Hãy mở trang bằng tên miền lddenglish.page.</p>
