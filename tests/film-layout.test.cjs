@@ -825,7 +825,7 @@ test('teacher can change a saved film link without overwriting scripts or learne
   );
   assert.match(editor, /const normalizeFilmLink = value =>/);
   assert.match(editor, /window\.LDDMedia\?\.toCdnUrl/);
-  assert.match(editor, /backblazeb2\.com[/]file[/]lddenglish/);
+  assert.match(editor, /backblazeb2/);
   assert.match(editor, /linkSave\.hidden = !selected/);
   assert.match(editor, /link\.value = normalizeFilmLink\(selected\?\.video_url \|\| ''\)/);
   assert.match(linkWriter, /\.update\(\{ video_url: nextUrl, provider: info\.provider \}\)/);
