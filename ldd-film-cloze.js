@@ -3135,6 +3135,26 @@
     link.required = true;
     link.type = 'url';
     link.placeholder = 'YouTube, Facebook, Bilibili / bili.im hoặc MP4';
+    link.id = 'ldd-film-link-field';
+    const linkSave = button('Lưu link phim', 'ldd-film-save ldd-film-link-save');
+    linkSave.type = 'button';
+    linkSave.hidden = true;
+    const linkNotice = $el('p', 'ldd-film-title-status ldd-film-link-status');
+    linkNotice.setAttribute('role', 'status');
+    linkNotice.setAttribute('aria-live', 'polite');
+    const normalizeFilmLink = value => {
+      const raw = String(value || '').trim();
+      if (!raw) return '';
+      if (window.LDDMedia?.toCdnUrl) return window.LDDMedia.toCdnUrl(raw);
+      return raw.replace(
+        /https?:\/\/[^/]+\.backblazeb2\.com\/file\/lddenglish(?=\/|[?#]|$)/gi,
+        'https://cdn.lddenglish.page'
+      );
+    };
+    const linkLabel = $el('label', '', 'Đường dẫn video');
+    linkLabel.htmlFor = link.id;
+    const linkRow = $el('div', 'ldd-film-title-row');
+    linkRow.append(link, linkSave);
     const captions = $el('textarea');
     captions.rows = 8;
     captions.placeholder = 'Script tiếng Anh dạng SRT/VTT có mốc thời gian. Có thể bỏ trống khi chỉ thêm video.\n00:00:01,000 --> 00:00:03,000\nI like this movie.';
@@ -3158,7 +3178,18 @@
         : 'https://youtubetotranscript.com/';
     };
     updateTranscriptSiteLink();
-    link.addEventListener('input', updateTranscriptSiteLink);
+    const normalizeLinkField = () => {
+      const current = link.value.trim();
+      const normalized = normalizeFilmLink(current);
+      if (normalized !== current) {
+        link.value = normalized;
+        linkNotice.textContent = 'Link B2 đã được tự động chuyển sang CDN (cdn.lddenglish.page).';
+      }
+      updateTranscriptSiteLink();
+    };
+    link.addEventListener('input', normalizeLinkField);
+    link.addEventListener('change', normalizeLinkField);
+    link.addEventListener('blur', normalizeLinkField);
     transcriptSite.target = '_blank';
     transcriptSite.rel = 'noopener noreferrer';
     const copiedTranscript = $el('textarea');
@@ -3255,8 +3286,13 @@
       syncPlaylistControls();
       // Renaming never needs the lengthy script editor.
       scriptDetails.open = !selected;
-      link.value = selected?.video_url || '';
+      link.value = normalizeFilmLink(selected?.video_url || '');
       updateTranscriptSiteLink();
+      linkSave.hidden = !selected;
+      linkNotice.textContent = selected && link.value !== String(selected.video_url || '').trim()
+        ? 'Link B2 cũ đã được đổi sang CDN trong ô này. Bấm “Lưu link phim” để cập nhật đường dẫn trên website.'
+        : '';
+      linkSave.disabled = false;
       copiedDuration.value = '';
       const rememberedDuration = knownDurations.get(providerOf(link.value)?.url);
       if (rememberedDuration) {
@@ -3266,7 +3302,7 @@
       }
       title.readOnly = false;
       renameSave.hidden = !selected;
-      link.readOnly = Boolean(selected);
+      link.readOnly = false;
       save.textContent = selected ? 'Xuất bản script đã kiểm chứng' : 'Lưu video / script';
       saveDraft.hidden = !selected;
       notice.textContent = '';
@@ -3685,6 +3721,83 @@
       }
     });
 
+    // Link changes are a separate teacher action. Only video_url/provider are
+    // updated here; captions, drafts, thumbnails and learner progress stay intact.
+    linkSave.addEventListener('click', async () => {
+      const selected = editable.find(item => String(item.id) === existing.value);
+      if (!selected) {
+        linkNotice.textContent = 'Hãy chọn một phim đã đăng trước khi đổi link.';
+        return;
+      }
+
+      const raw = link.value.trim();
+      const normalized = normalizeFilmLink(raw);
+      link.value = normalized;
+      let info = providerOf(normalized);
+      if (!info) {
+        linkNotice.textContent = 'Link không hợp lệ. Hãy dùng YouTube, Facebook công khai, Bilibili hoặc MP4 HTTPS.';
+        return;
+      }
+
+      if (info.provider === 'bilibili-short') {
+        linkSave.disabled = true;
+        linkNotice.textContent = 'Đang nhận diện link chia sẻ Bilibili…';
+        try {
+          const { data, error } = await client.functions.invoke('resolve-bilibili-link', {
+            body: { url: info.url }
+          });
+          if (error || !data?.url)
+            throw Error(data?.error || error?.message || 'Không phân giải được link Bilibili.');
+          link.value = normalizeFilmLink(data.url);
+          info = providerOf(link.value);
+          if (!info || info.provider !== 'bilibili')
+            throw Error('Link chưa dẫn tới video Bilibili được hỗ trợ.');
+        } catch (error) {
+          linkNotice.textContent = 'Không đọc được link chia sẻ Bilibili: ' +
+            (error.message || 'Hãy dán URL video bilibili.com/video/BV…');
+          linkSave.disabled = false;
+          return;
+        }
+      }
+
+      const nextUrl = normalizeFilmLink(info.url);
+      if (!nextUrl) {
+        linkNotice.textContent = 'Không xác định được đường dẫn video sau chuẩn hóa.';
+        linkSave.disabled = false;
+        return;
+      }
+      if (nextUrl === selected.video_url && info.provider === selected.provider) {
+        linkNotice.textContent = 'Đường dẫn video không thay đổi.';
+        linkSave.disabled = false;
+        return;
+      }
+
+      linkSave.disabled = true;
+      linkNotice.textContent = 'Đang cập nhật link phim…';
+      try {
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+          throw Error('Chỉ giáo viên được đổi link phim.');
+
+        const { data, error } = await client.from('movie_lessons')
+          .update({ video_url: nextUrl, provider: info.provider })
+          .eq('id', Number(selected.id))
+          .select('id,title,video_url,provider').single();
+        if (error || !data) throw error || Error('Không tìm thấy phim để cập nhật link.');
+
+        selected.video_url = data.video_url;
+        selected.provider = data.provider;
+        link.value = normalizeFilmLink(data.video_url);
+        updateTranscriptSiteLink();
+        linkNotice.textContent = '✓ Đã cập nhật link phim. Script và tiến độ học viên được giữ nguyên.';
+        await refresh();
+      } catch (error) {
+        linkNotice.textContent = 'Không đổi được link phim: ' + (error.message || 'Lỗi kết nối');
+      } finally {
+        linkSave.disabled = false;
+      }
+    });
+
     // Renaming is intentionally separate from script publishing: it must not
     // rewrite captions, clear draft work, or affect any student's answers.
     renameSave.addEventListener('click', async () => {
@@ -3734,7 +3847,12 @@
     });
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      let info = providerOf(link.value.trim());
+      const normalizedLink = normalizeFilmLink(link.value.trim());
+      if (normalizedLink !== link.value.trim()) {
+        link.value = normalizedLink;
+        linkNotice.textContent = 'Link B2 đã được tự động chuyển sang CDN (cdn.lddenglish.page).';
+      }
+      let info = providerOf(normalizedLink);
       if (!info) { notice.textContent = 'Link phải là YouTube, Facebook công khai, Bilibili (video/BV hoặc link chia sẻ), hoặc MP4 HTTPS.'; return; }
       if (!title.value.trim()) { notice.textContent = 'Vui lòng nhập tên video.'; return; }
       if (info.provider === 'bilibili-short') {
@@ -3809,6 +3927,10 @@
       const selectedLesson = existing.value
         ? editable.find(item => String(item.id) === String(existing.value))
         : null;
+      if (selectedLesson && info.url !== normalizeFilmLink(selectedLesson.video_url)) {
+        notice.textContent = 'Bạn vừa đổi đường dẫn video. Hãy bấm “Lưu link phim” trước khi xuất bản script để tránh gắn script vào nhầm video.';
+        return;
+      }
       let playlistTarget;
       try {
         playlistTarget = resolvePlaylistTarget(selectedLesson);
@@ -3826,10 +3948,12 @@
         const savedResult = existing.value
           ? await client.from('movie_lessons').update({
               title: title.value.trim(),
+              video_url: info.url,
+              provider: info.provider,
               segments: withTranslations,
               playlist_name: playlistTarget.name,
               playlist_position: playlistTarget.position
-            }).eq('id', Number(existing.value)).eq('video_url', info.url)
+            }).eq('id', Number(existing.value)).eq('video_url', selectedLesson.video_url)
               .select('id,title,video_url,provider,thumbnail_url').single()
           : await client.from('movie_lessons').insert({
               title: title.value.trim(),
@@ -3867,7 +3991,6 @@
     title.id = 'ldd-film-title-field';
     titleLabel.htmlFor = title.id;
     scriptFields.append(
-      $el('label', '', 'Đường dẫn video'), link,
       generate,
       transcriptSite,
       $el('label', '', 'Transcript đã bật Copy Timestamp ON'), copiedTranscript,
@@ -3881,6 +4004,7 @@
       $el('label', '', 'Chọn video / thao tác'), existing,
       $el('label', '', 'Playlist của video'), playlistSelect,
       playlistHelp, newPlaylistWrap, playlistSave, playlistDelete, playlistStatus,
+      linkLabel, linkRow, linkNotice,
       titleLabel, titleRow, titleNotice, scriptDetails
     );
     wrap.append(toggle, thumbnailTools, form);
