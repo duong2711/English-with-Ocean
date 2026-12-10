@@ -139,9 +139,9 @@
         ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=1');
         ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
         ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261125-colorful-cards1');
-        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261211-discovery-swipe-arrows2');
+        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261211-discovery-swipe-arrows3');
         ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
-        ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261211-oci-fade-up-15s1');
+        ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261211-oci-fade-up-15s2');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
         ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
         ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261206-podcast-saved-count1');
