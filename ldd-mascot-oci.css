@@ -250,32 +250,73 @@
 }
 
 
-/* OCI recommendation rotation: fade the old preview downward, then bring the next one up. */
-#tab-trang-chu .ldd-oci-preview {
+/* Keep action buttons outside the animated visual/copy region. */
+#tab-trang-chu .ldd-oci-preview-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+}
+#tab-trang-chu .ldd-oci-preview-content {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(110px, 25%) minmax(0, 1fr);
+    align-items: start;
+    gap: 15px;
+    min-width: 0;
+}
+#tab-trang-chu .ldd-oci-preview-row > .ldd-oci-controls {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    margin-top: 8px;
+}
+#tab-trang-chu .ldd-oci-preview-content {
     opacity: 1;
     transform: translateY(0);
     transition: opacity .22s ease, transform .22s ease;
     will-change: opacity, transform;
 }
-#tab-trang-chu .ldd-oci-preview.is-oci-leaving {
+#tab-trang-chu .ldd-oci-preview-content.is-oci-leaving {
     opacity: 0 !important;
     transform: translateY(14px) !important;
 }
-#tab-trang-chu .ldd-oci-preview.is-oci-entering {
+#tab-trang-chu .ldd-oci-preview-content.is-oci-entering {
     opacity: 0;
     transform: translateY(14px);
 }
-#tab-trang-chu .ldd-oci-preview.is-oci-entering.is-oci-visible {
+#tab-trang-chu .ldd-oci-preview-content.is-oci-entering.is-oci-visible {
     opacity: 1;
     transform: translateY(0);
 }
+@media (max-width: 600px) {
+    #tab-trang-chu .ldd-oci-preview-row > .ldd-oci-controls {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        width: 100%;
+        min-width: 0;
+        gap: 8px;
+        margin: 0;
+    }
+}
+@media (max-width: 520px) {
+    #tab-trang-chu .ldd-oci-preview-content {
+        grid-template-columns: minmax(80px, 28%) minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 7px;
+    }
+    #tab-trang-chu .ldd-oci-preview-row > .ldd-oci-controls {
+        column-gap: 8px;
+    }
+}
 @media (prefers-reduced-motion: reduce) {
-    #tab-trang-chu .ldd-oci-preview {
+    #tab-trang-chu .ldd-oci-preview-content {
         transition: none !important;
         transform: none !important;
     }
-    #tab-trang-chu .ldd-oci-preview.is-oci-leaving,
-    #tab-trang-chu .ldd-oci-preview.is-oci-entering {
+    #tab-trang-chu .ldd-oci-preview-content.is-oci-leaving,
+    #tab-trang-chu .ldd-oci-preview-content.is-oci-entering {
         opacity: 1 !important;
         transform: none !important;
     }
