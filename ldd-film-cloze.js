@@ -466,7 +466,7 @@
         flush();
         // Also accept a cue index placed on the same line as its timestamp.
         // This occurs in subtitle files where line breaks were normalized.
-        const match = line.match(/^\\s*(?:\\d{1,4}\\s+)?((?:\\d{1,2}:)?\\d{2}:\\d{2}[,.]\\d{1,3})\\s*-->\\s*((?:\\d{1,2}:)?\\d{2}:\\d{2}[,.]\\d{1,3})(?:\\s+.*)?$/);
+        const match = line.match(/^\s*(?:\d{1,4}\s+)?((?:\d{1,2}:)?\d{2}:\d{2}[,.]\d{1,3})\s*-->\s*((?:\d{1,2}:)?\d{2}:\d{2}[,.]\d{1,3})(?:\s+.*)?$/);
         if (!match) continue;
         const start = toSeconds(match[1]);
         const end = toSeconds(match[2]);
