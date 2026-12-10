@@ -73,13 +73,13 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Day streak flame is an inline vector SVG rather than a raster background', () => {
-  assert.match(today, /function createStreakFlame\\(\\)/);
-  assert.match(today, /createElementNS\\(ns, 'svg'\\)/);
-  assert.match(today, /streakNumber\\.appendChild\\(createStreakFlame\\(\\)\\)/);
-  assert.match(todayCss, /ldd-study-streak-flame \\{/);
+  assert.match(today, /function createStreakFlame\(\)/);
+  assert.match(today, /createElementNS\(ns, 'svg'\)/);
+  assert.match(today, /streakNumber\.appendChild\(createStreakFlame\(\)\)/);
+  assert.match(todayCss, /ldd-study-streak-flame \{/);
   assert.match(todayCss, /@keyframes lddStreakFlameSway/);
-  assert.match(todayCss, /ldd-study-streak-number::after \\{ content:none!important; display:none!important; \\}/);
-  assert.doesNotMatch(homeLoader, /ldd-streak-flame-loader\\.js/);
+  assert.match(todayCss, /ldd-study-streak-number::after \{ content:none!important; display:none!important; \}/);
+  assert.doesNotMatch(homeLoader, /ldd-streak-flame-loader\.js/);
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
