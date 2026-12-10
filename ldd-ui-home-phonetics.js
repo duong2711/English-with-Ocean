@@ -22,9 +22,8 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261211-discovery-swipe-arrows3');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261211-discovery-swipe-arrows3');
-        ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261211-vector-flame1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261211-inline-streak-flame1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261211-inline-streak-flame1');
     }
 
     function ensureStyle(id, href) {
