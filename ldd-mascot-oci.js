@@ -258,6 +258,31 @@
         nodes={welcome,preview,artHost,headline,summary,primary,next,mascot};
         return true;
     }
+    function prefersReducedOciMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+    async function prepareOciPreviewExit(sequence) {
+        if (!nodes || !nodes.preview) return false;
+        const preview = nodes.preview;
+        if (preview.dataset.ociReady === '1' && !prefersReducedOciMotion()) {
+            preview.classList.remove('is-oci-entering', 'is-oci-visible');
+            preview.classList.add('is-oci-leaving');
+            await new Promise(resolve => window.setTimeout(resolve, 220));
+        }
+        return sequence === state.request;
+    }
+    function revealOciPreview() {
+        if (!nodes || !nodes.preview) return;
+        const preview = nodes.preview;
+        preview.classList.remove('is-oci-leaving', 'is-oci-entering', 'is-oci-visible');
+        if (prefersReducedOciMotion()) return;
+        preview.classList.add('is-oci-entering');
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                if (preview.isConnected) preview.classList.add('is-oci-visible');
+            });
+        });
+    }
     function paint(title,desc,art,action) {
         if (!nodes) return;
         nodes.artHost.replaceChildren(art);
@@ -266,6 +291,7 @@
         nodes.primary.disabled=false;
         nodes.primary.textContent=action;
         nodes.preview.dataset.ociReady='1';
+        revealOciPreview();
     }
     // Rotate randomly through unread, verified articles for each account.
     // Persist only article IDs locally, never content or student answers.
@@ -344,7 +370,7 @@
                 return;
             }
             void showNext();
-        }, 30000);
+        }, 15000);
     }
     async function showNext() {
         if(!nodes)return;
@@ -353,6 +379,7 @@
             autoRotateTimer = 0;
         }
         const seq=++state.request;
+        if (!await prepareOciPreviewExit(seq)) return;
         const selected=choose();
         state.current=selected;
         nodes.primary.disabled=true;
