@@ -34,9 +34,12 @@ test('The home recommendation carousel rotates News, Podcast and IPA every 15 se
   assert.match(mascot, /const types\s*=\s*\['news',\s*'podcast',\s*'ipa'\]/);
   assert.match(mascot, /}, 15000\)/);
   assert.match(mascot, /prepareOciPreviewExit\(seq\)/);
+  assert.match(mascot, /previewContent=el\('div','ldd-oci-preview-content'\)/);
+  assert.match(mascot, /wrap\.append\(previewContent,controls\)/);
+  assert.match(mascot, /nodes=\{welcome,preview,previewContent,/);
   assert.match(mascot, /revealOciPreview\(\)/);
-  assert.match(mascotCss, /\.ldd-oci-preview\.is-oci-leaving[\s\S]*?translateY\(14px\)/);
-  assert.match(mascotCss, /\.ldd-oci-preview\.is-oci-entering\.is-oci-visible[\s\S]*?translateY\(0\)/);
+  assert.match(mascotCss, /\.ldd-oci-preview-content\.is-oci-leaving[\s\S]*?translateY\(14px\)/);
+  assert.match(mascotCss, /\.ldd-oci-preview-content\.is-oci-entering\.is-oci-visible[\s\S]*?translateY\(0\)/);
   assert.match(mascot, /if \(document\.hidden \|\| !nodes \|\| !nodes\.preview\) return false/);
   assert.match(mascot, /nodes\.preview\.matches && nodes\.preview\.matches\(':hover'\)/);
   assert.match(mascot, /nodes\.preview\.contains\(document\.activeElement\)/);
@@ -73,7 +76,7 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-swipe-arrows3/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-swipe-arrows3/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-fade-up-15s2/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-discovery-swipe-arrows3/);
-  assert.match(html, /id="ldd-mascot-oci-script" src="ldd-mascot-oci\.js\?v=20261211-oci-fade-up-15s2"/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-fade-up-15s3/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-discovery-swipe-arrows4/);
+  assert.match(html, /id="ldd-mascot-oci-script" src="ldd-mascot-oci\.js\?v=20261211-oci-fade-up-15s3"/);
 });
