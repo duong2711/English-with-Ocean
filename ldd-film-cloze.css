@@ -805,6 +805,18 @@
   font-size:13px;line-height:1.65;
   white-space:pre-wrap;overflow-wrap:anywhere;
 }
+#tab-giai-tri .ldd-film-caption-translation .ldd-vi-cloze-focus {
+  appearance:none;display:inline;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;color:inherit;font:inherit;font-weight:800;
+  text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;
+  cursor:help;
+}
+#tab-giai-tri .ldd-film-caption-translation .ldd-vi-cloze-focus:hover {
+  color:var(--accent,#1769cf);
+}
+#tab-giai-tri .ldd-film-caption-translation .ldd-vi-cloze-focus:focus-visible {
+  outline:2px solid var(--accent,#1769cf);outline-offset:2px;border-radius:2px;
+}
 #tab-giai-tri .ldd-film-caption-translation[hidden],
 #tab-giai-tri .ldd-film-fullscreen-vietnamese[hidden] {display:none!important;}
 #tab-giai-tri .ldd-film-caption-actions button[hidden] {display:none!important;}
