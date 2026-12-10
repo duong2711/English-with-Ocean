@@ -72,12 +72,22 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
   assert.doesNotMatch(todayCss, /column-gap: 4px !important/);
 });
 
+test('Day streak flame is an inline vector SVG rather than a raster background', () => {
+  assert.match(today, /function createStreakFlame\\(\\)/);
+  assert.match(today, /createElementNS\\(ns, 'svg'\\)/);
+  assert.match(today, /streakNumber\\.appendChild\\(createStreakFlame\\(\\)\\)/);
+  assert.match(todayCss, /ldd-study-streak-flame \\{/);
+  assert.match(todayCss, /@keyframes lddStreakFlameSway/);
+  assert.match(todayCss, /ldd-study-streak-number::after \\{ content:none!important; display:none!important; \\}/);
+  assert.doesNotMatch(homeLoader, /ldd-streak-flame-loader\\.js/);
+});
+
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-swipe-arrows3/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-swipe-arrows3/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-inline-streak-flame1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-inline-streak-flame1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-inline-streak-flame1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-fade-up-15s3/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-fade-up-15s3/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-discovery-swipe-arrows5/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-inline-streak-flame1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-fade-up-15s3'\)/);
 });
