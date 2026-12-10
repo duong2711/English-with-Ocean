@@ -1412,6 +1412,8 @@
 
   async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
+    const requireAnswersToContinue = lesson.require_answers_to_continue !== false;
+    const showVietnameseTranslation = lesson.show_translation !== false;
     const canEditScript = teacherPreview &&
       Number.isInteger(Number(lesson.id)) && Number(lesson.id) > 0;
     // Several published Fresh Off the Boat scripts contain timestamp blocks
@@ -1666,7 +1668,7 @@
         : '';
       const vietnamese = String(cue?.translation_vi || '').trim();
       fullscreenVietnamese.textContent = vietnamese;
-      fullscreenVietnamese.hidden = !vietnamese;
+      fullscreenVietnamese.hidden = !vietnamese || !showVietnameseTranslation;
     };
     progressRow.append(tally, fullscreenButton);
     const count = () => {
@@ -2039,14 +2041,11 @@
         inputs.push({ input, blankIndex, key });
       });
 
-      // Always show the Vietnamese translation. Focus terms are explicitly
-      // aligned to each English blank in translation_focus, not guessed from
-      // nearby Vietnamese words (which can be a completely different sense).
+      // Focus terms remain aligned with the English blanks. Teachers may hide
+      // the Vietnamese panel for this lesson without deleting translated text.
       const translation = $el('p', 'ldd-film-caption-translation');
       const viText = String(cue.translation_vi || '').trim();
-      // Read-only transcripts without a Vietnamese gloss should not display
-      // a repeated placeholder panel beneath every English subtitle.
-      translation.hidden = !viText;
+      translation.hidden = !viText || !showVietnameseTranslation;
       const focus = Array.isArray(cue.translation_focus) ? cue.translation_focus :
         (typeof cue.translation_focus === 'string' ? [cue.translation_focus] : []);
       const targets = blanksIn(cue.text);
@@ -2090,7 +2089,7 @@
         fields.push({ ...field, check, hint });
         let busy = false;
         const submit = async askHint => {
-          if (busy || answers.has(field.key) || idx !== gateIndex) return;
+          if (busy || answers.has(field.key) || (requireAnswersToContinue && idx !== gateIndex)) return;
           if (!heardGate) {
             feedback.textContent = 'Hãy nghe hết đoạn này trước khi kiểm tra hoặc dùng Gợi ý.';
             return;
@@ -2180,19 +2179,19 @@
     // Keep all controls locked ahead of the earliest unanswered cue.
     updateRowStates = () => {
       items.forEach((row, idx) => {
-        const locked = !teacherPreview && gateIndex >= 0 && idx > gateIndex;
+        const locked = !teacherPreview && requireAnswersToContinue && gateIndex >= 0 && idx > gateIndex;
         row.item.classList.toggle('is-locked', locked);
         row.item.classList.toggle('is-next', idx === gateIndex);
         row.seek.disabled = locked || seekingForPlayback;
         row.previous.disabled = locked || idx === 0;
         const nextIndex = idx + 1;
-        const nextWouldSkipGate = !teacherPreview && gateIndex >= 0 && nextIndex > gateIndex;
-        const currentGateIncomplete = !teacherPreview && idx === gateIndex && !isComplete(idx);
+        const nextWouldSkipGate = !teacherPreview && requireAnswersToContinue && gateIndex >= 0 && nextIndex > gateIndex;
+        const currentGateIncomplete = !teacherPreview && requireAnswersToContinue && idx === gateIndex && !isComplete(idx);
         row.next.disabled = locked || idx !== stoppedCueIndex || !waitingForNext ||
           nextIndex >= items.length || nextWouldSkipGate || currentGateIncomplete || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
           if (answers.has(key)) return;
-          const enabled = idx === gateIndex;
+          const enabled = !requireAnswersToContinue || idx === gateIndex;
           input.disabled = !enabled;
           check.disabled = hint.disabled = !enabled || !heardGate;
         });
@@ -2256,7 +2255,7 @@
       if (seq !== generation || idx < 0 || idx >= items.length) return;
       // Students can move only forward to (not beyond) the first unanswered
       // graded cue. Earlier dialogue remains available for replay.
-      if (!teacherPreview && gateIndex >= 0 && idx > gateIndex) return;
+      if (!teacherPreview && requireAnswersToContinue && gateIndex >= 0 && idx > gateIndex) return;
 
       const commandId = ++playbackCommandId;
       const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
@@ -2314,7 +2313,7 @@
     // settled, then verify/resubmit playVideo if the first command is dropped.
     playNextCue = async idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
-      if (!teacherPreview && gateIndex >= 0 && idx > gateIndex) return;
+      if (!teacherPreview && requireAnswersToContinue && gateIndex >= 0 && idx > gateIndex) return;
       const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
       if (!isYouTube) {
         playCue(idx);
@@ -2405,13 +2404,15 @@
           playbackIndex = -1;
           stoppedCueIndex = index;
           waitingForNext = true;
-          const unansweredGate = index === gateIndex && !isComplete(index);
-          heardGate = unansweredGate;
-          waitingForAnswer = unansweredGate;
+          const hasUnansweredCloze = blanksIn(cues[index]?.text).length > 0 && !isComplete(index);
+          heardGate = hasUnansweredCloze;
+          waitingForAnswer = requireAnswersToContinue && index === gateIndex && hasUnansweredCloze;
           updateRowStates();
           showCue(index);
-          if (unansweredGate) {
-            state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Hãy điền phần còn thiếu, kiểm tra hoặc dùng Gợi ý; sau đó bấm Câu sau.';
+          if (waitingForAnswer) {
+            state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Hãy hoàn thành phần còn thiếu rồi bấm Câu sau.';
+          } else if (hasUnansweredCloze && !requireAnswersToContinue && index < items.length - 1) {
+            state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Bạn có thể điền đáp án nếu muốn, hoặc bấm Câu sau để tiếp tục.';
           } else if (index < items.length - 1) {
             state.textContent = 'Đã dừng sau câu ' + (index + 1) + '. Bấm Câu sau để chuyển sang hội thoại tiếp theo.';
           } else {
@@ -3105,6 +3106,34 @@
     fresh.value = '';
     existing.append(fresh);
     const editable = lessons || [];
+    const studySettings = $el('section', 'ldd-film-study-settings');
+    const studySettingsTitle = $el('strong', 'ldd-film-study-settings-title', 'Thiết lập thẻ học cho học sinh');
+    const allowSkipCards = $el('input');
+    allowSkipCards.type = 'checkbox';
+    allowSkipCards.checked = false;
+    allowSkipCards.setAttribute('aria-label', 'Không bắt buộc hoàn thành ô trống để chuyển câu');
+    const allowSkipLabel = $el('label', 'ldd-film-study-setting');
+    allowSkipLabel.append(allowSkipCards, document.createTextNode(' Không bắt buộc hoàn thành ô trống để chuyển sang câu tiếp theo.'));
+    const showVietnamese = $el('input');
+    showVietnamese.type = 'checkbox';
+    showVietnamese.checked = true;
+    showVietnamese.setAttribute('aria-label', 'Hiển thị khung dịch tiếng Việt');
+    const showVietnameseLabel = $el('label', 'ldd-film-study-setting');
+    showVietnameseLabel.append(showVietnamese, document.createTextNode(' Hiển thị khung dịch tiếng Việt.'));
+    const saveStudySettings = button('Lưu thiết lập thẻ', 'ldd-film-save ldd-film-study-save');
+    saveStudySettings.hidden = true;
+    const studySettingsStatus = $el('p', 'ldd-film-study-settings-status');
+    studySettingsStatus.setAttribute('role', 'status');
+    studySettingsStatus.setAttribute('aria-live', 'polite');
+    studySettingsStatus.textContent = 'Thiết lập sẽ được lưu cùng video khi tạo mới.';
+    studySettings.append(studySettingsTitle, allowSkipLabel, showVietnameseLabel, saveStudySettings, studySettingsStatus);
+    const markStudySettingsChanged = () => {
+      studySettingsStatus.textContent = existing.value
+        ? 'Có thay đổi chưa lưu. Nhấn “Lưu thiết lập thẻ” để áp dụng cho học sinh.'
+        : 'Thiết lập sẽ được lưu cùng video khi tạo mới.';
+    };
+    allowSkipCards.addEventListener('change', markStudySettingsChanged);
+    showVietnamese.addEventListener('change', markStudySettingsChanged);
     let playlistCatalog = Array.isArray(savedPlaylists) ? savedPlaylists.slice() : [];
     const playlistRows = Array.isArray(playlistVideoRows) ? playlistVideoRows : [];
     const NEW_PLAYLIST_VALUE = '__ldd_create_playlist__';
@@ -3394,6 +3423,13 @@
       verifiedCheckbox.checked = false;
       verifiedRow.style.display = 'block';
       pendingAudioReview = false;
+      allowSkipCards.checked = false;
+      showVietnamese.checked = true;
+      saveStudySettings.hidden = !selected;
+      saveStudySettings.disabled = !selected;
+      studySettingsStatus.textContent = selected
+        ? 'Đang tải thiết lập của video…'
+        : 'Thiết lập sẽ được lưu cùng video khi tạo mới.';
       titleNotice.textContent = '';
       title.value = selected?.title || '';
       playlistSelect.value = selected ? playlistNameOf(selected) : '';
@@ -3430,11 +3466,19 @@
       notice.textContent = 'Đang tải mốc thời gian gốc…';
       try {
         const { data, error } = await client.from('movie_lessons')
-          .select('segments,draft_segments').eq('id', Number(selectedId)).single();
+          .select('segments,draft_segments,require_answers_to_continue,show_translation').eq('id', Number(selectedId)).single();
         if (error) throw error;
         if (existing.value !== selectedId) return;
         const publishedCues = Array.isArray(data?.segments) ? data.segments : [];
         const savedCues = Array.isArray(data?.draft_segments) ? data.draft_segments : [];
+        allowSkipCards.checked = data?.require_answers_to_continue === false;
+        showVietnamese.checked = data?.show_translation !== false;
+        saveStudySettings.disabled = false;
+        studySettingsStatus.textContent = 'Thiết lập đã tải. Có thể lưu riêng mà không thay đổi bài làm hoặc điểm.';
+        if (selected) {
+          selected.require_answers_to_continue = data?.require_answers_to_continue !== false;
+          selected.show_translation = data?.show_translation !== false;
+        }
         pendingAudioReview = savedCues.length > 0;
         verifiedRow.style.display = 'block';
         verifiedCheckbox.checked = false;
@@ -3451,9 +3495,41 @@
             ' câu từ bản gộp. Mốc kết thúc chỉ là dự kiến; cần đối chiếu từng câu với âm thanh trước khi xuất bản. Bài và điểm học viên hiện tại không thay đổi.'
           : 'Đã tải ' + cues.length + ' câu; có thể sửa thời gian rồi lưu.';
       } catch (error) {
+        studySettingsStatus.textContent = 'Không tải được thiết lập của video: ' + (error.message || 'Lỗi mạng');
+        saveStudySettings.disabled = true;
         notice.textContent = 'Không tải được script gốc: ' + (error.message || 'Lỗi mạng');
       } finally {
         if (existing.value === selectedId) save.disabled = false;
+      }
+    });
+    saveStudySettings.addEventListener('click', async () => {
+      const selectedId = Number(existing.value);
+      const selected = editable.find(item => Number(item.id) === selectedId);
+      if (!selectedId || !selected) {
+        studySettingsStatus.textContent = 'Hãy chọn một video đã lưu trước khi lưu thiết lập riêng.';
+        return;
+      }
+      saveStudySettings.disabled = true;
+      studySettingsStatus.textContent = 'Đang lưu thiết lập thẻ…';
+      try {
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+          throw Error('Chỉ giáo viên được thay đổi thiết lập thẻ.');
+        const { data, error } = await client.from('movie_lessons')
+          .update({
+            require_answers_to_continue: !allowSkipCards.checked,
+            show_translation: showVietnamese.checked
+          })
+          .eq('id', selectedId)
+          .select('id,require_answers_to_continue,show_translation').single();
+        if (error || !data) throw error || Error('Không tìm thấy video để lưu thiết lập.');
+        selected.require_answers_to_continue = data.require_answers_to_continue;
+        selected.show_translation = data.show_translation;
+        studySettingsStatus.textContent = '✓ Đã lưu. Học sinh sẽ nhận thiết lập này khi mở video; giáo viên cần mở lại video để xem trước cấu hình mới.';
+      } catch (error) {
+        studySettingsStatus.textContent = 'Không lưu được thiết lập: ' + (error.message || 'Lỗi kết nối');
+      } finally {
+        saveStudySettings.disabled = false;
       }
     });
     toggle.addEventListener('click', () => {
@@ -4069,6 +4145,8 @@
               video_url: info.url,
               provider: info.provider,
               segments: withTranslations,
+              require_answers_to_continue: !allowSkipCards.checked,
+              show_translation: showVietnamese.checked,
               playlist_name: playlistTarget.name,
               playlist_position: playlistTarget.position
             }).eq('id', Number(existing.value)).eq('video_url', selectedLesson.video_url)
@@ -4079,6 +4157,8 @@
               provider: info.provider,
               thumbnail_url: null,
               segments: withTranslations,
+              require_answers_to_continue: !allowSkipCards.checked,
+              show_translation: showVietnamese.checked,
               created_by: auth.user.id,
               playlist_name: playlistTarget.name,
               playlist_position: playlistTarget.position
@@ -4120,6 +4200,7 @@
     scriptDetails.append(scriptSummary, scriptFields);
     form.append(
       $el('label', '', 'Chọn video / thao tác'), existing,
+      studySettings,
       $el('label', '', 'Playlist của video'), playlistSelect,
       playlistHelp, newPlaylistWrap, playlistSave, playlistDelete, playlistStatus,
       linkLabel, linkRow, linkNotice,
