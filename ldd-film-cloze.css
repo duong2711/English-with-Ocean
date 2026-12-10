@@ -805,6 +805,8 @@
   font-size:13px;line-height:1.65;
   white-space:pre-wrap;overflow-wrap:anywhere;
 }
+#tab-giai-tri .ldd-film-caption-translation[hidden],
+#tab-giai-tri .ldd-film-fullscreen-vietnamese[hidden] {display:none!important;}
 #tab-giai-tri .ldd-film-caption-actions button[hidden] {display:none!important;}
 #tab-giai-tri .ldd-film-caption-feedback {
   margin:6px 0 0;font-size:11.5px;line-height:1.5;
@@ -1372,3 +1374,24 @@
 #tab-giai-tri .ldd-film-align-current:disabled{opacity:.65;cursor:wait}
 #tab-giai-tri .ldd-film-align-status{flex:1 1 100%;max-width:100%;margin:4px 0 10px}
 #tab-giai-tri .ldd-film-align-status[hidden]{display:none!important}
+
+
+/* Per-video teacher controls for film dialogue practice. */
+#tab-giai-tri .ldd-film-study-settings{
+  display:grid;gap:9px;padding:13px;border:1px solid var(--border,#cbd7eb);
+  border-radius:12px;background:var(--surface-2,#f5f8fb);margin:4px 0 8px;
+}
+#tab-giai-tri .ldd-film-study-settings[hidden]{display:none!important}
+#tab-giai-tri .ldd-film-study-settings-title{font-size:13px;color:var(--text,#283e5d)}
+#tab-giai-tri .ldd-film-study-setting{
+  display:flex!important;align-items:flex-start;gap:9px;font-weight:600!important;
+  font-size:12.5px!important;line-height:1.5;cursor:pointer;
+}
+#tab-giai-tri .ldd-film-study-setting input[type=checkbox]{
+  width:18px!important;min-width:18px;height:18px;margin:1px 0 0;flex:0 0 18px;
+  padding:0;accent-color:#2357ac;
+}
+#tab-giai-tri .ldd-film-study-settings-status{
+  margin:0;font-size:12px;line-height:1.5;color:var(--text-muted,#63728e);
+}
+#tab-giai-tri .ldd-film-study-save{min-height:40px;justify-self:start}
