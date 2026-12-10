@@ -65,6 +65,14 @@ function skinTokens(skin) {
     border: read('--border'),
     text: read('--text'),
     muted: read('--text-muted'),
+    tertiary: read('--text-light'),
+    link: read('--ldd-skin-accent-ink'),
+    successBg: read('--success-light'),
+    successText: read('--ldd-status-success-text'),
+    warningBg: read('--warning-light'),
+    warningText: read('--ldd-status-warning-text'),
+    dangerBg: read('--ldd-status-danger-bg'),
+    dangerText: read('--ldd-status-danger-text'),
     primary: read('--primary'),
     primaryDark: read('--primary-dark'),
     accentBg: (() => {
@@ -95,6 +103,38 @@ function contrast(a, b) {
   const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
+
+test('tertiary text and input placeholders meet WCAG AA on every skin surface', () => {
+  for (const skin of skinKeys) {
+    const tokens = skinTokens(skin);
+    for (const [surfaceName, background] of Object.entries({
+      page: tokens.bg,
+      card: tokens.surface,
+      subtleCard: tokens.surface2
+    })) {
+      assert.ok(contrast(tokens.tertiary, background) >= 4.5,
+        skin + ' tertiary/placeholder text should be at least 4.5:1 on ' + surfaceName);
+    }
+  }
+});
+
+test('links and semantic feedback labels meet WCAG AA in all five skins', () => {
+  for (const skin of skinKeys) {
+    const tokens = skinTokens(skin);
+    assert.ok(contrast(tokens.link, tokens.surface) >= 4.5,
+      skin + ' links should be at least 4.5:1 on cards');
+    assert.ok(contrast(tokens.link, tokens.surface2) >= 4.5,
+      skin + ' links should be at least 4.5:1 on subtle cards');
+    for (const [name, foreground, background] of [
+      ['success', tokens.successText, tokens.successBg],
+      ['warning', tokens.warningText, tokens.warningBg],
+      ['danger', tokens.dangerText, tokens.dangerBg]
+    ]) {
+      assert.ok(contrast(foreground, background) >= 4.5,
+        skin + ' ' + name + ' feedback text should be at least 4.5:1');
+    }
+  }
+});
 
 test('primary, muted and accent text meet readable contrast in all five skins', () => {
   for (const skin of skinKeys) {
@@ -330,7 +370,7 @@ test('semantic theme contract is loaded and the dynamic exam stylesheet is versi
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
   assert.ok(link >= 0 && link < close);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261204-skill-cta-white-foreground2'));
+  assert.ok(index.includes('ldd-skin-universal.css?v=20261210-text-light-contrast1'));
 
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1'));
