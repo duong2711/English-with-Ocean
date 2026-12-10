@@ -248,3 +248,35 @@
     display: none !important;
   }
 }
+
+
+/* OCI recommendation rotation: fade the old preview downward, then bring the next one up. */
+#tab-trang-chu .ldd-oci-preview {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .22s ease, transform .22s ease;
+    will-change: opacity, transform;
+}
+#tab-trang-chu .ldd-oci-preview.is-oci-leaving {
+    opacity: 0 !important;
+    transform: translateY(14px) !important;
+}
+#tab-trang-chu .ldd-oci-preview.is-oci-entering {
+    opacity: 0;
+    transform: translateY(14px);
+}
+#tab-trang-chu .ldd-oci-preview.is-oci-entering.is-oci-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+    #tab-trang-chu .ldd-oci-preview {
+        transition: none !important;
+        transform: none !important;
+    }
+    #tab-trang-chu .ldd-oci-preview.is-oci-leaving,
+    #tab-trang-chu .ldd-oci-preview.is-oci-entering {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
