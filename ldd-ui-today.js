@@ -921,10 +921,29 @@
             }
         });
 
+        list.addEventListener('pointermove', function (event) {
+            if (!pointerStart) return;
+            const deltaX = event.clientX - pointerStart.x;
+            const deltaY = event.clientY - pointerStart.y;
+            if (Math.abs(deltaX) < 8 || Math.abs(deltaX) < Math.abs(deltaY) * 1.05) return;
+            const activeCard = list.querySelector('.ldd-home-discovery-slide');
+            if (!activeCard) return;
+            const dragX = Math.max(-110, Math.min(110, deltaX));
+            activeCard.style.setProperty('transition', 'none', 'important');
+            activeCard.style.setProperty('transform', 'translateX(' + dragX + 'px)', 'important');
+            activeCard.style.setProperty('opacity', String(Math.max(.7, 1 - Math.abs(dragX) / 360)), 'important');
+        });
+
         list.addEventListener('pointerup', function (event) {
             if (!pointerStart) return;
             const deltaX = event.clientX - pointerStart.x;
             const deltaY = event.clientY - pointerStart.y;
+            const activeCard = list.querySelector('.ldd-home-discovery-slide');
+            if (activeCard) {
+                activeCard.style.removeProperty('transition');
+                activeCard.style.removeProperty('transform');
+                activeCard.style.removeProperty('opacity');
+            }
             pointerStart = null;
             section.classList.remove('is-dragging');
             if (Math.abs(deltaX) < 42 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return;
@@ -934,6 +953,12 @@
         });
 
         function cancelPointer() {
+            const activeCard = list.querySelector('.ldd-home-discovery-slide');
+            if (activeCard) {
+                activeCard.style.removeProperty('transition');
+                activeCard.style.removeProperty('transform');
+                activeCard.style.removeProperty('opacity');
+            }
             pointerStart = null;
             section.classList.remove('is-dragging');
         }
