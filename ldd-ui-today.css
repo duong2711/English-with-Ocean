@@ -3332,3 +3332,5 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
     z-index: 5 !important;
     pointer-events: auto !important;
 }
+
+/* All discovery navigation and asset-loader regression fixtures now target this build. */
