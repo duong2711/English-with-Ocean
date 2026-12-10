@@ -829,12 +829,17 @@
         });
     }
 
-    function makeHomeDiscoveryCard(kind, label, item) {
-        const card = document.createElement('button');
-        card.type = 'button';
+    function makeHomeDiscoveryCard(kind, label, item, section) {
+        const card = document.createElement('div');
         card.className = 'ldd-home-discovery-card ldd-home-discovery-card-' + kind;
-        card.disabled = !!item.disabled;
-        card.setAttribute('aria-label', item.disabled ? label + ': ' + item.title : 'Mở ' + label + ': ' + item.title);
+        card.setAttribute('role', 'group');
+        card.setAttribute('aria-label', label + ': ' + item.title);
+
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'ldd-home-discovery-open';
+        open.disabled = !!item.disabled;
+        open.setAttribute('aria-label', item.disabled ? label + ': ' + item.title : 'Mở ' + label + ': ' + item.title);
 
         const thumb = document.createElement('span');
         thumb.className = 'ldd-home-discovery-thumb ldd-home-discovery-thumb-' + kind;
@@ -874,25 +879,87 @@
         description.className = 'ldd-home-discovery-description';
         description.textContent = item.description || '';
         copy.append(kicker, title, description);
-        const arrow = document.createElement('span');
+        open.append(thumb, copy);
+        if (!item.disabled) open.addEventListener('click', function () { openHomeDiscoveryItem(item); });
+
+        // The arrow navigates to the next tab; the card's main area opens the item.
+        const arrow = document.createElement('button');
+        arrow.type = 'button';
         arrow.className = 'ldd-home-discovery-arrow';
         arrow.textContent = '›';
-        arrow.setAttribute('aria-hidden', 'true');
-        card.append(thumb, copy, arrow);
-        if (!item.disabled) card.addEventListener('click', function () { openHomeDiscoveryItem(item); });
+        arrow.setAttribute('aria-label', 'Chuyển sang mục khám phá tiếp theo');
+        arrow.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            moveHomeDiscovery(section, 1);
+        });
+
+        card.append(open, arrow);
         return card;
     }
 
-    function paintHomeDiscovery(section, animate) {
+    function moveHomeDiscovery(section, direction) {
+        if (!section || !section.isConnected) return;
+        const count = homeDiscoveryKinds.length;
+        homeDiscoverySlideIndex = (homeDiscoverySlideIndex + direction + count) % count;
+        paintHomeDiscovery(section, true, direction);
+    }
+
+    function bindHomeDiscoverySwipe(section, list) {
+        if (!section || !list || list.dataset.discoverySwipeBound === '1') return;
+        list.dataset.discoverySwipeBound = '1';
+        let pointerStart = null;
+        let suppressClickUntil = 0;
+
+        list.addEventListener('pointerdown', function (event) {
+            if (event.button !== undefined && event.button !== 0) return;
+            if (event.target.closest('.ldd-home-discovery-arrow')) return;
+            pointerStart = { x: event.clientX, y: event.clientY };
+            section.classList.add('is-dragging');
+            if (typeof list.setPointerCapture === 'function' && event.pointerId !== undefined) {
+                try { list.setPointerCapture(event.pointerId); } catch (error) {}
+            }
+        });
+
+        list.addEventListener('pointerup', function (event) {
+            if (!pointerStart) return;
+            const deltaX = event.clientX - pointerStart.x;
+            const deltaY = event.clientY - pointerStart.y;
+            pointerStart = null;
+            section.classList.remove('is-dragging');
+            if (Math.abs(deltaX) < 42 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return;
+            event.preventDefault();
+            suppressClickUntil = Date.now() + 450;
+            moveHomeDiscovery(section, deltaX < 0 ? 1 : -1);
+        });
+
+        function cancelPointer() {
+            pointerStart = null;
+            section.classList.remove('is-dragging');
+        }
+        list.addEventListener('pointercancel', cancelPointer);
+        list.addEventListener('lostpointercapture', cancelPointer);
+        list.addEventListener('click', function (event) {
+            if (Date.now() > suppressClickUntil) return;
+            event.preventDefault();
+            event.stopPropagation();
+        }, true);
+    }
+
+    function paintHomeDiscovery(section, animate, direction) {
         if (!section || !section.isConnected) return;
         const list = section.querySelector('.ldd-home-discovery-list');
-        const dots = section.querySelector('.ldd-home-discovery-dots');
-        if (!list || !dots) return;
+        if (!list) return;
 
         const kind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
-        const card = makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], homeDiscoverySelected(kind));
+        const card = makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], homeDiscoverySelected(kind), section);
         card.classList.add('ldd-home-discovery-slide');
         card.dataset.discoveryKind = kind;
+        if (animate) {
+            const reducedMotion = window.matchMedia
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reducedMotion) card.classList.add(direction < 0 ? 'is-enter-from-left' : 'is-enter-from-right');
+        }
         list.replaceChildren(card);
 
         if (animate) {
@@ -902,20 +969,6 @@
         } else {
             card.classList.add('is-visible');
         }
-
-        dots.replaceChildren();
-        homeDiscoveryKinds.forEach(function (dotKind, index) {
-            const dot = document.createElement('button');
-            dot.type = 'button';
-            dot.className = 'ldd-home-discovery-dot' + (index === homeDiscoverySlideIndex ? ' is-active' : '');
-            dot.setAttribute('aria-label', 'Hiển thị mục ' + homeDiscoveryLabels[dotKind].toLowerCase());
-            dot.setAttribute('aria-current', index === homeDiscoverySlideIndex ? 'true' : 'false');
-            dot.addEventListener('click', function () {
-                homeDiscoverySlideIndex = index;
-                paintHomeDiscovery(section, true);
-            });
-            dots.appendChild(dot);
-        });
     }
 
     function paintAllHomeDiscovery() {
@@ -950,7 +1003,7 @@
             const reducedMotion = window.matchMedia
                 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             homeDiscoverySlideIndex = (homeDiscoverySlideIndex + 1) % homeDiscoveryKinds.length;
-            paintHomeDiscovery(target, !reducedMotion);
+            paintHomeDiscovery(target, !reducedMotion, 1);
         }, 5500);
     }
 
@@ -963,34 +1016,16 @@
         heading.className = 'ldd-home-discovery-heading';
         const title = document.createElement('h3');
         title.textContent = 'Khám phá giải trí';
-
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'ldd-home-discovery-more';
-        more.textContent = 'Gợi ý khác ↻';
-        more.setAttribute('aria-label', 'Chuyển sang gợi ý giải trí khác');
-        more.addEventListener('click', async function () {
-            await loadHomeDiscoveryPools();
-            homeDiscoveryPools.game = homeDiscoveryGameItems();
-            const kind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
-            const count = (homeDiscoveryPools[kind] || []).length;
-            if (count > 1) homeDiscoveryIndices[kind] = (homeDiscoveryIndices[kind] + 1) % count;
-            homeDiscoverySlideIndex = (homeDiscoverySlideIndex + 1) % homeDiscoveryKinds.length;
-            paintHomeDiscovery(section, true);
-        });
-
-        heading.append(title, more);
+        heading.append(title);
 
         const list = document.createElement('div');
         list.className = 'ldd-home-discovery-list';
         list.setAttribute('aria-live', 'polite');
+        list.setAttribute('aria-label', 'Nội dung giải trí được gợi ý');
 
-        const dots = document.createElement('div');
-        dots.className = 'ldd-home-discovery-dots';
-        dots.setAttribute('aria-label', 'Chọn loại nội dung giải trí');
-
-        section.append(heading, list, dots);
-        paintHomeDiscovery(section, false);
+        section.append(heading, list);
+        bindHomeDiscoverySwipe(section, list);
+        paintHomeDiscovery(section, false, 1);
         startHomeDiscoveryAutoSlide(section);
 
         loadHomeDiscoveryPools().then(function () {
