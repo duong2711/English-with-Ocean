@@ -515,6 +515,34 @@
         return days;
     }
 
+    function createStreakFlame() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('class', 'ldd-study-streak-flame');
+        svg.setAttribute('viewBox', '0 0 64 80');
+        svg.setAttribute('role', 'presentation');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.innerHTML =
+            '<defs>' +
+                '<linearGradient id="ldd-streak-outer" x1="32" y1="7" x2="32" y2="75" gradientUnits="userSpaceOnUse">' +
+                    '<stop stop-color="#ffd879"/><stop offset=".48" stop-color="#ff8a38"/><stop offset="1" stop-color="#d94b27"/>' +
+                '</linearGradient>' +
+                '<linearGradient id="ldd-streak-inner" x1="32" y1="22" x2="32" y2="70" gradientUnits="userSpaceOnUse">' +
+                    '<stop stop-color="#fff0a0"/><stop offset="1" stop-color="#ff9b38"/>' +
+                '</linearGradient>' +
+                '<linearGradient id="ldd-streak-core" x1="32" y1="38" x2="32" y2="72" gradientUnits="userSpaceOnUse">' +
+                    '<stop stop-color="#fffde0"/><stop offset="1" stop-color="#ffd35c"/>' +
+                '</linearGradient>' +
+            '</defs>' +
+            '<path class="ldd-study-streak-flame-body" d="M32 75C20.8 75 11.6 67.2 11.6 55.4C11.6 45.6 18.7 36.6 25.4 26.2C25.8 35.6 30.2 41.5 32.5 45.5C37.5 35.8 40.4 22.1 36.6 6C49.8 21.4 55.2 36.1 55.2 51.7C55.2 65.8 45.8 75 32 75Z" fill="url(#ldd-streak-outer)"/>' +
+            '<path class="ldd-study-streak-flame-left" d="M22 64C15.3 56.8 18.2 44.9 27.2 34.8C26 44 31.3 49.1 29.2 56.5C28 61 25.4 63.5 22 64Z" fill="#ffb34d"/>' +
+            '<path class="ldd-study-streak-flame-right" d="M40.2 64.8C34.5 57 39.2 45.2 47.1 35.5C44.7 45.1 50.4 50.8 46.3 58.7C44.8 62 42.8 64 40.2 64.8Z" fill="#ff8b35"/>' +
+            '<path class="ldd-study-streak-flame-inner" d="M32.1 69.3C24.5 69.3 20.3 63.9 22.5 56.5C24.3 50.2 30 44.5 31.6 35.9C34.2 45.2 41.4 51.1 41.7 59.1C42 65.4 37.7 69.3 32.1 69.3Z" fill="url(#ldd-streak-inner)"/>' +
+            '<path class="ldd-study-streak-flame-core" d="M32 68.5C28.3 68.5 26 65.6 26.9 61.8C27.8 57.9 31.1 54.5 32.1 49.8C34 54.8 38.1 58.4 37.9 63C37.8 66.4 35.3 68.5 32 68.5Z" fill="url(#ldd-streak-core)"/>';
+        return svg;
+    }
+
     function buildStudyWeek(days) {
         const section = document.createElement('section');
         section.className = 'ldd-study-week';
@@ -531,7 +559,12 @@
                 '</div>' +
             '</div>';
 
-        section.querySelector('.ldd-study-streak-number').textContent = String(days.streakCount || 0);
+        const streakNumber = section.querySelector('.ldd-study-streak-number');
+        const streakValue = document.createElement('span');
+        streakValue.className = 'ldd-study-streak-value';
+        streakValue.textContent = String(days.streakCount || 0);
+        streakNumber.appendChild(streakValue);
+        streakNumber.appendChild(createStreakFlame());
         const strip = section.querySelector('.ldd-study-days');
         days.forEach((day, index) => {
             const cell = document.createElement('span');
