@@ -2824,6 +2824,14 @@
     const segments = check?.ok ? incoming : [];
     const exerciseIndices = segments.map((segment, i) => blanksIn(segment.text).length ? i : -1).filter(i => i >= 0);
     if (!exerciseIndices.length) {
+      // Whisper/source-caption transcripts may contain no cloze blanks. They
+      // are still useful as a read-only, timestamped dialogue track: route
+      // them through the standalone caption layout instead of hiding them
+      // behind a bare video player. No answers or translations are generated.
+      if (incoming.length) {
+        await openStandalone(lesson, wrap, false);
+        return;
+      }
       questionHeader.textContent = 'Xem video';
       questionBody.textContent = check?.ok
         ? 'Bài luyện nghe đang được chuẩn bị. Bạn vẫn có thể xem video.'
