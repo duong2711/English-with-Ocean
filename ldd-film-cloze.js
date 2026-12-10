@@ -1460,6 +1460,9 @@
     let playbackIndex = -1;
     let waitingForAnswer = false;
     let heardGate = false;
+    // When learners may skip blanks, each cue still needs its own completed
+    // listen before its optional answer controls become active.
+    const heardCueIndices = new Set();
     let waitingForNext = false;
     let stoppedCueIndex = -1;
     let seekPendingUntil = 0;
@@ -2090,8 +2093,9 @@
         let busy = false;
         const submit = async askHint => {
           if (busy || answers.has(field.key) || (requireAnswersToContinue && idx !== gateIndex)) return;
-          if (!heardGate) {
-            feedback.textContent = 'Hãy nghe hết đoạn này trước khi kiểm tra hoặc dùng Gợi ý.';
+          const hasHeardCue = requireAnswersToContinue ? heardGate : heardCueIndices.has(idx);
+          if (!hasHeardCue) {
+            feedback.textContent = 'Hãy nghe hết câu này trước khi kiểm tra hoặc dùng Gợi ý.';
             return;
           }
           if (!askHint && !field.input.value.trim()) {
@@ -2192,8 +2196,9 @@
         row.fields.forEach(({ input, key, check, hint }) => {
           if (answers.has(key)) return;
           const enabled = !requireAnswersToContinue || idx === gateIndex;
+          const hasHeardCue = requireAnswersToContinue ? heardGate : heardCueIndices.has(idx);
           input.disabled = !enabled;
-          check.disabled = hint.disabled = !enabled || !heardGate;
+          check.disabled = hint.disabled = !enabled || !hasHeardCue;
         });
       });
     };
@@ -2405,7 +2410,8 @@
           stoppedCueIndex = index;
           waitingForNext = true;
           const hasUnansweredCloze = blanksIn(cues[index]?.text).length > 0 && !isComplete(index);
-          heardGate = hasUnansweredCloze;
+          heardCueIndices.add(index);
+          heardGate = index === gateIndex && hasUnansweredCloze;
           waitingForAnswer = requireAnswersToContinue && index === gateIndex && hasUnansweredCloze;
           updateRowStates();
           showCue(index);
