@@ -35,10 +35,6 @@
 </svg>`;
 
     try {
-        // Respect reduced-motion preferences by freezing the SVG at its first frame.
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            svg = svg.replace(/<animate\\b[^>]*\\/>/g, '');
-        }
         var dataUrl = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim()) + '")';
         root.style.setProperty('--ldd-streak-flame-url', dataUrl);
         root.dataset.lddStreakFlame = 'ready';
