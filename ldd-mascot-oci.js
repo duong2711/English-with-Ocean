@@ -180,6 +180,7 @@
         const body=el('div','ldd-oci-content');
         const preview=el('div','ldd-oci-preview');
         const wrap=el('div','ldd-oci-preview-row');
+        const previewContent=el('div','ldd-oci-preview-content');
         const artHost=el('div','ldd-oci-preview-art');
         const details=el('div','ldd-oci-preview-copy');
         const heading=el('strong','ldd-oci-name','Có thể bạn chưa biết');
@@ -196,16 +197,11 @@
         controls.append(primary,next);
         // Mobile: move the same controls below both columns. Desktop keeps
         // the right text column. No duplicate buttons or handlers.
-        details.append(heading,headline,summary,controls);
-        wrap.append(artHost,details);
-        const compact=window.matchMedia('(max-width: 600px)');
-        function placeControls(){
-            const target=compact.matches?wrap:details;
-            if(controls.parentElement!==target)target.append(controls);
-        }
-        placeControls();
-        if(compact.addEventListener)compact.addEventListener('change',placeControls);
-        else if(compact.addListener)compact.addListener(placeControls);
+        details.append(heading,headline,summary);
+        previewContent.append(artHost,details);
+        // Animate artwork and all copy together. Keep both action buttons outside
+        // this wrapper so they stay visible and stationary during recommendation changes.
+        wrap.append(previewContent,controls);
         preview.append(wrap);
         body.append(preview);
         const mascot=el('img','ldd-oci-theme-mascot');
@@ -255,31 +251,31 @@
         details.insertBefore(mascot,headline);
         welcome.append(body);
         intro.appendChild(welcome);
-        nodes={welcome,preview,artHost,headline,summary,primary,next,mascot};
+        nodes={welcome,preview,previewContent,artHost,headline,summary,primary,next,mascot};
         return true;
     }
     function prefersReducedOciMotion() {
         return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
     async function prepareOciPreviewExit(sequence) {
-        if (!nodes || !nodes.preview) return false;
-        const preview = nodes.preview;
-        if (preview.dataset.ociReady === '1' && !prefersReducedOciMotion()) {
-            preview.classList.remove('is-oci-entering', 'is-oci-visible');
-            preview.classList.add('is-oci-leaving');
+        if (!nodes || !nodes.previewContent) return false;
+        const content = nodes.previewContent;
+        if (nodes.preview.dataset.ociReady === '1' && !prefersReducedOciMotion()) {
+            content.classList.remove('is-oci-entering', 'is-oci-visible');
+            content.classList.add('is-oci-leaving');
             await new Promise(resolve => window.setTimeout(resolve, 220));
         }
         return sequence === state.request;
     }
     function revealOciPreview() {
-        if (!nodes || !nodes.preview) return;
-        const preview = nodes.preview;
-        preview.classList.remove('is-oci-leaving', 'is-oci-entering', 'is-oci-visible');
+        if (!nodes || !nodes.previewContent) return;
+        const content = nodes.previewContent;
+        content.classList.remove('is-oci-leaving', 'is-oci-entering', 'is-oci-visible');
         if (prefersReducedOciMotion()) return;
-        preview.classList.add('is-oci-entering');
+        content.classList.add('is-oci-entering');
         window.requestAnimationFrame(function () {
             window.requestAnimationFrame(function () {
-                if (preview.isConnected) preview.classList.add('is-oci-visible');
+                if (content.isConnected) content.classList.add('is-oci-visible');
             });
         });
     }
