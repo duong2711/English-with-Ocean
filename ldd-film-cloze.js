@@ -2132,7 +2132,10 @@
             field.input.disabled = true;
             field.input.classList.add('done');
             check.hidden = hint.hidden = true;
-            feedback.textContent = data.already_done ? 'Đáp án này đã được ghi nhận.' : data.status === 'correct' ? 'Chính xác! +5 điểm' :
+            feedback.textContent = data.already_done ? 'Đáp án này đã được ghi nhận.' : data.status === 'correct' ?
+              (data.word_scoring
+                ? 'Đúng ' + Number(data.correct_words || 0) + '/' + Number(data.total_words || 0) + ' từ · +' + (Number(data.delta) || 0) + ' điểm.'
+                : 'Chính xác! +' + (Number(data.delta) || 0) + ' điểm.') :
               data.status === 'hint_known' ? 'Đáp án đã có trong kho: 0 điểm.' :
               data.status === 'hint_new' ? 'Đã lưu đáp án gợi ý vào kho từ vựng: 0 điểm.' :
               'Đáp án này đã được ghi nhận.';
@@ -2974,7 +2977,9 @@
                 group.remove();
                 feedback.textContent = data.already_done ? 'Đáp án này đã được ghi nhận.' : data.status === 'hint_new' ? 'Đã thêm “' + part + '” vào kho từ vựng.' :
                   data.status === 'hint_known' ? '“' + part + '” đã có trong kho: 0 điểm.' :
-                  'Chính xác! +5 điểm.';
+                  data.word_scoring
+                    ? 'Đúng ' + Number(data.correct_words || 0) + '/' + Number(data.total_words || 0) + ' từ · +' + (Number(data.delta) || 0) + ' điểm.'
+                    : 'Chính xác! +' + (Number(data.delta) || 0) + ' điểm.';
                 tally();
                 document.dispatchEvent(new Event('ldd:today-refresh'));
                 document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
