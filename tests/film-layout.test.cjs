@@ -856,6 +856,9 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(exercise, /translation\.hidden = !viText \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /const hasUnansweredCloze = blanksIn\(cues\[index\]\?\.text\)\.length > 0 && !isComplete\(index\);/);
+  assert.match(exercise, /const heardCueIndices = new Set\(\);/);
+  assert.match(exercise, /const hasHeardCue = requireAnswersToContinue \? heardGate : heardCueIndices\.has\(idx\);/);
+  assert.match(exercise, /heardCueIndices\.add\(index\);/);
   assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
   assert.match(js, /\.select\('segments,draft_segments,require_answers_to_continue,show_translation'\)/);
