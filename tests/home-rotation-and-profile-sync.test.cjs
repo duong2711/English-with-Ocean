@@ -16,6 +16,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 test('Home discovery supports two-way swipe and a functional arrow, with no bottom dot navigation', () => {
   assert.match(today, /homeDiscoveryKinds = \['video', 'comic', 'game'\]/);
   assert.match(today, /function bindHomeDiscoverySwipe\(section, list\)/);
+  assert.match(today, /addEventListener\('pointermove'/);
   assert.match(today, /addEventListener\('pointerdown'/);
   assert.match(today, /addEventListener\('pointerup'/);
   assert.match(today, /function moveHomeDiscovery\(section, direction\)/);
@@ -67,8 +68,8 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-swipe-arrows1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261205-home-rotation-fix2/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-discovery-oci-animation1/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-swipe-arrows2/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows2/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-swipe-arrows2/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-discovery-oci-animation2/);
 });
