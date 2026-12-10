@@ -144,13 +144,13 @@ test('captions scroll within their own area without sending the video off screen
   assert.doesNotMatch(standalone, /transcriptList\.scrollIntoView\(/);
 });
 
-test('caption lesson renders a blank, always-visible Vietnamese, check and hint on every line', () => {
+test('caption lesson renders cloze inputs with teacher-controlled Vietnamese visibility', () => {
   const func = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(func, /const parts = String\(cue\.text \|\| ''\)\.split\(\/\\\{\(\[\^\{\}\]\+\)\\\}\/g\)/);
   assert.match(func, /const input = \$el\('input', 'ldd-film-answer ldd-film-caption-input'\)/);
   assert.match(func, /const translation = \$el\('p', 'ldd-film-caption-translation'\);/);
   assert.match(func, /item\.append\(heading, sentence, translation, actionRow, feedback\);/);
-  assert.doesNotMatch(func, /translation\.hidden = true;/);
+  assert.match(func, /translation\.hidden = !viText \|\| !showVietnameseTranslation;/);
   assert.doesNotMatch(func, /toggleTranslation/);
   assert.doesNotMatch(func, /ldd-film-caption-translate-toggle/);
   assert.match(func, /button\('Kiểm tra', 'ldd-film-check ldd-film-caption-check'\)/);
@@ -255,7 +255,7 @@ test('film lesson omits redundant headings, explanation text and running status'
 test('read-only film transcripts hide Vietnamese gloss placeholders when no translation is supplied', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.ok(exercise.includes("const viText = String(cue.translation_vi || '').trim();"));
-  assert.ok(exercise.includes("translation.hidden = !viText;"));
+  assert.ok(exercise.includes("translation.hidden = !viText || !showVietnameseTranslation;"));
   assert.ok(exercise.includes('item.append(heading, sentence, translation, actionRow, feedback)'));
 });
 
@@ -296,7 +296,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /row\.next\.disabled = locked \|\| idx !== stoppedCueIndex/);
   assert.match(exercise, /row\.previous\.disabled = locked \|\| idx === 0;/);
   assert.match(exercise, /playCue = async idx => \{/);
-  assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && idx > gateIndex\) return;/);
+  assert.match(exercise, /if \(!teacherPreview && requireAnswersToContinue && gateIndex >= 0 && idx > gateIndex\) return;/);
   assert.match(css, /\.ldd-film-caption-play-controls\s*\{[^}]*display:flex;[^}]*gap:6px;/s);
   assert.match(css, /\.ldd-film-caption-previous\s*\{[^}]*white-space:nowrap;/s);
 });
@@ -309,11 +309,11 @@ test('teacher can replay any subtitle while students remain gated in order', () 
   assert.match(mount, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
   assert.match(standalone, /async function openStandalone\(lesson, wrap, teacherPreview = false\)/);
   assert.match(standalone, /renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
-  assert.match(exercise, /const locked = !teacherPreview && gateIndex >= 0 && idx > gateIndex;/);
+  assert.match(exercise, /const locked = !teacherPreview && requireAnswersToContinue && gateIndex >= 0 && idx > gateIndex;/);
   assert.match(exercise, /row\.seek\.disabled = locked \|\| seekingForPlayback;/);
-  assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && idx > gateIndex\) return;/);
-  assert.match(exercise, /const enabled = idx === gateIndex;/);
-  assert.match(exercise, /if \(busy \|\| answers\.has\(field\.key\) \|\| idx !== gateIndex\) return;/);
+  assert.match(exercise, /if \(!teacherPreview && requireAnswersToContinue && gateIndex >= 0 && idx > gateIndex\) return;/);
+  assert.match(exercise, /const enabled = !requireAnswersToContinue \|\| idx === gateIndex;/);
+  assert.match(exercise, /if \(busy \|\| answers\.has\(field\.key\) \|\| \(requireAnswersToContinue && idx !== gateIndex\)\) return;/);
   assert.match(exercise, /const unansweredGate = index === gateIndex && !isComplete\(index\);/);
   assert.match(exercise, /adapter\.pause\(\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
 });
@@ -486,7 +486,7 @@ test('hint reveal requires explicit learner confirmation before playback resumes
   assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playNextCue\(idx \+ 1\);/);
   assert.ok(exercise.includes('if (adapter.isPlaying?.()) {'));
   assert.ok(exercise.includes('try { adapter.pause(); } catch (_) {}'));
-  assert.match(exercise, /const enabled = idx === gateIndex;/);
+  assert.match(exercise, /const enabled = !requireAnswersToContinue \|\| idx === gateIndex;/);
   assert.match(css, /\.ldd-film-caption-next\[disabled\]/);
 });
 
@@ -846,4 +846,20 @@ test('Gemini EP5 audio alignment is teacher-only and remains a review draft', ()
   assert.match(js, /alignTimestampsButton\.hidden = !\(isSavedLesson && Number\(lesson\.id\) === 62\)/);
   assert.match(js, /Timestamp đang xuất bản chưa thay đổi/);
   assert.match(js, /lessonId: 62/);
+});
+
+
+test('teachers can save per-video card skipping and translation visibility settings', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
+  assert.match(exercise, /const showVietnameseTranslation = lesson\.show_translation !== false;/);
+  assert.match(exercise, /translation\.hidden = !viText \|\| !showVietnameseTranslation;/);
+  assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
+  assert.match(exercise, /const hasUnansweredCloze = blanksIn\(cues\[index\]\?\.text\)\.length > 0 && !isComplete\(index\);/);
+  assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
+  assert.match(js, /show_translation: showVietnamese\.checked/);
+  assert.match(js, /\.select\('segments,draft_segments,require_answers_to_continue,show_translation'\)/);
+  assert.match(js, /saveStudySettings\.addEventListener\('click'/);
+  assert.match(css, /\.ldd-film-caption-translation\[hidden\]\s*\{display:none!important\}/);
+  assert.match(css, /\.ldd-film-study-settings\s*\{/);
 });
