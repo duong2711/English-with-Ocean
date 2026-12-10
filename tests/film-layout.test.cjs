@@ -443,9 +443,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261210-fotb-word-score1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261210-gemini-ep5-auto1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261210-fotb-word-score1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261211-vi-cloze-bold1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261211-vi-cloze-bold1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261211-vi-cloze-bold1/);
 });
 
 
@@ -836,4 +836,14 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(js, /saveStudySettings\.addEventListener\('click'/);
   assert.match(css, /\.ldd-film-caption-translation\[hidden\][\s\S]*?\{display:none!important\}/);
   assert.match(css, /\.ldd-film-study-settings\s*\{/);
+});
+
+
+test('Vietnamese phrases corresponding to English cloze blanks are bold and legacy lessons can be aligned', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /button\(viText\.slice\(start,end\),'ldd-vi-cloze-focus'\)/);
+  assert.match(css, /\.ldd-film-caption-translation \.ldd-vi-cloze-focus\s*\{[^}]*font-weight:800;/s);
+  assert.match(js, /const alignViFocusButton = button\('Căn nghĩa Việt để in đậm từ bị đục lỗ'/);
+  assert.match(js, /await fillMissingViFocus\(sourceCues\.map\(cue => \(\{ \.\.\.cue \}\)\)\)/);
+  assert.match(js, /\.update\(\{ segments: alignedSegments \}\)/);
 });

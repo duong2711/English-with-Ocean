@@ -3370,6 +3370,9 @@
     save.type = 'submit';
     const saveDraft = button('Lưu bản nháp', 'ldd-film-save');
     saveDraft.hidden = true;
+    const alignViFocusButton = button('Căn nghĩa Việt để in đậm từ bị đục lỗ', 'ldd-film-save ldd-film-align-vi');
+    alignViFocusButton.type = 'button';
+    alignViFocusButton.hidden = true;
     const renameSave = button('Lưu tên', 'ldd-film-save ldd-film-rename-save');
     renameSave.type = 'button';
     renameSave.hidden = true;
@@ -3425,6 +3428,8 @@
     existing.addEventListener('change', async () => {
       const selectedId = existing.value;
       const selected = editable.find(m => String(m.id) === selectedId);
+      alignViFocusButton.hidden = true;
+      alignViFocusButton.disabled = !selected;
       generated = null;
       generatedCaption = '';
       generatedTranslation = '';
@@ -3495,6 +3500,15 @@
         verifiedCheckbox.checked = false;
         // Editing always starts from the latest draft; students continue to use published segments.
         const cues = savedCues.length ? savedCues : publishedCues;
+        const hasUnalignedVietnamese = publishedCues.some(cue => {
+          const blankCount = blanksIn(cue?.text).length;
+          if (!blankCount) return false;
+          const focus = Array.isArray(cue?.translation_focus) ? cue.translation_focus : [];
+          return focus.length !== blankCount || !focus.every(word =>
+            word && String(cue.translation_vi || '').toLocaleLowerCase('vi')
+              .includes(String(word).toLocaleLowerCase('vi')));
+        });
+        alignViFocusButton.hidden = !hasUnalignedVietnamese;
         captions.value = cues.map((s, i) =>
           (i + 1) + '\n' + toSrtTime(Number(s.start)) + ' --> ' +
           toSrtTime(Number(s.end)) + '\n' + String(s.text || '')
@@ -3511,6 +3525,65 @@
         notice.textContent = 'Không tải được script gốc: ' + (error.message || 'Lỗi mạng');
       } finally {
         if (existing.value === selectedId) save.disabled = false;
+      }
+    });
+    alignViFocusButton.addEventListener('click', async () => {
+      const selectedId = Number(existing.value);
+      const selected = editable.find(item => Number(item.id) === selectedId);
+      if (!selectedId || !selected) {
+        notice.textContent = 'Hãy chọn một video đã đăng trước khi căn nghĩa Việt.';
+        return;
+      }
+      alignViFocusButton.disabled = true;
+      notice.textContent = 'Đang đối chiếu các từ tiếng Anh bị đục lỗ với bản dịch tiếng Việt…';
+      try {
+        const { data: auth, error: authError } = await client.auth.getUser();
+        if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
+          throw Error('Chỉ giáo viên được căn nghĩa Việt cho script đã đăng.');
+        const { data, error } = await client.from('movie_lessons')
+          .select('segments')
+          .eq('id', selectedId)
+          .eq('video_url', selected.video_url)
+          .single();
+        if (error || !data) throw error || Error('Không tìm thấy script đã đăng.');
+        const sourceCues = Array.isArray(data.segments) ? data.segments : [];
+        const pendingCount = sourceCues.filter(cue => {
+          const blankCount = blanksIn(cue?.text).length;
+          if (!blankCount) return false;
+          const focus = Array.isArray(cue?.translation_focus) ? cue.translation_focus : [];
+          return focus.length !== blankCount || !focus.every(word =>
+            word && String(cue.translation_vi || '').toLocaleLowerCase('vi')
+              .includes(String(word).toLocaleLowerCase('vi')));
+        }).length;
+        if (!pendingCount) {
+          alignViFocusButton.hidden = true;
+          notice.textContent = 'Các câu đục lỗ trong video này đã có nghĩa Việt được căn chỉnh.';
+          return;
+        }
+        const alignedSegments = await fillMissingViFocus(sourceCues.map(cue => ({ ...cue })));
+        const invalid = alignedSegments.some(cue => {
+          const blankCount = blanksIn(cue?.text).length;
+          if (!blankCount) return false;
+          const focus = Array.isArray(cue?.translation_focus) ? cue.translation_focus : [];
+          return focus.length !== blankCount || !focus.every(word =>
+            word && String(cue.translation_vi || '').toLocaleLowerCase('vi')
+              .includes(String(word).toLocaleLowerCase('vi')));
+        });
+        if (invalid) throw Error('Vẫn còn câu chưa căn được nghĩa Việt; dữ liệu chưa được lưu.');
+        const { data: saved, error: saveError } = await client.from('movie_lessons')
+          .update({ segments: alignedSegments })
+          .eq('id', selectedId)
+          .eq('video_url', selected.video_url)
+          .select('id')
+          .single();
+        if (saveError || !saved) throw saveError || Error('Không lưu được phần căn nghĩa Việt.');
+        alignViFocusButton.hidden = true;
+        notice.textContent = '✓ Đã căn và lưu nghĩa Việt cho ' + pendingCount +
+          ' câu có từ bị đục lỗ. Mở lại video để thấy các cụm nghĩa được in đậm.';
+      } catch (error) {
+        notice.textContent = 'Không căn được nghĩa Việt: ' + (error.message || 'Lỗi kết nối');
+      } finally {
+        alignViFocusButton.disabled = false;
       }
     });
     saveStudySettings.addEventListener('click', async () => {
@@ -4206,6 +4279,7 @@
       $el('label', '', 'Thời lượng của video'), copiedDuration, importTimestamp,
       $el('label', '', 'Script tiếng Anh (SRT/VTT)'), upload, captions,
       $el('label', '', 'Bản dịch tiếng Việt (mỗi câu một dòng; bọc **nghĩa cần tô đậm** cho mỗi ô trống)'), translationUpload, translations,
+      alignViFocusButton,
       sample, description, preview, timingConfirmRow, verifiedRow, saveDraft, save, notice
     );
     scriptDetails.append(scriptSummary, scriptFields);
