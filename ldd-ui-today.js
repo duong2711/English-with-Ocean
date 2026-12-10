@@ -888,11 +888,7 @@
         arrow.className = 'ldd-home-discovery-arrow';
         arrow.textContent = '›';
         arrow.setAttribute('aria-label', 'Chuyển sang mục khám phá tiếp theo');
-        arrow.addEventListener('click', function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            moveHomeDiscovery(section, 1);
-        });
+        arrow.dataset.discoveryAction = 'next';
 
         card.append(open, arrow);
         return card;
@@ -906,26 +902,59 @@
     }
 
     function bindHomeDiscoverySwipe(section, list) {
-        if (!section || !list || list.dataset.discoverySwipeBound === '1') return;
-        list.dataset.discoverySwipeBound = '1';
+        if (!section || !list || section.dataset.discoverySwipeBound === '1') return;
+        section.dataset.discoverySwipeBound = '1';
         let pointerStart = null;
         let suppressClickUntil = 0;
 
+        // Delegate from the stable section so the arrow keeps working after every
+        // slide replacement; the active card itself is deliberately recreated.
+        section.addEventListener('click', function (event) {
+            const target = event.target;
+            const arrow = target && typeof target.closest === 'function'
+                ? target.closest('.ldd-home-discovery-arrow') : null;
+            if (Date.now() <= suppressClickUntil) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+                return;
+            }
+            if (!arrow || !section.contains(arrow)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
+            moveHomeDiscovery(section, 1);
+        }, true);
+
         list.addEventListener('pointerdown', function (event) {
             if (event.button !== undefined && event.button !== 0) return;
-            if (event.target.closest('.ldd-home-discovery-arrow')) return;
-            pointerStart = { x: event.clientX, y: event.clientY };
-            section.classList.add('is-dragging');
-            if (typeof list.setPointerCapture === 'function' && event.pointerId !== undefined) {
-                try { list.setPointerCapture(event.pointerId); } catch (error) {}
-            }
+            const target = event.target;
+            const arrow = target && typeof target.closest === 'function'
+                ? target.closest('.ldd-home-discovery-arrow') : null;
+            const open = target && typeof target.closest === 'function'
+                ? target.closest('.ldd-home-discovery-open') : null;
+            if (arrow || !open) return;
+            pointerStart = {
+                x: event.clientX,
+                y: event.clientY,
+                pointerId: event.pointerId,
+                dragging: false
+            };
         });
 
         list.addEventListener('pointermove', function (event) {
-            if (!pointerStart) return;
+            if (!pointerStart || (pointerStart.pointerId !== undefined && event.pointerId !== pointerStart.pointerId)) return;
             const deltaX = event.clientX - pointerStart.x;
             const deltaY = event.clientY - pointerStart.y;
-            if (Math.abs(deltaX) < 8 || Math.abs(deltaX) < Math.abs(deltaY) * 1.05) return;
+            if (!pointerStart.dragging) {
+                if (Math.abs(deltaX) < 10 || Math.abs(deltaX) < Math.abs(deltaY) * 1.05) return;
+                pointerStart.dragging = true;
+                section.classList.add('is-dragging');
+                if (typeof list.setPointerCapture === 'function' && event.pointerId !== undefined) {
+                    try { list.setPointerCapture(event.pointerId); } catch (error) {}
+                }
+            }
+            if (event.cancelable) event.preventDefault();
             const activeCard = list.querySelector('.ldd-home-discovery-slide');
             if (!activeCard) return;
             const dragX = Math.max(-110, Math.min(110, deltaX));
@@ -935,9 +964,10 @@
         });
 
         list.addEventListener('pointerup', function (event) {
-            if (!pointerStart) return;
-            const deltaX = event.clientX - pointerStart.x;
-            const deltaY = event.clientY - pointerStart.y;
+            if (!pointerStart || (pointerStart.pointerId !== undefined && event.pointerId !== pointerStart.pointerId)) return;
+            const start = pointerStart;
+            const deltaX = event.clientX - start.x;
+            const deltaY = event.clientY - start.y;
             const activeCard = list.querySelector('.ldd-home-discovery-slide');
             if (activeCard) {
                 activeCard.style.removeProperty('transition');
@@ -946,13 +976,15 @@
             }
             pointerStart = null;
             section.classList.remove('is-dragging');
-            if (Math.abs(deltaX) < 42 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return;
-            event.preventDefault();
-            suppressClickUntil = Date.now() + 450;
+            if (!start.dragging || Math.abs(deltaX) < 42 || Math.abs(deltaX) < Math.abs(deltaY) * 1.15) return;
+            if (event.cancelable) event.preventDefault();
+            suppressClickUntil = Date.now() + 500;
             moveHomeDiscovery(section, deltaX < 0 ? 1 : -1);
         });
 
-        function cancelPointer() {
+        function cancelPointer(event) {
+            if (pointerStart && event && pointerStart.pointerId !== undefined &&
+                event.pointerId !== undefined && event.pointerId !== pointerStart.pointerId) return;
             const activeCard = list.querySelector('.ldd-home-discovery-slide');
             if (activeCard) {
                 activeCard.style.removeProperty('transition');
@@ -964,11 +996,6 @@
         }
         list.addEventListener('pointercancel', cancelPointer);
         list.addEventListener('lostpointercapture', cancelPointer);
-        list.addEventListener('click', function (event) {
-            if (Date.now() > suppressClickUntil) return;
-            event.preventDefault();
-            event.stopPropagation();
-        }, true);
     }
 
     function paintHomeDiscovery(section, animate, direction) {
