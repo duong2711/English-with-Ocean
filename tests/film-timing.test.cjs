@@ -188,12 +188,12 @@ test('subtitle parser handles missing blank separators and inline cue index on t
     'The second {sentence} follows.',
     '3 00:00:04,200 --> 00:00:05,500',
     'The third {sentence} uses an inline cue index.'
-  ].join('\\n');
+  ].join('\n');
 
   const cues = window.LDDFilmCloze.parseSubtitles(malformedSrt, true);
   assert.equal(cues.length, 3);
   assert.equal(cues[0].text, 'The first {sentence} is here.');
   assert.equal(cues[1].text, 'The second {sentence} follows.');
   assert.equal(cues[2].text, 'The third {sentence} uses an inline cue index.');
-  assert.deepEqual(cues.map(cue => cue.start), [1, 2.7, 4.2]);
+  assert.deepEqual(Array.from(cues, cue => cue.start), [1, 2.7, 4.2]);
 });
