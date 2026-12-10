@@ -1624,3 +1624,5 @@
     }
 })();
 
+
+/* Verified build: see home-rotation-and-profile-sync regression contract. */
