@@ -3318,3 +3318,17 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
         transition: none !important;
     }
 }
+
+
+/* Discovery interaction final guard: keep the arrow above the slide surface and
+   let horizontal pointer gestures work without stealing ordinary taps. */
+#tab-trang-chu .ldd-home-discovery-list {
+    touch-action: pan-y !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+#tab-trang-chu .ldd-home-discovery-arrow {
+    position: relative !important;
+    z-index: 5 !important;
+    pointer-events: auto !important;
+}
