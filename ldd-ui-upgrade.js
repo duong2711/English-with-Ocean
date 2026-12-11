@@ -127,7 +127,7 @@
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261025-valid2');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261212-dialogue-lines1');
-        ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-test-marks-visible1');
+        ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-exam-inline-marks1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
         ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1');
 
@@ -155,8 +155,8 @@
         ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-comic-session-storage1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261206-ep2-transcript-gate1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261212-dialogue-lines1');
-        ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-exam-dblclick-actions2');
-        ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-test-marks-visible1');
+        ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-exam-doubleclick1');
+        ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-exam-inline-marks1');
         ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
         ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
         ensureScript('ldd-grade7-book-tests-unit3', 'ldd-grade7-book-tests-unit3.js?v=20261124-mlh7-1');
@@ -170,7 +170,7 @@
         ensureScript('ldd-grade7-book-tests-unit11', 'ldd-grade7-book-tests-unit11.js?v=20261124-mlh7-full1');
         ensureScript('ldd-grade7-book-tests-unit12', 'ldd-grade7-book-tests-unit12.js?v=20261124-mlh7-full1');
         ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-exam-dblclick-actions2');
+        ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261124-mlh7-full1');
     }
 
     function ensureStylesheet(id, href) {
