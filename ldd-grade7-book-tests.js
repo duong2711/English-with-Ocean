@@ -431,11 +431,10 @@ function boot(){
   function addSelectableStudyText(test,content){
     if(!test.pdfAsset)return;
     const details=el('details','ldd-mlh7-ocr');
-    const summary=el('summary','','Văn bản chọn để Highlight / Ghi chú');
+    const summary=el('summary','','Văn bản để Dịch / Highlight / Ghi chú');
     const warn=el('p','ldd-mlh7-ocr-warning',
       'Văn bản này được nhận dạng từ bản scan và có thể sai ký tự. Hãy đối chiếu PDF gốc ở phía trên trước khi làm bài.');
     const body=el('div','ldd-mlh7-ocr-text','Đang tải văn bản…');
-    body.setAttribute('data-ldd-no-translation','true');
     details.append(summary,warn,body);
     // Keep source text first. Teacher feedback added after submission must
     // not shift existing highlight/note offsets anchored inside the OCR text.
@@ -652,7 +651,6 @@ function boot(){
       const sourceContent=el('div','ldd-mlh7-learning-content ldd-mlh7-teacher-source');
       sourceContent.id='ldd-mlh7-teacher-source';
       sourceContent.setAttribute('data-ldd-text-actions','');
-      sourceContent.setAttribute('data-ldd-no-translation','true');
       const previewCtx={test,answers:studentAnswers,submitted:true};
       test.sections.forEach(sec=>{
         const section=el('section','ldd-mlh7-section');
