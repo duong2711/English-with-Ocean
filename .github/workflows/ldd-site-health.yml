@@ -100,8 +100,8 @@ jobs:
         env:
           LDD_BROWSER_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
         run: node scripts/ldd-browser-smoke.cjs
-      - name: Run exam interaction and matching controls in Chromium
-        run: node tests/exam-navigation.cjs
+      - name: Run single-click and double-click Matching controls in Chromium
+        run: node tests/exam-matching-playwright.cjs
       - name: Upload responsive screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
