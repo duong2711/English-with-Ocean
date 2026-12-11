@@ -30,25 +30,22 @@ test('Home discovery supports two-way swipe and a functional arrow, with no bott
   assert.match(todayCss, /\.ldd-home-discovery-arrow:hover[\s\S]*?transform: translateX\(3px\)/);
 });
 
-test('The home recommendation carousel rotates News, Podcast and IPA every 15 seconds with vertical fades', () => {
-  assert.match(mascot, /const types\s*=\s*\['news',\s*'podcast',\s*'ipa'\]/);
-  assert.match(mascot, /}, 15000\)/);
-  assert.match(mascot, /prepareOciPreviewExit\(seq\)/);
-  assert.match(mascot, /previewContent=el\('div','ldd-oci-preview-content'\)/);
-  assert.match(mascot, /details\.append\(heading,headline,summary,controls\)/);
-  assert.match(mascot, /nodes=\{welcome,preview,previewContent,/);
-  assert.match(mascot, /revealOciPreview\(\)/);
-  assert.match(mascot, /function ociAnimatedParts\(\)/);
-  assert.match(mascot, /parts\.forEach\(function \(part\) \{\s*part\.classList\.remove\('is-oci-entering', 'is-oci-visible'\);\s*part\.classList\.add\('is-oci-leaving'\);/);
-  assert.match(mascotCss, /\.ldd-oci-preview-art\.is-oci-leaving[\s\S]*?translateY\(14px\)/);
-  assert.match(mascotCss, /\.ldd-oci-preview-copy\s*\{[\s\S]*?padding-right: 34%/);
-  assert.match(mascotCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot\s*\{[\s\S]*?position: absolute!important/);
-  assert.match(mascotCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls\s*\{[\s\S]*?width: 100%!important/);
-  assert.match(mascotCss, /\.ldd-oci-name\.is-oci-entering\.is-oci-visible[\s\S]*?translateY\(0\)/);
-  assert.match(mascotCss, /@media \(max-width: 600px\)[\s\S]*?\.ldd-oci-preview-copy > \.ldd-oci-controls/);
-  assert.match(mascot, /if \(document\.hidden \|\| !nodes \|\| !nodes\.preview\) return false/);
-  assert.match(mascot, /nodes\.preview\.matches && nodes\.preview\.matches\(':hover'\)/);
-  assert.match(mascot, /nodes\.preview\.contains\(document\.activeElement\)/);
+test('The home recommendation carousel rotates News, Podcast and IPA every 15 seconds with fades on content only', () => {
+  assert.ok(mascot.includes("}, 15000);"));
+  assert.ok(mascot.includes("prepareOciPreviewExit(seq)"));
+  assert.ok(mascot.includes("details.append(heading,headline,summary,controls)"));
+  assert.ok(mascot.includes("wrap.append(artHost,details)"));
+  assert.ok(mascot.includes("const target=compact.matches?wrap:details"));
+  assert.ok(!mascot.includes("previewContent"));
+  assert.ok(mascot.includes("function ociAnimatedParts()"));
+  assert.ok(mascot.includes("return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary]"));
+  assert.ok(mascotCss.includes(".ldd-oci-preview-art.is-oci-leaving"));
+  assert.ok(mascotCss.includes(".ldd-oci-tip.is-oci-entering.is-oci-visible"));
+  const fadeCss = mascotCss.slice(mascotCss.indexOf("Fade only OCI artwork"));
+  assert.ok(!fadeCss.includes(".ldd-oci-controls"));
+  assert.ok(mascot.includes("if (document.hidden || !nodes || !nodes.preview) return false"));
+  assert.ok(mascot.includes("nodes.preview.matches && nodes.preview.matches(':hover')"));
+  assert.ok(mascot.includes("nodes.preview.contains(document.activeElement)"));
 });
 
 test('Owl blinking uses an unconditional final animation rule without losing progress-based eye aperture', () => {
@@ -82,10 +79,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-controls-in-copy3/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-controls-in-copy3/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-controls-in-copy3/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-controls-in-copy3'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-original-layout-fadeonly1/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-original-layout-fadeonly1/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly1'\)/);
 });
 
 
