@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const actions = fs.readFileSync(path.resolve(__dirname,'../ldd-text-actions.js'),'utf8');
+const lookup = fs.readFileSync(path.resolve(__dirname,'../ldd-exam-word-lookup.js'),'utf8');
 const annotations = fs.readFileSync(path.resolve(__dirname,'../ldd-test-annotations.js'),'utf8');
 const styles = fs.readFileSync(path.resolve(__dirname,'../ldd-text-actions.css'),'utf8');
 const boot = fs.readFileSync(path.resolve(__dirname,'../ldd-ui-upgrade.js'),'utf8');
@@ -97,7 +98,7 @@ test('assigned-test highlights and notes use account-owned Supabase rows and saf
  assert.match(annotations,/\.insert\(row\)/);
  assert.match(annotations,/\.update\(\{note_text:note\}\)/);
  assert.match(annotations,/start_offset:loc\.start,end_offset:loc\.end/);
- assert.match(annotations,/resolveRange\(info\.root,a\)/);
+ assert.match(annotations,/resolveRange\(info\.root,entry\)/);
  assert.match(annotations,/CSS\.highlights\.set\(name,new Highlight/);
  assert.match(styles,/::highlight\(ldd-test-saved-highlight\)/);
  assert.match(styles,/::highlight\(ldd-test-saved-note\)/);
@@ -114,7 +115,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/\['ctest-take-sections','ilt-take-body','irt-take-body','news-article-text','ldd-mlh7-text'\]/);
  assert.match(annotations,/\.eq\('user_id',uid\)\.eq\('test_key',info\.key\)/);
  assert.match(annotations,/s\.items=data\|\|\[\]/);
- assert.match(annotations,/resolveRange\(info\.root,a\)/);
+ assert.match(annotations,/resolveRange\(info\.root,entry\)/);
  assert.match(annotations,/Ghi chú bài báo/);
  assert.match(annotations,/function resolveRange\(root,entry\)/);
  assert.match(annotations,/normalized\.indexOf\(expected/);
@@ -296,7 +297,7 @@ test('teacher grading clearly exposes direct green highlighting and teacher note
  assert.ok(annotations.includes('async function teacherHighlight(data)'));
  assert.ok(annotations.includes('async function teacherNote(data)'));
  assert.ok(annotations.includes('🟢 Highlight xanh hoặc 📝 Ghi chú GV'));
- assert.ok(annotations.includes('quét chọn chữ rồi dùng 🟢 Highlight xanh hoặc 📝 Ghi chú GV'));
+ assert.ok(annotations.includes('nhấp đúp vào đoạn chữ rồi chọn 🟢 Highlight xanh hoặc 📝 Ghi chú GV'));
  assert.ok(actions.includes('teacherHighlight(snapshot)'));
  assert.ok(actions.includes('teacherNote(snapshot)'));
  assert.ok(actions.includes('🟢 Highlight xanh'));
@@ -323,7 +324,7 @@ test('exam selection is double-click only, but double-click still offers all thr
  assert.match(actions,/if\(data&&!isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
  assert.match(actions,/document\.addEventListener\('dblclick',[\s\S]*?if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
  assert.match(actions,/lastExamTap&&tap\.time-lastExamTap\.time<=450/);
- assert.match(actions,/if \(el\.closest\('\.ldd-exam-lookup-root'\)\) return/);
+ assert.match(lookup,/if \(el\.closest\('\.ldd-exam-lookup-root'\)\) return/);
  const menu=actions.match(/menu\.innerHTML='([^']*)'/)?.[1]||'';
  assert.deepEqual([...menu.matchAll(/data-action="([a-z]+)"/g)].map(m=>m[1]),['translate','highlight','note']);
 });
@@ -332,10 +333,14 @@ test('saved student and teacher marks render as inline spans with persistent col
  assert.match(annotations,/function clearSavedInlineMarks\(root\)/);
  assert.match(annotations,/function wrapSavedInlineRange\(root,start,end,entry\)/);
  assert.match(annotations,/function renderSavedInlineMarks\(info,s\)/);
- assert.match(annotations,/ldd-test-saved-inline-\+author\+'-'+entry\.kind/);
- assert.match(styles,/\.ldd-test-saved-inline-student-highlight\\{background-color:[^}]*!important/);
- assert.match(styles,/\.ldd-test-saved-inline-student-note\\{/);
- assert.match(styles,/\.ldd-test-saved-inline-teacher-highlight\\{/);
- assert.match(styles,/\.ldd-test-saved-inline-teacher-note\\{/);
- assert.match(styles,/\.ldd-test-saved-inline-note-last::after/);
+ assert.match(annotations,/ldd-test-saved-inline-mark ldd-test-saved-inline-/);
+ assert.ok(styles.includes('.ldd-test-saved-inline-student-highlight{background-color:rgba(255,197,41,.72)!important'));
+ assert.ok(styles.includes('.ldd-test-saved-inline-student-note{'));
+ assert.ok(styles.includes('.ldd-test-saved-inline-teacher-highlight{'));
+ assert.ok(styles.includes('.ldd-test-saved-inline-teacher-note{'));
+ assert.ok(styles.includes('.ldd-test-saved-inline-note-last::after'));
+
+
+
+
 });
