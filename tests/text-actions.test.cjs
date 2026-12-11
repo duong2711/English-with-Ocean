@@ -293,6 +293,12 @@ test('saved student notes are visually distinct and open directly when tapped',(
  assert.ok(boot.includes('ldd-test-annotations.js?v=20261212-exam-visuals-guard4'));
 });
 
+test('teacher inline exam marks apply their own visible color and underline',()=>{
+ assert.match(annotations,/mark\.style\.setProperty\('background-color',bg,'important'\)/);
+ assert.match(annotations,/const teacherNote=hasNotes&&entry\.notes\.some\(note=>note\.author==='teacher'\)/);
+ assert.match(annotations,/\.ldd-teacher-inline-has-note:after\{content:/);
+});
+
 test('teacher grading clearly exposes direct green highlighting and teacher notes',()=>{
  assert.ok(annotations.includes('async function teacherHighlight(data)'));
  assert.ok(annotations.includes('async function teacherNote(data)'));
