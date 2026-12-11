@@ -34,7 +34,7 @@ test('assets for exam, three-action double-click menu and persisted annotations 
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-test-doubleclick-guidance1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
-  assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-visuals-guard5/);
+  assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-selection-actions1/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-visuals-guard5/);
   assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets5/);
   assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
