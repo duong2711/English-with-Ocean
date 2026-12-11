@@ -18,7 +18,7 @@
  const TEXT_BLOCK='p,li,blockquote,.news-paragraph,.pod-line,.kid-story-text,.thcs-story-text,.ldd-story-text,.conj-example';
  const NON_STUDY_UI='.folder-card,[id$="-folder-card"],.news-card,.ldd-wimpy-card,.ldd-comic-card,.ldd-ent-grade-btn,.grammar-panel-header,.ldd-reading-meta,nav,header,footer,[role="navigation"],.nav-item,.nav-link,.tab-btn,.tab-button,.menu-item,.sidebar-item,.bottom-nav-item,.ldd-mlh7-ocr summary,.ldd-mlh7-ocr-warning';
  const BAD_PARENT='input,textarea,select,option,button,a,[contenteditable]:not([contenteditable="false"]),code,pre,script,style,svg,canvas,video,iframe,[role="textbox"],.word-lookup-popup,.ldd-text-action-menu,.ldd-text-action-dialog,.ldd-quick-lookup-overlay,.ldd-teacher-inline-note-popover';
- let menu=null, dialog=null, toast=null, active=null, selectionTimer=0, lastTouch=0, sequence=0, menuVersion=0;
+ let menu=null, dialog=null, toast=null, active=null, selectionTimer=0, lastTouch=0, lastExamTap=null, sequence=0, menuVersion=0;
  let sharedClient=null;
  function dictionaryClient(){
    if(!sharedClient && window.supabase?.createClient)
@@ -562,7 +562,23 @@
      selectionTimer=setTimeout(()=>{if(selectionData())handleSelection()},420);
    });
    document.addEventListener('pointerup',function(e){
-     if(e.pointerType==='touch')lastTouch=Date.now();
+     if(e.pointerType==='touch'){
+       lastTouch=Date.now();
+       if(isExamText(e.target)&&!blocked(e.target)&&!inNonStudyUI(e.target)){
+         const tap={time:Date.now(),x:e.clientX,y:e.clientY};
+         if(lastExamTap&&tap.time-lastExamTap.time<=450&&
+            Math.abs(tap.x-lastExamTap.x)<=30&&Math.abs(tap.y-lastExamTap.y)<=30){
+           lastExamTap=null;
+           // Mobile browsers do not consistently emit dblclick for text.
+           // A quick second tap opens the same toolbar, selecting the word
+           // under the finger when the browser has not created a text range.
+           setTimeout(()=>{
+             const data=selectionData()||wordAtPoint({clientX:tap.x,clientY:tap.y});
+             if(data&&isExamText(data.range?.startContainer))present(data);
+           },80);
+         }else lastExamTap=tap;
+       }else lastExamTap=null;
+     }
      if(e.pointerType==='mouse')setTimeout(handleSelection,0);
    },true);
    document.addEventListener('touchend',function(){lastTouch=Date.now();setTimeout(handleSelection,480)},{passive:true,capture:true});
