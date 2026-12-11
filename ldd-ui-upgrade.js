@@ -155,7 +155,7 @@
         ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-comic-session-storage1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261206-ep2-transcript-gate1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261211-vi-cloze-bold1');
-        ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-exam-dblclick-actions1');
+        ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-exam-dblclick-actions2');
         ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-test-marks-visible1');
         ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
         ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
@@ -170,7 +170,7 @@
         ensureScript('ldd-grade7-book-tests-unit11', 'ldd-grade7-book-tests-unit11.js?v=20261124-mlh7-full1');
         ensureScript('ldd-grade7-book-tests-unit12', 'ldd-grade7-book-tests-unit12.js?v=20261124-mlh7-full1');
         ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-exam-dblclick-actions1');
+        ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-exam-dblclick-actions2');
     }
 
     function ensureStylesheet(id, href) {
