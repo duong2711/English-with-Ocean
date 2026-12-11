@@ -197,9 +197,9 @@
         controls.append(primary,next);
         // Keep the original DOM/layout: image and copy share their two-column
         // preview; the action buttons remain a sibling in the original row.
-        details.append(heading,headline,summary);
+        details.append(heading,headline,summary,controls);
         previewContent.append(artHost,details);
-        wrap.append(previewContent,controls);
+        wrap.append(previewContent);
         preview.append(wrap);
         body.append(preview);
         const mascot=el('img','ldd-oci-theme-mascot');
