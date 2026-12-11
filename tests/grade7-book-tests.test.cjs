@@ -32,11 +32,11 @@ test('assets for exam, two-action menu and persisted annotations are cache-versi
   for(let unit=3;unit<=12;unit++)
     assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
-  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-exam-dblclick-actions1/);
+  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-exam-dblclick-actions2/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
-  assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-marks-visible1/);
+  assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-dblclick-actions2/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
-  assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-test-annotation-refresh1/);
+  assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-dblclick-actions2/);
   assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{
@@ -170,7 +170,7 @@ test('scanned original is lazy-loaded, OCR is labelled and student annotations r
  assert.match(view,/new Blob\(\[bytes\],\{type:'application\/pdf'\}\)/);
  assert.match(view,/test\.pdfAsset\+'\?v=20261124-mlh7-original1'/);
  assert.match(view,/function addSelectableStudyText\(test,content\)/);
- assert.match(view,/Văn bản chọn để Highlight \/ Ghi chú/);
+ assert.match(view,/Văn bản để Dịch \\/ Highlight \\/ Ghi chú/);
  assert.match(view,/Văn bản này được nhận dạng từ bản scan/);
  assert.match(view,/content\.setAttribute\('data-ldd-no-translation','true'\)/);
  assert.match(view,/panel\.dataset\.annotationTestId=ctx\.test\.id/);
@@ -232,5 +232,5 @@ test('matching questions use the shared single-click select and double-click opt
   assert.match(view,/window\.LDDExamMatching&&typeof window\.LDDExamMatching\.createPicker==='function'/);
   assert.match(view,/onChange:selected=>\{\s*ctx\._choice=true;\s*changeAnswer\(ctx,key,selected\);/);
   assert.match(view,/Nhấp 1 lần vào ô câu hỏi để chọn; nhấp 2 lần để mở các đáp án/);
-  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-exam-dblclick-actions1/);
+  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-exam-dblclick-actions2/);
 });
