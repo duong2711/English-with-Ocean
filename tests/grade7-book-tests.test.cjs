@@ -66,7 +66,7 @@ test('exam text allows Translate, Highlight and Note from a double-click',()=>{
   assert.match(actions,/document\.addEventListener\('dblclick',function\(e\)/);
   assert.match(actions,/translateButton\.hidden=translationDisabled/);
   assert.match(actions,/translateButton\.disabled=translationDisabled\|\|!english/);
-  assert.match(actions,/else if\(action==='translate'\)void translate\(snapshot\)/);
+  assert.match(actions,/else if\(action==='translate'\)\{\s*void translate\(snapshot\);\s*\}/);
   assert.match(annotations,/key:'mlh7:'\+testId/);
   assert.match(annotations,/const ROOTS=\[[^\]]*'ldd-mlh7-text'/);
   assert.match(view,/LDDTestAnnotations\?\.refresh\?\.\(\)/);
