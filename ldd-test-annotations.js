@@ -940,7 +940,7 @@
        .filter(entry=>entry&&entry.selected_text&&Number.isFinite(Number(entry.start_offset)));
      clearTeacherInlineMarks(host);
      if(!rows.length){
-       teacherInlineStatus(host,'Học viên chưa có highlight/ghi chú. Giảng viên hãy quét chọn đoạn chữ rồi dùng thanh công cụ: 🟢 Highlight xanh hoặc 📝 Ghi chú GV.',false);
+       teacherInlineStatus(host,'Học viên chưa có highlight/ghi chú. Giảng viên hãy nhấp đúp vào đoạn chữ rồi chọn 🟢 Highlight xanh hoặc 📝 Ghi chú GV.',false);
        return;
      }
      if(!document.getElementById('ldd-teacher-inline-annotation-style')){
@@ -950,9 +950,9 @@
         '.ldd-teacher-inline-status{margin:8px 0 12px;padding:8px 11px;border-radius:8px;background:var(--surface-2,#eef6ff);color:var(--text,#24466b);font-size:13px;line-height:1.45}',
         '.ldd-teacher-inline-status.is-error{background:#fff0f0;color:#922d2d}',
         '.ldd-teacher-inline-mark{padding:0 .04em;border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}',
-        '.ldd-teacher-inline-highlight{background:rgba(255,211,91,.62);color:inherit}',
-        '.ldd-teacher-inline-note{background:rgba(93,201,151,.42);color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}',
-        '.ldd-teacher-inline-teacher{background:rgba(70,190,116,.34);color:inherit;border-bottom:2px solid rgba(28,130,70,.8)}',
+        '.ldd-teacher-inline-highlight{background-color:rgba(255,211,91,.68)!important;color:inherit}',
+        '.ldd-teacher-inline-note{background-color:rgba(93,201,151,.5)!important;color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}',
+        '.ldd-teacher-inline-teacher{background-color:rgba(70,190,116,.46)!important;color:inherit;border-bottom:2px solid rgba(28,130,70,.8)}',
         '.ldd-teacher-inline-has-note:after{content:" 📝";font-size:.72em;vertical-align:super}',
         '.ldd-teacher-inline-note:focus,.ldd-teacher-inline-teacher:focus{outline:2px solid rgba(27,132,89,.7);outline-offset:2px}',
         '.ldd-teacher-inline-note-popover{display:block;margin:7px 0 10px;padding:10px 12px;max-width:100%;border-left:3px solid #22986c;border-radius:7px;background:var(--surface-2,#edf8f1);color:var(--text,#183b2d);font:inherit;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}',
@@ -1015,7 +1015,7 @@
      if(unmatched){
        teacherInlineStatus(host,'Tìm thấy '+rows.length+' dấu, đã hiển thị '+rendered+'. Còn '+unmatched+' dấu chưa khớp với nội dung đang hiển thị.',true);
      }else{
-       teacherInlineStatus(host,'Đã hiển thị '+rendered+' vị trí: học viên '+studentHighlights+' highlight, '+studentNotes+' ghi chú; giảng viên '+teacherHighlights+' highlight xanh, '+teacherNotes+' ghi chú. Bấm đoạn có 📝 để mở ghi chú. Muốn sửa/ghi chú trực tiếp, quét chọn chữ rồi dùng 🟢 Highlight xanh hoặc 📝 Ghi chú GV.',false);
+       teacherInlineStatus(host,'Đã hiển thị '+rendered+' vị trí: học viên '+studentHighlights+' highlight, '+studentNotes+' ghi chú; giảng viên '+teacherHighlights+' highlight xanh, '+teacherNotes+' ghi chú. Bấm đoạn có 📝 để mở ghi chú. Muốn sửa/ghi chú trực tiếp, nhấp đúp vào đoạn chữ rồi chọn 🟢 Highlight xanh hoặc 📝 Ghi chú GV.',false);
      }
    }catch(error){
      teacherInlineStatus(host,'Không tải được highlight/ghi chú: '+(error.message||'Lỗi quyền truy cập hoặc kết nối.'),true);
