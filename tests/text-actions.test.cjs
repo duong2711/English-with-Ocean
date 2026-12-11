@@ -82,7 +82,7 @@ test('no-lookup tests remain excluded, and phrase translation never invokes pron
 test('shared collocations render in existing vocabulary category and assets load globally',()=>{
  assert.match(grammar,/from\('collocation_bank'\)/);
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-marks-visible1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-dblclick-actions1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261212-test-marks-visible1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
@@ -210,7 +210,17 @@ test('saved highlights are removed from user-owned storage without deleting note
  assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlightAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope\(data\),renderTeacherInline,refresh:/);
 });
 
-test('the toolbar only runs on dictionary-enabled learning text, never folder cards or general UI',()=>{
+test('test text toolbar is double-click only; one click and selectionchange do not open it',()=>{
+ assert.match(actions,/const EXAM_ACTION_ROOT=/);
+ assert.match(actions,/function examActionRoot\(node\)/);
+ assert.match(actions,/function isExamText\(node\)/);
+ assert.match(actions,/document\.addEventListener\('dblclick',function\(e\)/);
+ assert.match(actions,/if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
+ assert.match(actions,/if\(data&&!isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
+ assert.match(actions,/if\(isExamText\(selection\.range\?\.startContainer\)\)\{hideMenu\(\);return;\}/);
+});
+
+test('the toolbar only runs on dictionary-enabled learning text and designated test text, never folder cards or general UI',()=>{
  const root=actions.match(/const READING_ROOT='([^']+)'/)?.[1]||'';
  assert.match(root,/#news-article-text/);
  assert.match(root,/\.news-sentence-en/);
@@ -226,26 +236,26 @@ test('the toolbar only runs on dictionary-enabled learning text, never folder ca
  assert.match(actions,/const startReader=start\?\.closest\(READING_ROOT\),endReader=end\?\.closest\(READING_ROOT\)/);
  assert.match(actions,/const sameReader=!!startReader&&startReader===endReader/);
  assert.match(actions,/const sameTokenizedBlock=!!block&&block\.contains\(r\.startContainer\)&&block\.contains\(r\.endContainer\)/);
- assert.match(actions,/if\(!\(sameReader\|\|inlineWords\|\|sameTokenizedBlock\)/);
+ assert.match(actions,/if\(!\(sameReader\|\|sameExam\|\|inlineWords\|\|sameTokenizedBlock\)/);
  const click=actions.slice(actions.indexOf("window.addEventListener('click',function(e)"));
- assert.match(click,/if\(inNonStudyUI\(e\.target\)\|\|!\(isLookupReader\(e\.target\)\|\|/);
+ assert.match(click,/if\(inNonStudyUI\(e\.target\)\|\|!\(isExamText\(e\.target\)\|\|isLookupReader\(e\.target\)\|\|/);
  assert.match(click,/tapped&&inLearningArea\(tapped\)/);
  assert.match(click,/tokenizedTextBlock\(e\.target\)\)\)\{hideMenu\(\);return;\}/);
  assert.match(actions,/if\(!el\|\|blocked\(el\.parentElement\)\|\|!inLearningArea\(el\)\|\|!el\.isConnected\)return false/);
- assert.match(actions,/!node\|\|node\.nodeType!==3\|\|blocked\(node\)\|\|!isLookupReader\(node\)\)return null/);
+ assert.match(actions,/!node\|\|node\.nodeType!==3\|\|blocked\(node\)\|\|!\(isLookupReader\(node\)\|\|isExamText\(node\)\)\)return null/);
 });
 
-test('grade-seven workbook shows only Highlight and Note without changing other readers',()=>{
+test('grade-seven workbook exposes Translate, Highlight and Note without changing other readers',()=>{
  assert.match(actions,/translateButton\.hidden=translationDisabled/);
  assert.match(actions,/translateButton\.disabled=translationDisabled\|\|!english/);
- assert.match(actions,/\[data-ldd-no-translation\]/);
- assert.match(actions,/if\(!elementOf\(snapshot\.range\?\.commonAncestorContainer\)\?\.closest\('\[data-ldd-no-translation\]'\)\) void translate\(snapshot\)/);
+ assert.match(actions,/const translationDisabled=!!elementOf\(data\.range\?\.commonAncestorContainer\)\?\.closest\('\[data-ldd-no-translation\]'\)/);
+ assert.match(actions,/else if\(action==='translate'\)void translate\(snapshot\)/);
+ assert.doesNotMatch(actions,/translationDisabled=teacherMode/);
  assert.match(annotations,/key:'mlh7:'\+testId/);
  assert.match(annotations,/view\.dataset\.annotationTestId/);
  assert.match(annotations,/'ldd-mlh7-text'/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
 });
-
 
 test('teacher grading merges student notes with matching highlights and supports teacher-owned green annotations',()=>{
  assert.match(annotations,/function teacherReviewScope\(data\)/);
@@ -264,7 +274,7 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/teacherNote\(snapshot\)/);
  assert.match(actions,/🟢 Highlight xanh/);
  assert.match(actions,/📝 Ghi chú GV/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-marks-visible1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-dblclick-actions1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
