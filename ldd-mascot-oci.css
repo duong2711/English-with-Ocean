@@ -323,6 +323,8 @@
 }
 
 
+/* The buttons are children of .ldd-oci-preview-copy, immediately below the summary.
+   Keep their position in this column; do not move them to .ldd-oci-preview-row. */
 /* Keep action buttons in the right copy column, immediately after the summary.
    Animate each visual/text fragment separately so the controls never fade. */
 #tab-trang-chu .ldd-oci-preview-art,
