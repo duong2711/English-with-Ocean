@@ -26,7 +26,7 @@ test('news article touch taps and phrase selections use the three-action menu',(
  assert.match(actions,/articleSelection=inArticleText\(r\.startContainer\)&&inArticleText\(r\.endContainer\)/);
  assert.match(actions,/const READING_ROOT=/);
  assert.match(actions,/MAX_SELECTION=20000/);
- assert.match(actions,/!isLookupReader\(node\)\)return null/);
+ assert.match(actions,/!\(isLookupReader\(node\)\|\|isExamText\(node\)\)\)return null/);
  assert.match(actions,/if\(selection\)\{[\s\S]*?e\.preventDefault\(\);e\.stopImmediatePropagation\(\);[\s\S]*?present\(selection\);return;[\s\S]*?\}/);
  assert.match(actions,/const word=wordAtPoint\(e\)/);
 });
@@ -132,7 +132,7 @@ test('every dictionary-enabled reading surface uses the same three actions by de
  assert.match(actions,/tapped && presentWordElement\(tapped\)/);
  assert.match(actions,/e\.stopImmediatePropagation\(\)/);
  assert.match(actions,/if\(selection\)\{[\s\S]*?e\.preventDefault\(\);e\.stopImmediatePropagation\(\);[\s\S]*?present\(selection\);return;[\s\S]*?\}/);
- assert.match(actions,/!node\|\|node\.nodeType!==3\|\|blocked\(node\)\|\|!isLookupReader\(node\)\)return null/);
+ assert.match(actions,/!node\|\|node\.nodeType!==3\|\|blocked\(node\)\|\|!\(isLookupReader\(node\)\|\|isExamText\(node\)\)\)return null/);
  assert.doesNotMatch(actions,/lastTouch<550 && !inArticleText/);
 });
 test('the whole news article can be highlighted, annotated, or translated as passage text',()=>{
