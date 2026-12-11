@@ -195,12 +195,11 @@
         next.addEventListener('click',function(){void showNext();});
         primary.addEventListener('click',function(){void openCurrent();});
         controls.append(primary,next);
-        // Preserve the two-column preview: artwork on the left, copy and
-        // action buttons together in the right column. Only content elements
-        // receive the transition classes; controls stay in their original flow.
-        details.append(heading,headline,summary,controls);
+        // Keep the original DOM/layout: image and copy share their two-column
+        // preview; the action buttons remain a sibling in the original row.
+        details.append(heading,headline,summary);
         previewContent.append(artHost,details);
-        wrap.append(previewContent);
+        wrap.append(previewContent,controls);
         preview.append(wrap);
         body.append(preview);
         const mascot=el('img','ldd-oci-theme-mascot');
