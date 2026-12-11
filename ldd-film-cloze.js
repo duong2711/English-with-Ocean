@@ -28,6 +28,16 @@
     el.type = 'button';
     return el;
   };
+  function dialogueLinesOf(source) {
+    return String(source ?? '').split('\n');
+  }
+  function appendDialogueLines(container, source, renderLine) {
+    dialogueLinesOf(source).forEach((line, index) => {
+      const lineNode = $el('span', 'ldd-film-dialogue-line');
+      renderLine(lineNode, line, index);
+      container.append(lineNode);
+    });
+  }
   function createPlayerLoading(container, heading, detail) {
     const layer = $el('div', 'ldd-film-loading');
     layer.setAttribute('role', 'status');
@@ -1666,9 +1676,10 @@
     });
     const updateFullscreenCaption = idx => {
       const cue = cues[idx];
-      fullscreenEnglish.textContent = cue
-        ? String(cue.text || '').replace(/\{[^{}]+\}/g, '_____')
-        : '';
+      fullscreenEnglish.replaceChildren();
+      appendDialogueLines(fullscreenEnglish,
+        cue ? String(cue.text || '').replace(/\{[^{}]+\}/g, '_____') : '',
+        (dialogueLine, dialogueText) => { dialogueLine.textContent = dialogueText; });
       const vietnamese = String(cue?.translation_vi || '').trim();
       fullscreenVietnamese.textContent = vietnamese;
       fullscreenVietnamese.hidden = !vietnamese || !showVietnameseTranslation;
@@ -1811,7 +1822,6 @@
       heading.append(number, playControls);
 
       const sentence = $el('div', 'ldd-film-caption-sentence');
-      const parts = String(cue.text || '').split(/\{([^{}]+)\}/g);
       let blanks = 0;
       const inputs = [];
       if (canEditScript) {
@@ -1958,9 +1968,11 @@
               seek.textContent = '▶ Nghe lại · ' + padTime(updatedCue.start);
               seek.title = 'Nghe lại câu ' + (idx + 1);
               sentence.replaceChildren();
-              String(updatedCue.text).split(/\{([^{}]+)\}/g).forEach((part, partIndex) => {
-                if (partIndex % 2 === 0) sentence.append(document.createTextNode(part));
-                else sentence.append($el('strong', 'ldd-film-teacher-answer', part));
+              appendDialogueLines(sentence, updatedCue.text, (dialogueLine, dialogueText) => {
+                dialogueText.split(/\{([^{}]+)\}/g).forEach((part, partIndex) => {
+                  if (partIndex % 2 === 0) dialogueLine.append(document.createTextNode(part));
+                  else dialogueLine.append($el('strong', 'ldd-film-teacher-answer', part));
+                });
               });
               updateFullscreenCaption(idx);
               editorStatus.textContent = 'Đã lưu ngay vào script đang xuất bản.';
@@ -2012,36 +2024,38 @@
       actionRow.hidden = teacherPreview;
       feedback.hidden = teacherPreview;
 
-      parts.forEach((part, i) => {
-        if (i % 2 === 0) {
-          sentence.append(document.createTextNode(part));
-          return;
-        }
-        const blankIndex = blanks++;
-        if (teacherPreview) {
-          sentence.append($el('strong', 'ldd-film-teacher-answer', part));
-          return;
-        }
-        const key = keyOf(sourceIndexAt(idx), blankIndex);
-        const input = $el('input', 'ldd-film-answer ldd-film-caption-input');
-        input.type = 'text';
-        input.maxLength = 240;
-        input.autocomplete = 'off';
-        input.autocapitalize = 'off';
-        input.spellcheck = false;
-        input.placeholder = 'Điền từ/cụm từ';
-        input.setAttribute('aria-label', 'Câu ' + (idx + 1) + ': từ hoặc cụm từ còn thiếu');
-        input.value = drafts.get(key) || '';
-        input.addEventListener('input', () => drafts.set(key, input.value));
-        if (answers.has(key)) {
-          input.value = answers.get(key)?.answer_word || 'Đã hoàn thành';
-          input.disabled = true;
-          input.classList.add('done');
-        } else if (idx !== gateIndex) {
-          input.disabled = true;
-        }
-        sentence.append(input);
-        inputs.push({ input, blankIndex, key });
+      appendDialogueLines(sentence, cue.text, (dialogueLine, dialogueText) => {
+        dialogueText.split(/\{([^{}]+)\}/g).forEach((part, i) => {
+          if (i % 2 === 0) {
+            dialogueLine.append(document.createTextNode(part));
+            return;
+          }
+          const blankIndex = blanks++;
+          if (teacherPreview) {
+            dialogueLine.append($el('strong', 'ldd-film-teacher-answer', part));
+            return;
+          }
+          const key = keyOf(sourceIndexAt(idx), blankIndex);
+          const input = $el('input', 'ldd-film-answer ldd-film-caption-input');
+          input.type = 'text';
+          input.maxLength = 240;
+          input.autocomplete = 'off';
+          input.autocapitalize = 'off';
+          input.spellcheck = false;
+          input.placeholder = 'Điền từ/cụm từ';
+          input.setAttribute('aria-label', 'Câu ' + (idx + 1) + ': từ hoặc cụm từ còn thiếu');
+          input.value = drafts.get(key) || '';
+          input.addEventListener('input', () => drafts.set(key, input.value));
+          if (answers.has(key)) {
+            input.value = answers.get(key)?.answer_word || 'Đã hoàn thành';
+            input.disabled = true;
+            input.classList.add('done');
+          } else if (idx !== gateIndex) {
+            input.disabled = true;
+          }
+          dialogueLine.append(input);
+          inputs.push({ input, blankIndex, key });
+        });
       });
 
       // Focus terms remain aligned with the English blanks. Teachers may hide
@@ -2554,8 +2568,10 @@
           $el('span', 'ldd-film-caption-number', 'Câu ' + (displayIndex + 1)),
           $el('time', 'ldd-film-caption-clock', stamp(cue?.start))
         );
-        const english = $el('p', 'ldd-film-caption-sentence',
-          String(cue?.text || '').replace(/\{[^{}]+\}/g, '_____'));
+        const english = $el('p', 'ldd-film-caption-sentence');
+        appendDialogueLines(english,
+          String(cue?.text || '').replace(/\{[^{}]+\}/g, '_____'),
+          (dialogueLine, dialogueText) => { dialogueLine.textContent = dialogueText; });
         const vietnameseText = String(cue?.translation_vi || '').trim();
         const vietnamese = $el('p', 'ldd-film-caption-translation', vietnameseText);
         vietnamese.hidden = !vietnameseText;
@@ -2736,8 +2752,10 @@
                     !String(cue.text || '').trim()) return;
                 const item = $el('li', 'ldd-film-caption-item');
                 const jump = button('', 'ldd-film-caption-jump');
-                jump.append($el('time', 'ldd-film-caption-clock', stamp(first)),
-                  $el('span', 'ldd-film-caption-text', String(cue.text)));
+                const captionText = $el('span', 'ldd-film-caption-text');
+                appendDialogueLines(captionText, String(cue.text),
+                  (dialogueLine, dialogueText) => { dialogueLine.textContent = dialogueText; });
+                jump.append($el('time', 'ldd-film-caption-clock', stamp(first)), captionText);
                 jump.addEventListener('click', () => {
                   try { adapter.seek(first); adapter.play(); }
                   catch (_) { showPlaybackError('Không thể phát đoạn này.'); }
@@ -2937,11 +2955,12 @@
       questionBody.replaceChildren(questionTop);
       const sentence = $el('div', 'ldd-film-sentence');
       const actions = $el('div', 'ldd-film-actions');
-      const parts = segments[idx].text.split(/\{([^{}]+)\}/g);
       const focus = [];
-      parts.forEach((part, j) => {
-        if (j % 2 === 0) { sentence.append(document.createTextNode(part)); return; }
-        const blankIndex = (j - 1) / 2;
+      let renderedBlankIndex = 0;
+      appendDialogueLines(sentence, segments[idx].text, (dialogueLine, dialogueText) => {
+        dialogueText.split(/\{([^{}]+)\}/g).forEach((part, j) => {
+          if (j % 2 === 0) { dialogueLine.append(document.createTextNode(part)); return; }
+          const blankIndex = renderedBlankIndex++;
         const itemKey = keyOf(idx, blankIndex);
         const done = answers.get(itemKey);
         const field = $el('span', 'ldd-film-blank');
@@ -3029,9 +3048,10 @@
           group.append($el('span', 'ldd-film-action-label', 'Từ trống ' + (blankIndex + 1)));
         }
         group.append(check, hint);
-        field.append(input);
-        sentence.append(field);
-        if (!done) actions.append(group);
+          field.append(input);
+          dialogueLine.append(field);
+          if (!done) actions.append(group);
+        });
       });
       questionBody.append(sentence);
       if (segments[idx].translation_vi) {
