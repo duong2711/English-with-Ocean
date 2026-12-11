@@ -73,5 +73,5 @@ test('previously scored words can be viewed and optionally practiced without loc
   assert(main.includes("wordLookupPronounceRow.style.display = wordLookupPreviousScore === null ? 'none' : 'flex';"));
   assert(main.includes('if (!force && wordLookupPronounceRequired && !wordLookupPronounceDone'));
   assert(main.includes('recordPronunciationAttempt(wordLookupPronounceVocabId, score)'));
-  assert(html.includes('scriptphonetics.js?v=20261205-diligence-realtime1'));
+  assert(html.includes('scriptphonetics.js?v=20261211-exam-matching-ui1'));
 });
