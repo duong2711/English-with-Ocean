@@ -117,7 +117,7 @@
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261205-youtube-podcast1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1');
-        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261211-oci-controls-in-copy3');
+        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261211-oci-original-layout-fadeonly1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261201-shared-leaderboard-looks1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1');
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3');
@@ -141,7 +141,7 @@
         ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261125-colorful-cards1');
         ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261211-discovery-mobile-gridfix2');
         ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
-        ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261211-oci-controls-in-copy3');
+        ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261211-oci-original-layout-fadeonly1');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
         ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
         ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261206-podcast-saved-count1');
