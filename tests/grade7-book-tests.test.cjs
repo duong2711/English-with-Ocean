@@ -34,9 +34,9 @@ test('assets for exam, two-action menu and persisted annotations are cache-versi
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
-  assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
-  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
-  assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-exam-matching-ui1/);
+  assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-marks-visible1/);
+  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
+  assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-test-annotation-refresh1/);
   assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{
