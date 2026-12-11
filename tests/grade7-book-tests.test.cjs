@@ -225,8 +225,8 @@ test('publishing results does not shift saved highlight or note text anchors',()
 
 
 test('matching questions use the shared single-click select and double-click options control',()=>{
-  assert.match(page,/ldd-exam-matching\.css\?v=20261211-matching-ui1/);
-  assert.match(page,/ldd-exam-matching\.js\?v=20261211-matching-ui1/);
+  assert.match(page,/ldd-exam-matching\.css\?v=20261211-exam-shared-ui2/);
+  assert.match(page,/ldd-exam-matching\.js\?v=20261211-exam-shared-ui2/);
   assert.ok(page.indexOf('<script src="ldd-exam-matching.js')<page.indexOf('<script src="scriptphonetics.js'));
   assert.match(view,/window\.LDDExamMatching&&typeof window\.LDDExamMatching\.createPicker==='function'/);
   assert.match(view,/onChange:selected=>\{\s*ctx\._choice=true;\s*changeAnswer\(ctx,key,selected\);/);
