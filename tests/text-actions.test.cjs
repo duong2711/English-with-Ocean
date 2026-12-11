@@ -83,11 +83,11 @@ test('no-lookup tests remain excluded, and phrase translation never invokes pron
 test('shared collocations render in existing vocabulary category and assets load globally',()=>{
  assert.match(grammar,/from\('collocation_bank'\)/);
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-doubleclick1/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-inline-marks2/);
- assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-inline-marks2/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-visuals-guard4/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-visuals-guard4/);
+ assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard4/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets3/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets4/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
@@ -120,8 +120,8 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/function resolveRange\(root,entry\)/);
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-inline-marks2/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets3/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-visuals-guard4/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets4/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
@@ -163,7 +163,7 @@ test('comic and exam word-click modules use the shared three-action menu',()=>{
  const exam=fs.readFileSync(path.resolve(__dirname,'../ldd-exam-word-lookup.js'),'utf8');
  assert.match(exam,/window\.LDDTextActions\?\.presentWordElement\?\.\(el\)/);
  assert.equal((comic.match(/window\.LDDTextActions\?\.presentWordElement\?\.\(word\)/g)||[]).length,2);
- assert.match(page,/ldd-exam-word-lookup\.js\?v=20261212-exam-doubleclick1/);
+ assert.match(page,/ldd-exam-word-lookup\.js\?v=20261212-exam-visuals-guard4/);
  assert.match(boot,/ldd-entertainment\.js\?v=20261205-comic-session-storage1/);
 });
 
@@ -255,7 +255,7 @@ test('grade-seven workbook exposes Translate, Highlight and Note without changin
  assert.match(annotations,/key:'mlh7:'\+testId/);
  assert.match(annotations,/view\.dataset\.annotationTestId/);
  assert.match(annotations,/'ldd-mlh7-text'/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-inline-marks2/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-visuals-guard4/);
 });
 
 test('teacher grading merges student notes with matching highlights and supports teacher-owned green annotations',()=>{
@@ -275,8 +275,8 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/teacherNote\(snapshot\)/);
  assert.match(actions,/🟢 Highlight xanh/);
  assert.match(actions,/📝 Ghi chú GV/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-doubleclick1/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-inline-marks2/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-visuals-guard4/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-visuals-guard4/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 
@@ -290,7 +290,7 @@ test('saved student notes are visually distinct and open directly when tapped',(
  assert.ok(annotations.includes('Sửa ghi chú'));
  assert.ok(actions.includes('openNoteAtPoint?.(e)'));
  assert.ok(styles.includes('text-decoration-thickness:2px'));
- assert.ok(boot.includes('ldd-test-annotations.js?v=20261212-exam-inline-marks2'));
+ assert.ok(boot.includes('ldd-test-annotations.js?v=20261212-exam-visuals-guard4'));
 });
 
 test('teacher grading clearly exposes direct green highlighting and teacher notes',()=>{
