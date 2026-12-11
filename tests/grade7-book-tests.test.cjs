@@ -32,7 +32,7 @@ test('assets for exam, two-action menu and persisted annotations are cache-versi
   for(let unit=3;unit<=12;unit++)
     assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
-  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
+  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-exam-dblclick-actions1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
   assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-marks-visible1/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
@@ -59,19 +59,20 @@ test('Unit 1 and Unit 2 preserve ten exercise sections and original answer forma
     }
   }
 });
-test('exam allows Highlight and Note but never translation or pronunciation',()=>{
+test('exam text allows Translate, Highlight and Note from a double-click',()=>{
   assert.match(view,/content\.id='ldd-mlh7-text'/);
   assert.match(view,/content\.setAttribute\('data-ldd-text-actions',''\)/);
-  assert.match(view,/content\.setAttribute\('data-ldd-no-translation','true'\)/);
+  assert.doesNotMatch(view,/content\.setAttribute\('data-ldd-no-translation','true'\)/);
+  assert.match(actions,/document\.addEventListener\('dblclick',function\(e\)/);
   assert.match(actions,/translateButton\.hidden=translationDisabled/);
   assert.match(actions,/translateButton\.disabled=translationDisabled\|\|!english/);
-  assert.match(actions,/if\(!elementOf\(snapshot\.range\?\.commonAncestorContainer\)\?\.closest\('\[data-ldd-no-translation\]'\)\) void translate\(snapshot\)/);
-  assert.match(actions,/#ldd-mlh7-text label/);
+  assert.match(actions,/else if\(action==='translate'\)void translate\(snapshot\)/);
   assert.match(annotations,/key:'mlh7:'\+testId/);
   assert.match(annotations,/const ROOTS=\[[^\]]*'ldd-mlh7-text'/);
   assert.match(view,/LDDTestAnnotations\?\.refresh\?\.\(\)/);
   assert.match(css,/#ldd-mlh7-text/);
 });
+
 test('each answer is saved locally immediately and merged remotely without overwriting other questions',()=>{
   assert.match(view,/ctx\.dirty\[key\]=value/);
   assert.match(view,/localStorage\.setItem\(localKey\(ctx\.test\)/);
@@ -231,5 +232,5 @@ test('matching questions use the shared single-click select and double-click opt
   assert.match(view,/window\.LDDExamMatching&&typeof window\.LDDExamMatching\.createPicker==='function'/);
   assert.match(view,/onChange:selected=>\{\s*ctx\._choice=true;\s*changeAnswer\(ctx,key,selected\);/);
   assert.match(view,/Nhấp 1 lần vào ô câu hỏi để chọn; nhấp 2 lần để mở các đáp án/);
-  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
+  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-exam-dblclick-actions1/);
 });
