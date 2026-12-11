@@ -791,6 +791,19 @@
        (hasNotes?'ldd-teacher-inline-note':'ldd-teacher-inline-highlight');
      mark.className='ldd-teacher-inline-mark '+cls;
      if(hasNotes)mark.classList.add('ldd-teacher-inline-has-note');
+     const teacherNote=hasNotes&&entry.notes.some(note=>note.author==='teacher');
+     const bg=teacherNote?'rgba(112,205,184,.56)':
+       (hasNotes?'rgba(93,201,151,.58)':
+        (entry.hasTeacher?'rgba(70,190,116,.56)':'rgba(255,211,91,.76)'));
+     mark.style.setProperty('background-color',bg,'important');
+     mark.style.setProperty('color','inherit','important');
+     mark.style.setProperty('border-radius','2px');
+     if(hasNotes){
+       mark.style.setProperty('border-bottom','2px dotted '+(teacherNote?'#147a62':'#078883'));
+       mark.style.setProperty('text-decoration','underline dotted '+(teacherNote?'#147a62':'#078883'));
+       mark.style.setProperty('text-decoration-thickness','2px');
+       mark.style.setProperty('text-underline-offset','2px');
+     }
      parent.replaceChild(mark,selected);
      mark.appendChild(selected);
      marks[i]=mark;
