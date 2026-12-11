@@ -1,5 +1,5 @@
-/* Grade 7 workbook exams — resumable per-question answers, two-action
-   annotations (Highlight/Note, NO translation), teacher review alongside
+/* Grade 7 workbook exams — resumable per-question answers, three-action
+   text tools (Translate/Highlight/Note), teacher review alongside
    objective auto-marking. Student progress is isolated by Supabase Auth uid. */
 (function(){
 'use strict';
@@ -512,7 +512,6 @@ function boot(){
     const content=el('div','ldd-mlh7-learning-content');
     content.id='ldd-mlh7-text';
     content.setAttribute('data-ldd-text-actions','');
-    content.setAttribute('data-ldd-no-translation','true');
     ctx.test.sections.forEach(sec=>{
       const section=el('section','ldd-mlh7-section');
       section.append(el('h3','',sec.label+'. '+sec.title));
