@@ -246,10 +246,12 @@
         if (!el || !el.closest('.ldd-exam-lookup-root')) return;
         if (el.closest('#ctest-take-view') && noLookupExamIsActive()) return;
         if (!isEnglishWord(el.dataset.word || el.textContent)) return;
+        // All words inside assigned tests are double-click only. The shared
+        // LDDTextActions module handles desktop dblclick and mobile double-tap;
+        // never open the three-action toolbar from this legacy single-click hook.
+        if (el.closest('.ldd-exam-lookup-root')) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        // One shared menu for every dictionary-enabled word, including exams.
-        // Preserve the legacy direct lookup only during initial app loading.
         if (window.LDDTextActions?.presentWordElement?.(el)) return;
         if (typeof window.lddExamLookupWord === 'function') {
             window.lddExamLookupWord(el);
