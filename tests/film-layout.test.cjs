@@ -146,7 +146,7 @@ test('captions scroll within their own area without sending the video off screen
 
 test('caption lesson renders cloze inputs with teacher-controlled Vietnamese visibility', () => {
   const func = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(func, /const parts = String\(cue\.text \|\| ''\)\.split\(\/\\\{\(\[\^\{\}\]\+\)\\\}\/g\)/);
+  assert.match(func, /appendDialogueLines\\(sentence, cue\\.text/);
   assert.match(func, /const input = \$el\('input', 'ldd-film-answer ldd-film-caption-input'\)/);
   assert.match(func, /const translation = \$el\('p', 'ldd-film-caption-translation'\);/);
   assert.match(func, /item\.append\(heading, sentence, translation, actionRow, feedback\);/);
@@ -443,9 +443,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261211-vi-cloze-bold1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261211-vi-cloze-bold1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261212-test-annotation-refresh1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261212-dialogue-lines1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261212-dialogue-lines1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261212-film-dialogue-blocks1/);
 });
 
 
