@@ -10,7 +10,7 @@
  const WORD=/^[A-Za-z]+(?:['’\-][A-Za-z]+)*$/;
  const PHRASE=/^[A-Za-z]+(?:['’\-][A-Za-z]+)*(?: [A-Za-z]+(?:['’\-][A-Za-z]+)*){1,7}$/;
  const MAX_SELECTION=20000;
- const EXAM_ACTION_ROOT='#ctest-take-sections,#ilt-take-body,#irt-take-body,#ldd-mlh7-text,#ctest-result-sections[data-ldd-teacher-review="true"],#ldd-mlh7-teacher-review[data-ldd-teacher-review="true"]';
+ const EXAM_ACTION_ROOT='#ctest-take-sections,#ctest-take-notes,#ilt-take-body,#irt-take-body,#ldd-mlh7-text,#ctest-result-sections[data-ldd-teacher-review="true"],#ldd-mlh7-teacher-review[data-ldd-teacher-review="true"],.ldd-exam-lookup-root';
  // Future dictionary-enabled readers opt in through data-ldd-text-actions.
  // Opt-in study text only: broad tabs, folder catalogs and metadata are not readers.
  const READING_ROOT='#news-article-text,.news-sentence-en,.news-sentence-history-en,.ldd-exam-lookup-root,[data-ldd-text-actions],.ldd-film-caption-item,.ldd-film-caption-sentence,.ldd-comic-swipe-deck,.ldd-wimpy-words';
