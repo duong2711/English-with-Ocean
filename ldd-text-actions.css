@@ -23,10 +23,10 @@ mark.ldd-user-mark{background:rgba(255,197,41,.68);color:inherit;border-radius:2
 #inside :is(.tappable-word,.ldd-exam-lookup-word),.ldd-comic-overlay .tappable-word{user-select:text;-webkit-user-select:text;touch-action:auto!important}
 
 /* Saved student annotations in assigned tests. */
-::highlight(ldd-test-saved-highlight){background:rgba(255,197,41,.68);color:inherit}
-::highlight(ldd-test-saved-note){background:rgba(114,217,212,.5);text-decoration:underline dotted #078883;text-decoration-thickness:2px;text-underline-offset:2px;color:inherit}
-::highlight(ldd-teacher-review-highlight){background:rgba(74,190,112,.42);text-decoration:underline solid rgba(27,132,72,.72);text-decoration-thickness:1px;text-underline-offset:2px;color:inherit}
-::highlight(ldd-teacher-review-note){background:rgba(112,205,184,.34);text-decoration:underline dotted #147a62;text-decoration-thickness:2px;text-underline-offset:2px;color:inherit}
+::highlight(ldd-test-saved-highlight){background-color:rgba(255,197,41,.68);color:inherit}
+::highlight(ldd-test-saved-note){background-color:rgba(114,217,212,.5);text-decoration:underline dotted #078883;text-decoration-thickness:2px;text-underline-offset:2px;color:inherit}
+::highlight(ldd-teacher-review-highlight){background-color:rgba(74,190,112,.42);text-decoration:underline solid rgba(27,132,72,.72);text-decoration-thickness:1px;text-underline-offset:2px;color:inherit}
+::highlight(ldd-teacher-review-note){background-color:rgba(112,205,184,.34);text-decoration:underline dotted #147a62;text-decoration-thickness:2px;text-underline-offset:2px;color:inherit}
 .ldd-annotation-saved-note{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
 .ldd-exam-notes-button{border:1px solid #a8c9e4;border-radius:10px;padding:8px 12px;background:#eef8fe;color:#145a81;cursor:pointer;font:600 13px/1.4 system-ui,sans-serif;margin:8px 0}
 #ldd-annotation-message[hidden],.ldd-annotation-overlay[hidden]{display:none!important}
