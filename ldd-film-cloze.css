@@ -1407,3 +1407,20 @@
   margin:0;font-size:12px;line-height:1.5;color:var(--text-muted,#63728e);
 }
 #tab-giai-tri .ldd-film-study-save{min-height:40px;justify-self:start}
+
+
+/* Display-only speaker/dialogue separation. Each block comes from an existing
+   newline in the saved cue; no words or timestamps are generated or rewritten. */
+#tab-giai-tri .ldd-film-dialogue-line {
+  display:block;
+  white-space:inherit;
+}
+#tab-giai-tri .ldd-film-dialogue-line + .ldd-film-dialogue-line {
+  margin-top:.34em;
+}
+#tab-giai-trai .ldd-film-dialogue-line:empty {
+  min-height:.55em;
+}
+#tab-giai-tri .ldd-film-caption-text {
+  white-space:pre-wrap;
+}
