@@ -216,7 +216,7 @@ test('test text toolbar is double-click only; one click and selectionchange do n
  assert.match(actions,/function examActionRoot\(node\)/);
  assert.match(actions,/function isExamText\(node\)/);
  assert.match(actions,/document\.addEventListener\('dblclick',function\(e\)/);
- assert.match(actions,/if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
+ assert.match(actions,/if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data,true\)/);
  assert.match(actions,/if\(data&&!isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
  assert.match(actions,/if\(isExamText\(selection\.range\?\.startContainer\)\)\{hideMenu\(\);return;\}/);
 });
@@ -242,7 +242,7 @@ test('the toolbar only runs on dictionary-enabled learning text and designated t
  assert.match(click,/if\(inNonStudyUI\(e\.target\)\|\|!\(isExamText\(e\.target\)\|\|isLookupReader\(e\.target\)\|\|/);
  assert.match(click,/tapped&&inLearningArea\(tapped\)/);
  assert.match(click,/tokenizedTextBlock\(e\.target\)\)\)\{hideMenu\(\);return;\}/);
- assert.match(actions,/if\(!el\|\|blocked\(el\.parentElement\)\|\|!inLearningArea\(el\)\|\|!el\.isConnected\)return false/);
+ assert.match(actions,/if\(!el\|\|isExamText\(el\)\|\|blocked\(el\.parentElement\)\|\|!inLearningArea\(el\)\|\|!el\.isConnected\)return false/);
  assert.match(actions,/!node\|\|node\.nodeType!==3\|\|blocked\(node\)\|\|!\(isLookupReader\(node\)\|\|isExamText\(node\)\)\)return null/);
 });
 
@@ -328,7 +328,7 @@ test('persisted student and teacher test marks use supported CSS Custom Highligh
 test('exam selection is double-click only, but double-click still offers all three actions',()=>{
  assert.match(actions,/const EXAM_ACTION_ROOT=[^;]*ldd-exam-lookup-root/);
  assert.match(actions,/if\(data&&!isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
- assert.match(actions,/document\.addEventListener\('dblclick',[\s\S]*?if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
+ assert.match(actions,/document\.addEventListener\('dblclick',[\s\S]*?if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data,true\)/);
  assert.match(actions,/lastExamTap&&tap\.time-lastExamTap\.time<=450/);
  assert.match(lookup,/if \(el\.closest\('\.ldd-exam-lookup-root'\)\) return/);
  const menu=actions.match(/menu\.innerHTML='([^']*)'/)?.[1]||'';
@@ -347,7 +347,7 @@ test('learners restore their own annotations and teacher annotations on assigned
  assert.match(annotations,/async function loadCustomTestTeacherItems\(info,s\)/);
  assert.match(annotations,/get_custom_test_teacher_annotations_for_student/);
  assert.match(annotations,/if\(info\.prefix==='ctest'\)[\s\S]*?loadCustomTestTeacherItems\(info,s\)/);
- assert.match(annotations,/s\.teacherItems=\(data\|\|\)\.filter\(entry=>!entry\.hidden_by_student\)/);
+ assert.match(annotations,/s\.teacherItems=\(data\|\|\)\s*\.filter\(entry=>!entry\.hidden_by_student\)/);
  assert.ok(annotations.includes("mark.style.setProperty('background-color',color,'important')"));
 });
 
