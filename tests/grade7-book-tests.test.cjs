@@ -172,7 +172,7 @@ test('scanned original is lazy-loaded, OCR is labelled and student annotations r
  assert.match(view,/function addSelectableStudyText\(test,content\)/);
  assert.match(view,/Văn bản để Dịch \\/ Highlight \\/ Ghi chú/);
  assert.match(view,/Văn bản này được nhận dạng từ bản scan/);
- assert.match(view,/content\.setAttribute\('data-ldd-no-translation','true'\)/);
+ assert.doesNotMatch(view,/content\.setAttribute\('data-ldd-no-translation','true'\)/);
  assert.match(view,/panel\.dataset\.annotationTestId=ctx\.test\.id/);
  assert.match(view,/window\.LDDTestAnnotations\?\.refresh\?\.\(\)/);
  assert.match(view,/sourceViewer\(test,panel\)/);
