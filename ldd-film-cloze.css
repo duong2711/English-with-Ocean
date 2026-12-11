@@ -1413,12 +1413,12 @@
    newline in the saved cue; no words or timestamps are generated or rewritten. */
 #tab-giai-tri .ldd-film-dialogue-line {
   display:block;
-  white-space:inherit;
+  white-space:pre-wrap;
 }
 #tab-giai-tri .ldd-film-dialogue-line + .ldd-film-dialogue-line {
   margin-top:.34em;
 }
-#tab-giai-trai .ldd-film-dialogue-line:empty {
+#tab-giai-tri .ldd-film-dialogue-line:empty {
   min-height:.55em;
 }
 #tab-giai-tri .ldd-film-caption-text {
