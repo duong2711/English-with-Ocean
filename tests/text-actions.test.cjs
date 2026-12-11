@@ -329,6 +329,22 @@ test('exam selection is double-click only, but double-click still offers all thr
  assert.deepEqual([...menu.matchAll(/data-action="([a-z]+)"/g)].map(m=>m[1]),['translate','highlight','note']);
 });
 
+test('exam toolbar requires an explicit double gesture; drag selection and single click are blocked at present()',()=>{
+ assert.match(actions,/function present\(data,allowExam=false\)/);
+ assert.match(actions,/if\(examSelection&&!allowExam\)\{hideMenu\(\);return;\}/);
+ assert.match(actions,/present\(data,true\)/);
+ assert.match(actions,/presentWordElement\(el\)[\s\S]*?isExamText\(el\)/);
+ assert.match(actions,/presentSelection\(\)[\s\S]*?!isExamText\(data\.range\?\.startContainer\)/);
+ assert.match(actions,/if\(isExamText\(e\.target\)\)\{hideMenu\(\);return;\}/);
+});
+test('learners restore their own annotations and teacher annotations on assigned custom tests',()=>{
+ assert.match(annotations,/async function loadCustomTestTeacherItems\(info,s\)/);
+ assert.match(annotations,/get_custom_test_teacher_annotations_for_student/);
+ assert.match(annotations,/if\(info\.prefix==='ctest'\)[\s\S]*?loadCustomTestTeacherItems\(info,s\)/);
+ assert.match(annotations,/s\.teacherItems=\(data\|\|\)\.filter\(entry=>!entry\.hidden_by_student\)/);
+ assert.ok(annotations.includes("mark.style.setProperty('background-color',color,'important')"));
+});
+
 test('saved student and teacher marks render as inline spans with persistent color and a note indicator',()=>{
  assert.match(annotations,/function clearSavedInlineMarks\(root\)/);
  assert.match(annotations,/function wrapSavedInlineRange\(root,start,end,entry\)/);
