@@ -15,7 +15,7 @@ async function install(page,kind){
   await page.setContent('<!doctype html><html><head><meta charset="utf-8"></head><body>'+
     '<main id="ctest-take-view">'+rootMarkup+'</main></body></html>');
   await page.addStyleTag({content:styles});
-  await page.addScriptTag({content:"window.LDDTestAnnotations={isTeacherReview:data=>!!data.range.commonAncestorContainer.parentElement?.closest('[data-ldd-teacher-review=\"true\"]')};"});
+  await page.addScriptTag({content:"window.LDDTestAnnotations={isTeacherReview:data=>!!data.range.commonAncestorContainer.parentElement?.closest('[data-ldd-teacher-review=\\"true\\"]')};"});
   await page.addScriptTag({content:actions});
   await page.waitForSelector('.ldd-text-action-menu');
 }
@@ -49,26 +49,31 @@ async function selectText(page){
       const text=page.locator('#exam-copy');
       const menu=page.locator('.ldd-text-action-menu');
 
-      // Selecting text: selectionchange must never open the test toolbar.
+      // Native text selection (the browser selectionchange event) opens all
+      // three actions for both learner and teacher exam views.
       await selectText(page);
-      await page.waitForTimeout(550);
-      assert.equal(await menu.isVisible(),false,kind+': drag selection must not open the toolbar');
-
-      // One click is inert, even if an old selection remains active.
-      await text.click();
-      assert.equal(await menu.isVisible(),false,kind+': single click must not open the toolbar');
-
-      // Only the explicit double-click opens the three actions.
-      await text.dblclick();
-      await menu.waitFor({state:'visible'});
-      assert.equal(await menu.locator('[data-action]').count(),3);
+      await menu.waitFor({state:'visible',timeout:1500});
+      assert.equal(await menu.locator('[data-action]').count(),3,kind+': selection opens three actions');
       assert.deepEqual(
         await menu.locator('[data-action]').evaluateAll(items=>items.map(item=>item.dataset.action)),
         ['translate','highlight','note']
       );
+
+      // A plain click after clearing the selection must not reopen the menu.
+      await page.evaluate(()=>window.getSelection()?.removeAllRanges());
+      await page.waitForTimeout(450);
+      assert.equal(await menu.isVisible(),false,kind+': cleared selection closes the toolbar');
+      await text.click({position:{x:4,y:10}});
+      await page.waitForTimeout(100);
+      assert.equal(await menu.isVisible(),false,kind+': single click stays inert');
+
+      // Double-click still selects a word and exposes the same three actions.
+      await text.dblclick({position:{x:50,y:10}});
+      await menu.waitFor({state:'visible',timeout:1500});
+      assert.equal(await menu.locator('[data-action]').count(),3);
       assert.deepEqual(errors,[]);
       await page.close();
-      console.log('PASS '+kind+' exam: selecting and single click stay closed; double-click opens exactly three actions.');
+      console.log('PASS '+kind+' exam: text selection and double-click show three actions; plain click stays closed.');
     }
 
     const mobile=await browser.newPage({
@@ -83,15 +88,17 @@ async function selectText(page){
     const menu=mobile.locator('.ldd-text-action-menu');
     await text.tap();
     assert.equal(await menu.isVisible(),false,'mobile single tap must not open the toolbar');
-    await text.tap();
+
+    // Simulate the native selection created by a long-press/drag on mobile.
+    await selectText(mobile);
     await menu.waitFor({state:'visible',timeout:1500});
     assert.equal(await menu.locator('[data-action]').count(),3);
     assert.deepEqual(mobileErrors,[]);
-    console.log('PASS mobile exam: one tap stays closed; two quick taps open exactly three actions.');
+    console.log('PASS mobile exam: long-press text selection opens all three actions; one tap stays closed.');
   }finally{
     await browser.close();
   }
 })().catch(error=>{
   console.error(error);
   process.exitCode=1;
-});
+})();
