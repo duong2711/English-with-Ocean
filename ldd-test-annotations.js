@@ -138,24 +138,90 @@
    }
    // Safe fallback: do not wrap question/answer DOM, which can invalidate controls.
  }
+ function clearSavedInlineMarks(root){
+   if(!root)return;
+   Array.from(root.querySelectorAll('.ldd-test-saved-inline-mark')).reverse().forEach(mark=>{
+     const parent=mark.parentNode;
+     if(!parent)return;
+     while(mark.firstChild)parent.insertBefore(mark.firstChild,mark);
+     mark.remove();
+   });
+   root.normalize?.();
+ }
+ function wrapSavedInlineRange(root,start,end,entry){
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   const pieces=[];
+   let node,offset=0;
+   while((node=walker.nextNode())){
+     const length=node.nodeValue.length,next=offset+length;
+     const from=Math.max(start,offset),to=Math.min(end,next);
+     if(to>from)pieces.push({node,from:from-offset,to:to-offset});
+     offset=next;
+   }
+   if(!pieces.length)return [];
+   const marks=new Array(pieces.length);
+   for(let i=pieces.length-1;i>=0;i--){
+     const piece=pieces[i];
+     let selected=piece.node;
+     if(piece.to<selected.nodeValue.length)selected.splitText(piece.to);
+     if(piece.from>0)selected=selected.splitText(piece.from);
+     const mark=document.createElement('span');
+     const author=entry.author==='teacher'?'teacher':'student';
+     mark.className='ldd-test-saved-inline-mark ldd-test-saved-inline-'+author+'-'+entry.kind;
+     mark.dataset.lddSavedAnnotationKind=entry.kind;
+     mark.dataset.lddSavedAnnotationAuthor=author;
+     if(entry.kind==='note'){
+       mark.title=author==='teacher'?'Ghi chú của giảng viên':'Ghi chú của học viên';
+       mark.setAttribute('aria-label',mark.title+'. Nhấn để xem nội dung.');
+     }
+     selected.parentNode.replaceChild(mark,selected);
+     mark.appendChild(selected);
+     marks[i]=mark;
+   }
+   if(entry.kind==='note'&&marks.length)marks[marks.length-1].classList.add('ldd-test-saved-inline-note-last');
+   return marks;
+ }
+ function renderSavedInlineMarks(info,s){
+   const entries=[
+     ...(s.items||[]).map(entry=>Object.assign({},entry,{author:'student'})),
+     ...(s.teacherItems||[]).map(entry=>Object.assign({},entry,{author:'teacher'}))
+   ].filter(entry=>entry&&entry.selected_text&&
+      (entry.kind==='highlight'||(entry.kind==='note'&&entry.note_text)));
+   const signature=hash(JSON.stringify(entries.map(entry=>[
+     entry.id,entry.author,entry.kind,entry.selected_text,entry.start_offset,entry.end_offset,entry.note_text||''
+   ])));
+   const previous=s.renderedMarkGroups||[];
+   const previousIsIntact=s.renderedMarkupSignature===signature&&previous.every(group=>
+     group.marks.length&&group.marks.every(mark=>mark.isConnected)&&
+     norm(group.marks.map(mark=>mark.textContent).join(''))===norm(group.entry.selected_text)
+   );
+   if(previousIsIntact)return;
+   clearSavedInlineMarks(info.root);
+   const prepared=[];
+   entries.forEach(entry=>{
+     const range=resolveRange(info.root,entry);
+     const loc=range&&anchors(info,range);
+     if(loc)prepared.push({entry,loc});
+   });
+   prepared.sort((a,b)=>b.loc.start-a.loc.start||b.loc.end-a.loc.end);
+   const groups=[];
+   prepared.forEach(item=>{
+     const marks=wrapSavedInlineRange(info.root,item.loc.start,item.loc.end,item.entry);
+     if(marks.length)groups.push({entry:item.entry,marks});
+   });
+   s.renderedMarkupSignature=signature;
+   s.renderedMarkGroups=groups;
+ }
  function draw(info){
    const s=state(info);
    if(!s||s.key!==info.key||currentRoot!==info.root)return;
-   const plain=[],noted=[],teacherPlain=[],teacherNoted=[];
-   for(const a of s.items){
-     const r=resolveRange(info.root,a);
-     if(!r)continue;
-     (a.kind==='note'?noted:plain).push(r);
-   }
-   for(const a of (s.teacherItems||[])){
-     const r=resolveRange(info.root,a);
-     if(!r)continue;
-     (a.kind==='note'?teacherNoted:teacherPlain).push(r);
-   }
-   setHighlights('ldd-test-saved-highlight',plain);
-   setHighlights('ldd-test-saved-note',noted);
-   setHighlights('ldd-teacher-review-highlight',teacherPlain);
-   setHighlights('ldd-teacher-review-note',teacherNoted);
+   // Keep the visual marks as real inline spans. This works even when the
+   // browser does not paint CSS Custom Highlights inside complex exam DOM.
+   setHighlights('ldd-test-saved-highlight',[]);
+   setHighlights('ldd-test-saved-note',[]);
+   setHighlights('ldd-teacher-review-highlight',[]);
+   setHighlights('ldd-teacher-review-note',[]);
+   renderSavedInlineMarks(info,s);
    updateNotesButton(info);
  }
  async function identity(){
@@ -219,13 +285,15 @@
  async function refresh(root,forceTeacherReload=false){
    const info=scope(root);
    if(!info){
-     if(currentRoot===root){currentRoot=null;
+     if(currentRoot===root){currentRoot=null;clearSavedInlineMarks(root);
        setHighlights('ldd-test-saved-highlight',[]);setHighlights('ldd-test-saved-note',[]);
        setHighlights('ldd-teacher-review-highlight',[]);setHighlights('ldd-teacher-review-note',[]);
      }
      return;
    }
    if(currentRoot!==root||state(info)?.key!==info.key){
+     if(currentRoot&&currentRoot!==root)clearSavedInlineMarks(currentRoot);
+     clearSavedInlineMarks(root);
      currentRoot=root;
      setHighlights('ldd-test-saved-highlight',[]);
      setHighlights('ldd-test-saved-note',[]);
