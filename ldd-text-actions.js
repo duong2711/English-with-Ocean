@@ -189,7 +189,7 @@
  }
  function present(data){
    if(!data)return;
-   // Exam passages respond to native mouse-drag and touch text-selection gestures:
+   // Exam text selection opens the shared toolbar after a native drag or touch-range gesture:
    // selecting text opens the shared three-action menu.
    setup();
    // A whole sentence, multiple paragraphs or even the entire news article
