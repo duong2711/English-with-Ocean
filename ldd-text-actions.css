@@ -22,6 +22,44 @@ mark.ldd-user-mark{background:rgba(255,197,41,.68);color:inherit;border-radius:2
 /* Keep native press-and-drag text handles available on phones. */
 #inside :is(.tappable-word,.ldd-exam-lookup-word),.ldd-comic-overlay .tappable-word{user-select:text;-webkit-user-select:text;touch-action:auto!important}
 
+/* Saved test annotations use real text spans for reliable rendering in every exam layout. */
+.ldd-test-saved-inline-mark{
+  display:inline;
+  padding:0 .035em;
+  border-radius:2px;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+.ldd-test-saved-inline-student-highlight{background-color:rgba(255,197,41,.72)!important;color:inherit}
+.ldd-test-saved-inline-student-note{
+  background-color:rgba(114,217,212,.54)!important;
+  color:inherit;
+  text-decoration:underline dotted #078883;
+  text-decoration-thickness:2px;
+  text-underline-offset:2px;
+}
+.ldd-test-saved-inline-teacher-highlight{
+  background-color:rgba(74,190,112,.48)!important;
+  color:inherit;
+  text-decoration:underline solid rgba(27,132,72,.78);
+  text-decoration-thickness:1px;
+  text-underline-offset:2px;
+}
+.ldd-test-saved-inline-teacher-note{
+  background-color:rgba(112,205,184,.42)!important;
+  color:inherit;
+  text-decoration:underline dotted #147a62;
+  text-decoration-thickness:2px;
+  text-underline-offset:2px;
+}
+.ldd-test-saved-inline-note-last::after{
+  content:" 📝";
+  display:inline;
+  font-size:.72em;
+  line-height:1;
+  vertical-align:super;
+  text-decoration:none;
+}
 /* Saved student annotations in assigned tests. */
 ::highlight(ldd-test-saved-highlight){background-color:rgba(255,197,41,.68);color:inherit}
 ::highlight(ldd-test-saved-note){background-color:rgba(114,217,212,.5);text-decoration:underline dotted #078883;text-decoration-thickness:2px;text-underline-offset:2px;color:inherit}
