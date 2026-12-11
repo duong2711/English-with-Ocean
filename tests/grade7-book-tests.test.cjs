@@ -37,7 +37,7 @@ test('assets for exam, two-action menu and persisted annotations are cache-versi
   assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
   assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-discovery-swipe-arrows5/);
-  assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-fade-up-15s3'\)/);
+  assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-inline-controls1'\)/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{
   assert.equal(book.units.length,12);
