@@ -41,7 +41,9 @@ test('The home recommendation carousel rotates News, Podcast and IPA every 15 se
   assert.match(mascot, /function ociAnimatedParts\(\)/);
   assert.match(mascot, /parts\.forEach\(function \(part\) \{\s*part\.classList\.remove\('is-oci-entering', 'is-oci-visible'\);\s*part\.classList\.add\('is-oci-leaving'\);/);
   assert.match(mascotCss, /\.ldd-oci-preview-art\.is-oci-leaving[\s\S]*?translateY\(14px\)/);
-  assert.match(mascotCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls\s*\{[\s\S]*?width: calc\(66\.667% - 12px\)/);
+  assert.match(mascotCss, /\.ldd-oci-preview-copy\s*\{[\s\S]*?padding-right: 34%/);
+  assert.match(mascotCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot\s*\{[\s\S]*?position: absolute!important/);
+  assert.match(mascotCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls\s*\{[\s\S]*?width: 100%!important/);
   assert.match(mascotCss, /\.ldd-oci-name\.is-oci-entering\.is-oci-visible[\s\S]*?translateY\(0\)/);
   assert.match(mascotCss, /@media \(max-width: 600px\)[\s\S]*?\.ldd-oci-preview-copy > \.ldd-oci-controls/);
   assert.match(mascot, /if \(document\.hidden \|\| !nodes \|\| !nodes\.preview\) return false/);
@@ -80,7 +82,7 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-inline-controls1/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-controls-in-copy2/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-inline-controls1/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-inline-controls1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-inline-controls1'\)/);
