@@ -211,14 +211,14 @@ test('saved highlights are removed from user-owned storage without deleting note
  assert.match(annotations,/window\.LDDTestAnnotations=\{highlight,isHighlighted,highlightStatus,note,openNoteAtPoint,teacherHighlightAtPoint,teacherHighlight,teacherNote,isTeacherReview:data=>!!teacherReviewScope\(data\),renderTeacherInline,refresh:/);
 });
 
-test('test text toolbar is double-click only; one click and selectionchange do not open it',()=>{
+test('test text toolbar opens after native text selection, while a plain single click stays inert',()=>{
  assert.match(actions,/const EXAM_ACTION_ROOT=/);
  assert.match(actions,/function examActionRoot\(node\)/);
  assert.match(actions,/function isExamText\(node\)/);
+ assert.match(actions,/document\.addEventListener\('selectionchange',function\(\)/);
+ assert.match(actions,/function handleSelection\(\)[\s\S]*?if\(data\)present\(data\)/);
  assert.match(actions,/document\.addEventListener\('dblclick',function\(e\)/);
- assert.match(actions,/if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data,true\)/);
- assert.match(actions,/if\(data&&!isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
- assert.match(actions,/if\(isExamText\(selection\.range\?\.startContainer\)\)\{hideMenu\(\);return;\}/);
+ assert.match(actions,/if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
 });
 
 test('the toolbar only runs on dictionary-enabled learning text and designated test text, never folder cards or general UI',()=>{
@@ -325,22 +325,22 @@ test('persisted student and teacher test marks use supported CSS Custom Highligh
 });
 
 
-test('exam selection is double-click only, but double-click still offers all three actions',()=>{
+test('exam text selection and double-click both expose the three shared actions',()=>{
  assert.match(actions,/const EXAM_ACTION_ROOT=[^;]*ldd-exam-lookup-root/);
- assert.match(actions,/if\(data&&!isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
- assert.match(actions,/document\.addEventListener\('dblclick',[\s\S]*?if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data,true\)/);
+ assert.match(actions,/function handleSelection\(\)[\s\S]*?if\(data\)present\(data\)/);
+ assert.match(actions,/document\.addEventListener\('dblclick',[\s\S]*?if\(data&&isExamText\(data\.range\?\.startContainer\)\)present\(data\)/);
  assert.match(actions,/lastExamTap&&tap\.time-lastExamTap\.time<=450/);
  assert.match(lookup,/if \(el\.closest\('\.ldd-exam-lookup-root'\)\) return/);
  const menu=actions.match(/menu\.innerHTML='([^']*)'/)?.[1]||'';
  assert.deepEqual([...menu.matchAll(/data-action="([a-z]+)"/g)].map(m=>m[1]),['translate','highlight','note']);
 });
 
-test('exam toolbar requires an explicit double gesture; drag selection and single click are blocked at present()',()=>{
- assert.match(actions,/function present\(data,allowExam=false\)/);
- assert.match(actions,/if\(examSelection&&!allowExam\)\{hideMenu\(\);return;\}/);
- assert.match(actions,/present\(data,true\)/);
+test('exam toolbar allows deliberate text selections but does not open from ordinary clicks',()=>{
+ assert.match(actions,/function present\(data\)/);
+ assert.doesNotMatch(actions,/examSelection&&!allowExam/);
+ assert.match(actions,/function handleSelection\(\)[\s\S]*?if\(data\)present\(data\)/);
  assert.match(actions,/presentWordElement\(el\)[\s\S]*?isExamText\(el\)/);
- assert.match(actions,/presentSelection\(\)[\s\S]*?!isExamText\(data\.range\?\.startContainer\)/);
+ assert.match(actions,/presentSelection\(\)[\s\S]*?if\(data\)\{present\(data\);return true;\}/);
  assert.match(actions,/if\(isExamText\(e\.target\)\)\{hideMenu\(\);return;\}/);
 });
 test('learners restore their own annotations and teacher annotations on assigned custom tests',()=>{
