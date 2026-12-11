@@ -25,7 +25,7 @@ test('school-exam folder opens 12 grade-seven units without replacing private ex
   assert.match(view,/const matches=library\.tests\.filter\(t=>t\.unit===n&&t\.verified\)/);
   assert.match(css,/#ldd-school-exams-panel/);
 });
-test('assets for exam, two-action menu and persisted annotations are cache-versioned',()=>{
+test('assets for exam, three-action double-click menu and persisted annotations are cache-versioned',()=>{
   assert.match(boot,/ldd-grade7-book-tests-data\.js\?v=20261124-mlh7-1/);
   assert.match(boot,/ldd-grade7-book-tests-unit2\.js\?v=20261124-mlh7-1/);
   assert.match(boot,/ldd-grade7-book-tests-source-links\.js\?v=20261124-mlh7-full1/);
@@ -170,7 +170,7 @@ test('scanned original is lazy-loaded, OCR is labelled and student annotations r
  assert.match(view,/new Blob\(\[bytes\],\{type:'application\/pdf'\}\)/);
  assert.match(view,/test\.pdfAsset\+'\?v=20261124-mlh7-original1'/);
  assert.match(view,/function addSelectableStudyText\(test,content\)/);
- assert.match(view,/Văn bản để Dịch \\/ Highlight \\/ Ghi chú/);
+ assert.match(view,/Văn bản để Dịch \/ Highlight \/ Ghi chú/);
  assert.match(view,/Văn bản này được nhận dạng từ bản scan/);
  assert.doesNotMatch(view,/content\.setAttribute\('data-ldd-no-translation','true'\)/);
  assert.match(view,/panel\.dataset\.annotationTestId=ctx\.test\.id/);
