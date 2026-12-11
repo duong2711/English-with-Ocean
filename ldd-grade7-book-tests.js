@@ -312,16 +312,34 @@ function boot(){
       q.options.forEach((opt,n)=>drawChoice(group,ctx,key,q,opt,n,sec.underlines?.[i]));
       field.append(group);
     }else if(q.type==='match'){
-      const select=el('select','ldd-mlh7-select');
-      const first=el('option','','— Chọn đáp án —');first.value='';select.append(first);
-      sec.choices.forEach((value,j)=>{
-        const o=el('option','',letters[j]+'. '+value);o.value=letters[j];select.append(o);
-      });
-      select.value=ctx.answers[key]||'';select.disabled=ctx.submitted;
-      select.addEventListener('change',()=>{
-        ctx._choice=true;changeAnswer(ctx,key,select.value);
-      });
-      field.append(select);
+      const matchingOptions=(sec.choices||[]).map((value,j)=>({
+        value:letters[j],label:letters[j]+'. '+value
+      }));
+      if(window.LDDExamMatching&&typeof window.LDDExamMatching.createPicker==='function'){
+        const picker=window.LDDExamMatching.createPicker({
+          value:ctx.answers[key]||'',
+          options:matchingOptions,
+          placeholder:'— Chọn đáp án —',
+          disabled:ctx.submitted,
+          ariaLabel:'Câu '+(i+1)+' trong bài Matching',
+          onChange:selected=>{
+            ctx._choice=true;
+            changeAnswer(ctx,key,selected);
+          }
+        });
+        field.append(picker.element);
+      }else{
+        const select=el('select','ldd-mlh7-select');
+        const first=el('option','','— Chọn đáp án —');first.value='';select.append(first);
+        sec.choices.forEach((value,j)=>{
+          const o=el('option','',letters[j]+'. '+value);o.value=letters[j];select.append(o);
+        });
+        select.value=ctx.answers[key]||'';select.disabled=ctx.submitted;
+        select.addEventListener('change',()=>{
+          ctx._choice=true;changeAnswer(ctx,key,select.value);
+        });
+        field.append(select);
+      }
     }else{
       const input=el('textarea','ldd-mlh7-answer');
       input.rows=2;input.placeholder='Nhập câu trả lời…';
@@ -503,6 +521,8 @@ function boot(){
         const legend=el('div','ldd-mlh7-match-choices');
         sec.choices.forEach((text,n)=>legend.append(el('div','',letters[n]+'. '+text)));
         section.append(legend);
+        section.append(el('p','ldd-exam-match-hint',
+          'Nhấp 1 lần vào ô câu hỏi để chọn; nhấp 2 lần để mở các đáp án.'));
       }
       sec.questions.forEach((q,i)=>section.append(renderQuestion(sec,q,i,ctx)));
       content.append(section);
