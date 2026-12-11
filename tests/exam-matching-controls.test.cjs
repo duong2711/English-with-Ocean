@@ -65,5 +65,5 @@ test('the shared helper and stylesheet load before the exam renderers',()=>{
   assert.match(site,/ldd-exam-matching\.css\?v=20261211-exam-shared-ui2/);
   assert.match(site,/ldd-exam-matching\.js\?v=20261211-exam-shared-ui2/);
   assert.ok(site.indexOf('<script src="ldd-exam-matching.js')<site.indexOf('<script src="scriptphonetics.js'));
-  assert.match(loader,/ldd-grade7-book-tests\.js\?v=20261212-exam-dblclick-actions2/);
+  assert.match(loader,/ldd-grade7-book-tests\.js\?v=20261124-mlh7-full1/);
 });
