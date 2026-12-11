@@ -83,7 +83,7 @@ test('no-lookup tests remain excluded, and phrase translation never invokes pron
 test('shared collocations render in existing vocabulary category and assets load globally',()=>{
  assert.match(grammar,/from\('collocation_bank'\)/);
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-selection-actions1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-selection-actions2/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-visuals-guard5/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard5/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
@@ -275,7 +275,7 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/teacherNote\(snapshot\)/);
  assert.match(actions,/🟢 Highlight xanh/);
  assert.match(actions,/📝 Ghi chú GV/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-selection-actions1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-selection-actions2/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-visuals-guard5/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
