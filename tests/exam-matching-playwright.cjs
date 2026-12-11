@@ -85,6 +85,8 @@ async function installFixture(page){
     // Selecting another question moves the active highlight and closes any open menu.
     await firstTrigger.dblclick();
     assert.equal(await firstMenu.isVisible(),true);
+    await page.locator('body').click({position:{x:1,y:1}});
+    assert.equal(await firstMenu.isVisible(),false);
     await second.locator('.ldd-exam-match-trigger').click();
     assert(await second.evaluate(el=>el.classList.contains('is-active')));
     assert.equal(await first.evaluate(el=>el.classList.contains('is-active')),false);
