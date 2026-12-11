@@ -28,15 +28,15 @@ test('school-exam folder opens 12 grade-seven units without replacing private ex
 test('assets for exam, three-action double-click menu and persisted annotations are cache-versioned',()=>{
   assert.match(boot,/ldd-grade7-book-tests-data\.js\?v=20261124-mlh7-1/);
   assert.match(boot,/ldd-grade7-book-tests-unit2\.js\?v=20261124-mlh7-1/);
-  assert.match(boot,/ldd-grade7-book-tests-source-links\.js\?v=20261212-test-doubleclick-guidance1/);
+  assert.match(boot,/ldd-grade7-book-tests-source-links\.js\?v=20261124-mlh7-full1/);
   for(let unit=3;unit<=12;unit++)
     assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-test-doubleclick-guidance1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
-  assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-doubleclick-guidance1/);
+  assert.match(boot,/ldd-text-actions\.js\?v=20261212-exam-doubleclick1/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261212-exam-inline-marks2/);
-  assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets2/);
+  assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets3/);
   assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{
