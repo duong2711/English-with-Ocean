@@ -41,20 +41,29 @@ test('Grade 7 matching uses the same picker and keeps answer persistence intact'
   assert.match(renderer,/ctx\.answers\[key\]/);
 });
 
-test('exam matching visual tokens cover CTEST, IELTS and Grade 7 surfaces',()=>{
+test('exam cards, answer options and matching panels share one visual language',()=>{
   for(const selector of [
     '.ctest-match-take-wrap',
     '.ctest-match-take-item',
     '.irt-view-matching-bank',
     '.irt-view-matching-question',
     '#ldd-school-exams-panel .ldd-mlh7-match-choices',
-    '#ldd-school-exams-panel .ldd-mlh7-question:has(.ldd-exam-match-picker)'
-  ]) assert.ok(css.includes(selector),'Missing shared matching style: '+selector);
+    '#ldd-school-exams-panel .ldd-mlh7-question:has(.ldd-exam-match-picker)',
+    '.ctest-take-qblock',
+    '.ilt-view-mcq',
+    '.irt-view-mcq',
+    '#ldd-school-exams-panel .ldd-mlh7-question',
+    '.ctest-take-option-label',
+    '.ilt-mcq-option',
+    '.irt-mcq-option',
+    '#ldd-school-exams-panel .ldd-mlh7-option'
+  ]) assert.ok(css.includes(selector),'Missing shared exam UI style: '+selector);
+  assert.match(css,/\.ldd-mlh7-options\s*\{[\s\S]*?flex-direction: column !important/);
 });
 
 test('the shared helper and stylesheet load before the exam renderers',()=>{
-  assert.match(site,/ldd-exam-matching\.css\?v=20261211-matching-ui1/);
-  assert.match(site,/ldd-exam-matching\.js\?v=20261211-matching-ui1/);
+  assert.match(site,/ldd-exam-matching\.css\?v=20261211-exam-shared-ui2/);
+  assert.match(site,/ldd-exam-matching\.js\?v=20261211-exam-shared-ui2/);
   assert.ok(site.indexOf('<script src="ldd-exam-matching.js')<site.indexOf('<script src="scriptphonetics.js'));
   assert.match(loader,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
 });
