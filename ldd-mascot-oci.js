@@ -195,8 +195,9 @@
         next.addEventListener('click',function(){void showNext();});
         primary.addEventListener('click',function(){void openCurrent();});
         controls.append(primary,next);
-        // Keep the original DOM/layout: image and copy share their two-column
-        // preview; the action buttons remain a sibling in the original row.
+        // Keep both actions in the copy column, directly below its summary.
+        // Mobile CSS moves their grid area below the image-and-text preview without
+        // reparenting nodes or changing the desktop DOM structure.
         details.append(heading,headline,summary,controls);
         previewContent.append(artHost,details);
         wrap.append(previewContent);
