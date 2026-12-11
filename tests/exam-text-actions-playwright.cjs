@@ -15,7 +15,7 @@ async function install(page,kind){
   await page.setContent('<!doctype html><html><head><meta charset="utf-8"></head><body>'+
     '<main id="ctest-take-view">'+rootMarkup+'</main></body></html>');
   await page.addStyleTag({content:styles});
-  await page.addScriptTag({content:"window.LDDTestAnnotations={isTeacherReview:data=>!!data.range.commonAncestorContainer.parentElement?.closest('[data-ldd-teacher-review=\\"true\\"]')};"});
+  await page.addScriptTag({content:"window.LDDTestAnnotations={isTeacherReview:data=>!!data.range.commonAncestorContainer.parentElement?.closest('[data-ldd-teacher-review]')};"});
   await page.addScriptTag({content:actions});
   await page.waitForSelector('.ldd-text-action-menu');
 }
