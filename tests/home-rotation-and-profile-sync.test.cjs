@@ -30,7 +30,7 @@ test('Home discovery supports two-way swipe and a functional arrow, with no bott
   assert.match(todayCss, /\.ldd-home-discovery-arrow:hover[\s\S]*?transform: translateX\(3px\)/);
 });
 
-test('The home recommendation carousel keeps both actions directly below the copy in the original layout', () => {
+test('The home recommendation carousel keeps actions under copy on desktop and below image plus text on mobile', () => {
   assert.ok(mascot.includes("}, 15000);"));
   assert.ok(mascot.includes("prepareOciPreviewExit(seq)"));
   assert.ok(mascot.includes("details.append(heading,headline,summary,controls)"));
@@ -45,6 +45,14 @@ test('The home recommendation carousel keeps both actions directly below the cop
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
   assert.ok(!fadeCss.includes(".ldd-oci-controls.is-oci-leaving"));
   assert.ok(!fadeCss.includes(".ldd-oci-controls.is-oci-entering"));
+  const mobileCss = mascotCss.slice(mascotCss.lastIndexOf("/* Mobile layout: image and text stay on the top row"));
+  assert.ok(mobileCss.includes("@media (max-width: 600px)"));
+  assert.ok(mobileCss.includes("display: contents !important"));
+  assert.ok(mobileCss.includes('"art name"'));
+  assert.ok(mobileCss.includes('"art headline"'));
+  assert.ok(mobileCss.includes('"art summary"'));
+  assert.ok(mobileCss.includes('"controls controls"'));
+  assert.ok(mobileCss.includes("grid-area: controls !important"));
   assert.ok(mascot.includes("if (document.hidden || !nodes || !nodes.preview) return false"));
   assert.ok(mascot.includes("nodes.preview.matches && nodes.preview.matches(':hover')"));
   assert.ok(mascot.includes("nodes.preview.contains(document.activeElement)"));
@@ -81,10 +89,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-original-layout-fadeonly3/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly3/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-original-layout-fadeonly3/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly3'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-mobile-button-row1/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-mobile-button-row1/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
 });
 
 
