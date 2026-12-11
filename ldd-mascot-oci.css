@@ -486,3 +486,73 @@
     overflow-wrap: anywhere!important;
   }
 }
+
+
+/* Mobile layout: image and text stay on the top row; action buttons move
+   together into a full-width grid row underneath both. The DOM remains intact. */
+@media (max-width: 600px) {
+  #tab-trang-chu .ldd-oci-preview-content {
+    display: grid !important;
+    grid-template-columns: minmax(84px, 28%) minmax(0, 1fr) !important;
+    grid-template-areas:
+      "art name"
+      "art headline"
+      "art summary"
+      "controls controls";
+    column-gap: 10px !important;
+    row-gap: 7px !important;
+    align-items: stretch;
+  }
+
+  /* Flatten the copy wrapper only at the mobile breakpoint so its children
+     participate in the preview grid; desktop retains its normal copy column. */
+  #tab-trang-chu .ldd-oci-preview-copy {
+    display: contents !important;
+  }
+
+  #tab-trang-chu .ldd-oci-preview-art {
+    grid-area: art !important;
+    height: auto !important;
+    min-height: 120px;
+    align-self: stretch;
+  }
+
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-name {
+    grid-area: name !important;
+    min-width: 0;
+  }
+
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-headline {
+    grid-area: headline !important;
+    min-width: 0;
+  }
+
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-tip {
+    grid-area: summary !important;
+    min-width: 0;
+  }
+
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
+    grid-area: controls !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: stretch;
+    width: 100% !important;
+    min-width: 0;
+    max-width: 100% !important;
+    gap: 8px !important;
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls > button {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
