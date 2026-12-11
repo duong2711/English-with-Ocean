@@ -520,7 +520,8 @@ test('Vietnamese film gloss highlights only explicitly aligned blanks and opens 
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /Array\.isArray\(cue\.translation_focus\)/);
   assert.match(exercise, /const targets = blanksIn\(cue\.text\);/);
-  assert.match(exercise, /indexOf\(needle\.toLocaleLowerCase\('vi'\)\)/);
+  assert.match(exercise, /const findAvailableTranslationFocus = \(needle, fromIndex\)/);
+  assert.match(exercise, /lowerViText\.indexOf\(needle, fromIndex\)/);
   assert.match(exercise, /button\(viText\.slice\(start,end\),'ldd-vi-cloze-focus'\)/);
   assert.match(exercise, /window\.LDDTextActions\.explainVietnamese\(viText\.slice\(start,end\), viText\)/);
   assert.match(js, /function decodeViFocus\(line, english\)/);
