@@ -842,6 +842,8 @@ test('teachers can save per-video card skipping and translation visibility setti
 test('Vietnamese phrases corresponding to English cloze blanks are bold and legacy lessons can be aligned', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /button\(viText\.slice\(start,end\),'ldd-vi-cloze-focus'\)/);
+  assert.match(exercise, /const findAvailableTranslationFocus = \(needle, fromIndex\)/);
+  assert.match(exercise, /nextSearchOffset = first \+ needle\.length/);
   assert.match(css, /\.ldd-film-caption-translation \.ldd-vi-cloze-focus\s*\{[^}]*font-weight:800;/s);
   assert.match(js, /const alignViFocusButton = button\('Căn nghĩa Việt để in đậm từ bị đục lỗ'/);
   assert.match(js, /await fillMissingViFocus\(sourceCues\.map\(cue => \(\{ \.\.\.cue \}\)\)\)/);
