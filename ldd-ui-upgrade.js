@@ -117,7 +117,7 @@
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261205-youtube-podcast1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1');
-        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261211-oci-inline-controls1');
+        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261211-oci-controls-in-copy2');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261201-shared-leaderboard-looks1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1');
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3');
