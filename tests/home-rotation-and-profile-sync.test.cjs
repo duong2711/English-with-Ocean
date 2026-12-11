@@ -30,18 +30,19 @@ test('Home discovery supports two-way swipe and a functional arrow, with no bott
   assert.match(todayCss, /\.ldd-home-discovery-arrow:hover[\s\S]*?transform: translateX\(3px\)/);
 });
 
-test('The home recommendation carousel adds fades without changing the original OCI layout', () => {
+test('The home recommendation carousel keeps both actions directly below the copy in the original layout', () => {
   assert.ok(mascot.includes("}, 15000);"));
   assert.ok(mascot.includes("prepareOciPreviewExit(seq)"));
-  assert.ok(mascot.includes("details.append(heading,headline,summary)"));
+  assert.ok(mascot.includes("details.append(heading,headline,summary,controls)"));
   assert.ok(mascot.includes("previewContent.append(artHost,details)"));
-  assert.ok(mascot.includes("wrap.append(previewContent,controls)"));
+  assert.ok(mascot.includes("wrap.append(previewContent)"));
+  assert.ok(!mascot.includes("wrap.append(previewContent,controls)"));
   assert.ok(!mascot.includes("const target=compact.matches?wrap:details"));
   assert.ok(mascot.includes("function ociAnimatedParts()"));
   assert.ok(mascot.includes("return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary]"));
-  assert.ok(mascotCss.includes(".ldd-oci-preview-art.is-oci-leaving"));
-  assert.ok(mascotCss.includes(".ldd-oci-tip.is-oci-entering.is-oci-visible"));
-  const fadeCss = mascotCss.slice(mascotCss.indexOf("Fade only the original preview content"));
+  assert.ok(mascotCss.includes(".ldd-oci-preview-copy > .ldd-oci-controls"));
+  const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
+  assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
   assert.ok(!fadeCss.includes(".ldd-oci-controls"));
   assert.ok(mascot.includes("if (document.hidden || !nodes || !nodes.preview) return false"));
   assert.ok(mascot.includes("nodes.preview.matches && nodes.preview.matches(':hover')"));
