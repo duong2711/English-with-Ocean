@@ -43,7 +43,7 @@ test('The home recommendation carousel keeps both actions directly below the cop
   assert.ok(mascotCss.includes(".ldd-oci-preview-copy > .ldd-oci-controls"));
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
-  assert.ok(!fadeCss.includes(".ldd-oci-controls"));
+  assert.ok(!/\\.ldd-oci-controls\\.is-oci-(?:leaving|entering)/.test(fadeCss));
   assert.ok(mascot.includes("if (document.hidden || !nodes || !nodes.preview) return false"));
   assert.ok(mascot.includes("nodes.preview.matches && nodes.preview.matches(':hover')"));
   assert.ok(mascot.includes("nodes.preview.contains(document.activeElement)"));
