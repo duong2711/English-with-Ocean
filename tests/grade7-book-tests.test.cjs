@@ -229,7 +229,7 @@ test('matching questions use the shared single-click select and double-click opt
   assert.match(page,/ldd-exam-matching\.js\?v=20261211-matching-ui1/);
   assert.ok(page.indexOf('<script src="ldd-exam-matching.js')<page.indexOf('<script src="scriptphonetics.js'));
   assert.match(view,/window\.LDDExamMatching&&typeof window\.LDDExamMatching\.createPicker==='function'/);
-  assert.match(view,/onChange:selected=>\{ctx\._choice=true;changeAnswer\(ctx,key,selected\);\}/);
+  assert.match(view,/onChange:selected=>\{\s*ctx\._choice=true;\s*changeAnswer\(ctx,key,selected\);/);
   assert.match(view,/Nhấp 1 lần vào ô câu hỏi để chọn; nhấp 2 lần để mở các đáp án/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
 });
