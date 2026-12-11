@@ -3335,3 +3335,105 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
 
 /* All discovery navigation and asset-loader regression fixtures now target this build. */
 
+
+
+/* Mobile discovery carousel: override the former three-column card layout.
+   The current DOM is .card > .open(thumb + copy) + .arrow, not
+   .card > thumb + copy + arrow. Keep the two actual children in two columns. */
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-card,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 34px !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+}
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-open {
+    display: grid !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    grid-template-columns: minmax(76px, 34%) minmax(0, 1fr) !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-thumb,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-thumb {
+    display: grid !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 9 !important;
+    box-sizing: border-box !important;
+}
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-copy {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto !important;
+    justify-content: stretch !important;
+    justify-items: stretch !important;
+    align-items: start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+}
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-title,
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-description,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-title,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-description {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    text-align: left !important;
+}
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-arrow,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-arrow {
+    display: grid !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    justify-self: center !important;
+    width: 32px !important;
+    min-width: 32px !important;
+    max-width: 32px !important;
+    height: 42px !important;
+    box-sizing: border-box !important;
+    flex: 0 0 32px !important;
+}
+@media (min-width: 671px) {
+    #tab-trang-chu .ldd-today-shell .ldd-home-discovery-open,
+    body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-open {
+        grid-template-columns: minmax(90px, 38%) minmax(0, 1fr) !important;
+    }
+}
+@container ldd-today (max-width: 360px) {
+    #tab-trang-chu .ldd-today-shell .ldd-home-discovery-card,
+    body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-card {
+        grid-template-columns: minmax(0, 1fr) 32px !important;
+        gap: 6px !important;
+    }
+    #tab-trang-chu .ldd-today-shell .ldd-home-discovery-open,
+    body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-open {
+        grid-template-columns: minmax(72px, 32%) minmax(0, 1fr) !important;
+        gap: 6px !important;
+    }
+}
