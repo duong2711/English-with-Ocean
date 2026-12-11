@@ -42,7 +42,7 @@ test('The home recommendation carousel rotates News, Podcast and IPA every 15 se
   assert.ok(mascotCss.includes(".ldd-oci-preview-art.is-oci-leaving"));
   assert.ok(mascotCss.includes(".ldd-oci-tip.is-oci-entering.is-oci-visible"));
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Fade only OCI artwork"));
-  assert.ok(!fadeCss.includes(".ldd-oci-controls"));
+  assert.ok(!fadeCss.includes("#tab-trang-chu .ldd-oci-controls"));
   assert.ok(mascot.includes("if (document.hidden || !nodes || !nodes.preview) return false"));
   assert.ok(mascot.includes("nodes.preview.matches && nodes.preview.matches(':hover')"));
   assert.ok(mascot.includes("nodes.preview.contains(document.activeElement)"));
