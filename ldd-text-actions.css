@@ -12,7 +12,7 @@
 .ldd-text-action-dialog .ldd-phrase-definition{font-size:17px;margin:8px 0}
 .ldd-text-action-dialog .ldd-phrase-note{font-size:13px;color:#546278;margin:12px 0 0}
 .ldd-text-action-dialog .ldd-phrase-close{float:right;display:grid;place-items:center;border:0;border-radius:8px;width:34px;height:34px;font-size:22px;background:#edf2fa;color:#1c2940;cursor:pointer}
-::highlight(ldd-learning-highlight){background:rgba(255,197,41,.68);color:inherit}
+::highlight(ldd-learning-highlight){background-color:rgba(255,197,41,.68);color:inherit}
 mark.ldd-user-mark{background:rgba(255,197,41,.68);color:inherit;border-radius:2px;padding:0}
 .ldd-vi-cloze-focus{font:inherit;font-weight:800;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;border:0;background:transparent;padding:0}
 .ldd-vi-cloze-focus:focus-visible{outline:2px solid #2580ed;outline-offset:2px}
