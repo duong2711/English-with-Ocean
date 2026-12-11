@@ -23284,7 +23284,7 @@ function toggleCompletion(symbolElement) {
                     'Không tải được mô-đun highlight/ghi chú. Hãy kiểm tra phiên bản JavaScript của trang.', true);
             }
         }
-        resultSectionsEl.prepend(LDDTestSkills.report(ctx.skillRows, 'Kết quả theo điểm kiến thức'));
+        // Skill-based summary intentionally omitted from student result screens.
     }
 
     // Chuyển sang mục khác trong ứng dụng (vd "Từ vựng", "Ngữ pháp"...) khi đang
