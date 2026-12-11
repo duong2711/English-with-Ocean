@@ -55,6 +55,6 @@ test('exam matching visual tokens cover CTEST, IELTS and Grade 7 surfaces',()=>{
 test('the shared helper and stylesheet load before the exam renderers',()=>{
   assert.match(site,/ldd-exam-matching\.css\?v=20261211-matching-ui1/);
   assert.match(site,/ldd-exam-matching\.js\?v=20261211-matching-ui1/);
-  assert.ok(site.indexOf('ldd-exam-matching.js')<site.indexOf('scriptphonetics.js'));
+  assert.ok(site.indexOf('<script src="ldd-exam-matching.js')<site.indexOf('<script src="scriptphonetics.js'));
   assert.match(loader,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
 });
