@@ -187,12 +187,10 @@
    menu.style.left=left+'px';
    menu.style.top=Math.min(Math.max(8,window.innerHeight-menu.offsetHeight-8),Math.max(8,top))+'px';
  }
- function present(data,allowExam=false){
+ function present(data){
    if(!data)return;
-   const examSelection=isExamText(data.range?.startContainer)||isExamText(data.range?.endContainer);
-   // Hard guard: dragging/selecting text and single clicks never expose the
-   // three-action menu inside a test. Only the explicit double gesture may.
-   if(examSelection&&!allowExam){hideMenu();return;}
+   // Exam passages use the same native text-selection gesture as readers:
+   // selecting text opens the shared three-action menu.
    setup();
    // A whole sentence, multiple paragraphs or even the entire news article
    // must retain all three actions (not just short dictionary phrases).
@@ -233,9 +231,9 @@
  }
  function handleSelection(){
    const data=selectionData();
-   // Test text actions are intentionally double-click only. Do not let the
-   // native selectionchange/pointerup events open the toolbar after one click.
-   if(data&&!isExamText(data.range?.startContainer))present(data);
+   // A non-collapsed native selection (mouse drag or touch text selection)
+   // opens the toolbar in tests and other learning passages alike.
+   if(data)present(data);
  }
  function rangesOverlap(a,b){
    try{
@@ -461,7 +459,7 @@
    present({text,range,partial:false,context:contextOf(el),source:sourceOf(el)});
    return true;
  }
- function presentSelection(){const data=selectionData();if(data&&!isExamText(data.range?.startContainer)){present(data);return true;}return false;}
+ function presentSelection(){const data=selectionData();if(data){present(data);return true;}return false;}
  async function explainVietnamese(term,context){
    const phrase=normalize(term);
    if(!phrase||phrase.length>100)return showToast('Chưa xác định được nghĩa cần giải thích.');
@@ -543,9 +541,6 @@
        return;
      }
      if(selection){
-       // Exam text waits for the dedicated dblclick handler below. Other
-       // reading surfaces keep their established selection behavior.
-       if(isExamText(selection.range?.startContainer)){hideMenu();return;}
        e.preventDefault();e.stopImmediatePropagation();
        present(selection);return;
      }
@@ -563,7 +558,7 @@
    document.addEventListener('dblclick',function(e){
      if(!isExamText(e.target)||blocked(e.target)||inNonStudyUI(e.target))return;
      const data=selectionData()||wordAtPoint(e);
-     if(data&&isExamText(data.range?.startContainer))present(data,true);
+     if(data&&isExamText(data.range?.startContainer))present(data);
    },true);
    document.addEventListener('selectionchange',function(){
      clearTimeout(selectionTimer);
@@ -582,7 +577,7 @@
            // under the finger when the browser has not created a text range.
            setTimeout(()=>{
              const data=selectionData()||wordAtPoint({clientX:tap.x,clientY:tap.y});
-             if(data&&isExamText(data.range?.startContainer))present(data,true);
+             if(data&&isExamText(data.range?.startContainer))present(data);
            },80);
          }else lastExamTap=tap;
        }else lastExamTap=null;
