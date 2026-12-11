@@ -34,6 +34,30 @@ async function selectText(page){
   });
 }
 
+async function dragSelectText(page){
+  const points=await page.locator('#exam-copy').evaluate(el=>{
+    const node=el.firstChild;
+    const start=node.nodeValue.indexOf('quick');
+    const end=node.nodeValue.indexOf('fox')+3;
+    const first=document.createRange();
+    first.setStart(node,start);
+    first.setEnd(node,start+1);
+    const last=document.createRange();
+    last.setStart(node,end-1);
+    last.setEnd(node,end);
+    const a=first.getBoundingClientRect();
+    const b=last.getBoundingClientRect();
+    return {
+      x1:a.left+1,y1:a.top+a.height/2,
+      x2:b.right-1,y2:b.top+b.height/2
+    };
+  });
+  await page.mouse.move(points.x1,points.y1);
+  await page.mouse.down();
+  await page.mouse.move(points.x2,points.y2,{steps:12});
+  await page.mouse.up();
+}
+
 (async()=>{
   const browser=await chromium.launch({
     executablePath:process.env.EXAM_BROWSER_PATH||undefined,
@@ -51,7 +75,7 @@ async function selectText(page){
 
       // Native text selection (the browser selectionchange event) opens all
       // three actions for both learner and teacher exam views.
-      await selectText(page);
+      await dragSelectText(page);
       await menu.waitFor({state:'visible',timeout:1500});
       assert.equal(await menu.locator('[data-action]').count(),3,kind+': selection opens three actions');
       assert.deepEqual(
