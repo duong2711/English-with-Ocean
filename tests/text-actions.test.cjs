@@ -295,7 +295,7 @@ test('teacher grading clearly exposes direct green highlighting and teacher note
 
 
 test('persisted student and teacher test marks use supported CSS Custom Highlight properties',()=>{
- const selectors=['::highlight(ldd-test-saved-highlight)','::highlight(ldd-test-saved-note)','::highlight(ldd-teacher-review-highlight)','::highlight(ldd-teacher-review-note)'];
+ const selectors=['::highlight(ldd-learning-highlight)','::highlight(ldd-test-saved-highlight)','::highlight(ldd-test-saved-note)','::highlight(ldd-teacher-review-highlight)','::highlight(ldd-teacher-review-note)'];
  selectors.forEach(selector=>{
   const start=styles.indexOf(selector);
   assert.ok(start>=0,'missing '+selector);
