@@ -2053,12 +2053,26 @@
         (typeof cue.translation_focus === 'string' ? [cue.translation_focus] : []);
       const targets = blanksIn(cue.text);
       const located = [];
+      const lowerViText = viText.toLocaleLowerCase('vi');
+      let nextSearchOffset = 0;
+      const findAvailableTranslationFocus = (needle, fromIndex) => {
+        let position = lowerViText.indexOf(needle, fromIndex);
+        while (position >= 0 && located.some(other =>
+          position < other.end && position + needle.length > other.start
+        )) {
+          position = lowerViText.indexOf(needle, position + 1);
+        }
+        return position;
+      };
       focus.forEach((phrase, blankIndex) => {
         const needle = String(phrase || '').trim();
         if (!needle || !targets[blankIndex]) return;
-        const first = viText.toLocaleLowerCase('vi').indexOf(needle.toLocaleLowerCase('vi'));
-        if (first < 0 || located.some(other => first < other.end && first + needle.length > other.start)) return;
+        const lowerNeedle = needle.toLocaleLowerCase('vi');
+        let first = findAvailableTranslationFocus(lowerNeedle, nextSearchOffset);
+        if (first < 0) first = findAvailableTranslationFocus(lowerNeedle, 0);
+        if (first < 0) return;
         located.push({ start:first, end:first+needle.length, blankIndex });
+        nextSearchOffset = first + needle.length;
       });
       located.sort((a,b) => a.start - b.start);
       let translationOffset = 0;
