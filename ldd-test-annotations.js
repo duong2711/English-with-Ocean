@@ -67,7 +67,7 @@
    // Stable across ordinary answer entry, which changes input values, not textContent.
    const content=norm(root.textContent).slice(0,700);
    const stableId=prefix==='ctest'?norm(view.dataset.annotationTestId):'';
-   return {root,view,title,key:prefix+':'+(stableId||hash(title+'|'+content)),prefix};
+   return {root,view,title,key:prefix+':'+(stableId||hash(title+'|'+content)),prefix,testId:stableId};
  }
  function charOffset(root,node,offset){
    try{
@@ -170,7 +170,18 @@
      mark.className='ldd-test-saved-inline-mark ldd-test-saved-inline-'+author+'-'+entry.kind;
      mark.dataset.lddSavedAnnotationKind=entry.kind;
      mark.dataset.lddSavedAnnotationAuthor=author;
+     const color=author==='teacher'
+       ?(entry.kind==='note'?'rgba(112,205,184,.48)':'rgba(74,190,112,.54)')
+       :(entry.kind==='note'?'rgba(114,217,212,.62)':'rgba(255,197,41,.78)');
+     // Inline important styles survive exam skins and other broad span rules.
+     mark.style.setProperty('background-color',color,'important');
+     mark.style.setProperty('color','inherit','important');
+     mark.style.setProperty('border-radius','2px');
      if(entry.kind==='note'){
+       mark.style.setProperty('text-decoration','underline dotted '+(author==='teacher'?'#147a62':'#078883'));
+       mark.style.setProperty('text-decoration-thickness','2px');
+       mark.style.setProperty('text-underline-offset','2px');
+       mark.style.setProperty('border-bottom','2px dotted '+(author==='teacher'?'#147a62':'#078883'));
        mark.title=author==='teacher'?'Ghi chú của giảng viên':'Ghi chú của học viên';
        mark.setAttribute('aria-label',mark.title+'. Nhấn để xem nội dung.');
      }
@@ -235,6 +246,11 @@
    let s=state(info);
    if(s&&s.uid===uid&&s.key===info.key&&s.attemptId===(info.attemptId||'')){
      if(s.loading)await s.loading;
+     if(info.prefix==='ctest'&&Date.now()-(s.teacherLoadedAt||0)>4000){
+       try{await loadCustomTestTeacherItems(info,s);}
+       catch(error){s.teacherLoadedAt=Date.now();console.warn('[LDD annotations] custom test teacher marks:',error);}
+       if(state(info)===s)draw(info);
+     }
      if(info.prefix==='mlh7'&&info.attemptId&&Date.now()-(s.teacherLoadedAt||0)>4000){
        s.loading=(async()=>{
          try{await loadTeacherItems(info,s);}
@@ -258,6 +274,13 @@
      if(error)throw error;
      // Never replace a newer scope with an old asynchronous response.
      if(state(info)===s)s.items=data||[];
+     if(info.prefix==='ctest'){
+       try{await loadCustomTestTeacherItems(info,s);}
+       catch(error){
+         console.warn('[LDD annotations] custom test teacher marks:',error);
+         s.teacherLoadedAt=Date.now();
+       }
+     }
      if(info.prefix==='mlh7'&&info.attemptId){
        try{await loadTeacherItems(info,s);}
        catch(error){
@@ -270,6 +293,19 @@
    try{await s.loading;}finally{s.loading=null;}
    if(state(info)===s)draw(info);
    return s;
+ }
+ async function loadCustomTestTeacherItems(info,s){
+   const testId=norm(info.testId);
+   if(info.prefix!=='ctest'||!testId)return;
+   const {data,error}=await db().rpc(
+     'get_custom_test_teacher_annotations_for_student',
+     {p_test_id:testId}
+   );
+   if(error)throw error;
+   if(state(info)===s)s.teacherItems=(data||[])
+     .filter(entry=>!entry.hidden_by_student)
+     .map(entry=>Object.assign({},entry,{author:'teacher'}));
+   s.teacherLoadedAt=Date.now();
  }
  async function loadTeacherItems(info,s){
    const {data,error}=await db().rpc(
@@ -305,6 +341,10 @@
      if(forceTeacherReload&&info.prefix==='mlh7'&&info.attemptId){
        try{await loadTeacherItems(info,s);}
        catch(error){console.warn('[LDD annotations] force teacher marks refresh:',error);}
+     }
+     if(forceTeacherReload&&info.prefix==='ctest'){
+       try{await loadCustomTestTeacherItems(info,s);}
+       catch(error){console.warn('[LDD annotations] force custom test teacher marks refresh:',error);}
      }
      if(currentRoot===root)draw(info);
    }
