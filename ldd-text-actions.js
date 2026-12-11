@@ -187,8 +187,13 @@
    menu.style.left=left+'px';
    menu.style.top=Math.min(Math.max(8,window.innerHeight-menu.offsetHeight-8),Math.max(8,top))+'px';
  }
- function present(data){
-   setup(); if(!data)return;
+ function present(data,allowExam=false){
+   if(!data)return;
+   const examSelection=isExamText(data.range?.startContainer)||isExamText(data.range?.endContainer);
+   // Hard guard: dragging/selecting text and single clicks never expose the
+   // three-action menu inside a test. Only the explicit double gesture may.
+   if(examSelection&&!allowExam){hideMenu();return;}
+   setup();
    // A whole sentence, multiple paragraphs or even the entire news article
    // must retain all three actions (not just short dictionary phrases).
    const english= /[A-Za-z]/.test(data.text) && !/[À-ỹĐđ]/u.test(data.text);
@@ -448,7 +453,7 @@
  // Public entrypoint for any future tappable dictionary component.
  // Default behavior is ALWAYS the three-action menu, not direct translation.
  function presentWordElement(el){
-   if(!el||blocked(el.parentElement)||!inLearningArea(el)||!el.isConnected)return false;
+   if(!el||isExamText(el)||blocked(el.parentElement)||!inLearningArea(el)||!el.isConnected)return false;
    const text=normalize(el.dataset?.word||el.dataset?.lddLookupWord||el.textContent);
    if(!WORD.test(text))return false;
    const range=document.createRange();
@@ -456,7 +461,7 @@
    present({text,range,partial:false,context:contextOf(el),source:sourceOf(el)});
    return true;
  }
- function presentSelection(){const data=selectionData();if(data){present(data);return true;}return false;}
+ function presentSelection(){const data=selectionData();if(data&&!isExamText(data.range?.startContainer)){present(data);return true;}return false;}
  async function explainVietnamese(term,context){
    const phrase=normalize(term);
    if(!phrase||phrase.length>100)return showToast('Chưa xác định được nghĩa cần giải thích.');
@@ -499,6 +504,9 @@
      if(e.target.closest?.('input,textarea,select,button,a,[contenteditable]:not([contenteditable="false"]),.ldd-quick-lookup-overlay')){hideMenu();return;}
      const openedSavedNote=window.LDDTestAnnotations?.openNoteAtPoint?.(e);
      if(openedSavedNote){e.preventDefault();e.stopImmediatePropagation();hideMenu();return;}
+     // Every ordinary click inside an exam is inert for the action toolbar.
+     // Saved-note controls above retain their own click-to-open behavior.
+     if(isExamText(e.target)){hideMenu();return;}
      const tapped=e.target.closest?.(LOOKUP_WORD);
      // A selection elsewhere on the page must not hijack a click on a folder
      // card or keep the toolbar open while navigating to a different screen.
@@ -555,7 +563,7 @@
    document.addEventListener('dblclick',function(e){
      if(!isExamText(e.target)||blocked(e.target)||inNonStudyUI(e.target))return;
      const data=selectionData()||wordAtPoint(e);
-     if(data&&isExamText(data.range?.startContainer))present(data);
+     if(data&&isExamText(data.range?.startContainer))present(data,true);
    },true);
    document.addEventListener('selectionchange',function(){
      clearTimeout(selectionTimer);
@@ -574,7 +582,7 @@
            // under the finger when the browser has not created a text range.
            setTimeout(()=>{
              const data=selectionData()||wordAtPoint({clientX:tap.x,clientY:tap.y});
-             if(data&&isExamText(data.range?.startContainer))present(data);
+             if(data&&isExamText(data.range?.startContainer))present(data,true);
            },80);
          }else lastExamTap=tap;
        }else lastExamTap=null;
