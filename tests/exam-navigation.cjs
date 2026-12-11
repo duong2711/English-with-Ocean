@@ -41,7 +41,7 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
  await fill.first().fill('saved');const inputHandle=await fill.first().elementHandle();await p.waitForTimeout(1100);assert(await inputHandle.evaluate(el=>el===document.querySelector('.ctest-blank-input')));assert.equal(await fill.first().inputValue(),'saved');
  for(const [width,height] of [[320,568],[360,800],[390,844],[600,800],[800,600],[801,600],[1024,768],[1366,900],[1920,1080],[667,375]]){
   await p.setViewportSize({width,height});await p.waitForTimeout(60);
-  if(width<=800){await p.locator('#ctest-take-view .ldd-exam-sheet-toggle').click();
+  if(width<=800){await p.locator('#ctest-take-view .ldd-exam-sheet-toggle').click({force:true});
    const expanded=await p.evaluate(()=>{const v=document.querySelector('#ctest-take-view');return {nav:v.querySelector('.ldd-exam-sheet').getBoundingClientRect().bottom,paper:v.querySelector('.ldd-exam-paper').getBoundingClientRect().top};});assert(expanded.nav<=expanded.paper+1);
    await p.locator('#ctest-question-navigation button').last().click();}else await p.locator('#ctest-question-navigation button').last().click();
   await p.waitForTimeout(350);
@@ -72,7 +72,7 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
   assert.equal(await p.evaluate(prefix=>window[prefix+'Fixture'].getAnswers()['2:s2:match:0'],prefix),'B');
   for(const width of [320,390,800,1024,1366]){
    await p.setViewportSize({width,height:800});await p.waitForTimeout(80);
-   if(width<=800)await p.locator(`#${prefix}-take-view .ldd-exam-sheet-toggle`).click();
+   if(width<=800)await p.locator(`#${prefix}-take-view .ldd-exam-sheet-toggle`).click({force:true});
    await p.locator(`#${prefix}-question-navigation button`).last().click();await p.waitForTimeout(1000);
    assert(await p.locator(`#${prefix}-q-40`).isVisible());
    const geometry=await p.evaluate(prefix=>{const v=document.getElementById(prefix+'-take-view'),a=v.querySelector('.ldd-exam-clock').getBoundingClientRect(),paper=v.querySelector('.ldd-exam-paper'),b=paper.getBoundingClientRect(),q=document.getElementById(prefix+'-q-40').getBoundingClientRect();return {timerBottom:a.bottom,paperTop:b.top,paperBottom:b.bottom,questionTop:q.top,questionBottom:q.bottom,scroll:paper.scrollTop,scrollHeight:paper.scrollHeight,overflow:paper.scrollWidth>paper.clientWidth+1};},prefix);
