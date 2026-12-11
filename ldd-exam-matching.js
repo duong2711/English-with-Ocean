@@ -3,6 +3,7 @@
 
   let nextId = 0;
   let activeClose = null;
+  let activeRoot = null;
 
   function createPicker(config) {
     const settings = config || {};
@@ -62,7 +63,13 @@
 
     function selectRow() {
       if (disabled) return;
+      if (activeRoot && activeRoot !== root) {
+        activeRoot.classList.remove('is-active');
+        const previousTrigger = activeRoot.querySelector('.ldd-exam-match-trigger');
+        if (previousTrigger) previousTrigger.setAttribute('aria-pressed', 'false');
+      }
       if (activeClose && activeClose !== closeMenu) activeClose();
+      activeRoot = root;
       root.classList.add('is-active');
       trigger.setAttribute('aria-pressed', 'true');
     }
