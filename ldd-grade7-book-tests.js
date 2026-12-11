@@ -501,7 +501,7 @@ function boot(){
         panel.append(el('p','ldd-mlh7-teacher-feedback','Nhận xét của giảng viên: '+ctx.review.overall_feedback));
     }else{
       panel.append(el('p','ldd-mlh7-intro',
-        'Chọn đáp án hoặc nhập câu trả lời: mỗi câu được lưu riêng. Chưa nộp có thể thoát và mở lại để làm tiếp. Chỉ có Highlight/Ghi chú, không có Dịch.'));
+        'Chọn đáp án hoặc nhập câu trả lời: mỗi câu được lưu riêng. Chưa nộp có thể thoát và mở lại để làm tiếp. Có thể nhấp đúp vào đoạn chữ để mở Dịch, Highlight và Ghi chú.'));
     }
     const statusLine=el('p','ldd-mlh7-save-status');
     statusLine.id='ldd-mlh7-save-status';panel.append(statusLine);
@@ -647,7 +647,7 @@ function boot(){
       // Its text order matches #ldd-mlh7-text, so student and teacher
       // annotations can be restored at the correct character offsets.
       body.append(el('p','ldd-mlh7-intro',
-        'Nội dung học viên đã làm. Quét chọn đoạn chữ để dùng 🟢 Highlight xanh hoặc 📝 Ghi chú GV.'));
+        'Nội dung học viên đã làm. Nhấp đúp vào đoạn chữ để mở Dịch, Highlight và Ghi chú.'));
       const sourceContent=el('div','ldd-mlh7-learning-content ldd-mlh7-teacher-source');
       sourceContent.id='ldd-mlh7-teacher-source';
       sourceContent.setAttribute('data-ldd-text-actions','');
