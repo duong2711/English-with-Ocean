@@ -10,6 +10,7 @@
  const WORD=/^[A-Za-z]+(?:['’\-][A-Za-z]+)*$/;
  const PHRASE=/^[A-Za-z]+(?:['’\-][A-Za-z]+)*(?: [A-Za-z]+(?:['’\-][A-Za-z]+)*){1,7}$/;
  const MAX_SELECTION=20000;
+ const EXAM_ACTION_ROOT='#ctest-take-sections,#ilt-take-body,#irt-take-body,#ldd-mlh7-text,#ctest-result-sections[data-ldd-teacher-review="true"],#ldd-mlh7-teacher-review[data-ldd-teacher-review="true"]';
  // Future dictionary-enabled readers opt in through data-ldd-text-actions.
  // Opt-in study text only: broad tabs, folder catalogs and metadata are not readers.
  const READING_ROOT='#news-article-text,.news-sentence-en,.news-sentence-history-en,.ldd-exam-lookup-root,[data-ldd-text-actions],.ldd-film-caption-item,.ldd-film-caption-sentence,.ldd-comic-swipe-deck,.ldd-wimpy-words';
@@ -26,6 +27,8 @@
  }
  let highlights=[];
  function elementOf(node){return node?.nodeType===1?node:node?.parentElement;}
+ function examActionRoot(node){return elementOf(node)?.closest(EXAM_ACTION_ROOT)||null;}
+ function isExamText(node){return !!examActionRoot(node);}
  function blocked(node) {
    const el=elementOf(node);
    return !el || !!el.closest(BAD_PARENT+',#ctest-take-view.ldd-exam-no-lookup,body.ldd-exam-no-lookup-active #ctest-take-view');
@@ -72,10 +75,12 @@
    const start=elementOf(r.startContainer),end=elementOf(r.endContainer);
    const startReader=start?.closest(READING_ROOT),endReader=end?.closest(READING_ROOT);
    const sameReader=!!startReader&&startReader===endReader;
+   const startExam=examActionRoot(r.startContainer),endExam=examActionRoot(r.endContainer);
+   const sameExam=!!startExam&&startExam===endExam;
    const inlineWords=!!start?.closest(LOOKUP_WORD)&&!!end?.closest(LOOKUP_WORD);
    const block=tokenizedTextBlock(r.commonAncestorContainer);
    const sameTokenizedBlock=!!block&&block.contains(r.startContainer)&&block.contains(r.endContainer);
-   if(!(sameReader||inlineWords||sameTokenizedBlock) ||
+   if(!(sameReader||sameExam||inlineWords||sameTokenizedBlock) ||
       blocked(r.startContainer)||blocked(r.endContainer)||
       inNonStudyUI(r.startContainer)||inNonStudyUI(r.endContainer))return null;
    const text=normalize(sel.toString());
@@ -100,7 +105,7 @@
    }
    // Never discover dictionary words inside navigation, folder cards, or
    // arbitrary English UI copy. Only named learning-text readers opt in.
-   if(!node||node.nodeType!==3||blocked(node)||!isLookupReader(node))return null;
+   if(!node||node.nodeType!==3||blocked(node)||!(isLookupReader(node)||isExamText(node)))return null;
    const s=node.nodeValue||'';
    if(/[À-ỹĐđ]/u.test(s))return null;
    const isLetter=c=>/[A-Za-z'’\-]/.test(c||'');
@@ -145,6 +150,8 @@
        }else if(action==='note'){
          if(window.LDDTestAnnotations?.teacherNote)void window.LDDTestAnnotations.teacherNote(snapshot);
          else showToast('Chức năng ghi chú của giảng viên đang khởi tạo. Hãy thử lại.');
+       }else if(action==='translate'){
+         void translate(snapshot);
        }
        return;
      }
@@ -185,10 +192,10 @@
    // A whole sentence, multiple paragraphs or even the entire news article
    // must retain all three actions (not just short dictionary phrases).
    const english= /[A-Za-z]/.test(data.text) && !/[À-ỹĐđ]/u.test(data.text);
-   // Workbook exercises intentionally allow only Highlight and Note. No
-   // dictionary, translation, or automatic pronunciation is available there.
+   // Test passages expose the same three actions as other learning text.
+   // Teacher mode changes annotation ownership/labels, not translation access.
    const teacherMode=!!window.LDDTestAnnotations?.isTeacherReview?.(data);
-   const translationDisabled=teacherMode||!!elementOf(data.range?.commonAncestorContainer)?.closest('[data-ldd-no-translation]');
+   const translationDisabled=!!elementOf(data.range?.commonAncestorContainer)?.closest('[data-ldd-no-translation]');
    const translateButton=menu.querySelector('[data-action="translate"]');
    const highlightButton=menu.querySelector('[data-action="highlight"]');
    const noteButton=menu.querySelector('[data-action="note"]');
@@ -221,7 +228,9 @@
  }
  function handleSelection(){
    const data=selectionData();
-   if(data)present(data);
+   // Test text actions are intentionally double-click only. Do not let the
+   // native selectionchange/pointerup events open the toolbar after one click.
+   if(data&&!isExamText(data.range?.startContainer))present(data);
  }
  function rangesOverlap(a,b){
    try{
@@ -493,13 +502,13 @@
      const tapped=e.target.closest?.(LOOKUP_WORD);
      // A selection elsewhere on the page must not hijack a click on a folder
      // card or keep the toolbar open while navigating to a different screen.
-     if(inNonStudyUI(e.target)||!(isLookupReader(e.target)||
+     if(inNonStudyUI(e.target)||!(isExamText(e.target)||isLookupReader(e.target)||
         (tapped&&inLearningArea(tapped))||tokenizedTextBlock(e.target))){hideMenu();return;}
      // Selection may remain active after reading; never let that old range
      // hijack a click on an answer choice or prevent the student's response.
      if(e.target.closest?.('#ldd-mlh7-text label')){hideMenu();return;}
      const selection=selectionData();
-     if(!selection){
+     if(!selection&&!isExamText(e.target)){
        const teacherHighlight=window.LDDTestAnnotations?.teacherHighlightAtPoint?.(e);
        if(teacherHighlight){
          e.preventDefault();e.stopImmediatePropagation();
@@ -516,6 +525,7 @@
          try{selectionTouchesMark=selection.range.intersectsNode(inlineNoteTarget);}catch(_){}
        }
        if(selectionTouchesMark){
+         if(isExamText(selection.range?.startContainer)){hideMenu();return;}
          e.preventDefault();e.stopImmediatePropagation();
          present(selection);return;
        }
@@ -525,10 +535,13 @@
        return;
      }
      if(selection){
-       // Prevent the old news dictionary from opening behind the choice menu.
+       // Exam text waits for the dedicated dblclick handler below. Other
+       // reading surfaces keep their established selection behavior.
+       if(isExamText(selection.range?.startContainer)){hideMenu();return;}
        e.preventDefault();e.stopImmediatePropagation();
        present(selection);return;
      }
+     if(isExamText(e.target)){hideMenu();return;}
      if(tapped && presentWordElement(tapped)){
        e.preventDefault();e.stopImmediatePropagation();
        return;
@@ -538,6 +551,11 @@
      const word=wordAtPoint(e);
      if(word){e.preventDefault();e.stopImmediatePropagation();present(word);}
      else hideMenu();
+   },true);
+   document.addEventListener('dblclick',function(e){
+     if(!isExamText(e.target)||blocked(e.target)||inNonStudyUI(e.target))return;
+     const data=selectionData()||wordAtPoint(e);
+     if(data&&isExamText(data.range?.startContainer))present(data);
    },true);
    document.addEventListener('selectionchange',function(){
      clearTimeout(selectionTimer);
