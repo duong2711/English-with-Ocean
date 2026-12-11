@@ -30,18 +30,19 @@ test('Home discovery supports two-way swipe and a functional arrow, with no bott
   assert.match(todayCss, /\.ldd-home-discovery-arrow:hover[\s\S]*?transform: translateX\(3px\)/);
 });
 
-test('The home recommendation carousel rotates News, Podcast and IPA every 15 seconds with fades on content only', () => {
+test('The home recommendation carousel rotates News, Podcast and IPA every 15 seconds without changing the original two-column layout', () => {
   assert.ok(mascot.includes("}, 15000);"));
   assert.ok(mascot.includes("prepareOciPreviewExit(seq)"));
   assert.ok(mascot.includes("details.append(heading,headline,summary,controls)"));
-  assert.ok(mascot.includes("wrap.append(artHost,details)"));
-  assert.ok(mascot.includes("const target=compact.matches?wrap:details"));
-  assert.ok(!mascot.includes("previewContent"));
+  assert.ok(mascot.includes("previewContent.append(artHost,details)"));
+  assert.ok(mascot.includes("wrap.append(previewContent)"));
+  assert.ok(!mascot.includes("const target=compact.matches?wrap:details"));
   assert.ok(mascot.includes("function ociAnimatedParts()"));
   assert.ok(mascot.includes("return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary]"));
   assert.ok(mascotCss.includes(".ldd-oci-preview-art.is-oci-leaving"));
   assert.ok(mascotCss.includes(".ldd-oci-tip.is-oci-entering.is-oci-visible"));
-  const fadeCss = mascotCss.slice(mascotCss.indexOf("Fade only OCI artwork"));
+  assert.ok(mascotCss.includes(".ldd-oci-preview-content"));
+  const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(!fadeCss.includes("#tab-trang-chu .ldd-oci-controls"));
   assert.ok(mascot.includes("if (document.hidden || !nodes || !nodes.preview) return false"));
   assert.ok(mascot.includes("nodes.preview.matches && nodes.preview.matches(':hover')"));
@@ -79,10 +80,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-original-layout-fadeonly1/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-original-layout-fadeonly1/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly1'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-original-layout-fadeonly2/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly2/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-original-layout-fadeonly2/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly2'\)/);
 });
 
 
