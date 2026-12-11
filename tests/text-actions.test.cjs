@@ -347,7 +347,7 @@ test('learners restore their own annotations and teacher annotations on assigned
  assert.match(annotations,/async function loadCustomTestTeacherItems\(info,s\)/);
  assert.match(annotations,/get_custom_test_teacher_annotations_for_student/);
  assert.match(annotations,/if\(info\.prefix==='ctest'\)[\s\S]*?loadCustomTestTeacherItems\(info,s\)/);
- assert.match(annotations,/s\.teacherItems=\(data\|\|\)\s*\.filter\(entry=>!entry\.hidden_by_student\)/);
+ assert.match(annotations,/s\.teacherItems=\(data\|\|\[\]\)\s*\.filter\(entry=>!entry\.hidden_by_student\)/);
  assert.ok(annotations.includes("mark.style.setProperty('background-color',color,'important')"));
 });
 
