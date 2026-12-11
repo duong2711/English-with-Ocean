@@ -159,3 +159,96 @@
   }
   .ldd-exam-match-menu { max-height: 42vh; }
 }
+
+/* One shared exam-card and answer-choice language across CTEST, IELTS and workbook tests. */
+.ctest-take-qblock,
+.ilt-view-mcq,
+.irt-view-mcq,
+#ldd-school-exams-panel .ldd-mlh7-question {
+  box-sizing: border-box;
+  border: 1px solid var(--border, #dbe3ee) !important;
+  border-radius: 10px !important;
+  background: var(--surface, #fff) !important;
+  padding: 12px !important;
+  margin: 0 0 14px !important;
+}
+
+.ctest-take-qprompt,
+.ilt-mcq-head,
+.irt-mcq-head,
+#ldd-school-exams-panel .ldd-mlh7-question legend {
+  color: var(--text, #243449);
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.ctest-take-options,
+.ilt-mcq-options,
+.irt-mcq-options,
+#ldd-school-exams-panel .ldd-mlh7-options {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch;
+  gap: 8px !important;
+  min-width: 0;
+  margin: 0;
+  padding: 0 !important;
+}
+
+.ctest-take-option-label,
+.ilt-mcq-option,
+.irt-mcq-option,
+#ldd-school-exams-panel .ldd-mlh7-option {
+  box-sizing: border-box;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 11px !important;
+  border: 1px solid var(--border, #dbe3ee) !important;
+  border-radius: 9px !important;
+  background: var(--surface, #fff) !important;
+  color: var(--text, #243449);
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  transition: background .16s ease, border-color .16s ease;
+}
+.ctest-take-option-label:hover,
+.ilt-mcq-option:hover,
+.irt-mcq-option:hover,
+#ldd-school-exams-panel .ldd-mlh7-option:hover {
+  border-color: var(--primary, #315bad) !important;
+  background: var(--primary-light, #eef4ff) !important;
+}
+.ctest-take-option-label:has(input:checked),
+.ilt-mcq-option:has(input:checked),
+.irt-mcq-option:has(input:checked),
+#ldd-school-exams-panel .ldd-mlh7-option:has(input:checked) {
+  border-color: var(--primary, #315bad) !important;
+  background: var(--primary-light, #eef4ff) !important;
+}
+.ctest-take-option-label input,
+.ilt-mcq-option input,
+.irt-mcq-option input,
+#ldd-school-exams-panel .ldd-mlh7-option input {
+  flex: 0 0 auto;
+  margin: 4px 0 0;
+}
+@media (max-width: 600px) {
+  .ctest-take-qblock,
+  .ilt-view-mcq,
+  .irt-view-mcq,
+  #ldd-school-exams-panel .ldd-mlh7-question {
+    padding: 11px !important;
+  }
+  .ctest-take-option-label,
+  .ilt-mcq-option,
+  .irt-mcq-option,
+  #ldd-school-exams-panel .ldd-mlh7-option {
+    min-height: 44px;
+  }
+}
+
