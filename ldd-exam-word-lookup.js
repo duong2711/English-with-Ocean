@@ -248,7 +248,7 @@
         if (!isEnglishWord(el.dataset.word || el.textContent)) return;
         // All words inside assigned tests are double-click only. The shared
         // LDDTextActions module handles desktop dblclick and mobile double-tap;
-        // never open the three-action toolbar from this legacy single-click hook.
+        // Never open any lookup/menu from a single click inside a test.
         if (el.closest('.ldd-exam-lookup-root')) return;
         event.preventDefault();
         event.stopImmediatePropagation();
