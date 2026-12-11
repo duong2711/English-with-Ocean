@@ -83,9 +83,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
 });
 
 
+
 test('Home discovery mobile cards use the current two-child DOM structure without vertical title wrapping', () => {
-  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-card,[\\s\\S]*?grid-template-columns: minmax\\(0, 1fr\\) 34px !important/);
-  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-open,[\\s\\S]*?grid-template-columns: minmax\\(76px, 34%\\) minmax\\(0, 1fr\\) !important/);
-  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-arrow,[\\s\\S]*?max-width: 32px !important/);
-  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-title,[\\s\\S]*?word-break: normal !important/);
+  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-card,[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 34px !important/);
+  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-open,[\s\S]*?grid-template-columns: minmax\(76px, 34%\) minmax\(0, 1fr\) !important/);
+  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-arrow,[\s\S]*?max-width: 32px !important/);
+  assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-title,[\s\S]*?word-break: normal !important/);
 });
