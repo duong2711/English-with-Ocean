@@ -81,10 +81,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-original-layout-fadeonly2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly2/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-original-layout-fadeonly2/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly2'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-original-layout-fadeonly3/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly3/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-original-layout-fadeonly3/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-original-layout-fadeonly3'\)/);
 });
 
 
