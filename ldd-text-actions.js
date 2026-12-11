@@ -189,7 +189,7 @@
  }
  function present(data){
    if(!data)return;
-   // Exam passages use the same native text-selection gesture as readers:
+   // Exam passages share the native select-text gesture with all learning readers:
    // selecting text opens the shared three-action menu.
    setup();
    // A whole sentence, multiple paragraphs or even the entire news article
