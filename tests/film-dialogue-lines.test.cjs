@@ -10,17 +10,17 @@ const css = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.css'), 'u
 
 test('dialogue splitting uses only existing newlines and preserves every character', () => {
   const start = js.indexOf('function dialogueLinesOf(source) {');
-  const end = js.indexOf('\\n  }', start) + 4;
+  const end = js.indexOf('\n  }', start) + 4;
   assert.ok(start >= 0 && end > start, 'the display-only line splitter exists');
   const dialogueLinesOf = vm.runInNewContext('(' + js.slice(start, end) + ')');
-  const original = 'First speaker: {hello}.\\nSecond speaker: How are you?\\nThird speaker: Fine.';
+  const original = 'First speaker: {hello}.\nSecond speaker: How are you?\nThird speaker: Fine.';
   const lines = Array.from(dialogueLinesOf(original));
   assert.deepEqual(lines, [
     'First speaker: {hello}.',
     'Second speaker: How are you?',
     'Third speaker: Fine.'
   ]);
-  assert.equal(lines.join('\\n'), original, 'no wording, punctuation, or whitespace is lost');
+  assert.equal(lines.join('\n'), original, 'no wording, punctuation, or whitespace is lost');
 });
 
 test('merged transcript lines render as separate display blocks without creating new cues', () => {
