@@ -82,11 +82,11 @@ test('no-lookup tests remain excluded, and phrase translation never invokes pron
 test('shared collocations render in existing vocabulary category and assets load globally',()=>{
  assert.match(grammar,/from\('collocation_bank'\)/);
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(boot,/ldd-text-actions\.css\?v=20261201-shared-marks1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-marks-visible1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
+ assert.match(boot,/ldd-text-actions\.css\?v=20261212-test-marks-visible1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-exam-matching-ui1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-test-annotation-refresh1/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
@@ -119,8 +119,8 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/function resolveRange\(root,entry\)/);
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-exam-matching-ui1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-test-annotation-refresh1/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
@@ -243,7 +243,7 @@ test('grade-seven workbook shows only Highlight and Note without changing other 
  assert.match(annotations,/key:'mlh7:'\+testId/);
  assert.match(annotations,/view\.dataset\.annotationTestId/);
  assert.match(annotations,/'ldd-mlh7-text'/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
 });
 
 
@@ -264,8 +264,8 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/teacherNote\(snapshot\)/);
  assert.match(actions,/🟢 Highlight xanh/);
  assert.match(actions,/📝 Ghi chú GV/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261212-test-marks-visible1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261212-test-marks-visible1/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 
@@ -279,7 +279,7 @@ test('saved student notes are visually distinct and open directly when tapped',(
  assert.ok(annotations.includes('Sửa ghi chú'));
  assert.ok(actions.includes('openNoteAtPoint?.(e)'));
  assert.ok(styles.includes('text-decoration-thickness:2px'));
- assert.ok(boot.includes('ldd-test-annotations.js?v=20261201-shared-marks3'));
+ assert.ok(boot.includes('ldd-test-annotations.js?v=20261212-test-marks-visible1'));
 });
 
 test('teacher grading clearly exposes direct green highlighting and teacher notes',()=>{
@@ -291,4 +291,18 @@ test('teacher grading clearly exposes direct green highlighting and teacher note
  assert.ok(actions.includes('teacherNote(snapshot)'));
  assert.ok(actions.includes('🟢 Highlight xanh'));
  assert.ok(actions.includes('📝 Ghi chú GV'));
+});
+
+
+test('persisted student and teacher test marks use supported CSS Custom Highlight properties',()=>{
+ const selectors=['::highlight(ldd-test-saved-highlight)','::highlight(ldd-test-saved-note)','::highlight(ldd-teacher-review-highlight)','::highlight(ldd-teacher-review-note)'];
+ selectors.forEach(selector=>{
+  const start=styles.indexOf(selector);
+  assert.ok(start>=0,'missing '+selector);
+  const end=styles.indexOf('}',start);
+  const rule=styles.slice(start,end+1);
+  assert.match(rule,/background-color:/);
+  assert.doesNotMatch(rule,/background:/);
+ });
+ assert.ok(styles.includes('text-decoration:underline dotted #078883'));
 });
