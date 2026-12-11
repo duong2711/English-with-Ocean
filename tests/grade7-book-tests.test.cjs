@@ -32,12 +32,12 @@ test('assets for exam, two-action menu and persisted annotations are cache-versi
   for(let unit=3;unit<=12;unit++)
     assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
-  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261201-student-teacher-marks2/);
+  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
   assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
-  assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-oci-mobile-button-row1/);
-  assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
+  assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-exam-matching-ui1/);
+  assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-exam-matching-ui1'\)/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{
   assert.equal(book.units.length,12);
@@ -221,4 +221,15 @@ test('publishing results does not shift saved highlight or note text anchors',()
   assert.doesNotMatch(questionRenderer,/if\(ctx\.submitted\)\s*\{[\s\S]*?ldd-mlh7-solution/);
   assert.match(view,/content\.id='ldd-mlh7-text'/);
   assert.match(css,/#ldd-school-exams-panel \.ldd-mlh7-graded-solutions/);
+});
+
+
+test('matching questions use the shared single-click select and double-click options control',()=>{
+  assert.match(page,/ldd-exam-matching\.css\?v=20261211-matching-ui1/);
+  assert.match(page,/ldd-exam-matching\.js\?v=20261211-matching-ui1/);
+  assert.ok(page.indexOf('ldd-exam-matching.js')<page.indexOf('scriptphonetics.js'));
+  assert.match(view,/window\.LDDExamMatching&&typeof window\.LDDExamMatching\.createPicker==='function'/);
+  assert.match(view,/onChange:selected=>\{ctx\._choice=true;changeAnswer\(ctx,key,selected\);\}/);
+  assert.match(view,/Nhấp 1 lần vào ô câu hỏi để chọn; nhấp 2 lần để mở các đáp án/);
+  assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261211-match-picker1/);
 });
