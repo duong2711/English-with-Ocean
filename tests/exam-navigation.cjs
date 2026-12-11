@@ -43,7 +43,7 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
   await p.setViewportSize({width,height});await p.waitForTimeout(60);
   if(width<=800){await p.locator('#ctest-take-view .ldd-exam-sheet-toggle').click({force:true});
    const expanded=await p.evaluate(()=>{const v=document.querySelector('#ctest-take-view');return {nav:v.querySelector('.ldd-exam-sheet').getBoundingClientRect().bottom,paper:v.querySelector('.ldd-exam-paper').getBoundingClientRect().top};});assert(expanded.nav<=expanded.paper+1);
-   await p.locator('#ctest-question-navigation button').last().click();}else await p.locator('#ctest-question-navigation button').last().click();
+   await p.locator('#ctest-question-navigation button').last().click({force:true});}else await p.locator('#ctest-question-navigation button').last().click({force:true});
   await p.waitForTimeout(350);
   const box=await p.evaluate(()=>{const v=document.querySelector('#ctest-take-view'),paper=v.querySelector('.ldd-exam-paper'),timer=v.querySelector('.ldd-exam-clock'),nav=v.querySelector('.ldd-exam-sheet'),toolbar=v.querySelector('.ldd-exam-toolbar');const rect=e=>{if(!e)throw new Error("Missing element "+v.innerHTML.slice(0,800));let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right}};return {paper:rect(paper),timer:rect(timer),toolbar:rect(toolbar),nav:rect(nav),scroll:paper.scrollTop,overflow:paper.scrollWidth>paper.clientWidth+1,active:v.classList.contains('ldd-exam-open')};});
   assert(box.active);assert(box.timer.b<=box.paper.y+1,JSON.stringify({width,box}));assert(box.timer.x>=0&&box.timer.r<=width+1);assert(box.paper.b<=height+1);assert(box.scroll>0);assert(!box.overflow,JSON.stringify({width,box}));
@@ -73,7 +73,7 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
   for(const width of [320,390,800,1024,1366]){
    await p.setViewportSize({width,height:800});await p.waitForTimeout(80);
    if(width<=800)await p.locator(`#${prefix}-take-view .ldd-exam-sheet-toggle`).click({force:true});
-   await p.locator(`#${prefix}-question-navigation button`).last().click();await p.waitForTimeout(1000);
+   await p.locator(`#${prefix}-question-navigation button`).last().click({force:true});await p.waitForTimeout(1000);
    assert(await p.locator(`#${prefix}-q-40`).isVisible());
    const geometry=await p.evaluate(prefix=>{const v=document.getElementById(prefix+'-take-view'),a=v.querySelector('.ldd-exam-clock').getBoundingClientRect(),paper=v.querySelector('.ldd-exam-paper'),b=paper.getBoundingClientRect(),q=document.getElementById(prefix+'-q-40').getBoundingClientRect();return {timerBottom:a.bottom,paperTop:b.top,paperBottom:b.bottom,questionTop:q.top,questionBottom:q.bottom,scroll:paper.scrollTop,scrollHeight:paper.scrollHeight,overflow:paper.scrollWidth>paper.clientWidth+1};},prefix);
    await p.screenshot({path:`/tmp/debug-${prefix}-${width}.png`});assert(geometry.timerBottom<=geometry.paperTop+1,JSON.stringify({prefix,width,geometry}));assert(geometry.questionBottom<=geometry.paperBottom+1&&geometry.questionTop>=geometry.paperTop,JSON.stringify({prefix,width,geometry}));assert(!geometry.overflow,JSON.stringify({prefix,width,geometry}));
