@@ -86,8 +86,8 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261201-shared-marks1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-exam-matching-ui1/);
- assert.match(page,/scriptphonetics\.js\?v=20261211-exam-matching-ui1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-hide-skill-report1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
  assert.match(annotations,/student_test_annotations/);
@@ -120,7 +120,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-exam-matching-ui1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261211-hide-skill-report1/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
@@ -266,7 +266,7 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/📝 Ghi chú GV/);
  assert.match(boot,/ldd-text-actions\.js\?v=20261201-shared-marks1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261201-shared-marks3/);
- assert.match(page,/scriptphonetics\.js\?v=20261211-exam-matching-ui1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 
 
