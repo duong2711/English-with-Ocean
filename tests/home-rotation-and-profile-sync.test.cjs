@@ -74,7 +74,7 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(profile, /stopDiligenceLeaderboardRealtime\(\)/);
   assert.match(profile, /sb\s*\.channel\('ldd-diligence-leaderboard-' \+ currentUserId\)/);
   assert.match(profile, /\.on\('postgres_changes', \{[\s\S]*?table: 'diligence_scores'/);
-  assert.match(html, /scriptphonetics\.js\?v=20261205-diligence-realtime1/);
+  assert.match(html, /scriptphonetics\.js\?v=20261211-exam-matching-ui1/);
   assert.match(today, /addEventListener\('ldd:today-refresh'/);
 });
 
@@ -89,10 +89,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-mobile-button-row1/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-oci-mobile-button-row1/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-exam-matching-ui1/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-exam-matching-ui1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261211-exam-matching-ui1/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-exam-matching-ui1'\)/);
 });
 
 
