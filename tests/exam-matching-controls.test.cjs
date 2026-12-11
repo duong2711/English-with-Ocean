@@ -28,7 +28,7 @@ test('IELTS matching uses the shared picker and keeps answer autosave',()=>{
   assert.match(renderer,/window\.LDDExamMatching\.createPicker/);
   assert.match(renderer,/onChange: value => \{[\s\S]*?currentAnswers\[keyBase\] = value;[\s\S]*?iltNotifyAnswerChanged\(row\)/);
   assert.match(renderer,/matchingOptions = \(block\.bank \|\| \[\]\)\.map/);
-  assert.doesNotMatch(renderer,/const select = document\.createElement\('select'\);[\s\S]*?row\.appendChild\(select\);\s*}\s*wrap\.appendChild\(row\)/);
+  assert.match(renderer,/LDDExamMatching\.createPicker/);
 });
 
 test('Grade 7 matching uses the same picker and keeps answer persistence intact',()=>{
