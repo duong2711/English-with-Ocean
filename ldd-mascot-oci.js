@@ -195,13 +195,11 @@
         next.addEventListener('click',function(){void showNext();});
         primary.addEventListener('click',function(){void openCurrent();});
         controls.append(primary,next);
-        // Mobile: move the same controls below both columns. Desktop keeps
-        // the right text column. No duplicate buttons or handlers.
-        details.append(heading,headline,summary);
+        // Animate the artwork and copy elements individually so the action buttons
+        // remain stationary while staying in the natural text flow beside the mascot.
+        details.append(heading,headline,summary,controls);
         previewContent.append(artHost,details);
-        // Animate artwork and all copy together. Keep both action buttons outside
-        // this wrapper so they stay visible and stationary during recommendation changes.
-        wrap.append(previewContent,controls);
+        wrap.append(previewContent);
         preview.append(wrap);
         body.append(preview);
         const mascot=el('img','ldd-oci-theme-mascot');
@@ -251,31 +249,41 @@
         details.insertBefore(mascot,headline);
         welcome.append(body);
         intro.appendChild(welcome);
-        nodes={welcome,preview,previewContent,artHost,headline,summary,primary,next,mascot};
+        nodes={welcome,preview,previewContent,artHost,heading,headline,summary,primary,next,mascot};
         return true;
     }
     function prefersReducedOciMotion() {
         return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
+    function ociAnimatedParts() {
+        if (!nodes) return [];
+        return [nodes.artHost,nodes.heading,nodes.headline,nodes.summary,nodes.mascot].filter(Boolean);
+    }
     async function prepareOciPreviewExit(sequence) {
         if (!nodes || !nodes.previewContent) return false;
-        const content = nodes.previewContent;
+        const parts = ociAnimatedParts();
         if (nodes.preview.dataset.ociReady === '1' && !prefersReducedOciMotion()) {
-            content.classList.remove('is-oci-entering', 'is-oci-visible');
-            content.classList.add('is-oci-leaving');
+            parts.forEach(function (part) {
+                part.classList.remove('is-oci-entering', 'is-oci-visible');
+                part.classList.add('is-oci-leaving');
+            });
             await new Promise(resolve => window.setTimeout(resolve, 220));
         }
         return sequence === state.request;
     }
     function revealOciPreview() {
         if (!nodes || !nodes.previewContent) return;
-        const content = nodes.previewContent;
-        content.classList.remove('is-oci-leaving', 'is-oci-entering', 'is-oci-visible');
+        const parts = ociAnimatedParts();
+        parts.forEach(function (part) {
+            part.classList.remove('is-oci-leaving', 'is-oci-entering', 'is-oci-visible');
+        });
         if (prefersReducedOciMotion()) return;
-        content.classList.add('is-oci-entering');
+        parts.forEach(function (part) { part.classList.add('is-oci-entering'); });
         window.requestAnimationFrame(function () {
             window.requestAnimationFrame(function () {
-                if (content.isConnected) content.classList.add('is-oci-visible');
+                parts.forEach(function (part) {
+                    if (part.isConnected) part.classList.add('is-oci-visible');
+                });
             });
         });
     }
