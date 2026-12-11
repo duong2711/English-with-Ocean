@@ -146,7 +146,7 @@ test('captions scroll within their own area without sending the video off screen
 
 test('caption lesson renders cloze inputs with teacher-controlled Vietnamese visibility', () => {
   const func = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(func, /appendDialogueLines\\(sentence, cue\\.text/);
+  assert.ok(func.includes('appendDialogueLines(sentence, cue.text'));
   assert.match(func, /const input = \$el\('input', 'ldd-film-answer ldd-film-caption-input'\)/);
   assert.match(func, /const translation = \$el\('p', 'ldd-film-caption-translation'\);/);
   assert.match(func, /item\.append\(heading, sentence, translation, actionRow, feedback\);/);
