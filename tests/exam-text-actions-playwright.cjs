@@ -125,4 +125,4 @@ async function dragSelectText(page){
 })().catch(error=>{
   console.error(error);
   process.exitCode=1;
-})();
+});
