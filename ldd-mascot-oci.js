@@ -180,7 +180,6 @@
         const body=el('div','ldd-oci-content');
         const preview=el('div','ldd-oci-preview');
         const wrap=el('div','ldd-oci-preview-row');
-        const previewContent=el('div','ldd-oci-preview-content');
         const artHost=el('div','ldd-oci-preview-art');
         const details=el('div','ldd-oci-preview-copy');
         const heading=el('strong','ldd-oci-name','Có thể bạn chưa biết');
@@ -195,11 +194,18 @@
         next.addEventListener('click',function(){void showNext();});
         primary.addEventListener('click',function(){void openCurrent();});
         controls.append(primary,next);
-        // Animate the artwork and copy elements individually so the action buttons
-        // remain stationary while staying in the natural text flow beside the mascot.
+        // Mobile: move the same controls below both columns. Desktop keeps
+        // the right text column. No duplicate buttons or handlers.
         details.append(heading,headline,summary,controls);
-        previewContent.append(artHost,details);
-        wrap.append(previewContent);
+        wrap.append(artHost,details);
+        const compact=window.matchMedia('(max-width: 600px)');
+        function placeControls(){
+            const target=compact.matches?wrap:details;
+            if(controls.parentElement!==target)target.append(controls);
+        }
+        placeControls();
+        if(compact.addEventListener)compact.addEventListener('change',placeControls);
+        else if(compact.addListener)compact.addListener(placeControls);
         preview.append(wrap);
         body.append(preview);
         const mascot=el('img','ldd-oci-theme-mascot');
@@ -249,7 +255,7 @@
         details.insertBefore(mascot,headline);
         welcome.append(body);
         intro.appendChild(welcome);
-        nodes={welcome,preview,previewContent,artHost,heading,headline,summary,primary,next,mascot};
+        nodes={welcome,preview,artHost,heading,headline,summary,primary,next,mascot};
         return true;
     }
     function prefersReducedOciMotion() {
@@ -257,10 +263,10 @@
     }
     function ociAnimatedParts() {
         if (!nodes) return [];
-        return [nodes.artHost,nodes.heading,nodes.headline,nodes.summary,nodes.mascot].filter(Boolean);
+        return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary].filter(Boolean);
     }
     async function prepareOciPreviewExit(sequence) {
-        if (!nodes || !nodes.previewContent) return false;
+        if (!nodes || !nodes.preview) return false;
         const parts = ociAnimatedParts();
         if (nodes.preview.dataset.ociReady === '1' && !prefersReducedOciMotion()) {
             parts.forEach(function (part) {
@@ -272,7 +278,7 @@
         return sequence === state.request;
     }
     function revealOciPreview() {
-        if (!nodes || !nodes.previewContent) return;
+        if (!nodes || !nodes.preview) return;
         const parts = ociAnimatedParts();
         parts.forEach(function (part) {
             part.classList.remove('is-oci-leaving', 'is-oci-entering', 'is-oci-visible');
