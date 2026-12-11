@@ -102,6 +102,8 @@ jobs:
         run: node scripts/ldd-browser-smoke.cjs
       - name: Run single-click and double-click Matching controls in Chromium
         run: node tests/exam-matching-playwright.cjs
+      - name: Run exam text action gesture regression in Chromium
+        run: node tests/exam-text-actions-playwright.cjs
       - name: Upload responsive screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
