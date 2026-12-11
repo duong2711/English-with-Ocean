@@ -322,7 +322,9 @@
     }
 }
 
-/* Fade only the original preview content. Keep both action buttons stationary. */
+
+/* Keep action buttons in the right copy column, immediately after the summary.
+   Animate each visual/text fragment separately so the controls never fade. */
 #tab-trang-chu .ldd-oci-preview-art,
 #tab-trang-chu .ldd-oci-name,
 #tab-trang-chu .ldd-oci-headline,
@@ -338,8 +340,8 @@
 #tab-trang-chu .ldd-oci-headline.is-oci-leaving,
 #tab-trang-chu .ldd-oci-tip.is-oci-leaving,
 #tab-trang-chu .ldd-oci-theme-mascot.is-oci-leaving {
-  opacity: 0 !important;
-  transform: translateY(14px) !important;
+  opacity: 0!important;
+  transform: translateY(14px)!important;
 }
 #tab-trang-chu .ldd-oci-preview-art.is-oci-entering,
 #tab-trang-chu .ldd-oci-name.is-oci-entering,
@@ -357,14 +359,49 @@
   opacity: 1;
   transform: translateY(0);
 }
+#tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
+  clear: none;
+  width: calc(66.667% - 12px);
+  margin-top: 8px;
+}
+@media (max-width: 767px) {
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    margin: 8px 0 0;
+  }
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls > button {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 9px 6px;
+    margin: 0;
+    font-size: .76rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   #tab-trang-chu .ldd-oci-preview-art,
   #tab-trang-chu .ldd-oci-name,
   #tab-trang-chu .ldd-oci-headline,
   #tab-trang-chu .ldd-oci-tip,
   #tab-trang-chu .ldd-oci-theme-mascot {
-    transition: none !important;
-    transform: none !important;
+    transition: none!important;
+    transform: none!important;
   }
   #tab-trang-chu .ldd-oci-preview-art.is-oci-leaving,
   #tab-trang-chu .ldd-oci-name.is-oci-leaving,
@@ -376,7 +413,74 @@
   #tab-trang-chu .ldd-oci-headline.is-oci-entering,
   #tab-trang-chu .ldd-oci-tip.is-oci-entering,
   #tab-trang-chu .ldd-oci-theme-mascot.is-oci-entering {
-    opacity: 1 !important;
-    transform: none !important;
+    opacity: 1!important;
+    transform: none!important;
+  }
+}
+
+
+/* Final placement: reserve a fixed mascot lane so the actions remain directly
+   under the summary instead of being pushed down by the mascot's floated box. */
+#tab-trang-chu .ldd-oci-preview-copy {
+  position: relative!important;
+  display: block!important;
+  box-sizing: border-box!important;
+  padding-right: 34%!important;
+  min-width: 0!important;
+  overflow: visible!important;
+  gap: 0!important;
+}
+#tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
+  position: absolute!important;
+  float: none!important;
+  top: 74px!important;
+  right: 0!important;
+  bottom: auto!important;
+  display: block!important;
+  width: 33%!important;
+  max-width: 145px!important;
+  max-height: 122px!important;
+  height: auto!important;
+  margin: 0!important;
+  object-fit: contain!important;
+  object-position: right bottom!important;
+}
+#tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
+  clear: none!important;
+  display: flex!important;
+  flex-wrap: wrap!important;
+  align-items: center!important;
+  justify-content: flex-start!important;
+  width: 100%!important;
+  max-width: 100%!important;
+  margin: 8px 0 0!important;
+  padding: 0!important;
+  gap: 7px!important;
+}
+#tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls > button {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  #tab-trang-chu .ldd-oci-preview-copy {
+    padding-right: 0!important;
+  }
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
+    display: none!important;
+  }
+}
+@media (max-width: 600px) {
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
+    display: grid!important;
+    grid-template-columns: repeat(2,minmax(0,1fr))!important;
+    width: 100%!important;
+    gap: 8px!important;
+    margin-top: 8px!important;
+  }
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls > button {
+    width: 100%!important;
+    min-width: 0!important;
+    white-space: normal!important;
+    overflow-wrap: anywhere!important;
   }
 }
