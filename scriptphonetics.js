@@ -26878,6 +26878,10 @@ function toggleCompletion(symbolElement) {
             bankBox.appendChild(item);
         });
         wrap.appendChild(bankBox);
+        const matchingHint = document.createElement('div');
+        matchingHint.className = 'ldd-exam-match-hint';
+        matchingHint.textContent = 'Nhấp 1 lần vào ô câu hỏi để chọn; nhấp 2 lần để mở các đáp án.';
+        wrap.appendChild(matchingHint);
 
         (block.questions || []).forEach((q, qIdx) => {
             const keyBase = pIdx + ':' + secId + ':' + block.id + ':' + qIdx;
@@ -26903,19 +26907,40 @@ function toggleCompletion(symbolElement) {
                     : ((given ? given : '(bỏ trống)') + ' ❌ (Đáp án đúng: ' + q.correct + ')');
                 row.appendChild(answerSpan);
             } else {
-                const select = document.createElement('select');
-                const blankOpt = document.createElement('option');
-                blankOpt.value = ''; blankOpt.textContent = '— Chọn —';
-                select.appendChild(blankOpt);
-                (block.bank || []).forEach(b => {
-                    const opt = document.createElement('option');
-                    opt.value = b.key; opt.textContent = b.key;
-                    select.appendChild(opt);
-                });
-                select.value = currentAnswers[keyBase] || '';
-                select.disabled = (mode === 'preview');
-                select.addEventListener('change', () => { currentAnswers[keyBase] = select.value; iltNotifyAnswerChanged(row); });
-                row.appendChild(select);
+                const matchingOptions = (block.bank || []).map(b => ({
+                    value: b.key,
+                    label: b.key + '. ' + b.text
+                }));
+                if (window.LDDExamMatching && typeof window.LDDExamMatching.createPicker === 'function') {
+                    const picker = window.LDDExamMatching.createPicker({
+                        value: currentAnswers[keyBase] || '',
+                        options: matchingOptions,
+                        placeholder: '— Chọn đáp án —',
+                        disabled: (mode === 'preview'),
+                        ariaLabel: 'Câu ' + (qIdx + 1) + ' trong phần Matching',
+                        onChange: value => {
+                            currentAnswers[keyBase] = value;
+                            iltNotifyAnswerChanged(row);
+                        }
+                    });
+                    row.appendChild(picker.element);
+                } else {
+                    // Fallback for older cached pages; the shared picker is loaded
+                    // before the exam modules on the current site.
+                    const select = document.createElement('select');
+                    const blankOpt = document.createElement('option');
+                    blankOpt.value = ''; blankOpt.textContent = '— Chọn —';
+                    select.appendChild(blankOpt);
+                    (block.bank || []).forEach(b => {
+                        const opt = document.createElement('option');
+                        opt.value = b.key; opt.textContent = b.key;
+                        select.appendChild(opt);
+                    });
+                    select.value = currentAnswers[keyBase] || '';
+                    select.disabled = (mode === 'preview');
+                    select.addEventListener('change', () => { currentAnswers[keyBase] = select.value; iltNotifyAnswerChanged(row); });
+                    row.appendChild(select);
+                }
             }
             wrap.appendChild(row);
         });
