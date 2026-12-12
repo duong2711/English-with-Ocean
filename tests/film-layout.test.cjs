@@ -323,7 +323,7 @@ test('learner transcripts sort by timestamp while preserving original indices fo
   assert.match(exercise, /raw\[sourceIndex\] = updatedCue;/);
 });
 
-test('mixed cue scripts skip unanswerable lines without blocking graded progress', () => {
+test('mixed cue scripts preserve blank-free dialogue while gating graded progress', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const gradedIndices = cues\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
   assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
@@ -546,15 +546,17 @@ test('hint RPC returns an answer to the live hint click but keeps hint progress 
   assert.ok(revealMigration.includes('answer_word = v_expected'));
   assert.ok(revealMigration.includes('set status = v_status, score_change = v_delta'));
 });
-test('learner playback automatically skips transcript cues without a cloze blank', () => {
+test('learner transcript keeps every dialogue cue visible and gates only cloze cues', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.ok(exercise.includes('const cueHasBlank = blanksIn(cue?.text).length > 0;'));
-  assert.ok(exercise.includes('item.hidden = !teacherPreview && !cueHasBlank;'));
-  assert.ok(exercise.includes('const previousGradedIndex = teacherPreview ? idx - 1 :'));
-  assert.ok(exercise.includes('gradedIndices.find(idx => t >= items[idx].start && t <= items[idx].end) ?? -1'));
-  assert.ok(exercise.includes('(!teacherPreview && !gradedIndices.includes(idx))'));
-  assert.ok(exercise.includes('updateFullscreenCaption(-1);'));
-  assert.ok(exercise.includes('const spokenIndex = gradedIndices.find'));
+  assert.match(exercise, /const gradedIndices = cues\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
+  assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
+  assert.match(exercise, /item\.append\(heading, sentence, translation, actionRow, feedback\);\s*list\.append\(item\);/);
+  assert.doesNotMatch(exercise, /item\.hidden = !teacherPreview && !cueHasBlank/);
+  assert.match(exercise, /const previousIndex = idx - 1;/);
+  assert.match(exercise, /const spokenIndex = items\.findIndex\(item => t >= item\.start && t <= item\.end\);/);
+  assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
+  assert.match(exercise, /if \(items\.length\) \{\s*showCue\(0\);\s*playbackIndex = 0;/);
+  assert.doesNotMatch(exercise, /!gradedIndices\.includes\(idx\)/);
   const standalone = js.slice(js.indexOf('async function openLesson('));
   assert.ok(standalone.includes('if (idx !== -1 && blanksIn(segments[idx]?.text).length > 0) questionAt(idx);'));
 });
