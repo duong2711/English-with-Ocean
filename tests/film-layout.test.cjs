@@ -470,8 +470,14 @@ test('using a hint pauses the film but leaves the cloze blank until a correct an
   assert.match(exercise, /p_hint: askHint/);
   assert.match(exercise, /if \(data && \['hint_new', 'hint_known'\]\.includes\(data\.status\)\) \{/);
   assert.match(exercise, /field\.input\.value = '';/);
-  assert.match(exercise, /hint\.textContent = 'Đã dùng gợi ý'/);
-  assert.match(exercise, /Từ vẫn để trống khi xem lại; chỉ hiện vĩnh viễn khi bạn gõ đúng đáp án/);
+  assert.ok(exercise.includes('if (busy || answers.has(field.key)) return;'));
+  assert.ok(exercise.includes('check.disabled = answered;'));
+  assert.ok(exercise.includes('hint.disabled = answered;'));
+  assert.ok(!exercise.includes('hint.disabled = answered || hinted.has(key)'));
+  assert.ok(!exercise.includes('askHint && hinted.has(field.key)'));
+  assert.ok(exercise.includes('hint.disabled = false;'));
+  assert.match(exercise, /hint\.textContent = 'Gợi ý'/);
+  assert.match(exercise, /Bạn đã dùng gợi ý\. Ô vẫn để trống; bạn vẫn có thể gõ đáp án, bấm Kiểm tra hoặc xem Gợi ý lại/);
   assert.match(exercise, /answers\.set\(field\.key, \{[\s\S]*?status: 'correct'/);
   assert.match(exercise, /const next = button\('▶ Tiếp tục phim'/);
   const hintBranch = exercise.slice(exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"),
