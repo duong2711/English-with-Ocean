@@ -286,7 +286,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /const previousGradedIndex = teacherPreview \? idx - 1 :[\s\S]*?if \(previousGradedIndex >= 0\) playCue\(previousGradedIndex\);/);
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
-  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields \}\);/);
+  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\.previous\.disabled = \(teacherPreview \? idx === 0 : gradedIndices\.indexOf\(idx\) <= 0\) \|\| seekingForPlayback;/);
@@ -369,7 +369,7 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.match(player, /if \(wantsPlay\) \{\s*player\.playVideo\(\);/);
   assert.match(player, /play:\s*\(\) => \{\s*wantsPlay = true;\s*if \(player\) \{ loading\.show\('Đang tải video…', 'Đang tiếp tục phát'\); player\.playVideo\(\); \}\s*else start\(\);\s*\},/);
   const timer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
-  assert.doesNotMatch(timer, /reachedReplayEnd|const finished =|paddedEnd/);
+  assert.match(timer, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
   assert.match(timer, /const spokenIndex = gradedIndices\.find/);
   assert.match(timer, /if \(waitingForNext \|\| waitingForAnswer\)/);
   assert.ok(watch.includes("if (hasScript) {"));
@@ -451,12 +451,12 @@ test('season playlists keep their ordered clips together without breaking standa
   assert.match(css, /\.ldd-film-next\s*\{[^}]*min-height:44px;/s);
 });
 
-test('replaying a film subtitle remains available without pausing at its end', () => {
+test('replaying a film subtitle keeps its timestamps and gates only unfinished cues', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   assert.match(exercise, /const replayEndOf = idx => \{/);
   const playbackTimer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
-  assert.doesNotMatch(playbackTimer, /reachedReplayEnd|const finished =|paddedEnd/);
+  assert.match(playbackTimer, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
   assert.match(exercise, /activateCue\(spokenIndex\)/);
   assert.match(exercise, /if \(waitingForNext \|\| waitingForAnswer\)/);
 });
