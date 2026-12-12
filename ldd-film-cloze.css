@@ -785,6 +785,10 @@
 #tab-giai-tri .ldd-film-caption-input.done {
   border-color:#5ba482;background:#e8f5ee;color:#21553c;
 }
+#tab-giai-tri .ldd-film-caption-input.hint-revealed {
+  border-color:#c39a42;background:#fff7df;color:#624b1c;
+  cursor:default;
+}
 #tab-giai-tri .ldd-film-caption-actions {
   display:flex;flex-wrap:wrap;align-items:center;gap:7px;
   margin:8px 0 0;
