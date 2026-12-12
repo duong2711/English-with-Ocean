@@ -1913,17 +1913,16 @@
 
     raw.forEach((cue, idx) => {
       const item = $el('li', 'ldd-film-caption-item ldd-film-caption-exercise');
-      const cueHasBlank = blanksIn(cue?.text).length > 0;
-      item.hidden = !teacherPreview && !cueHasBlank;
+      // Keep every source dialogue line visible. Cues without cloze gaps are
+      // display-only and never enter gradedIndices or pause playback.
       const heading = $el('div', 'ldd-film-caption-line-heading');
       const previous = button('← Câu trước', 'ldd-film-caption-previous');
-      const previousGradedIndex = teacherPreview ? idx - 1 :
-        (gradedIndices.filter(candidate => candidate < idx).at(-1) ?? -1);
-      previous.title = 'Phát lại câu có ô trống liền trước câu ' + (idx + 1);
-      previous.setAttribute('aria-label', 'Về câu có ô trống trước câu ' + (idx + 1));
-      previous.disabled = previousGradedIndex < 0;
+      const previousIndex = idx - 1;
+      previous.title = 'Phát lại câu thoại liền trước câu ' + (idx + 1);
+      previous.setAttribute('aria-label', 'Về câu thoại trước câu ' + (idx + 1));
+      previous.disabled = previousIndex < 0;
       previous.addEventListener('click', () => {
-        if (previousGradedIndex >= 0) playCue(previousGradedIndex);
+        if (previousIndex >= 0) playCue(previousIndex);
       });
       const seek = button('▶ Nghe lại · ' + padTime(Number(cue.start)), 'ldd-film-caption-seek');
       seek.title = 'Nghe lại câu ' + (idx + 1) + ' (khoảng đệm tự điều chỉnh theo câu trước và sau)';
@@ -2354,9 +2353,9 @@
       items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields, feedback });
     });
 
-    // Every caption is a deliberate stop. Learners move forward with the
-    // Câu sau button only after the current cue has finished and its blanks
-    // (when present) have been completed.
+    // Every source dialogue line remains visible in the transcript. Only cues
+    // represented in gradedIndices can become playback gates; blank-free cues
+    // play straight through.
     const state = panel.querySelector('.ldd-film-caption-state');
     state.setAttribute('aria-live', 'polite');
     panel.append(progressRow, list);
@@ -2369,7 +2368,7 @@
         row.item.classList.remove('is-locked');
         row.item.classList.toggle('is-next', idx === stoppedCueIndex && waitingForNext);
         row.seek.disabled = seekingForPlayback;
-        row.previous.disabled = (teacherPreview ? idx === 0 : gradedIndices.indexOf(idx) <= 0) || seekingForPlayback;
+        row.previous.disabled = idx === 0 || seekingForPlayback;
         row.next.hidden = idx !== stoppedCueIndex || !waitingForNext;
         row.next.disabled = row.next.hidden || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
@@ -2381,8 +2380,7 @@
     };
     // Explicitly opening a question brings it into view immediately.
     showCue = idx => {
-      if (seq !== generation || idx < 0 || idx >= items.length ||
-          (!teacherPreview && !gradedIndices.includes(idx))) return;
+      if (seq !== generation || idx < 0 || idx >= items.length) return;
       activateCue(idx, true);
     };
     // Replaying a hinted line hides its temporary reveal and makes it pending again.
@@ -2489,8 +2487,7 @@
     };
 
     playCue = async idx => {
-      if (seq !== generation || idx < 0 || idx >= items.length ||
-          (!teacherPreview && !gradedIndices.includes(idx))) return;
+      if (seq !== generation || idx < 0 || idx >= items.length) return;
       // Replaying a subtitle starts a fresh attempt for any hint-only blanks on it.
       resetSessionHintCue(idx);
       // Replaying any subtitle resumes from its original source timestamp.
@@ -2591,17 +2588,20 @@
         }
       }
     };
-    // Start once and let the full film run; only a learner-requested hint pauses it.
+    // Start at the beginning and keep every dialogue row in sync with the film.
+    // Only the first unfinished cue with cloze blanks can pause playback.
     updateRowStates();
-    if (gradedIndices.length) {
-      showCue(gradedIndices[0]);
-      playbackIndex = gradedIndices[0];
+    if (items.length) {
+      showCue(0);
+      playbackIndex = 0;
       replayStartTime = 0;
       endNotified = false;
       seekPendingUntil = Date.now() + 2800;
-      state.textContent = 'Phim tự phát qua các câu đã điền đúng toàn bộ. Video dừng ở cuối câu còn ô trống; điền đúng hết để tự phát tiếp. Dùng Gợi ý có thể xem tiếp trong lượt này, nhưng khi xem lại ô sẽ trở về trống.';
+      state.textContent = gateIndex >= 0
+        ? 'Phim tự phát qua toàn bộ lời thoại, kể cả câu không có ô trống. Video chỉ dừng ở cuối câu có ô trống chưa hoàn thành.'
+        : 'Không còn ô trống cần điền. Video phát liền mạch và toàn bộ lời thoại vẫn hiển thị.';
     } else {
-      state.textContent = 'Chưa có câu nào được tạo ô trống để luyện nghe.';
+      state.textContent = 'Video này chưa có lời thoại để hiển thị.';
     }
 
     timer = setInterval(() => {
@@ -2644,7 +2644,9 @@
         if (t >= replayStartTime - 0.45) playbackIndex = -1;
       }
 
-      const spokenIndex = gradedIndices.find(idx => t >= items[idx].start && t <= items[idx].end) ?? -1;
+      // Highlight every spoken dialogue cue, including non-graded lines.
+      // gateIndex below remains limited to cues that contain cloze blanks.
+      const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);
       activateCue(spokenIndex);
 
       // Completed dialogue cues play through automatically. Stop only after the
