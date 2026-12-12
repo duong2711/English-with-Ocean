@@ -130,7 +130,7 @@ async function main() {
         }));
         await target.hover();
         const afterHover = await target.evaluate(element => ({
-          box: boxOf(element),
+          box: (() => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; })(),
           shadow: getComputedStyle(element).boxShadow
         }));
         assert.notEqual(afterHover.shadow, beforeHover.shadow,
