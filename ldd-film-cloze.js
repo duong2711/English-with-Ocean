@@ -1929,9 +1929,9 @@
       seek.title = 'Nghe lại câu ' + (idx + 1) + ' (khoảng đệm tự điều chỉnh theo câu trước và sau)';
       seek.setAttribute('aria-label', 'Nghe lại câu ' + (idx + 1));
       seek.addEventListener('click', () => playCue(idx));
-      const next = button('▶ Tiếp tục phim', 'ldd-film-caption-next');
-      next.title = 'Tiếp tục phim từ vị trí đang tạm dừng';
-      next.setAttribute('aria-label', 'Tiếp tục phát video từ vị trí đang dừng');
+      const next = button('Câu sau →', 'ldd-film-caption-next');
+      next.title = 'Xác nhận đã xem gợi ý và tiếp tục video';
+      next.setAttribute('aria-label', 'Sang câu sau và tiếp tục phát video');
       next.hidden = true;
       next.disabled = true;
       next.addEventListener('click', () => {
@@ -2265,7 +2265,7 @@
             waitingForNext = true;
             waitingForAnswer = false;
             heardGate = false;
-            state.textContent = 'Video đã tạm dừng vì bạn chọn Gợi ý. Bấm “Tiếp tục phim” để xem tiếp.';
+            state.textContent = 'Video đã tạm dừng. Đang lấy đáp án gợi ý…';
             updateRowStates();
           }
           feedback.textContent = askHint ? 'Đang lưu lượt dùng gợi ý…' : 'Đang kiểm tra…';
@@ -2290,18 +2290,23 @@
               hinted.set(field.key, { status: data.status });
               hintReveals.set(field.key, hintedWord);
               drafts.delete(field.key);
-              field.input.value = '';
-              field.input.placeholder = 'Điền từ/cụm từ';
+              field.input.value = hintedWord;
+              field.input.placeholder = '';
+              field.input.readOnly = true;
               field.input.classList.remove('done');
+              field.input.classList.add('hint-revealed');
               field.input.disabled = false;
+              check.hidden = true;
+              hint.hidden = true;
               hint.disabled = false;
               hint.textContent = 'Gợi ý';
-              feedback.textContent = 'Gợi ý: ' + hintedWord + '. Ô nhập vẫn để trống để bạn tự điền; bạn vẫn có thể bấm Kiểm tra hoặc xem Gợi ý lại.';
+              feedback.textContent = 'Đáp án gợi ý đã được điền vào ô. Bấm “Câu sau” để xác nhận và tiếp tục video.';
               count();
               document.dispatchEvent(new Event('ldd:today-refresh'));
               document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
               updateFullscreenCaption(idx);
               updateRowStates();
+              state.textContent = 'Đáp án gợi ý đã hiện trong ô. Bấm “Câu sau” để xác nhận và tiếp tục video.';
               return;
             }
 
@@ -2381,7 +2386,10 @@
         row.item.classList.toggle('is-next', idx === stoppedCueIndex && waitingForNext);
         row.seek.disabled = seekingForPlayback;
         row.previous.disabled = idx === 0 || seekingForPlayback;
-        row.next.hidden = idx !== stoppedCueIndex || !waitingForNext;
+        // Keep the confirmation button hidden until the hint answer is actually
+        // returned and displayed inside at least one blank in this dialogue.
+        row.next.hidden = idx !== stoppedCueIndex || !waitingForNext ||
+          !row.fields.some(({ key }) => hintReveals.has(key));
         row.next.disabled = row.next.hidden || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
           const alreadyCorrect = answers.has(key);
@@ -2403,12 +2411,18 @@
       row?.fields.forEach(({ key, input }) => {
         hintReveals.delete(key);
         if (hinted.has(key) && !answers.has(key)) {
-          // Clear the actual input value and success styling as well as the hint reveal.
+          // Replaying the line turns the temporary, read-only hint back into a blank.
           drafts.delete(key);
           input.value = '';
           input.placeholder = 'Điền từ/cụm từ';
-          input.classList.remove('done');
+          input.readOnly = false;
+          input.classList.remove('done', 'hint-revealed');
           input.disabled = false;
+          const field = row.fields.find(item => item.key === key);
+          if (field) {
+            field.check.hidden = false;
+            field.hint.hidden = false;
+          }
         }
       });
       sessionHintPassed.delete(idx);
@@ -2431,8 +2445,14 @@
             drafts.delete(key);
             input.value = '';
             input.placeholder = 'Điền từ/cụm từ';
-            input.classList.remove('done');
+            input.readOnly = false;
+            input.classList.remove('done', 'hint-revealed');
             input.disabled = false;
+            const field = row.fields.find(item => item.key === key);
+            if (field) {
+              field.check.hidden = false;
+              field.hint.hidden = false;
+            }
           }
         });
       });
@@ -2585,7 +2605,7 @@
         const started = await startAdapterPlayback(commandId);
         if (seq !== generation || commandId !== playbackCommandId) return;
         if (!started) {
-          state.textContent = 'Video chưa tiếp tục phát. Hãy bấm “Tiếp tục phim” thêm lần nữa.';
+          state.textContent = 'Video chưa tiếp tục phát. Hãy bấm “Câu sau” thêm lần nữa.';
           updateRowStates();
           return;
         }
