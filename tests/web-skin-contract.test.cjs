@@ -51,10 +51,10 @@ test('new components have semantic surface, text, control, status and border rol
 
 function skinTokens(skin) {
   const css = legacySkins + '\\n' + skins;
-  const rule = new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\\s*\\{([^}]*)\\}', 'g');
+  const rule = new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\s*\\{([^}]*)\\}', 'g');
   const blocks = [...css.matchAll(rule)].map(match => match[1]).join('\\n');
   const read = name => {
-    const matches = [...blocks.matchAll(new RegExp(name + ':\\s*([^;]+)', 'g'))];
+    const matches = [...blocks.matchAll(new RegExp(name + ':\s*([^;]+)', 'g'))];
     assert.ok(matches.length, 'Missing ' + name + ' for ' + skin);
     return matches[matches.length - 1][1].trim();
   };
@@ -164,7 +164,7 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
 
 test('saturated light-skin skill CTAs use white foregrounds consistently', () => {
   for (const skin of ['pink-dream', 'sky-paradise', 'nature-forest']) {
-    const declarations = [...skins.matchAll(new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\\s*\\{([^}]*)\\}', 'g'))]
+    const declarations = [...skins.matchAll(new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\s*\\{([^}]*)\\}', 'g'))]
       .map(match => match[1])
       .filter(rule => /--ldd-color-on-accent:/.test(rule));
     assert.ok(declarations.length, 'Missing accent foreground declaration for ' + skin);
@@ -416,7 +416,7 @@ test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () =
   assert.ok(pilot.includes('@media (hover: hover) and (pointer: fine)'));
   assert.ok(pilot.includes('@media (hover: none), (pointer: coarse)'));
 
-  assert.doesNotMatch(pilot, /(^|[;{}]\\s*)(?:display|position|width|height|margin|padding|grid|flex|transform)\\s*:/m,
+  assert.doesNotMatch(pilot, /(^|[;{}]\s*)(?:display|position|width|height|margin|padding|grid|flex|transform)\s*:/m,
     'The pilot must not change layout geometry or move components');
 
   for (const skin of [
