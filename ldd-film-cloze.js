@@ -1789,7 +1789,8 @@
       const visibleEnglish = cue ? String(cue.text || '').replace(/\{([^{}]+)\}/g, () => {
         const key = keyOf(sourceIndex, blankIndex++);
         const answer = answers.get(key);
-        return answer?.answer_word || hintReveals.get(key) || '_____';
+        return answer?.answer_word || (answer ? blanksIn(cue.text)[blankIndex - 1] : '') ||
+          hintReveals.get(key) || '_____';
       }) : '';
       appendDialogueLines(fullscreenEnglish, visibleEnglish,
         (dialogueLine, dialogueText) => { dialogueLine.textContent = dialogueText; });
@@ -2164,11 +2165,17 @@
           input.spellcheck = false;
           input.placeholder = 'Điền từ/cụm từ';
           input.setAttribute('aria-label', 'Câu ' + (idx + 1) + ': từ hoặc cụm từ còn thiếu');
-          // A hint is never a completed answer. Rebuild both hinted and correct
-          // fields as empty, editable inputs rather than a green completion chip.
-          input.value = (answers.has(key) || hinted.has(key)) ? '' : (drafts.get(key) || '');
-          input.classList.remove('done');
-          input.disabled = false;
+          // Correct answers keep their saved English keyword; only hint-only
+          // progress resets to an empty, editable cloze field.
+          const savedAnswer = answers.get(key);
+          const savedCorrectWord = String(
+            savedAnswer?.answer_word || blanksIn(cue?.text)[blankIndex] || ''
+          ).trim();
+          input.value = savedAnswer
+            ? savedCorrectWord
+            : hinted.has(key) ? '' : (drafts.get(key) || '');
+          input.classList.toggle('done', !!savedAnswer);
+          input.disabled = !!savedAnswer;
           input.addEventListener('input', () => drafts.set(key, input.value));
           dialogueLine.append(input);
           inputs.push({ input, blankIndex, key });
@@ -2228,9 +2235,11 @@
         const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');
         const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');
         if (answers.has(field.key)) {
-          check.hidden = false;
-          hint.hidden = false;
-          feedback.textContent = 'Bạn đã làm đúng từ này trước đây. Ô vẫn trống để luyện lại; điểm cũ được giữ và không cộng lặp.';
+          // A previously correct answer is already complete: show its keyword
+          // and do not ask the learner to type or check it again.
+          check.hidden = true;
+          hint.hidden = true;
+          feedback.textContent = 'Bạn đã điền đúng từ này trước đây. Từ khóa được giữ lại; không cần điền lại.';
         } else if (hinted.has(field.key)) {
           // A previous hint never locks the blank: learners can try, check, or ask again.
           feedback.textContent = 'Bạn đã xem gợi ý trước đó. Ô vẫn để trống; hãy nhập đáp án và kiểm tra, hoặc xem gợi ý lại.';
@@ -2299,20 +2308,23 @@
             if (!data || !(data.status === 'correct' || data.already_done)) {
               throw Error('Không nhận được kết quả hợp lệ.');
             }
+            const correctWord = String(
+              data.word || blanksIn(cues[idx]?.text)[field.blankIndex] || field.input.value
+            ).trim();
             answers.set(field.key, {
               score_change: data.already_done ? Number(data.total_delta) || 0 : Number(data.delta) || 0,
               status: 'correct',
-              answer_word: data.word
+              answer_word: correctWord
             });
             hinted.delete(field.key);
             refreshGateIndex();
             hintReveals.delete(field.key);
-            field.input.value = data.word || field.input.value;
-            field.input.disabled = false;
-            field.input.classList.remove('done');
-            check.hidden = hint.hidden = false;
+            field.input.value = correctWord;
+            field.input.disabled = true;
+            field.input.classList.add('done');
+            check.hidden = hint.hidden = true;
             feedback.textContent = data.already_done
-              ? 'Đáp án này đã được ghi nhận trước đây. Bạn vẫn có thể điền lại; không cộng điểm lần nữa.'
+              ? 'Đáp án này đã được ghi nhận trước đây. Từ khóa được hiển thị; không cộng điểm lần nữa.'
               :
               (data.word_scoring
                 ? 'Đúng ' + Number(data.correct_words || 0) + '/' + Number(data.total_words || 0) + ' từ · +' + (Number(data.delta) || 0) + ' điểm.'
@@ -2334,9 +2346,9 @@
           } finally {
             busy = false;
             if (seq === generation) {
-              check.disabled = false;
-              hint.disabled = false;
-              field.input.disabled = false;
+              check.disabled = answers.has(field.key);
+              hint.disabled = answers.has(field.key);
+              field.input.disabled = seekingForPlayback || answers.has(field.key);
             }
           }
         };
@@ -2372,9 +2384,10 @@
         row.next.hidden = idx !== stoppedCueIndex || !waitingForNext;
         row.next.disabled = row.next.hidden || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
-          input.disabled = seekingForPlayback;
-          check.disabled = seekingForPlayback;
-          hint.disabled = seekingForPlayback;
+          const alreadyCorrect = answers.has(key);
+          input.disabled = seekingForPlayback || alreadyCorrect;
+          check.disabled = seekingForPlayback || alreadyCorrect;
+          hint.disabled = seekingForPlayback || alreadyCorrect;
         });
       });
     };
