@@ -91,7 +91,7 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261211-oci-mobile-button-row1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261212-film-player-cache-refresh1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261212-dialogue-visible-cache1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
 });
 
