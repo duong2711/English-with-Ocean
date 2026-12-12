@@ -1457,6 +1457,8 @@
       [keyOf(item.segment_index, item.blank_index), item]));
     const hinted = new Map((saved || []).filter(item => ['hint_new', 'hint_known'].includes(item.status)).map(item =>
       [keyOf(item.segment_index, item.blank_index), item]));
+    // Hint reveals are deliberately session-only; saved hint progress never reveals text on reload.
+    const hintReveals = new Map();
     const drafts = new Map();
     // Keep original cue and blank indices for saved grading progress.
     // Playback is independent of which cloze rows have already been answered.
@@ -1684,8 +1686,9 @@
       let blankIndex = 0;
       const sourceIndex = sourceIndexAt(idx);
       const visibleEnglish = cue ? String(cue.text || '').replace(/\{([^{}]+)\}/g, () => {
-        const answer = answers.get(keyOf(sourceIndex, blankIndex++));
-        return answer?.answer_word || '_____';
+        const key = keyOf(sourceIndex, blankIndex++);
+        const answer = answers.get(key);
+        return answer?.answer_word || hintReveals.get(key) || '_____';
       }) : '';
       appendDialogueLines(fullscreenEnglish, visibleEnglish,
         (dialogueLine, dialogueText) => { dialogueLine.textContent = dialogueText; });
@@ -2167,15 +2170,19 @@
             }
 
             if (data && ['hint_new', 'hint_known'].includes(data.status)) {
+              const hintedWord = String(data.word || '').trim();
+              if (!hintedWord) throw Error('Máy chủ chưa trả về đáp án gợi ý. Hãy thử lại.');
               hinted.set(field.key, { status: data.status });
+              hintReveals.set(field.key, hintedWord);
               drafts.delete(field.key);
               field.input.value = '';
               hint.disabled = false;
               hint.textContent = 'Gợi ý';
-              feedback.textContent = 'Bạn đã dùng gợi ý. Ô vẫn để trống; bạn vẫn có thể gõ đáp án, bấm Kiểm tra hoặc xem Gợi ý lại. Từ chỉ hiện cố định khi gõ đúng.';
+              feedback.textContent = 'Gợi ý: ' + hintedWord + '. Ô nhập vẫn để trống để bạn tự điền; bạn vẫn có thể bấm Kiểm tra hoặc xem Gợi ý lại.';
               count();
               document.dispatchEvent(new Event('ldd:today-refresh'));
               document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
+              updateFullscreenCaption(idx);
               updateRowStates();
               return;
             }
@@ -2189,6 +2196,7 @@
               answer_word: data.word
             });
             hinted.delete(field.key);
+            hintReveals.delete(field.key);
             field.input.value = data.word || field.input.value;
             field.input.disabled = true;
             field.input.classList.add('done');
@@ -2881,7 +2889,10 @@
         .select('segment_index,blank_index,status,score_change,answer_word').eq('movie_id', lesson.id);
       if (error) throw error;
       if (seq !== generation) return;
-      for (const row of data || []) answers.set(keyOf(row.segment_index, row.blank_index), row);
+      // Only correct answers survive a reload. Hint rows must be attempted again.
+      for (const row of data || []) {
+        if (row.status === 'correct') answers.set(keyOf(row.segment_index, row.blank_index), row);
+      }
     } catch (e) {
       questionBody.textContent = 'Không tải được tiến độ của bạn: ' + e.message;
       return;
@@ -2981,7 +2992,15 @@
               if (seq !== generation || active !== idx) return;
               if (data.status === 'wrong') {
                 feedback.textContent = 'Chưa chính xác, hãy nghe lại và thử tiếp.';
-              } else if (data.status === 'correct' || data.status === 'hint_new' || data.status === 'hint_known' || data.already_done) {
+              } else if (data.status === 'hint_new' || data.status === 'hint_known') {
+                const hintedWord = String(data.word || '').trim();
+                if (!hintedWord) throw Error('Máy chủ chưa trả về đáp án gợi ý. Hãy thử lại.');
+                drafts.delete(itemKey);
+                input.value = '';
+                feedback.textContent = 'Gợi ý: ' + hintedWord + '. Ô nhập vẫn để trống để bạn tự điền; bạn vẫn có thể bấm Kiểm tra hoặc xem Gợi ý lại.';
+                document.dispatchEvent(new Event('ldd:today-refresh'));
+                document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
+              } else if (data.status === 'correct' || data.already_done) {
                 const row = { segment_index: idx, blank_index: blankIndex, status: data.status,
                   word: data.word || input.value, answer_word: data.word,
                   score_change: data.already_done ? Number(data.total_delta) || 0 : Number(data.delta) || 0 };
