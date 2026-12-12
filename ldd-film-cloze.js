@@ -1422,8 +1422,8 @@
 
   async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
-    // Film practice runs continuously; only a learner-requested hint pauses playback.
-    const requireAnswersToContinue = false;
+    // Playback is continuous; retain the saved teacher preference for compatibility with existing lesson settings.
+    const requireAnswersToContinue = lesson.require_answers_to_continue !== false;
     const showVietnameseTranslation = lesson.show_translation !== false;
     const canEditScript = teacherPreview &&
       Number.isInteger(Number(lesson.id)) && Number(lesson.id) > 0;
