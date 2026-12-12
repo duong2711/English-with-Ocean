@@ -1684,7 +1684,7 @@
       fullscreenEnglish.replaceChildren();
       let blankIndex = 0;
       const sourceIndex = sourceIndexAt(idx);
-      const visibleEnglish = cue ? String(cue.text || '').replace(/\\{([^{}]+)\\}/g, () => {
+      const visibleEnglish = cue ? String(cue.text || '').replace(/\{([^{}]+)\}/g, () => {
         const answer = answers.get(keyOf(sourceIndex, blankIndex++));
         return answer?.answer_word || '_____';
       }) : '';
