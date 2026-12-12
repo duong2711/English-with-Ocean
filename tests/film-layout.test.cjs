@@ -461,7 +461,8 @@ test('resuming after a hint continues from the exact paused video time', () => {
   const resume = exercise.slice(exercise.indexOf('playNextCue = async idx => {'), exercise.indexOf('// Start once and let the full film run'));
   assert.doesNotMatch(resume, /adapter\.seek\(/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\);/);
-  assert.match(exercise, /previous\.addEventListener\('click', \(\) => \{\s*if \(idx > 0\) playCue\(idx - 1\);/);
+  assert.match(exercise, /const previousGradedIndex = teacherPreview \? idx - 1 :/);
+  assert.match(exercise, /if \(previousGradedIndex >= 0\) playCue\(previousGradedIndex\);/);
 });
 test('using a hint pauses the film, reveals the answer in-session, and keeps the blank editable', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
