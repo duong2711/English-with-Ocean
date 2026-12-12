@@ -42,8 +42,18 @@ async function main() {
       });
       const page = await context.newPage();
       const pageErrors = [];
+      const environmentWarnings = [];
       let pilotCssResponse = null;
-      page.on('pageerror', error => pageErrors.push(error.message));
+      page.on('pageerror', error => {
+        // The static preview may not reach jsDelivr. This known external CDN
+        // dependency is not part of the CSS interaction test; record it rather
+        // than confusing it with a regression in the Lucian pilot.
+        if (TARGET_URL.startsWith('http://127.0.0.1:') && /ReferenceError: supabase is not defined/.test(error.message)) {
+          environmentWarnings.push(error.message);
+        } else {
+          pageErrors.push(error.message);
+        }
+      });
       page.on('response', response => {
         if (new URL(response.url()).pathname.endsWith('/ldd-lucian-ui-pilot.css')) {
           pilotCssResponse = response.status();
