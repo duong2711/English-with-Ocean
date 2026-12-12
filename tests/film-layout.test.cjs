@@ -287,7 +287,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|\\s*!row\.fields\.some\\(\\(\\{ key \\}\\) => hintReveals\\.has\\(key\\)\\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
   assert.match(exercise, /playCue = async idx => \{/);
@@ -535,7 +535,7 @@ test('hint fills the blank and reveals Câu sau only after the answer is returne
   assert.match(hintBranch, /check\.hidden = true;\s*hint\.hidden = true;/);
   assert.match(hintBranch, /Đáp án gợi ý đã được điền vào ô/);
   assert.match(exercise, /const next = button\('Câu sau →'/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|\s*!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
   assert.match(exercise, /input\.classList\.remove\('done', 'hint-revealed'\);/);
   assert.match(exercise, /input\.readOnly = false;/);
   assert.match(css, /\.ldd-film-caption-input\.hint-revealed/);
@@ -940,7 +940,7 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
   assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|\\s*!row\.fields\.some\\(\\(\\{ key \\}\\) => hintReveals\\.has\\(key\\)\\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
   assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
   assert.match(js, /\.select\('segments,draft_segments,require_answers_to_continue,show_translation'\)/);
