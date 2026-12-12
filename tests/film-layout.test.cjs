@@ -283,7 +283,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields \}\);/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
-  assert.match(exercise, /row\.previous\.disabled = previousGradedIndex < 0;/);
+  assert.match(exercise, /row\.previous\.disabled = \(teacherPreview \? idx === 0 : gradedIndices\.indexOf\(idx\) <= 0\) \|\| seekingForPlayback;/);
   assert.match(exercise, /playCue = async idx => \{/);
   assert.doesNotMatch(exercise, /if \(!teacherPreview && requireAnswersToContinue && gateIndex >= 0 && idx > gateIndex\) return;/);
   assert.match(css, /\.ldd-film-caption-play-controls\s*\{[^}]*display:flex;[^}]*gap:6px;/s);
