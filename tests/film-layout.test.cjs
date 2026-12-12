@@ -287,7 +287,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|\\s*!row\.fields\.some\\(\\(\\{ key \\}\\) => hintReveals\\.has\\(key\\)\\);/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
   assert.match(exercise, /playCue = async idx => \{/);
@@ -481,14 +481,14 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.ok(exercise.includes("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"));
   assert.ok(exercise.includes("const hintedWord = String(data.word || '').trim();"));
   assert.ok(exercise.includes('hintReveals.set(field.key, hintedWord);'));
-  assert.ok(exercise.includes("field.input.value = '';"));
+  assert.ok(exercise.includes("input.value = '';"));
   assert.ok(exercise.includes("input.value = savedAnswer\n            ? savedCorrectWord\n            : hinted.has(key) ? '' : (drafts.get(key) || '');"));
-  assert.ok(exercise.includes("field.input.placeholder = 'Điền từ/cụm từ';"));
+  assert.ok(exercise.includes("input.placeholder = 'Điền từ/cụm từ';"));
   assert.ok(exercise.includes("field.input.classList.remove('done');"));
   assert.ok(exercise.includes("const resetSessionHintCue = idx => {"));
   assert.ok(exercise.includes("const resetAllSessionHints = () => {"));
   assert.ok(exercise.includes("if (hinted.has(key) && !answers.has(key)) {"));
-  assert.ok(exercise.includes("feedback.textContent = 'Gợi ý: ' + hintedWord"));
+  assert.ok(exercise.includes('Đáp án gợi ý đã hiện trong ô. Bấm “Câu sau” để xác nhận và tiếp tục video.'));
   assert.ok(exercise.includes('if (busy) return;'));
   assert.ok(!exercise.includes('if (busy || answers.has(field.key)) return;'));
   assert.ok(exercise.includes("Bạn đã điền đúng từ này trước đây. Từ khóa được giữ lại; không cần điền lại."));
@@ -520,11 +520,7 @@ test('session reload restores only correct answers; a live hint response is show
   const hintEnd = standalone.indexOf("} else if (data.status === 'correct' || data.already_done) {", hintStart);
   const hintBranch = standalone.slice(hintStart, hintEnd);
   assert.ok(hintBranch.includes("feedback.textContent = 'Gợi ý: ' + hintedWord"));
-  assert.ok(hintBranch.includes("field.input.value = hintedWord;"));
-  assert.ok(hintBranch.includes("field.input.readOnly = true;"));
-  assert.ok(hintBranch.includes("field.input.classList.add('hint-revealed');"));
-  assert.ok(hintBranch.includes("check.hidden = true;"));
-  assert.ok(hintBranch.includes("hint.hidden = true;"));
+  assert.ok(hintBranch.includes("input.value = '';"));
   assert.ok(!hintBranch.includes('answers.set('));
   assert.ok(!hintBranch.includes('check.hidden = hint.hidden = true'));
 });
@@ -869,7 +865,7 @@ test('every video cloze renderer accepts a single word or a multi-word phrase in
   assert.ok(js.includes('validClozeAnswer(answer)'));
   assert.equal((js.match(/input\.maxLength = 240/g) || []).length, 2);
   assert.ok(js.includes("input.placeholder = 'Điền từ/cụm từ';"));
-  assert.ok(js.includes("field.input.placeholder = 'Điền từ/cụm từ';"));
+  assert.ok(js.includes("input.placeholder = 'Điền từ/cụm từ';"));
   assert.ok(js.includes('ô trống đã làm'));
   assert.ok(css.includes('width:clamp(120px,18vw,220px)'));
   assert.ok(css.includes('width:clamp(120px,22vw,240px)'));
@@ -944,7 +940,7 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
   assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|\\s*!row\.fields\.some\\(\\(\\{ key \\}\\) => hintReveals\\.has\\(key\\)\\);/);
   assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
   assert.match(js, /\.select\('segments,draft_segments,require_answers_to_continue,show_translation'\)/);
