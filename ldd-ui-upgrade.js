@@ -114,6 +114,13 @@
     });
 
     function ensureUpgradeAssets() {
+        const motionPilotOff = new URLSearchParams(window.location.search).get('ldd-motion') === 'off';
+        if (document.body) {
+            document.body.classList.toggle('ldd-motion-pilot', !motionPilotOff);
+        }
+        if (!motionPilotOff) {
+            ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261212-pilot1');
+        }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261205-youtube-podcast1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1');
