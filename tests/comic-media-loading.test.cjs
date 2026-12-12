@@ -51,6 +51,6 @@ test('MP4 player stays inside LDD and explains media load failures in place', ()
 
 test('UI loader requests cache-busted comic and film player assets', () => {
   assert.match(loader, /ldd-entertainment\.js\?v=20261205-comic-session-storage1/);
-  assert.match(loader, /ldd-film-cloze\.js\?v=20261212-answer-gate-hint-reset1/);
-  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261212-film-player-cache-refresh1'));
+  assert.match(loader, /ldd-film-cloze\.js\?v=20261212-dialogue-visible-gate1/);
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261212-dialogue-visible-cache1'));
 });
