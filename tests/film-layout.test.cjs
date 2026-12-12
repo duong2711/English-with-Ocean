@@ -177,7 +177,7 @@ test('caption-practice controls remain usable on tablets and phones inside bound
 
 test('film starts at zero and plays continuously until a learner requests a hint', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const requireAnswersToContinue = false;/);
+  assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
   assert.match(exercise, /if \(items\.length\) \{\s*showCue\(0\);\s*playbackIndex = 0;\s*replayStartTime = 0;/);
   assert.match(exercise, /Phim đang phát liên tục đến hết/);
   assert.match(exercise, /if \(askHint\) \{[\s\S]*?adapter\.pause\(\)[\s\S]*?waitingForNext = true;/);
@@ -298,7 +298,7 @@ test('teachers keep the existing transcript editor while learners can access eve
   assert.match(standalone, /async function openStandalone\(lesson, wrap, teacherPreview = false\)/);
   assert.match(standalone, /renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
   assert.match(exercise, /if \(!teacherPreview\) \{[\s\S]*?client\.from\('movie_cloze_progress'\)/);
-  assert.match(exercise, /const requireAnswersToContinue = false;/);
+  assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
   assert.match(exercise, /row\.seek\.disabled = seekingForPlayback;/);
   assert.match(exercise, /input\.disabled = answered/);
   assert.match(exercise, /hint\.disabled = answered \|\| hinted\.has\(key\)/);
@@ -372,7 +372,7 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.ok(watch.includes("Video Bilibili TV đang phát trực tiếp trong LDD"));
   assert.ok(watch.includes("// A video without a graded script also starts on selection."));
   assert.match(css, /\.ldd-film-autoplay-fallback\s*\{/);
-  assert.doesNotMatch(css, /\.ldd-film-screen \.ldd-film-autoplay-fallback/);
+  assert.doesNotMatch(css, /\.ldd-film-screen\s*>\s*iframe[^\{]*\{[^}]*transform:\s*scale\(/s);
 });
 test('MP4 autoplay blocking shows a tap-to-play control inside the video and resumes the playback clock', () => {
   const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
@@ -477,6 +477,16 @@ test('using a hint pauses the film but leaves the cloze blank until a correct an
   const hintBranch = exercise.slice(exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"),
     exercise.indexOf("if (!data || !(data.status === 'correct'", exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {")));
   assert.doesNotMatch(hintBranch, /answers\.set\(|field\.input\.value = data\.word/);
+});
+test('a hinted film blank stays hidden in progress until the learner answers correctly', () => {
+  const hintMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025500_movie_cloze_hint_blank_until_correct.sql'), 'utf8');
+  const safeLookupMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025600_movie_cloze_hint_lookup_race_safety.sql'), 'utf8');
+  assert.match(hintMigration, /UPDATE public\.movie_cloze_progress[\s\S]*?SET answer_word = NULL[\s\S]*?status IN \('hint_new', 'hint_known'\)/);
+  assert.match(hintMigration, /'hint_new', 0, NULL/);
+  assert.match(hintMigration, /set status = 'correct',[\s\S]*?answer_word = v_expected/);
+  assert.match(hintMigration, /if v_existing_found and p_hint then/);
+  assert.match(safeLookupMigration, /v_existing_found := found/);
+  assert.match(safeLookupMigration, /if v_existing_found and v_existing\.status in \('hint_new', 'hint_known'\) then/);
 });
 test('caption replay preserves exact source cue boundaries', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
