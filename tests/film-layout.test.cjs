@@ -432,9 +432,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261212-dialogue-visible-gate1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261212-saved-correct-keywords1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261212-dialogue-lines1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261212-dialogue-visible-cache1/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261212-saved-correct-keyword-cache1/);
 });
 
 
