@@ -556,3 +556,11 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Prevent the absolutely positioned desktop mascot from being clipped by the welcome card. */
+@media (min-width: 768px) {
+  #tab-trang-chu .ldd-oci-preview-copy {
+    /* Mascot top (74px) + maximum image height (122px), with a small safety buffer. */
+    min-height: 198px !important;
+  }
+}
