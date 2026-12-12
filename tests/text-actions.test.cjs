@@ -40,6 +40,15 @@ test('mouse drag and long-press mobile word selection use native selection handl
  assert.match(styles,/ldd-text-action-menu/);
  assert.match(styles,/::highlight\(ldd-learning-highlight\)/);
 });
+test('fullscreen film text keeps the three-action toolbar and its dialogs inside the player',()=>{
+ assert.match(actions,/\.ldd-film-caption-item,\.ldd-film-caption-sentence/);
+ assert.match(actions,/function hostForRange\(range\)\{[\s\S]*?const fullscreenStage=el\?\.closest\('\.ldd-film-stage\.is-focus-fullscreen'\);[\s\S]*?return el\?\.closest\('dialog\\[open\\]'\)\|\|fullscreenStage\|\|document\.body;/);
+ assert.match(actions,/function positionMenu\(data\)\{[\s\S]*?const host=hostForRange\(data\.range\);[\s\S]*?if\(menu\.parentElement!==host\)host\.appendChild\(menu\);/);
+ assert.match(actions,/function createDialog\(data\)\{[\s\S]*?hostForRange\(data\?\.range\)\.appendChild\(dialog\)/);
+ assert.match(annotations,/const fullscreenStage=source\?\.closest\?\.\('\.ldd-film-stage\.is-focus-fullscreen'\);/);
+ assert.match(annotations,/const host=source\?\.closest\?\.\('dialog\\\[open\\\]'\)\|\|fullscreenStage\|\|document\.body;/);
+ assert.match(actions,/menu\.innerHTML='[^']*data-action="translate"[^']*data-action="highlight"[^']*data-action="note"/);
+});
 test('invalid or incomplete selections show an error and never save collocations',()=>{
  assert.match(actions,/wholeWordBoundary\(range\.startContainer,range\.startOffset,true\)/);
  assert.match(actions,/wholeWordBoundary\(range\.endContainer,range\.endOffset,false\)/);
