@@ -1,11 +1,36 @@
-/* LDD Motion UI Pilot
-   Inspired by the supplied component and motion-library demos.
-   This layer changes interaction feedback only: no layout, sizing, colors or content.
-   Disable with ?ldd-motion=off or remove this stylesheet and loader flag.
+/* LDD Motion UI Pilot v2
+   Stronger component motion inspired by the supplied UI and motion libraries.
+   Keeps DOM structure, dimensions, layout, copy and skin palettes unchanged.
+   Disable with ?ldd-motion=off.
 */
 body.ldd-motion-pilot {
-  --ldd-motion-spring: cubic-bezier(.22, .82, .24, 1.14);
+  --ldd-motion-spring: cubic-bezier(.18, .9, .24, 1.22);
   --ldd-motion-smooth: cubic-bezier(.2, .72, .25, 1);
+  --ldd-motion-fast: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Entrance is visible when a panel first appears; it does not change flow geometry. */
+@media (prefers-reduced-motion: no-preference) {
+  body.ldd-motion-pilot #tab-trang-chu .ldd-home-action,
+  body.ldd-motion-pilot #tab-trang-chu .ldd-daily-mission,
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card,
+  body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row {
+    animation: ldd-motion-card-enter .48s var(--ldd-motion-spring) both;
+  }
+  body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:nth-child(2),
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:nth-child(2),
+  body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row:nth-child(2) { animation-delay: 35ms; }
+  body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:nth-child(3),
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:nth-child(3),
+  body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row:nth-child(3) { animation-delay: 70ms; }
+  body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:nth-child(4),
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:nth-child(4),
+  body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row:nth-child(4) { animation-delay: 105ms; }
+}
+
+@keyframes ldd-motion-card-enter {
+  from { opacity: 0; transform: translateY(15px) scale(.975); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -18,66 +43,153 @@ body.ldd-motion-pilot {
   body.ldd-motion-pilot #site-header .header-tab-btn,
   body.ldd-motion-pilot #ldd-tab-history-nav .ldd-tab-history-btn {
     transition-timing-function: var(--ldd-motion-spring);
-    transition-duration: .32s;
+    transition-duration: .42s;
+    will-change: transform;
   }
 
-  body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:hover,
-  body.ldd-motion-pilot #tab-trang-chu .ldd-daily-mission:hover,
-  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:hover,
-  body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row:hover {
-    transform: translateY(-3px) scale(1.006);
+  body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:hover {
+    transform: perspective(850px) translateY(-8px) rotateX(3deg) rotateY(-1deg) scale(1.025);
+    border-color: var(--primary);
+    box-shadow: 0 20px 38px color-mix(in srgb, var(--primary) 20%, transparent),
+                0 5px 12px color-mix(in srgb, var(--text) 7%, transparent);
+  }
+
+  body.ldd-motion-pilot #tab-trang-chu .ldd-daily-mission:hover {
+    transform: translateX(7px) scale(1.018);
+    border-color: var(--primary);
+    box-shadow: 0 12px 26px color-mix(in srgb, var(--primary) 17%, transparent);
   }
 
   body.ldd-motion-pilot #tab-trang-chu .ldd-home-action .ldd-home-action-icon {
-    transition: transform .34s var(--ldd-motion-spring), border-radius .34s var(--ldd-motion-spring);
+    transition: transform .46s var(--ldd-motion-spring), border-radius .46s var(--ldd-motion-spring);
   }
   body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:hover .ldd-home-action-icon {
-    transform: rotate(-4deg) scale(1.07);
-    border-radius: 13px 9px 13px 9px;
+    transform: translateY(-4px) rotate(-9deg) scale(1.16);
+    border-radius: 15px 8px 15px 8px;
+    animation: ldd-motion-icon-bob .52s var(--ldd-motion-spring);
   }
 
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card {
+    transform-style: preserve-3d;
+  }
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:hover {
+    transform: perspective(900px) translateY(-9px) rotateX(2.5deg) scale(1.028);
+    border-color: var(--primary);
+    box-shadow: 0 22px 42px color-mix(in srgb, var(--primary) 22%, transparent),
+                0 5px 12px color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card-art img,
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card-art svg {
+    transition: transform .52s var(--ldd-motion-spring), filter .42s var(--ldd-motion-smooth);
+  }
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:hover .ldd-shop-card-art img,
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:hover .ldd-shop-card-art svg {
+    transform: translateY(-4px) scale(1.13) rotate(-2deg);
+    filter: drop-shadow(0 9px 12px color-mix(in srgb, var(--primary) 22%, transparent));
+  }
   body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card-art::after {
-    transition: transform .42s var(--ldd-motion-spring), opacity .32s var(--ldd-motion-smooth);
+    transition: transform .52s var(--ldd-motion-spring), opacity .42s var(--ldd-motion-smooth);
   }
   body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:hover .ldd-shop-card-art::after {
-    transform: scale(1.22) translate(-5px, -5px);
-    opacity: .9;
+    transform: scale(1.42) translate(-12px, -10px);
+    opacity: 1;
   }
 
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-category {
+    transition: transform .38s var(--ldd-motion-spring), box-shadow .38s var(--ldd-motion-smooth),
+                background .24s ease, border-color .24s ease;
+  }
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-category:hover {
+    transform: translateY(-3px) scale(1.045);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
   body.ldd-motion-pilot #tab-cua-hang .ldd-shop-category[aria-pressed="true"] {
-    transform: translateY(-1px) scale(1.025);
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 9px 22px color-mix(in srgb, var(--primary) 25%, transparent);
+    animation: ldd-motion-pill-pop .38s var(--ldd-motion-spring);
+  }
+
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-btn:hover:not(:disabled),
+  body.ldd-motion-pilot #site-header .header-tab-btn:hover,
+  body.ldd-motion-pilot #ldd-tab-history-nav .ldd-tab-history-btn:hover {
+    transform: translateY(-3px) scale(1.045);
+    box-shadow: 0 9px 20px color-mix(in srgb, var(--primary) 17%, transparent);
+  }
+
+  body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row {
+    transform-origin: center;
+  }
+  body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row:hover {
+    transform: perspective(900px) translateY(-7px) rotateX(2deg) scale(1.014);
+    border-color: var(--primary);
+    box-shadow: 0 17px 32px color-mix(in srgb, var(--primary) 16%, transparent);
   }
 
   body.ldd-motion-pilot .header-tab-dropdown-menu.open {
     transform-origin: top center;
-    animation: ldd-motion-menu-pop .24s var(--ldd-motion-spring) both;
+    animation: ldd-motion-menu-morph .38s var(--ldd-motion-spring) both;
   }
+  body.ldd-motion-pilot .header-tab-dropdown-menu.open .header-tab-btn {
+    animation: ldd-motion-menu-item .3s var(--ldd-motion-spring) both;
+  }
+  body.ldd-motion-pilot .header-tab-dropdown-menu.open .header-tab-btn:nth-child(2) { animation-delay: 25ms; }
+  body.ldd-motion-pilot .header-tab-dropdown-menu.open .header-tab-btn:nth-child(3) { animation-delay: 50ms; }
+  body.ldd-motion-pilot .header-tab-dropdown-menu.open .header-tab-btn:nth-child(4) { animation-delay: 75ms; }
 
   body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:active,
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:active,
   body.ldd-motion-pilot #tab-cua-hang .ldd-shop-btn:active:not(:disabled),
   body.ldd-motion-pilot #tab-cua-hang .ldd-shop-category:active,
   body.ldd-motion-pilot #site-header .header-tab-btn:active,
   body.ldd-motion-pilot #ldd-tab-history-nav .ldd-tab-history-btn:active {
-    transform: scale(.975);
-    transition-duration: .09s;
+    transform: scale(.94);
+    transition-duration: .075s;
+    box-shadow: inset 0 3px 9px color-mix(in srgb, var(--text) 14%, transparent);
   }
 }
 
-@keyframes ldd-motion-menu-pop {
-  from { opacity: 0; transform: translateY(-7px) scale(.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes ldd-motion-icon-bob {
+  0%, 100% { transform: translateY(-4px) rotate(-9deg) scale(1.16); }
+  45% { transform: translateY(-9px) rotate(4deg) scale(1.2); }
+}
+@keyframes ldd-motion-pill-pop {
+  0% { transform: translateY(0) scale(.94); }
+  70% { transform: translateY(-3px) scale(1.09); }
+  100% { transform: translateY(-2px) scale(1.06); }
+}
+@keyframes ldd-motion-menu-morph {
+  0% { opacity: 0; transform: translateY(-12px) scale(.91, .86); border-radius: 24px; }
+  70% { opacity: 1; transform: translateY(2px) scale(1.025, 1.02); border-radius: 17px; }
+  100% { opacity: 1; transform: translateY(0) scale(1); border-radius: 14px; }
+}
+@keyframes ldd-motion-menu-item {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   body.ldd-motion-pilot #inside :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
-    transition: border-color .2s var(--ldd-motion-smooth), box-shadow .2s var(--ldd-motion-smooth);
+    transition: border-color .24s var(--ldd-motion-smooth), box-shadow .24s var(--ldd-motion-smooth);
   }
   body.ldd-motion-pilot #inside :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus-visible {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 24%, transparent);
+    border-color: var(--primary);
   }
   body.ldd-motion-pilot #inside :is(button, [role="button"]):focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 3px;
+  }
+}
+
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:active,
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:active,
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-category:active,
+  body.ldd-motion-pilot #tab-cua-hang .ldd-shop-btn:active:not(:disabled),
+  body.ldd-motion-pilot #inside button:active:not(:disabled) {
+    transform: scale(.955);
+    transition: transform .08s ease-out;
+    filter: saturate(1.12);
   }
 }
 
@@ -89,5 +201,6 @@ body.ldd-motion-pilot {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+    will-change: auto !important;
   }
 }
