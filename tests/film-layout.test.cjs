@@ -480,8 +480,8 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.ok(!exercise.includes('if (busy || answers.has(field.key)) return;'));
   assert.ok(exercise.includes("Bạn đã làm đúng từ này trước đây. Ô vẫn trống để luyện lại"));
   assert.ok(exercise.includes('check.hidden = hint.hidden = false;'));
-  assert.ok(exercise.includes('check.disabled = answered;'));
-  assert.ok(exercise.includes('hint.disabled = answered;'));
+  assert.ok(exercise.includes('check.disabled = seekingForPlayback;'));
+  assert.ok(exercise.includes('hint.disabled = seekingForPlayback;'));
   assert.ok(!exercise.includes('hint.disabled = answered || hinted.has(key)'));
   assert.ok(!exercise.includes('askHint && hinted.has(field.key)'));
   assert.ok(exercise.includes("hint.textContent = 'Gợi ý'"));
