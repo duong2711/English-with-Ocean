@@ -1424,3 +1424,6 @@
 #tab-giai-tri .ldd-film-caption-text {
   white-space:pre-wrap;
 }
+
+/* The resume control is visible only while the film is paused for a hint. */
+#tab-giai-tri .ldd-film-caption-play-controls>button[hidden]{display:none!important}
