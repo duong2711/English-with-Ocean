@@ -100,6 +100,10 @@ jobs:
         env:
           LDD_BROWSER_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
         run: node scripts/ldd-browser-smoke.cjs
+      - name: Verify Lucian UI focus and hover behavior on desktop and touch
+        env:
+          LDD_BROWSER_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
+        run: node scripts/ldd-lucian-ui-pilot-check.cjs
       - name: Run single-click and double-click Matching controls in Chromium
         run: node tests/exam-matching-playwright.cjs
       - name: Run exam text action gesture regression in Chromium
@@ -109,6 +113,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ldd-responsive-browser-smoke
-          path: artifacts/ldd-browser-smoke/
+          path: |
+            artifacts/ldd-browser-smoke/
+            artifacts/ldd-lucian-ui-check/
           if-no-files-found: ignore
           retention-days: 7
