@@ -481,7 +481,7 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.ok(exercise.includes("const hintedWord = String(data.word || '').trim();"));
   assert.ok(exercise.includes('hintReveals.set(field.key, hintedWord);'));
   assert.ok(exercise.includes("field.input.value = '';"));
-  assert.ok(exercise.includes("input.value = (answers.has(key) || hinted.has(key)) ? '' : (drafts.get(key) || '');"));
+  assert.ok(exercise.includes("input.value = savedAnswer\n            ? savedCorrectWord\n            : hinted.has(key) ? '' : (drafts.get(key) || '');"));
   assert.ok(exercise.includes("field.input.placeholder = 'Điền từ/cụm từ';"));
   assert.ok(exercise.includes("field.input.classList.remove('done');"));
   assert.ok(exercise.includes("const resetSessionHintCue = idx => {"));
@@ -490,10 +490,11 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.ok(exercise.includes("feedback.textContent = 'Gợi ý: ' + hintedWord"));
   assert.ok(exercise.includes('if (busy) return;'));
   assert.ok(!exercise.includes('if (busy || answers.has(field.key)) return;'));
-  assert.ok(exercise.includes("Bạn đã làm đúng từ này trước đây. Ô vẫn trống để luyện lại"));
-  assert.ok(exercise.includes('check.hidden = hint.hidden = false;'));
-  assert.ok(exercise.includes('check.disabled = seekingForPlayback;'));
-  assert.ok(exercise.includes('hint.disabled = seekingForPlayback;'));
+  assert.ok(exercise.includes("Bạn đã điền đúng từ này trước đây. Từ khóa được giữ lại; không cần điền lại."));
+  assert.ok(exercise.includes('check.hidden = hint.hidden = true;'));
+  assert.ok(exercise.includes('input.disabled = seekingForPlayback || alreadyCorrect;'));
+  assert.ok(exercise.includes('check.disabled = seekingForPlayback || alreadyCorrect;'));
+  assert.ok(exercise.includes('hint.disabled = seekingForPlayback || alreadyCorrect;'));
   assert.ok(!exercise.includes('hint.disabled = answered || hinted.has(key)'));
   assert.ok(!exercise.includes('askHint && hinted.has(field.key)'));
   assert.ok(exercise.includes("hint.textContent = 'Gợi ý'"));
@@ -521,6 +522,18 @@ test('session reload restores only correct answers; a live hint response is show
   assert.ok(hintBranch.includes("input.value = '';"));
   assert.ok(!hintBranch.includes('answers.set('));
   assert.ok(!hintBranch.includes('check.hidden = hint.hidden = true'));
+});
+test('saved correct cloze answers retain their keyword while hint-only answers reset blank', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /const savedAnswer = answers\.get\(key\);/);
+  assert.match(exercise, /savedAnswer\?\.answer_word \|\| blanksIn\(cue\?\.text\)\[blankIndex\]/);
+  assert.match(exercise, /input\.value = savedAnswer\s*\? savedCorrectWord\s*:\s*hinted\.has\(key\) \? ''/);
+  assert.match(exercise, /input\.classList\.toggle\('done', !!savedAnswer\)/);
+  assert.match(exercise, /input\.disabled = !!savedAnswer;/);
+  assert.match(exercise, /check\.hidden = true;\s*hint\.hidden = true;/);
+  assert.match(exercise, /field\.input\.value = correctWord;\s*field\.input\.disabled = true;\s*field\.input\.classList\.add\('done'\);/);
+  assert.match(exercise, /const alreadyCorrect = answers\.has\(key\);/);
+  assert.match(exercise, /input\.disabled = seekingForPlayback \|\| alreadyCorrect;/);
 });
 test('previously correct movie blanks are revalidated on replay without awarding points twice', () => {
   const repeatMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212040100_movie_cloze_repeat_correct_answers_validation.sql'), 'utf8');
