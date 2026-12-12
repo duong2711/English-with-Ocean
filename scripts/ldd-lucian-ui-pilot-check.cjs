@@ -89,7 +89,7 @@ async function main() {
           outlineStyle: style.outlineStyle,
           outlineWidth: style.outlineWidth,
           boxShadow: style.boxShadow,
-          box: boxOf(element)
+          box: (() => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; })()
         };
       });
       assert.ok(focusState.focusVisible, viewport.name + ': keyboard focus did not match :focus-visible');
@@ -125,7 +125,7 @@ async function main() {
         // Desktop pointer feedback should add a shadow without moving the control.
         await page.mouse.move(0, 0);
         const beforeHover = await target.evaluate(element => ({
-          box: boxOf(element),
+          box: (() => { const rect = element.getBoundingClientRect(); return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }; })(),
           shadow: getComputedStyle(element).boxShadow
         }));
         await target.hover();
