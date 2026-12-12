@@ -2161,9 +2161,8 @@
           input.value = drafts.get(key) || '';
           input.addEventListener('input', () => drafts.set(key, input.value));
           if (answers.has(key)) {
-            input.value = answers.get(key)?.answer_word || 'Đã hoàn thành';
-            input.disabled = true;
-            input.classList.add('done');
+            input.disabled = false;
+            input.classList.remove('done');
           }
           dialogueLine.append(input);
           inputs.push({ input, blankIndex, key });
@@ -2223,9 +2222,9 @@
         const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');
         const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');
         if (answers.has(field.key)) {
-          check.hidden = true;
-          hint.hidden = true;
-          feedback.textContent = 'Đã hoàn thành';
+          check.hidden = false;
+          hint.hidden = false;
+          feedback.textContent = 'Bạn đã làm đúng từ này trước đây. Ô vẫn trống để luyện lại; điểm cũ được giữ và không cộng lặp.';
         } else if (hinted.has(field.key)) {
           // A previous hint never locks the blank: learners can try, check, or ask again.
           feedback.textContent = 'Bạn đã xem gợi ý trước đó. Ô vẫn để trống; hãy nhập đáp án và kiểm tra, hoặc xem gợi ý lại.';
@@ -2233,7 +2232,7 @@
         fields.push({ ...field, check, hint });
         let busy = false;
         const submit = async askHint => {
-          if (busy || answers.has(field.key)) return;
+          if (busy) return;
           if (!askHint && !field.input.value.trim()) {
             feedback.textContent = 'Hãy điền từ hoặc cụm từ trước khi kiểm tra.';
             field.input.focus();
@@ -2299,10 +2298,12 @@
             hinted.delete(field.key);
             hintReveals.delete(field.key);
             field.input.value = data.word || field.input.value;
-            field.input.disabled = true;
-            field.input.classList.add('done');
-            check.hidden = hint.hidden = true;
-            feedback.textContent = data.already_done ? 'Đáp án này đã được ghi nhận.' :
+            field.input.disabled = false;
+            field.input.classList.remove('done');
+            check.hidden = hint.hidden = false;
+            feedback.textContent = data.already_done
+              ? 'Đáp án này đã được ghi nhận trước đây. Bạn vẫn có thể điền lại; không cộng điểm lần nữa.'
+              :
               (data.word_scoring
                 ? 'Đúng ' + Number(data.correct_words || 0) + '/' + Number(data.total_words || 0) + ' từ · +' + (Number(data.delta) || 0) + ' điểm.'
                 : 'Chính xác! +' + (Number(data.delta) || 0) + ' điểm.');
@@ -2315,9 +2316,10 @@
             if (seq === generation) feedback.textContent = 'Chưa lưu được: ' + (err.message || 'Lỗi kết nối');
           } finally {
             busy = false;
-            if (seq === generation && !answers.has(field.key)) {
+            if (seq === generation) {
               check.disabled = false;
               hint.disabled = false;
+              field.input.disabled = false;
             }
           }
         };
@@ -2353,10 +2355,9 @@
         row.next.hidden = idx !== stoppedCueIndex || !waitingForNext;
         row.next.disabled = row.next.hidden || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
-          const answered = answers.has(key);
-          input.disabled = answered;
-          check.disabled = answered;
-          hint.disabled = answered;
+          input.disabled = seekingForPlayback;
+          check.disabled = seekingForPlayback;
+          hint.disabled = seekingForPlayback;
         });
       });
     };
@@ -2953,6 +2954,7 @@
     wrap.append(stage);
     const answers = new Map();
     const drafts = new Map();
+    const sessionCorrect = new Set();
     const incoming = Array.isArray(lesson.segments) ? lesson.segments : [];
     const check = filmTiming?.check(incoming, { allowEmpty: true });
     // Preserve source indices: progress and grading are keyed by segment_index.
@@ -3001,7 +3003,7 @@
       return;
     }
     function complete(idx) {
-      return blanksIn(segments[idx]?.text).every((_, i) => answers.has(keyOf(idx, i)));
+      return blanksIn(segments[idx]?.text).every((_, i) => sessionCorrect.has(keyOf(idx, i)));
     }
     function tally() {
       const total = segments.reduce((n, s) => n + blanksIn(s.text).length, 0);
@@ -3038,7 +3040,11 @@
       displayedIndex = idx;
       manualHold = true;
       try { adapter?.pause(); } catch (_) {}
-      feedback.textContent = '';
+      const hasPreviousCorrect = blanksIn(segments[idx].text)
+        .some((_, blankIndex) => answers.has(keyOf(idx, blankIndex)));
+      feedback.textContent = hasPreviousCorrect
+        ? 'Bạn đã làm đúng câu này trước đây. Hãy điền lại để luyện; điểm cũ được giữ và không cộng lặp.'
+        : '';
       wrap.classList.add('ldd-film-paused');
       const questionTop = $el('div', 'ldd-film-question-top');
       questionTop.append(
@@ -3059,7 +3065,7 @@
           if (j % 2 === 0) { dialogueLine.append(document.createTextNode(part)); return; }
           const blankIndex = renderedBlankIndex++;
         const itemKey = keyOf(idx, blankIndex);
-        const done = answers.get(itemKey);
+        const wasCorrect = answers.has(itemKey);
         const field = $el('span', 'ldd-film-blank');
         const input = $el('input', 'ldd-film-answer');
         input.type = 'text';
@@ -3073,15 +3079,14 @@
         input.setAttribute('aria-label', 'Từ/cụm từ còn trống ' + (blankIndex + 1));
         const check = button('Kiểm tra', 'ldd-film-check');
         const hint = button('Gợi ý', 'ldd-film-hint');
-        if (done) {
-          input.value = done.answer_word || done.word || 'Đã hoàn thành';
-          input.disabled = true;
-          check.hidden = hint.hidden = true;
-          field.classList.add('done');
-        } else {
-          focus.push(input);
-          const submit = async (askHint) => {
-            if (busy || answers.has(itemKey)) return;
+        focus.push(input);
+        if (wasCorrect) {
+          input.value = '';
+          input.disabled = false;
+          field.classList.remove('done');
+        }
+        const submit = async (askHint) => {
+            if (busy) return;
             if (!askHint && !input.value.trim()) { feedback.textContent = 'Hãy điền từ hoặc chọn Gợi ý.'; return; }
             busy = true;
             check.disabled = hint.disabled = true;
@@ -3108,12 +3113,15 @@
                   word: data.word || input.value, answer_word: data.word,
                   score_change: data.already_done ? Number(data.total_delta) || 0 : Number(data.delta) || 0 };
                 answers.set(itemKey, row);
+                sessionCorrect.add(itemKey);
+                drafts.delete(itemKey);
                 input.value = data.word || input.value;
-                input.disabled = true;
-                check.hidden = hint.hidden = true;
-                field.classList.add('done');
-                group.remove();
-                feedback.textContent = data.already_done ? 'Đáp án này đã được ghi nhận.' : data.status === 'hint_new' ? 'Đã thêm “' + part + '” vào kho từ vựng.' :
+                input.disabled = false;
+                check.hidden = hint.hidden = false;
+                field.classList.remove('done');
+                feedback.textContent = data.already_done
+                  ? 'Đáp án này đã được ghi nhận trước đây. Bạn có thể điền lại; không cộng điểm lần nữa.'
+                  : data.status === 'hint_new' ? 'Đã thêm “' + part + '” vào kho từ vựng.' :
                   data.status === 'hint_known' ? '“' + part + '” đã có trong kho: 0 điểm.' :
                   data.word_scoring
                     ? 'Đúng ' + Number(data.correct_words || 0) + '/' + Number(data.total_words || 0) + ' từ · +' + (Number(data.delta) || 0) + ' điểm.'
@@ -3144,18 +3152,17 @@
             } catch (e) { feedback.textContent = 'Không lưu được câu trả lời: ' + (e.message || 'Lỗi mạng'); }
             finally { busy = false; if (!input.disabled) check.disabled = hint.disabled = false; }
           };
-          check.addEventListener('click', () => void submit(false));
-          hint.addEventListener('click', () => void submit(true));
-          input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); void submit(false); } });
-        }
+        check.addEventListener('click', () => void submit(false));
+        hint.addEventListener('click', () => void submit(true));
+        input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); void submit(false); } });
         const group = $el('div', 'ldd-film-action-group');
         if (blanksIn(segments[idx].text).length > 1) {
           group.append($el('span', 'ldd-film-action-label', 'Từ trống ' + (blankIndex + 1)));
         }
         group.append(check, hint);
-          field.append(input);
-          dialogueLine.append(field);
-          if (!done) actions.append(group);
+        field.append(input);
+        dialogueLine.append(field);
+        actions.append(group);
         });
       });
       questionBody.append(sentence);
@@ -3215,6 +3222,11 @@
         const index = displayedIndex >= 0 ? displayedIndex :
           (exerciseIndices.find(i => !complete(i)) ?? -1);
         if (index < 0) return;
+        blanksIn(segments[index].text).forEach((_, blankIndex) => {
+          const key = keyOf(index, blankIndex);
+          sessionCorrect.delete(key);
+          drafts.delete(key);
+        });
         manualHold = false;
         active = -1;
         wrap.classList.remove('ldd-film-paused');
