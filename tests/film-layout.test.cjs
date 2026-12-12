@@ -432,9 +432,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261212-repeatable-answers1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261212-answer-gate-hint-reset1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261212-dialogue-lines1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets5/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261212-film-player-cache-refresh1/);
 });
 
 
@@ -481,6 +481,12 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.ok(exercise.includes("const hintedWord = String(data.word || '').trim();"));
   assert.ok(exercise.includes('hintReveals.set(field.key, hintedWord);'));
   assert.ok(exercise.includes("field.input.value = '';"));
+  assert.ok(exercise.includes("input.value = (answers.has(key) || hinted.has(key)) ? '' : (drafts.get(key) || '');"));
+  assert.ok(exercise.includes("field.input.placeholder = 'Điền từ/cụm từ';"));
+  assert.ok(exercise.includes("field.input.classList.remove('done');"));
+  assert.ok(exercise.includes("const resetSessionHintCue = idx => {"));
+  assert.ok(exercise.includes("const resetAllSessionHints = () => {"));
+  assert.ok(exercise.includes("if (hinted.has(key) && !answers.has(key)) {"));
   assert.ok(exercise.includes("feedback.textContent = 'Gợi ý: ' + hintedWord"));
   assert.ok(exercise.includes('if (busy) return;'));
   assert.ok(!exercise.includes('if (busy || answers.has(field.key)) return;'));
