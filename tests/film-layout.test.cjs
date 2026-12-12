@@ -426,7 +426,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261212-dialogue-lines1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261212-hint-session1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261212-dialogue-lines1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261212-exam-annotation-assets5/);
 });
@@ -463,37 +463,55 @@ test('resuming after a hint continues from the exact paused video time', () => {
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\);/);
   assert.match(exercise, /previous\.addEventListener\('click', \(\) => \{\s*if \(idx > 0\) playCue\(idx - 1\);/);
 });
-test('using a hint pauses the film but leaves the cloze blank until a correct answer', () => {
+test('using a hint pauses the film, reveals the answer in-session, and keeps the blank editable', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const hinted = new Map\(\(saved \|\| \[\]\)\.filter\(item => \['hint_new', 'hint_known'\]\.includes\(item\.status\)\)/);
-  assert.match(exercise, /const hint = button\('Gợi ý', 'ldd-film-hint ldd-film-caption-hint'\);/);
-  assert.match(exercise, /p_hint: askHint/);
-  assert.match(exercise, /if \(data && \['hint_new', 'hint_known'\]\.includes\(data\.status\)\) \{/);
-  assert.match(exercise, /field\.input\.value = '';/);
+  assert.ok(exercise.includes("const hinted = new Map((saved || []).filter(item => ['hint_new', 'hint_known'].includes(item.status))"));
+  assert.ok(exercise.includes('const hintReveals = new Map();'));
+  assert.ok(exercise.includes("const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');"));
+  assert.ok(exercise.includes('p_hint: askHint'));
+  assert.ok(exercise.includes("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"));
+  assert.ok(exercise.includes("const hintedWord = String(data.word || '').trim();"));
+  assert.ok(exercise.includes('hintReveals.set(field.key, hintedWord);'));
+  assert.ok(exercise.includes("field.input.value = '';"));
+  assert.ok(exercise.includes("feedback.textContent = 'Gợi ý: ' + hintedWord"));
   assert.ok(exercise.includes('if (busy || answers.has(field.key)) return;'));
   assert.ok(exercise.includes('check.disabled = answered;'));
   assert.ok(exercise.includes('hint.disabled = answered;'));
   assert.ok(!exercise.includes('hint.disabled = answered || hinted.has(key)'));
   assert.ok(!exercise.includes('askHint && hinted.has(field.key)'));
-  assert.ok(exercise.includes('hint.disabled = false;'));
-  assert.match(exercise, /hint\.textContent = 'Gợi ý'/);
-  assert.match(exercise, /Bạn đã dùng gợi ý\. Ô vẫn để trống; bạn vẫn có thể gõ đáp án, bấm Kiểm tra hoặc xem Gợi ý lại/);
-  assert.match(exercise, /answers\.set\(field\.key, \{[\s\S]*?status: 'correct'/);
-  assert.match(exercise, /const next = button\('▶ Tiếp tục phim'/);
-  const hintBranch = exercise.slice(exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"),
-    exercise.indexOf("if (!data || !(data.status === 'correct'", exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {")));
-  assert.doesNotMatch(hintBranch, /answers\.set\(|field\.input\.value = data\.word/);
+  assert.ok(exercise.includes("hint.textContent = 'Gợi ý'"));
+  assert.ok(exercise.includes("answers.set(field.key, {"));
+  assert.ok(exercise.includes("hintReveals.delete(field.key)"));
+  const hintStart = exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {");
+  const hintEnd = exercise.indexOf("if (!data || !(data.status === 'correct'", hintStart);
+  const hintBranch = exercise.slice(hintStart, hintEnd);
+  assert.ok(!hintBranch.includes('answers.set('));
+  assert.ok(!hintBranch.includes('field.input.value = data.word'));
+  assert.ok(exercise.includes("const next = button('▶ Tiếp tục phim'"));
 });
-test('a hinted film blank stays hidden in progress until the learner answers correctly', () => {
+test('session reload restores only correct answers; a live hint response is shown without closing the blank', () => {
+  const standalone = js.slice(js.indexOf('async function openLesson('));
+  assert.ok(standalone.includes("if (row.status === 'correct') answers.set(keyOf(row.segment_index, row.blank_index), row);"));
+  const hintStart = standalone.indexOf("} else if (data.status === 'hint_new' || data.status === 'hint_known') {");
+  const hintEnd = standalone.indexOf("} else if (data.status === 'correct' || data.already_done) {", hintStart);
+  const hintBranch = standalone.slice(hintStart, hintEnd);
+  assert.ok(hintBranch.includes("feedback.textContent = 'Gợi ý: ' + hintedWord"));
+  assert.ok(hintBranch.includes("input.value = '';"));
+  assert.ok(!hintBranch.includes('answers.set('));
+  assert.ok(!hintBranch.includes('check.hidden = hint.hidden = true'));
+});
+test('hint RPC returns an answer to the live hint click but keeps hint progress rows blank', () => {
   const hintMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025500_movie_cloze_hint_blank_until_correct.sql'), 'utf8');
   const safeLookupMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025600_movie_cloze_hint_lookup_race_safety.sql'), 'utf8');
-  assert.match(hintMigration, /UPDATE public\.movie_cloze_progress[\s\S]*?SET answer_word = NULL[\s\S]*?status IN \('hint_new', 'hint_known'\)/);
-  assert.match(hintMigration, /'hint_new', 0, NULL/);
-  assert.match(hintMigration, /set status = 'correct',[\s\S]*?answer_word = v_expected/);
-  assert.match(hintMigration, /if found and p_hint then/);
+  const revealMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212030000_movie_cloze_hint_reveals_session_only.sql'), 'utf8');
+  assert.match(hintMigration, /UPDATE public\\.movie_cloze_progress[\\s\\S]*?SET answer_word = NULL[\\s\\S]*?status IN \\('hint_new', 'hint_known'\\)/);
   assert.match(safeLookupMigration, /if v_existing_found and p_hint then/);
   assert.match(safeLookupMigration, /v_existing_found := found/);
-  assert.match(safeLookupMigration, /if v_existing_found and v_existing\.status in \('hint_new', 'hint_known'\) then/);
+  assert.ok(revealMigration.includes("'word', v_expected"));
+  assert.ok(revealMigration.includes("'hint_new', 0, NULL"));
+  assert.ok(revealMigration.includes("set status = 'correct'"));
+  assert.ok(revealMigration.includes('answer_word = v_expected'));
+  assert.ok(revealMigration.includes('set status = v_status, score_change = v_delta'));
 });
 test('caption replay preserves exact source cue boundaries', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
