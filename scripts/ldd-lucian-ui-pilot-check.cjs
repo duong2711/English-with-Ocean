@@ -79,9 +79,16 @@ async function main() {
       await target.waitFor({ state: 'visible', timeout: 10000 });
       const beforeFocus = await target.evaluate(boxOf);
 
-      // Switch the browser to keyboard modality, then focus the existing nav control.
-      await page.keyboard.press('Tab');
-      await target.focus();
+      // Reach this existing navigation control through real Tab key presses.
+      // Do not call element.focus(): that would not faithfully test keyboard focus.
+      const targetHandle = await target.elementHandle();
+      let reachedByKeyboard = false;
+      for (let index = 0; index < 24; index++) {
+        await page.keyboard.press('Tab');
+        reachedByKeyboard = await page.evaluate(element => document.activeElement === element, targetHandle);
+        if (reachedByKeyboard) break;
+      }
+      assert.ok(reachedByKeyboard, viewport.name + ': Tab navigation did not reach the target control');
       const focusState = await target.evaluate(element => {
         const style = getComputedStyle(element);
         return {
