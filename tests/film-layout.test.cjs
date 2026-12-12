@@ -510,6 +510,15 @@ test('session reload restores only correct answers; a live hint response is show
   assert.ok(!hintBranch.includes('answers.set('));
   assert.ok(!hintBranch.includes('check.hidden = hint.hidden = true'));
 });
+test('previously correct movie blanks are revalidated on replay without awarding points twice', () => {
+  const repeatMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212040100_movie_cloze_repeat_correct_answers_validation.sql'), 'utf8');
+  assert.ok(!repeatMigration.includes("if v_existing_found and v_existing.status = 'correct' then"));
+  assert.ok(repeatMigration.includes("if v_existing_found and v_existing.status in ('hint_new', 'hint_known') then"));
+  assert.ok(repeatMigration.includes('on conflict do nothing'));
+  assert.ok(repeatMigration.includes("'already_done', true"));
+  assert.ok(repeatMigration.includes("'total_delta', v_existing.score_change"));
+  assert.ok(repeatMigration.includes("if pg_catalog.lower(v_answer) <> pg_catalog.lower(v_expected) then"));
+});
 test('hint RPC returns an answer to the live hint click but keeps hint progress rows blank', () => {
   const hintMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025500_movie_cloze_hint_blank_until_correct.sql'), 'utf8');
   const safeLookupMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025600_movie_cloze_hint_lookup_race_safety.sql'), 'utf8');
