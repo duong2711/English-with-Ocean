@@ -52,7 +52,10 @@
  }
  function hostForRange(range){
    const el=elementOf(range?.commonAncestorContainer);
-   return el?.closest('dialog[open]')||document.body;
+   // The browser exposes only descendants of the fullscreen element. Keep the
+   // selection menu and translation dialog inside the fullscreen player stack.
+   const fullscreenStage=el?.closest('.ldd-film-stage.is-focus-fullscreen');
+   return el?.closest('dialog[open]')||fullscreenStage||document.body;
  }
  function normalize(raw){return String(raw||'').replace(/\s+/g,' ').trim();}
  function wholeWordBoundary(node,offset,start){
