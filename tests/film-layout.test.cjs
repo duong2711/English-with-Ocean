@@ -467,6 +467,7 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.ok(exercise.includes("const hinted = new Map((saved || []).filter(item => ['hint_new', 'hint_known'].includes(item.status))"));
   assert.ok(exercise.includes('const hintReveals = new Map();'));
+  assert.ok(exercise.includes("return answer?.answer_word || hintReveals.get(key) || '_____';"));
   assert.ok(exercise.includes("const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');"));
   assert.ok(exercise.includes('p_hint: askHint'));
   assert.ok(exercise.includes("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"));
