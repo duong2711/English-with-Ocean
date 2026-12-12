@@ -2165,12 +2165,12 @@
           input.spellcheck = false;
           input.placeholder = 'Điền từ/cụm từ';
           input.setAttribute('aria-label', 'Câu ' + (idx + 1) + ': từ hoặc cụm từ còn thiếu');
-          input.value = drafts.get(key) || '';
+          // A hint is never a completed answer. Rebuild both hinted and correct
+          // fields as empty, editable inputs rather than a green completion chip.
+          input.value = (answers.has(key) || hinted.has(key)) ? '' : (drafts.get(key) || '');
+          input.classList.remove('done');
+          input.disabled = false;
           input.addEventListener('input', () => drafts.set(key, input.value));
-          if (answers.has(key)) {
-            input.disabled = false;
-            input.classList.remove('done');
-          }
           dialogueLine.append(input);
           inputs.push({ input, blankIndex, key });
         });
@@ -2283,6 +2283,9 @@
               hintReveals.set(field.key, hintedWord);
               drafts.delete(field.key);
               field.input.value = '';
+              field.input.placeholder = 'Điền từ/cụm từ';
+              field.input.classList.remove('done');
+              field.input.disabled = false;
               hint.disabled = false;
               hint.textContent = 'Gợi ý';
               feedback.textContent = 'Gợi ý: ' + hintedWord + '. Ô nhập vẫn để trống để bạn tự điền; bạn vẫn có thể bấm Kiểm tra hoặc xem Gợi ý lại.';
@@ -2386,7 +2389,17 @@
     const resetSessionHintCue = idx => {
       const row = items[idx];
       const hadReveal = !!row?.fields.some(({ key }) => hintReveals.has(key));
-      row?.fields.forEach(({ key }) => hintReveals.delete(key));
+      row?.fields.forEach(({ key, input }) => {
+        hintReveals.delete(key);
+        if (hinted.has(key) && !answers.has(key)) {
+          // Clear the actual input value and success styling as well as the hint reveal.
+          drafts.delete(key);
+          input.value = '';
+          input.placeholder = 'Điền từ/cụm từ';
+          input.classList.remove('done');
+          input.disabled = false;
+        }
+      });
       sessionHintPassed.delete(idx);
       refreshGateIndex();
       if (hadReveal && row) {
@@ -2402,6 +2415,15 @@
       const revealedRows = [];
       items.forEach((row, idx) => {
         if (row.fields.some(({ key }) => hintReveals.has(key))) revealedRows.push(idx);
+        row.fields.forEach(({ key, input }) => {
+          if (hinted.has(key) && !answers.has(key)) {
+            drafts.delete(key);
+            input.value = '';
+            input.placeholder = 'Điền từ/cụm từ';
+            input.classList.remove('done');
+            input.disabled = false;
+          }
+        });
       });
       const hadSessionPasses = sessionHintPassed.size > 0;
       hintReveals.clear();
