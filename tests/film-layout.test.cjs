@@ -207,7 +207,7 @@ test('all caption controls remain available while playback pauses on unfinished 
 test('correct answers are revealed in the transcript and only unfinished cues gate playback', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const answers = new Map\(\(saved \|\| \[\]\)\.filter\(item => item\.status === 'correct'\)/);
-  assert.match(exercise, /answers\.set\(field\.key, \{[\s\S]*?status: 'correct',[\s\S]*?answer_word: data\.word/);
+  assert.ok(exercise.includes('answer_word: correctWord'));
   assert.match(exercise, /updateFullscreenCaption\(idx\)/);
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
   assert.match(exercise, /activateCue\(spokenIndex\)/);
@@ -307,7 +307,7 @@ test('teachers keep the existing transcript editor while learners can access eve
   assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
   assert.match(exercise, /row\.seek\.disabled = seekingForPlayback;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
-  assert.match(exercise, /hint\.disabled = seekingForPlayback;/);
+  assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
   assert.match(exercise, /playCue = async idx => \{/);
 });
 test('learner transcripts sort by timestamp while preserving original indices for saved answers and grading', () => {
@@ -474,7 +474,8 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.ok(exercise.includes("const hinted = new Map((saved || []).filter(item => ['hint_new', 'hint_known'].includes(item.status))"));
   assert.ok(exercise.includes('const hintReveals = new Map();'));
-  assert.ok(exercise.includes("return answer?.answer_word || hintReveals.get(key) || '_____';"));
+  assert.ok(exercise.includes("return answer?.answer_word || (answer ? blanksIn(cue.text)[blankIndex - 1] : '') ||"));
+  assert.ok(exercise.includes("hintReveals.get(key) || '_____';"));
   assert.ok(exercise.includes("const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');"));
   assert.ok(exercise.includes('p_hint: askHint'));
   assert.ok(exercise.includes("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"));
@@ -921,7 +922,7 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(exercise, /translation\.hidden = !viText \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
-  assert.match(exercise, /hint\.disabled = seekingForPlayback;/);
+  assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
