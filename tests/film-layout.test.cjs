@@ -484,7 +484,8 @@ test('a hinted film blank stays hidden in progress until the learner answers cor
   assert.match(hintMigration, /UPDATE public\.movie_cloze_progress[\s\S]*?SET answer_word = NULL[\s\S]*?status IN \('hint_new', 'hint_known'\)/);
   assert.match(hintMigration, /'hint_new', 0, NULL/);
   assert.match(hintMigration, /set status = 'correct',[\s\S]*?answer_word = v_expected/);
-  assert.match(hintMigration, /if v_existing_found and p_hint then/);
+  assert.match(hintMigration, /if found and p_hint then/);
+  assert.match(safeLookupMigration, /if v_existing_found and p_hint then/);
   assert.match(safeLookupMigration, /v_existing_found := found/);
   assert.match(safeLookupMigration, /if v_existing_found and v_existing\.status in \('hint_new', 'hint_known'\) then/);
 });
