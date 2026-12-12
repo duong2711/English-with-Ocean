@@ -1516,7 +1516,7 @@
 
   async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
-    // Playback is continuous; retain the saved teacher preference for compatibility with existing lesson settings.
+    // Playback advances through completed cues and gates at the first unanswered cloze.
     const requireAnswersToContinue = lesson.require_answers_to_continue !== false;
     const showVietnameseTranslation = lesson.show_translation !== false;
     const canEditScript = teacherPreview &&
@@ -2359,7 +2359,7 @@
     panel.append(progressRow, list);
 
     // Keep all controls locked ahead of the earliest unanswered cue.
-    // All subtitle exercises remain available while the film runs continuously.
+    // Keep every subtitle exercise accessible while the film advances between answer gates.
     // The resume control appears only after a learner pauses by selecting Gợi ý.
     updateRowStates = () => {
       items.forEach((row, idx) => {
