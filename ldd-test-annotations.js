@@ -393,7 +393,8 @@
    // Keep the note editor in that top layer rather than behind its backdrop.
    const node=sourceRange?.commonAncestorContainer;
    const source=node?.nodeType===1?node:node?.parentElement;
-   const host=source?.closest?.('dialog[open]')||document.body;
+   const fullscreenStage=source?.closest?.('.ldd-film-stage.is-focus-fullscreen');
+   const host=source?.closest?.('dialog[open]')||fullscreenStage||document.body;
    if(m.parentElement!==host)host.appendChild(m);
    const body=m.querySelector('.ldd-annotation-body');
    body.replaceChildren();
