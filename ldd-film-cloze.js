@@ -2349,7 +2349,7 @@
         row.item.classList.remove('is-locked');
         row.item.classList.toggle('is-next', idx === stoppedCueIndex && waitingForNext);
         row.seek.disabled = seekingForPlayback;
-        row.previous.disabled = idx === 0 || seekingForPlayback;
+        row.previous.disabled = (teacherPreview ? idx === 0 : gradedIndices.indexOf(idx) <= 0) || seekingForPlayback;
         row.next.hidden = idx !== stoppedCueIndex || !waitingForNext;
         row.next.disabled = row.next.hidden || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
