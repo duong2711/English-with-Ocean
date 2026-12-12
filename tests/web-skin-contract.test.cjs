@@ -51,10 +51,10 @@ test('new components have semantic surface, text, control, status and border rol
 
 function skinTokens(skin) {
   const css = legacySkins + '\\n' + skins;
-  const rule = new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\\s*\\{([^}]*)\\}', 'g');
+  const rule = new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\s*\\{([^}]*)\\}', 'g');
   const blocks = [...css.matchAll(rule)].map(match => match[1]).join('\\n');
   const read = name => {
-    const matches = [...blocks.matchAll(new RegExp(name + ':\\s*([^;]+)', 'g'))];
+    const matches = [...blocks.matchAll(new RegExp(name + ':\s*([^;]+)', 'g'))];
     assert.ok(matches.length, 'Missing ' + name + ' for ' + skin);
     return matches[matches.length - 1][1].trim();
   };
@@ -164,7 +164,7 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
 
 test('saturated light-skin skill CTAs use white foregrounds consistently', () => {
   for (const skin of ['pink-dream', 'sky-paradise', 'nature-forest']) {
-    const declarations = [...skins.matchAll(new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\\s*\\{([^}]*)\\}', 'g'))]
+    const declarations = [...skins.matchAll(new RegExp('body\\[data-ldd-web-skin="' + skin + '"\\]\s*\\{([^}]*)\\}', 'g'))]
       .map(match => match[1])
       .filter(rule => /--ldd-color-on-accent:/.test(rule));
     assert.ok(declarations.length, 'Missing accent foreground declaration for ' + skin);
@@ -399,4 +399,30 @@ test('roadmap theme contract reaches grade tabs, five-part switcher, icons and m
   assert.ok(block.includes(':is(span, small, strong, i, svg, em)'));
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1'));
+});
+
+
+test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () => {
+  const pilot = fs.readFileSync(path.join(root, 'ldd-lucian-ui-pilot.css'), 'utf8');
+  const skinLink = index.indexOf('id="ldd-skin-universal-css"');
+  const pilotLink = index.indexOf('id="ldd-lucian-ui-pilot-css"');
+  const bodyEnd = index.lastIndexOf('</body>');
+
+  assert.ok(skinLink >= 0 && pilotLink > skinLink && pilotLink < bodyEnd,
+    'Lucian pilot must load after the universal skin token layer');
+  assert.ok(pilot.includes('Seokwoooo/lucian-uxui-prompt'));
+  assert.ok(pilot.includes('var(--primary'));
+  assert.ok(pilot.includes(':focus-visible'));
+  assert.ok(pilot.includes('@media (hover: hover) and (pointer: fine)'));
+  assert.ok(pilot.includes('@media (hover: none), (pointer: coarse)'));
+
+  assert.doesNotMatch(pilot, /(^|[;{}]\s*)(?:display|position|width|height|margin|padding|grid|flex|transform)\s*:/m,
+    'The pilot must not change layout geometry or move components');
+
+  for (const skin of [
+    'pink-dream', 'cyber-night', 'sky-paradise', 'nature-forest', 'galaxy-explorer'
+  ]) {
+    assert.ok(skins.includes('body[data-ldd-web-skin="' + skin + '"]'),
+      'Pilot relies on an existing theme token set: ' + skin);
+  }
 });
