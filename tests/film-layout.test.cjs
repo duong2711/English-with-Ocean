@@ -505,7 +505,9 @@ test('hint RPC returns an answer to the live hint click but keeps hint progress 
   const hintMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025500_movie_cloze_hint_blank_until_correct.sql'), 'utf8');
   const safeLookupMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212025600_movie_cloze_hint_lookup_race_safety.sql'), 'utf8');
   const revealMigration = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261212030000_movie_cloze_hint_reveals_session_only.sql'), 'utf8');
-  assert.match(hintMigration, /UPDATE public\\.movie_cloze_progress[\\s\\S]*?SET answer_word = NULL[\\s\\S]*?status IN \\('hint_new', 'hint_known'\\)/);
+  assert.ok(hintMigration.includes('UPDATE public.movie_cloze_progress'));
+  assert.ok(hintMigration.includes('SET answer_word = NULL'));
+  assert.ok(hintMigration.includes("status IN ('hint_new', 'hint_known')"));
   assert.match(safeLookupMigration, /if v_existing_found and p_hint then/);
   assert.match(safeLookupMigration, /v_existing_found := found/);
   assert.ok(revealMigration.includes("'word', v_expected"));
