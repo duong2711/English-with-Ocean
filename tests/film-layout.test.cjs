@@ -301,7 +301,7 @@ test('teachers keep the existing transcript editor while learners can access eve
   assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
   assert.match(exercise, /row\.seek\.disabled = seekingForPlayback;/);
   assert.match(exercise, /input\.disabled = answered/);
-  assert.match(exercise, /hint\.disabled = answered \|\| hinted\.has\(key\)/);
+  assert.match(exercise, /hint\.disabled = answered;/);
   assert.match(exercise, /playCue = async idx => \{/);
 });
 test('learner transcripts sort by timestamp while preserving original indices for saved answers and grading', () => {
@@ -829,7 +829,7 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(exercise, /translation\.hidden = !viText \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = answered/);
-  assert.match(exercise, /hint\.disabled = answered \|\| hinted\.has\(key\)/);
+  assert.match(exercise, /hint\.disabled = answered;/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
