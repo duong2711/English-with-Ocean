@@ -75,7 +75,7 @@ async function main() {
       assert.ok(pilotCssResponse === 200 || pilotCssResponse === null,
         viewport.name + ': Lucian stylesheet returned HTTP ' + pilotCssResponse);
 
-      const target = page.locator('#site-header .header-tab-btn:not(.active)').first();
+      const target = page.locator('#site-header #header-tabs-nav > .header-tab-dropdown > .main-tab-dropdown-btn').first();
       await target.waitFor({ state: 'visible', timeout: 10000 });
       const beforeFocus = await target.evaluate(boxOf);
 
