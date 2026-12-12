@@ -516,6 +516,31 @@ test('hint RPC returns an answer to the live hint click but keeps hint progress 
   assert.ok(revealMigration.includes('answer_word = v_expected'));
   assert.ok(revealMigration.includes('set status = v_status, score_change = v_delta'));
 });
+test('learner playback automatically skips transcript cues without a cloze blank', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.ok(exercise.includes('const cueHasBlank = blanksIn(cue?.text).length > 0;'));
+  assert.ok(exercise.includes('item.hidden = !teacherPreview && !cueHasBlank;'));
+  assert.ok(exercise.includes('const previousGradedIndex = teacherPreview ? idx - 1 :'));
+  assert.ok(exercise.includes('gradedIndices.find(idx => t >= items[idx].start && t <= items[idx].end) ?? -1'));
+  assert.ok(exercise.includes('(!teacherPreview && !gradedIndices.includes(idx))'));
+  assert.ok(exercise.includes('updateFullscreenCaption(-1);'));
+  assert.ok(exercise.includes('const spokenIndex = gradedIndices.find'));
+  const standalone = js.slice(js.indexOf('async function openLesson('));
+  assert.ok(standalone.includes('if (idx !== -1 && blanksIn(segments[idx]?.text).length > 0) questionAt(idx);'));
+});
+test('teacher auto-cloze creates one source-faithful gap in every cue and validates exact Vietnamese focus', () => {
+  assert.ok(js.includes('async function ensureClozeAndViFocus(segments, onProgress = () => {})'));
+  assert.ok(js.includes('const needs = [];'));
+  assert.ok(js.includes('const englishAt = uniquePhrasePosition(input.english, englishPhrase);'));
+  assert.ok(js.includes('const vietnameseAt = uniquePhrasePosition(input.vietnamese, vietnamesePhrase);'));
+  assert.ok(js.includes("cue.text = cue.text.slice(0, englishAt) + '{'"));
+  assert.ok(js.includes('cue.translation_focus = [vietnamesePhrase];'));
+  assert.ok(js.includes('await fillMissingViFocus(next);'));
+  assert.ok(js.includes("const autoClozeButton = button('Tạo ô trống + in đậm nghĩa Việt cho tất cả câu'"));
+  assert.ok(js.includes('.update({ segments: converted })'));
+  assert.ok(js.includes('withTranslations = await ensureClozeAndViFocus(withTranslations);'));
+  assert.ok(js.includes('Không có dữ liệu nào được lưu.'));
+});
 test('caption replay preserves exact source cue boundaries', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const helperStart = exercise.indexOf('    const replayStartOf = idx =>');
