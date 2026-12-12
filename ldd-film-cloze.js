@@ -2123,14 +2123,13 @@
           hint.hidden = true;
           feedback.textContent = 'Đã hoàn thành';
         } else if (hinted.has(field.key)) {
-          hint.disabled = true;
-          hint.textContent = 'Đã dùng gợi ý';
-          feedback.textContent = 'Ô trống vẫn được giữ lại. Gõ đúng đáp án để hiện từ vĩnh viễn.';
+          // A previous hint never locks the blank: learners can try, check, or ask again.
+          feedback.textContent = 'Bạn đã xem gợi ý trước đó. Ô vẫn để trống; hãy nhập đáp án và kiểm tra, hoặc xem gợi ý lại.';
         }
         fields.push({ ...field, check, hint });
         let busy = false;
         const submit = async askHint => {
-          if (busy || answers.has(field.key) || (askHint && hinted.has(field.key))) return;
+          if (busy || answers.has(field.key)) return;
           if (!askHint && !field.input.value.trim()) {
             feedback.textContent = 'Hãy điền từ hoặc cụm từ trước khi kiểm tra.';
             field.input.focus();
@@ -2171,9 +2170,9 @@
               hinted.set(field.key, { status: data.status });
               drafts.delete(field.key);
               field.input.value = '';
-              hint.disabled = true;
-              hint.textContent = 'Đã dùng gợi ý';
-              feedback.textContent = 'Đã bỏ qua ô trống này. Từ vẫn để trống khi xem lại; chỉ hiện vĩnh viễn khi bạn gõ đúng đáp án.';
+              hint.disabled = false;
+              hint.textContent = 'Gợi ý';
+              feedback.textContent = 'Bạn đã dùng gợi ý. Ô vẫn để trống; bạn vẫn có thể gõ đáp án, bấm Kiểm tra hoặc xem Gợi ý lại. Từ chỉ hiện cố định khi gõ đúng.';
               count();
               document.dispatchEvent(new Event('ldd:today-refresh'));
               document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
@@ -2209,7 +2208,7 @@
             busy = false;
             if (seq === generation && !answers.has(field.key)) {
               check.disabled = false;
-              hint.disabled = hinted.has(field.key);
+              hint.disabled = false;
             }
           }
         };
@@ -2248,7 +2247,7 @@
           const answered = answers.has(key);
           input.disabled = answered;
           check.disabled = answered;
-          hint.disabled = answered || hinted.has(key);
+          hint.disabled = answered;
         });
       });
     };
