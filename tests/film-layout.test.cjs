@@ -175,21 +175,27 @@ test('caption-practice controls remain usable on tablets and phones inside bound
   assert.doesNotMatch(js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {')), /openLesson\(/);
 });
 
-test('film starts at zero and plays continuously until a learner requests a hint', () => {
+test('film passes all-correct dialogue cues and pauses at the first unfinished cue', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
-  assert.match(exercise, /if \(gradedIndices\.length\) \{\s*showCue\(gradedIndices\[0\]\);\s*playbackIndex = gradedIndices\[0\];\s*replayStartTime = 0;/);
-  assert.match(exercise, /Phim đang phát liên tục. Các câu không có ô trống được tự động bỏ qua/);
-  assert.match(exercise, /if \(askHint\) \{[\s\S]*?adapter\.pause\(\)[\s\S]*?waitingForNext = true;/);
-  const playbackTimer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
-  assert.doesNotMatch(playbackTimer, /reachedReplayEnd|const finished =|paddedEnd/);
-  assert.match(exercise, /const next = button\('▶ Tiếp tục phim'/);
-  assert.match(exercise, /if \(adapter\.isPlaying\?\.\(\)\) \{\s*try \{ adapter\.pause\(\); \} catch \(_\) \{\}/);
+  assert.match(exercise, /const sessionHintPassed = new Set\(\);/);
+  assert.match(exercise, /const refreshGateIndex = \(\) => \{/);
+  assert.match(exercise, /!isComplete\(idx\) && !sessionHintPassed\.has\(idx\)/);
+  assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
+  assert.match(exercise, /waitingForAnswer = true;/);
+  assert.match(exercise, /if \(hintAdvance && !isComplete\(idx\)\) sessionHintPassed\.add\(idx\)/);
+  assert.match(exercise, /waitingForAnswer && stoppedCueIndex === idx && isComplete\(idx\)/);
+  assert.match(exercise, /Phim tự phát qua các câu đã điền đúng toàn bộ/);
+  assert.match(exercise, /const resetAllSessionHints = \(\) => \{/);
+  assert.match(exercise, /t < lastObservedPlaybackTime - 1/);
+  assert.match(exercise, /resetSessionHintCue\(idx\)/);
+  assert.match(exercise, /hintReveals\.clear\(\)/);
   assert.match(exercise, /try \{ adapter\.seek\(0\); adapter\.play\(\); \}/);
+  assert.match(exercise, /if \(askHint\) \{[\s\S]*?adapter\.pause\(\)[\s\S]*?waitingForNext = true;/);
   assert.doesNotMatch(exercise, /Hãy nghe hết câu này trước khi kiểm tra hoặc dùng Gợi ý/);
   assert.doesNotMatch(exercise, /list\.scrollIntoView/);
 });
-test('all captions remain available during continuous film playback', () => {
+test('all caption controls remain available while playback pauses on unfinished answers', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(css, /\.ldd-film-caption-exercise\.is-next \{/);
   assert.match(css, /\.ldd-film-caption-seek\[disabled\] \{/);
@@ -198,7 +204,7 @@ test('all captions remain available during continuous film playback', () => {
   assert.doesNotMatch(exercise, /row\.item\.classList\.toggle\('is-locked', locked\)/);
   assert.match(js, /isPlaying: \(\) => !!player && player\.getPlayerState\(\) === window\.YT\.PlayerState\.PLAYING/);
 });
-test('correct answers are revealed in the transcript while film playback remains continuous', () => {
+test('correct answers are revealed in the transcript and only unfinished cues gate playback', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const answers = new Map\(\(saved \|\| \[\]\)\.filter\(item => item\.status === 'correct'\)/);
   assert.match(exercise, /answers\.set\(field\.key, \{[\s\S]*?status: 'correct',[\s\S]*?answer_word: data\.word/);
