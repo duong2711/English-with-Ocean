@@ -400,3 +400,29 @@ test('roadmap theme contract reaches grade tabs, five-part switcher, icons and m
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1'));
 });
+
+
+test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () => {
+  const pilot = fs.readFileSync(path.join(root, 'ldd-lucian-ui-pilot.css'), 'utf8');
+  const skinLink = index.indexOf('id="ldd-skin-universal-css"');
+  const pilotLink = index.indexOf('id="ldd-lucian-ui-pilot-css"');
+  const bodyEnd = index.lastIndexOf('</body>');
+
+  assert.ok(skinLink >= 0 && pilotLink > skinLink && pilotLink < bodyEnd,
+    'Lucian pilot must load after the universal skin token layer');
+  assert.ok(pilot.includes('Seokwoooo/lucian-uxui-prompt'));
+  assert.ok(pilot.includes('var(--primary'));
+  assert.ok(pilot.includes(':focus-visible'));
+  assert.ok(pilot.includes('@media (hover: hover) and (pointer: fine)'));
+  assert.ok(pilot.includes('@media (hover: none), (pointer: coarse)'));
+
+  assert.doesNotMatch(pilot, /(^|[;{}]\\s*)(?:display|position|width|height|margin|padding|grid|flex|transform)\\s*:/m,
+    'The pilot must not change layout geometry or move components');
+
+  for (const skin of [
+    'pink-dream', 'cyber-night', 'sky-paradise', 'nature-forest', 'galaxy-explorer'
+  ]) {
+    assert.ok(skins.includes('body[data-ldd-web-skin="' + skin + '"]'),
+      'Pilot relies on an existing theme token set: ' + skin);
+  }
+});
