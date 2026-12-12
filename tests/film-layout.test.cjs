@@ -209,7 +209,7 @@ test('correct answers are revealed in the transcript and only unfinished cues ga
   assert.match(exercise, /const answers = new Map\(\(saved \|\| \[\]\)\.filter\(item => item\.status === 'correct'\)/);
   assert.match(exercise, /answers\.set\(field\.key, \{[\s\S]*?status: 'correct',[\s\S]*?answer_word: data\.word/);
   assert.match(exercise, /updateFullscreenCaption\(idx\)/);
-  assert.match(exercise, /const spokenIndex = gradedIndices\.find\(idx => t >= items\[idx\]\.start && t <= items\[idx\]\.end\) \?\? -1/);
+  assert.match(exercise, /const spokenIndex = items\\.findIndex\\(item => t >= item\\.start && t <= item\\.end\\);/);
   assert.match(exercise, /activateCue\(spokenIndex\)/);
   assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = async idx => {'));
@@ -219,7 +219,7 @@ test('the current spoken dialogue stays highlighted and visible throughout playb
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.ok(exercise.includes('const activateCue = (idx, forceScroll = false) =>'));
-  assert.match(exercise, /const spokenIndex = gradedIndices\.find\(idx => t >= items\[idx\]\.start && t <= items\[idx\]\.end\) \?\? -1/);
+  assert.match(exercise, /const spokenIndex = items\\.findIndex\\(item => t >= item\\.start && t <= item\\.end\\);/);
   assert.match(exercise, /activateCue\(spokenIndex\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
@@ -283,7 +283,7 @@ test('teacher editor prioritizes an unpublished merged draft and saves drafts se
 test('caption rows provide a previous-cue button immediately to the left of replay', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const previous = button\('← Câu trước', 'ldd-film-caption-previous'\);/);
-  assert.match(exercise, /const previousGradedIndex = teacherPreview \? idx - 1 :[\s\S]*?if \(previousGradedIndex >= 0\) playCue\(previousGradedIndex\);/);
+  assert.match(exercise, /const previousIndex = idx - 1;/);
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
@@ -370,7 +370,7 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.match(player, /play:\s*\(\) => \{\s*wantsPlay = true;\s*if \(player\) \{ loading\.show\('Đang tải video…', 'Đang tiếp tục phát'\); player\.playVideo\(\); \}\s*else start\(\);\s*\},/);
   const timer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
   assert.match(timer, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
-  assert.match(timer, /const spokenIndex = gradedIndices\.find/);
+  assert.match(timer, /const spokenIndex = items\\.findIndex/);
   assert.match(timer, /if \(waitingForNext \|\| waitingForAnswer\)/);
   assert.ok(watch.includes("if (hasScript) {"));
   assert.ok(watch.includes("await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview)"));
@@ -467,8 +467,8 @@ test('resuming after a hint continues from the exact paused video time', () => {
   const resume = exercise.slice(exercise.indexOf('playNextCue = async idx => {'), exercise.indexOf('// Start once and let the full film run'));
   assert.doesNotMatch(resume, /adapter\.seek\(/);
   assert.match(exercise, /seek\.addEventListener\('click', \(\) => playCue\(idx\)\);/);
-  assert.match(exercise, /const previousGradedIndex = teacherPreview \? idx - 1 :/);
-  assert.match(exercise, /if \(previousGradedIndex >= 0\) playCue\(previousGradedIndex\);/);
+  assert.match(exercise, /const previousIndex = idx - 1;/);
+  assert.match(exercise, /if \(previousIndex >= 0\) playCue\(previousIndex\);/);
 });
 test('using a hint pauses the film, reveals the answer in-session, and keeps the blank editable', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
