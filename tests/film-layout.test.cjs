@@ -831,7 +831,8 @@ test('every video cloze renderer accepts a single word or a multi-word phrase in
   assert.ok(js.includes('dùng {từ hoặc cụm từ} để tạo ô trống'));
   assert.ok(js.includes('validClozeAnswer(answer)'));
   assert.equal((js.match(/input\.maxLength = 240/g) || []).length, 2);
-  assert.equal((js.match(/placeholder = 'Điền từ\/cụm từ'/g) || []).length, 2);
+  assert.ok(js.includes("input.placeholder = 'Điền từ/cụm từ';"));
+  assert.ok(js.includes("field.input.placeholder = 'Điền từ/cụm từ';"));
   assert.ok(js.includes('ô trống đã làm'));
   assert.ok(css.includes('width:clamp(120px,18vw,220px)'));
   assert.ok(css.includes('width:clamp(120px,22vw,240px)'));
