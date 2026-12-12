@@ -1458,8 +1458,8 @@
     const hinted = new Map((saved || []).filter(item => ['hint_new', 'hint_known'].includes(item.status)).map(item =>
       [keyOf(item.segment_index, item.blank_index), item]));
     const drafts = new Map();
-    // Only the earliest unfinished sentence is unlocked. Previously answered
-    // sentences remain replayable, but later subtitles cannot skip the exercise.
+    // Keep original cue and blank indices for saved grading progress.
+    // Playback is independent of which cloze rows have already been answered.
     const gradedIndices = cues.map((cue, idx) => blanksIn(cue?.text).length ? idx : -1)
       .filter(idx => idx >= 0);
     const gradedBlanks = gradedIndices.reduce((total, idx) => total + blanksIn(cues[idx].text).length, 0);
@@ -1474,8 +1474,7 @@
     let playbackIndex = -1;
     let waitingForAnswer = false;
     let heardGate = false;
-    // When learners may skip blanks, each cue still needs its own completed
-    // listen before its optional answer controls become active.
+    // Listening is no longer a prerequisite for using a cloze check or hint.
     const heardCueIndices = new Set();
     let waitingForNext = false;
     let stoppedCueIndex = -1;
