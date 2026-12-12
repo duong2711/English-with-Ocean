@@ -506,7 +506,7 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   const hintBranch = exercise.slice(hintStart, hintEnd);
   assert.ok(!hintBranch.includes('answers.set('));
   assert.ok(!hintBranch.includes('field.input.value = data.word'));
-  assert.ok(exercise.includes("const next = button('▶ Tiếp tục phim'"));
+  assert.ok(exercise.includes("const next = button('Câu sau →'"));
 });
 test('session reload restores only correct answers; a live hint response is shown without closing the blank', () => {
   const standalone = js.slice(js.indexOf('async function openLesson('));
@@ -520,9 +520,30 @@ test('session reload restores only correct answers; a live hint response is show
   const hintEnd = standalone.indexOf("} else if (data.status === 'correct' || data.already_done) {", hintStart);
   const hintBranch = standalone.slice(hintStart, hintEnd);
   assert.ok(hintBranch.includes("feedback.textContent = 'Gợi ý: ' + hintedWord"));
-  assert.ok(hintBranch.includes("input.value = '';"));
+  assert.ok(hintBranch.includes("field.input.value = hintedWord;"));
+  assert.ok(hintBranch.includes("field.input.readOnly = true;"));
+  assert.ok(hintBranch.includes("field.input.classList.add('hint-revealed');"));
+  assert.ok(hintBranch.includes("check.hidden = true;"));
+  assert.ok(hintBranch.includes("hint.hidden = true;"));
   assert.ok(!hintBranch.includes('answers.set('));
   assert.ok(!hintBranch.includes('check.hidden = hint.hidden = true'));
+});
+test('hint fills the blank and reveals Câu sau only after the answer is returned', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  const hintStart = exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {");
+  const hintEnd = exercise.indexOf("if (!data || !(data.status === 'correct'", hintStart);
+  const hintBranch = exercise.slice(hintStart, hintEnd);
+  assert.match(hintBranch, /field\.input\.value = hintedWord;/);
+  assert.match(hintBranch, /field\.input\.readOnly = true;/);
+  assert.match(hintBranch, /field\.input\.classList\.add\('hint-revealed'\);/);
+  assert.match(hintBranch, /check\.hidden = true;\s*hint\.hidden = true;/);
+  assert.match(hintBranch, /Đáp án gợi ý đã được điền vào ô/);
+  assert.match(exercise, /const next = button\('Câu sau →'/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|\s*!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /input\.classList\.remove\('done', 'hint-revealed'\);/);
+  assert.match(exercise, /input\.readOnly = false;/);
+  assert.match(css, /\.ldd-film-caption-input\.hint-revealed/);
+  assert.match(exercise, /playNextCue = async idx => \{[\s\S]*?const hintAdvance = waitingForNext && stoppedCueIndex === idx;[\s\S]*?sessionHintPassed\.add\(idx\)/);
 });
 test('saved correct cloze answers retain their keyword while hint-only answers reset blank', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
