@@ -1,0 +1,83 @@
+/* LDD English — Lucian UX/UI pilot
+   Visual adaptation inspired by Seokwoooo/lucian-uxui-prompt (MIT License).
+   No source component is copied verbatim. This layer adds restrained interaction
+   feedback only; it does not change layout, navigation, content or application state. */
+
+body {
+  --ldd-lucian-focus: var(--primary, #4f6ef7);
+  --ldd-lucian-focus-glow: var(--primary-glow, rgba(79, 110, 247, .18));
+  --ldd-lucian-hover-shadow: var(--ldd-skin-shadow-hover, 0 9px 22px rgba(79, 110, 247, .12));
+}
+
+/* Keyboard navigation: a clear, theme-aware focus ring on common controls. */
+body :is(
+  #site-header .header-tab-btn,
+  #site-header .main-tab-btn,
+  #account-trigger,
+  #account-menu .account-menu-item,
+  #tab-trang-chu .ldd-ux-cta,
+  #tab-trang-chu .ldd-home-action,
+  #tab-trang-chu .ldd-daily-mission,
+  #inside .folder-card,
+  #inside .ldd-shop-btn,
+  #inside .profile-btn-primary,
+  #inside .profile-btn-secondary
+):focus-visible {
+  outline: 3px solid var(--ldd-lucian-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--ldd-lucian-focus-glow);
+}
+
+/* Desktop-only hover feedback. Shadows and borders change; geometry stays put. */
+@media (hover: hover) and (pointer: fine) {
+  body :is(
+    #site-header .header-tab-btn:not(.active),
+    #site-header .main-tab-btn:not(.active),
+    #account-trigger
+  ):hover {
+    box-shadow: 0 3px 12px var(--ldd-lucian-focus-glow);
+  }
+
+  body #account-menu .account-menu-item:hover:not(.account-menu-item-danger) {
+    background-color: var(--surface-2, #f8f9ff);
+    color: var(--text, #1e2a45);
+  }
+
+  body :is(
+    #tab-trang-chu .ldd-home-action,
+    #tab-trang-chu .ldd-daily-mission,
+    #inside .folder-card
+  ):hover {
+    border-color: var(--border-strong, #c7d2fe);
+    box-shadow: var(--ldd-lucian-hover-shadow);
+  }
+}
+
+/* Pointer/touch feedback without scaling or shifting controls. */
+body :is(
+  #site-header .header-tab-btn,
+  #site-header .main-tab-btn,
+  #account-trigger,
+  #account-menu .account-menu-item,
+  #tab-trang-chu .ldd-ux-cta,
+  #inside .ldd-shop-btn,
+  #inside .profile-btn-primary,
+  #inside .profile-btn-secondary
+):active:not(:disabled) {
+  filter: brightness(.96);
+}
+
+/* Do not leave a hover treatment stuck on touch devices. */
+@media (hover: none), (pointer: coarse) {
+  body :is(
+    #site-header .header-tab-btn,
+    #site-header .main-tab-btn,
+    #account-trigger,
+    #account-menu .account-menu-item,
+    #tab-trang-chu .ldd-home-action,
+    #tab-trang-chu .ldd-daily-mission,
+    #inside .folder-card
+  ):hover {
+    box-shadow: none;
+  }
+}
