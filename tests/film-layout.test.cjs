@@ -958,3 +958,17 @@ test('Vietnamese phrases corresponding to English cloze blanks are bold and lega
   assert.match(js, /await fillMissingViFocus\(sourceCues\.map\(cue => \(\{ \.\.\.cue \}\)\)\)/);
   assert.match(js, /\.update\(\{ segments: alignedSegments \}\)/);
 });
+
+
+test('teacher can edit Vietnamese dialogue inline together with English and timestamps', () => {
+  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
+  assert.match(exercise, /Lời thoại tiếng Việt · sửa bản dịch/);
+  assert.match(exercise, /const translationField = \$el\('textarea', 'ldd-film-inline-translation'\)/);
+  assert.match(exercise, /inlineEditor\.translationField\.value = encodeViFocus\(cues\[idx\] \|\| \{\}\)/);
+  assert.match(exercise, /decodeViFocus\(translationField\.value, newText\)/);
+  assert.match(exercise, /newAnswers\.length && \(!hasVietnamese/);
+  assert.match(exercise, /updatedCue\.translation_vi/);
+  assert.match(exercise, /renderVietnameseTranslation\(updatedCue\)/);
+  assert.match(exercise, /Đã lưu lời thoại tiếng Anh, tiếng Việt và timestamp/);
+  assert.match(css, /\.ldd-film-inline-translation/);
+});
