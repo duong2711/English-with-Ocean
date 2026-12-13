@@ -415,6 +415,10 @@ test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () =
   assert.ok(pilot.includes(':focus-visible'));
   assert.ok(pilot.includes('@media (hover: hover) and (pointer: fine)'));
   assert.ok(pilot.includes('@media (hover: none), (pointer: coarse)'));
+  assert.ok(pilot.includes('#site-header .main-tab-dropdown-btn'));
+  assert.ok(pilot.includes('#tab-trang-chu .ldd-ux-cta'));
+  assert.ok(pilot.includes('#inside .ldd-shop-btn'));
+  assert.ok(pilot.includes('@media (prefers-reduced-motion: reduce)'));
 
   assert.doesNotMatch(pilot, /(^|[;{}]\s*)(?:display|position|width|height|margin|padding|grid|flex|transform)\s*:/m,
     'The pilot must not change layout geometry or move components');
