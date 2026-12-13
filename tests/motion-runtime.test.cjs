@@ -10,7 +10,7 @@ const runtime = fs.readFileSync(path.join(root, 'ldd-motion-runtime.js'), 'utf8'
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 
 test('LDD loads the pinned official Motion.dev JavaScript module', () => {
-  assert.match(runtime, /cdn\.jsdelivr\.net\/npm\/motion@15\.0\.1\/\+esm/);
+  assert.match(runtime, /cdn\.jsdelivr\.net\/npm\/motion@15\.0\.2\/\+esm/);
   assert.match(runtime, /import\(MOTION_MODULE_URL\)/);
   assert.match(runtime, /motionApi\.animate/);
   assert.match(runtime, /motionApi\.inView/);
