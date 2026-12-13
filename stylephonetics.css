@@ -9989,3 +9989,8 @@ body.about-me-open { overflow: hidden; }
     position: relative !important;
     z-index: 1 !important;
 }
+
+/* Shared spacing for the dictionary hint shown in every test type. */
+.ldd-exam-lookup-hint {
+    margin-left: 14px !important;
+}
