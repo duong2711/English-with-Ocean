@@ -564,3 +564,33 @@
     min-height: 198px !important;
   }
 }
+
+
+/* Final desktop anchor: position the mascot against the entire preview row,
+   not the shorter copy column. This keeps it level with the card's bottom edge. */
+@media (min-width: 768px) {
+  #tab-trang-chu .ldd-oci-preview-content {
+    position: relative !important;
+    align-items: stretch !important;
+    min-height: 152px !important;
+  }
+  #tab-trang-chu .ldd-oci-preview-copy {
+    position: static !important;
+    min-height: 0 !important;
+    padding-right: 34% !important;
+  }
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
+    position: absolute !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    display: block !important;
+    width: 33% !important;
+    max-width: 145px !important;
+    max-height: 122px !important;
+    height: auto !important;
+    margin: 0 !important;
+    object-fit: contain !important;
+    object-position: right bottom !important;
+  }
+}
