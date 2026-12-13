@@ -866,3 +866,11 @@ body #tab-ngu-phap #grammar-search-input {
     box-sizing: border-box !important;
     padding-left: 12px !important;
 }
+
+/* Move the complete grammar search field inward from the hero frame.
+   Shrinking it by the same amount keeps the right edge aligned. */
+body #tab-ngu-phap .grammar-header > .grammar-search-bar {
+    box-sizing: border-box !important;
+    margin-left: 14px !important;
+    width: calc(100% - 14px) !important;
+}
