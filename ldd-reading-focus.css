@@ -1,0 +1,105 @@
+/* LDD English — Lucian-inspired Reading Focus pilot
+   Theme-aware reading comfort layer. It only activates while a reading stage is open.
+   No content, scoring, navigation, or lesson state is changed. */
+
+body.ldd-reading-focus-mode {
+  padding: 14px 16px 76px !important;
+}
+
+body.ldd-reading-focus-mode #site-header,
+body.ldd-reading-focus-mode #site-footer {
+  display: none !important;
+}
+
+body.ldd-reading-focus-mode #tab-luyen-doc {
+  width: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+body.ldd-reading-focus-mode #tab-luyen-doc > h2 {
+  max-width: 78ch;
+  margin: 0 auto 18px;
+  text-align: left;
+}
+
+body.ldd-reading-focus-mode #tab-luyen-doc :is(
+  .ldd-reading-passage,
+  .reading-panel,
+  .news-article-panel
+) {
+  max-width: min(100%, 78ch);
+  margin-inline: auto;
+}
+
+body.ldd-reading-focus-mode #tab-luyen-doc :is(
+  .ldd-reading-passage,
+  .reading-panel,
+  .news-article-panel
+) :is(p, li) {
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+}
+
+body.ldd-reading-focus-mode #tab-luyen-doc .grammar-panel-header {
+  max-width: 100%;
+}
+
+.ldd-reading-focus-toggle {
+  position: fixed;
+  z-index: 1205;
+  right: 18px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 15px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ldd-color-on-accent, #fff);
+  background: var(--ldd-color-accent-bg, var(--primary, #4f6ef7));
+  box-shadow: var(--ldd-skin-shadow-hover, 0 8px 22px rgba(30, 42, 69, .14));
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.ldd-reading-focus-toggle:hover {
+  filter: brightness(.97);
+}
+
+.ldd-reading-focus-toggle:active {
+  filter: brightness(.92);
+}
+
+.ldd-reading-focus-toggle[hidden] {
+  display: none !important;
+}
+
+.ldd-reading-focus-toggle:focus-visible {
+  outline: 2px solid var(--ldd-color-border-focus, var(--primary, #4f6ef7));
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  body.ldd-reading-focus-mode {
+    padding: 10px 10px calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .ldd-reading-focus-toggle {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    min-height: 40px;
+    padding: 9px 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ldd-reading-focus-toggle {
+    transition: none;
+  }
+}
