@@ -140,6 +140,7 @@
         ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1');
 
         ensureStylesheet('ldd-colorful-cards-style', 'ldd-colorful-cards.css?v=20261213-game-cards-neutral1');
+        ensureStylesheet('ldd-reading-focus-style', 'ldd-reading-focus.css?v=20261214-lucian-focus1');
 
         // Load first. Dynamic scripts are async by default, so ensureScript sets async=false
         // to preserve insertion order and let all helper modules benefit from the guard.
@@ -162,6 +163,7 @@
         ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
         ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-entertainment-root-fix1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261206-ep2-transcript-gate1');
+        ensureScript('ldd-reading-focus-script', 'ldd-reading-focus.js?v=20261214-lucian-focus1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261213-teacher-vietnamese-inline-edit1');
         ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');
         ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-fullscreen-film-notes1');
