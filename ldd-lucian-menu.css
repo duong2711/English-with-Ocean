@@ -63,3 +63,29 @@ body #site-header #header-tabs-nav.ldd-lx-nav > .header-tab-dropdown > .header-t
 @media (prefers-reduced-motion: reduce) {
   .ldd-lx-pill.is-moving, #account-burger span, .account-caret { transition: none; }
 }
+
+/* Calm navigation hover: keep the existing color state, remove flashing motion. */
+@media (hover: hover) and (pointer: fine) {
+  body #site-header #header-tabs-nav :is(
+    .header-tab-btn,
+    .main-tab-btn,
+    .main-tab-dropdown-btn
+  ):hover,
+  body #site-header .header-tab-dropdown-menu :is(
+    .header-tab-btn,
+    .main-tab-btn,
+    .main-tab-dropdown-btn
+  ):hover {
+    transform: none !important;
+    translate: none !important;
+    scale: 1 !important;
+    rotate: none !important;
+    filter: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+    will-change: auto !important;
+    transition-property: background-color, background, color, border-color !important;
+    transition-duration: .12s !important;
+    transition-timing-function: ease-out !important;
+  }
+}
