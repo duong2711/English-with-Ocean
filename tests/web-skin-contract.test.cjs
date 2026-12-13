@@ -311,7 +311,11 @@ test('deep interaction contrast reaches parent tabs, nested controls, actions an
   assert.ok(matrix.includes('color: var(--ldd-success-action-ink) !important;'));
 });
 
-test('dark Web Skins are not sale items, but existing owners retain inventory and equip access', () => {
+test('Cyber Night and Galaxy Explorer are shop skins while owned inactive items remain usable', () => {
+  assert.ok(shop.includes("'cyber-night':'Cyber Night'"),
+    'Cyber Night must remain mapped to its Web Skin key');
+  assert.ok(shop.includes("'galaxy-explorer':'Galaxy Explorer'"),
+    'Galaxy Explorer must remain mapped to its Web Skin key');
   assert.ok(shop.includes("shop_catalog?select=*&order=sort_order.asc"),
     'Catalog must load active items plus RLS-authorized owned inactive items');
   assert.ok(!shop.includes('shop_catalog?select=*&is_active=eq.true'),
@@ -319,7 +323,7 @@ test('dark Web Skins are not sale items, but existing owners retain inventory an
   assert.ok(shop.includes("state.category === 'inventory'"));
   assert.ok(shop.includes("state.owned.has(item.item_id)"));
   assert.ok(shop.includes("item.is_active === true"),
-    'Non-inventory categories must list active items only');
+    'The shop must list active items for sale');
   assert.ok(shop.includes("function currentItem(itemId)"),
     'Owned inactive items must remain resolvable for equip/unequip');
   assert.ok(shop.includes("if (activeSkin && skinNames[activeSkin])"),
