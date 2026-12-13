@@ -31,7 +31,7 @@ test('Motion runtime does not alter layout geometry or app event behaviour', () 
 });
 
 test('existing UI loader installs Motion without replacing current modules', () => {
-  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261213-motion-dev1['"]\)/);
+  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261213-motion-dev2['"]\)/);
   assert.match(loader, /if \(!motionPilotOff\)/);
 });
 
@@ -68,4 +68,29 @@ test('Motion uses opacity-only transitions so flashcard flips and responsive geo
   assert.doesNotMatch(runtime, /transform:\s*\[/);
   assert.doesNotMatch(runtime, /height:\s*\[/);
   assert.doesNotMatch(runtime, /width:\s*\[/);
+});
+
+test('Motion targets the LDD home dashboard, shop, roadmaps, all skills and admin surfaces', () => {
+  for (const selector of [
+    '.ldd-home-dashboard', '.ldd-home-action', '.ldd-shop-card',
+    '.kid-flashcard', '.ldd-stage-card', '.ldd-reading-passage',
+    '.ldd-listening-bank', '.ldd-writing-brief', '.ldd-speaking-card',
+    '.ldd-podcast-card', '.ldd-wimpy-reader', '.ldd-cloud-lobby',
+    '.ldd-teacher-tools-panel', '.about-linkbio-shell'
+  ]) {
+    assert.ok(runtime.includes(selector), 'Missing platform-wide Motion target: ' + selector);
+  }
+});
+
+test('newly mounted learning cards animate without hiding existing first-paint content', () => {
+  assert.match(runtime, /function bindReveal\(element, isDynamic\)/);
+  assert.match(runtime, /if \(isDynamic && rect\.top < window\.innerHeight/);
+  assert.match(runtime, /scanTree\(node, true\)/);
+  assert.match(runtime, /initial viewport content is left untouched/i);
+});
+
+test('flashcard flipping uses a separate outer-shell pulse and preserves the inner CSS flip', () => {
+  assert.match(runtime, /\.kid-flashcard\.flipped/);
+  assert.match(runtime, /motionApi\.animate\(target, \{ scale: \[0\.975, 1\] \}/);
+  assert.match(runtime, /inner rotateY flip stays owned by the existing card CSS/i);
 });
