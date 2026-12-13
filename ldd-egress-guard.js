@@ -35,6 +35,21 @@
         ipa_completions: 2 * 60 * 1000
     };
     const DEFAULT_TTL = 60 * 1000;
+    const ACTIVITY_TABLES = new Set(['news_reads', 'comments', 'ipa_completions', 'podcast_fill_progress']);
+    let activityRefreshTimer = null;
+    const pendingActivityTables = new Set();
+
+    function scheduleActivityRefresh(table) {
+        if (!ACTIVITY_TABLES.has(table)) return;
+        pendingActivityTables.add(table);
+        if (activityRefreshTimer) clearTimeout(activityRefreshTimer);
+        activityRefreshTimer = setTimeout(function () {
+            activityRefreshTimer = null;
+            const tables = Array.from(pendingActivityTables);
+            pendingActivityTables.clear();
+            document.dispatchEvent(new CustomEvent('ldd:activity-updated', { detail: { tables: tables } }));
+        }, 350);
+    }
 
     function tableFromUrl(url) {
         const text = String(url || '');
@@ -139,7 +154,10 @@
 
         if (method !== 'GET' && method !== 'HEAD') {
             const response = await originalFetch(input, init);
-            if (response && response.ok) invalidate(table);
+            if (response && response.ok) {
+                invalidate(table);
+                scheduleActivityRefresh(table);
+            }
             return response;
         }
 
