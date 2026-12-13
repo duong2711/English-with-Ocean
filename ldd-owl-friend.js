@@ -38,6 +38,12 @@
         return document.querySelector(OWL);
     }
 
+    // Dialogue is permitted only while the homepage tab is the visible active tab.
+    function homeTabActive() {
+        var home = document.getElementById('tab-trang-chu');
+        return !!(home && home.classList.contains('active') && home.getClientRects().length);
+    }
+
     // Chỉ diễn khi học viên thật sự nhìn thấy cú (không bị che, không ở tab khác).
     function visible(owl) {
         if (!owl || document.hidden) return false;
@@ -57,7 +63,10 @@
 
     // Lời thoại chỉ gắn cạnh mascot trên trang chủ.
     function say(owl, text) {
-        if (!visible(owl)) return;
+        if (!homeTabActive() || !visible(owl)) {
+            hideBubble();
+            return;
+        }
         hideBubble();
         bubble = document.createElement('div');
         bubble.className = 'ldd-owl-bubble';
@@ -160,7 +169,7 @@
 
     function tick() {
         var owl = currentOwl();
-        if (visible(owl) && !reduced()) {
+        if (homeTabActive() && visible(owl) && !reduced()) {
             if (Date.now() - lastActive > SLEEP_AFTER) {
                 if (!asleep) say(owl, 'Zzz… Cú ngủ gật mất…');
                 asleep = true;
@@ -235,11 +244,11 @@
         var owl = currentOwl();
         if (!owl) return;
         enhance(owl);
-        if (!greeted && visible(owl)) {
+        if (!greeted && homeTabActive() && visible(owl)) {
             greeted = true;
             window.setTimeout(function () {
                 var now = currentOwl();
-                if (!visible(now)) { greeted = false; return; }
+                if (!homeTabActive() || !visible(now)) { greeted = false; return; }
                 enhance(now);
                 wideEyes(now, 2600);
                 ACTIONS.wave(now);
@@ -257,7 +266,22 @@
     }
 
     function start() {
-        new MutationObserver(queueScan).observe(document.body, { childList: true, subtree: true });
+        function bindHomeTabGuard() {
+            var home = document.getElementById('tab-trang-chu');
+            if (!home || home.dataset.owlSpeechGuard === '1') return;
+            home.dataset.owlSpeechGuard = '1';
+            new MutationObserver(function () {
+                if (!homeTabActive()) hideBubble();
+            }).observe(home, { attributes: true, attributeFilter: ['class'] });
+            if (!homeTabActive()) hideBubble();
+        }
+
+        bindHomeTabGuard();
+        new MutationObserver(function () {
+            bindHomeTabGuard();
+            queueScan();
+        }).observe(document.body, { childList: true, subtree: true });
+
         document.addEventListener('click', function () { wake(); queueScan(); }, true);
         document.addEventListener('keydown', wake, true);
         document.addEventListener('pointermove', follow, { passive: true });
