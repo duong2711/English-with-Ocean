@@ -45,6 +45,6 @@ test('motion pilot respects reduced motion and mobile press interactions', () =>
 test('motion pilot can be disabled without removing the original UI', () => {
   assert.match(loader, /get\('ldd-motion'\)\s*===\s*'off'/);
   assert.match(loader, /ldd-motion-pilot-style/);
-  assert.match(loader, /ldd-motion-pilot\.css\?v=20261212-pilot2-strong-motion/);
+  assert.match(loader, /ldd-motion-pilot\.css\?v=20261213-pilot3-hover-fix/);
   assert.match(loader, /ldd-motion-pilot/);
 });

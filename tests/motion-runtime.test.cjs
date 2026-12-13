@@ -31,7 +31,7 @@ test('Motion runtime does not alter layout geometry or app event behaviour', () 
 });
 
 test('existing UI loader installs Motion without replacing current modules', () => {
-  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261213-motion-dev2['"]\)/);
+  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261213-motion-dev3['"]\)/);
   assert.match(loader, /if \(!motionPilotOff\)/);
 });
 

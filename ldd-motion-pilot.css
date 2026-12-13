@@ -15,7 +15,7 @@ body.ldd-motion-pilot {
   body.ldd-motion-pilot #tab-trang-chu .ldd-daily-mission,
   body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card,
   body.ldd-motion-pilot.ldd-ui-v2 .ctest-test-row {
-    animation: ldd-motion-card-enter .48s var(--ldd-motion-spring) both;
+    animation: ldd-motion-card-enter .48s var(--ldd-motion-spring) backwards;
   }
   body.ldd-motion-pilot #tab-trang-chu .ldd-home-action:nth-child(2),
   body.ldd-motion-pilot #tab-cua-hang .ldd-shop-card:nth-child(2),
@@ -127,10 +127,10 @@ body.ldd-motion-pilot {
 
   body.ldd-motion-pilot .header-tab-dropdown-menu.open {
     transform-origin: top center;
-    animation: ldd-motion-menu-morph .38s var(--ldd-motion-spring) both;
+    animation: ldd-motion-menu-morph .38s var(--ldd-motion-spring) backwards;
   }
   body.ldd-motion-pilot .header-tab-dropdown-menu.open .header-tab-btn {
-    animation: ldd-motion-menu-item .3s var(--ldd-motion-spring) both;
+    animation: ldd-motion-menu-item .3s var(--ldd-motion-spring) backwards;
   }
   body.ldd-motion-pilot .header-tab-dropdown-menu.open .header-tab-btn:nth-child(2) { animation-delay: 25ms; }
   body.ldd-motion-pilot .header-tab-dropdown-menu.open .header-tab-btn:nth-child(3) { animation-delay: 50ms; }

@@ -120,17 +120,43 @@
         return !!node && node.nodeType === 1 && typeof node.matches === 'function';
     }
 
-    function restoreInlineOpacity(element, originalValue) {
-        if (!element || !element.isConnected) return;
-        if (originalValue) element.style.setProperty('opacity', originalValue);
-        else element.style.removeProperty('opacity');
+    // Remember the site's own inline value once per element. Overlapping
+    // animations share it, and only the newest one may restore it, so Motion
+    // never leaves an element dimmed or overrides the site's CSS afterwards.
+    const opacityState = new WeakMap();
+    const hoverRun = new WeakMap();
+
+    function holdOpacity(element) {
+        let state = opacityState.get(element);
+        if (!state) {
+            state = { original: element.style.opacity, run: 0 };
+            opacityState.set(element, state);
+        }
+        state.run += 1;
+        return state;
+    }
+
+    function restoreInline(element, property, value) {
+        // Motion commits its final keyframe on a later frame; clear after it.
+        window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+                if (value) element.style.setProperty(property, value);
+                else element.style.removeProperty(property);
+            });
+        });
     }
 
     function animateOpacity(element, keyframes, options) {
-        const originalValue = element.style.opacity;
+        const state = holdOpacity(element);
+        const run = state.run;
         const playback = motionApi.animate(element, { opacity: keyframes }, options);
         playback.then(function () {
-            restoreInlineOpacity(element, originalValue);
+            if (state.run !== run) return;
+            window.requestAnimationFrame(function () {
+                if (state.run !== run) return;
+                opacityState.delete(element);
+                restoreInline(element, 'opacity', state.original);
+            });
         });
         return playback;
     }
@@ -144,24 +170,10 @@
                 return;
             }
 
-            const originalOpacity = target.style.opacity;
-            const pressed = motionApi.animate(
-                target,
-                { opacity: 0.86 },
-                { duration: 0.08, ease: 'easeOut' }
-            );
+            animateOpacity(target, 0.86, { duration: 0.08, ease: 'easeOut' });
 
             return function () {
-                pressed.stop();
-                const released = motionApi.animate(
-                    target,
-                    { opacity: 1 },
-                    { duration: 0.16, ease: 'easeOut' }
-                );
-
-                released.then(function () {
-                    restoreInlineOpacity(target, originalOpacity);
-                });
+                animateOpacity(target, 1, { duration: 0.16, ease: 'easeOut' });
             };
         });
     }
@@ -173,13 +185,18 @@
         motionApi.hover(element, function (target) {
             if (target.matches(':disabled, [aria-disabled="true"]')) return;
 
+            hoverRun.set(target, (hoverRun.get(target) || 0) + 1);
             motionApi.animate(target, { scale: 1.012, y: -2 }, {
                 type: 'spring', stiffness: 420, damping: 30
             });
 
             return function () {
+                const run = hoverRun.get(target);
                 motionApi.animate(target, { scale: 1, y: 0 }, {
                     type: 'spring', stiffness: 420, damping: 32
+                }).then(function () {
+                    // Hand transform back to the stylesheet (:hover / :active).
+                    if (hoverRun.get(target) === run) restoreInline(target, 'transform', '');
                 });
             };
         });
@@ -189,7 +206,6 @@
         if (!isElement(element) || revealBound.has(element)) return;
 
         const rect = element.getBoundingClientRect();
-        const originalOpacity = element.style.opacity;
         // Don't hide content already visible, or elements inside a hidden tab.
         // Hidden elements are checked again after a navigation/tab click.
         if (rect.width <= 0 || rect.height <= 0) return;
@@ -209,20 +225,13 @@
 
         // Opacity-only entrance avoids affecting card dimensions or existing
         // CSS hover transforms used throughout the LDD interface.
+        holdOpacity(element);
         element.style.opacity = '0.72';
 
         motionApi.inView(element, function (visibleElement) {
-            const animation = motionApi.animate(
-                visibleElement,
-                { opacity: [0.72, 1] },
-                {
-                    duration: 0.42,
-                    ease: [0.22, 0.78, 0.24, 1]
-                }
-            );
-
-            animation.then(function () {
-                restoreInlineOpacity(visibleElement, originalOpacity);
+            animateOpacity(visibleElement, [0.72, 1], {
+                duration: 0.42,
+                ease: [0.22, 0.78, 0.24, 1]
             });
         }, { margin: '0px 0px -6% 0px' });
     }
@@ -276,6 +285,8 @@
         if (target.matches('.kid-flashcard')) {
             motionApi.animate(target, { scale: [0.975, 1] }, {
                 type: 'spring', stiffness: 420, damping: 22
+            }).then(function () {
+                restoreInline(target, 'transform', '');
             });
             return;
         }
