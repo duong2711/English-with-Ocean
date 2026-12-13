@@ -1303,7 +1303,6 @@
       const completionMark = item => {
         const mark = $el('small', 'ldd-film-completion-mark', '✓ Đã hoàn thành');
         mark.hidden = !completedIds.has(String(item.id));
-        mark.style.color = '#16803c';
         return mark;
       };
       const markComplete = event => {
