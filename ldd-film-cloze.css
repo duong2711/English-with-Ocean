@@ -1253,6 +1253,7 @@
   color:var(--text,#263a51);font-size:12px;font-weight:750;
 }
 #tab-giai-tri .ldd-film-inline-script,
+#tab-giai-tri .ldd-film-inline-translation,
 #tab-giai-tri .ldd-film-inline-time{
   display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;
   border:1px solid var(--border,#cbd7e3);border-radius:8px;
@@ -1288,6 +1289,7 @@
 #tab-giai-tri .ldd-film-inline-save:focus-visible,
 #tab-giai-tri .ldd-film-inline-close:focus-visible,
 #tab-giai-tri .ldd-film-inline-script:focus-visible,
+#tab-giai-tri .ldd-film-inline-translation:focus-visible,
 #tab-giai-tri .ldd-film-inline-time:focus-visible{
   outline:2px solid #68a8ef;outline-offset:2px;
 }
