@@ -1,0 +1,56 @@
+/* LDD English — trang chủ, chuyển thể từ Lucian UX/UI Prompt (MIT, © 2026 Seokwoooo).
+   https://github.com/Seokwoooo/lucian-uxui-prompt
+   #228 Cursor-lit glowing card borders -> 4 thẻ mục học
+   #353 Stamp-collecting card           -> dấu đóng cho ngày đã luyện */
+
+/* ---- #228: thẻ có viền sáng theo con trỏ / điểm chạm ---- */
+body #tab-trang-chu .ldd-home-action.ldd-lx-glow {
+  --lx-x: 50%; --lx-y: 0%; --lx-c: #4f6ef7;
+  position: relative; isolation: isolate;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--lx-c) 13%, var(--surface, #fff)), var(--surface, #fff) 68%) !important;
+  border-color: color-mix(in srgb, var(--lx-c) 28%, transparent) !important;
+  transition: transform .3s cubic-bezier(.34,1.45,.64,1), box-shadow .3s;
+}
+body #tab-trang-chu .ldd-lx-glow[data-ldd-target="tab-ngu-phap"] { --lx-c: #119c72; }
+body #tab-trang-chu .ldd-lx-glow[data-ldd-target="tab-giai-tri"] { --lx-c: #d6731e; }
+body #tab-trang-chu .ldd-lx-glow[data-ldd-target="tab-kiem-tra"] { --lx-c: #7b61ff; }
+body #tab-trang-chu .ldd-lx-glow .ldd-home-action-icon {
+  background: color-mix(in srgb, var(--lx-c) 18%, var(--surface, #fff)) !important;
+  color: var(--lx-c) !important;
+}
+.ldd-lx-light {
+  position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: -1;
+  opacity: 0; transition: opacity .5s;
+  background: radial-gradient(130px circle at var(--lx-x) var(--lx-y), color-mix(in srgb, var(--lx-c) 30%, transparent), transparent 70%);
+}
+.ldd-lx-light::after { /* phần viền phát sáng */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+  background: radial-gradient(110px circle at var(--lx-x) var(--lx-y), var(--lx-c), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.ldd-lx-glow.ldd-lx-lit .ldd-lx-light,
+.ldd-lx-glow:focus-visible .ldd-lx-light { opacity: 1; }
+body #tab-trang-chu .ldd-home-action.ldd-lx-glow:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -14px var(--lx-c) !important;
+}
+body #tab-trang-chu .ldd-home-action.ldd-lx-glow:active { transform: scale(.96); }
+
+/* ---- #353: đóng dấu cho ngày đã luyện ---- */
+body #tab-trang-chu .ldd-study-days .has-activity b { position: relative; }
+body #tab-trang-chu .ldd-study-days .has-activity b::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px dashed #d9480f; transform: rotate(var(--lx-r, -12deg));
+  animation: lddLxStamp .5s cubic-bezier(.3,1.5,.5,1) var(--lx-d, 0s) both;
+  pointer-events: none;
+}
+@keyframes lddLxStamp {
+  from { opacity: 0; transform: rotate(var(--lx-r, -12deg)) scale(2.1); }
+  to   { opacity: .85; transform: rotate(var(--lx-r, -12deg)) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body #tab-trang-chu .ldd-lx-glow, .ldd-lx-light { transition: none; }
+  body #tab-trang-chu .ldd-study-days .has-activity b::after { animation: none; opacity: .85; }
+}
