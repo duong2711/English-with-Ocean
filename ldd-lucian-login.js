@@ -51,7 +51,11 @@
   input.addEventListener('blur', function () { caps.classList.remove('is-on'); });
 
   function setState(name) {
-    box.classList.remove('ldd-lx-busy', 'ldd-lx-ok', 'ldd-lx-bad', 'ldd-lx-shake');
+    // Chỉ gỡ lớp đang có. classList.remove() ghi lại thuộc tính kể cả khi lớp không tồn tại,
+    // khiến MutationObserver bên dưới tự gọi lại mãi và làm treo trang.
+    ['busy', 'ok', 'bad', 'shake'].forEach(function (state) {
+      if (box.classList.contains('ldd-lx-' + state)) box.classList.remove('ldd-lx-' + state);
+    });
     if (!name) return;
     box.classList.add('ldd-lx-' + name);
     if (name === 'bad') { void box.offsetWidth; box.classList.add('ldd-lx-shake'); }
