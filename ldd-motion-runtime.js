@@ -43,6 +43,8 @@
         '.ldd-mlh7-question', '.ldd-mlh7-source',
         '.ctest-take-qblock', '.ctest-take-option-label',
         '.irt-view-mcq', '.ilt-view-mcq',
+        '.test-question', '.question-card', '.quiz-question',
+        '.matching-question',
         '.irt-view-matching-question', '.irt-mcq-option',
         '.ilt-mcq-option', '.ldd-mlh7-match-choices',
         '.matching-question', '.test-question', '.question-card',
@@ -50,6 +52,7 @@
         // Film, transcript, podcast, comic and entertainment
         '.ldd-film-cloze-card', '.ldd-film-segment',
         '.ldd-film-player', '.ldd-film-transcript',
+        '.flashcard', '.flashcard-container', '.flashcard-item',
         '.ldd-film-fullscreen-tools', '.ldd-wimpy-reader',
         '.ldd-wimpy-cloze-option', '.ldd-comic-card',
         '.ldd-comic-page', '.podcast-card', '.ldd-podcast-card',
@@ -213,9 +216,10 @@
         if (!isElement(target) || !target.isConnected) return;
         const selected = target.matches(
             '.kid-flashcard.flipped, .ldd-exam-match-trigger[aria-selected="true"],' +
-            '.ctest-take-option-label.is-selected, .irt-mcq-option.is-selected,' +
-            '.ilt-mcq-option.is-selected, .ldd-mlh7-options .is-selected,' +
-            '[aria-pressed="true"], [aria-selected="true"]'
+            '.ctest-take-option-label.is-selected, .ctest-take-option-label:has(input:checked),' +
+            '.irt-mcq-option.is-selected, .irt-mcq-option:has(input:checked),' +
+            '.ilt-mcq-option.is-selected, .ilt-mcq-option:has(input:checked),' +
+            '.ldd-mlh7-options .is-selected, [aria-pressed="true"], [aria-selected="true"]'
         );
         if (!selected) return;
 
@@ -236,6 +240,7 @@
     }
 
     function animateChangedPanels(records) {
+        let shouldRescan = false;
         records.forEach(function (record) {
             if (record.type !== 'attributes') return;
             const target = record.target;
@@ -248,6 +253,10 @@
                      target.classList.contains('is-open') ||
                      target.classList.contains('open'))) {
                     animatePanel(target, true);
+                    shouldRescan = true;
+                }
+                if (target.matches('#site-header, .main-tab-btn, .roadmap-switcher-tabs, [role="tab"]')) {
+                    shouldRescan = true;
                 }
                 if (target.matches('.kid-flashcard, .ldd-exam-match-trigger, .ctest-take-option-label, .irt-mcq-option, .ilt-mcq-option, .ldd-mlh7-options label')) {
                     animateSelectedState(target);
@@ -258,6 +267,7 @@
                 target.matches(panelSelector) &&
                 target.getAttribute('aria-hidden') === 'false') {
                 animatePanel(target, true);
+                shouldRescan = true;
             }
 
             if (record.attributeName === 'aria-selected' ||
@@ -267,7 +277,7 @@
         });
 
         // A panel may become measurable only after its parent tab changes.
-        scheduleRevealScan();
+        if (shouldRescan) scheduleRevealScan();
     }
 
     function scheduleRevealScan() {
