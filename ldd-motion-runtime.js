@@ -73,7 +73,7 @@
     // so phones do not get a sticky hover state. Individual transforms compose
     // with the site's existing CSS transforms and never change document flow.
     const HOVER_SELECTOR = [
-        '.ldd-home-stat', '.ldd-home-live-card', '.ldd-today-shell',
+        '.ldd-home-stat',
         '.news-card', '.news-sentence-card', '.thcs-translate-card',
         '.kid-topic-card', '.grammar-folder-card', '.myvocab-item',
         '.school-vocab-card', '.ldd-vocab-card', '.kid-flash-search-item',
