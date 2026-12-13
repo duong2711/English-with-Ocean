@@ -23,3 +23,7 @@
 .ldd-owl-bubble.is-below::after { bottom: auto; top: -7px; rotate: 225deg; }
 @keyframes lddOwlBubble { from { opacity: 0; scale: .7; translate: 0 8px; } }
 
+/* Safety net: never show the old corner/global speech bubble on any page. */
+.ldd-owl-bubble.is-global {
+    display: none !important;
+}
