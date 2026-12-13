@@ -427,7 +427,7 @@
   position: relative!important;
   display: block!important;
   box-sizing: border-box!important;
-  padding-right: 34%!important;
+  padding-right: 0 !important;
   min-width: 0!important;
   overflow: visible!important;
   gap: 0!important;
@@ -566,9 +566,7 @@
 }
 
 
-/* Final desktop placement: anchor the mascot to the OUTER preview card.
-   The nested copy column and content grid are static so they cannot become
-   a shorter containing block and pull the mascot upward. */
+/* Desktop text uses the full card width and wraps around the mascot only where the image actually sits. */
 @media (min-width: 768px) {
   #tab-trang-chu .ldd-oci-welcome {
     position: relative !important;
@@ -578,23 +576,33 @@
     min-height: 152px !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy {
-    position: static !important;
+    position: relative !important;
+    display: flow-root !important;
     min-height: 0 !important;
-    padding-right: 34% !important;
+    padding-right: 0 !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
-    position: absolute !important;
+    position: static !important;
+    float: right !important;
     top: auto !important;
-    right: 12px !important;
-    bottom: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
     display: block !important;
     width: 33% !important;
     max-width: 145px !important;
     max-height: 122px !important;
     height: auto !important;
-    margin: 0 !important;
+    margin: 34px 0 4px 12px !important;
     object-fit: contain !important;
     object-position: right bottom !important;
+    shape-outside: margin-box !important;
     pointer-events: none !important;
+    user-select: none !important;
+  }
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
+    clear: none !important;
+    width: calc(66.667% - 12px) !important;
+    max-width: calc(66.667% - 12px) !important;
   }
 }
