@@ -119,3 +119,9 @@ test('home-side, today shell and live cards do not receive hover zoom', () => {
   assert.match(runtime, /const REVEAL_SELECTOR[\s\S]*?\.ldd-home-side/);
   assert.match(runtime, /const REVEAL_SELECTOR[\s\S]*?\.ldd-home-live-card/);
 });
+
+test('the HTML entry point cache-busts the UI loader after hover fixes', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /ldd-ui-upgrade\\.js\\?v=20261213-home-hover-fix1/);
+  assert.match(loader, /ldd-motion-pilot\\.css\\?v=20261213-pilot7-home-hover-lock1/);
+});
