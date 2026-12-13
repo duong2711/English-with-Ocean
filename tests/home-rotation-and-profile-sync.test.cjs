@@ -46,7 +46,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot \{[\s\S]*?position: static !important;[\s\S]*?float: right !important;[\s\S]*?shape-outside: margin-box !important;/);
   assert.match(desktopWrapCss, /margin: 42px 0 0 12px !important/);
   assert.doesNotMatch(desktopWrapCss, /position: absolute !important/);
-  assert.doesNotMatch(desktopWrapCss, /padding-right:\\s*34%/);
+  assert.doesNotMatch(desktopWrapCss, /padding-right:\s*34%/);
   assert.match(mascot, /mascot\.style\.setProperty\('position','static','important'\)/);
   assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
   assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
