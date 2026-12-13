@@ -701,6 +701,21 @@ body[data-ldd-web-skin] #grammar-folder-grid .grammar-folder-card.grammar-folder
 #podcast-grid .ldd-podcast-card[data-art-theme="4"] .ldd-podcast-art {
     --podcast-art-a:#713b70;--podcast-art-b:#b45e84;
 }
+#podcast-grid .ldd-podcast-card-skeleton {
+    display:flex;flex-direction:column;gap:10px;
+    padding:10px;border-radius:17px;
+    border:1px solid var(--border,#dce5f4);
+    background:var(--surface,#fff);
+}
+#podcast-grid .ldd-podcast-card-skeleton .ldd-skeleton-art {
+    width:100%;min-height:132px;aspect-ratio:16/9;border-radius:12px;
+    background:var(--surface-2,#eef1fa);
+}
+#podcast-grid .ldd-podcast-card-skeleton .ldd-skeleton-line {
+    height:12px;border-radius:6px;background:var(--surface-2,#eef1fa);
+}
+#podcast-grid .ldd-podcast-card-skeleton .ldd-skeleton-line.is-title { width:70%; }
+#podcast-grid .ldd-podcast-card-skeleton .ldd-skeleton-line.is-meta { width:45%;height:10px; }
 #podcast-grid .ldd-podcast-art-top,
 #podcast-grid .ldd-podcast-art-footer {
     position:relative;
