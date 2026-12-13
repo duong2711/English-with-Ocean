@@ -1,0 +1,194 @@
+/* LDD English — Lucian-inspired full interaction system
+   Adapted from the Lucian UX/UI Prompt library (MIT; 480 interaction patterns).
+   This is a theme/interaction layer for existing LDD components, not a replacement UI.
+   Keep LDD content, component dimensions, navigation, exam logic and stored state intact. */
+
+body {
+  /* Map Lucian's --ux-* roles onto LDD's live skin variables. */
+  --ux-page: var(--bg, #f0f4ff);
+  --ux-surface: var(--surface, #fff);
+  --ux-surface-2: var(--surface-2, #f8f9ff);
+  --ux-surface-3: var(--border, #e2e8f8);
+  --ux-ink: var(--text, #1e2a45);
+  --ux-ink-2: var(--text-muted, #64748b);
+  --ux-ink-3: var(--text-light, #94a3b8);
+  --ux-line: var(--border, #e2e8f8);
+  --ux-line-2: var(--border-strong, #c7d2fe);
+  --ux-accent: var(--primary, #4f6ef7);
+  --ux-accent-2: var(--primary-dark, #3a56d4);
+  --ux-accent-soft: var(--primary-light, #eef1ff);
+  --ux-accent-ink: var(--ldd-color-on-accent, #fff);
+  --ux-mint: var(--success, #10b981);
+  --ux-warn: var(--warning, #f59e0b);
+  --ux-danger: var(--danger, #ef4444);
+  --ux-glass: color-mix(in srgb, var(--surface, #fff) 78%, transparent);
+  --ux-glass-line: color-mix(in srgb, var(--border-strong, #c7d2fe) 72%, transparent);
+  --ux-shadow: var(--ldd-skin-shadow, 0 10px 28px rgba(30,42,69,.09));
+  --ux-shadow-strong: var(--ldd-skin-shadow-hover, 0 14px 32px rgba(79,110,247,.16));
+  --ux-grad: linear-gradient(120deg, var(--primary, #4f6ef7), var(--primary-dark, #3a56d4));
+  --ux-ease: cubic-bezier(.2,.8,.2,1);
+  --ux-spring: cubic-bezier(.34,1.2,.64,1);
+  --ldd-lucian-focus: var(--primary, #4f6ef7);
+  --ldd-lucian-focus-halo: var(--primary-glow, rgba(79,110,247,.18));
+  --ldd-lucian-hover-shadow: var(--ldd-skin-shadow-hover, 0 10px 26px rgba(79,110,247,.14));
+}
+
+/* Keyboard focus: buttons, links, fields, tabs, menus and custom controls. */
+body :is(
+  button, a, input, textarea, select, summary,
+  [role="button"], [role="tab"], [role="menuitem"], [role="option"],
+  [role="checkbox"], [role="radio"], [role="switch"], [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: 2px solid var(--ldd-lucian-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--ldd-lucian-focus-halo);
+}
+
+/* Keep form fields legible in all five Web Skins and the default theme. */
+body :is(#auth-container, #account-menu, #inside, #profile-modal, [role="dialog"]) :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea, select, [contenteditable="true"]
+):focus-visible {
+  border-color: var(--ldd-lucian-focus);
+  box-shadow: 0 0 0 3px var(--ldd-lucian-focus-halo);
+}
+body :is(#auth-container, #account-menu, #inside, #profile-modal, [role="dialog"]) :is(
+  input, textarea, select
+):disabled {
+  cursor: not-allowed;
+}
+
+/* LDD navigation and account controls — preserve their existing positions/sizing. */
+body :is(
+  #site-header .header-tab-btn,
+  #site-header .main-tab-dropdown-btn,
+  #account-trigger,
+  #account-burger,
+  #account-menu .account-menu-item
+):focus-visible {
+  outline-color: var(--ldd-lucian-focus);
+}
+body[data-ldd-web-skin] #account-menu .account-menu-item:hover:not(.account-menu-item-danger) {
+  background-color: var(--primary-light);
+  color: var(--ldd-skin-accent-ink);
+}
+
+/* Existing learning cards, dashboards, content panels and shop surfaces. */
+@media (hover: hover) and (pointer: fine) {
+  body #inside :is(
+    .ldd-home-action, .ldd-daily-mission, .ldd-ux-cta,
+    .folder-card, .kid-topic-card, .thcs-unit-card,
+    .news-card, .podcast-card, .ldd-stage-card, .ldd-lab-card,
+    .ldd-focus-panel, .ldd-reading-question, .ldd-listening-lesson,
+    .ldd-listening-exercise, .ldd-listening-track-option,
+    .ldd-shop-card, .ldd-home-discovery-card,
+    .ldd-wimpy-card, .ldd-comic-translation-box,
+    .ldd-preview-nav-item, .ldd-ux-card
+  ):hover {
+    border-color: var(--primary);
+    box-shadow: var(--ldd-lucian-hover-shadow);
+  }
+
+  body #inside :is(
+    button:not(:disabled), [role="button"]:not([aria-disabled="true"]),
+    [role="tab"]:not([aria-disabled="true"])
+  ):hover {
+    filter: brightness(.985);
+  }
+
+  body #inside a:not([aria-disabled="true"]):hover {
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: .18em;
+  }
+}
+
+/* Pointer/touch feedback: visual state only, without scaling or shifting. */
+body :is(
+  #site-header button, #account-menu button, #account-trigger,
+  #inside button:not(:disabled),
+  #inside [role="button"]:not([aria-disabled="true"]),
+  #inside [role="tab"]:not([aria-disabled="true"])
+):active {
+  filter: brightness(.96);
+}
+
+/* Standard focus-within cues for existing input groups and searchable fields. */
+body :is(
+  #inside .kid-flash-search-wrap,
+  #inside .ldd-preview-search,
+  #inside .pod-audio-box,
+  #inside .ldd-comic-translation-box,
+  #inside .ldd-writing-area,
+  #inside .ldd-reading-answers
+):focus-within {
+  border-color: var(--ldd-lucian-focus);
+}
+
+/* Dialogs, popovers and transient feedback share theme-aware depth, not new geometry. */
+body :is(
+  #account-menu, .header-tab-dropdown-menu,
+  #inside .ldd-text-action-menu,
+  #inside .ldd-text-action-dialog,
+  #inside .ldd-annotation-overlay > section,
+  #inside .word-lookup-inner,
+  #inside .ldd-shop-toast,
+  #inside .ldd-shop-loading,
+  #inside .ldd-shop-error,
+  #inside .ldd-ent-upload-dialog,
+  #inside .ldd-placement-dialog,
+  #inside .profile-modal-box
+) {
+  box-shadow: var(--ldd-skin-shadow, var(--shadow-md, 0 8px 24px rgba(30,42,69,.12)));
+}
+
+/* Consistent state feedback for existing validation and async controls. */
+body #inside :is([aria-invalid="true"], .is-invalid, .field-error):focus-visible {
+  outline-color: var(--danger, #ef4444);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger, #ef4444) 18%, transparent);
+}
+body #inside :is(button, [role="button"])[aria-busy="true"] {
+  cursor: progress;
+}
+body #inside :is(button, [role="button"])[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Calm shimmer for existing skeleton placeholders only. */
+@keyframes lddLucianSkeletonShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+body #inside :is(.ldd-skeleton, .skeleton, .loading-skeleton, .skeleton-card) {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--primary, #4f6ef7) 8%, transparent) 45%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  animation: lddLucianSkeletonShimmer 1.8s ease-in-out infinite;
+}
+
+/* Touch devices must not retain hover shadows or hover-only color states. */
+@media (hover: none), (pointer: coarse) {
+  body #inside :is(
+    .ldd-home-action, .ldd-daily-mission, .ldd-ux-cta,
+    .folder-card, .kid-topic-card, .thcs-unit-card,
+    .news-card, .podcast-card, .ldd-stage-card, .ldd-lab-card,
+    .ldd-focus-panel, .ldd-reading-question, .ldd-listening-lesson,
+    .ldd-listening-exercise, .ldd-listening-track-option,
+    .ldd-shop-card, .ldd-home-discovery-card,
+    .ldd-wimpy-card, .ldd-comic-translation-box,
+    .ldd-preview-nav-item, .ldd-ux-card
+  ):hover {
+    box-shadow: none;
+  }
+}
+
+/* Accessibility: respect reduced-motion preference, including skeleton shimmer. */
+@media (prefers-reduced-motion: reduce) {
+  body #inside :is(.ldd-skeleton, .skeleton, .loading-skeleton, .skeleton-card) {
+    animation: none;
+    background-image: none;
+  }
+}
