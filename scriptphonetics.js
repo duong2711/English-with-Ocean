@@ -12067,7 +12067,13 @@ function toggleCompletion(symbolElement) {
 
         // ================= DANH SÁCH PODCAST =================
         async function renderPodcastGrid() {
-            grid.innerHTML = '<p class="grammar-loading-msg">Đang tải danh sách podcast...</p>';
+            grid.innerHTML = Array.from({ length: 4 }, () =>
+                '<div class="ldd-podcast-card-skeleton" aria-hidden="true">' +
+                    '<div class="ldd-skeleton-art ldd-skeleton"></div>' +
+                    '<div class="ldd-skeleton-line is-title ldd-skeleton"></div>' +
+                    '<div class="ldd-skeleton-line is-meta ldd-skeleton"></div>' +
+                '</div>'
+            ).join('');
             try {
                 await loadPodcastsFromDB();
             } catch (err) {
