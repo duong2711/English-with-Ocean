@@ -874,3 +874,27 @@ body #tab-ngu-phap .grammar-header > .grammar-search-bar {
     margin-left: 14px !important;
     width: calc(100% - 14px) !important;
 }
+
+
+/* Child grammar topics use a compact content layout, not the category hero.
+   The lesson sections already have their own rounded cards, so remove the
+   redundant square outer panel painted by the global skin layer. */
+body #tab-ngu-phap.ldd-grammar-detail-open > .grammar-header.ldd-grammar-hero {
+    display: none !important;
+}
+body #tab-ngu-phap.ldd-grammar-detail-open #grammar-detail-panel.grammar-panel.active {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+body[data-ldd-web-skin] #inside #tab-ngu-phap.ldd-grammar-detail-open #grammar-detail-panel.grammar-panel.active {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body.ldd-ui-v2 #tab-ngu-phap.ldd-grammar-detail-open #grammar-detail-panel {
+    margin-top: 6px;
+}
