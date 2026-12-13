@@ -183,3 +183,27 @@ body.ldd-motion-pilot {
     will-change: auto !important;
   }
 }
+
+
+/* HOME HOVER OVERRIDE — keep dashboard surfaces visually anchored.
+   High-specificity !important rules also win over stale inline Motion styles. */
+@media (hover: hover) {
+  html body.ldd-motion-pilot #tab-trang-chu .ldd-home-side:hover,
+  html body.ldd-motion-pilot #tab-trang-chu .ldd-home-side.ldd-today-shell:hover,
+  html body.ldd-motion-pilot #tab-trang-chu .ldd-today-shell:hover,
+  html body.ldd-motion-pilot #tab-trang-chu .ldd-home-live-card:hover {
+    transform: none !important;
+    translate: none !important;
+    scale: 1 !important;
+    rotate: none !important;
+    will-change: auto !important;
+    transition-property: border-color, box-shadow, background-color, color !important;
+  }
+
+  html body.ldd-motion-pilot #tab-trang-chu .ldd-daily-mission:hover {
+    transform: translateY(-1px) scale(1.018) !important;
+    translate: 0 -1px !important;
+    scale: 1.018 !important;
+    rotate: none !important;
+  }
+}
