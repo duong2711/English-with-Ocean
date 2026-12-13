@@ -111,7 +111,7 @@ test('flashcard flipping uses a separate outer-shell pulse and preserves the inn
 });
 
 test('home-side, today shell and live cards do not receive hover zoom', () => {
-  const match = runtime.match(/const HOVER_SELECTOR = \[([\s\S]*?)\]\.join\(', '\);/);
+  const match = runtime.match(/const HOVER_SELECTOR = \[([\s\S]*?)\]\.join\('\s*,\s*'\);/);
   const hoverTargets = match ? match[1] : '';
   assert.ok(hoverTargets.includes("'.ldd-home-stat'"));
   assert.doesNotMatch(hoverTargets, /\.ldd-home-side|\.ldd-today-shell|\.ldd-home-live-card/);
