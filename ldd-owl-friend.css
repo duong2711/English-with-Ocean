@@ -23,14 +23,3 @@
 .ldd-owl-bubble.is-below::after { bottom: auto; top: -7px; rotate: 225deg; }
 @keyframes lddOwlBubble { from { opacity: 0; scale: .7; translate: 0 8px; } }
 
-/* Across non-home pages, keep the owl's speech in a stable corner location. */
-.ldd-owl-bubble { z-index: 1601; }
-.ldd-owl-bubble.is-global {
-    left: auto !important;
-    top: auto !important;
-    right: max(12px, env(safe-area-inset-right));
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    max-width: min(244px, calc(100vw - 24px));
-    text-align: left;
-}
-.ldd-owl-bubble.is-global::after { display: none; }
