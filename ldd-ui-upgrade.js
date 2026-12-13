@@ -120,7 +120,7 @@
         }
         if (!motionPilotOff) {
             ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261212-pilot2-strong-motion');
-            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261213-motion-dev1');
+            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261213-motion-dev2');
         }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261205-youtube-podcast1');
