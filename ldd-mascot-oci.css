@@ -566,44 +566,35 @@
 }
 
 
-/* Desktop: preserve true text wrapping around the mascot while aligning its
-   float to the lower edge of the preview row. The float participates in text
-   flow; unlike absolute positioning, it lets copy continue beside and below it. */
+/* Final desktop placement: anchor the mascot to the OUTER preview card.
+   The nested copy column and content grid are static so they cannot become
+   a shorter containing block and pull the mascot upward. */
 @media (min-width: 768px) {
+  #tab-trang-chu .ldd-oci-welcome {
+    position: relative !important;
+  }
   #tab-trang-chu .ldd-oci-preview-content {
     position: static !important;
-    min-height: 0 !important;
+    min-height: 152px !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy {
-    position: relative !important;
-    display: block !important;
-    box-sizing: border-box !important;
-    min-height: 198px !important;
-    padding-right: 0 !important;
-    overflow: visible !important;
+    position: static !important;
+    min-height: 0 !important;
+    padding-right: 34% !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
-    position: static !important;
-    float: right !important;
+    position: absolute !important;
+    top: auto !important;
+    right: 12px !important;
+    bottom: 0 !important;
     display: block !important;
     width: 33% !important;
     max-width: 145px !important;
     max-height: 122px !important;
     height: auto !important;
-    margin: 42px 0 12px 12px !important;
+    margin: 0 !important;
     object-fit: contain !important;
     object-position: right bottom !important;
-    shape-outside: margin-box !important;
     pointer-events: none !important;
-  }
-  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-tip {
-    display: block !important;
-    overflow: visible !important;
-    -webkit-line-clamp: unset !important;
-  }
-  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
-    width: 100% !important;
-    max-width: 100% !important;
-    clear: none !important;
   }
 }
