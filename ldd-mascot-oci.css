@@ -435,9 +435,9 @@
 #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
   position: absolute!important;
   float: none!important;
-  top: 74px!important;
-  right: 0!important;
-  bottom: auto!important;
+  top: auto!important;
+  right: 12px!important;
+  bottom: 12px!important;
   display: block!important;
   width: 33%!important;
   max-width: 145px!important;
