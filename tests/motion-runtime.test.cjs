@@ -34,3 +34,38 @@ test('existing UI loader installs Motion without replacing current modules', () 
   assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261213-motion-dev1['"]\)/);
   assert.match(loader, /if \(!motionPilotOff\)/);
 });
+
+test('Motion covers flashcards, film learning, listening/reading/writing/speaking and games', () => {
+  for (const selector of [
+    '.flashcard', '.flashcard-container', '.flashcard-item',
+    '.ldd-film-player', '.ldd-film-transcript', '.ldd-film-segment',
+    '.listening-card', '.reading-card', '.writing-card', '.speaking-card',
+    '.podcast-player', '.pod-line', '.vocab-race-card', '.vocab-race-question',
+    '.ldd-comic-card', '.ldd-comic-page'
+  ]) {
+    assert.ok(runtime.includes(selector), 'Missing Motion target: ' + selector);
+  }
+});
+
+test('Motion covers exam screens, question transitions and matching without changing gestures', () => {
+  for (const selector of [
+    '.ldd-exam-paper', '.ldd-exam-inline-sheet',
+    '.ldd-exam-match-trigger', '.ldd-mlh7-section',
+    '.ldd-mlh7-question', '.test-question', '.question-card',
+    '.quiz-question', '.matching-question'
+  ]) {
+    assert.ok(runtime.includes(selector), 'Missing exam Motion target: ' + selector);
+  }
+  assert.match(runtime, /attributes:\s*true/);
+  assert.match(runtime, /attributeFilter:\s*\['class', 'aria-hidden'\]/);
+  assert.match(runtime, /opacity-only/i);
+  assert.doesNotMatch(runtime, /preventDefault\s*\(/);
+  assert.doesNotMatch(runtime, /stopPropagation\s*\(/);
+});
+
+test('Motion uses opacity-only transitions so flashcard flips and responsive geometry remain owned by the app', () => {
+  assert.match(runtime, /Opacity-only: preserve card flips/);
+  assert.doesNotMatch(runtime, /transform:\s*\[/);
+  assert.doesNotMatch(runtime, /height:\s*\[/);
+  assert.doesNotMatch(runtime, /width:\s*\[/);
+});
