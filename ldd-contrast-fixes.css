@@ -1,0 +1,73 @@
+/* LDD English — sửa các chỗ chữ bị chìm vào nền. Nạp sau cùng trong index.html.
+   :not(#_) chỉ để thắng các luật cũ; không đổi bố cục. */
+
+/* ---- Mọi giao diện ---- */
+/* Thẻ giới thiệu lộ trình: chữ trắng trên nền vàng/cam/xanh nhạt */
+.roadmap-intro:not(#_) { box-shadow: inset 0 0 0 999px rgba(10, 16, 35, .36) !important; }
+.roadmap-intro:not(#_) .roadmap-stat,
+.roadmap-intro:not(#_) .roadmap-intro-badge { background: rgba(0, 0, 0, .22) !important; }
+.roadmap-intro:not(#_) .roadmap-stat span { color: #fff !important; }
+
+/* Số ngày HK1, HK2… chữ trắng gần như không có nền */
+.gday-row:not(#_) .gday-num { background: color-mix(in srgb, var(--gstage-text, #475569) 40%, #1e293b) !important; color: #fff !important; }
+.gday-row.gday-review:not(#_) .gday-num { background: #92580a !important; }
+.gday-row.gday-test:not(#_) .gday-num { background: #b4232f !important; }
+
+/* Lịch học: bảng đang khóa không làm mờ chữ, tiêu đề đậm hơn */
+.schedule-grid.locked:not(#_) { opacity: 1 !important; }
+#schedule-grid > .header:not(#_) { background: color-mix(in srgb, var(--primary-dark, #3a56d4) 60%, #101a33) !important; color: #fff !important; }
+#lich-hoc-admin-controls:not(#_) button:nth-of-type(1) { background: #1d6fa5 !important; }
+#lich-hoc-admin-controls:not(#_) button:nth-of-type(2) { background: #1b7a43 !important; }
+#lich-hoc-admin-controls:not(#_) button:nth-of-type(n+3) { background: #a8540c !important; }
+
+/* Biểu tượng chữ ở trang chủ */
+#tab-trang-chu .ldd-home-action-icon:not(#_) { color: color-mix(in srgb, var(--lx-c, #4f6ef7) 62%, #0b1633) !important; }
+
+/* Hộp gợi ý của game bé (luôn nền trắng) */
+.kid-hint-modal-box:not(#_) b { color: #2f45a8 !important; }
+
+/* ---- Giao diện sáng mặc định: chữ xám nhạt trên nền trắng ---- */
+body:not([data-ldd-web-skin]) #site-footer:not(#_) .footer-copy,
+body:not([data-ldd-web-skin]) #ldd-shop-balance-meta:not(#_) { color: #5b6b82 !important; }
+body:not([data-ldd-web-skin]) #grammar-search-input:not(#_)::placeholder { color: #5b6b82 !important; }
+
+/* ---- Giao diện tối (Cyber Night, Galaxy Explorer) ---- */
+/* Các khung vẫn giữ nền trắng/nhạt trong khi chữ đã đổi sang màu sáng */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-roadmap-hero, .ldd-news-hero, .gstage-header, .ldd-today-loading):not(#_) {
+  background: var(--surface-2) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-roadmap-hero, .ldd-news-hero, .gstage-header, .ldd-today-loading):not(#_) :is(h2, h4) {
+  color: var(--text) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-roadmap-hero p, .ldd-roadmap-kicker, .ldd-news-hero p, .ldd-news-hero-kicker, .gstage-meta, .gstage-chevron, .ldd-today-loading):not(#_) {
+  color: var(--text-muted) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-roadmap-hero-badge, .ldd-news-hero-chip):not(#_) {
+  background: var(--surface) !important; color: var(--text) !important; border-color: var(--border-strong) !important;
+}
+
+/* Chữ trên nền màu nhấn sáng: dùng chữ tối */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-roadmap-hero-icon, .ldd-grammar-hero-icon, .loto-pick-btn:not(:disabled), .loto-action-btn:not(:disabled)):not(#_) {
+  color: #0d1326 !important; -webkit-text-fill-color: #0d1326 !important;
+}
+
+/* Chữ màu nhấn trên nền nhấn đậm: làm sáng chữ */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(#account-avatar-fallback, #account-avatar-fallback-menu, .ldd-folder-card-icon, .ldd-vocab-card-icon, .ldd-shop-kicker, .ldd-phonetics-badge, .ldd-myvocab-filter span):not(#_) {
+  color: #f1f7ff !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-myvocab-filter.is-active:not(#_) {
+  background: var(--primary-light) !important; color: #f1f7ff !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) #tab-trang-chu .ldd-home-action-icon:not(#_):not(#__) {
+  background: var(--surface) !important;
+  color: color-mix(in srgb, var(--lx-c, #9bb0ff) 35%, #fff) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .kid-hint-modal-box:not(#_) .kid-hint-progress-text b {
+  color: #2f45a8 !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) #record-button:not(:disabled):not(#_) {
+  background: var(--primary) !important; color: #0d1326 !important; -webkit-text-fill-color: #0d1326 !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-vocab-card-icon:not(#_) { background: var(--primary-light) !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-oci-ipa-art:not(#_) { background: var(--surface-2) !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-oci-ipa-sound:not(#_) { color: #e6ecff !important; -webkit-text-fill-color: #e6ecff !important; }
