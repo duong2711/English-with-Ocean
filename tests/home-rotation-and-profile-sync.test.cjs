@@ -41,14 +41,17 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.ok(mascot.includes("function ociAnimatedParts()"));
   assert.ok(mascot.includes("return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary]"));
   assert.ok(mascotCss.includes(".ldd-oci-preview-copy > .ldd-oci-controls"));
-  const desktopWrapCss = mascotCss.slice(mascotCss.lastIndexOf("/* Desktop mascot is anchored"));
-  assert.match(desktopWrapCss, /\.ldd-oci-welcome \{[\s\S]*?min-height: 198px !important;/);
-  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy \{[\s\S]*?padding-right: 0 !important;/);
-  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot \{[\s\S]*?position: absolute !important;[\s\S]*?bottom: 4px !important;/);
-  assert.doesNotMatch(desktopWrapCss, /padding-right:\s*34%/);
-  assert.match(mascot, /welcome\.style\.setProperty\('min-height','198px','important'\)/);
-  assert.match(mascot, /mascot\.style\.setProperty\('position','absolute','important'\)/);
-  assert.match(mascot, /mascot\.style\.setProperty\('bottom','4px','important'\)/);
+  const desktopWrapCss = mascotCss.slice(mascotCss.lastIndexOf("/* Desktop mascot participates in text flow"));
+  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy \{[\s\S]*?display: flow-root !important;[\s\S]*?padding-right: 0 !important;/);
+  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot \{[\s\S]*?position: static !important;[\s\S]*?float: right !important;[\s\S]*?shape-outside: margin-box !important;/);
+  assert.match(desktopWrapCss, /margin: 42px 0 0 12px !important/);
+  assert.doesNotMatch(desktopWrapCss, /position: absolute !important/);
+  assert.doesNotMatch(desktopWrapCss, /padding-right:\\s*34%/);
+  assert.match(mascot, /mascot\.style\.setProperty\('position','static','important'\)/);
+  assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
+  assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
+  assert.match(mascot, /details\.style\.setProperty\('display','flow-root','important'\)/);
+  assert.match(html, /<script id="ldd-mascot-oci-script" src="ldd-mascot-oci\.js\?v=20261213-mascot-no-overlap6"><\\/script>/);
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
@@ -98,10 +101,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261213-daytick-events1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-bottom-anchor5/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-bottom-anchor5/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-mascot-bottom-anchor5/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-bottom-anchor5'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-no-overlap6/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-no-overlap6/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-mascot-no-overlap6/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-no-overlap6'\)/);
 });
 
 
