@@ -206,19 +206,29 @@
         const mascot=el('img','ldd-oci-theme-mascot');
         // Apply the desktop wrapping geometry inline as a final guard against stale
         // or higher-priority legacy stylesheet rules. Mobile still hides the mascot.
+        // The mascot is anchored to the bottom-right of the outer welcome card.
+        // Copy keeps the full width; action buttons use the remaining left lane.
+        welcome.style.setProperty('position','relative','important');
+        welcome.style.setProperty('box-sizing','border-box','important');
+        welcome.style.setProperty('min-height','198px','important');
+        details.style.setProperty('position','static','important');
         details.style.setProperty('padding-right','0','important');
         details.style.setProperty('display','flow-root','important');
         details.style.setProperty('width','100%','important');
-        mascot.style.setProperty('position','static','important');
-        mascot.style.setProperty('float','right','important');
+        mascot.style.setProperty('position','absolute','important');
+        mascot.style.setProperty('top','auto','important');
+        mascot.style.setProperty('right','8px','important');
+        mascot.style.setProperty('bottom','4px','important');
+        mascot.style.setProperty('left','auto','important');
+        mascot.style.setProperty('float','none','important');
         mascot.style.setProperty('width','33%','important');
         mascot.style.setProperty('max-width','145px','important');
         mascot.style.setProperty('height','122px','important');
         mascot.style.setProperty('max-height','122px','important');
-        mascot.style.setProperty('margin','0 0 0 12px','important');
+        mascot.style.setProperty('margin','0','important');
         mascot.style.setProperty('object-fit','contain','important');
         mascot.style.setProperty('object-position','right bottom','important');
-        mascot.style.setProperty('shape-outside','polygon(100% 0, 100% 100%, 0 100%)','important');
+        mascot.style.removeProperty('shape-outside');
         mascot.alt='';
         mascot.setAttribute('aria-hidden','true');
         mascot.decoding='async';
