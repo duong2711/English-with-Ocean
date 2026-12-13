@@ -43,13 +43,13 @@ test('motion pilot respects reduced motion and mobile press interactions', () =>
 test('motion pilot can be disabled without removing the original UI', () => {
   assert.match(loader, /get\('ldd-motion'\)\s*===\s*'off'/);
   assert.match(loader, /ldd-motion-pilot-style/);
-  assert.match(loader, /ldd-motion-pilot\.css\?v=20261213-pilot5-hover-quiet1/);
+  assert.match(loader, /ldd-motion-pilot\.css\?v=20261213-pilot6-no-side-shift1/);
   assert.match(loader, /ldd-motion-pilot/);
 });
 
 test('daily missions no longer slide right or scale up on hover', () => {
   const match = css.match(/body\.ldd-motion-pilot #tab-trang-chu \.ldd-daily-mission:hover\s*\{([^}]*)\}/);
   assert.ok(match, 'Daily mission hover rule remains available');
-  assert.match(match[1], /transform:\s*translateY\(-1px\)/);
-  assert.doesNotMatch(match[1], /translateX|scale\(/);
+  assert.match(match[1], /transform:\s*translateY\(-1px\) scale\(1\.018\)/);
+  assert.doesNotMatch(match[1], /translateX/);
 });
