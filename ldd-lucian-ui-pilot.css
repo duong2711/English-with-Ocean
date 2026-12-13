@@ -13,6 +13,7 @@ body {
 body :is(
   #site-header .header-tab-btn,
   #site-header .main-tab-btn,
+  #site-header .main-tab-dropdown-btn,
   #account-trigger,
   #account-menu .account-menu-item,
   #tab-trang-chu .ldd-ux-cta,
@@ -33,6 +34,7 @@ body :is(
   body :is(
     #site-header .header-tab-btn:not(.active),
     #site-header .main-tab-btn:not(.active),
+    #site-header .main-tab-dropdown-btn:not(.active),
     #account-trigger
   ):hover {
     box-shadow: 0 3px 12px var(--ldd-lucian-focus-glow);
@@ -44,9 +46,13 @@ body :is(
   }
 
   body :is(
+    #tab-trang-chu .ldd-ux-cta,
     #tab-trang-chu .ldd-home-action,
     #tab-trang-chu .ldd-daily-mission,
-    #inside .folder-card
+    #inside .folder-card,
+    #inside .ldd-shop-btn,
+    #inside .profile-btn-primary,
+    #inside .profile-btn-secondary
   ):hover {
     border-color: var(--border-strong, #c7d2fe);
     box-shadow: var(--ldd-lucian-hover-shadow);
@@ -60,6 +66,9 @@ body :is(
   #account-trigger,
   #account-menu .account-menu-item,
   #tab-trang-chu .ldd-ux-cta,
+  #tab-trang-chu .ldd-home-action,
+  #tab-trang-chu .ldd-daily-mission,
+  #inside .folder-card,
   #inside .ldd-shop-btn,
   #inside .profile-btn-primary,
   #inside .profile-btn-secondary
@@ -80,4 +89,41 @@ body :is(
   ):hover {
     box-shadow: none;
   }
+}
+
+/* Smooth only the visual properties used by this layer; no movement or resizing. */
+@media (hover: hover) and (pointer: fine) {
+  body :is(
+    #site-header .header-tab-btn,
+    #site-header .main-tab-dropdown-btn,
+    #account-trigger,
+    #account-menu .account-menu-item,
+    #tab-trang-chu .ldd-ux-cta,
+    #tab-trang-chu .ldd-home-action,
+    #tab-trang-chu .ldd-daily-mission,
+    #inside .folder-card,
+    #inside .ldd-shop-btn,
+    #inside .profile-btn-primary,
+    #inside .profile-btn-secondary
+  ) {
+    transition-property: box-shadow, border-color, background-color, filter;
+    transition-duration: 180ms;
+    transition-timing-function: ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body :is(
+    #site-header .header-tab-btn,
+    #site-header .main-tab-dropdown-btn,
+    #account-trigger,
+    #account-menu .account-menu-item,
+    #tab-trang-chu .ldd-ux-cta,
+    #tab-trang-chu .ldd-home-action,
+    #tab-trang-chu .ldd-daily-mission,
+    #inside .folder-card,
+    #inside .ldd-shop-btn,
+    #inside .profile-btn-primary,
+    #inside .profile-btn-secondary
+  ) { transition-duration: 0.01ms; }
 }
