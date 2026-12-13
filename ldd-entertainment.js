@@ -312,6 +312,11 @@
             releaseVideo();
             if (view !== 'movies') window.LDDFilmCloze?.close();
             currentView = view;
+            // Lồng tiếng do module khác quản lý: đóng nó khi quay về 4 mục gốc,
+            // nếu không bấm lại tab Giải trí sẽ thấy cả hai cùng lúc.
+            if (view === 'root' && $('dub-panel')?.classList.contains('dub-panel-open')) {
+                $('dub-back-btn').click();
+            }
             home.style.display = view === 'root' ? '' : 'none';
             games.hidden = view !== 'games';
             movies.hidden = view !== 'movies';

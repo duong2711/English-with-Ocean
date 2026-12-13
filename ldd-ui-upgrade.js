@@ -160,7 +160,7 @@
         ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261115-solo1');
         ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261025-valid2');
         ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
-        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-comic-session-storage1');
+        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-entertainment-root-fix1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261206-ep2-transcript-gate1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261213-teacher-vietnamese-inline-edit1');
         ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');

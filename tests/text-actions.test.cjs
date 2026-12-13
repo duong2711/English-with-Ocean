@@ -96,7 +96,7 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard5/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261213-menu-unfold1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261214-ent-root-fix1/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
@@ -130,7 +130,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261213-menu-unfold1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261214-ent-root-fix1/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
@@ -173,7 +173,7 @@ test('comic and exam word-click modules use the shared three-action menu',()=>{
  assert.match(exam,/window\.LDDTextActions\?\.presentWordElement\?\.\(el\)/);
  assert.equal((comic.match(/window\.LDDTextActions\?\.presentWordElement\?\.\(word\)/g)||[]).length,2);
  assert.match(page,/ldd-exam-word-lookup\.js\?v=20261212-exam-visuals-guard5/);
- assert.match(boot,/ldd-entertainment\.js\?v=20261205-comic-session-storage1/);
+ assert.match(boot,/ldd-entertainment\.js\?v=20261205-entertainment-root-fix1/);
 });
 
 test('fallback notes never leak between two accounts sharing one device',()=>{
