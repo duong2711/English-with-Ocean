@@ -1965,6 +1965,7 @@
           scriptField.setAttribute('aria-label', 'Lời thoại tiếng Anh của câu ' + (idx + 1));
           scriptLabel.append(scriptField);
 
+          // Keep teacher edits for both languages in the same published cue update.
           const translationLabel = $el('label', 'ldd-film-inline-editor-label',
             'Lời thoại tiếng Việt · sửa bản dịch; bọc **nghĩa tương ứng** cho từng ô trống');
           const translationField = $el('textarea', 'ldd-film-inline-translation');
