@@ -15,7 +15,11 @@ w.localStorage.setItem('sb-ywqbaksmmtvwbojcgsdd-auth-token',JSON.stringify({acce
 let now=Date.parse('2026-10-03T12:00:00Z');w.Date.now=()=>now;
 function load(file,hooks){let s=fs.readFileSync(path.join(root,file),'utf8');const pos=s.lastIndexOf('})();');s=s.slice(0,pos)+hooks+'\n'+s.slice(pos);w.eval(s);}
 load('ldd-student-grade.js','window.gradeTest={set:g=>grade=g,render:renderTimers,watch:bindGradeEntry,setData:s=>timerData=s};');
-load('ldd-ui-today.js','window.todayTest={renderLive,renderToday};');
+load('ldd-ui-today.js','window.todayTest={renderLive,renderToday,activityWeek};');
+const activityDays=w.todayTest.activityWeek({reads:[],comments:[],podcastProgress:[],completions:[{completed:true,updated_at:'2026-10-01T12:00:00Z'}]},new w.Date('2026-10-03T12:00:00+07:00'));
+assert.equal(activityDays.find(day=>day.key==='2026-10-01').active,true,'A completed IPA recording must tick its saved local day.');
+const uncompletedDays=w.todayTest.activityWeek({reads:[],comments:[],podcastProgress:[],completions:[{completed:false,updated_at:'2026-10-02T12:00:00Z'}]},new w.Date('2026-10-03T12:00:00+07:00'));
+assert.equal(uncompletedDays.find(day=>day.key==='2026-10-02').active,false,'An uncompleted IPA row must not tick a day.');
 load('ldd-thcs-vocab-reset.js','window.resetTest={set:r=>rows=r,render:renderReadyRows,observe:observeTimerList};');
 w.gradeTest.set(9);
 const unit={grade:9,unit_id:'unit1',completed:true,times_completed:1,completed_at:new Date(now-7*86400000+5000).toISOString()};
