@@ -426,3 +426,28 @@ test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () =
       'Pilot relies on an existing theme token set: ' + skin);
   }
 });
+
+test('Lucian full interaction system maps to LDD skins and is loaded after existing theme layers', () => {
+  const system = fs.readFileSync(path.join(root, 'ldd-lucian-ui-system.css'), 'utf8');
+  const skinLink = index.indexOf('id="ldd-skin-universal-css"');
+  const pilotLink = index.indexOf('id="ldd-lucian-ui-pilot-css"');
+  const systemLink = index.indexOf('id="ldd-lucian-ui-system-css"');
+  const bodyEnd = index.lastIndexOf('</body>');
+
+  assert.ok(skinLink >= 0 && pilotLink > skinLink && systemLink > pilotLink && systemLink < bodyEnd,
+    'Lucian system must load after the existing theme and interaction layers');
+  for (const token of [
+    '--ux-page: var(--bg', '--ux-surface: var(--surface',
+    '--ux-ink: var(--text', '--ux-accent: var(--primary',
+    '--ldd-lucian-focus:', '--ldd-lucian-hover-shadow:'
+  ]) assert.ok(system.includes(token), 'Missing LDD theme mapping: ' + token);
+  for (const selector of [
+    ':focus-visible', '#site-header .main-tab-dropdown-btn',
+    '.ldd-home-action', '.ldd-shop-card', '.ldd-text-action-menu',
+    '[aria-invalid="true"]', '.loading-skeleton',
+    '@media (hover: none), (pointer: coarse)',
+    '@media (prefers-reduced-motion: reduce)'
+  ]) assert.ok(system.includes(selector), 'Lucian interaction coverage missing: ' + selector);
+  assert.doesNotMatch(system, /(^|[;{}]\\s*)(?:display|position|width|height|margin|padding|grid|flex|transform|top|left|right|bottom|z-index)\\s*:/m,
+    'Lucian system must not change component geometry or layout');
+});
