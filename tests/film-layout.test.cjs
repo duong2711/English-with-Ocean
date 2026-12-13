@@ -969,6 +969,6 @@ test('teacher can edit Vietnamese dialogue inline together with English and time
   assert.match(exercise, /newAnswers\.length && \(!hasVietnamese/);
   assert.match(exercise, /updatedCue\.translation_vi/);
   assert.match(exercise, /renderVietnameseTranslation\(updatedCue\)/);
-  assert.match(exercise, /Đã lưu lời thoại tiếng Anh, tiếng Việt và timestamp/);
+  assert.match(exercise, /Đã lưu ngay vào script đang xuất bản; lời thoại tiếng Anh, tiếng Việt và timestamp đã được cập nhật/);
   assert.match(css, /\.ldd-film-inline-translation/);
 });
