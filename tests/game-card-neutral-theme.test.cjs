@@ -41,5 +41,5 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 });
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
-  assert.match(loader, /ldd-colorful-cards\\.css\\?v=20261214-all-original-r2/);
+  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-all-original-r2'));
 });
