@@ -41,9 +41,10 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.ok(mascot.includes("function ociAnimatedParts()"));
   assert.ok(mascot.includes("return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary]"));
   assert.ok(mascotCss.includes(".ldd-oci-preview-copy > .ldd-oci-controls"));
-  assert.match(mascotCss, /float: right !important/);
-  assert.match(mascotCss, /shape-outside: margin-box !important/);
-  assert.match(mascotCss, /min-height: 198px !important/);
+  assert.match(mascotCss, /\.ldd-oci-welcome \{\s*position: relative !important;/);
+  assert.match(mascotCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot \{\s*position: absolute !important;/);
+  assert.match(mascotCss, /bottom: 0 !important;/);
+  assert.doesNotMatch(mascotCss, /float: right !important/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
   assert.ok(!fadeCss.includes(".ldd-oci-controls.is-oci-leaving"));
@@ -92,9 +93,9 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261211-discovery-swipe-arrows3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-text-wrap5/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-revert-text-wrap1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-mascot-text-wrap5/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-mascot-revert-text-wrap1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261211-oci-mobile-button-row1'\)/);
 });
 
