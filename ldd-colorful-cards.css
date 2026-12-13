@@ -331,3 +331,12 @@
   background-position:center!important;
   background-repeat:no-repeat!important;
 }
+
+
+/* Original R2 thumbnail supplied for Lô tô. */
+#tab-giai-tri #entertainment-games-grid > #loto-folder-card > span:first-child {
+  background-image:url("https://r2test.lddenglish.page/L%C3%B4%20t%C3%B4.png")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
