@@ -1036,8 +1036,12 @@ body[data-ldd-web-skin] :is(input, textarea, select, [contenteditable="true"]):f
   box-shadow: 0 0 0 3px var(--ldd-color-focus-ring) !important;
   outline: none !important;
 }
-body[data-ldd-web-skin] button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.ldd-primary-button) {
+/* :where() = không có độ ưu tiên: nút nào tự đặt màu chữ (vd. chữ trắng trên nền
+   màu) thì giữ màu đó; chỉ nút không đặt gì mới lấy theo khung bao ngoài. */
+:where(body[data-ldd-web-skin] button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.ldd-primary-button)) {
   color: inherit;
+}
+body[data-ldd-web-skin] button:not([data-ldd-control]):not(.primary):not(.btn-primary):not(.ldd-primary-button) {
   border-color: var(--ldd-color-border);
 }
 body[data-ldd-web-skin] button:focus-visible,

@@ -47,7 +47,7 @@ body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]
 }
 
 /* Chữ trên nền màu nhấn sáng: dùng chữ tối */
-body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-roadmap-hero-icon, .ldd-grammar-hero-icon, .loto-pick-btn:not(:disabled), .loto-action-btn:not(:disabled)):not(#_) {
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-roadmap-hero-icon, .ldd-grammar-hero-icon, #tab-giai-tri .loto-pick-btn:not(:disabled), #tab-giai-tri .loto-action-btn:not(:disabled)):not(#_) {
   color: #0d1326 !important; -webkit-text-fill-color: #0d1326 !important;
 }
 
@@ -71,3 +71,26 @@ body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-vocab-card-icon:not(#_) { background: var(--primary-light) !important; }
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-oci-ipa-art:not(#_) { background: var(--surface-2) !important; }
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-oci-ipa-sound:not(#_) { color: #e6ecff !important; -webkit-text-fill-color: #e6ecff !important; }
+
+/* ---- Nút, kể cả nút chỉ hiện khi có dữ liệu ---- */
+body:not([data-ldd-web-skin]) .comment-delete-btn:not(#_) { color: #5b6b82 !important; }
+.ldd-cloud-primary:not(#_) { background: #1b6bb8 !important; color: #fff !important; }
+
+/* Giao diện tối: nút nền màu nhấn sáng thì dùng chữ tối */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.onboard-tour-next, .enrollment-save-btn, .vocab-weekly-start-btn, .grammar-quiz-btn, .ilt-answer-sheet-toggle, .irt-answer-sheet-toggle, .kf-mic-btn, .news-translate-submit-btn, .news-quiz-submit-btn, .dub-record-btn.idle, .huongdan-replay-tour-btn):not(:disabled):not(#_) {
+  color: #0d1326 !important; -webkit-text-fill-color: #0d1326 !important;
+}
+/* Nút luôn nền trắng/nhạt: chữ tối */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-annotation-close, .ldd-listening-track-option, .ldd-exam-lookup-close):not(#_) {
+  color: #1e293b !important;
+}
+#google-login-btn:not(#_), #google-login-btn:not(#_) span { color: #1e293b !important; -webkit-text-fill-color: #1e293b !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ctest-qcard-remove-btn, .ctest-section-remove-btn, .ctest-row-remove-btn, .grammar-admin-btn-danger, .news-admin-btn-danger):not(#_) {
+  color: #9f1239 !important;
+}
+/* Nút nền tối: chữ sáng */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ln2-mc-add-btn, .ctest-add-row-btn, .word-lookup-speak-btn, .about-linkbio-main-link, .kid-hint-close, #device-gate-logout-btn):not(#_) {
+  color: #f1f7ff !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ln2-mc-remove-btn, .ln3-subq-remove-btn):not(#_) { color: #ffd0d5 !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .phonam-grading-toggle:not(#_) { color: #ffe3a3 !important; }
