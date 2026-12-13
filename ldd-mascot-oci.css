@@ -557,15 +557,6 @@
   }
 }
 
-/* Prevent the absolutely positioned desktop mascot from being clipped by the welcome card. */
-@media (min-width: 768px) {
-  #tab-trang-chu .ldd-oci-preview-copy {
-    /* Mascot top (74px) + maximum image height (122px), with a small safety buffer. */
-    min-height: 198px !important;
-  }
-}
-
-
 /* Desktop mascot participates in text flow: the reserved float box prevents overlap. */
 @media (min-width: 768px) {
   #tab-trang-chu .ldd-oci-preview-content {
@@ -604,5 +595,22 @@
     clear: none !important;
     width: calc(66.667% - 12px) !important;
     max-width: calc(66.667% - 12px) !important;
+  }
+}
+
+
+/* Fill the lower gap under the preview artwork by stretching the artwork tile
+   to the full grid-row height. Keep its own image filling the tile. */
+@media (min-width: 768px) {
+  #tab-trang-chu .ldd-oci-preview-content {
+    align-items: stretch !important;
+  }
+  #tab-trang-chu .ldd-oci-preview-art {
+    align-self: stretch !important;
+    height: auto !important;
+    min-height: 152px !important;
+  }
+  #tab-trang-chu .ldd-oci-preview-art > * {
+    height: 100% !important;
   }
 }
