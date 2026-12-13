@@ -51,7 +51,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
   assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
   assert.match(mascot, /details\.style\.setProperty\('display','flow-root','important'\)/);
-  assert.match(html, /<script id="ldd-mascot-oci-script" src="ldd-mascot-oci\.js\?v=20261213-mascot-no-overlap6"><\\/script>/);
+  assert.ok(html.includes('<script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-no-overlap6"></script>'));
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
@@ -60,6 +60,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   const mobileCss = mascotCss.slice(mascotCss.lastIndexOf("/* Mobile layout: image and text stay on the top row"));
   assert.ok(mobileCss.includes("@media (max-width: 600px)"));
   assert.ok(mobileCss.includes("display: contents !important"));
+  assert.match(mascot, /details\.style\.removeProperty\('display'\)/);
   assert.ok(mobileCss.includes('"art name"'));
   assert.ok(mobileCss.includes('"art headline"'));
   assert.ok(mobileCss.includes('"art summary"'));
