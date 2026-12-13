@@ -31,7 +31,7 @@ test('Motion runtime does not alter layout geometry or app event behaviour', () 
 });
 
 test('existing UI loader installs Motion without replacing current modules', () => {
-  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261213-motion-dev4['"]\)/);
+  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261213-motion-dev5['"]\)/);
   assert.match(loader, /if \(!motionPilotOff\)/);
 });
 
@@ -108,4 +108,14 @@ test('flashcard flipping uses a separate outer-shell pulse and preserves the inn
   assert.match(runtime, /\.kid-flashcard\.flipped/);
   assert.match(runtime, /motionApi\.animate\(target, \{ scale: \[0\.975, 1\] \}/);
   assert.match(runtime, /inner rotateY flip stays owned by the existing card CSS/i);
+});
+
+test('home-side, today shell and live cards do not receive hover zoom', () => {
+  const match = runtime.match(/const HOVER_SELECTOR = \[([\s\S]*?)\]\.join\(', '\);/);
+  const hoverTargets = match ? match[1] : '';
+  assert.ok(hoverTargets.includes("'.ldd-home-stat'"));
+  assert.doesNotMatch(hoverTargets, /\.ldd-home-side|\.ldd-today-shell|\.ldd-home-live-card/);
+  // They remain valid reveal targets; only hover transform binding is removed.
+  assert.match(runtime, /const REVEAL_SELECTOR[\s\S]*?\.ldd-home-side/);
+  assert.match(runtime, /const REVEAL_SELECTOR[\s\S]*?\.ldd-home-live-card/);
 });
