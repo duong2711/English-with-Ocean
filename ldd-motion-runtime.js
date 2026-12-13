@@ -69,7 +69,26 @@
         '.profile-modal-box', '.modal-content', '[role="dialog"]'
     ].join(',');
 
+    // Hover only stable card-like surfaces. Motion filters emulated touch hover,
+    // so phones do not get a sticky hover state. Individual transforms compose
+    // with the site's existing CSS transforms and never change document flow.
+    const HOVER_SELECTOR = [
+        '.ldd-home-stat', '.ldd-home-live-card', '.ldd-today-shell',
+        '.news-card', '.news-sentence-card', '.thcs-translate-card',
+        '.kid-topic-card', '.grammar-folder-card', '.myvocab-item',
+        '.school-vocab-card', '.ldd-vocab-card', '.kid-flash-search-item',
+        '.roadmap-day-card', '.ielts-compare-card', '.ielts-type-card',
+        '.ldd-stage-card', '.ldd-lab-card', '.ldd-focus-panel',
+        '.ldd-skill-summary', '.ldd-reading-passage', '.ldd-reading-question',
+        '.ldd-writing-brief', '.ldd-listening-lesson', '.ldd-listening-exercise',
+        '.ldd-speaking-card', '.listening-card', '.reading-card',
+        '.writing-card', '.speaking-card', '.ldd-film-cloze-card',
+        '.podcast-card', '.ldd-podcast-card', '.ldd-comic-card',
+        '.ldd-cloud-box', '.ldd-entertainment-root-card', '.loto-pick-card'
+    ].join(',');
+
     const pressBound = new WeakSet();
+    const hoverBound = new WeakSet();
     const revealBound = new WeakSet();
     const panelSelector = [
         '#inside > .main-tab-content', '.main-tab-content.active',
@@ -147,6 +166,25 @@
         });
     }
 
+    function bindHover(element) {
+        if (!isElement(element) || hoverBound.has(element)) return;
+        hoverBound.add(element);
+
+        motionApi.hover(element, function (target) {
+            if (target.matches(':disabled, [aria-disabled="true"]')) return;
+
+            motionApi.animate(target, { scale: 1.012, y: -2 }, {
+                type: 'spring', stiffness: 420, damping: 30
+            });
+
+            return function () {
+                motionApi.animate(target, { scale: 1, y: 0 }, {
+                    type: 'spring', stiffness: 420, damping: 32
+                });
+            };
+        });
+    }
+
     function bindReveal(element, isDynamic) {
         if (!isElement(element) || revealBound.has(element)) return;
 
@@ -207,9 +245,11 @@
         if (!isElement(root)) return;
 
         if (root.matches(BUTTON_SELECTOR)) bindPress(root);
+        if (root.matches(HOVER_SELECTOR)) bindHover(root);
         if (root.matches(REVEAL_SELECTOR)) bindReveal(root, !!isDynamic);
 
         root.querySelectorAll(BUTTON_SELECTOR).forEach(bindPress);
+        root.querySelectorAll(HOVER_SELECTOR).forEach(bindHover);
         root.querySelectorAll(REVEAL_SELECTOR).forEach(function (element) {
             bindReveal(element, !!isDynamic);
         });
@@ -316,7 +356,7 @@
         }
 
         if (isDisabled()) return;
-        if (!motionApi || !motionApi.animate || !motionApi.inView || !motionApi.press) {
+        if (!motionApi || !motionApi.animate || !motionApi.inView || !motionApi.press || !motionApi.hover) {
             console.warn('[LDD Motion] Required Motion APIs are unavailable; existing UI is unchanged.');
             return;
         }
