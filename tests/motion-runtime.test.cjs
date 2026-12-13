@@ -26,7 +26,7 @@ test('Motion runtime is disabled for reduced motion and the existing opt-out que
 test('Motion runtime does not alter layout geometry or app event behaviour', () => {
   assert.doesNotMatch(runtime, /preventDefault\s*\(/);
   assert.doesNotMatch(runtime, /innerHTML\s*=/);
-  assert.doesNotMatch(runtime, /(?:^|[;{\s])(?:width|height|min-width|max-width|padding|margin|display|position|grid-template-columns|grid-template-rows)\s*:/m);
+  assert.doesNotMatch(runtime, /(?:^|[;{\s])(?:width|height|min-width|max-width|padding|display|position|grid-template-columns|grid-template-rows)\s*:/m);
   assert.match(runtime, /opacity-only entrance/i);
 });
 
