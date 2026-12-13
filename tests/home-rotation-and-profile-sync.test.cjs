@@ -41,14 +41,14 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.ok(mascot.includes("function ociAnimatedParts()"));
   assert.ok(mascot.includes("return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary]"));
   assert.ok(mascotCss.includes(".ldd-oci-preview-copy > .ldd-oci-controls"));
-  const desktopWrapCss = mascotCss.slice(mascotCss.lastIndexOf("/* Desktop text spans the copy column"));
+  const desktopWrapCss = mascotCss.slice(mascotCss.lastIndexOf("/* Desktop mascot is anchored"));
+  assert.match(desktopWrapCss, /\.ldd-oci-welcome \{[\s\S]*?min-height: 198px !important;/);
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy \{[\s\S]*?padding-right: 0 !important;/);
-  assert.match(desktopWrapCss, /float: right !important/);
-  assert.match(desktopWrapCss, /shape-outside: polygon\(100% 0, 100% 100%, 0 100%\) !important/);
+  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot \{[\s\S]*?position: absolute !important;[\s\S]*?bottom: 4px !important;/);
   assert.doesNotMatch(desktopWrapCss, /padding-right:\s*34%/);
-  assert.match(mascot, /details\.style\.setProperty\('padding-right','0','important'\)/);
-  assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
-  assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','polygon\(100% 0, 100% 100%, 0 100%\)','important'\)/);
+  assert.match(mascot, /welcome\.style\.setProperty\('min-height','198px','important'\)/);
+  assert.match(mascot, /mascot\.style\.setProperty\('position','absolute','important'\)/);
+  assert.match(mascot, /mascot\.style\.setProperty\('bottom','4px','important'\)/);
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
@@ -98,10 +98,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261213-daytick-events1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-shape-wrap4/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-shape-wrap4/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-mascot-shape-wrap4/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-shape-wrap4'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-bottom-anchor5/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-bottom-anchor5/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-mascot-bottom-anchor5/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-bottom-anchor5'\)/);
 });
 
 
