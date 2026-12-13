@@ -55,19 +55,22 @@ test('daily missions no longer slide right or scale up on hover', () => {
 });
 
 test('home side, today shell and live cards are explicitly locked against hover transforms', () => {
-  const lock = css.match(/HOME HOVER OVERRIDE[\\s\\S]*$/)?.[0] || '';
+  const start = css.indexOf('/* HOME HOVER OVERRIDE');
+  assert.ok(start >= 0, 'Final home hover override exists');
+  const lock = css.slice(start);
   assert.ok(lock.includes('.ldd-home-side:hover'));
   assert.ok(lock.includes('.ldd-today-shell:hover'));
   assert.ok(lock.includes('.ldd-home-live-card:hover'));
-  assert.match(lock, /transform:\\s*none\\s*!important/);
-  assert.match(lock, /translate:\\s*none\\s*!important/);
-  assert.match(lock, /scale:\\s*1\\s*!important/);
+  assert.ok(lock.includes('transform: none !important;'));
+  assert.ok(lock.includes('translate: none !important;'));
+  assert.ok(lock.includes('scale: 1 !important;'));
 });
 
 test('daily mission keeps vertical feedback but never shifts horizontally', () => {
-  const lock = css.match(/\\.ldd-daily-mission:hover\\s*\\{([^}]*)\\}/);
-  assert.ok(lock);
-  assert.match(lock[1], /translateY\\(-1px\\)/);
-  assert.match(lock[1], /scale\\(1\\.018\\)/);
-  assert.doesNotMatch(lock[1], /translateX/);
+  const marker = 'html body.ldd-motion-pilot #tab-trang-chu .ldd-daily-mission:hover';
+  const start = css.lastIndexOf(marker);
+  assert.ok(start >= 0, 'Final daily mission override exists');
+  const rule = css.slice(start, css.indexOf('}', start));
+  assert.ok(rule.includes('transform: translateY(-1px) scale(1.018) !important;'));
+  assert.ok(!rule.includes('translateX'));
 });
