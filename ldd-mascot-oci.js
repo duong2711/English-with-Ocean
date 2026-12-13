@@ -204,6 +204,21 @@
         preview.append(wrap);
         body.append(preview);
         const mascot=el('img','ldd-oci-theme-mascot');
+        // Apply the desktop wrapping geometry inline as a final guard against stale
+        // or higher-priority legacy stylesheet rules. Mobile still hides the mascot.
+        details.style.setProperty('padding-right','0','important');
+        details.style.setProperty('display','flow-root','important');
+        details.style.setProperty('width','100%','important');
+        mascot.style.setProperty('position','static','important');
+        mascot.style.setProperty('float','right','important');
+        mascot.style.setProperty('width','33%','important');
+        mascot.style.setProperty('max-width','145px','important');
+        mascot.style.setProperty('height','122px','important');
+        mascot.style.setProperty('max-height','122px','important');
+        mascot.style.setProperty('margin','0 0 0 12px','important');
+        mascot.style.setProperty('object-fit','contain','important');
+        mascot.style.setProperty('object-position','right bottom','important');
+        mascot.style.setProperty('shape-outside','polygon(100% 0, 100% 100%, 0 100%)','important');
         mascot.alt='';
         mascot.setAttribute('aria-hidden','true');
         mascot.decoding='async';
