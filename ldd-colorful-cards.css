@@ -322,3 +322,12 @@
     font-size:.68rem!important;
   }
 }
+
+
+/* Original R2 thumbnail supplied for Bắn từ. */
+#tab-giai-tri #entertainment-games-grid > #shooter-folder-card > span:first-child {
+  background-image:url("https://r2test.lddenglish.page/B%E1%BA%AFn%20t%E1%BB%AB.png")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
