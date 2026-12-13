@@ -29,7 +29,7 @@ test('all four illustrated games retain their individual, softened cover art', (
     assert.ok(neutralLayer.includes(id), 'Missing tuned cover: ' + id);
   }
   assert.match(neutralLayer, /filter:saturate\(\.72\)!important/);
-  assert.match(neutralLayer, /display:none!important/);
+  assert.match(neutralLayer, /content:none!important/);
 });
 
 test('neutral game-card layer does not alter the existing card geometry or grid layout', () => {
