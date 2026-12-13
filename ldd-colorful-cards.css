@@ -174,3 +174,78 @@
 @media(prefers-reduced-motion:reduce) {
   #tab-giai-tri #entertainment-games-grid > .folder-card:hover > span:first-child { filter:none!important; }
 }
+
+
+/* =========================================================
+   LDD game library — quiet, theme-aligned card treatment.
+   Keep the existing card geometry and cover illustrations;
+   soften only color, contrast, borders and elevation.
+   ========================================================= */
+#tab-giai-tri #entertainment-games-grid > .folder-card {
+  background:var(--skin-panel,var(--surface,#fff))!important;
+  background-image:none!important;
+  color:var(--text,var(--ldd-skin-ink,#28364b))!important;
+  border:1px solid var(--skin-line,var(--border,#dfe5ed))!important;
+  box-shadow:0 5px 16px color-mix(in srgb,var(--text,#26364c) 7%,transparent)!important;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card::after {
+  display:none!important;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card:hover {
+  border-color:var(--primary,var(--border-strong,#cbd5e1))!important;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--text,#26364c) 10%,transparent)!important;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card strong {
+  color:var(--text,var(--ldd-skin-ink,#26364b))!important;
+  font-weight:750;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card small {
+  color:var(--text-muted,var(--ldd-skin-muted,#69778b))!important;
+  opacity:1!important;
+  font-weight:500;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child {
+  border:1px solid color-mix(in srgb,var(--primary,#65758b) 12%,transparent)!important;
+  background:linear-gradient(135deg,#f3f5f8,#e9edf3)!important;
+  filter:saturate(.72)!important;
+  text-shadow:none!important;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child::before {
+  border-color:rgba(83,99,122,.13)!important;
+  box-shadow:0 0 0 13px rgba(83,99,122,.035),0 0 0 27px rgba(83,99,122,.022)!important;
+}
+/* Lô tô — warm neutral paper with restrained pastel number accents. */
+#tab-giai-tri #entertainment-games-grid > #loto-folder-card > span:first-child {
+  background:
+    radial-gradient(circle at 28% 48%,#eee5cb 0 17px,transparent 18px),
+    radial-gradient(circle at 72% 27%,#ead7ad 0 13px,transparent 14px),
+    radial-gradient(circle at 72% 78%,#e6cbd0 0 11px,transparent 12px),
+    linear-gradient(135deg,#f2f0ea,#e8eaf0)!important;
+}
+/* Tìm từ còn thiếu — soft blue-grey, not a saturated teal panel. */
+#tab-giai-tri #entertainment-games-grid > #ldd-cloud-card > span:first-child {
+  background:
+    radial-gradient(ellipse at 23% 72%,rgba(165,195,210,.42) 0 24px,transparent 25px),
+    radial-gradient(ellipse at 75% 28%,rgba(255,255,255,.72) 0 34px,transparent 35px),
+    linear-gradient(135deg,#edf3f6,#e5edf3)!important;
+}
+/* Bắn từ — muted lavender, with very quiet target rings. */
+#tab-giai-tri #entertainment-games-grid > #shooter-folder-card > span:first-child {
+  background:
+    radial-gradient(circle at 50% 48%,transparent 0 23px,rgba(112,91,139,.22) 24px 25px,transparent 26px 39px,rgba(112,91,139,.13) 40px 41px,transparent 42px),
+    radial-gradient(circle at 50% 48%,rgba(181,157,204,.16),transparent 55%),
+    linear-gradient(135deg,#f0edf5,#e9e6f0)!important;
+}
+/* Đua xe — calm blue-grey track, retaining the car illustration. */
+#tab-giai-tri #entertainment-games-grid > #vocab-race-folder-card > span:first-child {
+  background:
+    linear-gradient(90deg,transparent 0 21%,rgba(100,119,143,.26) 21% 22.5%,transparent 22.5% 77.5%,rgba(100,119,143,.26) 77.5% 79%,transparent 79%),
+    repeating-linear-gradient(0deg,transparent 0 24px,rgba(100,119,143,.09) 24px 28px,transparent 28px 49px),
+    linear-gradient(135deg,#eaf0f4,#e2ebef)!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  #tab-giai-tri #entertainment-games-grid > .folder-card {
+    transition:none!important;
+  }
+}
