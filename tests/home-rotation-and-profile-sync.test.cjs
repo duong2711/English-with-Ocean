@@ -57,7 +57,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
   assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
   assert.match(mascot, /details\.style\.setProperty\('display','flow-root','important'\)/);
-  assert.ok(html.includes('<script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8"></script>'));
+  assert.ok(html.includes('<script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-teacher-vietnamese-inline-edit1"></script>'));
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
@@ -108,10 +108,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261213-daytick-events1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-teacher-vietnamese-inline-edit1/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
+  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1'\)/);
 });
 
 
