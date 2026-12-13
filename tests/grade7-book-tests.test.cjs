@@ -36,8 +36,8 @@ test('assets for exam, three-action double-click menu and persisted annotations 
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
   assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
   assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1/);
-  assert.match(page,/ldd-ui-upgrade\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
+  assert.match(page,/ldd-ui-upgrade\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
+  assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1'\)/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{
   assert.equal(book.units.length,12);
