@@ -242,7 +242,7 @@
 
         // Answer controls receive a short opacity pulse without moving their
         // hit area or changing one-click/double-click event handling.
-        motionApi.animate(target, { opacity: [0.78, 1] }, {
+        animateOpacity(target, [0.78, 1], {
             duration: 0.2, ease: 'easeOut'
         });
     }
