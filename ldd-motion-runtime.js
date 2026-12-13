@@ -74,10 +74,13 @@
     const panelSelector = [
         '#inside > .main-tab-content', '.main-tab-content.active',
         '.ldd-exam-paper', '.ldd-exam-sheet', '.ldd-exam-inline-sheet',
-        '.ldd-mlh7-section', '.ldd-film-player', '.ldd-film-transcript',
+        '.ldd-mlh7-section', '.ldd-mlh7-question', '.ctest-take-qblock',
+        '.irt-view-mcq', '.ilt-view-mcq', '.irt-view-matching-question',
+        '.ldd-film-player', '.ldd-film-transcript', '.ldd-film-segment',
         '.ldd-stage-list', '.ldd-skill-roadmap', '.ldd-vocab-hero',
         '.grammar-panel', '.ldd-skill-summary', '.ldd-placement-panel',
-        '.ldd-flashcard-stage', '.flashcard-container', '.podcast-player',
+        '.ldd-flashcard-stage', '.flashcard-container', '.kid-flashcard',
+        '.podcast-player', '.ldd-podcast-card',
         '.reading-panel', '.writing-panel', '.speaking-panel',
         '.about-me-modal', '.about-linkbio-shell', '.profile-modal-box',
         '.account-menu', '.header-tab-dropdown-menu',
@@ -98,6 +101,21 @@
         return !!node && node.nodeType === 1 && typeof node.matches === 'function';
     }
 
+    function restoreInlineOpacity(element, originalValue) {
+        if (!element || !element.isConnected) return;
+        if (originalValue) element.style.setProperty('opacity', originalValue);
+        else element.style.removeProperty('opacity');
+    }
+
+    function animateOpacity(element, keyframes, options) {
+        const originalValue = element.style.opacity;
+        const playback = motionApi.animate(element, { opacity: keyframes }, options);
+        playback.then(function () {
+            restoreInlineOpacity(element, originalValue);
+        });
+        return playback;
+    }
+
     function bindPress(element) {
         if (!isElement(element) || pressBound.has(element)) return;
         pressBound.add(element);
@@ -107,6 +125,7 @@
                 return;
             }
 
+            const originalOpacity = target.style.opacity;
             const pressed = motionApi.animate(
                 target,
                 { opacity: 0.86 },
@@ -122,7 +141,7 @@
                 );
 
                 released.then(function () {
-                    if (target.isConnected) target.style.removeProperty('opacity');
+                    restoreInlineOpacity(target, originalOpacity);
                 });
             };
         });
@@ -132,6 +151,7 @@
         if (!isElement(element) || revealBound.has(element)) return;
 
         const rect = element.getBoundingClientRect();
+        const originalOpacity = element.style.opacity;
         // Don't hide content already visible, or elements inside a hidden tab.
         // Hidden elements are checked again after a navigation/tab click.
         if (rect.width <= 0 || rect.height <= 0) return;
@@ -141,12 +161,9 @@
         // Newly mounted cards animate immediately when already visible.
         // Initial viewport content is left untouched to avoid first-paint flicker.
         if (isDynamic && rect.top < window.innerHeight && rect.bottom > 0) {
-            const mounted = motionApi.animate(element, { opacity: [0.82, 1] }, {
+            animateOpacity(element, [0.82, 1], {
                 duration: 0.34,
                 ease: [0.22, 0.78, 0.24, 1]
-            });
-            mounted.then(function () {
-                if (element.isConnected) element.style.removeProperty('opacity');
             });
             return;
         }
@@ -167,9 +184,7 @@
             );
 
             animation.then(function () {
-                if (visibleElement.isConnected) {
-                    visibleElement.style.removeProperty('opacity');
-                }
+                restoreInlineOpacity(visibleElement, originalOpacity);
             });
         }, { margin: '0px 0px -6% 0px' });
     }
@@ -182,16 +197,9 @@
         // Opacity-only: preserve card flips, scroll position, matching hitboxes,
         // dimensions, focus, and the app's own transforms.
         const from = fromClassChange ? 0.86 : 0.72;
-        const animation = motionApi.animate(
-            element,
-            { opacity: [from, 1] },
-            {
-                duration: fromClassChange ? 0.24 : 0.38,
-                ease: [0.22, 0.78, 0.24, 1]
-            }
-        );
-        animation.then(function () {
-            if (element.isConnected) element.style.removeProperty('opacity');
+        animateOpacity(element, [from, 1], {
+            duration: fromClassChange ? 0.24 : 0.38,
+            ease: [0.22, 0.78, 0.24, 1]
         });
     }
 
