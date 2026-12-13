@@ -204,43 +204,48 @@
         preview.append(wrap);
         body.append(preview);
         const mascot=el('img','ldd-oci-theme-mascot');
-        // Apply the desktop wrapping geometry inline as a final guard against stale
-        // or higher-priority legacy stylesheet rules. Mobile still hides the mascot.
-        // The mascot is anchored to the bottom-right of the outer welcome card.
-        // Copy keeps the full width; action buttons use the remaining left lane.
-        welcome.style.setProperty('position','relative','important');
-        welcome.style.setProperty('box-sizing','border-box','important');
-        welcome.style.setProperty('min-height','198px','important');
-        details.style.setProperty('position','static','important');
-        details.style.setProperty('padding-right','0','important');
-        details.style.setProperty('display','flow-root','important');
-        details.style.setProperty('width','100%','important');
-        mascot.style.setProperty('position','absolute','important');
-        mascot.style.setProperty('top','auto','important');
-        mascot.style.setProperty('right','8px','important');
-        mascot.style.setProperty('bottom','4px','important');
-        mascot.style.setProperty('left','auto','important');
-        mascot.style.setProperty('float','none','important');
-        mascot.style.setProperty('width','33%','important');
-        mascot.style.setProperty('max-width','145px','important');
-        mascot.style.setProperty('height','122px','important');
-        mascot.style.setProperty('max-height','122px','important');
-        mascot.style.setProperty('margin','0','important');
-        mascot.style.setProperty('object-fit','contain','important');
-        mascot.style.setProperty('object-position','right bottom','important');
-        mascot.style.removeProperty('shape-outside');
         mascot.alt='';
         mascot.setAttribute('aria-hidden','true');
         mascot.decoding='async';
         mascot.loading='lazy';
-        // The decorative companion is desktop-only. Enforce this at the
-        // element itself so late-loaded or overridden styles cannot reveal it.
+
+        // Desktop uses a real float in normal document flow. The browser reserves
+        // the mascot's full margin box, so text can never paint underneath it.
         const compactMascotQuery=window.matchMedia('(max-width: 767px)');
         function syncMascotVisibility(){
             if(compactMascotQuery.matches){
+                // Let the mobile CSS grid flatten the copy wrapper and hide the mascot.
+                ['position','display','width','padding-right','overflow'].forEach(function(prop){
+                    details.style.removeProperty(prop);
+                });
+                ['position','top','right','bottom','left','float','display','width',
+                 'max-width','height','max-height','margin','object-fit','object-position',
+                 'shape-outside','pointer-events','user-select'].forEach(function(prop){
+                    mascot.style.removeProperty(prop);
+                });
                 mascot.style.setProperty('display','none','important');
             }else{
+                details.style.setProperty('position','static','important');
+                details.style.setProperty('padding-right','0','important');
+                details.style.setProperty('display','flow-root','important');
+                details.style.setProperty('width','100%','important');
+                details.style.setProperty('overflow','visible','important');
+
                 mascot.style.removeProperty('display');
+                mascot.style.setProperty('position','static','important');
+                mascot.style.setProperty('float','right','important');
+                mascot.style.setProperty('width','33%','important');
+                mascot.style.setProperty('max-width','145px','important');
+                mascot.style.setProperty('height','122px','important');
+                mascot.style.setProperty('max-height','122px','important');
+                // Push the float below the title area, then let following text wrap
+                // around its rectangular margin box without crossing the image.
+                mascot.style.setProperty('margin','42px 0 0 12px','important');
+                mascot.style.setProperty('object-fit','contain','important');
+                mascot.style.setProperty('object-position','right bottom','important');
+                mascot.style.setProperty('shape-outside','margin-box','important');
+                mascot.style.setProperty('pointer-events','none','important');
+                mascot.style.setProperty('user-select','none','important');
             }
         }
         syncMascotVisibility();
