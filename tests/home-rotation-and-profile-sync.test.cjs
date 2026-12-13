@@ -60,7 +60,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   const mobileCss = mascotCss.slice(mascotCss.lastIndexOf("/* Mobile layout: image and text stay on the top row"));
   assert.ok(mobileCss.includes("@media (max-width: 600px)"));
   assert.ok(mobileCss.includes("display: contents !important"));
-  assert.match(mascot, /details\.style\.removeProperty\('display'\)/);
+  assert.match(mascot, /\['position','display','width','padding-right','overflow'\]\.forEach/);
   assert.ok(mobileCss.includes('"art name"'));
   assert.ok(mobileCss.includes('"art headline"'));
   assert.ok(mobileCss.includes('"art summary"'));
