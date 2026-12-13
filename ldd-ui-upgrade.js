@@ -119,8 +119,8 @@
             document.body.classList.toggle('ldd-motion-pilot', !motionPilotOff);
         }
         if (!motionPilotOff) {
-            ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261213-pilot3-hover-fix');
-            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261213-motion-dev3');
+            ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261213-pilot4-unfold');
+            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261213-motion-dev4');
         }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261205-youtube-podcast1');

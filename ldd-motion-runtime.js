@@ -102,7 +102,6 @@
         '.podcast-player', '.ldd-podcast-card',
         '.reading-panel', '.writing-panel', '.speaking-panel',
         '.about-me-modal', '.about-linkbio-shell', '.profile-modal-box',
-        '.account-menu', '.header-tab-dropdown-menu',
         '.modal-content', '[role="dialog"]'
     ].join(',');
     let motionApi = null;
