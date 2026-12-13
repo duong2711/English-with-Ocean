@@ -47,6 +47,21 @@ test('Motion covers flashcards, film learning, listening/reading/writing/speakin
   }
 });
 
+test('Motion.dev hover adds subtle spring feedback to learning and entertainment cards', () => {
+  assert.match(runtime, /motionApi\\.hover\\(element/);
+  assert.match(runtime, /function bindHover\\(element\\)/);
+  assert.match(runtime, /scale: 1\\.012, y: -2/);
+  assert.match(runtime, /scale: 1, y: 0/);
+  for (const selector of [
+    '.ldd-home-stat', '.news-card', '.school-vocab-card',
+    '.roadmap-day-card', '.ldd-stage-card', '.ldd-reading-passage',
+    '.ldd-writing-brief', '.ldd-listening-lesson', '.ldd-speaking-card',
+    '.podcast-card', '.ldd-comic-card', '.ldd-entertainment-root-card'
+  ]) {
+    assert.ok(runtime.includes(selector), 'Missing hover target: ' + selector);
+  }
+});
+
 test('Motion covers exam screens, question transitions and matching without changing gestures', () => {
   for (const selector of [
     '.ldd-exam-paper', '.ldd-exam-inline-sheet',
