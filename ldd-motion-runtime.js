@@ -6,39 +6,79 @@
 (function () {
     'use strict';
 
-    const MOTION_MODULE_URL = 'https://cdn.jsdelivr.net/npm/motion@15.0.1/+esm';
-    const BUTTON_SELECTOR = 'button, [role="button"][tabindex="0"]';
+    const MOTION_MODULE_URL = 'https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm';
+    const BUTTON_SELECTOR = [
+        'button', '[role="button"][tabindex="0"]',
+        '.folder-card[tabindex]', '.kid-flashcard',
+        '.ldd-exam-match-trigger', '.ctest-take-option-label',
+        '.irt-mcq-option', '.ilt-mcq-option',
+        '.ldd-home-action', '.ldd-shop-card'
+    ].join(',');
     // Stable, non-layout animation targets across the whole learning platform.
     // Keep this list intentionally scoped: never animate every arbitrary div.
     const REVEAL_SELECTOR = [
-        '.folder-card', '.news-sentence-card', '.thcs-translate-card',
-        '.kid-topic-card', '.roadmap-day-card', '.ielts-compare-card',
-        '.ielts-type-card', '.admin-contact-card', '.ldd-entertainment-root-card',
-        '.loto-pick-card', '.grammar-folder-card', '.myvocab-item',
-        '.ldd-stage-list', '.ldd-skill-summary', '.ldd-placement-option',
-        '.ldd-exam-paper', '.ldd-exam-inline-sheet', '.ldd-exam-match-trigger',
-        '.ldd-mlh7-section', '.ldd-mlh7-question', '.ldd-mlh7-source',
-        '.ldd-film-cloze-card', '.ldd-film-segment', '.ldd-film-player',
-        '.ldd-film-transcript', '.ldd-film-fullscreen-tools',
-        '.flashcard', '.flashcard-container', '.flashcard-item',
-        '.vocab-card', '.vocab-race-card', '.vocab-race-question',
-        '.podcast-card', '.pod-line', '.listening-card', '.reading-card',
-        '.writing-card', '.speaking-card', '.matching-question',
-        '.test-question', '.question-card', '.quiz-question',
-        '.ldd-comic-card', '.ldd-comic-page', '.about-linkbio-box',
-        '.modal-content', '[role="dialog"]'
+        // Home, dashboard, navigation and reward shop
+        '.ldd-home-dashboard', '.ldd-home-tools', '.ldd-home-side',
+        '.ldd-home-live-card', '.ldd-home-action', '.ldd-home-stat',
+        '.ldd-home-leaderboard', '.ldd-today-shell', '.ldd-shop-card',
+        '.ldd-shop-category', '.ldd-shop-item', '.ldd-shop-panel',
+        '.folder-card', '.news-card', '.news-sentence-card',
+        '.news-article-panel', '.thcs-translate-card', '.kid-topic-card',
+        '.grammar-folder-card', '.grammar-panel', '.myvocab-item',
+        '.school-vocab-card', '.ldd-vocab-card', '.kid-flashcard',
+        '.kid-flash-search-item', '.kid-topic-card',
+        // Study roadmaps and all four skills
+        '.roadmap-day-card', '.ielts-compare-card', '.ielts-type-card',
+        '.ldd-stage-card', '.ldd-stage-lab', '.ldd-lab-card',
+        '.ldd-focus-panel', '.ldd-stage-list', '.ldd-skill-summary',
+        '.ldd-placement-option', '.ldd-reading-passage',
+        '.ldd-reading-question', '.ldd-writing-brief',
+        '.ldd-writing-prompts', '.ldd-listening-bank',
+        '.ldd-listening-lesson', '.ldd-listening-exercise',
+        '.ldd-speaking-card', '.listening-card', '.reading-card',
+        '.writing-card', '.speaking-card',
+        // Tests, exam sheets, matching and question blocks
+        '.ldd-exam-paper', '.ldd-exam-sheet', '.ldd-exam-inline-sheet',
+        '.ldd-exam-match-trigger', '.ldd-mlh7-section',
+        '.ldd-mlh7-question', '.ldd-mlh7-source',
+        '.ctest-take-qblock', '.ctest-take-option-label',
+        '.irt-view-mcq', '.ilt-view-mcq',
+        '.irt-view-matching-question', '.irt-mcq-option',
+        '.ilt-mcq-option', '.ldd-mlh7-match-choices',
+        '.matching-question', '.test-question', '.question-card',
+        '.quiz-question', '.test-section',
+        // Film, transcript, podcast, comic and entertainment
+        '.ldd-film-cloze-card', '.ldd-film-segment',
+        '.ldd-film-player', '.ldd-film-transcript',
+        '.ldd-film-fullscreen-tools', '.ldd-wimpy-reader',
+        '.ldd-wimpy-cloze-option', '.ldd-comic-card',
+        '.ldd-comic-page', '.podcast-card', '.ldd-podcast-card',
+        '.ldd-podcast-video-box', '.pod-line', '.podcast-player',
+        '.vocab-race-card', '.vocab-race-question',
+        '.ldd-cloud-box', '.ldd-cloud-lobby', '.ldd-cloud-person',
+        '.ldd-cloud-score', '.ldd-cloud-result',
+        '.loto-setup-screen', '.loto-player-block', '.loto-end-screen',
+        '.ldd-entertainment-root-card', '.loto-pick-card',
+        // Teacher tools, profile and dialogs
+        '.admin-contact-card', '.ldd-whisper-admin-panel',
+        '.ldd-teacher-tools-panel', '.ldd-account-panel',
+        '.about-linkbio-box', '.about-linkbio-shell',
+        '.profile-modal-box', '.modal-content', '[role="dialog"]'
     ].join(',');
 
     const pressBound = new WeakSet();
     const revealBound = new WeakSet();
     const panelSelector = [
         '#inside > .main-tab-content', '.main-tab-content.active',
-        '.ldd-exam-paper', '.ldd-exam-inline-sheet', '.ldd-mlh7-section',
-        '.ldd-film-player', '.ldd-film-transcript', '.ldd-stage-list',
-        '.ldd-vocab-hero', '.grammar-panel', '.ldd-skill-summary',
-        '.ldd-placement-panel', '.ldd-flashcard-stage', '.flashcard-container',
-        '.podcast-player', '.reading-panel', '.writing-panel',
-        '.speaking-panel', '.modal-content', '[role="dialog"]'
+        '.ldd-exam-paper', '.ldd-exam-sheet', '.ldd-exam-inline-sheet',
+        '.ldd-mlh7-section', '.ldd-film-player', '.ldd-film-transcript',
+        '.ldd-stage-list', '.ldd-skill-roadmap', '.ldd-vocab-hero',
+        '.grammar-panel', '.ldd-skill-summary', '.ldd-placement-panel',
+        '.ldd-flashcard-stage', '.flashcard-container', '.podcast-player',
+        '.reading-panel', '.writing-panel', '.speaking-panel',
+        '.about-me-modal', '.about-linkbio-shell', '.profile-modal-box',
+        '.account-menu', '.header-tab-dropdown-menu',
+        '.modal-content', '[role="dialog"]'
     ].join(',');
     let motionApi = null;
     let revealScanQueued = false;
@@ -85,7 +125,7 @@
         });
     }
 
-    function bindReveal(element) {
+    function bindReveal(element, isDynamic) {
         if (!isElement(element) || revealBound.has(element)) return;
 
         const rect = element.getBoundingClientRect();
@@ -94,6 +134,19 @@
         if (rect.width <= 0 || rect.height <= 0) return;
 
         revealBound.add(element);
+
+        // Newly mounted cards animate immediately when already visible.
+        // Initial viewport content is left untouched to avoid first-paint flicker.
+        if (isDynamic && rect.top < window.innerHeight && rect.bottom > 0) {
+            const mounted = motionApi.animate(element, { opacity: [0.82, 1] }, {
+                duration: 0.34,
+                ease: [0.22, 0.78, 0.24, 1]
+            });
+            mounted.then(function () {
+                if (element.isConnected) element.style.removeProperty('opacity');
+            });
+            return;
+        }
         if (rect.top <= window.innerHeight) return;
 
         // Opacity-only entrance avoids affecting card dimensions or existing
@@ -139,14 +192,16 @@
         });
     }
 
-    function scanTree(root) {
+    function scanTree(root, isDynamic) {
         if (!isElement(root)) return;
 
         if (root.matches(BUTTON_SELECTOR)) bindPress(root);
-        if (root.matches(REVEAL_SELECTOR)) bindReveal(root);
+        if (root.matches(REVEAL_SELECTOR)) bindReveal(root, !!isDynamic);
 
         root.querySelectorAll(BUTTON_SELECTOR).forEach(bindPress);
-        root.querySelectorAll(REVEAL_SELECTOR).forEach(bindReveal);
+        root.querySelectorAll(REVEAL_SELECTOR).forEach(function (element) {
+            bindReveal(element, !!isDynamic);
+        });
 
         if (root.matches(panelSelector)) animatePanel(root, false);
         root.querySelectorAll(panelSelector).forEach(function (panel) {
@@ -154,21 +209,65 @@
         });
     }
 
+    function animateSelectedState(target) {
+        if (!isElement(target) || !target.isConnected) return;
+        const selected = target.matches(
+            '.kid-flashcard.flipped, .ldd-exam-match-trigger[aria-selected="true"],' +
+            '.ctest-take-option-label.is-selected, .irt-mcq-option.is-selected,' +
+            '.ilt-mcq-option.is-selected, .ldd-mlh7-options .is-selected,' +
+            '[aria-pressed="true"], [aria-selected="true"]'
+        );
+        if (!selected) return;
+
+        // A tiny scale pulse is applied only to the outer flashcard shell;
+        // its inner rotateY flip stays owned by the existing card CSS.
+        if (target.matches('.kid-flashcard')) {
+            motionApi.animate(target, { scale: [0.975, 1] }, {
+                type: 'spring', stiffness: 420, damping: 22
+            });
+            return;
+        }
+
+        // Answer controls receive a short opacity pulse without moving their
+        // hit area or changing one-click/double-click event handling.
+        motionApi.animate(target, { opacity: [0.78, 1] }, {
+            duration: 0.2, ease: 'easeOut'
+        });
+    }
+
     function animateChangedPanels(records) {
         records.forEach(function (record) {
-            if (record.type !== 'attributes' || record.attributeName !== 'class') return;
+            if (record.type !== 'attributes') return;
             const target = record.target;
-            if (!isElement(target) || !target.matches(panelSelector)) return;
-            // Animate only newly activated/visible states; don't replay on
-            // unrelated class toggles such as answer correctness or disabled.
-            if (target.classList.contains('active') ||
-                target.classList.contains('is-active') ||
-                target.classList.contains('is-open') ||
-                target.classList.contains('open') ||
+            if (!isElement(target)) return;
+
+            if (record.attributeName === 'class') {
+                if (target.matches(panelSelector) &&
+                    (target.classList.contains('active') ||
+                     target.classList.contains('is-active') ||
+                     target.classList.contains('is-open') ||
+                     target.classList.contains('open'))) {
+                    animatePanel(target, true);
+                }
+                if (target.matches('.kid-flashcard, .ldd-exam-match-trigger, .ctest-take-option-label, .irt-mcq-option, .ilt-mcq-option, .ldd-mlh7-options label')) {
+                    animateSelectedState(target);
+                }
+            }
+
+            if (record.attributeName === 'aria-hidden' &&
+                target.matches(panelSelector) &&
                 target.getAttribute('aria-hidden') === 'false') {
                 animatePanel(target, true);
             }
+
+            if (record.attributeName === 'aria-selected' ||
+                record.attributeName === 'aria-pressed') {
+                animateSelectedState(target);
+            }
         });
+
+        // A panel may become measurable only after its parent tab changes.
+        scheduleRevealScan();
     }
 
     function scheduleRevealScan() {
@@ -212,7 +311,7 @@
         const observer = new MutationObserver(function (records) {
             records.forEach(function (record) {
                 record.addedNodes.forEach(function (node) {
-                    if (isElement(node)) scanTree(node);
+                    if (isElement(node)) scanTree(node, true);
                 });
             });
             animateChangedPanels(records);
@@ -229,9 +328,21 @@
             const target = event.target && event.target.nodeType === 1
                 ? event.target
                 : event.target && event.target.parentElement;
-            if (target && target.closest('#site-header, .roadmap-switcher-tabs, [role="tab"]')) {
+            if (target && target.closest(
+                '#site-header, .roadmap-switcher-tabs, [role="tab"],' +
+                '.main-tab-btn, .account-menu, .header-tab-dropdown'
+            )) {
                 scheduleRevealScan();
             }
+        }, true);
+
+        // Open state transitions are observed without intercepting click,
+        // submit, keyboard, Matching or navigation handlers.
+        document.addEventListener('change', function (event) {
+            const target = event.target;
+            if (!isElement(target)) return;
+            const label = target.closest('.ctest-take-option-label, .irt-mcq-option, .ilt-mcq-option');
+            if (label) animateSelectedState(label);
         }, true);
     }
 
