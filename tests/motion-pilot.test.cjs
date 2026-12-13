@@ -43,7 +43,7 @@ test('motion pilot respects reduced motion and mobile press interactions', () =>
 test('motion pilot can be disabled without removing the original UI', () => {
   assert.match(loader, /get\('ldd-motion'\)\s*===\s*'off'/);
   assert.match(loader, /ldd-motion-pilot-style/);
-  assert.match(loader, /ldd-motion-pilot\.css\?v=20261213-pilot6-no-side-shift1/);
+  assert.match(loader, /ldd-motion-pilot\.css\?v=20261213-pilot7-home-hover-lock1/);
   assert.match(loader, /ldd-motion-pilot/);
 });
 
@@ -52,4 +52,22 @@ test('daily missions no longer slide right or scale up on hover', () => {
   assert.ok(match, 'Daily mission hover rule remains available');
   assert.match(match[1], /transform:\s*translateY\(-1px\) scale\(1\.018\)/);
   assert.doesNotMatch(match[1], /translateX/);
+});
+
+test('home side, today shell and live cards are explicitly locked against hover transforms', () => {
+  const lock = css.match(/HOME HOVER OVERRIDE[\\s\\S]*$/)?.[0] || '';
+  assert.ok(lock.includes('.ldd-home-side:hover'));
+  assert.ok(lock.includes('.ldd-today-shell:hover'));
+  assert.ok(lock.includes('.ldd-home-live-card:hover'));
+  assert.match(lock, /transform:\\s*none\\s*!important/);
+  assert.match(lock, /translate:\\s*none\\s*!important/);
+  assert.match(lock, /scale:\\s*1\\s*!important/);
+});
+
+test('daily mission keeps vertical feedback but never shifts horizontally', () => {
+  const lock = css.match(/\\.ldd-daily-mission:hover\\s*\\{([^}]*)\\}/);
+  assert.ok(lock);
+  assert.match(lock[1], /translateY\\(-1px\\)/);
+  assert.match(lock[1], /scale\\(1\\.018\\)/);
+  assert.doesNotMatch(lock[1], /translateX/);
 });
