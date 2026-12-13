@@ -566,11 +566,10 @@
 }
 
 
-/* Desktop text uses the full card width and wraps around the mascot only where the image actually sits. */
+/* Desktop text spans the copy column; a diagonal exclusion lets lines use the
+   upper-right whitespace while avoiding the mascot near the lower-right corner. */
 @media (min-width: 768px) {
-  #tab-trang-chu .ldd-oci-welcome {
-    position: relative !important;
-  }
+  #tab-trang-chu .ldd-oci-welcome { position: relative !important; }
   #tab-trang-chu .ldd-oci-preview-content {
     position: static !important;
     min-height: 152px !important;
@@ -578,27 +577,29 @@
   #tab-trang-chu .ldd-oci-preview-copy {
     position: relative !important;
     display: flow-root !important;
+    width: 100% !important;
     min-height: 0 !important;
     padding-right: 0 !important;
+    overflow: visible !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
     position: static !important;
     float: right !important;
-    top: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    left: auto !important;
-    display: block !important;
     width: 33% !important;
     max-width: 145px !important;
+    height: 122px !important;
     max-height: 122px !important;
-    height: auto !important;
-    margin: 34px 0 4px 12px !important;
+    margin: 0 0 0 12px !important;
     object-fit: contain !important;
     object-position: right bottom !important;
-    shape-outside: margin-box !important;
+    shape-outside: polygon(100% 0, 100% 100%, 0 100%) !important;
     pointer-events: none !important;
     user-select: none !important;
+  }
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-headline,
+  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-tip {
+    max-width: 100% !important;
+    overflow: visible !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
     clear: none !important;
