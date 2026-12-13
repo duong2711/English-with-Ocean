@@ -240,7 +240,7 @@
                 mascot.style.setProperty('max-height','122px','important');
                 // Push the float below the title area, then let following text wrap
                 // around its rectangular margin box without crossing the image.
-                mascot.style.setProperty('margin','42px 0 0 12px','important');
+                mascot.style.setProperty('margin','12px 0 0 12px','important');
                 mascot.style.setProperty('object-fit','contain','important');
                 mascot.style.setProperty('object-position','right bottom','important');
                 mascot.style.setProperty('shape-outside','margin-box','important');
