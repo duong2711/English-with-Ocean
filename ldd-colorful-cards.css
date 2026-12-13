@@ -340,3 +340,12 @@
   background-position:center!important;
   background-repeat:no-repeat!important;
 }
+
+
+/* Original R2 thumbnail supplied for Đua xe. */
+#tab-giai-tri #entertainment-games-grid > #vocab-race-folder-card > span:first-child {
+  background-image:url("https://r2test.lddenglish.page/%C4%90ua%20xe.png")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
