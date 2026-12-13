@@ -579,7 +579,7 @@
     max-width: 145px !important;
     height: 122px !important;
     max-height: 122px !important;
-    margin: 42px 0 0 12px !important;
+    margin: 12px 0 0 12px !important;
     object-fit: contain !important;
     object-position: right bottom !important;
     shape-outside: margin-box !important;
@@ -599,18 +599,15 @@
 }
 
 
-/* Fill the lower gap under the preview artwork by stretching the artwork tile
-   to the full grid-row height. Keep its own image filling the tile. */
+/* Keep the preview artwork at its natural fixed height; remove the fake
+   lower extension instead of enlarging the picture. */
 @media (min-width: 768px) {
   #tab-trang-chu .ldd-oci-preview-content {
-    align-items: stretch !important;
+    align-items: start !important;
   }
   #tab-trang-chu .ldd-oci-preview-art {
-    align-self: stretch !important;
-    height: auto !important;
-    min-height: 152px !important;
-  }
-  #tab-trang-chu .ldd-oci-preview-art > * {
-    height: 100% !important;
+    align-self: start !important;
+    height: 152px !important;
+    min-height: 0 !important;
   }
 }
