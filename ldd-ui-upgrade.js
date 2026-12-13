@@ -123,7 +123,7 @@
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261213-motion-dev5');
         }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
-        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261214-search-inset1');
+        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261214-search-inset2');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261201-shared-leaderboard-looks1');
