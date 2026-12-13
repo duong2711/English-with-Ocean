@@ -1,0 +1,59 @@
+/* LDD English — trang đăng nhập, chuyển thể từ #062 "Sign-in card feedback"
+   của Lucian UX/UI Prompt (MIT, © 2026 Seokwoooo).
+   https://github.com/Seokwoooo/lucian-uxui-prompt */
+
+/* ---- ô mật khẩu có nút con mắt ---- */
+#auth-container .ldd-lx-pw { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 340px; align-self: center; margin-inline: auto; }
+#auth-container .ldd-lx-pw input { width: 100%; padding-right: 52px !important; box-sizing: border-box; }
+#auth-container button.ldd-lx-eye {
+  position: absolute; right: 4px; top: var(--lx-eye-top, 3px); width: 44px; height: 44px;
+  margin: 0; padding: 0; min-width: 0; border: 0; border-radius: 10px; cursor: pointer;
+  display: grid; place-items: center; background: none; box-shadow: none;
+  color: var(--text-muted, #64748b);
+}
+#auth-container .ldd-lx-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#auth-container .ldd-lx-slash { stroke-dasharray: 24; transition: stroke-dashoffset .35s; }
+#auth-container .ldd-lx-eye[aria-pressed="true"] .ldd-lx-slash { stroke-dashoffset: 24; }
+#auth-container .ldd-lx-caps { display: none; margin: 6px 2px 0; text-align: right; font-size: 12px; font-weight: 700; color: #b45309; }
+#auth-container .ldd-lx-caps.is-on { display: block; }
+
+/* ---- nút đăng nhập: co tròn khi đang kiểm tra, dấu tích khi đúng ---- */
+#auth-container #login-btn {
+  position: relative; align-self: center;
+  transition: width .45s cubic-bezier(.34,1.45,.64,1), border-radius .45s, background-color .3s, transform .2s;
+}
+#auth-container.ldd-lx-busy #login-btn,
+#auth-container.ldd-lx-ok #login-btn {
+  width: 52px !important; min-width: 0 !important; height: 52px !important; padding: 0 !important;
+  border-radius: 26px !important; margin-inline: auto !important;
+  color: transparent !important; pointer-events: none;
+}
+#auth-container.ldd-lx-busy #login-btn::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  box-sizing: border-box; border-radius: 50%; border: 2.5px solid #fff; border-right-color: transparent;
+  animation: lddLxSpin .7s linear infinite;
+}
+#auth-container.ldd-lx-ok #login-btn { background: var(--success, #10b981) !important ;}
+#auth-container.ldd-lx-ok #login-btn::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 18px; margin: -12px 0 0 -5px;
+  border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+@keyframes lddLxSpin { to { transform: rotate(360deg); } }
+
+/* ---- sai mật khẩu: thạc lắc đău, thông báo đỏ ---- */
+#auth-container.ldd-lx-shake { animation: lddLxNo .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes lddLxNo {
+  15% { translate: -9px 0; } 30% { translate: 8px 0; } 45% { translate: -6px 0; }
+  60% { translate: 4px 0; }  75% { translate: -2px 0; }
+}
+#auth-container.ldd-lx-bad #auth-status {
+  color: #b4233c !important;
+  background: color-mix(in srgb, #ef4444 9%, var(--surface, #fff)) !important;
+  border-color: color-mix(in srgb, #ef4444 45%, transparent) !important;
+}
+#auth-container.ldd-lx-bad #login-form input { border-color: #ef4444 !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  #auth-container.ldd-lx-shake { animation: none; }
+  #auth-container #login-btn, #auth-container .ldd-lx-slash { transition: none; }
+}
