@@ -1,5 +1,5 @@
 /* LDD English — trang đăng nhập, chuyển thể từ #062 của Lucian UX/UI Prompt (MIT, © 2026 Seokwoooo).
-   Chỉ đổi phần. Việc đăng nhập vẫn do handleLogin() trong scriptphonetics.js xử lý;
+   Chỉ đổi phần nhìn. Việc đăng nhập vẫn do handleLogin() trong scriptphonetics.js xử lý;
    file này đọc dòng #auth-status để biết kết quả, không đọc hay gửi email, mật khẩu đi đâu.
    Tắt thử: thêm ?lucian=0 vào địa chỉ. */
 (function () {

@@ -33,14 +33,14 @@
   box-sizing: border-box; border-radius: 50%; border: 2.5px solid #fff; border-right-color: transparent;
   animation: lddLxSpin .7s linear infinite;
 }
-#auth-container.ldd-lx-ok #login-btn { background: var(--success, #10b981) !important ;}
+#auth-container.ldd-lx-ok #login-btn { background: var(--success, #10b981) !important; }
 #auth-container.ldd-lx-ok #login-btn::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 18px; margin: -12px 0 0 -5px;
   border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg);
 }
 @keyframes lddLxSpin { to { transform: rotate(360deg); } }
 
-/* ---- sai mật khẩu: thạc lắc đău, thông báo đỏ ---- */
+/* ---- sai mật khẩu: thẻ lắc đầu, thông báo đỏ ---- */
 #auth-container.ldd-lx-shake { animation: lddLxNo .5s cubic-bezier(.36,.07,.19,.97); }
 @keyframes lddLxNo {
   15% { translate: -9px 0; } 30% { translate: 8px 0; } 45% { translate: -6px 0; }
