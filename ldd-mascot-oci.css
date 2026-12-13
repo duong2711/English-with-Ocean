@@ -566,12 +566,15 @@
 }
 
 
-/* Final desktop anchor: position the mascot against the entire preview row,
-   not the shorter copy column. This keeps it level with the card's bottom edge. */
+/* Final desktop placement: anchor the mascot to the OUTER preview card.
+   The nested copy column and content grid are static so they cannot become
+   a shorter containing block and pull the mascot upward. */
 @media (min-width: 768px) {
-  #tab-trang-chu .ldd-oci-preview-content {
+  #tab-trang-chu .ldd-oci-welcome {
     position: relative !important;
-    align-items: stretch !important;
+  }
+  #tab-trang-chu .ldd-oci-preview-content {
+    position: static !important;
     min-height: 152px !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy {
@@ -583,7 +586,7 @@
     position: absolute !important;
     top: auto !important;
     right: 12px !important;
-    bottom: 12px !important;
+    bottom: 0 !important;
     display: block !important;
     width: 33% !important;
     max-width: 145px !important;
@@ -592,5 +595,6 @@
     margin: 0 !important;
     object-fit: contain !important;
     object-position: right bottom !important;
+    pointer-events: none !important;
   }
 }
