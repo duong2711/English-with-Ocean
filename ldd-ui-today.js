@@ -61,6 +61,8 @@
         setInterval(tickCountdowns, 1000);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) queueRefresh(0); });
         document.addEventListener('ldd:today-refresh', function () { queueRefresh(100); });
+        // Activity writes invalidate only their own REST cache and refresh the day ticks immediately.
+        document.addEventListener('ldd:activity-updated', function () { queueRefresh(120); });
         document.addEventListener('ldd:student-grade-changed', function () {
             if (latestState) renderLive(latestState);
         });
@@ -267,7 +269,7 @@
 
             const result = await Promise.all([
                 query('comments', 'symbol,graded,is_correct,created_at,audio_url', { user_id: 'eq.' + uid, audio_url: 'not.is.null' }),
-                query('ipa_completions', 'symbol,completed', { user_id: 'eq.' + uid }),
+                query('ipa_completions', 'symbol,completed,updated_at', { user_id: 'eq.' + uid }),
                 query('user_vocabulary', 'id', { user_id: 'eq.' + uid }),
                 query('vocab_word_progress', 'vocab_id,pron_score,pron_first_checked', { user_id: 'eq.' + uid }),
                 query('news_articles', 'id', {}),
@@ -496,6 +498,11 @@
             if (stamp >= weekStart) recorded.add(key);
         }
         state.reads.forEach(row => mark(row.read_at));
+        // Successful IPA recordings have a canonical completion timestamp even when
+        // the original audio comment no longer carries an audio_url.
+        (state.completions || []).forEach(row => {
+            if (row && row.completed) mark(row.updated_at);
+        });
         state.comments.forEach(row => mark(row.created_at));
         state.podcastProgress.forEach(row => mark(row.created_at));
         days.forEach(day => { day.active = recorded.has(day.key); });
