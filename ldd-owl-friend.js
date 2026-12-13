@@ -38,15 +38,6 @@
         return document.querySelector(OWL);
     }
 
-    function currentActiveTab() {
-        return document.querySelector('.main-tab-content.active');
-    }
-
-    function isHomeActive() {
-        var tab = currentActiveTab();
-        return !!(tab && tab.id === 'tab-trang-chu' && tab.getClientRects().length);
-    }
-
     // Chỉ diễn khi học viên thật sự nhìn thấy cú (không bị che, không ở tab khác).
     function visible(owl) {
         if (!owl || document.hidden) return false;
@@ -64,29 +55,25 @@
         bubble = null;
     }
 
-    // Trên trang chủ, lời thoại bám theo mascot. Ở các trang/bài test khác,
-    // dùng bong bóng cố định ở góc màn hình để không biến mất khi tab chủ bị ẩn.
+    // Lời thoại chỉ gắn cạnh mascot trên trang chủ.
     function say(owl, text) {
+        if (!visible(owl)) return;
         hideBubble();
         bubble = document.createElement('div');
-        var homeVisible = visible(owl);
-        bubble.className = 'ldd-owl-bubble' + (homeVisible ? '' : ' is-global');
+        bubble.className = 'ldd-owl-bubble';
         bubble.setAttribute('role', 'status');
-        bubble.textContent = homeVisible ? text : '🦉 Cú: ' + text;
+        bubble.textContent = text;
         document.body.appendChild(bubble);
-
-        if (homeVisible) {
-            var r = owl.getBoundingClientRect();
-            var w = bubble.offsetWidth, h = bubble.offsetHeight;
-            var center = r.left + r.width / 2;
-            var left = Math.max(8, Math.min(center - w / 2, document.documentElement.clientWidth - w - 8));
-            var below = r.top - h - 10 < 8;
-            bubble.style.left = left + 'px';
-            bubble.style.top = (below ? r.bottom + 8 : r.top - h - 6) + 'px';
-            bubble.style.setProperty('--ldd-owl-tail', Math.max(14, Math.min(center - left, w - 14)) + 'px');
-            bubble.classList.toggle('is-below', below);
-        }
-        bubbleTimer = window.setTimeout(hideBubble, homeVisible ? 3600 : 7000);
+        var r = owl.getBoundingClientRect();
+        var w = bubble.offsetWidth, h = bubble.offsetHeight;
+        var center = r.left + r.width / 2;
+        var left = Math.max(8, Math.min(center - w / 2, document.documentElement.clientWidth - w - 8));
+        var below = r.top - h - 10 < 8;
+        bubble.style.left = left + 'px';
+        bubble.style.top = (below ? r.bottom + 8 : r.top - h - 6) + 'px';
+        bubble.style.setProperty('--ldd-owl-tail', Math.max(14, Math.min(center - left, w - 14)) + 'px');
+        bubble.classList.toggle('is-below', below);
+        bubbleTimer = window.setTimeout(hideBubble, 3600);
     }
 
     function move(owl, selector, frames, options) {
@@ -182,10 +169,6 @@
                 act(owl);
                 if (Math.random() < .6) say(owl, pick(mood(owl)));
             }
-        } else if (!document.hidden && currentActiveTab() && !isHomeActive() && Math.random() < .6) {
-            // Mascot vẫn trò chuyện khi học viên đang ở Ngữ pháp, Từ vựng,
-            // Kiểm tra, IELTS hoặc các trang học khác; không chạy animation ở nền.
-            say(null, pick(owl ? mood(owl) : LINES.start));
         }
         schedule();
     }
@@ -273,61 +256,15 @@
         window.requestAnimationFrame(scan);
     }
 
-    var lastActiveTabId = '';
-    var tabSpeechQueued = false;
-    var tabClassObserver = new MutationObserver(queueActiveTabSpeech);
-
-    function observeTabPanels() {
-        document.querySelectorAll('.main-tab-content').forEach(function (panel) {
-            if (panel.dataset.lddOwlSpeechObserved === '1') return;
-            panel.dataset.lddOwlSpeechObserved = '1';
-            tabClassObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });
-        });
-    }
-
-    function queueActiveTabSpeech() {
-        if (tabSpeechQueued) return;
-        tabSpeechQueued = true;
-        window.requestAnimationFrame(function () {
-            tabSpeechQueued = false;
-            var tab = currentActiveTab();
-            if (!tab || !tab.id || tab.id === lastActiveTabId) return;
-            lastActiveTabId = tab.id;
-            if (document.hidden) return;
-
-            var owl = currentOwl();
-            if (tab.id === 'tab-trang-chu' && visible(owl)) {
-                say(owl, pick(mood(owl)));
-            } else {
-                say(null, pick(owl ? mood(owl) : LINES.start));
-            }
-        });
-    }
-
     function start() {
-        new MutationObserver(function () {
-            observeTabPanels();
-            queueScan();
-        }).observe(document.body, { childList: true, subtree: true });
-        observeTabPanels();
+        new MutationObserver(queueScan).observe(document.body, { childList: true, subtree: true });
         document.addEventListener('click', function () { wake(); queueScan(); }, true);
         document.addEventListener('keydown', wake, true);
         document.addEventListener('pointermove', follow, { passive: true });
-        document.addEventListener('scroll', function () {
-            // Chỉ ẩn bubble neo cạnh mascot ở trang chủ; bubble toàn cục không bị
-            // xoá khi học viên cuộn nội dung của các trang khác.
-            if (bubble && !bubble.classList.contains('is-global')) hideBubble();
-            wake();
-        }, { passive: true, capture: true });
-        window.addEventListener('resize', function () {
-            if (bubble && !bubble.classList.contains('is-global')) hideBubble();
-        });
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) hideBubble();
-            else queueActiveTabSpeech();
-        });
+        document.addEventListener('scroll', function () { hideBubble(); wake(); }, { passive: true, capture: true });
+        window.addEventListener('resize', hideBubble);
+        document.addEventListener('visibilitychange', function () { if (document.hidden) hideBubble(); });
         queueScan();
-        queueActiveTabSpeech();
         schedule();
     }
 
