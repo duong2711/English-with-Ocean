@@ -119,7 +119,7 @@
             document.body.classList.toggle('ldd-motion-pilot', !motionPilotOff);
         }
         if (!motionPilotOff) {
-            ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261213-pilot5-hover-quiet1');
+            ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261213-pilot6-no-side-shift1');
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261213-motion-dev5');
         }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1');
