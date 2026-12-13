@@ -457,6 +457,25 @@
         tab.classList.add('ldd-grammar-page');
         enhanceGrammarHeader(header);
 
+        // The hero belongs to the grammar category landing page only.
+        // Track the real folder panel state so every child topic hides it,
+        // and returning to the folder list restores it automatically.
+        const detailPanel = document.getElementById('grammar-detail-panel');
+        const syncDetailState = function () {
+            tab.classList.toggle(
+                'ldd-grammar-detail-open',
+                !!(detailPanel && detailPanel.classList.contains('active'))
+            );
+        };
+        if (detailPanel && !detailPanel.dataset.lddGrammarDetailObserved) {
+            detailPanel.dataset.lddGrammarDetailObserved = '1';
+            new MutationObserver(syncDetailState).observe(detailPanel, {
+                attributes: true,
+                attributeFilter: ['class']
+            });
+        }
+        syncDetailState();
+
         const decorate = function () { decorateGrammarCards(grid); };
         new MutationObserver(decorate).observe(grid, { childList: true, subtree: true });
         decorate();
