@@ -859,3 +859,10 @@ body[data-ldd-web-skin] #grammar-folder-grid .grammar-folder-card.grammar-folder
     .ldd-podcast-video-frame { border-radius:12px; }
     .ldd-podcast-resource-link { font-size:.82rem; }
 }
+
+
+/* Grammar search input: keep its text comfortably inset from the field frame. */
+body #tab-ngu-phap #grammar-search-input {
+    box-sizing: border-box !important;
+    padding-left: 12px !important;
+}
