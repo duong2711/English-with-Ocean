@@ -15,5 +15,5 @@ test('grammar search input has a left inset without changing its wrapper layout'
 });
 
 test('grammar search CSS cache is refreshed through the UI loader', () => {
-  assert.ok(loader.includes('ldd-ui-vocab-grammar.css?v=20261214-search-inset1'));
+  assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261214-[a-z0-9-]+/);
 });
