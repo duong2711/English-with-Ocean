@@ -2127,7 +2127,7 @@
               });
               renderVietnameseTranslation(updatedCue);
               updateFullscreenCaption(idx);
-              editorStatus.textContent = 'Đã lưu lời thoại tiếng Anh, tiếng Việt và timestamp ngay vào script đang xuất bản.';
+              editorStatus.textContent = 'Đã lưu ngay vào script đang xuất bản; lời thoại tiếng Anh, tiếng Việt và timestamp đã được cập nhật.';
               box.hidden = true;
               edit.textContent = '✎ Sửa câu';
               updateRowStates();
@@ -2219,11 +2219,12 @@
       const translation = $el('p', 'ldd-film-caption-translation');
       const renderVietnameseTranslation = sourceCue => {
         translation.replaceChildren();
-        const viText = String(sourceCue?.translation_vi || '').trim();
+        const cue = sourceCue;
+        const viText = String(cue.translation_vi || '').trim();
         translation.hidden = !viText || !showVietnameseTranslation;
-        const focus = Array.isArray(sourceCue?.translation_focus) ? sourceCue.translation_focus :
-          (typeof sourceCue?.translation_focus === 'string' ? [sourceCue.translation_focus] : []);
-        const targets = blanksIn(sourceCue?.text);
+        const focus = Array.isArray(cue.translation_focus) ? cue.translation_focus :
+          (typeof cue.translation_focus === 'string' ? [cue.translation_focus] : []);
+        const targets = blanksIn(cue.text);
         const located = [];
         const lowerViText = viText.toLocaleLowerCase('vi');
         let nextSearchOffset = 0;
