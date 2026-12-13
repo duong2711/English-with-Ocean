@@ -1036,6 +1036,15 @@
 #tab-giai-tri .ldd-film-card-shell > .ldd-ent-media-card {
   width:100%;height:100%;
 }
+#tab-giai-tri .ldd-film-completion-mark:not([hidden]) {
+  display:inline-flex;align-self:flex-start;align-items:center;gap:4px;
+  margin:0 3px;padding:3px 9px;border-radius:999px;
+  background:var(--success-light,#d1fae5);color:var(--success-dark,#059669);
+  font-size:11px;font-weight:800;line-height:1.3;
+}
+#tab-giai-tri .ldd-film-rec-description .ldd-film-completion-mark:not([hidden]) {
+  margin:2px 0 0;
+}
 #tab-giai-tri .ldd-film-delete-card {
   align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;
   min-height:30px;padding:5px 11px;border:1px solid rgba(168,54,65,.22);
