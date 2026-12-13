@@ -349,3 +349,12 @@
   background-position:center!important;
   background-repeat:no-repeat!important;
 }
+
+
+/* Original R2 thumbnail supplied for Tìm từ còn thiếu (Đám mây). */
+#tab-giai-tri #entertainment-games-grid > #ldd-cloud-card > span:first-child {
+  background-image:url("https://r2test.lddenglish.page/%C4%90%C3%A1m%20m%C3%A2y.png")!important;
+  background-size:cover!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+}
