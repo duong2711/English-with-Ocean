@@ -42,11 +42,11 @@ test('mouse drag and long-press mobile word selection use native selection handl
 });
 test('fullscreen film text keeps the three-action toolbar and its dialogs inside the player',()=>{
  assert.match(actions,/\.ldd-film-caption-item,\.ldd-film-caption-sentence/);
- assert.match(actions,/function hostForRange\(range\)\{[\s\S]*?const fullscreenStage=el\?\.closest\('\.ldd-film-stage\.is-focus-fullscreen'\);[\s\S]*?return el\?\.closest\('dialog\\[open\\]'\)\|\|fullscreenStage\|\|document\.body;/);
+ assert.match(actions,/function hostForRange\(range\)\{[\s\S]*?const fullscreenStage=el\?\.closest\('\.ldd-film-stage\.is-focus-fullscreen'\);[\s\S]*?return el\?\.closest\('dialog\[open\]'\)\|\|fullscreenStage\|\|document\.body;/);
  assert.match(actions,/function positionMenu\(data\)\{[\s\S]*?const host=hostForRange\(data\.range\);[\s\S]*?if\(menu\.parentElement!==host\)host\.appendChild\(menu\);/);
  assert.match(actions,/function createDialog\(data\)\{[\s\S]*?hostForRange\(data\?\.range\)\.appendChild\(dialog\)/);
  assert.match(annotations,/const fullscreenStage=source\?\.closest\?\.\('\.ldd-film-stage\.is-focus-fullscreen'\);/);
- assert.match(annotations,/const host=source\?\.closest\?\.\('dialog\\\[open\\\]'\)\|\|fullscreenStage\|\|document\.body;/);
+ assert.match(annotations,/const host=source\?\.closest\?\.\('dialog\[open\]'\)\|\|fullscreenStage\|\|document\.body;/);
  assert.match(actions,/menu\.innerHTML='[^']*data-action="translate"[^']*data-action="highlight"[^']*data-action="note"/);
 });
 test('invalid or incomplete selections show an error and never save collocations',()=>{
@@ -94,9 +94,9 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
  assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1/);
- assert.match(boot,/ldd-text-actions\.css\?v=20261212-fullscreen-film-notes1/);
+ assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard5/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261125-colorful-cards1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-fullscreen-film-tools-cache1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261213-mascot-clipping-fix1/);
  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
@@ -130,7 +130,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261212-fullscreen-film-tools-cache1/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261213-mascot-clipping-fix1/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
@@ -157,7 +157,7 @@ test('the whole news article can be highlighted, annotated, or translated as pas
  assert.match(styles,/user-select:text/);
  assert.match(styles,/white-space:pre-wrap/);
  assert.match(annotations,/function editor\(quote,value,onSave,sourceRange\)/);
- assert.match(annotations,/source\?\.closest\?\.\('dialog\[open\]'\)\|\|document\.body/);
+ assert.match(annotations,/source\?\.closest\?\.\('dialog\[open\]'\)\|\|fullscreenStage\|\|document\.body/);
 });
 test('exam taps keep their no-microphone exception and comic dialog lookups stay visible',()=>{
  assert.match(actions,/if\(node\?\.closest\('\.ldd-exam-lookup-root'\)\|\|source==='Bài kiểm tra'\)/);
@@ -172,7 +172,7 @@ test('comic and exam word-click modules use the shared three-action menu',()=>{
  const exam=fs.readFileSync(path.resolve(__dirname,'../ldd-exam-word-lookup.js'),'utf8');
  assert.match(exam,/window\.LDDTextActions\?\.presentWordElement\?\.\(el\)/);
  assert.equal((comic.match(/window\.LDDTextActions\?\.presentWordElement\?\.\(word\)/g)||[]).length,2);
- assert.match(page,/ldd-exam-word-lookup\.js\?v=20261212-fullscreen-film-notes1/);
+ assert.match(page,/ldd-exam-word-lookup\.js\?v=20261212-exam-visuals-guard5/);
  assert.match(boot,/ldd-entertainment\.js\?v=20261205-comic-session-storage1/);
 });
 
