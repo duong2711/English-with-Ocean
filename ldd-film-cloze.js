@@ -1947,7 +1947,7 @@
       const inputs = [];
       if (canEditScript) {
         const edit = button('✎ Sửa câu', 'ldd-film-caption-teacher-edit');
-        edit.setAttribute('aria-label', 'Sửa lời thoại và timestamp câu ' + (idx + 1));
+        edit.setAttribute('aria-label', 'Sửa lời thoại tiếng Anh, tiếng Việt và timestamp câu ' + (idx + 1));
         heading.append(edit);
 
         let inlineEditor = null;
@@ -1964,6 +1964,16 @@
           scriptField.maxLength = 1200;
           scriptField.setAttribute('aria-label', 'Lời thoại tiếng Anh của câu ' + (idx + 1));
           scriptLabel.append(scriptField);
+
+          const translationLabel = $el('label', 'ldd-film-inline-editor-label',
+            'Lời thoại tiếng Việt · sửa bản dịch; bọc **nghĩa tương ứng** cho từng ô trống');
+          const translationField = $el('textarea', 'ldd-film-inline-translation');
+          translationField.rows = 3;
+          translationField.spellcheck = true;
+          translationField.maxLength = 1600;
+          translationField.placeholder = 'Nhập hoặc sửa lời thoại tiếng Việt của câu này…';
+          translationField.setAttribute('aria-label', 'Lời thoại tiếng Việt của câu ' + (idx + 1));
+          translationLabel.append(translationField);
 
           const timeFields = $el('div', 'ldd-film-inline-time-fields');
           const startLabel = $el('label', 'ldd-film-inline-editor-label', 'Bắt đầu (HH:MM:SS,mmm)');
@@ -1989,7 +1999,7 @@
           editorStatus.setAttribute('role', 'status');
           editorStatus.setAttribute('aria-live', 'polite');
           actions.append(saveInline, closeInline);
-          box.append(scriptLabel, timeFields, actions, editorStatus);
+          box.append(scriptLabel, translationLabel, timeFields, actions, editorStatus);
 
           closeInline.addEventListener('click', () => {
             box.hidden = true;
@@ -2020,6 +2030,24 @@
             }
             if (!Number.isFinite(newStart) || !Number.isFinite(newEnd) || newStart < 0 || newEnd <= newStart) {
               editorStatus.textContent = 'Timestamp chưa hợp lệ. Ví dụ: 00:00:12,350.';
+              return;
+            }
+
+            const hasVietnamese = !!String(translationField.value || '').trim();
+            let decodedVietnamese = { translation_vi: '' };
+            try {
+              if (hasVietnamese) decodedVietnamese = decodeViFocus(translationField.value, newText);
+            } catch (error) {
+              editorStatus.textContent = error.message;
+              translationField.focus();
+              return;
+            }
+            if (newAnswers.length && (!hasVietnamese ||
+                !Array.isArray(decodedVietnamese.translation_focus) ||
+                decodedVietnamese.translation_focus.length !== newAnswers.length)) {
+              editorStatus.textContent = 'Câu có ' + newAnswers.length +
+                ' ô trống cần có đủ nghĩa tiếng Việt tương ứng. Hãy bọc từng cụm nghĩa bằng **...** theo đúng thứ tự.';
+              translationField.focus();
               return;
             }
 
@@ -2063,7 +2091,9 @@
                 end: Math.round(newEnd * 1000) / 1000,
                 text: newText
               };
-              if (newText !== String(originalCue.text || '')) delete updatedCue.translation_focus;
+              delete updatedCue.translation_vi;
+              delete updatedCue.translation_focus;
+              if (hasVietnamese) Object.assign(updatedCue, decodedVietnamese);
               latestSegments[sourceIndex] = updatedCue;
 
               const timingCheck = filmTiming?.check(latestSegments);
@@ -2095,8 +2125,9 @@
                   else dialogueLine.append($el('strong', 'ldd-film-teacher-answer', part));
                 });
               });
+              renderVietnameseTranslation(updatedCue);
               updateFullscreenCaption(idx);
-              editorStatus.textContent = 'Đã lưu ngay vào script đang xuất bản.';
+              editorStatus.textContent = 'Đã lưu lời thoại tiếng Anh, tiếng Việt và timestamp ngay vào script đang xuất bản.';
               box.hidden = true;
               edit.textContent = '✎ Sửa câu';
               updateRowStates();
@@ -2108,7 +2139,7 @@
             }
           });
 
-          return { box, scriptField, startField, endField };
+          return { box, scriptField, translationField, startField, endField };
         };
 
         edit.addEventListener('click', () => {
@@ -2129,6 +2160,7 @@
           waitingForAnswer = false;
           heardGate = false;
           inlineEditor.scriptField.value = String(cues[idx]?.text || '');
+          inlineEditor.translationField.value = encodeViFocus(cues[idx] || {});
           inlineEditor.startField.value = formatEditableTime(Number(cues[idx]?.start));
           inlineEditor.endField.value = formatEditableTime(Number(cues[idx]?.end));
           inlineEditor.box.hidden = false;
@@ -2182,54 +2214,59 @@
         });
       });
 
-      // Focus terms remain aligned with the English blanks. Teachers may hide
-      // the Vietnamese panel for this lesson without deleting translated text.
+      // Focus terms remain aligned with the English blanks. Re-render the
+      // Vietnamese line after a teacher saves an inline translation edit.
       const translation = $el('p', 'ldd-film-caption-translation');
-      const viText = String(cue.translation_vi || '').trim();
-      translation.hidden = !viText || !showVietnameseTranslation;
-      const focus = Array.isArray(cue.translation_focus) ? cue.translation_focus :
-        (typeof cue.translation_focus === 'string' ? [cue.translation_focus] : []);
-      const targets = blanksIn(cue.text);
-      const located = [];
-      const lowerViText = viText.toLocaleLowerCase('vi');
-      let nextSearchOffset = 0;
-      const findAvailableTranslationFocus = (needle, fromIndex) => {
-        let position = lowerViText.indexOf(needle, fromIndex);
-        while (position >= 0 && located.some(other =>
-          position < other.end && position + needle.length > other.start
-        )) {
-          position = lowerViText.indexOf(needle, position + 1);
-        }
-        return position;
-      };
-      focus.forEach((phrase, blankIndex) => {
-        const needle = String(phrase || '').trim();
-        if (!needle || !targets[blankIndex]) return;
-        const lowerNeedle = needle.toLocaleLowerCase('vi');
-        let first = findAvailableTranslationFocus(lowerNeedle, nextSearchOffset);
-        if (first < 0) first = findAvailableTranslationFocus(lowerNeedle, 0);
-        if (first < 0) return;
-        located.push({ start:first, end:first+needle.length, blankIndex });
-        nextSearchOffset = first + needle.length;
-      });
-      located.sort((a,b) => a.start - b.start);
-      let translationOffset = 0;
-      located.forEach(({start,end,blankIndex}) => {
-        if (start > translationOffset) translation.append(document.createTextNode(viText.slice(translationOffset,start)));
-        const meaning = button(viText.slice(start,end),'ldd-vi-cloze-focus');
-        meaning.title = 'Giải thích nghĩa tiếng Việt theo ngữ cảnh (không lộ đáp án tiếng Anh)';
-        meaning.setAttribute('aria-label','Giải thích nghĩa: ' + viText.slice(start,end));
-        meaning.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          if (window.LDDTextActions?.explainVietnamese) {
-            window.LDDTextActions.explainVietnamese(viText.slice(start,end), viText);
+      const renderVietnameseTranslation = sourceCue => {
+        translation.replaceChildren();
+        const viText = String(sourceCue?.translation_vi || '').trim();
+        translation.hidden = !viText || !showVietnameseTranslation;
+        const focus = Array.isArray(sourceCue?.translation_focus) ? sourceCue.translation_focus :
+          (typeof sourceCue?.translation_focus === 'string' ? [sourceCue.translation_focus] : []);
+        const targets = blanksIn(sourceCue?.text);
+        const located = [];
+        const lowerViText = viText.toLocaleLowerCase('vi');
+        let nextSearchOffset = 0;
+        const findAvailableTranslationFocus = (needle, fromIndex) => {
+          let position = lowerViText.indexOf(needle, fromIndex);
+          while (position >= 0 && located.some(other =>
+            position < other.end && position + needle.length > other.start
+          )) {
+            position = lowerViText.indexOf(needle, position + 1);
           }
+          return position;
+        };
+        focus.forEach((phrase, blankIndex) => {
+          const needle = String(phrase || '').trim();
+          if (!needle || !targets[blankIndex]) return;
+          const lowerNeedle = needle.toLocaleLowerCase('vi');
+          let first = findAvailableTranslationFocus(lowerNeedle, nextSearchOffset);
+          if (first < 0) first = findAvailableTranslationFocus(lowerNeedle, 0);
+          if (first < 0) return;
+          located.push({ start:first, end:first+needle.length, blankIndex });
+          nextSearchOffset = first + needle.length;
         });
-        translation.append(meaning);
-        translationOffset = end;
-      });
-      translation.append(document.createTextNode(viText.slice(translationOffset)));
+        located.sort((a,b) => a.start - b.start);
+        let translationOffset = 0;
+        located.forEach(({start,end}) => {
+          if (start > translationOffset)
+            translation.append(document.createTextNode(viText.slice(translationOffset,start)));
+          const meaning = button(viText.slice(start,end),'ldd-vi-cloze-focus');
+          meaning.title = 'Giải thích nghĩa tiếng Việt theo ngữ cảnh (không lộ đáp án tiếng Anh)';
+          meaning.setAttribute('aria-label','Giải thích nghĩa: ' + viText.slice(start,end));
+          meaning.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (window.LDDTextActions?.explainVietnamese) {
+              window.LDDTextActions.explainVietnamese(viText.slice(start,end), viText);
+            }
+          });
+          translation.append(meaning);
+          translationOffset = end;
+        });
+        translation.append(document.createTextNode(viText.slice(translationOffset)));
+      };
+      renderVietnameseTranslation(cue);
 
       for (const field of inputs) {
         const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');
