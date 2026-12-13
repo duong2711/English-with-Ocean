@@ -566,13 +566,8 @@
 }
 
 
-/* Desktop mascot is anchored at the bottom edge of the outer OCI card. */
+/* Desktop mascot participates in text flow: the reserved float box prevents overlap. */
 @media (min-width: 768px) {
-  #tab-trang-chu .ldd-oci-welcome {
-    position: relative !important;
-    box-sizing: border-box !important;
-    min-height: 198px !important;
-  }
   #tab-trang-chu .ldd-oci-preview-content {
     position: static !important;
     min-height: 152px !important;
@@ -586,20 +581,17 @@
     overflow: visible !important;
   }
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
-    position: absolute !important;
-    top: auto !important;
-    right: 8px !important;
-    bottom: 4px !important;
-    left: auto !important;
-    float: none !important;
+    position: static !important;
+    float: right !important;
     display: block !important;
     width: 33% !important;
     max-width: 145px !important;
     height: 122px !important;
     max-height: 122px !important;
-    margin: 0 !important;
+    margin: 42px 0 0 12px !important;
     object-fit: contain !important;
     object-position: right bottom !important;
+    shape-outside: margin-box !important;
     pointer-events: none !important;
     user-select: none !important;
   }
