@@ -9,7 +9,7 @@ const todayCss = fs.readFileSync(path.join(root, 'ldd-ui-today.css'), 'utf8');
 const discoveryCss = fs.readFileSync(path.join(root, 'ldd-home-discovery-single-card.css'), 'utf8');
 const mascot = fs.readFileSync(path.join(root, 'ldd-mascot-oci.js'), 'utf8');
 const mascotCss = fs.readFileSync(path.join(root, 'ldd-mascot-oci.css'), 'utf8');
-const profile = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
+const profile = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');\nconst identitySync = fs.readFileSync(path.join(root, 'ldd-leaderboard-identity-sync.js'), 'utf8');
 const homeLoader = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
 const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -100,6 +100,18 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.ok(avatarSyncStart >= 0 && avatarSyncEnd > avatarSyncStart);
   assert.match(profile.slice(avatarSyncStart, avatarSyncEnd), /document\.dispatchEvent\(new CustomEvent\('ldd:today-refresh'\)\)/);
   assert.match(today, /addEventListener\('ldd:today-refresh'/);
+});
+
+test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
+  assert.match(html, /ldd-leaderboard-identity-sync\\.js\\?v=20261214-rank-profile-sync1/);
+  assert.match(identitySync, /\\/auth\\/v1\\/user/);
+  assert.match(identitySync, /\\/rest\\/v1\\/diligence_scores/);
+  assert.match(identitySync, /user_id=eq\\./);
+  assert.match(identitySync, /excluded=eq\\.false/);
+  assert.match(identitySync, /method: 'PATCH'/);
+  assert.match(identitySync, /display_name: displayName/);
+  assert.match(identitySync, /avatar_url: avatarUrl/);
+  assert.match(identitySync, /new CustomEvent\\('ldd:today-refresh'\\)/);
 });
 
 test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop and mobile sizes', () => {
