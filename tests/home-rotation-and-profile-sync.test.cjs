@@ -117,7 +117,7 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
-  assert.ok(html.includes('ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync1'));
+  assert.ok(html.includes('ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync2'));
   assert.ok(identitySync.includes('/auth/v1/user'));
   assert.ok(identitySync.includes('/rest/v1/diligence_scores'));
   assert.ok(identitySync.includes('user_id=eq.'));
@@ -127,6 +127,16 @@ test('Current profile display name and avatar are synchronized to the learner le
   assert.ok(identitySync.includes('avatar_url: avatarUrl'));
   assert.ok(identitySync.includes("window.getComputedStyle(account).display === 'none'"));
   assert.ok(identitySync.includes("new CustomEvent('ldd:today-refresh')"));
+  assert.ok(identitySync.includes("document.addEventListener('ldd:leaderboard-score-row-saved'"));
+  assert.ok(identitySync.includes('syncedUserId = null;'));
+});
+
+
+test('Profile leaderboard always shows an image avatar and falls back to the LDD default before initials', () => {
+  assert.ok(profile.includes("const avatarSource = String(r.avatar_url || '').trim() || 'assets/shop/avatars/avatar-study.svg'"));
+  assert.ok(profile.includes("img.dataset.lddFallbackAttempted !== '1'"));
+  assert.ok(profile.includes("document.dispatchEvent(new CustomEvent('ldd:leaderboard-score-row-saved'))"));
+  assert.ok(html.includes('scriptphonetics.js?v=20261214-leaderboard-avatar-refresh2'));
 });
 
 test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop and mobile sizes', () => {
@@ -139,11 +149,11 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-natural-ratio1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-landscape-image-visible1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-landscape-image-visible1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-leaderboard-identity2/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-leaderboard-identity2/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-landscape-image-visible1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-leaderboard-identity2/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
