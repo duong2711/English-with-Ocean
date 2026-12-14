@@ -267,7 +267,7 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /max-width:none!important;max-height:none!important/);
   assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[\s\S]*?width:100%!important;height:100%!important;[\s\S]*?max-width:none!important;max-height:none!important;/);
   assert.ok(html.includes('ldd-shop.css?v=20261214-profile-avatar-match-shop1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-same-frame1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261214-profile-avatar-match-shop1'));
 });
 
 
@@ -280,6 +280,7 @@ test('Account, profile and leaderboard avatars match the full-image fit of the r
   assert.match(timersCss, /\.ldd-home-rank-avatar img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(timersCss, /\.ldd-home-rank-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.match(timersCss, /#profile-modal \.leaderboard-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
+  assert.match(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)[\s\S]*?overlay\.style\.setProperty\('height', 'auto', 'important'\)/);
   assert.match(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay\s*\{[\s\S]*?top:50%!important;[\s\S]*?height:auto!important;[\s\S]*?translate:0 -50%/);
   assert.ok(html.includes('ldd-shop.css?v=20261214-profile-avatar-match-shop1'));
   assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1'));
