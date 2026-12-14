@@ -283,7 +283,7 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, item\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
-  assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-alignment-unified1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-frame-center-v2'));
   assert.ok(html.includes('ldd-shop.js?v=20261215-avatar-alignment-unified1'));
 });
 
@@ -301,6 +301,6 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.doesNotMatch(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)/);
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
-  assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-alignment-unified1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-frame-center-v2'));
   assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1'));
 });
