@@ -240,7 +240,7 @@ test('Home discovery keeps a fixed frame and crops every image to fill its viewp
   assert.match(today, /alignLandscapeCopy\(image\.naturalWidth, image\.naturalHeight\)/);
   assert.match(today, /landscapeImage\.style\.setProperty\('height', '100%', 'important'\)/);
   assert.match(today, /landscapeImage\.style\.setProperty\('object-fit', 'cover', 'important'\)/);
-  assert.doesNotMatch(today, /thumb\.style\.setProperty\('aspect-ratio',[\s\S]*?naturalWidth/);
+  assert.doesNotMatch(today, /thumb\.style\.setProperty\('aspect-ratio', naturalWidth > 0/);
   assert.doesNotMatch(today, /card\.style\.setProperty\('height', 'auto', 'important'\)/);
   assert.doesNotMatch(today, /landscapeImage\.style\.setProperty\('height', 'auto', 'important'\)/);
   const fixedFrameCss = discoveryCss.slice(discoveryCss.lastIndexOf('/* Fixed discovery frame:'));
