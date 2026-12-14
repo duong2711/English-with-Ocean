@@ -873,6 +873,10 @@
         const thumb = document.createElement('span');
         thumb.className = 'ldd-home-discovery-thumb ldd-home-discovery-thumb-' + kind;
         thumb.setAttribute('aria-hidden', 'true');
+        // Square artwork defaults to the compact portrait layout. A loaded image
+        // switches to the landscape layout only when its intrinsic width is larger.
+        open.classList.add('is-portrait');
+        card.classList.add('is-portrait');
         if (item.thumbnail) {
             const image = document.createElement('img');
             image.src = item.thumbnail;
@@ -880,8 +884,19 @@
             image.loading = 'eager';
             image.decoding = 'async';
             image.referrerPolicy = 'no-referrer';
+            const applyImageOrientation = function () {
+                if (!image.naturalWidth || !image.naturalHeight) return;
+                const landscape = image.naturalWidth > image.naturalHeight;
+                open.classList.toggle('is-landscape', landscape);
+                open.classList.toggle('is-portrait', !landscape);
+                card.classList.toggle('is-landscape', landscape);
+                card.classList.toggle('is-portrait', !landscape);
+            };
+            image.addEventListener('load', applyImageOrientation, { once: true });
             image.addEventListener('error', function () {
                 image.remove();
+                open.classList.remove('is-landscape', 'is-portrait');
+                card.classList.remove('is-landscape', 'is-portrait');
                 thumb.classList.add('is-fallback');
                 const icon = document.createElement('span');
                 icon.className = 'ldd-home-discovery-thumb-icon';
@@ -889,6 +904,9 @@
                 thumb.appendChild(icon);
             }, { once: true });
             thumb.appendChild(image);
+            // Also handle images served from cache, for which the load event may
+            // have fired before this card was attached to the document.
+            if (image.complete && image.naturalWidth && image.naturalHeight) applyImageOrientation();
         } else {
             const icon = document.createElement('span');
             icon.className = 'ldd-home-discovery-thumb-icon';
