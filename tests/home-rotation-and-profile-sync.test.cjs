@@ -16,6 +16,8 @@ const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
+const styleCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
+const timersCss = fs.readFileSync(path.join(root, 'ldd-ui-timers.css'), 'utf8');
 
 test('Home discovery supports two-way swipe and a functional arrow, with no bottom dot navigation', () => {
   assert.match(today, /homeDiscoveryKinds = \['video', 'comic', 'game'\]/);
@@ -266,4 +268,15 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[\s\S]*?width:100%!important;height:100%!important;[\s\S]*?max-width:none!important;max-height:none!important;/);
   assert.ok(html.includes('ldd-shop.css?v=20261214-shop-avatar-same-frame1-dk1'));
   assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-same-frame1'));
+});
+
+
+test('Account, profile and leaderboard avatars match the full-image fit of the reward-shop demo', () => {
+  assert.match(shopCss, /\\.ldd-shop-avatar-art img\\s*\\{[\\s\\S]*?object-fit:contain!important/);
+  assert.match(styleCss, /\\.account-avatar img\\s*\\{[^}]*object-fit:\\s*contain/);
+  assert.match(styleCss, /\\.profile-avatar-preview img\\s*\\{[^}]*object-fit:\\s*contain/);
+  assert.match(styleCss, /\\.leaderboard-avatar-img\\s*\\{[^}]*object-fit:\\s*contain/);
+  assert.match(timersCss, /\\.ldd-home-rank-avatar img\\s*\\{[^}]*object-fit:\\s*contain/);
+  assert.match(timersCss, /\\.ldd-home-rank-avatar \\.ldd-shop-board-avatar-overlay\\s*\\{[\\s\\S]*?object-fit:\\s*contain/);
+  assert.match(timersCss, /#profile-modal \\.leaderboard-avatar \\.ldd-shop-board-avatar-overlay\\s*\\{[\\s\\S]*?object-fit:\\s*contain/);
 });
