@@ -80,10 +80,14 @@
       'filter:brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%);';
   }
 
-  function applyImageAdjustments(image, value) {
+  function applyImageAdjustments(image, value, options) {
     if (!image) return;
     const a = normaliseImageAdjustments(value);
-    image.style.setProperty('object-fit', a.fit, 'important');
+    // Equipped avatars sit inside small circular account/profile hosts. Always
+    // contain the source artwork there; a saved "cover" fit can otherwise cut
+    // off the left/right edges even though the shop artwork preview is complete.
+    const fit = options && options.preserveFullArtwork ? 'contain' : a.fit;
+    image.style.setProperty('object-fit', fit, 'important');
     image.style.setProperty('object-position', 'center center', 'important');
     image.style.transformOrigin = 'center center';
     image.style.transform = 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
@@ -261,7 +265,7 @@
           }
           if (baseImage) baseImage.style.visibility = 'hidden';
           if (fallback) fallback.hidden = true;
-          applyImageAdjustments(overlay, look.avatar);
+          applyImageAdjustments(overlay, look.avatar, { preserveFullArtwork: true });
           overlay.onerror = function () {
             overlay.remove();
             avatar.classList.remove('ldd-shop-board-avatar-host');
@@ -372,7 +376,7 @@
       host.appendChild(overlay);
     }
     const url = item.asset_url || '';
-    applyImageAdjustments(overlay, item);
+    applyImageAdjustments(overlay, item, { preserveFullArtwork: true });
     overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
     overlay.onerror = function () {
       overlay.remove();
