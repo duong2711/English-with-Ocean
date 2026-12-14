@@ -52,5 +52,5 @@ test('MP4 player stays inside LDD and explains media load failures in place', ()
 test('UI loader requests cache-busted comic and film player assets', () => {
   assert.match(loader, /ldd-entertainment\.js\?v=20261205-entertainment-root-fix1/);
   assert.match(loader, /ldd-film-cloze\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
-  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261214-game-covers-clean-fit2'));
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261214-discovery-aspect-layout2'));
 });
