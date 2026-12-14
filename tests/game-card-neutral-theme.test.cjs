@@ -48,7 +48,7 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 });
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
-  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-discovery-zoom1'));
+  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-fullbleed1'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v=20261214-discovery-aspect-layout2-dk1'));
 });
 
@@ -74,6 +74,16 @@ test('game card icon spans are empty in static and dynamically created cards', (
   assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261214-iconless1'));
 });
 
+
+test('game library cover art fills the whole fixed card and keeps its title readable at the bottom', () => {
+  const fullBleedStart = css.indexOf('Full-bleed game artwork: keep the tile geometry');
+  assert.ok(fullBleedStart >= 0, 'Full-bleed game artwork layer is present');
+  const fullBleed = css.slice(fullBleedStart);
+  assert.match(fullBleed, /\.folder-card > span:first-child\s*\{[^}]*position:absolute!important;[^}]*inset:0!important;[^}]*width:100%!important;[^}]*height:100%!important;/s);
+  assert.match(fullBleed, /\.folder-card > span:last-child\s*\{[^}]*position:absolute!important;[^}]*bottom:0!important;[^}]*linear-gradient\(180deg,transparent/s);
+  assert.match(fullBleed, /\.folder-card strong\s*\{[^}]*color:#fff!important;/s);
+  assert.match(fullBleed, /@media\(max-width:540px\)/);
+});
 
 test('homepage discovery game thumbnails crop embedded side whitespace without resizing the frame', () => {
   assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game\s*\{[^}]*overflow:hidden!important/s);
