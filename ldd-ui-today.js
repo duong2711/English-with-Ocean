@@ -976,8 +976,8 @@
             if (landscapeImage) {
                 landscapeImage.style.setProperty('display', 'block', 'important');
                 landscapeImage.style.setProperty('width', '100%', 'important');
-                landscapeImage.style.setProperty('height', '100%', 'important');
-                landscapeImage.style.setProperty('object-fit', 'cover', 'important');
+                landscapeImage.style.setProperty('height', 'auto', 'important');
+                landscapeImage.style.setProperty('object-fit', 'contain', 'important');
                 landscapeImage.style.setProperty('object-position', 'center center', 'important');
             }
             copy.style.setProperty('flex', '0 0 auto', 'important');
