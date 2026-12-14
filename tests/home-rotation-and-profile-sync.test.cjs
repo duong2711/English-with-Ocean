@@ -111,9 +111,9 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.match(homeLoader, /ldd-ui-today\\.js\\?v=20261214-[a-z0-9-]+/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\\.js\\?v=20261214-[a-z0-9-]+/);
-  assert.match(html, /ldd-ui-upgrade\\.js\\?v=20261214-[a-z0-9-]+/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-[a-z0-9-]+/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-[a-z0-9-]+/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-[a-z0-9-]+/);
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
