@@ -617,6 +617,24 @@
   pointer-events:none!important;
   background:transparent!important;
 }
+
+/* Profile preview: match the shop-card artwork's native portrait ratio.
+   Keep the existing circular 88px/66px host unchanged; let the GIF fill its
+   width at its natural aspect ratio and center it vertically inside the clip. */
+#profile-modal .profile-avatar-preview > .ldd-shop-avatar-overlay {
+  inset:auto 0!important;
+  top:50%!important;
+  left:0!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:none!important;
+  max-height:none!important;
+  translate:0 -50%;
+  object-fit:contain!important;
+  object-position:center center!important;
+}
 @keyframes lddShopNeonPulse {0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes lddShopRainbowGlow {0%,100%{box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 10px rgba(178,132,255,.16)}50%{box-shadow:0 0 0 2px rgba(255,150,196,.2),0 0 16px rgba(105,201,255,.23)}}
 
