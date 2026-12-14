@@ -257,7 +257,8 @@ test('Home discovery keeps a fixed frame and crops every image to fill its viewp
 test('Equipped avatar always contains the full artwork on account and leaderboard surfaces', () => {
   assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
-  assert.match(shop, /const fit = options && options\.preserveFullArtwork \? 'contain' : a\.fit/);
+  assert.match(shop, /const preserveFullArtwork = !!\(options && options\.preserveFullArtwork\)/);
+  assert.match(shop, /image\.style\.transform = preserveFullArtwork[\s\S]*?'none'/);
   assert.match(shop, /applyImageAdjustments\(overlay, item, \{ preserveFullArtwork: true \}\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar, \{ preserveFullArtwork: true \}\)/);
   assert.match(shop, /image\.style\.setProperty\('object-position', 'center center', 'important'\)/);
