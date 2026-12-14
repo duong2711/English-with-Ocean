@@ -241,7 +241,8 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
 .ldd-home-rank-avatar img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center center;
 }
 
 .ldd-home-rank-name {
@@ -350,7 +351,8 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center center;
     border-radius: inherit;
     pointer-events: none;
     background: transparent;
@@ -409,7 +411,8 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    object-position: center center;
     border-radius: inherit;
     pointer-events: none;
     background: transparent;
