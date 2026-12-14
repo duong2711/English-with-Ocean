@@ -14,6 +14,8 @@ const identitySync = fs.readFileSync(path.join(root, 'ldd-leaderboard-identity-s
 const homeLoader = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
 const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
+const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 
 test('Home discovery supports two-way swipe and a functional arrow, with no bottom dot navigation', () => {
   assert.match(today, /homeDiscoveryKinds = \['video', 'comic', 'game'\]/);
@@ -250,4 +252,13 @@ test('Home discovery keeps a fixed frame and crops every image to fill its viewp
   assert.match(fixedFrameCss, /\.ldd-home-discovery-card,[\s\S]*?height: 218px !important;[\s\S]*?max-height: 218px !important/);
   assert.match(fixedFrameCss, /@media \(max-width: 1023px\)[\s\S]*?height: 184px !important;[\s\S]*?max-height: 184px !important/);
   assert.match(fixedFrameCss, /object-fit: cover !important/);
+});
+
+test('Equipped avatar preserves the full artwork just like its shop preview', () => {
+  assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
+  assert.match(shop, /image\.style\.setProperty\('object-fit', a\.fit, 'important'\)/);
+  assert.match(shop, /image\.style\.setProperty\('object-position', 'center center', 'important'\)/);
+  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-admin1-avatar-fit1-dk1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-admin1-avatar-fit1'));
 });
