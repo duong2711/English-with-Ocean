@@ -414,3 +414,30 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landsc
   box-sizing: border-box !important;
   padding: 0 9px 9px !important;
 }
+
+
+/* Full-bleed landscape image: inline JS also clears padding on the rendered nodes. */
+#tab-trang-chu .ldd-home-discovery-card.is-landscape,
+#tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb {
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open {
+  border: 0 !important;
+}
+
+/* The arrow remains stationary on hover and press; only its colors may change. */
+#tab-trang-chu .ldd-home-discovery-slide > .ldd-home-discovery-arrow:hover,
+#tab-trang-chu .ldd-home-discovery-slide > .ldd-home-discovery-arrow:active,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-slide > .ldd-home-discovery-arrow:hover,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-slide > .ldd-home-discovery-arrow:active {
+  transform: none !important;
+  transition: background .18s ease, border-color .18s ease, box-shadow .18s ease !important;
+}
