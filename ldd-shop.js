@@ -996,7 +996,7 @@
     if (!item) return;
     if (action === 'delete') {
       const confirmed = window.confirm(
-        'Xóa vĩnh viễn vật phẩm "' + item.name + '"?\n\nThao tác này sẽ thu hồi vật phẩm khỏi kho của tất cả học viên, tháo trang bị đang dùng và xóa toàn bộ lịch sử mua liên quan. Điểm đã tiêu sẽ không được hoàn lại. Không thể khôi phục.'
+        'Xóa vĩnh viễn vật phẩm \"' + item.name + '\"?\\n\\nTất cả học viên sẽ mất quyền sở hữu và trang bị vật phẩm này. Lịch sử giao dịch vẫn được giữ để bảo toàn số điểm đã tiêu; không hoàn lại điểm. Không thể khôi phục.'
       );
       if (!confirmed) return;
     }
@@ -1023,7 +1023,7 @@
         leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
         applyEquipped();
         document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
-        notify('Đã xóa vĩnh viễn vật phẩm "' + item.name + '", gồm kho sở hữu và lịch sử mua liên quan.');
+        notify('Đã xóa vật phẩm "' + item.name + '", thu hồi khỏi kho và tháo trang bị. Lịch sử chi điểm vẫn được giữ.');
       } else {
         state.catalog = state.catalog.map(row => row.item_id === itemId
           ? Object.assign({}, row, { is_active: action === 'restore' })
