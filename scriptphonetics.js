@@ -8198,7 +8198,9 @@ function toggleCompletion(symbolElement) {
         function refreshMyVocabRenderedProgress() {
             if (!myVocabListEl || myVocabRenderedForUser !== (currentUserId || null)) return;
             const pronunciationByWord = new Map();
+            const rowById = new Map();
             myVocabList.forEach(entry => {
+                rowById.set(String(entry.id), entry);
                 const norm = normalizeWord(entry.word_norm || entry.word);
                 if (!norm || pronunciationByWord.has(norm)) return;
                 const score = savedPronunciationScore(vocabWordProgressMap[String(entry.id)]);
@@ -8207,7 +8209,7 @@ function toggleCompletion(symbolElement) {
 
             myVocabListEl.querySelectorAll('.myvocab-item[data-vocab-id]').forEach(card => {
                 const id = String(card.dataset.vocabId || '');
-                const row = myVocabList.find(entry => String(entry.id) === id);
+                const row = rowById.get(id);
                 if (!row) return;
                 const learned = isVocabWordLearned(id);
                 card.classList.toggle('myvocab-item-learned', learned);
