@@ -26,6 +26,8 @@
     loading: false,
     loadedUser: null,
     previewSkin: null,
+    editingImageItemId: null,
+    imageAdjustmentsDraft: null,
     toastTimer: null,
     request: 0
   };
@@ -48,14 +50,57 @@
     });
   }
 
+  const DEFAULT_IMAGE_ADJUSTMENTS = Object.freeze({
+    fit: 'contain', scale: 1, x: 0, y: 0,
+    brightness: 100, contrast: 100, saturation: 100, rotation: 0
+  });
+
+  function normaliseImageAdjustments(value) {
+    const source = value && value.image_adjustments ? value.image_adjustments : (value || {});
+    const number = function (key, fallback, min, max) {
+      const parsed = Number(source[key]);
+      return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+    };
+    return {
+      fit: source.fit === 'cover' ? 'cover' : 'contain',
+      scale: number('scale', 1, 1, 3),
+      x: number('x', 0, -50, 50),
+      y: number('y', 0, -50, 50),
+      brightness: number('brightness', 100, 50, 150),
+      contrast: number('contrast', 100, 50, 150),
+      saturation: number('saturation', 100, 0, 200),
+      rotation: number('rotation', 0, -180, 180)
+    };
+  }
+
+  function imageAdjustmentStyle(value) {
+    const a = normaliseImageAdjustments(value);
+    return 'object-fit:' + a.fit + ';transform-origin:center center;' +
+      'transform:translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg);' +
+      'filter:brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%);';
+  }
+
+  function applyImageAdjustments(image, value) {
+    if (!image) return;
+    const a = normaliseImageAdjustments(value);
+    image.style.objectFit = a.fit;
+    image.style.transformOrigin = 'center center';
+    image.style.transform = 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
+    image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
+  }
+
   function isShopAdmin() {
     const session = readSession();
     return !!(session && session.user && session.user.id === SHOP_ADMIN_UID && !isImpersonating());
   }
 
   function updateAdminPanel() {
+    const admin = isShopAdmin();
     const panel = $('ldd-shop-admin-panel');
-    if (panel) panel.hidden = !isShopAdmin();
+    if (panel) panel.hidden = !admin;
+    const hiddenCategory = $('ldd-shop-hidden-category');
+    if (hiddenCategory) hiddenCategory.hidden = !admin;
+    if (!admin && state.category === 'hidden') state.category = 'all';
   }
 
   function readSession() {
@@ -215,6 +260,7 @@
           }
           if (baseImage) baseImage.style.visibility = 'hidden';
           if (fallback) fallback.hidden = true;
+          applyImageAdjustments(overlay, look.avatar);
           overlay.onerror = function () {
             overlay.remove();
             avatar.classList.remove('ldd-shop-board-avatar-host');
@@ -260,7 +306,7 @@
       if (!itemIds.length) return {};
 
       const catalogRows = await api(
-        '/rest/v1/shop_catalog?select=item_id,category,asset_url,frame_key&is_active=eq.true&item_id=in.(' + itemIds.join(',') + ')',
+        '/rest/v1/shop_catalog?select=item_id,category,asset_url,frame_key,image_adjustments&item_id=in.(' + itemIds.join(',') + ')',
         { method: 'GET' }
       );
       const catalog = new Map((Array.isArray(catalogRows) ? catalogRows : []).map(item => [item.item_id, item]));
@@ -271,7 +317,11 @@
         const userId = String(entry.user_id || '');
         if (!result[userId]) result[userId] = {};
         if (entry.slot_key === 'animated_avatar' && item.category === 'animated_avatar' && item.asset_url) {
-          result[userId].avatar = { item_id: item.item_id, asset_url: item.asset_url };
+          result[userId].avatar = {
+            item_id: item.item_id,
+            asset_url: item.asset_url,
+            image_adjustments: item.image_adjustments
+          };
         }
         if (entry.slot_key === 'name_frame' && item.category === 'name_frame' && item.frame_key) {
           result[userId].frame_key = item.frame_key;
@@ -321,6 +371,7 @@
       host.appendChild(overlay);
     }
     const url = item.asset_url || '';
+    applyImageAdjustments(overlay, item);
     overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
     overlay.onerror = function () {
       overlay.remove();
@@ -494,6 +545,7 @@
             '<button type="button" class="ldd-shop-category" data-category="animated_avatar" aria-pressed="false">✨ Avatar động</button>' +
             '<button type="button" class="ldd-shop-category" data-category="name_frame" aria-pressed="false">💫 Khung account</button>' +
             '<button type="button" class="ldd-shop-category" data-category="inventory" aria-pressed="false">🎒 Kho đồ</button>' +
+            '<button type="button" class="ldd-shop-category" id="ldd-shop-hidden-category" data-category="hidden" aria-pressed="false" hidden>🙈 Đã ẩn</button>' +
           '</div>' +
           '<span class="ldd-shop-sort" id="ldd-shop-count">Đang tải vật phẩm…</span>' +
         '</div>' +
@@ -519,8 +571,61 @@
       else if (kind === 'equip') equip(itemId, action);
       else if (kind === 'unequip') unequip(itemId, action);
       else if (kind === 'save-price') savePrice(itemId, action);
+      else if (kind === 'edit-image') {
+        if (!isShopAdmin()) return;
+        const item = currentItem(itemId);
+        state.editingImageItemId = itemId;
+        state.imageAdjustmentsDraft = normaliseImageAdjustments(item);
+        render();
+      }
+      else if (kind === 'close-image-editor') {
+        state.editingImageItemId = null;
+        state.imageAdjustmentsDraft = null;
+        render();
+      }
+      else if (kind === 'reset-image-adjustments') {
+        state.imageAdjustmentsDraft = Object.assign({}, DEFAULT_IMAGE_ADJUSTMENTS);
+        render();
+      }
+      else if (kind === 'save-image-adjustments') saveImageAdjustments(itemId, action);
+      else if (kind === 'hide-item') manageItem(itemId, 'hide', action);
+      else if (kind === 'restore-item') manageItem(itemId, 'restore', action);
+      else if (kind === 'delete-item') manageItem(itemId, 'delete', action);
       else if (kind === 'exit-preview') exitPreview();
       else if (kind === 'view-profile-points') openProfilePoints();
+    });
+
+    function updateImageDraftFromControl(control) {
+      if (!control || !isShopAdmin()) return;
+      const itemId = control.dataset.itemId;
+      const key = control.dataset.imageAdjust;
+      const item = currentItem(itemId);
+      if (!item || !key) return;
+      if (state.editingImageItemId !== itemId || !state.imageAdjustmentsDraft) {
+        state.editingImageItemId = itemId;
+        state.imageAdjustmentsDraft = normaliseImageAdjustments(item);
+      }
+      let value = control.value;
+      if (key === 'scale') value = Number(value) / 100;
+      else if (key !== 'fit') value = Number(value);
+      state.imageAdjustmentsDraft[key] = value;
+      const card = control.closest('.ldd-shop-card');
+      const preview = card && card.querySelector('[data-shop-image-preview]');
+      applyImageAdjustments(preview, state.imageAdjustmentsDraft);
+      const output = card && card.querySelector('[data-adjust-value="' + key + '"]');
+      if (output) {
+        output.textContent = key === 'scale' ? Math.round(Number(value) * 100) + '%' :
+          (key === 'rotation' ? value + '°' : (key === 'x' || key === 'y' ? value + '%' : value + '%'));
+      }
+    }
+
+    tab.addEventListener('input', function (event) {
+      const control = event.target.closest('[data-image-adjust]');
+      if (control) updateImageDraftFromControl(control);
+    });
+    tab.addEventListener('change', function (event) {
+      const control = event.target.closest('[data-image-adjust]');
+      if (control) updateImageDraftFromControl(control);
     });
     return tab;
   }
@@ -606,7 +711,7 @@
     if (item.category === 'animated_avatar') {
       const rawUrl = String(item.asset_url || '').trim();
       const url = /^https:\/\//i.test(rawUrl) ? rawUrl : (rawUrl ? '/' + rawUrl.replace(/^\/+/, '') : '');
-      return '<div class="ldd-shop-avatar-art">' + (url ? '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" decoding="async">' : '<span>✨</span>') + '</div>';
+      return '<div class="ldd-shop-avatar-art">' + (url ? '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" style="' + escapeHtml(imageAdjustmentStyle(item)) + '" loading="lazy" decoding="async">' : '<span>✨</span>') + '</div>';
     }
     const key = item.frame_key || '';
     return '<div class="ldd-shop-frame-art"><div class="ldd-shop-frame-demo ' + escapeHtml(key) + '">' +
@@ -618,6 +723,52 @@
 
   function categoryTitle(category) {
     return ({web_skin:'Web Skin',animated_avatar:'Avatar động',name_frame:'Khung viền tên'})[category] || '';
+  }
+
+  function makeImageEditor(item) {
+    const a = state.imageAdjustmentsDraft && state.editingImageItemId === item.item_id
+      ? normaliseImageAdjustments(state.imageAdjustmentsDraft)
+      : normaliseImageAdjustments(item);
+    const rawUrl = String(item.asset_url || '').trim();
+    const url = /^https:\/\//i.test(rawUrl) ? rawUrl : (rawUrl ? '/' + rawUrl.replace(/^\/+/, '') : '');
+    if (!url) return '';
+
+    function range(key, label, min, max, step, value, suffix) {
+      const shown = key === 'scale' ? Math.round(Number(value) * 100) : value;
+      return '<label class="ldd-shop-adjust-control"><span>' + label +
+        '<output data-adjust-value="' + key + '">' + shown + suffix + '</output></span>' +
+        '<input type="range" min="' + min + '" max="' + max + '" step="' + step +
+        '" value="' + (key === 'scale' ? Math.round(a.scale * 100) : value) +
+        '" data-image-adjust="' + key + '" data-item-id="' + escapeHtml(item.item_id) + '"></label>';
+    }
+
+    return '<section class="ldd-shop-image-editor" aria-label="Chỉnh ảnh và GIF">' +
+      '<div class="ldd-shop-image-editor-heading"><strong>Crop & Adjust ảnh/GIF</strong>' +
+        '<span>Ảnh gốc không bị thay đổi · GIF vẫn chuyển động</span></div>' +
+      '<div class="ldd-shop-image-editor-layout">' +
+        '<div class="ldd-shop-image-editor-preview-wrap"><div class="ldd-shop-image-editor-preview">' +
+          '<img data-shop-image-preview src="' + escapeHtml(url) + '" alt="Xem trước ' + escapeHtml(item.name) +
+          '" style="' + escapeHtml(imageAdjustmentStyle(a)) + '">' +
+        '</div><small>Xem trước khung avatar</small></div>' +
+        '<div class="ldd-shop-image-editor-controls">' +
+          '<label class="ldd-shop-adjust-control"><span>Cách cắt khung</span>' +
+            '<select data-image-adjust="fit" data-item-id="' + escapeHtml(item.item_id) + '">' +
+              '<option value="contain"' + (a.fit === 'contain' ? ' selected' : '') + '>Hiện toàn bộ ảnh</option>' +
+              '<option value="cover"' + (a.fit === 'cover' ? ' selected' : '') + '>Lấp đầy khung (crop)</option>' +
+            '</select></label>' +
+          range('scale', 'Thu phóng / Crop', 100, 300, 1, a.scale, '%') +
+          range('x', 'Dịch ngang', -50, 50, 1, a.x, '%') +
+          range('y', 'Dịch dọc', -50, 50, 1, a.y, '%') +
+          range('brightness', 'Độ sáng', 50, 150, 1, a.brightness, '%') +
+          range('contrast', 'Tương phản', 50, 150, 1, a.contrast, '%') +
+          range('saturation', 'Bão hòa màu', 0, 200, 1, a.saturation, '%') +
+          range('rotation', 'Xoay', -180, 180, 1, a.rotation, '°') +
+        '</div></div>' +
+      '<div class="ldd-shop-image-editor-actions">' +
+        '<button type="button" class="ldd-shop-btn subtle" data-shop-action="reset-image-adjustments" data-item-id="' + escapeHtml(item.item_id) + '">Đặt lại</button>' +
+        '<button type="button" class="ldd-shop-btn subtle" data-shop-action="close-image-editor" data-item-id="' + escapeHtml(item.item_id) + '">Đóng</button>' +
+        '<button type="button" class="ldd-shop-btn primary" data-shop-action="save-image-adjustments" data-item-id="' + escapeHtml(item.item_id) + '">Lưu chỉnh sửa</button>' +
+      '</div></section>';
   }
 
   function makeCard(item) {
@@ -641,20 +792,36 @@
     const desc = escapeHtml(item.description || '');
     const rawPrice = Number(item.price || 0);
     const price = rawPrice.toLocaleString('vi-VN');
-    const priceDisplay = isShopAdmin() ?
+    const priceDisplay = isShopAdmin() && item.is_active === true ?
       '<div class="ldd-shop-price-control">' +
         '<label class="ldd-shop-admin-price-inline"><span>Giá bán</span><input type="number" min="1" max="5000" step="1" value="' + rawPrice + '" data-shop-price-input aria-label="Giá mới của ' + title + '"></label>' +
         '<button type="button" class="ldd-shop-btn subtle ldd-shop-save-price" data-shop-action="save-price" data-item-id="' + escapeHtml(item.item_id) + '">Lưu giá</button>' +
       '</div>' :
-      '<strong class="ldd-shop-price">' + price + ' điểm</strong>';
-    return '<article class="ldd-shop-card' + (owned ? ' is-owned' : '') + '" data-item-id="' + escapeHtml(item.item_id) + '">' +
+      (isShopAdmin() && item.is_active !== true ? '<strong class="ldd-shop-admin-hidden-state">Đang ẩn khỏi cửa hàng</strong>' :
+        '<strong class="ldd-shop-price">' + price + ' điểm</strong>');
+
+    const adminControls = isShopAdmin() ?
+      '<div class="ldd-shop-admin-item-controls">' +
+        (item.asset_url ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-image" data-item-id="' + escapeHtml(item.item_id) + '">' +
+          (state.editingImageItemId === item.item_id ? 'Đang chỉnh ảnh/GIF' : 'Crop & Adjust') + '</button>' : '') +
+        '<button type="button" class="ldd-shop-btn subtle" data-shop-action="' + (item.is_active === true ? 'hide-item' : 'restore-item') +
+          '" data-item-id="' + escapeHtml(item.item_id) + '">' + (item.is_active === true ? 'Ẩn vật phẩm' : 'Hiện lại') + '</button>' +
+        '<button type="button" class="ldd-shop-btn danger" data-shop-action="delete-item" data-item-id="' + escapeHtml(item.item_id) + '">Xóa hẳn</button>' +
+      '</div>' : '';
+
+    const imageEditor = isShopAdmin() && state.editingImageItemId === item.item_id
+      ? makeImageEditor(item) : '';
+
+    return '<article class="ldd-shop-card' + (owned ? ' is-owned' : '') + (item.is_active === true ? '' : ' is-hidden') + '" data-item-id="' + escapeHtml(item.item_id) + '">' +
       '<div class="ldd-shop-card-art">' + renderArt(item) + '</div>' +
       '<div class="ldd-shop-card-body">' +
         '<div class="ldd-shop-card-topline"><span class="ldd-shop-rarity ' + escapeHtml(item.rarity || 'common') + '">' + rarityLabel(item.rarity) + '</span>' +
-        (owned ? '<span class="ldd-shop-owned-tag">Đã sở hữu</span>' : '') + '</div>' +
+        (owned ? '<span class="ldd-shop-owned-tag">Đã sở hữu</span>' : '') +
+        (item.is_active !== true ? '<span class="ldd-shop-hidden-tag">Đã ẩn</span>' : '') + '</div>' +
         '<h3 class="ldd-shop-card-title">' + title + '</h3>' +
         '<p class="ldd-shop-card-description">' + desc + '</p>' +
         '<div class="ldd-shop-card-footer">' + priceDisplay + '<div class="ldd-shop-actions">' + actions + '</div></div>' +
+        adminControls + imageEditor +
       '</div></article>';
   }
 
@@ -671,10 +838,15 @@
 
     // Active items are for sale. Inactive items are only loaded for users
     // who already own them (the catalog RLS policy enforces this).
-    let items = state.category === 'inventory'
-      ? state.catalog.filter(item => state.owned.has(item.item_id))
-      : state.catalog.filter(item => item.is_active === true);
-    if (state.category !== 'all' && state.category !== 'inventory') {
+    let items;
+    if (state.category === 'inventory') {
+      items = state.catalog.filter(item => state.owned.has(item.item_id));
+    } else if (state.category === 'hidden' && isShopAdmin()) {
+      items = state.catalog.filter(item => item.is_active !== true);
+    } else {
+      items = state.catalog.filter(item => item.is_active === true);
+    }
+    if (state.category !== 'all' && state.category !== 'inventory' && state.category !== 'hidden') {
       items = items.filter(item => item.category === state.category);
     }
 
@@ -683,11 +855,14 @@
       const totalOwned = state.owned.size;
       count.textContent = state.category === 'inventory'
         ? totalOwned + ' vật phẩm trong kho'
-        : items.length + ' vật phẩm đang mở bán';
+        : (state.category === 'hidden'
+          ? items.length + ' vật phẩm đang ẩn'
+          : items.length + ' vật phẩm đang mở bán');
     }
 
     if (!items.length) {
-      const text = state.category === 'inventory' ? 'Bạn chưa sở hữu vật phẩm nào.' : 'Danh mục này chưa có vật phẩm.';
+      const text = state.category === 'inventory' ? 'Bạn chưa sở hữu vật phẩm nào.' :
+        (state.category === 'hidden' ? 'Không có vật phẩm nào đang ẩn.' : 'Danh mục này chưa có vật phẩm.');
       grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">🎒</span><strong>Chưa có vật phẩm</strong><p>' + text + '</p></div>';
       return;
     }
@@ -731,6 +906,92 @@
       notify(mapError(error));
     } finally {
       if (button) { button.disabled = false; button.textContent = '＋ Thêm avatar vào shop'; }
+    }
+  }
+
+  async function manageItem(itemId, action, button) {
+    if (!isShopAdmin() || isImpersonating()) {
+      notify('Chỉ tài khoản quản trị mới được quản lý vật phẩm.');
+      return;
+    }
+    const item = currentItem(itemId);
+    if (!item) return;
+    if (action === 'delete') {
+      const confirmed = window.confirm(
+        'Xóa hẳn vật phẩm "' + item.name + '"?\n\nChỉ xóa được khi chưa có học viên sở hữu hoặc giao dịch mua. Nếu đã có người mua, hãy dùng chức năng Ẩn vật phẩm.'
+      );
+      if (!confirmed) return;
+    }
+    if (button) {
+      button.disabled = true;
+      button.textContent = action === 'delete' ? 'Đang xóa…' : (action === 'hide' ? 'Đang ẩn…' : 'Đang khôi phục…');
+    }
+    try {
+      await api('/rest/v1/rpc/shop_admin_manage_item', {
+        method: 'POST',
+        body: JSON.stringify({ p_item_id: itemId, p_action: action, p_adjustments: null })
+      });
+      if (action === 'delete') {
+        state.catalog = state.catalog.filter(row => row.item_id !== itemId);
+        if (state.editingImageItemId === itemId) {
+          state.editingImageItemId = null;
+          state.imageAdjustmentsDraft = null;
+        }
+        notify('Đã xóa vật phẩm "' + item.name + '".');
+      } else {
+        state.catalog = state.catalog.map(row => row.item_id === itemId
+          ? Object.assign({}, row, { is_active: action === 'restore' })
+          : row);
+        notify(action === 'hide'
+          ? 'Đã ẩn "' + item.name + '" khỏi cửa hàng. Học viên đã sở hữu vẫn giữ vật phẩm.'
+          : 'Đã đưa "' + item.name + '" trở lại cửa hàng.');
+      }
+      render();
+    } catch (error) {
+      notify(mapError(error));
+      if (button) {
+        button.disabled = false;
+        button.textContent = action === 'delete' ? 'Xóa hẳn' : (action === 'hide' ? 'Ẩn vật phẩm' : 'Hiện lại');
+      }
+    }
+  }
+
+  async function saveImageAdjustments(itemId, button) {
+    if (!isShopAdmin() || isImpersonating()) {
+      notify('Chỉ tài khoản quản trị mới được chỉnh ảnh/GIF.');
+      return;
+    }
+    const item = currentItem(itemId);
+    if (!item || !item.asset_url) {
+      notify('Vật phẩm này không có ảnh để chỉnh sửa.');
+      return;
+    }
+    const adjustments = normaliseImageAdjustments(state.imageAdjustmentsDraft || item);
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Đang lưu…';
+    }
+    try {
+      const result = normaliseRpc(await api('/rest/v1/rpc/shop_admin_manage_item', {
+        method: 'POST',
+        body: JSON.stringify({
+          p_item_id: itemId,
+          p_action: 'adjust',
+          p_adjustments: adjustments
+        })
+      }));
+      state.catalog = state.catalog.map(row => row.item_id === itemId
+        ? Object.assign({}, row, { image_adjustments: result.image_adjustments || adjustments })
+        : row);
+      state.imageAdjustmentsDraft = normaliseImageAdjustments(result.image_adjustments || adjustments);
+      render();
+      notify('Đã lưu khung crop và thông số ảnh/GIF của "' + item.name + '".');
+    } catch (error) {
+      notify(mapError(error));
+      if (button) {
+        button.disabled = false;
+        button.textContent = 'Lưu chỉnh sửa';
+      }
     }
   }
 
@@ -890,7 +1151,11 @@
     if (message.includes('ITEM_ALREADY_OWNED')) return 'Bạn đã sở hữu vật phẩm này rồi.';
     if (message.includes('ITEM_NOT_AVAILABLE')) return 'Vật phẩm hiện không còn được mở bán.';
     if (message.includes('AUTH_REQUIRED')) return 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.';
-    if (message.includes('ADMIN_ONLY')) return 'Tài khoản hiện tại không có quyền quản lý avatar.';
+    if (message.includes('ADMIN_ONLY')) return 'Tài khoản hiện tại không có quyền quản lý cửa hàng.';
+    if (message.includes('ITEM_IN_USE')) return 'Không thể xóa: đã có học viên sở hữu hoặc mua vật phẩm này. Hãy ẩn vật phẩm thay vì xóa.';
+    if (message.includes('ITEM_NOT_FOUND')) return 'Không tìm thấy vật phẩm trong cửa hàng.';
+    if (message.includes('ITEM_HAS_NO_IMAGE')) return 'Vật phẩm này chưa có ảnh/GIF để chỉnh.';
+    if (message.includes('INVALID_IMAGE_ADJUSTMENTS')) return 'Thông số crop/adjust không hợp lệ. Hãy kiểm tra lại các thanh điều chỉnh.';
     if (message.includes('INVALID_AVATAR_URL')) return 'Link phải là HTTPS trực tiếp tới file GIF, WebP, APNG hoặc PNG.';
     if (message.includes('INVALID_ITEM_ID') || message.includes('ITEM_ID_EXISTS')) return 'Tên avatar này đã được dùng. Hãy đổi tên avatar rồi thử lại.';
     if (message.includes('INVALID_AVATAR_NAME')) return 'Tên avatar cần từ 2 đến 48 ký tự.';
