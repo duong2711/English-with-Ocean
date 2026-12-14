@@ -877,7 +877,7 @@
         // switches to the landscape layout only when its intrinsic width is larger.
         open.classList.add('is-portrait');
         card.classList.add('is-portrait');
-        let alignLandscapeCopy = function () {};
+        let alignLandscapeCopy = function (naturalWidth, naturalHeight) {};
         if (item.thumbnail) {
             const image = document.createElement('img');
             image.src = item.thumbnail;
@@ -892,7 +892,7 @@
                 open.classList.toggle('is-portrait', !landscape);
                 card.classList.toggle('is-landscape', landscape);
                 card.classList.toggle('is-portrait', !landscape);
-                if (landscape) alignLandscapeCopy();
+                if (landscape) alignLandscapeCopy(image.naturalWidth, image.naturalHeight);
             };
             image.addEventListener('load', applyImageOrientation, { once: true });
             image.addEventListener('error', function () {
@@ -952,7 +952,11 @@
             open.style.setProperty('margin', '0', 'important');
             open.style.setProperty('border', '0', 'important');
             open.style.setProperty('width', '100%', 'important');
-            open.style.setProperty('height', '100%', 'important');
+            // Preserve the original artwork ratio instead of cropping its heading.
+            card.style.setProperty('height', 'auto', 'important');
+            card.style.setProperty('min-height', '0', 'important');
+            open.style.setProperty('height', 'auto', 'important');
+            open.style.setProperty('min-height', '0', 'important');
             open.style.setProperty('max-width', '100%', 'important');
             open.style.setProperty('min-width', '0', 'important');
             open.style.setProperty('box-sizing', 'border-box', 'important');
@@ -961,12 +965,21 @@
             thumb.style.setProperty('padding', '0', 'important');
             thumb.style.setProperty('margin', '0', 'important');
             thumb.style.setProperty('border-radius', '13px 13px 0 0', 'important');
-            thumb.style.setProperty('flex', '1 1 0', 'important');
+            thumb.style.setProperty('flex', '0 0 auto', 'important');
             thumb.style.setProperty('width', '100%', 'important');
             thumb.style.setProperty('height', 'auto', 'important');
+            thumb.style.setProperty('aspect-ratio', naturalWidth > 0 && naturalHeight > 0 ? naturalWidth + ' / ' + naturalHeight : 'auto', 'important');
             thumb.style.setProperty('max-width', '100%', 'important');
             thumb.style.setProperty('min-width', '0', 'important');
             thumb.style.setProperty('min-height', '0', 'important');
+            const landscapeImage = thumb.querySelector('img');
+            if (landscapeImage) {
+                landscapeImage.style.setProperty('display', 'block', 'important');
+                landscapeImage.style.setProperty('width', '100%', 'important');
+                landscapeImage.style.setProperty('height', '100%', 'important');
+                landscapeImage.style.setProperty('object-fit', 'cover', 'important');
+                landscapeImage.style.setProperty('object-position', 'center center', 'important');
+            }
             copy.style.setProperty('flex', '0 0 auto', 'important');
             copy.style.setProperty('align-self', 'stretch', 'important');
             copy.style.setProperty('display', 'flex', 'important');
@@ -983,7 +996,10 @@
                 node.style.setProperty('box-sizing', 'border-box', 'important');
             });
         };
-        if (open.classList.contains('is-landscape')) alignLandscapeCopy();
+        if (open.classList.contains('is-landscape')) {
+            const cachedImage = thumb.querySelector('img');
+            alignLandscapeCopy(cachedImage?.naturalWidth || 0, cachedImage?.naturalHeight || 0);
+        }
 
         open.append(thumb, copy);
         if (!item.disabled) open.addEventListener('click', function () { openHomeDiscoveryItem(item); });
