@@ -259,6 +259,11 @@ test('Equipped avatar preserves the full artwork just like its shop preview', ()
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.match(shop, /image\.style\.setProperty\('object-fit', a\.fit, 'important'\)/);
   assert.match(shop, /image\.style\.setProperty\('object-position', 'center center', 'important'\)/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-admin1-avatar-fit1-dk1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-admin1-avatar-fit1'));
+  assert.match(shop, /function preserveFullAvatarArtwork\(image\)/);
+  assert.match(shop, /image\.classList\.add\('ldd-shop-full-artwork'\)/);
+  assert.match(shop, /safeDiagonal \/ denominator/);
+  assert.match(shop, /preserveFullAvatarArtwork\(overlay\)/);
+  assert.match(shopCss, /\.ldd-shop-avatar-overlay\.ldd-shop-full-artwork[\s\S]*?object-fit:contain!important;[\s\S]*?border-radius:0!important;/);
+  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-avatar-full-image1-dk1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-full-image1'));
 });
