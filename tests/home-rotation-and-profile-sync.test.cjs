@@ -262,5 +262,5 @@ test('Equipped avatar always contains the full artwork on account and leaderboar
   assert.match(shop, /applyImageAdjustments\(overlay, item, \{ preserveFullArtwork: true \}\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar, \{ preserveFullArtwork: true \}\)/);
   assert.match(shop, /image\.style\.setProperty\('object-position', 'center center', 'important'\)/);
-  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-fullart2'));
+  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-fullart3'));
 });
