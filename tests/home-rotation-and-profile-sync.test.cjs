@@ -108,15 +108,30 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(today, /addEventListener\('ldd:today-refresh'/);
 });
 
+test('Home leaderboard presents ranks 1–3 on a 2–1–3 podium and keeps ranks 4–10 in the list', () => {
+  assert.match(today, /function makeRankEntry\(row, rank, me, podiumEntry\)/);
+  assert.match(today, /\{ row: rankRows\[1\], rank: 2 \}[\s\S]*?\{ row: rankRows\[0\], rank: 1 \}[\s\S]*?\{ row: rankRows\[2\], rank: 3 \}/);
+  assert.match(today, /rankRows\.slice\(3\)/);
+  assert.match(today, /ldd-home-rank-podium-place rank-/);
+  assert.match(today, /ldd-home-rank-list-row/);
+  assert.match(today, /host\._lddRankRows = rankRows/);
+  assert.match(today, /applyLeaderboardCosmetics\(host, host\._lddRankRows\)/);
+  assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-1/);
+  assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-2/);
+  assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-3/);
+  assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top3-podium2/);
+});
+
 test('Home leaderboard shows a default LDD avatar when a learner has no uploaded or equipped avatar', () => {
-  const rankStart = today.indexOf('function renderRank(host, rows)');
-  const rankEnd = today.indexOf('function applyLeaderboardCosmetics', rankStart);
+  const rankStart = today.indexOf('function makeRankEntry(');
+  const rankEnd = today.indexOf('function renderRank(host, rows)', rankStart);
   const rankRenderer = today.slice(rankStart, rankEnd);
   assert.ok(rankRenderer.includes("const defaultAvatarUrl = 'assets/shop/avatars/avatar-study.svg'"));
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-[a-z0-9-]+/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top3-podium1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-[a-z0-9-]+/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-[a-z0-9-]+/);
 });
@@ -154,7 +169,7 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-fixed-frame1-dk1/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-fixed-frame1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top3-podium1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-fixed-frame1-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
