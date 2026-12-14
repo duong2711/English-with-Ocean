@@ -145,7 +145,7 @@ test('Home discovery renders one visible card per category and advances one reco
   assert.match(today, /if \(currentPool\.length > 1\)[\s\S]*?\+ 1\) % currentPool\.length/);
   assert.match(today, /function makeHomeDiscoveryArrow\(\)/);
   assert.match(today, /slide\.append\(makeHomeDiscoveryCard\(kind, homeDiscoveryLabels\[kind\], selected\), makeHomeDiscoveryArrow\(\)\)/);
-  assert.match(discoveryCss, /\.ldd-home-discovery-slide[\s\S]*?grid-template-rows:minmax\(0,1fr\)/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-slide[\s\S]*?grid-template-rows:\s*minmax\(0,\s*1fr\)/);
   assert.doesNotMatch(discoveryCss, /grid-template-rows:repeat\(2/);
 });
 
