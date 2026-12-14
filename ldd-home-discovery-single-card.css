@@ -441,3 +441,27 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-slide > .ldd-h
   transform: none !important;
   transition: background .18s ease, border-color .18s ease, box-shadow .18s ease !important;
 }
+
+
+/* Natural-ratio landscape media: retain the complete image instead of cropping
+   game artwork into a fixed, overly wide frame. */
+#tab-trang-chu .ldd-home-discovery-card.is-landscape,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape {
+  height: auto !important;
+  min-height: 0 !important;
+  align-self: start !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
