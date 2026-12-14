@@ -99,3 +99,47 @@ body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .roadmap-intro:not(#_):not(#__), body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .roadmap-intro:not(#_):not(#__) :is(h2, h3, h4, p, span, strong, b, small) {
   color: #fff !important; -webkit-text-fill-color: #fff !important;
 }
+
+/* ---- Số thứ tự lộ trình: nền vàng/xanh sáng nên dùng chữ tối ---- */
+.roadmap-day:not(#_) .roadmap-day-marker { color: #0b1020 !important; }
+
+/* ---- Trang Luyện kỹ năng có bộ biến màu riêng: đổi sang màu của theme tối ---- */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-skill-roadmap, .ldd-stage-lab, .ldd-placement-dialog, #ldd-listening-lab-panel, #ldd-reading-lab-panel, #ldd-writing-stage2-panel):not(#_) {
+  --ldd-skill-ink: var(--text) !important;
+  --ldd-skill-muted: var(--text-muted) !important;
+  --ldd-skill-line: var(--border) !important;
+  --ldd-skill-surface: var(--surface) !important;
+  --skill-accent: var(--primary) !important;
+  --skill-accent-2: var(--primary-dark) !important;
+  --skill-soft: var(--primary-light) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-skill-icon, .ldd-audience-chip.is-active, .ldd-roadmap-btn.is-primary, .ldd-stage-open:hover, .ldd-stage-open:focus-visible, .ldd-stage-card:hover .ldd-stage-open, .ldd-stage-lab-index, .ldd-focus-main-index, .ldd-placement-listen, .ldd-placement-mic):not(#_):not(#__) {
+  color: var(--ldd-color-on-accent) !important; -webkit-text-fill-color: var(--ldd-color-on-accent) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) #ldd-listening-lab-panel .ldd-roadmap-btn.is-primary:not(#_) {
+  background: var(--primary) !important; border-color: var(--primary) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .thcs-writing:not(#_) {
+  --tw-accent: var(--primary) !important; --tw-line: var(--border) !important; --tw-soft: var(--surface-2) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.gstage-1, .ielts-skill-2):not(#_) { --gstage-text: var(--ldd-dk-ok-ink) !important; --ielts-text: var(--ldd-dk-ok-ink) !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.gstage-2, .gstage-3, .ielts-skill-3):not(#_) { --gstage-text: var(--ldd-dk-warn-ink) !important; --ielts-text: var(--ldd-dk-warn-ink) !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.gstage-4, .ielts-skill-5):not(#_) { --gstage-text: var(--ldd-dk-bad-ink) !important; --ielts-text: var(--ldd-dk-bad-ink) !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ielts-skill-4, .ielts-skill-6):not(#_) { --ielts-text: var(--ldd-dk-accent-ink) !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) { --accent: var(--primary); }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .roadmap-intro:not([class*="roadmap-intro-"]):not(#_) {
+  background: linear-gradient(135deg, var(--skin-hero-a), var(--skin-hero-b)) !important;
+}
+
+/* ---- Bo tròn thống nhất: không để khung cạnh nhọn ----
+   :where() có độ ưu tiên bằng 0 nên nơi nào đã tự đặt độ bo thì giữ nguyên. */
+:where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), pre, blockquote, details, dialog) {
+  border-radius: 10px;
+}
+:where(.locked-msg, .unlocked-msg, .phonam-grade-tag-pending, .phonam-grade-tag-done, .phonam-grade-tag-needs-redo, .vocab-weekly-feedback-correct, .vocab-weekly-feedback-wrong, .pod-blank-correct, .pod-blank-wrong, .wr-msg-them, .thcs-unit-card, .row-collapse-summary, .ldd-card, .ctest-paper-passage, .ctest-paper-writing-input, .ln-tick-box, .dub-phase-track, .dub-progress-track, .dub-admin-progress-track, .profile-avatar-section, .ldd-profile-fields-card, .profile-enrollment, .profile-avatar-change-btn) {
+  border-radius: 12px;
+}
+#tab-trang-chu .ldd-home-intro:not(#_):not(#__) { border-radius: 20px !important; }
+.ldd-home-leaderboard:not(#_), .ldd-shop-loading:not(#_), .roadmap-day:not(#_) { border-radius: 16px !important; }
+#header-tabs-nav:not(#_) { border-radius: 999px; }
+.schedule-grid:not(#_) > div, .schedule-block:not(#_), #lich-hoc-admin-controls:not(#_) button { border-radius: 9px !important; }
