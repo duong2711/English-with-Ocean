@@ -111,9 +111,9 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.ok(homeLoader.includes('ldd-ui-today.js?v=20261214-rank-avatar-fallback1'));
-  assert.ok(upgradeLoader.includes('ldd-ui-home-phonetics.js?v=20261214-rank-avatar-fallback1'));
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-rank-avatar-fallback1'));
+  assert.ok(homeLoader.includes('ldd-ui-today.js?v=20261214-discovery-natural-ratio1'));
+  assert.ok(upgradeLoader.includes('ldd-ui-home-phonetics.js?v=20261214-discovery-natural-ratio1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-discovery-natural-ratio1'));
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
@@ -189,10 +189,10 @@ test('Home discovery chooses image layout from the intrinsic orientation and fil
 });
 
 test('Landscape discovery copy is centered inline after the image orientation is detected', () => {
-  assert.match(today, /alignLandscapeCopy = function\s*\(\)/);
+  assert.match(today, /alignLandscapeCopy = function\s*\(naturalWidth, naturalHeight\)/);
   assert.match(today, /copy\.style\.setProperty\('text-align', 'center', 'important'\)/);
   assert.match(today, /node\.style\.setProperty\('text-align', 'center', 'important'\)/);
-  assert.match(today, /if \(landscape\) alignLandscapeCopy\(\)/);
+  assert.match(today, /if \(landscape\) alignLandscapeCopy\(image\.naturalWidth, image\.naturalHeight\)/);
 });
 
 test('Home discovery card uses its full width without a phantom arrow column', () => {
