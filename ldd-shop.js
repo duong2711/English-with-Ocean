@@ -83,7 +83,7 @@
   function applyImageAdjustments(image, value) {
     if (!image) return;
     const a = normaliseImageAdjustments(value);
-    image.style.objectFit = a.fit;
+    image.style.setProperty('object-fit', a.fit, 'important');
     image.style.transformOrigin = 'center center';
     image.style.transform = 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
     image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
