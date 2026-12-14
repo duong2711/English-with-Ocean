@@ -111,7 +111,7 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
-  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout3/);
+  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout4/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-aspect-layout3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-aspect-layout3/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
@@ -166,4 +166,9 @@ test('Landscape discovery copy is centered inline after the image orientation is
   assert.match(today, /copy\.style\.setProperty\('text-align', 'center', 'important'\)/);
   assert.match(today, /node\.style\.setProperty\('text-align', 'center', 'important'\)/);
   assert.match(today, /if \(landscape\) alignLandscapeCopy\(\)/);
+});
+
+test('Home discovery card uses its full width without a phantom arrow column', () => {
+  assert.match(discoveryCss, /\.ldd-today-shell \.ldd-home-discovery-card,[\s\S]*?display: block !important;[\s\S]*?grid-template-columns: none !important/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-card > \.ldd-home-discovery-open,[\s\S]*?width: 100% !important/);
 });
