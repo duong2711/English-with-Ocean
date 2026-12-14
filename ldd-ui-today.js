@@ -877,6 +877,7 @@
         // switches to the landscape layout only when its intrinsic width is larger.
         open.classList.add('is-portrait');
         card.classList.add('is-portrait');
+        let alignLandscapeCopy = function () {};
         if (item.thumbnail) {
             const image = document.createElement('img');
             image.src = item.thumbnail;
@@ -891,6 +892,7 @@
                 open.classList.toggle('is-portrait', !landscape);
                 card.classList.toggle('is-landscape', landscape);
                 card.classList.toggle('is-portrait', !landscape);
+                if (landscape) alignLandscapeCopy();
             };
             image.addEventListener('load', applyImageOrientation, { once: true });
             image.addEventListener('error', function () {
@@ -926,6 +928,26 @@
         description.className = 'ldd-home-discovery-description';
         description.textContent = item.description || '';
         copy.append(kicker, title, description);
+
+        // Apply the centering directly to the live nodes as well as through CSS.
+        // This avoids later theme/layout rules forcing the landscape copy back left.
+        alignLandscapeCopy = function () {
+            copy.style.setProperty('display', 'flex', 'important');
+            copy.style.setProperty('flex-direction', 'column', 'important');
+            copy.style.setProperty('align-items', 'center', 'important');
+            copy.style.setProperty('justify-content', 'center', 'important');
+            copy.style.setProperty('text-align', 'center', 'important');
+            copy.style.setProperty('width', '100%', 'important');
+            [kicker, title, description].forEach(function (node) {
+                node.style.setProperty('display', 'block', 'important');
+                node.style.setProperty('width', '100%', 'important');
+                node.style.setProperty('max-width', '100%', 'important');
+                node.style.setProperty('text-align', 'center', 'important');
+                node.style.setProperty('box-sizing', 'border-box', 'important');
+            });
+        };
+        if (open.classList.contains('is-landscape')) alignLandscapeCopy();
+
         open.append(thumb, copy);
         if (!item.disabled) open.addEventListener('click', function () { openHomeDiscoveryItem(item); });
         card.append(open);
