@@ -302,3 +302,24 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
   max-width: 100% !important;
   margin: 0 !important;
 }
+
+
+/* Last-resort layout guard for landscape items: the arrow remains a slide sibling,
+   so the card itself must never keep the legacy inner 34px grid column. */
+#tab-trang-chu .ldd-home-discovery-card.is-landscape,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape {
+  display: block !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  width: 100% !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
