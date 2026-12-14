@@ -283,3 +283,22 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landsc
   max-width: 100% !important;
   text-align: center !important;
 }
+
+
+/* Final width correction: the card has one child (the open button); the arrow
+   is a sibling in .ldd-home-discovery-slide. Do not reserve a second grid track
+   inside the card, or the image/copy block becomes narrower and looks off-center. */
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-card,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-card {
+  display: block !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+}
+
+#tab-trang-chu .ldd-today-shell .ldd-home-discovery-card > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discovery-card > .ldd-home-discovery-open {
+  display: grid !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
