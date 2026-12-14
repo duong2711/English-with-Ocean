@@ -1099,3 +1099,5 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 @media(max-width:380px) {
   #tab-cua-hang .ldd-shop-image-editor-controls { grid-template-columns:1fr; }
 }
+
+#tab-cua-hang .ldd-shop-category[hidden] { display:none!important; }
