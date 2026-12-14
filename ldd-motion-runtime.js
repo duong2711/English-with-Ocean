@@ -24,7 +24,7 @@
         '.ldd-shop-category', '.ldd-shop-item', '.ldd-shop-panel',
         '.folder-card', '.news-card', '.news-sentence-card',
         '.news-article-panel', '.thcs-translate-card', '.kid-topic-card',
-        '.grammar-folder-card', '.grammar-panel', '.myvocab-item',
+        '.grammar-folder-card', '.grammar-panel',
         '.school-vocab-card', '.ldd-vocab-card', '.kid-flashcard',
         '.kid-flash-search-item', '.kid-topic-card',
         // Study roadmaps and all four skills
@@ -75,7 +75,7 @@
     const HOVER_SELECTOR = [
         '.ldd-home-stat',
         '.news-card', '.news-sentence-card', '.thcs-translate-card',
-        '.kid-topic-card', '.grammar-folder-card', '.myvocab-item',
+        '.kid-topic-card', '.grammar-folder-card',
         '.school-vocab-card', '.ldd-vocab-card', '.kid-flash-search-item',
         '.roadmap-day-card', '.ielts-compare-card', '.ielts-type-card',
         '.ldd-stage-card', '.ldd-lab-card', '.ldd-focus-panel',
