@@ -112,6 +112,7 @@ test('Current profile display name and avatar are synchronized to the learner le
   assert.ok(identitySync.includes("method: 'PATCH'"));
   assert.ok(identitySync.includes('display_name: displayName'));
   assert.ok(identitySync.includes('avatar_url: avatarUrl'));
+  assert.ok(identitySync.includes("window.getComputedStyle(account).display === 'none'"));
   assert.ok(identitySync.includes("new CustomEvent('ldd:today-refresh')"));
 });
 

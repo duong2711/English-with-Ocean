@@ -37,6 +37,9 @@
             syncedUserId = null;
             return;
         }
+        // Respect the device-verification gate: only sync after the account UI is admitted.
+        const account = document.getElementById('account-area');
+        if (!account || window.getComputedStyle(account).display === 'none') return;
         const userId = tokenUserId(token);
         if (!userId || userId === syncedUserId || syncing) return;
         syncing = true;
