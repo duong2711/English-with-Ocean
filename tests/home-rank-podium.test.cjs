@@ -58,5 +58,7 @@ test('Top 3 uses faceted hexagonal rank badges with a crown/diamond and a ribbon
   assert.match(timersCss, /--medal-edge-1:#f7fcff/);
   assert.match(timersCss, /--medal-edge-1:#ffc08c/);
   assert.match(timersCss, /\.ldd-home-rank-podium-medal-rank/);
+  assert.match(timersCss, /\.ldd-home-rank-podium-medal::after\s*\{\s*content:none/);
+  assert.match(timersCss, /border:0;[\s\S]*?border-radius:0;[\s\S]*?background:transparent/);
   assert.doesNotMatch(today, /medalMark\.textContent = '★'/);
 });
