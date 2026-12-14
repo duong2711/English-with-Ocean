@@ -87,7 +87,7 @@ function boot(){
  $('ldd-cloud-start').addEventListener('click',startRoom);
  $('ldd-cloud-leave').addEventListener('click',leaveRoom);
  $('ldd-cloud-again').addEventListener('click',resetRoom);
- $('ldd-cloud-next').addEventListener('click',advanceRound);
+ $('ldd-cloud-next').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();advanceRound(true);});
  $('ldd-cloud-copy').addEventListener('click',async()=>{if(!room)return;try{await navigator.clipboard.writeText(room.code);notify('Đã sao chép mã phòng.','success');}catch(_){notify('Mã phòng: '+room.code);}});
  document.addEventListener('visibilitychange',()=>{if(!opened)return;if(document.hidden)stopLive();else resume();});
  window.addEventListener('online',()=>{if(opened&&room)resume();});
@@ -413,11 +413,18 @@ function showRoundReveal(index,feedback){
  updateNextCountdown();
  revealTimer=setTimeout(advanceRound,ROUND_REVEAL_MS);
 }
-function advanceRound(){
- if(!revealUntil)return;
+function advanceRound(force){
+ // Manual click advances even if a realtime refresh already cleared the reveal timer.
+ if(!revealUntil&&!force)return;
  clearTimeout(revealTimer);revealTimer=0;revealUntil=0;revealedRound=-1;
  shown=-1;pending=false;updateNextCountdown();
- if(room)render();
+ if(!room)return;
+ // Render the next prompt synchronously instead of waiting for polling/realtime.
+ if(room.status==='playing'){
+  const next=nextIndex();
+  if(next<30)renderPlaying();
+  else render();
+ }else render();
 }
 function applyShot(s){
  if(!room||s.room_id!==room.id)return;const i=Number(s.word_index);
