@@ -378,6 +378,28 @@ body[data-ldd-web-skin] #auth-container :is(input, textarea, select):focus {
 body[data-ldd-web-skin] #auth-container :is(.auth-help, .auth-note, .auth-description) {
   color: var(--ldd-skin-muted) !important;
 }
+body[data-ldd-web-skin] #auth-container #auth-status {
+  background: var(--ldd-color-surface-subtle, var(--ldd-skin-surface-soft)) !important;
+  border-color: var(--ldd-skin-line) !important;
+  color: var(--ldd-skin-muted) !important;
+}
+body[data-ldd-web-skin] #auth-container #oauth-divider {
+  color: var(--ldd-skin-subtle) !important;
+}
+body[data-ldd-web-skin] #auth-container #oauth-divider::before,
+body[data-ldd-web-skin] #auth-container #oauth-divider::after {
+  background: var(--ldd-skin-line) !important;
+}
+body[data-ldd-web-skin] #auth-container .google-login-btn {
+  background: var(--ldd-color-surface-subtle, var(--ldd-skin-surface-raised)) !important;
+  border-color: var(--ldd-skin-line-strong) !important;
+  color: var(--ldd-skin-ink) !important;
+}
+body[data-ldd-web-skin] #auth-container .google-login-btn:hover {
+  background: var(--ldd-color-accent-soft-bg, var(--primary-light)) !important;
+  border-color: var(--primary) !important;
+  color: var(--ldd-color-accent-soft-text, var(--ldd-skin-ink)) !important;
+}
 body[data-ldd-web-skin] #profile-modal {
   color: var(--ldd-skin-ink);
 }

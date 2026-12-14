@@ -1,0 +1,508 @@
+/* =============================================================
+   LDD ENGLISH — VISUAL COHESION & DESIGN SYSTEM POLISH v1
+   Harmonizes containers, hero banners, cards, typography,
+   header/nav, footer, modals, and dark/light skin parity
+   across all sections without changing layout logic or state.
+   ============================================================= */
+
+:root {
+  --ldd-cohesion-max: 1160px;
+  --ldd-cohesion-reading: 980px;
+  --ldd-cohesion-radius-hero: 20px;
+  --ldd-cohesion-radius-card: 16px;
+  --ldd-cohesion-radius-control: 11px;
+}
+
+/* -------------------------------------------------------------
+   1. HEADER, BRANDING & NAVIGATION
+   ------------------------------------------------------------- */
+#site-header {
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 16px color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+#site-header .header-logo {
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.ldd-header-brand-name {
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  text-decoration: none;
+  line-height: 1.15;
+  flex-shrink: 0;
+  margin-right: 4px;
+}
+.ldd-header-brand-name strong {
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.ldd-header-brand-name span {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+@media (max-width: 899px) {
+  .ldd-header-brand-name {
+    display: flex;
+  }
+
+  /* Full-bleed mobile tab bar: avoid clipped oval pill edges */
+  #site-header .header-tabs,
+  #header-tabs-nav {
+    border-radius: 0 !important;
+    padding: 0 14px !important;
+    gap: 6px !important;
+    scroll-padding-inline: 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  #site-header #header-tabs-nav > .header-tab-btn,
+  #site-header #header-tabs-nav > .header-tab-dropdown > .header-tab-btn {
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 1220px) {
+  .ldd-header-brand-name {
+    display: flex;
+  }
+}
+
+@media (min-width: 900px) {
+  /* Dedicated pill track on desktop so the sliding active pill sits cleanly */
+  #site-header #header-tabs-nav {
+    flex: 0 1 auto;
+    margin-inline: auto;
+    padding: 4px;
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--text) 4%, transparent);
+  }
+  #site-header #header-tabs-nav > .header-tab-btn,
+  #site-header #header-tabs-nav > .header-tab-dropdown > .header-tab-btn {
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    border-radius: 999px;
+  }
+  #site-header #header-tabs-nav .header-tab-btn::after {
+    display: none !important;
+  }
+}
+
+body.ldd-blue-app-theme-active #site-header .ldd-header-brand-name {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------
+   2. FOOTER CENTERING & POLISH
+   ------------------------------------------------------------- */
+#site-footer {
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -2px 12px color-mix(in srgb, var(--text) 4%, transparent);
+}
+#site-footer .footer-copy {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+#site-footer #about-me-open-btn.footer-about-btn {
+  padding: 5px 12px;
+  min-height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ldd-skin-accent-ink, var(--primary-dark));
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+#site-footer #about-me-open-btn.footer-about-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  text-decoration: none;
+}
+
+@media (min-width: 600px) {
+  #site-footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding-inline: 24px;
+  }
+  #site-footer .footer-copy {
+    grid-column: 2;
+    justify-self: center;
+  }
+  #site-footer #about-me-open-btn.footer-about-btn {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+
+/* -------------------------------------------------------------
+   3. UNIFIED PAGE CONTAINER WIDTHS
+   ------------------------------------------------------------- */
+body.ldd-ui-v2 :is(
+  #tab-trang-chu,
+  #tab-phien-am,
+  #tab-tu-vung,
+  #tab-ngu-phap,
+  #tab-kiem-tra,
+  #tab-giai-tri,
+  #tab-cua-hang,
+  .ldd-skill-roadmap
+) {
+  width: min(100%, var(--ldd-cohesion-max));
+  margin-inline: auto;
+}
+
+body.ldd-ui-v2 :is(
+  .ldd-roadmap-page,
+  #tab-huong-dan,
+  #tab-lich-hoc
+) {
+  width: min(100%, var(--ldd-cohesion-reading));
+  margin-inline: auto;
+}
+
+/* -------------------------------------------------------------
+   4. UNIFIED HERO CARDS & STAT CHIPS (LIGHT + DARK SKINS)
+   ------------------------------------------------------------- */
+body.ldd-ui-v2 :is(
+  .ldd-home-dashboard,
+  .ldd-home-leaderboard,
+  .ldd-vocab-hero,
+  #tab-ngu-phap .grammar-header.ldd-grammar-hero,
+  .ldd-roadmap-hero,
+  .ldd-skill-roadmap .ldd-skill-hero,
+  .ldd-test-hero,
+  #tab-cua-hang .ldd-shop-hero,
+  .ldd-guide-hero
+) {
+  border-radius: var(--ldd-cohesion-radius-hero);
+  border: 1px solid var(--border);
+  box-shadow: var(--ldd-skin-shadow, var(--shadow-sm));
+}
+
+body.ldd-ui-v2 .ldd-skill-roadmap .ldd-skill-hero {
+  padding: clamp(20px, 2.8vw, 30px);
+}
+
+/* Theme-safe hero gradients (avoid hardcoded #fff patches in dark skins) */
+body.ldd-ui-v2 .ldd-guide-hero {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, transparent), var(--surface) 55%, color-mix(in srgb, var(--success) 7%, transparent)),
+    var(--surface);
+}
+body.ldd-ui-v2 .ldd-home-leaderboard {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--warning) 8%, transparent), var(--surface) 48%, color-mix(in srgb, var(--primary) 6%, transparent)),
+    var(--surface);
+}
+
+/* Unified hero stat/badge chips */
+body.ldd-ui-v2 :is(
+  .ldd-hero-stat,
+  .ldd-vocab-hero-stat,
+  .ldd-roadmap-hero-badge,
+  #tab-cua-hang .ldd-shop-balance
+) {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+}
+body.ldd-ui-v2 .ldd-roadmap-hero-badge {
+  border-radius: 999px;
+}
+
+/* Consistent hero kicker & heading hierarchy */
+body.ldd-ui-v2 :is(
+  .ldd-home-kicker,
+  .ldd-home-leaderboard-kicker,
+  .ldd-vocab-hero-kicker,
+  .ldd-grammar-hero-kicker,
+  .ldd-roadmap-kicker,
+  .ldd-skill-eyebrow,
+  .ldd-test-hero-kicker,
+  .ldd-guide-kicker,
+  #tab-cua-hang .ldd-shop-kicker
+) {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+body.ldd-ui-v2 :is(
+  .ldd-vocab-hero h2,
+  .ldd-grammar-hero-copy h2,
+  .ldd-roadmap-hero h2,
+  .ldd-skill-copy h2,
+  .ldd-test-hero h2,
+  .ldd-guide-hero h2
+) {
+  font-size: clamp(1.24rem, 2.2vw, 1.62rem);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
+}
+
+body.ldd-ui-v2 :is(
+  .ldd-vocab-hero p,
+  .ldd-grammar-hero-copy p,
+  .ldd-roadmap-hero p,
+  .ldd-test-hero-copy p,
+  .ldd-guide-hero p,
+  #tab-cua-hang .ldd-shop-description
+) {
+  font-size: 0.85rem;
+  line-height: 1.58;
+}
+
+/* -------------------------------------------------------------
+   5. UNIFIED CARDS, SURFACES & TABULAR NUMBERS
+   ------------------------------------------------------------- */
+body.ldd-ui-v2 :is(
+  .ldd-home-action,
+  .ldd-daily-mission,
+  .folder-card,
+  .kid-topic-card,
+  .thcs-unit-card,
+  .news-card,
+  .podcast-card,
+  .ldd-stage-card,
+  .ldd-lab-card,
+  .ctest-test-row,
+  #tab-cua-hang .ldd-shop-card,
+  #tab-giai-tri .ldd-ent-media-card,
+  #tab-giai-tri .ldd-entertainment-root-card,
+  .ldd-top3-card
+) {
+  border-radius: var(--ldd-cohesion-radius-card);
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Theme-safe Top 3 leaderboard cards (fix hardcoded white/yellow in dark skins) */
+body.ldd-ui-v2 .ldd-top3-card {
+  background: var(--surface-2);
+}
+body.ldd-ui-v2 .ldd-top3-card.rank-1 {
+  border-color: color-mix(in srgb, var(--warning) 48%, var(--border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--warning-light) 65%, var(--surface)), var(--surface-2));
+}
+
+/* Entertainment media card hover uses theme primary instead of hardcoded #809ee9 */
+#tab-giai-tri .ldd-ent-media-card:hover,
+#tab-giai-tri .ldd-ent-media-card:focus-visible,
+#tab-giai-tri .ldd-ent-chapter-card:hover,
+#tab-giai-tri .ldd-ent-chapter-card:focus-visible {
+  border-color: var(--primary);
+  box-shadow: var(--ldd-skin-shadow-hover, var(--shadow-sm));
+}
+
+/* Crisp tabular numerals across stats, scores, timers, balances */
+:is(
+  .ldd-hero-stat-value,
+  .ldd-vocab-hero-stat strong,
+  .ldd-home-stat-value,
+  .ldd-top3-score,
+  .ldd-today-count,
+  .ldd-daily-mission-goal,
+  .ldd-study-streak-number,
+  .ldd-shop-balance-value,
+  .ldd-shop-price,
+  .loto-timer-display,
+  .vocab-race-timer,
+  #vocab-weekly-progress
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------
+   6. READABLE TYPOGRAPHY FLOOR (REPLACE <10PX MICRO-TEXT)
+   ------------------------------------------------------------- */
+body.ldd-ui-v2 :is(
+  .ldd-home-action-sub,
+  .ldd-folder-card-subtitle,
+  .ldd-vocab-card-subtitle,
+  .ldd-today-subtitle,
+  .ldd-today-copy small,
+  .ldd-daily-mission-copy small,
+  .ldd-home-leaderboard-head p,
+  .ldd-top3-rank-label,
+  .ldd-top3-score,
+  .ldd-home-stat-label,
+  .ldd-phonetics-heading-copy p,
+  .ldd-phonetics-badge,
+  .ldd-hero-stat-label,
+  .ldd-vocab-hero-stat span,
+  .ldd-roadmap-hero-badge,
+  .ldd-grammar-card-cta,
+  #tab-cua-hang .ldd-shop-balance-label,
+  #tab-cua-hang .ldd-shop-balance-meta,
+  #tab-cua-hang .ldd-shop-promise,
+  #podcast-grid .ldd-podcast-card-meta,
+  #profile-modal .profile-hint,
+  #profile-modal .profile-field label
+) {
+  font-size: max(0.75rem, 11.5px);
+}
+
+body.ldd-ui-v2 :is(
+  .ldd-home-action-title,
+  .ldd-daily-mission-copy strong,
+  .ldd-today-copy strong,
+  .ldd-top3-name,
+  .ldd-folder-card-title,
+  .ldd-vocab-card-title
+) {
+  font-size: 0.9rem;
+}
+
+/* -------------------------------------------------------------
+   7. UNIFIED MODALS, POPUPS & ABOUT ME THEME INTEGRATION
+   ------------------------------------------------------------- */
+body.ldd-ui-v2 :is(
+  #profile-modal .profile-modal-box,
+  #avatar-crop-modal .profile-modal-box,
+  .vocab-weekly-modal,
+  .word-lookup-inner,
+  .kid-complete-modal-box,
+  .kid-hint-modal-box
+) {
+  border-radius: var(--ldd-cohesion-radius-hero);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+/* Profile modal theme-safe inner surfaces */
+body.ldd-ui-v2 #profile-modal .profile-modal-box {
+  border-color: var(--border-strong);
+}
+body.ldd-ui-v2 #profile-modal .profile-modal-close {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+body.ldd-ui-v2 #profile-modal .profile-avatar-section {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--primary-light) 75%, var(--surface)), var(--surface-2));
+  border-color: var(--border);
+}
+body.ldd-ui-v2 #profile-modal .profile-avatar-preview {
+  border-color: var(--surface);
+}
+body.ldd-ui-v2 #profile-modal .leaderboard-row:nth-child(-n+3) {
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--warning-light) 48%, var(--surface)), var(--surface));
+}
+body.ldd-ui-v2 #profile-modal .profile-modal-actions {
+  background: linear-gradient(to top, var(--surface) 74%, transparent);
+}
+
+/* About Me modal: unify visual language + dark-skin compatibility */
+#about-me-modal .about-linkbio-shell {
+  background: var(--surface) !important;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 72px rgba(10, 18, 36, 0.35);
+}
+#about-me-modal .about-linkbio-page {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+#about-me-modal .about-linkbio-close {
+  border: 1px solid var(--border-strong) !important;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-radius: 10px !important;
+  width: 34px;
+  height: 34px;
+}
+#about-me-modal .about-linkbio-cover {
+  border-color: var(--surface-2) !important;
+  border-radius: 16px;
+}
+#about-me-modal .about-linkbio-avatar {
+  border-color: var(--surface) !important;
+}
+#about-me-modal .about-linkbio-profile h2 {
+  color: var(--text) !important;
+}
+#about-me-modal .about-linkbio-profile p {
+  color: var(--text-muted) !important;
+}
+#about-me-modal .about-linkbio-profile a {
+  color: var(--ldd-skin-accent-ink, var(--primary-dark)) !important;
+}
+#about-me-modal .about-linkbio-socials a,
+#about-me-modal .about-linkbio-socials button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-strong) !important;
+  background: var(--surface-2);
+  color: var(--text) !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+#about-me-modal .about-linkbio-socials a:hover,
+#about-me-modal .about-linkbio-socials button:hover:not(.is-placeholder) {
+  border-color: var(--primary) !important;
+  background: var(--primary-light);
+  color: var(--ldd-skin-accent-ink, var(--primary-dark)) !important;
+}
+#about-me-modal .about-linkbio-main-link {
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 14px !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+#about-me-modal .about-linkbio-main-link:hover {
+  border-color: var(--primary) !important;
+  background: var(--primary-light) !important;
+}
+#about-me-modal .about-linkbio-gallery-item {
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+#about-me-modal .about-linkbio-divider {
+  background: var(--border-strong) !important;
+  height: 1px;
+}
+#about-me-modal .about-linkbio-box {
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  background: var(--surface-2) !important;
+  padding: 16px 18px;
+}
+#about-me-modal .about-linkbio-box h3 {
+  color: var(--text) !important;
+}
+#about-me-modal .about-linkbio-rules p,
+#about-me-modal .about-linkbio-rules li,
+#about-me-modal .about-linkbio-faq summary,
+#about-me-modal .about-linkbio-answer {
+  color: var(--text-muted) !important;
+}
+#about-me-modal .about-linkbio-rules strong,
+#about-me-modal .about-linkbio-faq summary {
+  color: var(--text) !important;
+}
+
+/* Subtle thin scrollbars across containers */
+:is(#profile-modal .profile-modal-box, #about-me-modal .about-linkbio-shell, .ipa-chart, #guide-display) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
