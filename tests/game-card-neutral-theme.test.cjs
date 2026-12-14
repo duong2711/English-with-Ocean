@@ -9,7 +9,9 @@ const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'ldd-colorful-cards.css'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const start = css.indexOf('LDD game library — quiet, theme-aligned card treatment');
-const neutralLayer = start >= 0 ? css.slice(start) : '';
+const coverStart = css.indexOf('LDD game cards — remove leftover icon glyphs and align the cover art.');
+const neutralLayer = start >= 0 ? css.slice(start, coverStart >= 0 ? coverStart : undefined) : '';
+const coverLayer = coverStart >= 0 ? css.slice(coverStart) : '';
 
 test('entertainment game cards use LDD surface, border and typography tokens', () => {
   assert.ok(start >= 0, 'Neutral game-card style layer is present');
@@ -41,5 +43,15 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 });
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
-  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-all-original-r2'));
+  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-clean-fit1'));
+});
+
+
+test('game cover thumbnails hide duplicate glyphs and fit their image frames', () => {
+  assert.ok(coverLayer.includes('font-size:0!important'));
+  assert.ok(coverLayer.includes('content:none!important'));
+  assert.ok(coverLayer.includes('aspect-ratio:16 / 5'));
+  assert.ok(coverLayer.includes('background-size:cover!important'));
+  assert.ok(coverLayer.includes('border:0!important'));
+  assert.ok(coverLayer.includes('@media(min-width:541px)'));
 });
