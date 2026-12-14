@@ -95,7 +95,7 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(profile, /stopDiligenceLeaderboardRealtime\(\)/);
   assert.match(profile, /sb\s*\.channel\('ldd-diligence-leaderboard-' \+ currentUserId\)/);
   assert.match(profile, /\.on\('postgres_changes', \{[\s\S]*?table: 'diligence_scores'/);
-  assert.match(html, /scriptphonetics\.js\?v=20261214-leaderboard-avatar-refresh1/);
+  assert.match(html, /scriptphonetics\.js\?v=20261214-leaderboard-avatar-refresh1-dk1/);
   const avatarSyncStart = profile.indexOf(".update({ avatar_url: publicUrl })");
   const avatarSyncEnd = profile.indexOf("applyAccountIdentityToUI()", avatarSyncStart);
   assert.ok(avatarSyncStart >= 0 && avatarSyncEnd > avatarSyncStart);
@@ -136,7 +136,7 @@ test('Profile leaderboard always shows an image avatar and falls back to the LDD
   assert.ok(profile.includes("const avatarSource = String(r.avatar_url || '').trim() || 'assets/shop/avatars/avatar-study.svg'"));
   assert.ok(profile.includes("img.dataset.lddFallbackAttempted !== '1'"));
   assert.ok(profile.includes("document.dispatchEvent(new CustomEvent('ldd:leaderboard-score-row-saved'))"));
-  assert.ok(html.includes('scriptphonetics.js?v=20261214-leaderboard-avatar-refresh2'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261214-leaderboard-avatar-refresh2-dk1'));
 });
 
 test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop and mobile sizes', () => {
@@ -147,13 +147,13 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-fixed-frame1/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-fixed-frame1-dk1/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-fixed-frame1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-fixed-frame1/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-fixed-frame1-dk1/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-fixed-frame1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-fixed-frame1-dk1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 

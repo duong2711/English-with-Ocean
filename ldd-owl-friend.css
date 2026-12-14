@@ -1,7 +1,7 @@
 /* LDD English — bạn cú biết tương tác (đi cùng ldd-owl-friend.js). */
 #tab-trang-chu .ldd-companion-owl[data-owl-friend] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #tab-trang-chu .ldd-companion-owl[data-owl-friend]:focus:not(:focus-visible) { outline: none !important; }
-#tab-trang-chu .ldd-companion-owl[data-owl-friend]:focus-visible { outline: 2px solid #fff0ae; outline-offset: 3px; border-radius: 12px; }
+#tab-trang-chu .ldd-companion-owl[data-owl-friend]:focus-visible { outline: 2px solid var(--ldd-dk-line,#fff0ae); outline-offset: 3px; border-radius: 12px; }
 #tab-trang-chu .ldd-companion-owl { transform-origin: 50% 90%; }
 #tab-trang-chu .ldd-owl-pupils { transition: transform .12s ease-out; }
 #tab-trang-chu .ldd-companion-owl.is-asleep .ldd-owl-body { animation: lddOwlDoze 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -11,14 +11,14 @@
 .ldd-owl-bubble {
     position: fixed; z-index: 900; box-sizing: border-box; max-width: min(220px, calc(100vw - 16px));
     padding: 9px 13px; border-radius: 14px; pointer-events: none;
-    background: #fff; color: #19365a; border: 2px solid #263b80;
+    background: var(--ldd-dk-surface,#fff); color: var(--ldd-dk-accent-ink,#19365a); border: 2px solid #263b80;
     font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center;
     box-shadow: 0 8px 22px rgba(16, 45, 78, .22);
     animation: lddOwlBubble .35s cubic-bezier(.3, 1.5, .5, 1) both;
 }
 .ldd-owl-bubble::after {
     content: ''; position: absolute; left: var(--ldd-owl-tail, 50%); bottom: -7px; width: 10px; height: 10px;
-    margin-left: -5px; background: #fff; border-right: 2px solid #263b80; border-bottom: 2px solid #263b80; rotate: 45deg;
+    margin-left: -5px; background: var(--ldd-dk-surface,#fff); border-right: 2px solid #263b80; border-bottom: 2px solid #263b80; rotate: 45deg;
 }
 .ldd-owl-bubble.is-below::after { bottom: auto; top: -7px; rotate: 225deg; }
 @keyframes lddOwlBubble { from { opacity: 0; scale: .7; translate: 0 8px; } }

@@ -24,7 +24,7 @@
 #tab-trang-chu .ldd-home-action-icon:not(#_) { color: color-mix(in srgb, var(--lx-c, #4f6ef7) 62%, #0b1633) !important; }
 
 /* Hộp gợi ý của game bé (luôn nền trắng) */
-.kid-hint-modal-box:not(#_) b { color: #2f45a8 !important; }
+.kid-hint-modal-box:not(#_) b { color: var(--ldd-dk-accent-ink, #2f45a8) !important; }
 
 /* ---- Giao diện sáng mặc định: chữ xám nhạt trên nền trắng ---- */
 body:not([data-ldd-web-skin]) #site-footer:not(#_) .footer-copy,
@@ -62,14 +62,11 @@ body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]
   background: var(--surface) !important;
   color: color-mix(in srgb, var(--lx-c, #9bb0ff) 35%, #fff) !important;
 }
-body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .kid-hint-modal-box:not(#_) .kid-hint-progress-text b {
-  color: #2f45a8 !important;
-}
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) #record-button:not(:disabled):not(#_) {
   background: var(--primary) !important; color: #0d1326 !important; -webkit-text-fill-color: #0d1326 !important;
 }
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-vocab-card-icon:not(#_) { background: var(--primary-light) !important; }
-body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-oci-ipa-art:not(#_) { background: var(--surface-2) !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-oci-ipa-art:not(#_) { background: var(--surface-2) !important; background-image: none !important; }
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .ldd-oci-ipa-sound:not(#_) { color: #e6ecff !important; -webkit-text-fill-color: #e6ecff !important; }
 
 /* ---- Nút, kể cả nút chỉ hiện khi có dữ liệu ---- */
@@ -80,17 +77,25 @@ body:not([data-ldd-web-skin]) .comment-delete-btn:not(#_) { color: #5b6b82 !impo
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.onboard-tour-next, .enrollment-save-btn, .vocab-weekly-start-btn, .grammar-quiz-btn, .ilt-answer-sheet-toggle, .irt-answer-sheet-toggle, .kf-mic-btn, .news-translate-submit-btn, .news-quiz-submit-btn, .dub-record-btn.idle, .huongdan-replay-tour-btn):not(:disabled):not(#_) {
   color: #0d1326 !important; -webkit-text-fill-color: #0d1326 !important;
 }
-/* Nút luôn nền trắng/nhạt: chữ tối */
-body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ldd-annotation-close, .ldd-listening-track-option, .ldd-exam-lookup-close):not(#_) {
-  color: #1e293b !important;
-}
-#google-login-btn:not(#_), #google-login-btn:not(#_) span { color: #1e293b !important; -webkit-text-fill-color: #1e293b !important; }
-body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ctest-qcard-remove-btn, .ctest-section-remove-btn, .ctest-row-remove-btn, .grammar-admin-btn-danger, .news-admin-btn-danger):not(#_) {
-  color: #9f1239 !important;
-}
 /* Nút nền tối: chữ sáng */
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ln2-mc-add-btn, .ctest-add-row-btn, .word-lookup-speak-btn, .about-linkbio-main-link, .kid-hint-close, #device-gate-logout-btn):not(#_) {
   color: #f1f7ff !important;
 }
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(.ln2-mc-remove-btn, .ln3-subq-remove-btn):not(#_) { color: #ffd0d5 !important; }
 body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .phonam-grading-toggle:not(#_) { color: #ffe3a3 !important; }
+
+/* Biểu tượng trên nền tím đậm dùng chữ trắng */
+body[data-ldd-web-skin="galaxy-explorer"] .ldd-roadmap-hero-icon:not(#_):not(#__) {
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+/* Nền màu trạng thái sáng (xanh, hồng, cam) thì dùng chữ tối */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) :is(#video-play-btn, #video-pause-btn, .slot.available, .app-toast-success, .app-toast-info, .dub-record-btn.recording, .loto-cell.wrong-pick, .ws-cell.ws-found, .ldd-preview-nav-item.is-active .ldd-preview-icon, #kid-game-pause.is-paused, .schedule-block.other-note, .kid-flashcard-front):not(:disabled):not(#_):not(#__) {
+  color: var(--ldd-color-on-accent) !important; -webkit-text-fill-color: var(--ldd-color-on-accent) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .loto-timer-display.warning:not(#_):not(#__) { background: #b45309 !important; color: #fff !important; }
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) #record-button:not(:disabled):not(#_):not(#__) { background-image: none !important; opacity: 1 !important; }
+
+/* Thẻ giới thiệu lộ trình có nền chuyển màu đậm: luôn dùng chữ trắng */
+body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .roadmap-intro:not(#_):not(#__), body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]) .roadmap-intro:not(#_):not(#__) :is(h2, h3, h4, p, span, strong, b, small) {
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+}

@@ -6,7 +6,7 @@
   padding: 12px 14px;
   max-width: 740px;
   border-radius: 15px;
-  background: #f1f7ff;
+  background: var(--ldd-dk-tint,#f1f7ff);
   box-shadow: none;
 }
 #tab-trang-chu .ldd-oci-content { min-width: 0; }
@@ -14,7 +14,7 @@
   display: block;
   margin: 0;
   font-size: .78rem;
-  color: #28568f;
+  color: var(--ldd-dk-accent-ink,#28568f);
   line-height: 1.3;
 }
 #tab-trang-chu .ldd-oci-preview {
@@ -48,14 +48,14 @@
 #tab-trang-chu .ldd-oci-preview-copy > * { max-width: 100%; }
 #tab-trang-chu .ldd-oci-headline {
   display: block;
-  color: #173e73;
+  color: var(--ldd-dk-accent-ink,#173e73);
   font-size: .87rem;
   line-height: 1.35;
   font-weight: 800;
 }
 #tab-trang-chu .ldd-oci-tip {
   margin: 0;
-  color: #37516c;
+  color: var(--ldd-dk-muted,#37516c);
   font-size: .73rem;
   line-height: 1.42;
   font-weight: 500;
@@ -77,14 +77,14 @@
 #tab-trang-chu .ldd-oci-illustration {
   display: grid;
   place-items: center;
-  background: linear-gradient(130deg,#d7ecff,#bddbf4);
+  background: linear-gradient(130deg,var(--ldd-dk-tint,#d7ecff),var(--ldd-dk-tint,#bddbf4));
 }
 #tab-trang-chu .ldd-oci-podcast-art {
-  background: linear-gradient(132deg,#e8e2ff,#c4dcfb);
+  background: linear-gradient(132deg,var(--ldd-dk-tint,#e8e2ff),var(--ldd-dk-tint,#c4dcfb));
 }
 #tab-trang-chu .ldd-oci-cover-icon { font-size: 2.45rem; line-height: 1; }
 #tab-trang-chu .ldd-oci-ipa-art {
-  background: linear-gradient(130deg,#d5edfd,#dce0ff);
+  background: linear-gradient(130deg,var(--ldd-dk-tint,#d5edfd),var(--ldd-dk-tint,#dce0ff));
   display: flex;
   align-items: center;
   justify-content: space-evenly;
@@ -92,7 +92,7 @@
 }
 #tab-trang-chu .ldd-oci-ipa-sound {
   font-weight: 850;
-  color: #214c92;
+  color: var(--ldd-dk-accent-ink,#214c92);
   font-size: .95rem;
 }
 #tab-trang-chu .ldd-oci-controls {
@@ -130,11 +130,11 @@
   cursor: default;
 }
 #tab-trang-chu .ldd-oci-next {
-  color: #284b7a;
-  background: #fff;
-  border: 1px solid #c9d8ed;
+  color: var(--ldd-dk-accent-ink,#284b7a);
+  background: var(--ldd-dk-surface,#fff);
+  border: 1px solid var(--ldd-dk-line,#c9d8ed);
 }
-#tab-trang-chu .ldd-oci-next:hover { background: #eaf1fd; transform: none; }
+#tab-trang-chu .ldd-oci-next:hover { background: var(--ldd-dk-tint,#eaf1fd); transform: none; }
 #tab-trang-chu .ldd-oci-go:focus-visible,
 #tab-trang-chu .ldd-oci-next:focus-visible {
   outline: 3px solid #7ea5ef;

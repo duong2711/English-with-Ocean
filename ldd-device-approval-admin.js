@@ -123,11 +123,11 @@
     modal.id = 'device-approval-modal';
     modal.style.cssText = 'display:none; position:fixed; inset:0; z-index:1000000; background:rgba(0,0,0,.58); align-items:center; justify-content:center; padding:14px;';
     modal.innerHTML = `
-      <div style="background:#fff; color:#222; width:min(920px,96vw); max-height:88vh; overflow:hidden; border-radius:16px; box-shadow:0 18px 60px rgba(0,0,0,.35); display:flex; flex-direction:column;">
-        <div style="display:flex; align-items:center; gap:10px; padding:18px 20px 12px; border-bottom:1px solid #eee;">
+      <div style="background:var(--ldd-dk-surface,#fff); color:var(--ldd-dk-ink,#222); width:min(920px,96vw); max-height:88vh; overflow:hidden; border-radius:16px; box-shadow:0 18px 60px rgba(0,0,0,.35); display:flex; flex-direction:column;">
+        <div style="display:flex; align-items:center; gap:10px; padding:18px 20px 12px; border-bottom:1px solid var(--ldd-dk-line,#eee);">
           <div style="flex:1;">
             <h3 style="margin:0 0 3px;">🔐 Quản lý thiết bị học viên</h3>
-            <div style="font-size:12.5px; color:#777;">Duyệt máy mới, xem các máy đã được tin cậy và thu hồi khi cần.</div>
+            <div style="font-size:12.5px; color:var(--ldd-dk-muted,#777);">Duyệt máy mới, xem các máy đã được tin cậy và thu hồi khi cần.</div>
           </div>
           <button type="button" id="device-admin-refresh" class="kid-btn">↻ Làm mới</button>
           <button type="button" id="device-admin-close" class="kid-btn">✕</button>
@@ -140,7 +140,7 @@
           <p id="device-admin-status" style="margin:0 0 10px; min-height:18px; font-size:13px;"></p>
           <section id="device-admin-panel-pending"></section>
           <section id="device-admin-panel-devices" style="display:none;">
-            <input id="device-admin-search" type="search" placeholder="Tìm theo email học viên..." style="width:100%; padding:9px 11px; border:1px solid #ccc; border-radius:9px; margin-bottom:12px;">
+            <input id="device-admin-search" type="search" placeholder="Tìm theo email học viên..." style="width:100%; padding:9px 11px; border:1px solid var(--ldd-dk-line,#ccc); border-radius:9px; margin-bottom:12px;">
             <div id="device-admin-devices-list"></div>
           </section>
         </div>
@@ -245,18 +245,18 @@
     if (!host) return;
 
     if (!pending.length) {
-      host.innerHTML = '<div style="padding:26px 12px; text-align:center; color:#777;">✅ Không có thiết bị nào đang chờ duyệt.</div>';
+      host.innerHTML = '<div style="padding:26px 12px; text-align:center; color:var(--ldd-dk-muted,#777);">✅ Không có thiết bị nào đang chờ duyệt.</div>';
       return;
     }
 
     host.innerHTML = pending.map(row => `
-      <div style="border:1px solid #e5e5e5; border-radius:12px; padding:13px 14px; margin-bottom:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <div style="border:1px solid var(--ldd-dk-line,#e5e5e5); border-radius:12px; padding:13px 14px; margin-bottom:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
         <div style="min-width:0; flex:1 1 430px;">
           <div style="font-weight:800; overflow-wrap:anywhere;">${esc(row.student_email)}</div>
           <div style="font-size:13px; margin-top:3px;">💻 ${esc(deviceLabel(row.user_agent))}</div>
-          <div style="font-size:12px; color:#777; margin-top:4px;">Yêu cầu: ${esc(fmtDate(row.created_at))} · IP: ${esc(row.ip_at_request || '—')}</div>
+          <div style="font-size:12px; color:var(--ldd-dk-muted,#777); margin-top:4px;">Yêu cầu: ${esc(fmtDate(row.created_at))} · IP: ${esc(row.ip_at_request || '—')}</div>
           <div style="font-size:12px; color:#999; margin-top:2px;">Hết hạn: ${esc(fmtDate(row.expires_at))}</div>
-          ${row.hash_ready ? '' : '<div style="font-size:12px; color:#b26a00; margin-top:5px; font-weight:700;">⚠️ Yêu cầu từ bản cũ — học viên cần tải lại trang trước khi duyệt.</div>'}
+          ${row.hash_ready ? '' : '<div style="font-size:12px; color:var(--ldd-dk-warn-ink,#b26a00); margin-top:5px; font-weight:700;">⚠️ Yêu cầu từ bản cũ — học viên cần tải lại trang trước khi duyệt.</div>'}
         </div>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
           ${row.hash_ready
@@ -276,7 +276,7 @@
     const filtered = devices.filter(row => !row.revoked && (!q || String(row.student_email || '').toLowerCase().includes(q)));
 
     if (!filtered.length) {
-      host.innerHTML = '<div style="padding:24px 10px; text-align:center; color:#777;">Không có thiết bị phù hợp.</div>';
+      host.innerHTML = '<div style="padding:24px 10px; text-align:center; color:var(--ldd-dk-muted,#777);">Không có thiết bị phù hợp.</div>';
       return;
     }
 
@@ -288,16 +288,16 @@
     });
 
     host.innerHTML = Array.from(groups.entries()).map(([email, rows]) => `
-      <div style="border:1px solid #e7e7e7; border-radius:12px; margin-bottom:12px; overflow:hidden;">
-        <div style="padding:10px 13px; background:#f7f7f8; font-weight:800;">${esc(email)} <span style="font-weight:500; color:#777; font-size:12px;">· ${rows.length} đang hoạt động</span></div>
+      <div style="border:1px solid var(--ldd-dk-line,#e7e7e7); border-radius:12px; margin-bottom:12px; overflow:hidden;">
+        <div style="padding:10px 13px; background:var(--ldd-dk-raised,#f7f7f8); font-weight:800;">${esc(email)} <span style="font-weight:500; color:var(--ldd-dk-muted,#777); font-size:12px;">· ${rows.length} đang hoạt động</span></div>
         ${rows.map(row => `
-          <div style="padding:11px 13px; border-top:1px solid #eee; display:flex; gap:10px; align-items:center; flex-wrap:wrap; opacity:${row.revoked ? '.58' : '1'};">
+          <div style="padding:11px 13px; border-top:1px solid var(--ldd-dk-line,#eee); display:flex; gap:10px; align-items:center; flex-wrap:wrap; opacity:${row.revoked ? '.58' : '1'};">
             <div style="flex:1 1 420px; min-width:0;">
               <div style="font-weight:700;">${row.revoked ? '🚫' : '✅'} ${esc(deviceLabel(row.user_agent))}</div>
-              <div style="font-size:12px; color:#777; margin-top:3px;">Duyệt: ${esc(fmtDate(row.verified_at))} · Dùng gần nhất: ${esc(fmtDate(row.last_used_at))}</div>
+              <div style="font-size:12px; color:var(--ldd-dk-muted,#777); margin-top:3px;">Duyệt: ${esc(fmtDate(row.verified_at))} · Dùng gần nhất: ${esc(fmtDate(row.last_used_at))}</div>
               <div style="font-size:12px; color:#999; margin-top:2px;">IP gần nhất: ${esc(row.last_used_ip || row.ip_at_verification || '—')}</div>
             </div>
-            ${row.revoked ? '<span style="font-size:12px; font-weight:700; color:#a33;">Đã thu hồi</span>' : `<button type="button" class="kid-btn" data-device-action="revoke" data-id="${esc(row.id)}">Thu hồi</button>`}
+            ${row.revoked ? '<span style="font-size:12px; font-weight:700; color:var(--ldd-dk-bad-ink,#a33);">Đã thu hồi</span>' : `<button type="button" class="kid-btn" data-device-action="revoke" data-id="${esc(row.id)}">Thu hồi</button>`}
           </div>
         `).join('')}
       </div>

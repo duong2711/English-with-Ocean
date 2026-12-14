@@ -65,7 +65,7 @@ body.ldd-grade-modal-open { overflow: hidden; }
     line-height: 1;
     cursor: pointer;
 }
-.ldd-grade-close:hover { color: var(--danger-dark); border-color: #fecaca; background: #fff1f2; }
+.ldd-grade-close:hover { color: var(--danger-dark); border-color: var(--ldd-dk-line,#fecaca); background: var(--ldd-dk-bad,#fff1f2); }
 
 .ldd-grade-add-row {
     display: grid;
@@ -86,7 +86,7 @@ body.ldd-grade-modal-open { overflow: hidden; }
     padding: 0 10px;
     border: 1px solid var(--border-strong);
     border-radius: 9px;
-    background: #fff;
+    background: var(--ldd-dk-surface,#fff);
     color: var(--text);
     font: inherit;
     font-size: .76rem;
@@ -104,7 +104,7 @@ body.ldd-grade-modal-open { overflow: hidden; }
     border: 0;
     border-radius: 9px;
     background: var(--primary);
-    color: #fff;
+    color: var(--ldd-dk-on-accent,#fff);
     font: inherit;
     font-size: .74rem;
     font-weight: 800;
@@ -146,7 +146,7 @@ body.ldd-grade-modal-open { overflow: hidden; }
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: #fff;
+    background: var(--ldd-dk-surface,#fff);
 }
 .ldd-grade-identity {
     min-width: 0;
@@ -196,7 +196,7 @@ body.ldd-grade-modal-open { overflow: hidden; }
     border: 1px solid #fbbf24;
     border-radius: 12px;
     background: var(--warning-light);
-    color: #92400e;
+    color: var(--ldd-dk-warn-ink,#92400e);
     font-size: .73rem;
     line-height: 1.5;
 }
@@ -216,12 +216,12 @@ body.ldd-grade-modal-open { overflow: hidden; }
 }
 .ldd-home-timer-row.ldd-grade-ready {
     border-color: #86efac !important;
-    background: linear-gradient(135deg, var(--success-light), #fff) !important;
+    background: linear-gradient(135deg, var(--success-light), var(--ldd-dk-surface,#fff)) !important;
     box-shadow: 0 3px 12px rgba(16,185,129,.12);
 }
 .ldd-grade-ready .ldd-home-timer-icon {
     background: var(--success) !important;
-    color: #fff !important;
+    color: var(--ldd-dk-on-accent,#fff) !important;
 }
 .ldd-grade-ready .ldd-home-timer-value {
     color: var(--success-dark) !important;

@@ -22,7 +22,7 @@ body.ldd-ui-v2 .ldd-roadmap-page {
     padding: 18px 20px;
     max-width: 980px;
     background:
-        linear-gradient(135deg, rgba(79,110,247,.09), rgba(255,255,255,.92) 52%, rgba(16,185,129,.06)),
+        linear-gradient(135deg, rgba(79,110,247,.09), var(--ldd-dk-surface,rgba(255,255,255,.92)) 52%, rgba(16,185,129,.06)),
         var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -51,7 +51,7 @@ body.ldd-ui-v2 .ldd-roadmap-page {
     border-radius: 16px;
     background: linear-gradient(135deg, var(--primary), var(--primary-dark));
     box-shadow: 0 8px 22px rgba(79,110,247,.22);
-    color: #fff;
+    color: var(--ldd-dk-on-accent,#fff);
     font-size: 1.15rem;
     font-weight: 800;
 }
@@ -89,7 +89,7 @@ body.ldd-ui-v2 .ldd-roadmap-page {
     align-items: center;
     gap: 6px;
     padding: 7px 10px;
-    background: rgba(255,255,255,.78);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.78));
     border: 1px solid var(--border-strong);
     border-radius: 999px;
     color: var(--primary-dark);
@@ -103,7 +103,7 @@ body.ldd-ui-v2 .ldd-roadmap-page .roadmap-switcher {
     max-width: 860px;
     margin: 0 auto 18px;
     padding: 7px;
-    background: rgba(255,255,255,.86);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.86));
     border: 1px solid var(--border);
     border-radius: 999px;
     box-shadow: var(--shadow-xs);
@@ -184,9 +184,9 @@ body.ldd-ui-v2 .ldd-roadmap-page .roadmap-day-marker {
 
 body.ldd-ui-v2 .ldd-roadmap-page .roadmap-day-card {
     border-radius: 16px;
-    border-top-color: rgba(226,232,248,.88);
-    border-right-color: rgba(226,232,248,.88);
-    border-bottom-color: rgba(226,232,248,.88);
+    border-top-color: var(--ldd-dk-line,rgba(226,232,248,.88));
+    border-right-color: var(--ldd-dk-line,rgba(226,232,248,.88));
+    border-bottom-color: var(--ldd-dk-line,rgba(226,232,248,.88));
     box-shadow: var(--shadow-xs);
 }
 
@@ -279,7 +279,7 @@ body.ldd-ui-v2 #news-article-panel {
     margin: 0 0 16px;
     padding: 18px 20px;
     background:
-        linear-gradient(135deg, rgba(14,165,183,.10), rgba(255,255,255,.93) 52%, rgba(79,110,247,.06)),
+        linear-gradient(135deg, rgba(14,165,183,.10), var(--ldd-dk-surface,rgba(255,255,255,.93)) 52%, rgba(79,110,247,.06)),
         var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -319,7 +319,7 @@ body.ldd-ui-v2 #news-article-panel {
 }
 .ldd-news-hero-kicker {
     margin-bottom: 3px;
-    color: #0b7285;
+    color: var(--ldd-dk-accent-ink,#0b7285);
     font-size: .67rem;
     font-weight: 800;
     letter-spacing: .085em;
@@ -349,7 +349,7 @@ body.ldd-ui-v2 #news-article-panel {
     align-items: center;
     padding: 4px 8px;
     border-radius: 999px;
-    background: rgba(255,255,255,.72);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.72));
     border: 1px solid var(--border);
     color: var(--text-muted);
     font-size: .64rem;

@@ -13,7 +13,7 @@
     padding: 6px 9px;
     border: 1px solid rgba(79,110,247,.20);
     border-radius: 999px;
-    background: rgba(238,241,255,.88);
+    background: var(--ldd-dk-tint,rgba(238,241,255,.88));
     color: var(--primary-dark, #3a56d4);
     font-size: .68rem;
     font-weight: 800;
@@ -26,26 +26,26 @@
 
 .ldd-timer-chip[data-timer-kind="reset"] {
     border-color: rgba(245,158,11,.25);
-    background: rgba(255,247,237,.92);
-    color: #9a5b05;
+    background: var(--ldd-dk-warn,rgba(255,247,237,.92));
+    color: var(--ldd-dk-warn-ink,#9a5b05);
 }
 
 .ldd-timer-chip[data-timer-kind="unlock"] {
     border-color: rgba(79,110,247,.22);
-    background: rgba(238,241,255,.92);
+    background: var(--ldd-dk-tint,rgba(238,241,255,.92));
     color: var(--primary-dark, #3a56d4);
 }
 
 .ldd-timer-chip.is-urgent {
     border-color: rgba(239,68,68,.25);
-    background: rgba(254,242,242,.94);
-    color: #b91c1c;
+    background: var(--ldd-dk-bad,rgba(254,242,242,.94));
+    color: var(--ldd-dk-bad-ink,#b91c1c);
 }
 
 .ldd-timer-chip.is-expired {
     border-color: rgba(16,185,129,.25);
-    background: rgba(236,253,245,.94);
-    color: #047857;
+    background: var(--ldd-dk-ok,rgba(236,253,245,.94));
+    color: var(--ldd-dk-ok-ink,#047857);
 }
 
 .kid-topic-card > .ldd-timer-chip,
@@ -75,15 +75,15 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
     width: 100%;
     margin-top: 2px;
     padding-top: 16px;
-    border-top: 1px solid rgba(199,210,254,.72);
+    border-top: 1px solid var(--ldd-dk-line,rgba(199,210,254,.72));
 }
 
 .ldd-home-live-card {
     min-width: 0;
     padding: 15px;
-    border: 1px solid rgba(226,232,248,.95);
+    border: 1px solid var(--ldd-dk-line,rgba(226,232,248,.95));
     border-radius: 16px;
-    background: rgba(255,255,255,.82);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.82));
     box-shadow: 0 5px 18px rgba(30,42,69,.055);
 }
 
@@ -141,17 +141,17 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
     padding: 9px 10px;
     border: 1px solid rgba(245,158,11,.18);
     border-radius: 12px;
-    background: rgba(255,247,237,.68);
+    background: var(--ldd-dk-warn,rgba(255,247,237,.68));
 }
 
 .ldd-home-timer-row[data-timer-kind="unlock"] {
     border-color: rgba(79,110,247,.18);
-    background: rgba(238,241,255,.72);
+    background: var(--ldd-dk-tint,rgba(238,241,255,.72));
 }
 
 .ldd-home-timer-row.is-urgent {
     border-color: rgba(239,68,68,.22);
-    background: rgba(254,242,242,.76);
+    background: var(--ldd-dk-bad,rgba(254,242,242,.76));
 }
 
 .ldd-home-timer-icon {
@@ -160,7 +160,7 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
     width: 28px;
     height: 28px;
     border-radius: 9px;
-    background: rgba(255,255,255,.85);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.85));
     font-size: .9rem;
 }
 
@@ -187,7 +187,7 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
 
 .ldd-home-timer-value {
     min-width: 16ch;
-    color: #9a5b05;
+    color: var(--ldd-dk-warn-ink,#9a5b05);
     font-size: .7rem;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
@@ -200,7 +200,7 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
 }
 
 .ldd-home-timer-row.is-urgent .ldd-home-timer-value {
-    color: #b91c1c;
+    color: var(--ldd-dk-bad-ink,#b91c1c);
 }
 
 .ldd-home-rank-row {
@@ -232,7 +232,7 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
     height: 30px;
     overflow: hidden;
     border-radius: 50%;
-    background: #fff;
+    background: var(--ldd-dk-surface,#fff);
     color: var(--primary-dark, #3a56d4);
     font-size: .72rem;
     font-weight: 900;

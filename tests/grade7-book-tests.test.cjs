@@ -33,10 +33,10 @@ test('assets for exam, three-action double-click menu and persisted annotations 
     assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-test-doubleclick-guidance1/);
-  assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1/);
+  assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1-dk1/);
   assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
-  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1/);
-  assert.match(page,/ldd-ui-upgrade\.js\?v=20261214-ent-root-fix1/);
+  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
+  assert.match(page,/ldd-ui-upgrade\.js\?v=20261214-ent-root-fix1-dk1/);
   assert.match(boot,/ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1'\)/);
 });
 test('all twelve units exist; only scanned and reviewed workbook tests appear',()=>{

@@ -16,8 +16,8 @@
         style.id = 'ldd-vocab-race-v11-style';
         style.textContent = [
             '.vocab-race-host-tools{display:flex;justify-content:flex-end;align-items:center;margin:8px 0 4px}',
-            '.vocab-race-host-end-btn{border:1px solid rgba(220,38,38,.35);background:#fff1f2;color:#b91c1c;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(185,28,28,.08)}',
-            '.vocab-race-host-end-btn:hover{background:#ffe4e6}',
+            '.vocab-race-host-end-btn{border:1px solid rgba(220,38,38,.35);background:var(--ldd-dk-bad,#fff1f2);color:var(--ldd-dk-bad-ink,#b91c1c);border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(185,28,28,.08)}',
+            '.vocab-race-host-end-btn:hover{background:var(--ldd-dk-bad,#ffe4e6)}',
             '.vocab-race-host-end-btn:disabled{opacity:.55;cursor:not-allowed}',
             '@media(max-width:640px){.vocab-race-host-tools{justify-content:stretch}.vocab-race-host-end-btn{width:100%}}'
         ].join('');

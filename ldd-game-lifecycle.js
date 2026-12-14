@@ -95,14 +95,14 @@
         style.id = 'ldd-game-lifecycle-style';
         style.textContent = [
             '.ldd-game-lifecycle-overlay{position:absolute;inset:0;z-index:9998;display:none;place-items:center;background:rgba(9,16,32,.72);backdrop-filter:blur(4px);padding:18px;pointer-events:auto}',
-            '.ldd-game-lifecycle-card{width:min(520px,calc(100vw - 32px));background:#fff;border-radius:18px;padding:22px;box-shadow:0 22px 70px rgba(0,0,0,.28);text-align:center;color:#172033}',
+            '.ldd-game-lifecycle-card{width:min(520px,calc(100vw - 32px));background:var(--ldd-dk-surface,#fff);border-radius:18px;padding:22px;box-shadow:0 22px 70px rgba(0,0,0,.28);text-align:center;color:var(--ldd-dk-ink,#172033)}',
             '.ldd-game-lifecycle-card h3{margin:0 0 8px;font-size:1.25rem}',
             '.ldd-game-lifecycle-card p{margin:0 0 12px;line-height:1.55}',
             '.ldd-game-lifecycle-clock{font-size:1.7rem;font-weight:900;margin:8px 0 14px;font-variant-numeric:tabular-nums}',
             '.ldd-game-lifecycle-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}',
             '.ldd-game-lifecycle-actions button{border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}',
             '.ldd-game-lifecycle-keep{background:#2563eb;color:#fff}',
-            '.ldd-game-lifecycle-close{background:#fee2e2;color:#991b1b}',
+            '.ldd-game-lifecycle-close{background:var(--ldd-dk-bad,#fee2e2);color:var(--ldd-dk-bad-ink,#991b1b)}',
             '.ldd-game-lifecycle-note{font-size:.82rem;opacity:.7;margin-top:8px}',
             '#loto-panel,#vocab-race-panel{position:relative}',
             'body.ldd-game-lifecycle-block-keys .loto-panel input,body.ldd-game-lifecycle-block-keys .vocab-race-panel input{caret-color:transparent}'

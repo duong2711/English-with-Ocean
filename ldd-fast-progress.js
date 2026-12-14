@@ -105,7 +105,7 @@
             '.ldd-incomplete-number-badge{position:absolute;top:9px;right:9px;z-index:8;display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:12px;font-weight:800;line-height:1;box-shadow:0 2px 7px rgba(0,0,0,.16)}' +
             '.ldd-incomplete-number-badge.is-zero{background:#16a34a}' +
             '#podcast-grid .folder-card.ldd-podcast-stage1-complete{outline:2px solid rgba(22,163,74,.25)}' +
-            '.ldd-podcast-complete-badge{display:inline-flex;align-items:center;gap:4px;margin-top:7px;padding:4px 8px;border-radius:999px;background:rgba(22,163,74,.12);color:#15803d;font-size:11px;font-weight:800}';
+            '.ldd-podcast-complete-badge{display:inline-flex;align-items:center;gap:4px;margin-top:7px;padding:4px 8px;border-radius:999px;background:rgba(22,163,74,.12);color:var(--ldd-dk-ok-ink,#15803d);font-size:11px;font-weight:800}';
         document.head.appendChild(style);
     }
 

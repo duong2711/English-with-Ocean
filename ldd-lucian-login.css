@@ -14,7 +14,7 @@
 #auth-container .ldd-lx-eye svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 #auth-container .ldd-lx-slash { stroke-dasharray: 24; transition: stroke-dashoffset .35s; }
 #auth-container .ldd-lx-eye[aria-pressed="true"] .ldd-lx-slash { stroke-dashoffset: 24; }
-#auth-container .ldd-lx-caps { display: none; margin: 6px 2px 0; text-align: right; font-size: 12px; font-weight: 700; color: #b45309; }
+#auth-container .ldd-lx-caps { display: none; margin: 6px 2px 0; text-align: right; font-size: 12px; font-weight: 700; color: var(--ldd-dk-warn-ink,#b45309); }
 #auth-container .ldd-lx-caps.is-on { display: block; }
 
 /* ---- nút đăng nhập: co tròn khi đang kiểm tra, dấu tích khi đúng ---- */
@@ -47,7 +47,7 @@
   60% { translate: 4px 0; }  75% { translate: -2px 0; }
 }
 #auth-container.ldd-lx-bad #auth-status {
-  color: #b4233c !important;
+  color: var(--ldd-dk-bad-ink,#b4233c) !important;
   background: color-mix(in srgb, #ef4444 9%, var(--surface, #fff)) !important;
   border-color: color-mix(in srgb, #ef4444 45%, transparent) !important;
 }

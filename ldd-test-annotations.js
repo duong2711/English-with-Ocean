@@ -1002,7 +1002,7 @@
        style.id='ldd-teacher-inline-annotation-style';
        style.textContent=[
         '.ldd-teacher-inline-status{margin:8px 0 12px;padding:8px 11px;border-radius:8px;background:var(--surface-2,#eef6ff);color:var(--text,#24466b);font-size:13px;line-height:1.45}',
-        '.ldd-teacher-inline-status.is-error{background:#fff0f0;color:#922d2d}',
+        '.ldd-teacher-inline-status.is-error{background:var(--ldd-dk-bad,#fff0f0);color:var(--ldd-dk-bad-ink,#922d2d)}',
         '.ldd-teacher-inline-mark{padding:0 .04em;border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}',
         '.ldd-teacher-inline-highlight{background-color:rgba(255,211,91,.68)!important;color:inherit}',
         '.ldd-teacher-inline-note{background-color:rgba(93,201,151,.5)!important;color:inherit;border-bottom:2px solid rgba(27,132,89,.8);cursor:pointer}',

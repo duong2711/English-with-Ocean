@@ -1088,42 +1088,42 @@ document.addEventListener('DOMContentLoaded', () => {
         createAccountModal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(15,23,42,.62); z-index:99999; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;';
         createAccountModal.innerHTML = `
             <section role="dialog" aria-modal="true" aria-labelledby="create-account-title"
-                style="background:#fff;color:#172033;border-radius:18px;padding:24px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 22px 70px rgba(0,0,0,.24);box-sizing:border-box;">
+                style="background:var(--ldd-dk-surface,#fff);color:var(--ldd-dk-ink,#172033);border-radius:18px;padding:24px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 22px 70px rgba(0,0,0,.24);box-sizing:border-box;">
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:8px;">
                     <div>
-                        <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b;">Quản lý học viên</div>
-                        <h3 id="create-account-title" style="margin:5px 0 0;font-size:22px;color:#172033;">＋ Tạo tài khoản</h3>
+                        <div style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ldd-dk-muted,#64748b);">Quản lý học viên</div>
+                        <h3 id="create-account-title" style="margin:5px 0 0;font-size:22px;color:var(--ldd-dk-ink,#172033);">＋ Tạo tài khoản</h3>
                     </div>
                     <button type="button" id="create-account-x" aria-label="Đóng"
-                        style="border:0;background:#f1f5f9;border-radius:10px;width:34px;height:34px;font-size:20px;cursor:pointer;color:#475569;">×</button>
+                        style="border:0;background:var(--ldd-dk-raised,#f1f5f9);border-radius:10px;width:34px;height:34px;font-size:20px;cursor:pointer;color:var(--ldd-dk-muted,#475569);">×</button>
                 </div>
-                <p style="font-size:13px;line-height:1.6;color:#64748b;margin:8px 0 18px;">
+                <p style="font-size:13px;line-height:1.6;color:var(--ldd-dk-muted,#64748b);margin:8px 0 18px;">
                     Điền tên hiển thị, Gmail và mật khẩu do giảng viên đặt. Tên này sẽ hiện trên website thay cho địa chỉ email. Tài khoản được xác thực tự động để học viên đăng nhập ngay.
                 </p>
                 <form id="create-account-form" style="display:grid;gap:12px;">
-                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700;color:#334155;">
+                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ldd-dk-muted,#334155);">
                         Tên hiển thị của học viên
                         <input type="text" id="create-account-display-name" placeholder="Ví dụ: Nguyễn Minh Anh"
                             autocomplete="off" required
-                            style="width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;font-size:15px;outline:none;">
+                            style="width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--ldd-dk-line,#cbd5e1);border-radius:11px;font:inherit;font-size:15px;outline:none;">
                     </label>
-                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700;color:#334155;">
+                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ldd-dk-muted,#334155);">
                         Email đăng nhập
                         <input type="email" id="create-account-email" placeholder="tenhocvien@example.com"
                             autocomplete="off" autocapitalize="none" required
-                            style="width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;font-size:15px;outline:none;">
+                            style="width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--ldd-dk-line,#cbd5e1);border-radius:11px;font:inherit;font-size:15px;outline:none;">
                     </label>
-                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700;color:#334155;">
+                    <label style="display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--ldd-dk-muted,#334155);">
                         Mật khẩu do giảng viên đặt
                         <input type="text" id="create-account-password" placeholder="Nhập mật khẩu"
                             autocomplete="new-password" required
-                            style="width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;font-size:15px;outline:none;">
+                            style="width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--ldd-dk-line,#cbd5e1);border-radius:11px;font:inherit;font-size:15px;outline:none;">
                     </label>
-                    <p style="font-size:12px;color:#64748b;line-height:1.55;margin:-2px 0 0;">
+                    <p style="font-size:12px;color:var(--ldd-dk-muted,#64748b);line-height:1.55;margin:-2px 0 0;">
                         Có thể sử dụng địa chỉ email thuộc bất kỳ nhà cung cấp nào. Hãy gửi lại email và mật khẩu này cho học viên sau khi tạo.
                     </p>
                     <p id="create-account-status" role="status" aria-live="polite"
-                        style="font-size:13px;line-height:1.5;min-height:18px;margin:0;color:#475569;"></p>
+                        style="font-size:13px;line-height:1.5;min-height:18px;margin:0;color:var(--ldd-dk-muted,#475569);"></p>
                     <div style="display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:2px;">
                         <button type="button" id="create-account-cancel" class="kid-btn">Đóng</button>
                         <button type="submit" id="create-account-submit" class="kid-btn kid-btn-primary">Tạo tài khoản</button>
@@ -1264,17 +1264,17 @@ document.addEventListener('DOMContentLoaded', () => {
         bandwidthModal.id = 'bandwidth-manager-modal';
         bandwidthModal.style.cssText = 'display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9999; align-items:center; justify-content:center;';
         bandwidthModal.innerHTML = `
-            <div style="background:#fff; color:#222; border-radius:14px; padding:22px; max-width:500px; width:92%; max-height:80vh; overflow-y:auto; font-family:inherit;">
-                <section style="padding:16px;border:1px solid #cbd5e1;border-radius:12px;margin-bottom:20px;background:#f8fafc;" aria-labelledby="azure-usage-heading">
+            <div style="background:var(--ldd-dk-surface,#fff); color:var(--ldd-dk-ink,#222); border-radius:14px; padding:22px; max-width:500px; width:92%; max-height:80vh; overflow-y:auto; font-family:inherit;">
+                <section style="padding:16px;border:1px solid var(--ldd-dk-line,#cbd5e1);border-radius:12px;margin-bottom:20px;background:var(--ldd-dk-raised,#f8fafc);" aria-labelledby="azure-usage-heading">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
                         <h3 id="azure-usage-heading" style="margin:0;">🎙️ Hạn mức Azure</h3>
                         <button type="button" id="azure-usage-refresh" class="kid-btn">Làm mới</button>
                     </div>
                     <div id="azure-usage-content" role="status" aria-live="polite" style="margin-top:12px;"></div>
-                    <p style="font-size:12px;color:#64748b;margin:12px 0 0;">Hạn mức dùng chung toàn website. Bộ đếm có thời gian dự phòng và lượt gọi lỗi; không phải hóa đơn Azure.</p>
+                    <p style="font-size:12px;color:var(--ldd-dk-muted,#64748b);margin:12px 0 0;">Hạn mức dùng chung toàn website. Bộ đếm có thời gian dự phòng và lượt gọi lỗi; không phải hóa đơn Azure.</p>
                 </section>
                 <h3 style="margin-top:0; color:var(--primary-dark);">📊 Băng thông học viên (Tuần)</h3>
-                <p style="font-size:13px; color:#555; margin-bottom:14px;">Hiển thị lượng Egress (tải audio) học viên đã dùng. Cập nhật theo thời gian thực (Giới hạn: 200MB/tuần).</p>
+                <p style="font-size:13px; color:var(--ldd-dk-muted,#555); margin-bottom:14px;">Hiển thị lượng Egress (tải audio) học viên đã dùng. Cập nhật theo thời gian thực (Giới hạn: 200MB/tuần).</p>
                 <div id="bandwidth-list" style="display:flex; flex-direction:column; gap:10px;"></div>
                 <button type="button" id="bandwidth-close-btn" class="kid-btn" style="margin-top:16px; width:100%;">Đóng</button>
             </div>
@@ -1309,7 +1309,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!Number.isFinite(used) || !Number.isFinite(limit) || limit <= 0) throw new Error('Dữ liệu hạn mức chưa hợp lệ.');
             const percent = Math.min(100,Math.max(0,used/limit*100));
             const title = document.createElement('strong');
-            title.style.cssText = 'display:block;font-size:22px;color:#0f766e;margin-bottom:10px;';
+            title.style.cssText = 'display:block;font-size:22px;color:var(--ldd-dk-ok-ink,#0f766e);margin-bottom:10px;';
             title.textContent = 'Còn ' + time(data.remaining_seconds);
             const progress = document.createElement('progress');
             progress.max = limit; progress.value = used;
@@ -1623,20 +1623,20 @@ document.addEventListener('DOMContentLoaded', () => {
         deviceGateOverlayEl.id = 'device-gate-overlay';
         deviceGateOverlayEl.style.cssText = 'display:none; position:fixed; inset:0; background:#101820; z-index:999999; align-items:center; justify-content:center; padding:16px;';
         deviceGateOverlayEl.innerHTML = `
-            <div class="device-gate-card" style="background:#fff; color:#222; border-radius:16px; padding:30px 24px; max-width:440px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.35); font-family:inherit;">
+            <div class="device-gate-card" style="background:var(--ldd-dk-surface,#fff); color:var(--ldd-dk-ink,#222); border-radius:16px; padding:30px 24px; max-width:440px; width:100%; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.35); font-family:inherit;">
                 <div style="font-size:40px; margin-bottom:6px;">🔐</div>
                 <h2 id="device-gate-title" style="margin:0 0 10px; font-size:20px;">Kiểm tra thiết bị</h2>
-                <p style="font-size:14px; color:#555; margin:0 0 14px;">Tài khoản: <strong id="device-gate-email"></strong></p>
-                <p id="device-gate-explain" style="font-size:13.5px; color:#666; line-height:1.55; margin:0 0 16px;">
+                <p style="font-size:14px; color:var(--ldd-dk-muted,#555); margin:0 0 14px;">Tài khoản: <strong id="device-gate-email"></strong></p>
+                <p id="device-gate-explain" style="font-size:13.5px; color:var(--ldd-dk-muted,#666); line-height:1.55; margin:0 0 16px;">
                     Máy mới cần được giáo viên phê duyệt một lần. Sau khi được duyệt, những lần đăng nhập sau trên đúng trình duyệt này sẽ vào thẳng.
                 </p>
-                <p id="device-gate-checking" style="font-size:14px; color:#777; margin:0 0 10px;">⏳ Đang kiểm tra thiết bị...</p>
+                <p id="device-gate-checking" style="font-size:14px; color:var(--ldd-dk-muted,#777); margin:0 0 10px;">⏳ Đang kiểm tra thiết bị...</p>
                 <div id="device-gate-waiting" style="display:none; margin:6px 0 10px;">
                     <div style="font-size:30px; margin-bottom:6px;">⏳</div>
                     <strong style="display:block; margin-bottom:5px;">Đang chờ giáo viên duyệt</strong>
-                    <span style="font-size:13px; color:#666; line-height:1.5;">Bạn có thể để trang này mở hoặc quay lại sau. Nếu trang đang mở, hệ thống sẽ tự vào ngay khi được duyệt.</span>
+                    <span style="font-size:13px; color:var(--ldd-dk-muted,#666); line-height:1.5;">Bạn có thể để trang này mở hoặc quay lại sau. Nếu trang đang mở, hệ thống sẽ tự vào ngay khi được duyệt.</span>
                 </div>
-                <p id="device-gate-status" style="font-size:13px; min-height:18px; color:#555; line-height:1.5; margin:8px 0;"></p>
+                <p id="device-gate-status" style="font-size:13px; min-height:18px; color:var(--ldd-dk-muted,#555); line-height:1.5; margin:8px 0;"></p>
                 <div id="device-gate-actions" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
                     <button type="button" id="device-gate-refresh-btn" class="kid-btn" style="display:none;">↻ Kiểm tra lại</button>
                     <button type="button" id="device-gate-resend-btn" class="kid-btn kid-btn-primary" style="display:none;">Gửi yêu cầu mới</button>

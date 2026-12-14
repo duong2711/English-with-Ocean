@@ -185,18 +185,20 @@ test('saturated light-skin skill CTAs use white foregrounds consistently', () =>
 
 
 
-test('dark skins keep a visible mid-dark background, layered cards and readable edges', () => {
-  assert.ok(skins.includes('DARK SKINS — VISIBILITY LIFT'));
+test('dark skins stay deep black with separated cards and vivid edges', () => {
+  assert.ok(skins.includes('DARK SKINS — DEEP SPACE'));
   for (const skin of ['cyber-night', 'galaxy-explorer']) {
     const tokens = skinTokens(skin);
-    assert.ok(luminance(tokens.bg) >= 0.024,
-      skin + ' page background is too close to black');
-    assert.ok(luminance(tokens.surface) > luminance(tokens.bg) + 0.015,
-      skin + ' card surface must be visibly brighter than the page');
-    assert.ok(luminance(tokens.surface2) > luminance(tokens.surface) + 0.02,
+    assert.ok(luminance(tokens.bg) <= 0.005,
+      skin + ' page background must read as black space');
+    assert.ok(contrast(tokens.surface, tokens.bg) >= 1.08,
+      skin + ' card surface must be distinct from the page');
+    assert.ok(contrast(tokens.surface2, tokens.surface) >= 1.12,
       skin + ' secondary surface must be separated from the main card');
     assert.ok(contrast(tokens.border, tokens.surface) >= 1.8,
       skin + ' card border must be visible against its surface');
+    assert.ok(contrast(tokens.primary, tokens.bg) >= 6,
+      skin + ' accent must stand out on the page background');
   }
 });
 
@@ -336,7 +338,7 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261203-owned-contrast3'));
+  assert.ok(index.includes('ldd-shop.css?v=20261203-owned-contrast3-dk1'));
   assert.ok(index.includes('ldd-shop.js?v=20261206-logout-reset1'));
 });
 
@@ -374,10 +376,10 @@ test('semantic theme contract is loaded and the dynamic exam stylesheet is versi
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
   assert.ok(link >= 0 && link < close);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261214-button-text'));
+  assert.ok(index.includes('ldd-skin-universal.css?v=20261214-button-text-dk1'));
 
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
-  assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1'));
+  assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1'));
 });
 
 test('roadmap theme contract reaches grade tabs, five-part switcher, icons and mobile rail', () => {
@@ -402,7 +404,7 @@ test('roadmap theme contract reaches grade tabs, five-part switcher, icons and m
   assert.ok(block.includes('color: var(--roadmap-nav-on-accent) !important;'));
   assert.ok(block.includes(':is(span, small, strong, i, svg, em)'));
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
-  assert.ok(loader.includes('ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1'));
+  assert.ok(loader.includes('ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1'));
 });
 
 

@@ -152,7 +152,7 @@ body.ldd-quick-lookup-open { overflow: hidden; }
 .ldd-quick-lookup-message {
     min-height: 17px;
     margin: 10px 0 0;
-    color: #c03940;
+    color: var(--ldd-dk-bad-ink,#c03940);
     font-size: 12px;
     text-align: left;
 }

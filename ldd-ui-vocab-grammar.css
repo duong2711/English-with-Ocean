@@ -21,7 +21,7 @@ body.ldd-ui-v2 #tab-tu-vung.ldd-vocab-page {
     margin: 4px 0 18px;
     padding: 20px 22px;
     background:
-        linear-gradient(135deg, rgba(79,110,247,.09), rgba(255,255,255,.94) 52%, rgba(16,185,129,.07)),
+        linear-gradient(135deg, rgba(79,110,247,.09), var(--ldd-dk-surface,rgba(255,255,255,.94)) 52%, rgba(16,185,129,.07)),
         var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -48,7 +48,7 @@ body.ldd-ui-v2 #tab-tu-vung.ldd-vocab-page {
     place-items: center;
     border-radius: 16px;
     background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: #fff;
+    color: var(--ldd-dk-on-accent,#fff);
     font-size: 1.08rem;
     font-weight: 800;
     box-shadow: 0 8px 22px rgba(79,110,247,.22);
@@ -82,7 +82,7 @@ body.ldd-ui-v2 #tab-tu-vung.ldd-vocab-page {
     text-align: center;
     border: 1px solid var(--border-strong);
     border-radius: 13px;
-    background: rgba(255,255,255,.78);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.78));
     box-shadow: var(--shadow-xs);
     backdrop-filter: blur(7px);
 }
@@ -153,19 +153,19 @@ body.ldd-ui-v2 #vocab-folder-grid > .folder-card:hover::after { opacity: 1; }
     font-weight: 800;
 }
 .folder-card[data-ldd-vocab-kind="mine"] .ldd-vocab-card-icon {
-    background: #fff7ed;
-    border-color: #fed7aa;
-    color: #c2410c;
+    background: var(--ldd-dk-warn,#fff7ed);
+    border-color: var(--ldd-dk-line,#fed7aa);
+    color: var(--ldd-dk-bad-ink,#c2410c);
 }
 .folder-card[data-ldd-vocab-kind="news"] .ldd-vocab-card-icon {
-    background: #ecfeff;
-    border-color: #a5f3fc;
-    color: #0e7490;
+    background: var(--ldd-dk-tint,#ecfeff);
+    border-color: var(--ldd-dk-line,#a5f3fc);
+    color: var(--ldd-dk-accent-ink,#0e7490);
 }
 .folder-card[data-ldd-vocab-kind="podcast"] .ldd-vocab-card-icon {
-    background: #f3e8ff;
+    background: var(--ldd-dk-tint,#f3e8ff);
     border-color: #d8b4fe;
-    color: #7e22ce;
+    color: var(--ldd-dk-accent-ink,#7e22ce);
 }
 .folder-card[data-ldd-vocab-kind="school"] .ldd-vocab-card-icon {
     background: var(--success-light);
@@ -175,7 +175,7 @@ body.ldd-ui-v2 #vocab-folder-grid > .folder-card:hover::after { opacity: 1; }
 .folder-card[data-ldd-vocab-kind="conj"] .ldd-vocab-card-icon {
     background: var(--warning-light);
     border-color: rgba(245,158,11,.32);
-    color: #92620a;
+    color: var(--ldd-dk-warn-ink,#92620a);
 }
 .ldd-vocab-card-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ldd-vocab-card-title {
@@ -253,7 +253,7 @@ body.ldd-ui-v2 #tab-ngu-phap .grammar-header.ldd-grammar-hero {
     margin: 4px 0 18px;
     padding: 18px 20px;
     background:
-        linear-gradient(135deg, rgba(109,94,247,.09), rgba(255,255,255,.95) 54%, rgba(245,158,11,.055)),
+        linear-gradient(135deg, rgba(109,94,247,.09), var(--ldd-dk-surface,rgba(255,255,255,.95)) 54%, rgba(245,158,11,.055)),
         var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -287,7 +287,7 @@ body.ldd-ui-v2 #tab-ngu-phap .grammar-header.ldd-grammar-hero::after {
 .ldd-grammar-hero-copy { position: relative; z-index: 1; min-width: 0; }
 .ldd-grammar-hero-kicker {
     margin-bottom: 4px;
-    color: #5b4be0;
+    color: var(--ldd-dk-accent-ink,#5b4be0);
     font-size: .67rem;
     font-weight: 800;
     letter-spacing: .085em;
@@ -311,7 +311,7 @@ body.ldd-ui-v2 #tab-ngu-phap .grammar-search-bar {
     z-index: 1;
     margin: 0;
     border-radius: 12px;
-    background: rgba(255,255,255,.82);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.82));
     box-shadow: var(--shadow-xs);
 }
 body.ldd-ui-v2 #tab-ngu-phap #grammar-search-input {
@@ -322,7 +322,7 @@ body.ldd-ui-v2 #tab-ngu-phap #grammar-search-input {
 body.ldd-ui-v2 #tab-ngu-phap #grammar-search-input:focus {
     border-color: #6d5ef7;
     box-shadow: 0 0 0 3px rgba(109,94,247,.14);
-    background: #fff;
+    background: var(--ldd-dk-surface,#fff);
 }
 
 body.ldd-ui-v2 #grammar-folder-grid {
@@ -359,7 +359,7 @@ body.ldd-ui-v2 #grammar-folder-grid > .folder-card:hover {
     box-shadow: var(--shadow-md);
 }
 body.ldd-ui-v2 #grammar-folder-grid .grammar-folder-card.grammar-folder-done {
-    background: linear-gradient(145deg, rgba(209,250,229,.62), var(--surface) 68%);
+    background: linear-gradient(145deg, var(--ldd-dk-ok,rgba(209,250,229,.62)), var(--surface) 68%);
     border-color: rgba(16,185,129,.38);
 }
 body.ldd-ui-v2 #grammar-folder-grid .grammar-folder-card.grammar-folder-done::before {
@@ -377,7 +377,7 @@ body.ldd-ui-v2 #grammar-folder-grid .grammar-folder-card.grammar-folder-done::be
     gap: 8px;
     padding-top: 9px;
     border-top: 1px solid var(--border);
-    color: #5b4be0;
+    color: var(--ldd-dk-accent-ink,#5b4be0);
     font-size: .68rem;
     font-weight: 800;
     pointer-events: none;
@@ -388,7 +388,7 @@ body.ldd-ui-v2 #grammar-folder-grid .grammar-folder-card.grammar-folder-done::be
     display: inline-grid;
     place-items: center;
     border-radius: 7px;
-    background: #f0edff;
+    background: var(--ldd-dk-tint,#f0edff);
     transition: transform .16s ease;
 }
 .grammar-folder-card:hover .ldd-grammar-card-arrow,
@@ -509,7 +509,7 @@ body.ldd-ui-v2 #grammar-panels [class*="grammar-"][class*="card"] {
 }
 
 /* Visible on the vocabulary hub before opening the personal word list. */
-#myvocab-folder-card .ldd-vocab-card-progress{display:block;margin-top:8px;color:#166534;font-size:.8rem;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+#myvocab-folder-card .ldd-vocab-card-progress{display:block;margin-top:8px;color:var(--ldd-dk-ok-ink,#166534);font-size:.8rem;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
 
 .ldd-vocab-hero-stat { cursor: pointer; font: inherit; }
 .ldd-vocab-hero-stat:focus-visible, .school-vocab-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
@@ -550,8 +550,8 @@ body.ldd-ui-v2 #tab-tu-vung .ldd-vocab-hero p {
     font-size: .82rem;
 }
 body.ldd-ui-v2 #vocab-folder-grid > #myvocab-folder-card {
-    border-color: #c1d0f7;
-    background: linear-gradient(125deg,#f3f6ff,#ffffff);
+    border-color: var(--ldd-dk-line,#c1d0f7);
+    background: linear-gradient(125deg,var(--ldd-dk-tint,#f3f6ff),var(--ldd-dk-surface,#ffffff));
 }
 body.ldd-ui-v2 #vocab-folder-grid > #myvocab-folder-card:hover {
     border-color: #91a8ea;
@@ -588,7 +588,7 @@ body[data-ldd-web-skin] #tab-ngu-phap .ldd-grammar-hero-kicker {
 }
 body[data-ldd-web-skin] #tab-ngu-phap .ldd-grammar-hero-icon {
   background:linear-gradient(135deg,var(--primary),var(--primary-dark))!important;
-  color:#fff!important;
+  color:var(--ldd-dk-on-accent,#fff)!important;
   box-shadow:0 8px 22px var(--primary-glow)!important;
 }
 body[data-ldd-web-skin] #tab-ngu-phap .grammar-search-bar {
@@ -754,7 +754,7 @@ body[data-ldd-web-skin] #grammar-folder-grid .grammar-folder-card.grammar-folder
     width:62px;
     height:62px;
     flex:0 0 62px;
-    border:1px solid rgba(255,255,255,.55);
+    border:1px solid var(--ldd-dk-line,rgba(255,255,255,.55));
     border-radius:50%;
     background:rgba(255,255,255,.13);
     box-shadow:inset 0 0 0 7px rgba(255,255,255,.07),0 7px 18px rgba(11,17,45,.2);

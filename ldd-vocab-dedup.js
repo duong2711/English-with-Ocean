@@ -266,7 +266,7 @@
         style.id = 'ldd-vocab-senses-style';
         style.textContent = [
             '.ldd-vocab-senses{display:grid;gap:10px;margin-top:8px}',
-            '.ldd-vocab-sense{padding:11px 12px;border:1px solid rgba(127,140,141,.22);border-radius:12px;background:rgba(255,255,255,.55)}',
+            '.ldd-vocab-sense{padding:11px 12px;border:1px solid rgba(127,140,141,.22);border-radius:12px;background:var(--ldd-dk-surface,rgba(255,255,255,.55))}',
             '.ldd-vocab-sense-head{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.85rem}',
             '.ldd-vocab-sense-type,.ldd-vocab-sense-count{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:rgba(52,152,219,.10);font-size:.75rem;font-weight:700}',
             '.ldd-vocab-sense-meaning{font-weight:700;margin-bottom:5px}',

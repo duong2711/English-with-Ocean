@@ -180,7 +180,7 @@ body .vocab-race-pause-card{
     align-items:center!important;
     justify-content:center!important;
     padding:28px 22px!important;
-    border:3px solid rgba(255,255,255,.92)!important;
+    border:3px solid var(--ldd-dk-line,rgba(255,255,255,.92))!important;
     border-radius:26px!important;
     background:linear-gradient(180deg,#172033,#0f172a)!important;
     color:#fff!important;

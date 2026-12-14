@@ -16,7 +16,7 @@ body.ldd-ui-v2 #tab-phien-am {
     gap: 16px;
     padding: 22px;
     background:
-        linear-gradient(135deg, rgba(79,110,247,.10), rgba(255,255,255,.96) 48%, rgba(16,185,129,.06)),
+        linear-gradient(135deg, rgba(79,110,247,.10), var(--ldd-dk-surface,rgba(255,255,255,.96)) 48%, rgba(16,185,129,.06)),
         var(--surface);
     border: 1px solid var(--border);
     border-radius: 22px;
@@ -83,7 +83,7 @@ body.ldd-ui-v2 #tab-phien-am {
     min-width: 0;
     border: 1px solid var(--border);
     border-radius: 13px;
-    background: rgba(255,255,255,.84);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.84));
     padding: 11px;
     text-align: left;
     cursor: pointer;
@@ -135,10 +135,10 @@ body.ldd-ui-v2 #tab-phien-am {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid #fff;
+    border: 2px solid var(--ldd-dk-line,#fff);
     border-radius: 999px;
     background: var(--danger);
-    color: #fff;
+    color: var(--ldd-dk-on-accent,#fff);
     box-shadow: 0 3px 9px rgba(239,68,68,.28);
     font-size: .62rem;
     font-weight: 850;
@@ -166,7 +166,7 @@ body.ldd-ui-v2 #tab-phien-am {
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: rgba(255,255,255,.78);
+    background: var(--ldd-dk-surface,rgba(255,255,255,.78));
 }
 .ldd-home-stat-label {
     color: var(--text-muted);
