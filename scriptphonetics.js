@@ -3426,6 +3426,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Keep the leaderboard inside the profile modal in sync with the shop's
+    // saved avatar URL/crop settings, just like the Home leaderboard.
+    document.addEventListener('ldd:shop-cosmetics-changed', function () {
+        const modal = document.getElementById('profile-modal');
+        const boardEl = document.getElementById('profile-leaderboard-list');
+        if (!modal || !boardEl || !boardEl.isConnected) return;
+        if (window.getComputedStyle(modal).display === 'none') return;
+        void renderDiligenceLeaderboard(boardEl);
+    });
+
     // [MỚI] Gắn (một lần) sự kiện click cho nút "🚫 loại" / "↩️ khôi phục" trên bảng xếp
     // hạng — dùng event delegation trên chính boardEl để không phải gắn lại mỗi lần render,
     // tránh tình trạng bấm 1 lần mà hộp thoại mật khẩu hiện ra nhiều lần chồng nhau.
