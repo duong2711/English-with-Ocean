@@ -284,12 +284,12 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
   assert.ok(html.includes('ldd-shop.css?v=20261214-admin-btn-static1-dk1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261215-shop-delete-owned-ledger1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261215-avatar-alignment-unified1'));
 });
 
 
 
-test('Account, profile and leaderboard avatars match the full-image fit of the reward-shop demo', () => {
+test('Account, profile and leaderboard avatars use the same centered square fit as the reward-shop demo', () => {
   assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[\s\S]*?object-fit:contain!important/);
   assert.match(styleCss, /\.account-avatar img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(styleCss, /\.profile-avatar-preview img\s*\{[^}]*object-fit:\s*contain/);
@@ -297,8 +297,10 @@ test('Account, profile and leaderboard avatars match the full-image fit of the r
   assert.match(timersCss, /\.ldd-home-rank-avatar img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(timersCss, /\.ldd-home-rank-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.match(timersCss, /#profile-modal \.leaderboard-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
-  assert.match(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)[\s\S]*?overlay\.style\.setProperty\('height', 'auto', 'important'\)/);
-  assert.match(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay\s*\{[\s\S]*?top:50%!important;[\s\S]*?height:auto!important;[\s\S]*?translate:0 -50%/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-admin-btn-static1-dk1'));
+  assert.match(shop, /applyImageAdjustments\(overlay, item\);[\s\S]*?overlay\.src/);
+  assert.doesNotMatch(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)/);
+  assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
+  assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
+  assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-alignment-unified1'));
   assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1'));
 });
