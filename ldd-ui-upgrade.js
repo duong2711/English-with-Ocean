@@ -139,7 +139,7 @@
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
         ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1');
 
-        ensureStylesheet('ldd-colorful-cards-style', 'ldd-colorful-cards.css?v=20261214-game-covers-clean-fit1');
+        ensureStylesheet('ldd-colorful-cards-style', 'ldd-colorful-cards.css?v=20261214-game-covers-discovery-zoom1');
 
         // Load first. Dynamic scripts are async by default, so ensureScript sets async=false
         // to preserve insertion order and let all helper modules benefit from the guard.
