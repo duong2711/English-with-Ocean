@@ -11,29 +11,18 @@
     max-width: 460px !important;
     min-height: 0 !important;
     margin: 34px auto 24px !important;
-    padding: 32px 28px 26px !important;
-    background: var(--surface, #ffffff) !important;
+    padding: 30px 28px 26px !important;
+    background: rgba(255,255,255,.98) !important;
     border: 1px solid var(--border-strong) !important;
-    border-radius: 20px !important;
-    box-shadow: var(--ldd-skin-shadow, 0 18px 50px rgba(30,42,69,.12), 0 2px 10px rgba(30,42,69,.05)) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 18px 55px rgba(30,42,69,.14), 0 2px 10px rgba(30,42,69,.05) !important;
     overflow: hidden !important;
     isolation: auto !important;
     grid-template-columns: none !important;
     align-content: normal !important;
 }
 
-#auth-container::before {
-    content: '' !important;
-    display: block !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 4px !important;
-    background: linear-gradient(90deg, var(--primary), var(--success, #10b981)) !important;
-    opacity: .92 !important;
-}
-
+#auth-container::before,
 #auth-container::after {
     content: none !important;
     display: none !important;
@@ -54,22 +43,21 @@
 
 #auth-status {
     display: block !important;
-    width: min(100%, 340px) !important;
-    margin: 0 auto 18px !important;
-    padding: 10px 14px !important;
+    width: 100% !important;
+    margin: 0 0 18px !important;
+    padding: 10px 12px !important;
     border: 1px solid var(--border) !important;
-    border-radius: 12px !important;
+    border-radius: 11px !important;
     background: var(--surface-2) !important;
     color: var(--text-muted) !important;
-    font-size: .8rem !important;
-    line-height: 1.5 !important;
+    font-size: .78rem !important;
+    line-height: 1.45 !important;
     text-align: center !important;
 }
 
 #login-form {
     display: flex !important;
     flex-direction: column !important;
-    align-items: center !important;
     gap: 11px !important;
     width: 100% !important;
     margin: 0 !important;
@@ -78,13 +66,13 @@
 #auth-container input[type="email"],
 #auth-container input[type="password"] {
     display: block !important;
-    width: min(100%, 340px) !important;
+    width: 100% !important;
     height: 50px !important;
-    margin: 0 auto !important;
+    margin: 0 !important;
     padding: 0 15px !important;
     border: 1px solid var(--border-strong) !important;
     border-radius: 12px !important;
-    background: var(--surface-2, #f8f9ff) !important;
+    background: #fff !important;
     color: var(--text) !important;
     font: inherit !important;
     font-size: .88rem !important;
@@ -100,29 +88,29 @@
 #auth-container input:focus {
     border-color: var(--primary) !important;
     box-shadow: 0 0 0 3px var(--primary-glow) !important;
-    background: var(--surface, #fff) !important;
+    background: #fff !important;
 }
 
 #login-btn {
-    width: min(100%, 340px) !important;
+    width: 100% !important;
     min-height: 50px !important;
-    margin: 2px auto 0 !important;
+    margin: 2px 0 0 !important;
     padding: 12px 16px !important;
     border: 0 !important;
     border-radius: 12px !important;
     background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
-    color: var(--ldd-color-on-accent, #fff) !important;
-    font-size: .84rem !important;
+    color: #fff !important;
+    font-size: .83rem !important;
     font-weight: 800 !important;
     letter-spacing: .055em !important;
-    box-shadow: 0 8px 20px var(--primary-glow, rgba(79,110,247,.22)) !important;
+    box-shadow: 0 8px 20px rgba(79,110,247,.22) !important;
     cursor: pointer !important;
     transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease !important;
 }
 
 #login-btn:hover:not(:disabled) {
     transform: translateY(-1px) !important;
-    box-shadow: 0 11px 24px var(--primary-glow, rgba(79,110,247,.27)) !important;
+    box-shadow: 0 11px 24px rgba(79,110,247,.27) !important;
 }
 
 #login-btn:disabled {
@@ -134,10 +122,9 @@
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
-    width: min(100%, 340px) !important;
-    margin: 18px auto 14px !important;
+    margin: 18px 0 14px !important;
     color: var(--text-light) !important;
-    font-size: .76rem !important;
+    font-size: .72rem !important;
     white-space: nowrap !important;
 }
 
@@ -151,7 +138,7 @@
 }
 
 .google-login-btn {
-    width: min(100%, 340px) !important;
+    width: min(100%, 300px) !important;
     min-height: 48px !important;
     margin: 0 auto !important;
     padding: 10px 18px !important;
@@ -161,9 +148,9 @@
     gap: 10px !important;
     border: 1px solid var(--border-strong) !important;
     border-radius: 12px !important;
-    background: var(--surface-2, #f8f9ff) !important;
+    background: #fff !important;
     color: var(--text) !important;
-    font-size: .84rem !important;
+    font-size: .82rem !important;
     font-weight: 700 !important;
     text-align: center !important;
     box-shadow: var(--shadow-xs) !important;
@@ -184,8 +171,8 @@
 
 #auth-container > p {
     margin: 14px 0 0 !important;
-    color: var(--text-muted) !important;
-    font-size: .76rem !important;
+    color: var(--text-light) !important;
+    font-size: .72rem !important;
     line-height: 1.5 !important;
     text-align: center !important;
 }
@@ -216,7 +203,7 @@
     text-align: center !important;
 }
 #auth-container .login-zalo-contact a {
-    color: var(--ldd-skin-accent-ink, var(--primary-dark)) !important;
+    color: var(--primary-dark) !important;
     font-weight: 800 !important;
     text-decoration: none !important;
 }
