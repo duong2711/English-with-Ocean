@@ -18,6 +18,7 @@ const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const styleCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
 const timersCss = fs.readFileSync(path.join(root, 'ldd-ui-timers.css'), 'utf8');
+const shopDeleteMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261215000100_shop_preserve_purchase_ledger_on_catalog_delete.sql'), 'utf8');
 
 test('Home discovery supports two-way swipe and a functional arrow, with no bottom dot navigation', () => {
   assert.match(today, /homeDiscoveryKinds = \['video', 'comic', 'game'\]/);
@@ -256,6 +257,25 @@ test('Home discovery keeps a fixed frame and crops every image to fill its viewp
   assert.match(fixedFrameCss, /object-fit: cover !important/);
 });
 
+test('Shop admin can delete previously owned/purchased items without refunding spent points', () => {
+  assert.match(shop, /state\.owned\.delete\(itemId\)/);
+  assert.match(shop, /state\.equipped\[item\.slot_key\]/);
+  assert.doesNotMatch(shop, /ITEM_IN_USE/);
+  assert.match(shopDeleteMigration, /drop constraint if exists student_shop_transactions_item_id_fkey/i);
+  assert.match(shopDeleteMigration, /delete from public\.student_shop_inventory/i);
+  assert.match(shopDeleteMigration, /purchase_records_preserved/i);
+  assert.match(shopDeleteMigration, /points_refunded', false/i);
+  assert.doesNotMatch(shopDeleteMigration, /delete from public\.student_shop_transactions/i);
+});
+
+test('Admin shop edit buttons have no hover lift, transition or brightness effect', () => {
+  const adminButtonRules = shopCss.slice(shopCss.indexOf('/* Admin shop buttons stay static'));
+  assert.ok(adminButtonRules.length > 0);
+  assert.match(adminButtonRules, /transition:none!important/);
+  assert.match(adminButtonRules, /:hover:not\(:disabled\)[\s\S]*?transform:none!important/);
+  assert.match(adminButtonRules, /:active[\s\S]*?filter:none!important/);
+});
+
 test('Shop avatar demo and equipped avatar use the exact same image style helper', () => {
   assert.match(shop, /function imageAdjustmentStyle\(value\)/);
   assert.match(shop, /image\.setAttribute\('style', imageAdjustmentStyle\(value\)\)/);
@@ -263,8 +283,8 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, item\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-avatar-url-editor1-dk1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261214-avatar-url-editor1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261214-admin-btn-static1-dk1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261215-shop-delete-owned-ledger1'));
 });
 
 
@@ -279,6 +299,6 @@ test('Account, profile and leaderboard avatars match the full-image fit of the r
   assert.match(timersCss, /#profile-modal \.leaderboard-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.match(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)[\s\S]*?overlay\.style\.setProperty\('height', 'auto', 'important'\)/);
   assert.match(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay\s*\{[\s\S]*?top:50%!important;[\s\S]*?height:auto!important;[\s\S]*?translate:0 -50%/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-avatar-url-editor1-dk1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261214-admin-btn-static1-dk1'));
   assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1'));
 });
