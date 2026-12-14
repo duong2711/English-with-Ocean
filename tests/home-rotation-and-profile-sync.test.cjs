@@ -298,7 +298,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
   assert.ok(html.includes('ldd-shop.js?v=20261215-avatar-render-unified-v3'));
-  assert.ok(html.includes('scriptphonetics.js?v=20261215-shop-avatar-board-refresh1'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261215-shop-avatar-board-refresh1-perf1'));
 });
 
 
@@ -316,7 +316,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
   assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-render-unified-v3'));
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1-perf1'));
 });
 
 

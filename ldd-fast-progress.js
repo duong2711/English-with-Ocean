@@ -122,8 +122,11 @@
         }
 
         const n = Math.max(0, Number(count || 0));
-        badge.textContent = String(n);
-        badge.title = n + ' mục chưa hoàn thành';
+        // Chỉ ghi khi giá trị đổi: ghi lại liên tục sẽ đánh thức chính MutationObserver
+        // của file này và tạo vòng lặp vẽ lại vô tận (treo/giật trang).
+        const label = n + ' mục chưa hoàn thành';
+        if (badge.textContent !== String(n)) badge.textContent = String(n);
+        if (badge.title !== label) badge.title = label;
         badge.classList.toggle('is-zero', n === 0);
     }
 

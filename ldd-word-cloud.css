@@ -62,6 +62,8 @@
 .ldd-cloud-word:active:not(:disabled){scale:.96}
 .ldd-cloud-word:disabled{opacity:.5;cursor:wait}
 .ldd-cloud-word.wrong{background:#b62b3f;border-color:var(--ldd-dk-line,#ffbfc6);animation:ldd-cloud-wrong .28s ease}
+.ldd-cloud-word.is-right,.ldd-cloud-word.is-right:disabled{opacity:1;background:#138a5e;border-color:#a3f6d7}
+.ldd-cloud-word.wrong:disabled{opacity:1}
 @keyframes ldd-cloud-wrong{0%,100%{translate:0 0}25%{translate:-5px 0}75%{translate:5px 0}}
 .ldd-cloud-feedback{font-size:14px;text-align:center;color:#a3f6d7;font-weight:750;min-height:23px;margin:11px 0 0}
 .ldd-cloud-next{display:block;min-width:190px;margin:14px auto 0;font-size:15px}

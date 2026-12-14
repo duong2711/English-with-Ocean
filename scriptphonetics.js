@@ -15832,15 +15832,23 @@ function toggleCompletion(symbolElement) {
 
             if (enteringDeathMode) {
                 kidGameArea.insertAdjacentHTML('beforeend', '<div class="hell-eyes-decor"><span class="hell-eye"><span class="hell-pupil"></span></span><span class="hell-eye"><span class="hell-pupil"></span></span></div>');
-                kidGameOverlay.innerHTML = "🔥 MODE TỬ THẦN BẮT ĐẦU 🔥<br><span style='font-size:18px; color:#fff;'>Nghe kỹ và bấm thật nhanh!</span>";
+                kidGameOverlay.innerHTML = "🔥 MODE TỬ THẦN BẮT ĐẦU 🔥<br><span style='font-size:18px; color:#fff;'>Nghe kỹ và bấm thật nhanh!<br><small>Chạm để bắt đầu ngay</small></span>";
                 kidGameOverlay.style.display = "flex";
                 playKidVillainLaugh();
 
-                turnTimer = createPausableTimeout(() => {
+                // Chờ 4 giây (trước là 8), chạm vào màn hình thông báo để vào ngay.
+                const beginDeathTurn = () => {
                     if (runId !== gameRunId) return;
+                    kidGameOverlay.onclick = null;
                     kidGameOverlay.style.display = "none";
                     spawnFallingWords(runId);
-                }, 8000); // đúng 8 giây thông báo trước khi bắt đầu
+                };
+                turnTimer = createPausableTimeout(beginDeathTurn, 4000);
+                kidGameOverlay.onclick = () => {
+                    if (runId !== gameRunId || gameStatus !== 'running') return;
+                    turnTimer.cancel();
+                    beginDeathTurn();
+                };
             } else {
                 spawnFallingWords(runId);
             }
@@ -15899,7 +15907,7 @@ function toggleCompletion(symbolElement) {
                 block.style.animationDuration = fallSeconds.toFixed(2) + 's';
 
                 kidGameArea.appendChild(block);
-                blocks.push({ el: block });
+                blocks.push({ el: block, opt });
 
                 block.addEventListener('click', () => {
                     if (runId !== gameRunId || gameStatus === 'paused' || block.style.pointerEvents === 'none') return;
@@ -15916,8 +15924,9 @@ function toggleCompletion(symbolElement) {
                         playKidWrongSound(); // "you lose"
                         if (isDeathMode) playKidVillainLaugh(); // thêm tiếng cười phản diện trầm
                     }
+                    if (!isCorrect) revealAnswer();
                     recordTurnResult(isCorrect);
-                    endTurn(runId);
+                    endTurn(runId, isCorrect);
                 });
             });
 
@@ -15933,10 +15942,20 @@ function toggleCompletion(symbolElement) {
                     freezeBlocks();
                     playKidWrongSound(); // hết giờ = tính như chọn sai
                     if (isDeathMode) playKidVillainLaugh();
+                    revealAnswer();
                     recordTurnResult(false);
-                    endTurn(runId);
+                    endTurn(runId, false);
                 }
             }, 50);
+
+            // Chọn sai hoặc hết giờ: tô xanh đáp án đúng để học được ngay.
+            function revealAnswer() {
+                const right = blocks.find(b => b.opt === correctWord);
+                if (!right) return;
+                right.el.style.backgroundColor = '#2fb56d';
+                right.el.style.borderColor = '#2fb56d';
+                right.el.style.color = '#fff';
+            }
 
             function freezeBlocks() {
                 clearInterval(gameLoopInterval);
@@ -15949,11 +15968,11 @@ function toggleCompletion(symbolElement) {
             }
         }
 
-        function endTurn(runId) {
+        function endTurn(runId, wasCorrect) {
             turnTimer = createPausableTimeout(() => {
                 if (runId !== gameRunId) return;
                 playTurn(runId);
-            }, 2000); // lượt tiếp theo cách 2 giây kể từ khi lượt này kết thúc
+            }, wasCorrect ? 1100 : 1800); // đúng thì qua nhanh, sai thì đủ thời gian xem đáp án
         }
 
         // Kết thúc 20 lượt chơi -> hiện bảng tổng kết điểm
@@ -18669,14 +18688,22 @@ function toggleCompletion(symbolElement) {
 
             if (enteringDeathMode) {
                 thcsGameArea.insertAdjacentHTML('beforeend', '<div class="hell-eyes-decor"><span class="hell-eye"><span class="hell-pupil"></span></span><span class="hell-eye"><span class="hell-pupil"></span></span></div>');
-                thcsGameOverlay.innerHTML = "🔥 MODE TỬ THẦN BẮT ĐẦU 🔥<br><span style='font-size:18px; color:#fff;'>Nghe kỹ và bấm thật nhanh!</span>";
+                thcsGameOverlay.innerHTML = "🔥 MODE TỬ THẦN BẮT ĐẦU 🔥<br><span style='font-size:18px; color:#fff;'>Nghe kỹ và bấm thật nhanh!<br><small>Chạm để bắt đầu ngay</small></span>";
                 thcsGameOverlay.style.display = "flex";
                 thcsPlayVillainLaugh();
-                thcsTurnTimer = thcsCreatePausableTimeout(() => {
+                // Chờ 4 giây (trước là 8), chạm vào màn hình thông báo để vào ngay.
+                const beginDeathTurn = () => {
                     if (runId !== thcsGameRunId) return;
+                    thcsGameOverlay.onclick = null;
                     thcsGameOverlay.style.display = "none";
                     thcsSpawnFallingWords(runId);
-                }, 8000);
+                };
+                thcsTurnTimer = thcsCreatePausableTimeout(beginDeathTurn, 4000);
+                thcsGameOverlay.onclick = () => {
+                    if (runId !== thcsGameRunId || thcsGameStatus2 !== 'running') return;
+                    thcsTurnTimer.cancel();
+                    beginDeathTurn();
+                };
             } else {
                 thcsSpawnFallingWords(runId);
             }
@@ -18728,7 +18755,7 @@ function toggleCompletion(symbolElement) {
                 block.style.animationDuration = fallSeconds.toFixed(2) + 's';
 
                 thcsGameArea.appendChild(block);
-                blocks.push({ el: block });
+                blocks.push({ el: block, opt });
 
                 block.addEventListener('click', () => {
                     if (runId !== thcsGameRunId || thcsGameStatus2 === 'paused' || block.style.pointerEvents === 'none') return;
@@ -18745,8 +18772,9 @@ function toggleCompletion(symbolElement) {
                         thcsPlayWrongSound();
                         if (thcsIsDeathMode) thcsPlayVillainLaugh();
                     }
+                    if (!isCorrect) revealAnswer();
                     recordTurnResult(isCorrect);
-                    thcsEndTurn(runId);
+                    thcsEndTurn(runId, isCorrect);
                 });
             });
 
@@ -18761,10 +18789,20 @@ function toggleCompletion(symbolElement) {
                     freezeBlocks();
                     thcsPlayWrongSound();
                     if (thcsIsDeathMode) thcsPlayVillainLaugh();
+                    revealAnswer();
                     recordTurnResult(false);
-                    thcsEndTurn(runId);
+                    thcsEndTurn(runId, false);
                 }
             }, 50);
+
+            // Chọn sai hoặc hết giờ: tô xanh đáp án đúng để học được ngay.
+            function revealAnswer() {
+                const right = blocks.find(b => b.opt === correctWord);
+                if (!right) return;
+                right.el.style.backgroundColor = '#2fb56d';
+                right.el.style.borderColor = '#2fb56d';
+                right.el.style.color = '#fff';
+            }
 
             function freezeBlocks() {
                 clearInterval(thcsGameLoopInterval);
@@ -18777,11 +18815,11 @@ function toggleCompletion(symbolElement) {
             }
         }
 
-        function thcsEndTurn(runId) {
+        function thcsEndTurn(runId, wasCorrect) {
             thcsTurnTimer = thcsCreatePausableTimeout(() => {
                 if (runId !== thcsGameRunId) return;
                 thcsPlayTurn(runId);
-            }, 2000);
+            }, wasCorrect ? 1100 : 1800); // đúng thì qua nhanh, sai thì đủ thời gian xem đáp án
         }
 
         function thcsFinishGame(runId) {

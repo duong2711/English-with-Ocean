@@ -17,6 +17,7 @@
     <link rel="icon" type="image/png" href="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png">
     <script src="ldd-account-boundary.js?v=20261201-signout-no-reload2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="ldd-supabase-shared.js?v=20261215-shared1"></script>
     <!-- [MỚI] Google Identity Services — phục vụ màn "Xác thực thiết bị mới" bằng Gmail liên
          kết (xem scriptphonetics.js, khối "XÁC THỰC THIẾT BỊ MỚI BẰNG GMAIL LIÊN KẾT"). Đây LÀ
          thư viện độc lập của Google, KHÔNG phải OAuth provider "Google" của Supabase (nút "Đăng
@@ -2038,16 +2039,20 @@
 <script>
     const grid = document.getElementById('schedule-grid');
     // Thay đổi vòng lặp: bắt đầu từ 0 đến 23
+    // Gom thành một chuỗi rồi chèn một lần: cộng dồn innerHTML bắt trình duyệt dựng lại cả
+    // bảng 768 lần và làm trang đứng vài giây lúc mở.
+    let slotsHtml = '';
     for (let h = 0; h <= 23; h++) {
         for (let m = 0; m < 60; m += 15) {
             const time = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
-            grid.innerHTML += `<div class="time-cell">${time}</div>`;
+            slotsHtml += `<div class="time-cell">${time}</div>`;
             for (let d = 0; d < 7; d++) {
                 // Thêm data-attributes để dễ lưu trữ sau này
-                grid.innerHTML += `<div class="slot" data-day="${d}" data-time="${time}" onclick="this.classList.toggle('available')"></div>`;
+                slotsHtml += `<div class="slot" data-day="${d}" data-time="${time}" onclick="this.classList.toggle('available')"></div>`;
             }
         }
     }
+    grid.insertAdjacentHTML('beforeend', slotsHtml);
 </script>
 </div>
 
@@ -8636,7 +8641,7 @@
     <script src="ldd-test-skills.js?v=1" defer></script>
     <script src="ldd-news-content.js?v=20261122-news-content-clean3" defer></script>
     <script src="ldd-exam-matching.js?v=20261211-exam-shared-ui2" defer></script>
-    <script src="scriptphonetics.js?v=20261215-shop-avatar-board-refresh1" defer></script>
+    <script src="scriptphonetics.js?v=20261215-shop-avatar-board-refresh1-perf1" defer></script>
     <script src="ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync2" defer></script>
     <script src="ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2" defer></script>
     <link rel="stylesheet" href="ldd-whisper-annotations.css?v=20261128-2-dk1">
@@ -8651,7 +8656,7 @@
     <script src="ldd-teacher-accounts.js?v=20261204-student-account-manage1-dk1" defer></script>
     <!-- Nạp trực tiếp bộ gán học viên, không phụ thuộc loader nạp động của UI. -->
     <script id="ldd-student-grade-script" src="ldd-student-grade.js?v=20261124-zalo-teacher-1" defer></script>
-    <script src="ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1" defer></script>
+    <script src="ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1-perf1" defer></script>
     <script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8" defer></script>
     <script id="ldd-reward-shop-script" src="ldd-shop.js?v=20261215-avatar-render-unified-v3" defer></script>
     <script src="ldd-listening-curriculum.js?v=20261001-thcs-unit1" defer></script>

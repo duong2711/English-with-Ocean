@@ -51,8 +51,8 @@
 
         function compactButton(button, id, label, title) {
             if (!button) return;
-            button.title = title;
-            button.setAttribute('aria-label', title);
+            if (button.title !== title) button.title = title;
+            if (button.getAttribute('aria-label') !== title) button.setAttribute('aria-label', title);
             if (button.textContent.trim() !== label) button.textContent = label;
             const host = ensureDock();
             if (button.parentNode !== host) host.appendChild(button);
@@ -131,7 +131,7 @@
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3-dk1');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1');
         ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
-        ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261214-next-question1');
+        ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261215-feedback1');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261025-valid2-dk1');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261213-teacher-vietnamese-inline-edit1-dk1');
@@ -152,11 +152,11 @@
         ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
         ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
-        ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261206-podcast-saved-count1-dk1');
+        ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
         ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
         ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
-        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261214-next-click-immediate1');
-        ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261214-iconless1-dk1');
+        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261215-feedback1');
+        ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261215-perf1');
         ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261214-iconless1');
         ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261025-valid2');
         ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');

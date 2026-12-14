@@ -1603,17 +1603,23 @@
         await chooseLane(Math.max(0, Math.min(4, cur + delta)));
     }
 
+    // tick() chạy 10 lần/giây: chỉ ghi vào trang khi chữ thật sự đổi để không bắt trình
+    // duyệt tính lại giao diện liên tục giữa ván.
+    function setText(el, text) {
+        if (el && el.textContent !== text) el.textContent = text;
+    }
+
     function updateControls() {
         const p = myPlayer();
         if (!p) return;
         const lane = p.lane == null ? 2 : Number(p.lane);
         const eliminated = isEliminated(p);
         const paused = isLifecyclePaused() || isRoundPaused();
-        $('vocab-race-own-lane').textContent = 'Làn ' + (lane + 1);
+        setText($('vocab-race-own-lane'), 'Làn ' + (lane + 1));
         $('vocab-race-left').disabled = paused || eliminated || claimPending || lane <= 0;
         $('vocab-race-right').disabled = paused || eliminated || claimPending || lane >= 4;
         $('vocab-race-eat').disabled = paused || eliminated || claimPending;
-        $('vocab-race-action-hint').textContent = paused ? '⏱️ Vòng đang tạm dừng' : eliminated ? 'Bạn bị loại — chờ vòng sau' : claimPending ? '🚀 Đang lao lên...' : obstacleDangerText(lane) || '← Chọn làn → rồi bấm ĂN TỪ';
+        setText($('vocab-race-action-hint'), paused ? '⏱️ Vòng đang tạm dừng' : eliminated ? 'Bạn bị loại — chờ vòng sau' : claimPending ? '🚀 Đang lao lên...' : obstacleDangerText(lane) || '← Chọn làn → rồi bấm ĂN TỪ');
     }
 
     async function eatWord() {
@@ -1792,10 +1798,11 @@
         const summary = roundSummary();
         const title = overlay.querySelector('.vocab-race-pause-card > strong');
         const text = overlay.querySelector('.vocab-race-pause-card > p');
-        if (title) title.textContent = summary.title;
-        if (text) text.textContent = summary.text;
-        overlay.classList.remove('is-result-correct','is-result-wrong','is-result-obstacle','is-result-mixed','is-result-timeout');
-        if (summary.kind && summary.kind !== 'neutral') overlay.classList.add('is-result-' + summary.kind);
+        setText(title, summary.title);
+        setText(text, summary.text);
+        for (const kind of ['correct','wrong','obstacle','mixed','timeout']) {
+            overlay.classList.toggle('is-result-' + kind, summary.kind === kind);
+        }
 
         const sec = Math.max(0, Math.ceil(pauseRemainingMs() / 1000));
         count.textContent = String(sec);
