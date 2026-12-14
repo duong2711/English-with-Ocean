@@ -267,7 +267,7 @@
         if (look.avatar && look.avatar.asset_url) {
           if (!overlay) {
             overlay = document.createElement('img');
-            overlay.className = 'ldd-shop-board-avatar-overlay';
+            overlay.className = 'ldd-shop-board-avatar-overlay ldd-shop-avatar-image';
             overlay.alt = '';
             overlay.setAttribute('aria-hidden', 'true');
             avatar.appendChild(overlay);
@@ -379,7 +379,7 @@
     if (baseImage) baseImage.style.visibility = 'hidden';
     if (!overlay) {
       overlay = document.createElement('img');
-      overlay.className = 'ldd-shop-avatar-overlay';
+      overlay.className = 'ldd-shop-avatar-overlay ldd-shop-avatar-image';
       overlay.alt = '';
       overlay.setAttribute('aria-hidden','true');
       host.appendChild(overlay);
@@ -746,7 +746,7 @@
     if (item.category === 'animated_avatar') {
       const rawUrl = String(item.asset_url || '').trim();
       const url = /^https:\/\//i.test(rawUrl) ? rawUrl : (rawUrl ? '/' + rawUrl.replace(/^\/+/, '') : '');
-      return '<div class="ldd-shop-avatar-art">' + (url ? '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" style="' + escapeHtml(imageAdjustmentStyle(item)) + '" loading="lazy" decoding="async">' : '<span>✨</span>') + '</div>';
+      return '<div class="ldd-shop-avatar-art">' + (url ? '<img class="ldd-shop-avatar-image" src="' + escapeHtml(url) + '" alt="' + escapeHtml(item.name) + '" style="' + escapeHtml(imageAdjustmentStyle(item)) + '" loading="lazy" decoding="async">' : '<span>✨</span>') + '</div>';
     }
     const key = item.frame_key || '';
     return '<div class="ldd-shop-frame-art"><div class="ldd-shop-frame-demo ' + escapeHtml(key) + '">' +
@@ -782,7 +782,7 @@
         '<span>Ảnh gốc không bị thay đổi · GIF vẫn chuyển động</span></div>' +
       '<div class="ldd-shop-image-editor-layout">' +
         '<div class="ldd-shop-image-editor-preview-wrap"><div class="ldd-shop-image-editor-preview">' +
-          '<img data-shop-image-preview src="' + escapeHtml(url) + '" alt="Xem trước ' + escapeHtml(item.name) +
+          '<img class="ldd-shop-avatar-image" data-shop-image-preview src="' + escapeHtml(url) + '" alt="Xem trước ' + escapeHtml(item.name) +
           '" style="' + escapeHtml(imageAdjustmentStyle(a)) + '">' +
         '</div><small>Xem trước khung avatar</small></div>' +
         '<div class="ldd-shop-image-editor-controls">' +
