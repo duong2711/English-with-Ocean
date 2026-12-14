@@ -138,12 +138,12 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
-  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fullbleed-hoverfix1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-rank-avatar-fallback1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-rank-avatar-fallback1/);
+  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-natural-ratio1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-natural-ratio1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-natural-ratio1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-rank-avatar-fallback1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-natural-ratio1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -223,4 +223,11 @@ test('Landscape discovery image clears all inner insets and the arrow stays stil
   assert.match(today, /open\.style\.setProperty\('padding', '0', 'important'\)/);
   assert.match(today, /thumb\.style\.setProperty\('padding', '0', 'important'\)/);
   assert.match(discoveryCss, /ldd-home-discovery-slide > \.ldd-home-discovery-arrow:hover[\s\S]*?transform: none !important/);
+});
+
+test('Landscape discovery thumbnails preserve source aspect ratio and avoid clipping artwork', () => {
+  assert.match(today, /alignLandscapeCopy\(image\.naturalWidth, image\.naturalHeight\)/);
+  assert.match(today, /thumb\.style\.setProperty\('aspect-ratio',[\s\S]*?naturalWidth[\s\S]*?naturalHeight/);
+  assert.match(today, /card\.style\.setProperty\('height', 'auto', 'important'\)/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape \.ldd-home-discovery-thumb[\s\S]*?flex: 0 0 auto !important/);
 });
