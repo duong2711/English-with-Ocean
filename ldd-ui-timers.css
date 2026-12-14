@@ -1117,3 +1117,23 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-leaderboard {
         width: 58px; height: 58px; flex-basis: 58px;
     }
 }
+
+/* Fine tune: make the original medals more visible and reveal more of the avatar backdrop. */
+#tab-trang-chu .ldd-home-rank-podium-medal {
+    min-height: 36px;
+    font-size: 1.62rem;
+    margin-bottom: 2px;
+}
+#tab-trang-chu .ldd-home-rank-podium-backdrop img {
+    filter: blur(4px) saturate(.94);
+    opacity: .94;
+}
+#tab-trang-chu .ldd-home-rank-podium-backdrop::after {
+    background: linear-gradient(160deg, rgba(255,255,255,.20), var(--podium-glass, rgba(255,255,255,.28)));
+}
+@media (max-width: 520px) {
+    #tab-trang-chu .ldd-home-rank-podium-medal {
+        min-height: 33px;
+        font-size: 1.48rem;
+    }
+}

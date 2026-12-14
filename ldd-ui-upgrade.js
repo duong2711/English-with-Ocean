@@ -126,7 +126,7 @@
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261214-child-topic-clean1-dk1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261124-feedback-right1-dk1');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
-        ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-top3-medal-hex2&rank-avatar-backdrop=1');
+        ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-top3-medal-hex2&rank-avatar-backdrop=2');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1');
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3-dk1');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1');
