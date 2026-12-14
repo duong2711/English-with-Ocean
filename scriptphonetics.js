@@ -8054,8 +8054,7 @@ function toggleCompletion(symbolElement) {
                 return;
             }
 
-            // Build the pronunciation lookup once. Calling recordedPronunciationForWord()
-            // for every card repeatedly scans myVocabList and becomes O(n²) for large banks.
+            // Build one pronunciation index instead of rescanning the full list for every card.
             const pronunciationByWord = new Map();
             myVocabList.forEach(function (entry) {
                 const norm = normalizeWord(entry.word_norm || entry.word);
