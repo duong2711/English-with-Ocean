@@ -49,7 +49,7 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
   assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-clean-fit1'));
-  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261214-game-covers-clean-fit2'));
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261214-discovery-aspect-layout2'));
 });
 
 
