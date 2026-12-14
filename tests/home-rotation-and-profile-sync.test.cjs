@@ -103,6 +103,19 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(today, /addEventListener\('ldd:today-refresh'/);
 });
 
+test('Home leaderboard shows a default LDD avatar when a learner has no uploaded or equipped avatar', () => {
+  const rankStart = today.indexOf('function renderRank(host, rows)');
+  const rankEnd = today.indexOf('function applyLeaderboardCosmetics', rankStart);
+  const rankRenderer = today.slice(rankStart, rankEnd);
+  assert.ok(rankRenderer.includes("const defaultAvatarUrl = 'assets/shop/avatars/avatar-study.svg'"));
+  assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
+  assert.ok(rankRenderer.includes("img.onerror = function ()"));
+  assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
+  assert.ok(homeLoader.includes('ldd-ui-today.js?v=20261214-rank-avatar-fallback1'));
+  assert.ok(upgradeLoader.includes('ldd-ui-home-phonetics.js?v=20261214-rank-avatar-fallback1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-rank-avatar-fallback1'));
+});
+
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
   assert.ok(html.includes('ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync1'));
   assert.ok(identitySync.includes('/auth/v1/user'));
