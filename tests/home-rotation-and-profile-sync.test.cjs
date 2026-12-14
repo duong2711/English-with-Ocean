@@ -254,11 +254,12 @@ test('Home discovery keeps a fixed frame and crops every image to fill its viewp
   assert.match(fixedFrameCss, /object-fit: cover !important/);
 });
 
-test('Equipped avatar preserves the full artwork just like its shop preview', () => {
+test('Equipped avatar always contains the full artwork on account and leaderboard surfaces', () => {
   assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
-  assert.match(shop, /image\.style\.setProperty\('object-fit', a\.fit, 'important'\)/);
+  assert.match(shop, /const fit = options && options\.preserveFullArtwork \? 'contain' : a\.fit/);
+  assert.match(shop, /applyImageAdjustments\(overlay, item, \{ preserveFullArtwork: true \}\)/);
+  assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar, \{ preserveFullArtwork: true \}\)/);
   assert.match(shop, /image\.style\.setProperty\('object-position', 'center center', 'important'\)/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-admin1-avatar-fit1-dk1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-admin1-avatar-fit1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-fullart2'));
 });
