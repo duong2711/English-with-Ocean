@@ -20,14 +20,14 @@ test('Home discovery supports two-way swipe and a functional arrow, with no bott
   assert.match(today, /addEventListener\('pointermove'/);
   assert.match(today, /addEventListener\('pointerdown'/);
   assert.match(today, /addEventListener\('pointerup'/);
-  assert.match(today, /function moveHomeDiscovery\(section, direction\)/);
+  assert.match(today, /function moveHomeDiscovery\(section, direction, animate\)/);
   assert.match(today, /className = 'ldd-home-discovery-arrow'/);
   assert.match(today, /section\.addEventListener\('click',[\s\S]*?\.ldd-home-discovery-arrow/);
   assert.match(today, /pointerStart\.dragging = true/);
   assert.match(today, /moveHomeDiscovery\(section, 1\)/);
   assert.doesNotMatch(today, /ldd-home-discovery-dots/);
   assert.match(today, /homeTab\.classList\.contains\('active'\)/);
-  assert.match(today, /paintHomeDiscovery\(target, !reducedMotion, 1\)/);
+  assert.match(today, /moveHomeDiscovery\(target, 1, !reducedMotion\)/);
   assert.match(todayCss, /\.ldd-home-discovery-arrow:hover[\s\S]*?transform: translateX\(3px\)/);
 });
 
@@ -109,8 +109,8 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-two-cards1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-two-cards1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-two-cards1/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-teacher-vietnamese-inline-edit1/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-two-cards1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1'\)/);
 });
