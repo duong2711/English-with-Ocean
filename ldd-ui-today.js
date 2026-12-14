@@ -936,6 +936,9 @@
             // its action button to use one full-width column so old grid rules
             // cannot reserve a phantom 34px track inside the card.
             card.style.setProperty('display', 'block', 'important');
+            card.style.setProperty('box-sizing', 'border-box', 'important');
+            card.style.setProperty('padding', '0', 'important');
+            card.style.setProperty('margin', '0', 'important');
             card.style.setProperty('width', '100%', 'important');
             card.style.setProperty('max-width', '100%', 'important');
             card.style.setProperty('grid-template-columns', 'none', 'important');
@@ -945,12 +948,19 @@
             open.style.setProperty('align-items', 'stretch', 'important');
             open.style.setProperty('justify-content', 'flex-start', 'important');
             open.style.setProperty('gap', '6px', 'important');
+            open.style.setProperty('padding', '0', 'important');
+            open.style.setProperty('margin', '0', 'important');
+            open.style.setProperty('border', '0', 'important');
             open.style.setProperty('width', '100%', 'important');
             open.style.setProperty('height', '100%', 'important');
             open.style.setProperty('max-width', '100%', 'important');
             open.style.setProperty('min-width', '0', 'important');
             open.style.setProperty('box-sizing', 'border-box', 'important');
             thumb.style.setProperty('display', 'block', 'important');
+            thumb.style.setProperty('box-sizing', 'border-box', 'important');
+            thumb.style.setProperty('padding', '0', 'important');
+            thumb.style.setProperty('margin', '0', 'important');
+            thumb.style.setProperty('border-radius', '13px 13px 0 0', 'important');
             thumb.style.setProperty('flex', '1 1 0', 'important');
             thumb.style.setProperty('width', '100%', 'important');
             thumb.style.setProperty('height', 'auto', 'important');
