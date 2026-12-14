@@ -612,6 +612,26 @@
   pointer-events:none!important;
   background:transparent!important;
 }
+
+/* The equipped image is kept as a complete rectangle, sized by its source
+   aspect ratio so all four corners remain inside the circular avatar mask. */
+.ldd-shop-avatar-overlay.ldd-shop-full-artwork,
+.ldd-shop-board-avatar-overlay.ldd-shop-full-artwork {
+  position:absolute!important;
+  inset:auto!important;
+  top:50%!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:70%!important;
+  height:70%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  border-radius:0!important;
+  transform:translate(-50%,-50%)!important;
+}
 @keyframes lddShopNeonPulse {0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes lddShopRainbowGlow {0%,100%{box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 10px rgba(178,132,255,.16)}50%{box-shadow:0 0 0 2px rgba(255,150,196,.2),0 0 16px rgba(105,201,255,.23)}}
 
