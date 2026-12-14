@@ -185,7 +185,7 @@
         const card = document.createElement('div');
         card.id = 'vocab-race-folder-card';
         card.className = 'folder-card vocab-race-folder-card';
-        card.innerHTML = '<span class="vocab-race-card-icon">🏎️</span><span><strong>Đua xe: Từ vựng / Ngữ pháp</strong><small>1–4 người · 20 câu · 30 giây/lượt</small></span>';
+        card.innerHTML = '<span class="vocab-race-card-icon" aria-hidden="true"></span><span><strong>Đua xe: Từ vựng / Ngữ pháp</strong><small>1–4 người · 20 câu · 30 giây/lượt</small></span>';
         grid.appendChild(card);
 
         const panel = document.createElement('section');
