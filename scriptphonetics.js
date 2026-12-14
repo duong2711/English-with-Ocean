@@ -6939,23 +6939,23 @@ function toggleCompletion(symbolElement) {
                 myVocabRenderDirty = true;
                 markKnownWordsInDom();
 
-                // The word bank and pronunciation progress are independent Supabase reads.
-                // Fetch together instead of waiting for two sequential round trips.
-                await Promise.all([
-                    loadMyVocabulary(loadingUser),
-                    loadVocabWordProgress(loadingUser)
-                ]);
+                // Paint the main word bank as soon as its primary query returns.
+                await loadMyVocabulary(loadingUser);
                 if (currentUserId !== loadingUser) return;
-
                 rebuildVocabNormSet();
-                rebuildVocabLearnedSet();
-                startWordLookupHistoryLoad(loadingUser);
-                myVocabLoadedForUser = loadingUser;
-                updateMyVocabPronBadge();
-                markKnownWordsInDom();
                 if (myVocabPanel && myVocabPanel.style.display !== 'none') {
                     await renderMyVocabPanel();
                 }
+
+                // Lookup history paginates independently; start it without waiting.
+                startWordLookupHistoryLoad(loadingUser);
+                await loadVocabWordProgress(loadingUser);
+                if (currentUserId !== loadingUser) return;
+                rebuildVocabLearnedSet();
+                refreshMyVocabRenderedProgress();
+                myVocabLoadedForUser = loadingUser;
+                updateMyVocabPronBadge();
+                markKnownWordsInDom();
             })();
             myVocabLoadPromise = pending;
             myVocabLoadingUserId = loadingUser;
@@ -8194,6 +8194,66 @@ function toggleCompletion(symbolElement) {
         }
 
 
+
+        function refreshMyVocabRenderedProgress() {
+            if (!myVocabListEl || myVocabRenderedForUser !== (currentUserId || null)) return;
+            const pronunciationByWord = new Map();
+            myVocabList.forEach(entry => {
+                const norm = normalizeWord(entry.word_norm || entry.word);
+                if (!norm || pronunciationByWord.has(norm)) return;
+                const score = savedPronunciationScore(vocabWordProgressMap[String(entry.id)]);
+                if (score !== null) pronunciationByWord.set(norm, score);
+            });
+
+            myVocabListEl.querySelectorAll('.myvocab-item[data-vocab-id]').forEach(card => {
+                const id = String(card.dataset.vocabId || '');
+                const row = myVocabList.find(entry => String(entry.id) === id);
+                if (!row) return;
+                const learned = isVocabWordLearned(id);
+                card.classList.toggle('myvocab-item-learned', learned);
+                const top = card.querySelector('.myvocab-item-top');
+                if (!top) return;
+                let learnedBadge = top.querySelector('.myvocab-learned-badge');
+                if (learned && !learnedBadge) {
+                    learnedBadge = document.createElement('span');
+                    learnedBadge.className = 'myvocab-learned-badge';
+                    learnedBadge.textContent = '✓ Đã học';
+                    const wordType = top.querySelector('.myvocab-tag');
+                    top.insertBefore(learnedBadge, wordType || top.querySelector('.myvocab-delete-btn'));
+                } else if (!learned && learnedBadge) {
+                    learnedBadge.remove();
+                }
+
+                const norm = normalizeWord(row.word_norm || row.word);
+                const score = pronunciationByWord.has(norm) ? pronunciationByWord.get(norm) : null;
+                let pronBadge = top.querySelector('.myvocab-pron-badge, .myvocab-pron-missing-badge');
+                if (!pronBadge) {
+                    pronBadge = document.createElement('span');
+                    top.insertBefore(pronBadge, top.querySelector('.myvocab-tag') || top.querySelector('.myvocab-delete-btn'));
+                }
+                if (score === null) {
+                    pronBadge.className = 'myvocab-pron-missing-badge';
+                    pronBadge.textContent = '🎤 Chưa đọc';
+                } else {
+                    pronBadge.className = 'myvocab-pron-badge';
+                    pronBadge.textContent = '🎤 ' + Math.round(score) + '%';
+                }
+
+                const hint = card.querySelector('.myvocab-practice-hint, .myvocab-review-hint');
+                if (hint) {
+                    if (score === null) {
+                        hint.className = 'myvocab-practice-hint myvocab-practice-hint-required';
+                        hint.textContent = '🎤 Bấm vào để đọc (bắt buộc)';
+                    } else if (learned) {
+                        hint.className = 'myvocab-review-hint';
+                        hint.textContent = '👆 Bấm vào để ôn lại nghĩa';
+                    } else {
+                        hint.className = 'myvocab-practice-hint';
+                        hint.textContent = '🎤 Bấm vào để luyện đọc thêm';
+                    }
+                }
+            });
+        }
 
         function renderMyVocabIfOpen() {
             updateMyVocabPronBadge();
