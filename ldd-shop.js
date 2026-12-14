@@ -75,7 +75,7 @@
 
   function imageAdjustmentStyle(value) {
     const a = normaliseImageAdjustments(value);
-    return 'object-fit:' + a.fit + ';transform-origin:center center;' +
+    return 'object-fit:' + a.fit + ';object-position:center center;transform-origin:center center;' +
       'transform:translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg);' +
       'filter:brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%);';
   }
@@ -84,6 +84,7 @@
     if (!image) return;
     const a = normaliseImageAdjustments(value);
     image.style.setProperty('object-fit', a.fit, 'important');
+    image.style.setProperty('object-position', 'center center', 'important');
     image.style.transformOrigin = 'center center';
     image.style.transform = 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
     image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
