@@ -75,19 +75,17 @@
 
   function imageAdjustmentStyle(value) {
     const a = normaliseImageAdjustments(value);
-    return 'object-fit:' + a.fit + ';object-position:center center;transform-origin:center center;' +
-      'transform:translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg);' +
-      'filter:brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%);';
+    // This exact style string is shared by the shop demo, equipped avatar,
+    // leaderboard avatar and the image-adjustment editor preview.
+    return 'object-fit:' + a.fit + '!important;object-position:center center!important;' +
+      'transform-origin:center center!important;' +
+      'transform:translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)!important;' +
+      'filter:brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)!important;';
   }
 
   function applyImageAdjustments(image, value) {
     if (!image) return;
-    const a = normaliseImageAdjustments(value);
-    image.style.setProperty('object-fit', a.fit, 'important');
-    image.style.setProperty('object-position', 'center center', 'important');
-    image.style.transformOrigin = 'center center';
-    image.style.transform = 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
-    image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
+    image.setAttribute('style', imageAdjustmentStyle(value));
   }
 
   function isShopAdmin() {
