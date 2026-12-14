@@ -120,7 +120,7 @@
         }
         if (!motionPilotOff) {
             ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261213-pilot7-home-hover-lock1');
-            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261213-motion-dev5');
+            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261214-vocab-list-performance1');
         }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261214-child-topic-clean1-dk1');
