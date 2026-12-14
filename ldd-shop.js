@@ -86,11 +86,16 @@
     // Equipped avatars sit inside small circular account/profile hosts. Always
     // contain the source artwork there; a saved "cover" fit can otherwise cut
     // off the left/right edges even though the shop artwork preview is complete.
-    const fit = options && options.preserveFullArtwork ? 'contain' : a.fit;
+    const preserveFullArtwork = !!(options && options.preserveFullArtwork);
+    const fit = preserveFullArtwork ? 'contain' : a.fit;
     image.style.setProperty('object-fit', fit, 'important');
     image.style.setProperty('object-position', 'center center', 'important');
     image.style.transformOrigin = 'center center';
-    image.style.transform = 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
+    // Crop/zoom settings belong to the shop editor preview only. Reapplying
+    // them to the small equipped avatar re-crops the source even with contain.
+    image.style.transform = preserveFullArtwork
+      ? 'none'
+      : 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
     image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
   }
 
