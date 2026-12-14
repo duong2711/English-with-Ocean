@@ -472,8 +472,7 @@
   overflow:hidden;
 }
 #tab-cua-hang .ldd-shop-avatar-art img {
-  width:100%;height:100%;object-fit:cover!important;object-position:center center!important;
-  border-radius:50%;display:block;
+  width:100%;height:100%;object-fit:contain;display:block;
 }
 #tab-cua-hang .ldd-shop-frame-art {
   width:100%;
@@ -606,9 +605,10 @@
   height:100%!important;
   max-width:none!important;
   max-height:none!important;
-  object-fit:cover!important;
+  /* Match the shop-card preview: preserve the complete artwork when equipped. */
+  object-fit:contain!important;
   object-position:center center!important;
-  border-radius:50%!important;
+  border-radius:inherit!important;
   pointer-events:none!important;
   background:transparent!important;
 }
