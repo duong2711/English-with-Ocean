@@ -13402,6 +13402,135 @@ function toggleCompletion(symbolElement) {
         let currentTopic = null;
         let flashIndex = 0;
         let flashOrder = [];
+
+        // Only initialize the activity that the learner actually opens.
+        let kidInitializedTopicKey = null;
+        let kidInitializedSections = new Set();
+        let kidTopicOpenSequence = 0;
+        let kidKnownVocabularyLoaded = false;
+        let kidKnownVocabularyLoadPromise = null;
+
+        // Shared delayed loading dialog: quick transitions do not flash it.
+        let kidTopicLoadingCount = 0;
+        let kidTopicLoadingTimer = null;
+        let kidTopicLoadingOverlay = null;
+
+        function kidEnsureTopicLoadingUI() {
+            if (kidTopicLoadingOverlay && document.body.contains(kidTopicLoadingOverlay)) return;
+            if (!document.getElementById('kid-topic-loading-style')) {
+                const style = document.createElement('style');
+                style.id = 'kid-topic-loading-style';
+                style.textContent = [
+                    '#kid-topic-loading-overlay{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.28);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}',
+                    '#kid-topic-loading-overlay.is-visible{opacity:1;visibility:visible;pointer-events:auto}',
+                    '#kid-topic-loading-overlay .kid-topic-loading-card{width:min(330px,calc(100vw - 40px));padding:24px 22px 21px;border:1px solid var(--ldd-dk-line,var(--border,#e2e8f0));border-radius:20px;background:var(--ldd-dk-surface,var(--surface,#fff));color:var(--ldd-dk-ink,var(--text,#1e293b));box-shadow:0 22px 70px rgba(15,23,42,.2);display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center}',
+                    '#kid-topic-loading-overlay .kid-topic-loading-spinner{width:38px;height:38px;border:3px solid var(--ldd-dk-line,var(--border,#e2e8f0));border-top-color:var(--primary,#4f6ef7);border-radius:50%;animation:kid-topic-loading-spin .78s linear infinite}',
+                    '#kid-topic-loading-overlay strong{font-size:.96rem;font-weight:800;line-height:1.35}',
+                    '#kid-topic-loading-overlay .kid-topic-loading-note{font-size:.76rem;line-height:1.5;color:var(--ldd-dk-muted,var(--text-muted,#64748b))}',
+                    '@keyframes kid-topic-loading-spin{to{transform:rotate(360deg)}}',
+                    '@media(prefers-reduced-motion:reduce){#kid-topic-loading-overlay .kid-topic-loading-spinner{animation-duration:1.8s}}'
+                ].join('');
+                document.head.appendChild(style);
+            }
+            kidTopicLoadingOverlay = document.createElement('div');
+            kidTopicLoadingOverlay.id = 'kid-topic-loading-overlay';
+            kidTopicLoadingOverlay.setAttribute('aria-hidden', 'true');
+            kidTopicLoadingOverlay.innerHTML =
+                '<div class="kid-topic-loading-card" role="status" aria-live="polite">' +
+                    '<span class="kid-topic-loading-spinner" aria-hidden="true"></span>' +
+                    '<strong id="kid-topic-loading-title">Đang chuẩn bị chủ đề học…</strong>' +
+                    '<span class="kid-topic-loading-note">Đang đồng bộ dữ liệu và chuẩn bị nội dung học.</span>' +
+                '</div>';
+            document.body.appendChild(kidTopicLoadingOverlay);
+        }
+
+        function kidBeginTopicLoading(message) {
+            kidTopicLoadingCount += 1;
+            kidEnsureTopicLoadingUI();
+            const title = document.getElementById('kid-topic-loading-title');
+            if (title && message) title.textContent = message;
+            if (kidTopicLoadingCount === 1) {
+                if (kidTopicLoadingTimer) clearTimeout(kidTopicLoadingTimer);
+                kidTopicLoadingTimer = setTimeout(() => {
+                    kidTopicLoadingTimer = null;
+                    if (!kidTopicLoadingCount || !kidTopicLoadingOverlay) return;
+                    kidTopicLoadingOverlay.classList.add('is-visible');
+                    kidTopicLoadingOverlay.setAttribute('aria-hidden', 'false');
+                }, 180);
+            }
+        }
+
+        function kidEndTopicLoading() {
+            kidTopicLoadingCount = Math.max(0, kidTopicLoadingCount - 1);
+            if (kidTopicLoadingCount > 0) return;
+            if (kidTopicLoadingTimer) {
+                clearTimeout(kidTopicLoadingTimer);
+                kidTopicLoadingTimer = null;
+            }
+            if (kidTopicLoadingOverlay) {
+                kidTopicLoadingOverlay.classList.remove('is-visible');
+                kidTopicLoadingOverlay.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        async function kidWithTopicLoading(task, message) {
+            kidBeginTopicLoading(message);
+            try { return await (typeof task === 'function' ? task() : task); }
+            finally { kidEndTopicLoading(); }
+        }
+
+        function kidInitializeTopicSection(topic, phase) {
+            switch (phase) {
+                case 'flashcard': initFlashcards(topic); break;
+                case 'match': initMatchGame(topic); break;
+                case 'crossword': initCrossword(topic); break;
+                case 'story': initStory(topic); break;
+                case 'game': initGame(topic); break;
+            }
+        }
+
+        function kidEnsureTopicSectionInitialized(topic, phase) {
+            if (!topic || !phase) return;
+            const topicKey = kidTopicKey(topic);
+            if (kidInitializedTopicKey !== topicKey) {
+                kidInitializedTopicKey = topicKey;
+                kidInitializedSections = new Set();
+            }
+            if (kidInitializedSections.has(phase)) return;
+            kidInitializeTopicSection(topic, phase);
+            kidInitializedSections.add(phase);
+        }
+
+        function kidRefreshInitializedTopicSections(topic) {
+            if (!topic || kidInitializedTopicKey !== kidTopicKey(topic)) return;
+            kidInitializedSections.forEach(phase => kidInitializeTopicSection(topic, phase));
+        }
+
+        function kidEnsureKnownVocabularyLoaded() {
+            if (!window.vocabTap || typeof window.vocabTap.ensureLoaded !== 'function') return;
+            if (kidKnownVocabularyLoaded) {
+                if (window.vocabTap.markKnown) window.vocabTap.markKnown();
+                return;
+            }
+            if (!kidKnownVocabularyLoadPromise) {
+                kidKnownVocabularyLoadPromise = Promise.resolve()
+                    .then(() => window.vocabTap.ensureLoaded())
+                    .then(() => {
+                        kidKnownVocabularyLoaded = true;
+                        if (window.vocabTap && window.vocabTap.markKnown) window.vocabTap.markKnown();
+                    })
+                    .catch(err => {
+                        kidKnownVocabularyLoadPromise = null;
+                        console.error('Lỗi khi tải từ vựng cá nhân:', err && err.message ? err.message : err);
+                    });
+            } else {
+                kidKnownVocabularyLoadPromise.then(() => {
+                    if (kidKnownVocabularyLoaded && window.vocabTap && window.vocabTap.markKnown) {
+                        window.vocabTap.markKnown();
+                    }
+                });
+            }
+        }
         // [SỬA LỖI] Đánh dấu để renderFlashcard() bỏ qua việc đọc lại từ đầu tiên khi vừa mở
         // chủ đề, vì từ đó đã được đọc ĐỒNG BỘ ngay trong lúc bấm (xem openTopic bên dưới).
         let kidSkipNextAutoSpeak = false;
@@ -13567,11 +13696,7 @@ function toggleCompletion(symbolElement) {
             if (typeof currentTopic !== 'undefined' && currentTopic && kidTopicKey(currentTopic) === key) {
                 kidTopicProgress = merged;
                 kidUpdateSubtabIndicators(topic);
-                initFlashcards(topic);
-                initMatchGame(topic);
-                initCrossword(topic);
-                initStory(topic);
-                initGame(topic);
+                kidRefreshInitializedTopicSections(topic);
             }
 
             if (!currentUserId) return;
@@ -13595,25 +13720,26 @@ function toggleCompletion(symbolElement) {
         async function kidCheckAndExpireCompletions() {
             const topics = (typeof KID_TOPICS !== 'undefined') ? KID_TOPICS : [];
             const now = Date.now();
-            const expiredTitles = [];
+            const expiredTopics = [];
             for (const topic of topics) {
-                const key = kidTopicKey(topic);
-                const progress = kidProgressMap[key];
-                if (!progress || kidGetStage(topic, progress) !== 'free') continue; // chưa hoàn thành -> bỏ qua
-                const timesCompleted = progress.times_completed || 0;
-                const expireDays = kidGetAutoExpireDays(timesCompleted);
-                if (expireDays == null) continue; // hoàn thành >=3 lần -> vĩnh viễn
-                if (!progress.completed_at) continue; // hoàn thành từ TRƯỚC khi có tính năng này -> không có mốc để tính, bỏ qua an toàn
+                const progress = kidProgressMap[kidTopicKey(topic)];
+                if (!progress || kidGetStage(topic, progress) !== 'free') continue;
+                const expireDays = kidGetAutoExpireDays(progress.times_completed || 0);
+                if (expireDays == null || !progress.completed_at) continue;
                 const completedAtMs = new Date(progress.completed_at).getTime();
-                if (isNaN(completedAtMs) || now < completedAtMs + expireDays * 24 * 60 * 60 * 1000) continue; // chưa hết hạn
-                await kidExpireTopicProgress(topic);
-                expiredTitles.push(topic.title);
+                if (!Number.isFinite(completedAtMs) || now < completedAtMs + expireDays * 24 * 60 * 60 * 1000) continue;
+                expiredTopics.push(topic);
             }
-            if (expiredTitles.length && window.vocabTap && window.vocabTap.toast) {
-                const shown = expiredTitles.slice(0, 3).join(', ') + (expiredTitles.length > 3 ? ` và ${expiredTitles.length - 3} chủ đề khác` : '');
+            // Update memory immediately; let independent database writes finish in parallel.
+            expiredTopics.forEach(topic => { void kidExpireTopicProgress(topic); });
+            if (expiredTopics.length && window.vocabTap && window.vocabTap.toast) {
+                const titles = expiredTopics.map(topic => topic.title);
+                const shown = titles.slice(0, 3).join(', ') + (titles.length > 3 ? ` và ${titles.length - 3} chủ đề khác` : '');
                 window.vocabTap.toast(`⏰ Đã quá hạn ôn tập, tự động bỏ đánh dấu hoàn thành: ${shown}. Hãy học lại nhé!`, 'info');
             }
         }
+
+
 
         function kidTopicKey(topic) {
             return String(topic.title || 'topic').trim().toLowerCase()
@@ -13645,25 +13771,56 @@ function toggleCompletion(symbolElement) {
         // cần mở từng chủ đề mới biết. Tải 1 lần/tài khoản, giữ nguyên khi tải lại trang.
         let kidProgressMap = {};
         let kidProgressMapLoadedForUser = null;
+        let kidProgressMapLoadPromise = null;
+        let kidProgressMapLoadingUser = null;
 
         async function kidEnsureProgressMapLoaded() {
-            if (!currentUserId) { kidProgressMap = {}; kidProgressMapLoadedForUser = null; return; }
-            if (kidProgressMapLoadedForUser === currentUserId) return; // đã tải đúng user này rồi
-            try {
-                const { data, error } = await sb
-                    .from('kid_topic_progress')
-                    .select('*')
-                    .eq('user_id', currentUserId);
-                if (error) throw error;
+            const userId = currentUserId;
+            if (!userId) {
                 kidProgressMap = {};
-                (data || []).forEach(row => { kidProgressMap[row.topic_key] = row; });
-            } catch (err) {
-                console.error('Lỗi khi tải tiến độ tất cả chủ đề (Cho bé):', err.message);
-                kidProgressMap = {};
+                kidProgressMapLoadedForUser = null;
+                kidProgressMapLoadPromise = null;
+                kidProgressMapLoadingUser = null;
+                return;
             }
-            kidProgressMapLoadedForUser = currentUserId;
-            await kidCheckAndExpireCompletions(); // [MỚI] tự động bỏ hoàn thành các chủ đề đã hết hạn ôn tập
+            if (kidProgressMapLoadedForUser === userId) return;
+            if (kidProgressMapLoadPromise && kidProgressMapLoadingUser === userId) return kidProgressMapLoadPromise;
+            if (kidProgressMapLoadedForUser !== userId) kidProgressMap = {};
+
+            const loadTask = (async () => {
+                try {
+                    const { data, error } = await sb
+                        .from('kid_topic_progress')
+                        .select('*')
+                        .eq('user_id', userId);
+                    if (error) throw error;
+                    if (currentUserId !== userId) return;
+                    const nextMap = {};
+                    (data || []).forEach(row => { nextMap[row.topic_key] = row; });
+                    kidProgressMap = nextMap;
+                } catch (err) {
+                    if (currentUserId !== userId) return;
+                    console.error('Lỗi khi tải tiến độ tất cả chủ đề (Cho bé):', err.message);
+                    kidProgressMap = {};
+                }
+                if (currentUserId !== userId) return;
+                kidProgressMapLoadedForUser = userId;
+                await kidCheckAndExpireCompletions();
+            })();
+
+            kidProgressMapLoadPromise = loadTask;
+            kidProgressMapLoadingUser = userId;
+            try {
+                await loadTask;
+            } finally {
+                if (kidProgressMapLoadPromise === loadTask) {
+                    kidProgressMapLoadPromise = null;
+                    kidProgressMapLoadingUser = null;
+                }
+            }
         }
+
+
 
         // 1 chủ đề được coi là "đã hoàn thành" khi đã xong toàn bộ lộ trình (giai đoạn 'free')
         function kidIsTopicCompleted(topic) {
@@ -13684,27 +13841,24 @@ function toggleCompletion(symbolElement) {
             return total;
         }
 
-        async function kidLoadTopicProgress(topic) {
+        async function kidLoadTopicProgress(topic, openSequence) {
             const key = kidTopicKey(topic);
-            const cacheKey = currentUserId + '::' + key;
-            if (!currentUserId) { kidTopicProgress = kidEmptyProgress(); kidTopicProgressLoadedKey = null; return; }
-            if (kidTopicProgressLoadedKey === cacheKey) return; // đã tải đúng user + đúng chủ đề này rồi
-
-            try {
-                const { data, error } = await sb
-                    .from('kid_topic_progress')
-                    .select('*')
-                    .eq('user_id', currentUserId)
-                    .eq('topic_key', key)
-                    .maybeSingle();
-                if (error) throw error;
-                kidTopicProgress = data || kidEmptyProgress();
-            } catch (err) {
-                console.error('Lỗi khi tải tiến độ chủ đề:', err.message);
+            const userId = currentUserId;
+            const cacheKey = userId + '::' + key;
+            if (!userId) {
                 kidTopicProgress = kidEmptyProgress();
+                kidTopicProgressLoadedKey = null;
+                return;
             }
+            if (kidTopicProgressLoadedKey === cacheKey) return;
+            // Reuse the all-topics result instead of querying Supabase again for this topic.
+            await kidEnsureProgressMapLoaded();
+            if (currentUserId !== userId || (openSequence != null && openSequence !== kidTopicOpenSequence)) return;
+            kidTopicProgress = Object.assign(kidEmptyProgress(), kidProgressMap[key] || {});
             kidTopicProgressLoadedKey = cacheKey;
         }
+
+
 
         async function kidSaveTopicProgress(topic, patch) {
             // [SỬA LỖI] Lưu lại trạng thái TRƯỚC khi gộp patch, để có thể phục hồi nếu lưu lên
@@ -13955,11 +14109,7 @@ function toggleCompletion(symbolElement) {
                 renderTopicGrid();
             }
             // Vẽ lại toàn bộ các tab để phản ánh đúng dải từ / trạng thái mở khóa mới
-            initFlashcards(topic);
-            initMatchGame(topic);
-            initCrossword(topic);
-            initStory(topic);
-            initGame(topic);
+            kidRefreshInitializedTopicSections(topic);
             // [MỚI] Đợt mới bắt đầu (hoặc đã chuyển sang luyện tự do) -> vẽ lại màu tab cho đúng
             // (các cờ của đợt mới đều false nên tab tự động trở về nền trắng, trừ khi đã 'free')
             kidUpdateSubtabIndicators(topic);
@@ -14017,11 +14167,7 @@ function toggleCompletion(symbolElement) {
             if (currentTopic && kidTopicKey(currentTopic) === kidTopicKey(topic)) {
                 kidTopicProgress = Object.assign(kidEmptyProgress(), patch);
                 kidUpdateSubtabIndicators(topic);
-                initFlashcards(topic);
-                initMatchGame(topic);
-                initCrossword(topic);
-                initStory(topic);
-                initGame(topic);
+                kidRefreshInitializedTopicSections(topic);
             }
 
             alert(isCompletedNow
@@ -14039,36 +14185,51 @@ function toggleCompletion(symbolElement) {
 
         // ---------- Danh sách chủ đề ----------
         // [MỚI] async: tải trước tiến độ TẤT CẢ chủ đề để biết chủ đề nào đã hoàn thành (tô xanh lá)
-        async function renderTopicGrid() {
-            await kidEnsureProgressMapLoaded();
-            kidTopicGrid.innerHTML = '';
-
-            KID_TOPICS.forEach(topic => {
-                const completed = kidIsTopicCompleted(topic);
-                const card = document.createElement('div');
-                card.className = 'kid-topic-card' + (completed ? ' completed' : '');
-                card.innerHTML = `
-                    <span class="kid-icon">${topic.icon}</span>
-                    <div class="kid-title">${topic.title}</div>
-                    <div class="kid-count">${completed ? '✅ Đã hoàn thành' : topic.words.length + ' từ vựng'}</div>
-                `;
-                card.addEventListener('click', () => openTopic(topic));
-                kidAttachAdminHoldToggle(card, () => kidAdminToggleTopicCompletion(topic));
-                kidTopicGrid.appendChild(card);
+        function renderTopicGrid() {
+            const userId = currentUserId;
+            if (kidProgressMapLoadedForUser !== userId) kidProgressMap = {};
+            function paintCards() {
+                const fragment = document.createDocumentFragment();
+                KID_TOPICS.forEach(topic => {
+                    const completed = !!userId && kidIsTopicCompleted(topic);
+                    const card = document.createElement('div');
+                    card.className = 'kid-topic-card' + (completed ? ' completed' : '');
+                    card.innerHTML = `
+                        <span class="kid-icon">${topic.icon}</span>
+                        <div class="kid-title">${topic.title}</div>
+                        <div class="kid-count">${completed ? '✅ Đã hoàn thành' : topic.words.length + ' từ vựng'}</div>
+                    `;
+                    card.addEventListener('click', () => openTopic(topic));
+                    kidAttachAdminHoldToggle(card, () => kidAdminToggleTopicCompletion(topic));
+                    fragment.appendChild(card);
+                });
+                kidTopicGrid.replaceChildren(fragment);
+            }
+            // Paint cards before waiting for the network; update completion marks afterwards.
+            paintCards();
+            if (!userId || kidProgressMapLoadedForUser === userId) return Promise.resolve();
+            return kidWithTopicLoading(
+                () => kidEnsureProgressMapLoaded(),
+                'Đang đồng bộ tiến độ chủ đề…'
+            ).then(() => {
+                if (currentUserId === userId) paintCards();
+            }).catch(err => {
+                console.error('Lỗi khi đồng bộ tiến độ chủ đề:', err && err.message ? err.message : err);
             });
         }
 
+
+
         kidFolderCard.addEventListener('click', () => {
+            kidTopicOpenSequence += 1;
+            currentTopic = null;
             vocabFolderGrid.style.display = 'none';
             kidPanel.style.display = 'block';
             kidTopicPanel.style.display = 'none';
             renderTopicGrid();
-            if (window.vocabTap && window.vocabTap.ensureLoaded) {
-                window.vocabTap.ensureLoaded().then(() => {
-                    if (window.vocabTap.markKnown) window.vocabTap.markKnown();
-                }).catch(err => console.error('Lỗi khi tải từ vựng cá nhân:', err.message));
-            }
         });
+
+
 
         // Bắt sự kiện chạm vào 1 từ tiếng Anh trong câu chuyện (tra nghĩa bằng AI + tự lưu
         // vào "Từ vựng của tôi") — dùng chung logic tra từ với các khu vực khác trong app.
@@ -14092,59 +14253,70 @@ function toggleCompletion(symbolElement) {
         });
 
         kidBackBtn.addEventListener('click', () => {
+            kidTopicOpenSequence += 1;
+            currentTopic = null;
             kidPanel.style.display = 'none';
             vocabFolderGrid.style.display = '';
         });
 
         kidTopicBackBtn.addEventListener('click', () => {
+            kidTopicOpenSequence += 1;
+            currentTopic = null;
             kidTopicPanel.style.display = 'none';
             kidPanel.style.display = 'block';
-            renderTopicGrid(); // [MỚI] vẽ lại danh sách để cập nhật ngay nếu chủ đề vừa xong đã chuyển xanh lá
+            renderTopicGrid();
         });
 
         // ---------- Mở 1 chủ đề ----------
         async function openTopic(topic) {
+            const openSequence = ++kidTopicOpenSequence;
             currentTopic = topic;
+            kidInitializedTopicKey = kidTopicKey(topic);
+            kidInitializedSections = new Set();
             kidPanel.style.display = 'none';
             kidTopicPanel.style.display = 'block';
             kidTopicTitle.textContent = `${topic.icon} ${topic.title}`;
 
-            // reset về tab flashcard
+            // Start with Flashcard; other activities are created only when first selected.
             kidSubtabs.querySelectorAll('.kid-subtab-btn').forEach(b => b.classList.remove('active'));
             kidSubtabs.querySelector('[data-sub="flashcard"]').classList.add('active');
             document.querySelectorAll('.kid-sub-content').forEach(el => el.style.display = 'none');
             document.getElementById('kid-sub-flashcard').style.display = 'block';
 
-            // [SỬA LỖI] Đọc từ đầu tiên NGAY LẬP TỨC, đồng bộ trong lúc xử lý cú bấm của người
-            // dùng — không được đặt sau "await" bên dưới. Một số trình duyệt (đặc biệt
-            // Safari/iOS) chỉ cho phép speechSynthesis.speak() chạy khi nó được gọi trực tiếp,
-            // không có khoảng trễ (kể cả 1 "await") kể từ thao tác bấm của người dùng; nếu
-            // không, lệnh đọc sẽ bị trình duyệt âm thầm bỏ qua (không lỗi, không có tiếng).
+            // Keep speech synchronous with the user's tap (Safari/iOS gesture requirement).
             if (topic.words && topic.words[0]) {
                 speakEnglishWord(topic.words[0].en);
                 kidSkipNextAutoSpeak = true;
             }
 
-            await kidLoadTopicProgress(topic);
+            await kidWithTopicLoading(
+                () => kidLoadTopicProgress(topic, openSequence),
+                'Đang chuẩn bị chủ đề học…'
+            );
+            if (openSequence !== kidTopicOpenSequence || currentTopic !== topic) return;
 
-            initFlashcards(topic);
-            initMatchGame(topic);
-            initCrossword(topic);
-            initStory(topic);
-            initGame(topic);
-            kidUpdateSubtabIndicators(topic); // [MỚI] khôi phục đúng màu xanh lá đã lưu trước đó (không mất khi refresh)
-            kidShowStageHintPopup(topic, 'flashcard'); // [MỚI] tự động nhắc tiến độ ngay khi vừa mở chủ đề
+            kidEnsureTopicSectionInitialized(topic, 'flashcard');
+            kidUpdateSubtabIndicators(topic);
+            kidShowStageHintPopup(topic, 'flashcard');
         }
+
+
 
         // ---------- Chuyển tab con ----------
         kidSubtabs.addEventListener('click', (e) => {
             const btn = e.target.closest('.kid-subtab-btn');
             if (!btn) return;
+            const phase = btn.dataset.sub;
             kidSubtabs.querySelectorAll('.kid-subtab-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             document.querySelectorAll('.kid-sub-content').forEach(el => el.style.display = 'none');
-            document.getElementById('kid-sub-' + btn.dataset.sub).style.display = 'block';
-            if (currentTopic) kidShowStageHintPopup(currentTopic, btn.dataset.sub); // [MỚI] nhắc lại tiến độ mỗi khi chuyển sang tab này, ứng đúng nội dung của phần vừa chuyển tới
+            const target = document.getElementById('kid-sub-' + phase);
+            if (target) target.style.display = 'block';
+            if (currentTopic) {
+                kidEnsureTopicSectionInitialized(currentTopic, phase);
+                if (phase === 'story') kidEnsureKnownVocabularyLoaded();
+                kidShowStageHintPopup(currentTopic, phase);
+            }
         });
 
         // ---------- Công cụ giáo viên: giữ 5 giây vào tab Nối từ / Ô chữ / Câu chuyện / Trò
@@ -14179,11 +14351,7 @@ function toggleCompletion(symbolElement) {
                     renderTopicGrid();
                 }
                 // Vẽ lại toàn bộ tab để phản ánh đúng dải từ / trạng thái mở khóa mới
-                initFlashcards(topic);
-                initMatchGame(topic);
-                initCrossword(topic);
-                initStory(topic);
-                initGame(topic);
+                kidRefreshInitializedTopicSections(topic);
                 kidUpdateSubtabIndicators(topic);
 
                 alert(newValue
