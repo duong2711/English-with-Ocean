@@ -31,8 +31,8 @@ test('podium styling is responsive, theme-safe, and cache-busted through both lo
   assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-3/);
   assert.match(timersCss, /@media \(max-width: 520px\)[\s\S]*?\.ldd-home-rank-podium/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top3-podium2/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top3-podium1/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top3-podium3/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top3-podium2/);
 });
 
 test('podium has no numbered base, uses larger avatars, and has styled metallic medallions', () => {
