@@ -39,11 +39,24 @@ test('podium has no numbered base, uses larger avatars, and has styled metallic 
   assert.doesNotMatch(today, /ldd-home-rank-podium-base/);
   assert.match(today, /ldd-home-rank-podium-medal-mark/);
   assert.match(today, /ldd-home-rank-podium-medal-rank/);
-  assert.match(timersCss, /\.ldd-home-rank-podium-medal::before/);
+  assert.match(timersCss, /\.ldd-home-rank-podium-medal-shield/);
   assert.match(timersCss, /\.ldd-home-rank-podium-medal\.rank-1/);
   assert.match(timersCss, /\.ldd-home-rank-podium-medal\.rank-2/);
   assert.match(timersCss, /\.ldd-home-rank-podium-medal\.rank-3/);
   assert.match(timersCss, /rank-1 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 92px/);
   assert.match(timersCss, /rank-2 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 82px/);
   assert.match(timersCss, /rank-3 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 78px/);
+});
+
+test('Top 3 uses faceted hexagonal rank badges with a crown/diamond and a ribbon', () => {
+  assert.match(today, /ldd-home-rank-podium-medal-shield/);
+  assert.match(today, /ldd-medal-crown/);
+  assert.match(today, /ldd-medal-diamond/);
+  assert.match(today, /ldd-home-rank-podium-medal-ribbon/);
+  assert.match(timersCss, /repeating-conic-gradient/);
+  assert.match(timersCss, /--medal-edge-1:#fff2a3/);
+  assert.match(timersCss, /--medal-edge-1:#f7fcff/);
+  assert.match(timersCss, /--medal-edge-1:#ffc08c/);
+  assert.match(timersCss, /\.ldd-home-rank-podium-medal-rank/);
+  assert.doesNotMatch(today, /medalMark\.textContent = '★'/);
 });
