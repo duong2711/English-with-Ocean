@@ -315,3 +315,17 @@
     background-repeat:no-repeat!important;
   }
 }
+
+/* Homepage discovery — crop the baked-in white side margins on game artwork only.
+   The thumbnail/card frame stays the same size; overflow clips the enlarged image. */
+#tab-trang-chu .ldd-home-discovery-thumb-game {
+  overflow:hidden!important;
+}
+#tab-trang-chu .ldd-home-discovery-thumb-game img {
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  transform:scale(1.25)!important;
+  transform-origin:center center!important;
+}
