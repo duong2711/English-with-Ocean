@@ -243,7 +243,7 @@ BEGIN
  OR (v_room.capacity>1 AND (v_count<2 OR v_count>v_room.capacity))
  THEN RAISE EXCEPTION 'need_2_to_4_players'; END IF;
  UPDATE public.ldd_shooter_rooms
- SET status='playing',started_at=clock_timestamp()+interval '3 seconds'
+ SET status='playing',started_at=clock_timestamp()+interval '6 seconds'
  WHERE id=p_room RETURNING * INTO v_room;
  RETURN v_room;
 END $fn$;
