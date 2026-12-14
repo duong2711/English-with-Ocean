@@ -932,6 +932,28 @@
         // Apply the centering directly to the live nodes as well as through CSS.
         // This avoids later theme/layout rules forcing the landscape copy back left.
         alignLandscapeCopy = function () {
+            // The arrow is a sibling of the card, not a child. Force the card and
+            // its action button to use one full-width column so old grid rules
+            // cannot reserve a phantom 34px track inside the card.
+            card.style.setProperty('display', 'block', 'important');
+            card.style.setProperty('width', '100%', 'important');
+            card.style.setProperty('max-width', '100%', 'important');
+            card.style.setProperty('grid-template-columns', 'none', 'important');
+            card.style.setProperty('grid-template-rows', 'none', 'important');
+            open.style.setProperty('display', 'grid', 'important');
+            open.style.setProperty('grid-template-columns', 'minmax(0, 1fr)', 'important');
+            open.style.setProperty('grid-template-rows', 'minmax(0, 1fr) auto', 'important');
+            open.style.setProperty('width', '100%', 'important');
+            open.style.setProperty('max-width', '100%', 'important');
+            open.style.setProperty('min-width', '0', 'important');
+            open.style.setProperty('box-sizing', 'border-box', 'important');
+            thumb.style.setProperty('grid-column', '1', 'important');
+            thumb.style.setProperty('grid-row', '1', 'important');
+            thumb.style.setProperty('width', '100%', 'important');
+            thumb.style.setProperty('max-width', '100%', 'important');
+            thumb.style.setProperty('min-width', '0', 'important');
+            copy.style.setProperty('grid-column', '1', 'important');
+            copy.style.setProperty('grid-row', '2', 'important');
             copy.style.setProperty('display', 'flex', 'important');
             copy.style.setProperty('flex-direction', 'column', 'important');
             copy.style.setProperty('align-items', 'center', 'important');
