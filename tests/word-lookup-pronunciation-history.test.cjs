@@ -73,5 +73,21 @@ test('previously scored words can be viewed and optionally practiced without loc
   assert(main.includes("wordLookupPronounceRow.style.display = wordLookupPreviousScore === null ? 'none' : 'flex';"));
   assert(main.includes('if (!force && wordLookupPronounceRequired && !wordLookupPronounceDone'));
   assert(main.includes('recordPronunciationAttempt(wordLookupPronounceVocabId, score)'));
-  assert(html.includes('scriptphonetics.js?v=20261214-leaderboard-avatar-refresh1-dk1'));
+  assert(html.includes('scriptphonetics.js?v=20261214-vocab-fast-open1'));
+});
+
+test('personal vocabulary paints after the primary list query without waiting for lookup-history pagination', () => {
+  const start = main.indexOf('async function ensureMyVocabLoaded()');
+  const end = main.indexOf('// [MỚI] Tải tiến độ học từng từ', start);
+  const loader = main.slice(start, end);
+  assert(start > 0 && end > start, 'find the vocabulary loader');
+  const paintAt = loader.indexOf('renderMyVocabPanel();');
+  const historyAt = loader.indexOf('startWordLookupHistoryLoad(loadingUser);');
+  const progressAt = loader.indexOf('await loadVocabWordProgress(loadingUser);');
+  assert(paintAt >= 0 && historyAt > paintAt && progressAt > historyAt,
+    'paint the list first, then start history in the background and load progress');
+  assert(!loader.includes('await loadWordLookupHistory()'),
+    'lookup history must not block the vocabulary panel');
+  assert(loader.includes('if (myVocabLoadPromise && myVocabLoadingUserId === requestedUser)'),
+    'parallel callers should share one in-flight vocabulary load');
 });
