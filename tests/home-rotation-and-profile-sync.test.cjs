@@ -9,6 +9,8 @@ const todayCss = fs.readFileSync(path.join(root, 'ldd-ui-today.css'), 'utf8');
 const discoveryCss = fs.readFileSync(path.join(root, 'ldd-home-discovery-single-card.css'), 'utf8');
 const mascot = fs.readFileSync(path.join(root, 'ldd-mascot-oci.js'), 'utf8');
 const mascotCss = fs.readFileSync(path.join(root, 'ldd-mascot-oci.css'), 'utf8');
+const profileGuide = fs.readFileSync(path.join(root, 'ldd-ui-profile-guide-auth.js'), 'utf8');
+const profileGuideCss = fs.readFileSync(path.join(root, 'ldd-ui-profile-guide-auth.css'), 'utf8');
 const profile = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const identitySync = fs.readFileSync(path.join(root, 'ldd-leaderboard-identity-sync.js'), 'utf8');
 const homeLoader = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
@@ -101,6 +103,19 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.ok(avatarSyncStart >= 0 && avatarSyncEnd > avatarSyncStart);
   assert.match(profile.slice(avatarSyncStart, avatarSyncEnd), /document\.dispatchEvent\(new CustomEvent\('ldd:today-refresh'\)\)/);
   assert.match(today, /addEventListener\('ldd:today-refresh'/);
+});
+
+test('Home Top 3 mirrors the current profile avatar and display name from the full leaderboard', () => {
+  const top3Start = profileGuide.indexOf('function syncTop3FromProfile');
+  const top3End = profileGuide.indexOf('function cleanName', top3Start);
+  const top3 = profileGuide.slice(top3Start, top3End);
+  assert.ok(top3.includes('.leaderboard-avatar .ldd-shop-board-avatar-overlay'));
+  assert.ok(top3.includes('avatarUrl: avatarNode'));
+  assert.ok(top3.includes('ldd-top3-avatar-img'));
+  assert.ok(top3.includes('ldd-top3-avatar-fallback'));
+  assert.ok(top3.includes('escapeHtml(item.name)'));
+  assert.match(profileGuideCss, /\\.ldd-top3-identity/);
+  assert.match(profileGuideCss, /\\.ldd-top3-avatar-img/);
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
