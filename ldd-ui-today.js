@@ -873,10 +873,12 @@
         const thumb = document.createElement('span');
         thumb.className = 'ldd-home-discovery-thumb ldd-home-discovery-thumb-' + kind;
         thumb.setAttribute('aria-hidden', 'true');
-        // Square artwork defaults to the compact portrait layout. A loaded image
-        // switches to the landscape layout only when its intrinsic width is larger.
-        open.classList.add('is-portrait');
-        card.classList.add('is-portrait');
+        // Film artwork always starts in the landscape frame. Its source may be a
+        // portrait poster, but object-fit:cover crops it into the fixed movie viewport.
+        // Comics and games continue to follow their intrinsic image orientation.
+        const isLandscapeCard = kind === 'video';
+        open.classList.add(isLandscapeCard ? 'is-landscape' : 'is-portrait');
+        card.classList.add(isLandscapeCard ? 'is-landscape' : 'is-portrait');
         let alignLandscapeCopy = function (naturalWidth, naturalHeight) {};
         if (item.thumbnail) {
             const image = document.createElement('img');
@@ -887,7 +889,7 @@
             image.referrerPolicy = 'no-referrer';
             const applyImageOrientation = function () {
                 if (!image.naturalWidth || !image.naturalHeight) return;
-                const landscape = image.naturalWidth > image.naturalHeight;
+                const landscape = kind === 'video' || image.naturalWidth > image.naturalHeight;
                 open.classList.toggle('is-landscape', landscape);
                 open.classList.toggle('is-portrait', !landscape);
                 card.classList.toggle('is-landscape', landscape);
@@ -897,8 +899,11 @@
             image.addEventListener('load', applyImageOrientation, { once: true });
             image.addEventListener('error', function () {
                 image.remove();
-                open.classList.remove('is-landscape', 'is-portrait');
-                card.classList.remove('is-landscape', 'is-portrait');
+                // Keep the movie viewport landscape even when its thumbnail fails.
+                if (kind !== 'video') {
+                    open.classList.remove('is-landscape', 'is-portrait');
+                    card.classList.remove('is-landscape', 'is-portrait');
+                }
                 thumb.classList.add('is-fallback');
                 const icon = document.createElement('span');
                 icon.className = 'ldd-home-discovery-thumb-icon';
