@@ -430,8 +430,8 @@ function applyShot(s){
  shots.set(i,s);
  if(twoMisses(room)){
   room.cloud_round_index=Math.max(Number(room.cloud_round_index)||0,i+1);
-  if(i===29)room.status='finished';
  }
+ if(i===29)room.status='finished';
  if(room.status==='finished'){render();renderScores();return;}
  if(shown===i||nextIndex()>i){
   const q=room.word_list[i];
