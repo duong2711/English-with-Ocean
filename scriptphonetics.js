@@ -13407,8 +13407,9 @@ function toggleCompletion(symbolElement) {
         let kidInitializedTopicKey = null;
         let kidInitializedSections = new Set();
         let kidTopicOpenSequence = 0;
-        let kidKnownVocabularyLoaded = false;
+        let kidKnownVocabularyLoadedForUser = null;
         let kidKnownVocabularyLoadPromise = null;
+        let kidKnownVocabularyLoadingUser = null;
 
         // Shared delayed loading dialog: quick transitions do not flash it.
         let kidTopicLoadingCount = 0;
@@ -13508,28 +13509,40 @@ function toggleCompletion(symbolElement) {
 
         function kidEnsureKnownVocabularyLoaded() {
             if (!window.vocabTap || typeof window.vocabTap.ensureLoaded !== 'function') return;
-            if (kidKnownVocabularyLoaded) {
-                if (window.vocabTap.markKnown) window.vocabTap.markKnown();
+            const userKey = currentUserId || '__anonymous__';
+            const markKnown = () => {
+                if ((currentUserId || '__anonymous__') === userKey && window.vocabTap && window.vocabTap.markKnown) {
+                    window.vocabTap.markKnown();
+                }
+            };
+            if (kidKnownVocabularyLoadedForUser === userKey) {
+                markKnown();
                 return;
             }
-            if (!kidKnownVocabularyLoadPromise) {
-                kidKnownVocabularyLoadPromise = Promise.resolve()
-                    .then(() => window.vocabTap.ensureLoaded())
-                    .then(() => {
-                        kidKnownVocabularyLoaded = true;
-                        if (window.vocabTap && window.vocabTap.markKnown) window.vocabTap.markKnown();
-                    })
-                    .catch(err => {
-                        kidKnownVocabularyLoadPromise = null;
-                        console.error('Lỗi khi tải từ vựng cá nhân:', err && err.message ? err.message : err);
-                    });
-            } else {
+            if (kidKnownVocabularyLoadPromise && kidKnownVocabularyLoadingUser === userKey) {
                 kidKnownVocabularyLoadPromise.then(() => {
-                    if (kidKnownVocabularyLoaded && window.vocabTap && window.vocabTap.markKnown) {
-                        window.vocabTap.markKnown();
+                    if (kidKnownVocabularyLoadedForUser === userKey) markKnown();
+                });
+                return;
+            }
+            const loadTask = Promise.resolve()
+                .then(() => window.vocabTap.ensureLoaded())
+                .then(() => {
+                    if ((currentUserId || '__anonymous__') !== userKey) return;
+                    kidKnownVocabularyLoadedForUser = userKey;
+                    markKnown();
+                })
+                .catch(err => {
+                    console.error('Lỗi khi tải từ vựng cá nhân:', err && err.message ? err.message : err);
+                })
+                .finally(() => {
+                    if (kidKnownVocabularyLoadPromise === loadTask) {
+                        kidKnownVocabularyLoadPromise = null;
+                        kidKnownVocabularyLoadingUser = null;
                     }
                 });
-            }
+            kidKnownVocabularyLoadPromise = loadTask;
+            kidKnownVocabularyLoadingUser = userKey;
         }
         // [SỬA LỖI] Đánh dấu để renderFlashcard() bỏ qua việc đọc lại từ đầu tiên khi vừa mở
         // chủ đề, vì từ đó đã được đọc ĐỒNG BỘ ngay trong lúc bấm (xem openTopic bên dưới).
@@ -13850,7 +13863,7 @@ function toggleCompletion(symbolElement) {
                 kidTopicProgressLoadedKey = null;
                 return;
             }
-            if (kidTopicProgressLoadedKey === cacheKey) return;
+            // Always hydrate from the shared map in case an admin reset or expiry changed it since the last visit.
             // Reuse the all-topics result instead of querying Supabase again for this topic.
             await kidEnsureProgressMapLoaded();
             if (currentUserId !== userId || (openSequence != null && openSequence !== kidTopicOpenSequence)) return;
