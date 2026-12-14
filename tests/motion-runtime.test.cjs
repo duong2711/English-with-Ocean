@@ -125,3 +125,11 @@ test('the HTML entry point cache-busts the UI loader after hover fixes', () => {
   assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-discovery-aspect-layout2-dk1'));
   assert.ok(loader.includes('ldd-motion-pilot.css?v=20261213-pilot7-home-hover-lock1'));
 });
+
+test('large personal vocabulary lists are not individually animated or hover-bound', () => {
+  const reveal = runtime.match(/const REVEAL_SELECTOR = \[([\s\S]*?)\]\.join\('\s*,\s*'\);/);
+  const hover = runtime.match(/const HOVER_SELECTOR = \[([\s\S]*?)\]\.join\('\s*,\s*'\);/);
+  assert.ok(reveal && hover, 'find Motion target selectors');
+  assert.doesNotMatch(reveal[1], /\.myvocab-item/);
+  assert.doesNotMatch(hover[1], /\.myvocab-item/);
+});
