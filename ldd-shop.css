@@ -1126,3 +1126,61 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 }
 
 #tab-cua-hang .ldd-shop-category[hidden] { display:none!important; }
+
+
+/* Per-avatar URL editor — admin-only markup is rendered by ldd-shop.js. */
+#tab-cua-hang .ldd-shop-avatar-url-editor {
+  display:grid;
+  gap:11px;
+  width:100%;
+  margin-top:9px;
+  padding:13px;
+  border:1px solid var(--border-strong);
+  border-radius:14px;
+  background:var(--surface-2);
+  box-sizing:border-box;
+}
+#tab-cua-hang .ldd-shop-avatar-url-editor-heading {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:5px 12px;
+}
+#tab-cua-hang .ldd-shop-avatar-url-editor-heading strong {
+  color:var(--text);
+  font-size:.78rem;
+}
+#tab-cua-hang .ldd-shop-avatar-url-editor-heading span {
+  color:var(--text-muted);
+  font-size:.64rem;
+}
+#tab-cua-hang .ldd-shop-avatar-url-editor-layout {
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr);
+  gap:12px;
+  align-items:center;
+}
+#tab-cua-hang .ldd-shop-avatar-url-preview {
+  width:96px;
+  height:96px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid var(--border-strong);
+  border-radius:13px;
+  background:var(--surface);
+}
+#tab-cua-hang .ldd-shop-avatar-url-preview img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#tab-cua-hang .ldd-shop-avatar-url-editor .ldd-shop-admin-field input {
+  min-height:40px;
+}
+@media(max-width:460px) {
+  #tab-cua-hang .ldd-shop-avatar-url-editor-layout { grid-template-columns:1fr; }
+  #tab-cua-hang .ldd-shop-avatar-url-preview { width:112px;height:112px; }
+}
