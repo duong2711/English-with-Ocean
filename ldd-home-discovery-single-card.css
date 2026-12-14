@@ -465,3 +465,95 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landsc
   height: auto !important;
   min-height: 0 !important;
 }
+
+
+/* Fixed discovery frame: image orientation may change the crop, never the card dimensions. */
+#tab-trang-chu .ldd-home-discovery-slide,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-slide {
+  height: 218px !important;
+  min-height: 218px !important;
+  max-height: 218px !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card {
+  height: 218px !important;
+  min-height: 218px !important;
+  max-height: 218px !important;
+  align-self: stretch !important;
+  overflow: hidden !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card > .ldd-home-discovery-open {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape {
+  height: 218px !important;
+  min-height: 218px !important;
+  max-height: 218px !important;
+  align-self: stretch !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb {
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 100% !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card .ldd-home-discovery-thumb img,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card .ldd-home-discovery-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-copy {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 82px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  padding: 0 9px 9px !important;
+}
+
+@media (max-width: 1023px) {
+  #tab-trang-chu .ldd-home-discovery-slide,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-slide {
+    height: 184px !important;
+    min-height: 184px !important;
+    max-height: 184px !important;
+  }
+
+  #tab-trang-chu .ldd-home-discovery-card,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card,
+  #tab-trang-chu .ldd-home-discovery-card.is-landscape,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape {
+    height: 184px !important;
+    min-height: 184px !important;
+    max-height: 184px !important;
+  }
+}
