@@ -8,6 +8,7 @@
     const SESSION_KEY = 'sb-' + SUPABASE_REF + '-auth-token';
     let syncedUserId = null;
     let syncing = false;
+    let syncRequested = false;
 
     function accessToken() {
         try {
@@ -41,7 +42,8 @@
         const account = document.getElementById('account-area');
         if (!account || window.getComputedStyle(account).display === 'none') return;
         const userId = tokenUserId(token);
-        if (!userId || userId === syncedUserId || syncing) return;
+        if (!userId || userId === syncedUserId) return;
+        if (syncing) { syncRequested = true; return; }
         syncing = true;
 
         try {
@@ -52,6 +54,12 @@
             if (!authResponse.ok) throw new Error('Auth HTTP ' + authResponse.status);
             const user = await authResponse.json();
             if (!user || user.id !== userId) throw new Error('Không xác minh được phiên người dùng hiện tại.');
+
+            // Teacher accounts are deliberately excluded from the learner ranking.
+            if (String(user.email || '').toLowerCase() === 'lddbaiu@gmail.com') {
+                syncedUserId = userId;
+                return;
+            }
 
             const metadata = user.user_metadata || {};
             const displayName = String(
@@ -69,7 +77,9 @@
             if (!rowResponse.ok) throw new Error('Leaderboard read HTTP ' + rowResponse.status);
             const rows = await rowResponse.json();
             if (!Array.isArray(rows) || !rows.length) {
-                syncedUserId = userId;
+                // The learner's diligence row may be created by the first score calculation
+                // after sign-in. Do not mark an absent row as synced; wait for its save event.
+                syncedUserId = null;
                 return;
             }
 
@@ -93,9 +103,10 @@
                 });
                 if (!updateResponse.ok) throw new Error('Leaderboard update HTTP ' + updateResponse.status);
                 const updatedRows = await updateResponse.json();
-                if (Array.isArray(updatedRows) && updatedRows.length) {
-                    document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
+                if (!Array.isArray(updatedRows) || !updatedRows.length) {
+                    throw new Error('Bảng điểm không trả về dòng nào sau khi cập nhật hồ sơ.');
                 }
+                document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
             }
 
             syncedUserId = userId;
@@ -103,6 +114,10 @@
             console.warn('[LDD leaderboard identity] Không thể đồng bộ hồ sơ:', error && error.message ? error.message : error);
         } finally {
             syncing = false;
+            if (syncRequested) {
+                syncRequested = false;
+                setTimeout(function () { void syncLeaderboardIdentity(); }, 0);
+            }
         }
     }
 
@@ -113,6 +128,9 @@
                 void syncLeaderboardIdentity();
             }).observe(account, { attributes: true, attributeFilter: ['style', 'class'] });
         }
+        document.addEventListener('ldd:leaderboard-score-row-saved', function () {
+            void syncLeaderboardIdentity();
+        });
         window.addEventListener('storage', function (event) {
             if (!event.key || event.key === SESSION_KEY) void syncLeaderboardIdentity();
         });
