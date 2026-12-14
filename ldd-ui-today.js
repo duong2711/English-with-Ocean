@@ -724,6 +724,12 @@
     function homeDiscoveryGameItems() {
         const grid = document.getElementById('entertainment-games-grid');
         if (!grid) return [];
+        const thumbnails = {
+            'loto-folder-card': 'https://r2test.lddenglish.page/L%C3%B4%20t%C3%B4.png',
+            'shooter-folder-card': 'https://r2test.lddenglish.page/B%E1%BA%AFn%20t%E1%BB%AB.png',
+            'vocab-race-folder-card': 'https://r2test.lddenglish.page/%C4%90ua%20xe.png',
+            'ldd-cloud-card': 'https://r2test.lddenglish.page/%C4%90%C3%A1m%20m%C3%A2y.png'
+        };
         return Array.from(grid.querySelectorAll(':scope > .folder-card')).filter(function (node) {
             return !!node.id && !node.hidden && node.style.display !== 'none';
         }).map(function (node) {
@@ -737,6 +743,7 @@
                 id: node.id,
                 title: title,
                 description: description,
+                thumbnail: thumbnails[node.id] || '',
                 icon: (iconNode?.textContent || '').trim().slice(0, 5) || '🎮'
             };
         });

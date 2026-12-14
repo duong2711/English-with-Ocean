@@ -23,7 +23,7 @@
 
     function ensureTodayAssets() {
         ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261211-discovery-mobile-gridfix1');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261213-daytick-events1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261214-discovery-game-thumbnails1');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1');
     }
 

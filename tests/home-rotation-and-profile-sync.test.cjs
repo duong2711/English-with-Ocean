@@ -106,7 +106,7 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261213-daytick-events1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-game-thumbnails1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261211-discovery-mobile-gridfix2/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-teacher-vietnamese-inline-edit1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
@@ -121,4 +121,15 @@ test('Home discovery mobile cards use the current two-child DOM structure withou
   assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-open,[\s\S]*?grid-template-columns: minmax\(76px, 34%\) minmax\(0, 1fr\) !important/);
   assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-arrow,[\s\S]*?max-width: 32px !important/);
   assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-title,[\s\S]*?word-break: normal !important/);
+});
+
+test('Home discovery game cards use the same four original R2 PNG thumbnails as the game grid', () => {
+  const start = today.indexOf('function homeDiscoveryGameItems()');
+  const end = today.indexOf('async function loadHomeDiscoveryPools()', start);
+  const source = today.slice(start, end);
+  assert.ok(source.includes("'loto-folder-card': 'https://r2test.lddenglish.page/L%C3%B4%20t%C3%B4.png'"));
+  assert.ok(source.includes("'shooter-folder-card': 'https://r2test.lddenglish.page/B%E1%BA%AFn%20t%E1%BB%AB.png'"));
+  assert.ok(source.includes("'vocab-race-folder-card': 'https://r2test.lddenglish.page/%C4%90ua%20xe.png'"));
+  assert.ok(source.includes("'ldd-cloud-card': 'https://r2test.lddenglish.page/%C4%90%C3%A1m%20m%C3%A2y.png'"));
+  assert.match(source, /thumbnail: thumbnails\[node\.id\] \|\| ''/);
 });
