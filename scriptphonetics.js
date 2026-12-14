@@ -6744,6 +6744,12 @@ function toggleCompletion(symbolElement) {
         let myVocabLoadedForUser = null;  // userId đã tải xong — tránh gọi Supabase lặp lại không cần thiết
         let lookupHistoryNormSet = new Set(); // từ đã tra ở mọi khu vực, tách riêng khỏi kho từ vựng
         let lookupHistoryLoadedForUser = null;
+        // Deduplicate concurrent loads so opening the vocabulary panel and another study area
+        // cannot issue the same Supabase requests twice.
+        let myVocabLoadPromise = null;
+        let myVocabLoadingUserId = null;
+        let lookupHistoryLoadPromise = null;
+        let lookupHistoryLoadingUserId = null;
         // Listening stage 1 reads the signed-in student's own bank through the existing client.
         // Keep only a per-user word cache in RAM; never expose the Supabase client or credentials.
         let listeningVocabCache = null;
@@ -6784,19 +6790,22 @@ function toggleCompletion(symbolElement) {
         }
 
         // Tải toàn bộ từ vựng cá nhân của học viên đang đăng nhập
-        async function loadMyVocabulary() {
-            if (!currentUserId) { myVocabList = []; return; }
+        async function loadMyVocabulary(userId) {
+            const targetUserId = userId || currentUserId;
+            if (!targetUserId) { myVocabList = []; return; }
             try {
                 const { data, error } = await sb
                     .from('user_vocabulary')
                     .select('*')
-                    .eq('user_id', currentUserId)
+                    .eq('user_id', targetUserId)
                     .order('created_at', { ascending: false });
                 if (error) throw error;
+                // A late response from a previous login must never replace the new account's words.
+                if (currentUserId !== targetUserId) return;
                 myVocabList = data || [];
             } catch (err) {
+                if (currentUserId === targetUserId) myVocabList = [];
                 console.error('Lỗi khi tải từ vựng cá nhân:', err.message);
-                myVocabList = [];
             }
         }
 
@@ -6810,7 +6819,8 @@ function toggleCompletion(symbolElement) {
                 return;
             }
             if (lookupHistoryLoadedForUser === userId) return;
-            const loaded = new Set();
+            // Keep any lookup recorded while this background pagination is in flight.
+            const loaded = new Set(lookupHistoryNormSet);
             let from = 0;
             const pageSize = 1000;
             while (true) {
@@ -6833,6 +6843,33 @@ function toggleCompletion(symbolElement) {
             lookupHistoryLoadedForUser = userId;
         }
 
+        // Tải lịch sử tra từ ở nền; không để lịch sử (có thể phải phân trang) chặn giao diện.
+        function startWordLookupHistoryLoad(userId) {
+            if (!userId || lookupHistoryLoadedForUser === userId) return;
+            if (lookupHistoryLoadPromise && lookupHistoryLoadingUserId === userId) return lookupHistoryLoadPromise;
+
+            lookupHistoryLoadingUserId = userId;
+            const pending = loadWordLookupHistory()
+                .then(() => {
+                    if (currentUserId === userId) markKnownWordsInDom();
+                })
+                .catch(error => {
+                    if (currentUserId === userId) {
+                        lookupHistoryNormSet = new Set();
+                        lookupHistoryLoadedForUser = null;
+                    }
+                    console.warn('[LDD word history] Background load failed:', error?.message || error);
+                })
+                .finally(() => {
+                    if (lookupHistoryLoadPromise === pending) {
+                        lookupHistoryLoadPromise = null;
+                        lookupHistoryLoadingUserId = null;
+                    }
+                });
+            lookupHistoryLoadPromise = pending;
+            return pending;
+        }
+
         // Ghi nhận một từ đã tra mà không tự động thêm nghĩa vào "Từ vựng của tôi".
         // Cách này giữ nguyên quy tắc tra trong đề thi là chỉ tra, không phát sinh mục từ/điểm.
         async function recordWordLookupHistory(rawWord) {
@@ -6841,7 +6878,6 @@ function toggleCompletion(symbolElement) {
             const norm = normalizeWord(word);
             if (!userId || !norm || norm.length > 80 || word.length > 80) return false;
             lookupHistoryNormSet.add(norm);
-            if (lookupHistoryLoadedForUser !== userId) lookupHistoryLoadedForUser = userId;
             markKnownWordsInDom();
             if (currentUserId !== userId) return false;
             try {
@@ -6859,9 +6895,11 @@ function toggleCompletion(symbolElement) {
             }
         }
 
-        // Chỉ tải lại khi đổi tài khoản, để không gọi Supabase mỗi lần chạm từ
+        // Chỉ tải lại khi đổi tài khoản. Danh sách từ được vẽ ngay sau truy vấn chính;
+        // tiến độ tải tiếp theo, còn lịch sử tra từ chạy nền và không chặn việc mở panel.
         async function ensureMyVocabLoaded() {
-            if (!currentUserId) {
+            const requestedUser = currentUserId;
+            if (!requestedUser) {
                 myVocabList = [];
                 myVocabNormSet = new Set();
                 myVocabLoadedForUser = null;
@@ -6872,59 +6910,87 @@ function toggleCompletion(symbolElement) {
                 markKnownWordsInDom();
                 return;
             }
-            if (myVocabLoadedForUser === currentUserId) {
-                if (lookupHistoryLoadedForUser !== currentUserId) {
-                    try { await loadWordLookupHistory(); }
-                    catch (error) { console.warn('[LDD word history] Load failed:', error?.message || error); }
-                    markKnownWordsInDom();
-                }
+
+            if (myVocabLoadedForUser === requestedUser) {
+                startWordLookupHistoryLoad(requestedUser);
                 return;
             }
-            const loadingUser = currentUserId;
-            // Never let one account's words remain highlighted while another account loads.
-            myVocabList = [];
-            myVocabNormSet = new Set();
-            lookupHistoryNormSet = new Set();
-            lookupHistoryLoadedForUser = null;
-            vocabWordProgressMap = {};
-            vocabLearnedNormSet = new Set();
-            markKnownWordsInDom();
-            await loadMyVocabulary();
-            if (currentUserId !== loadingUser) return;
-            rebuildVocabNormSet();
-            await loadVocabWordProgress();
-            try { await loadWordLookupHistory(); }
-            catch (error) {
+            if (myVocabLoadPromise && myVocabLoadingUserId === requestedUser) {
+                await myVocabLoadPromise;
+                return;
+            }
+
+            const loadingUser = requestedUser;
+            const pending = (async function () {
+                // Never let one account's words remain highlighted while another account loads.
+                myVocabList = [];
+                myVocabNormSet = new Set();
                 lookupHistoryNormSet = new Set();
                 lookupHistoryLoadedForUser = null;
-                console.warn('[LDD word history] Load failed:', error?.message || error);
+                vocabWordProgressMap = {};
+                vocabLearnedNormSet = new Set();
+                markKnownWordsInDom();
+
+                await loadMyVocabulary(loadingUser);
+                if (currentUserId !== loadingUser) return;
+                rebuildVocabNormSet();
+
+                // Paint the vocabulary list as soon as its primary data arrives.
+                // The progress query below will refresh learned/pronunciation badges.
+                if (myVocabPanel && myVocabPanel.style.display !== 'none') {
+                    renderMyVocabPanel();
+                }
+
+                // History may contain many rows and require pagination: load it in parallel
+                // with progress, but do not wait for it before showing the vocabulary panel.
+                startWordLookupHistoryLoad(loadingUser);
+                await loadVocabWordProgress(loadingUser);
+                if (currentUserId !== loadingUser) return;
+
+                updateMyVocabPronBadge();
+                myVocabLoadedForUser = loadingUser;
+                markKnownWordsInDom();
+            })();
+
+            myVocabLoadPromise = pending;
+            myVocabLoadingUserId = loadingUser;
+            try {
+                await pending;
+            } finally {
+                if (myVocabLoadPromise === pending) {
+                    myVocabLoadPromise = null;
+                    myVocabLoadingUserId = null;
+                }
             }
-            if (currentUserId !== loadingUser) return;
-            updateMyVocabPronBadge();
-            myVocabLoadedForUser = loadingUser;
-            markKnownWordsInDom();
         }
 
         // [MỚI] Tải tiến độ học từng từ (bảng "vocab_word_progress") của học viên đang đăng
         // nhập, rồi dựng lại "vocabLearnedNormSet" (dùng để tô VÀNG khi gặp lại từ đã học).
         // ⚠️ CẦN TẠO BẢNG "vocab_word_progress" TRÊN SUPABASE TRƯỚC — xem SQL đầy đủ trong chú
         // thích ngay phía trên hàm checkVocabWeeklyTestState() bên dưới.
-        async function loadVocabWordProgress() {
+        async function loadVocabWordProgress(userId) {
+            const targetUserId = userId || currentUserId;
             vocabWordProgressMap = {};
             vocabLearnedNormSet = new Set();
-            if (!currentUserId) return;
+            if (!targetUserId) return;
             try {
                 const { data, error } = await sb
                     .from('vocab_word_progress')
                     .select('vocab_id, attempts, correct_streak, learned, pron_score, pron_tier_required, pron_passed_count, pron_first_checked, pron_bonus_points')
-                    .eq('user_id', currentUserId);
+                    .eq('user_id', targetUserId);
                 if (error) throw error;
+                // Ignore responses that arrive after the learner has switched accounts.
+                if (currentUserId !== targetUserId) return;
                 (data || []).forEach(row => { vocabWordProgressMap[String(row.vocab_id)] = row; });
                 myVocabList.forEach(v => {
                     const p = vocabWordProgressMap[String(v.id)];
                     if (p && p.learned) vocabLearnedNormSet.add(normalizeWord(v.word_norm || v.word));
                 });
             } catch (err) {
+                if (currentUserId === targetUserId) {
+                    vocabWordProgressMap = {};
+                    vocabLearnedNormSet = new Set();
+                }
                 console.error('Lỗi khi tải tiến độ học từ vựng (có thể do bảng "vocab_word_progress" chưa được tạo):', err.message);
             }
         }
