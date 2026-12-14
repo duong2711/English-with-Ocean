@@ -280,4 +280,5 @@ test('Account, profile and leaderboard avatars match the full-image fit of the r
   assert.match(timersCss, /\.ldd-home-rank-avatar img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(timersCss, /\.ldd-home-rank-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.match(timersCss, /#profile-modal \.leaderboard-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-avatar-fit-shop1-dk1'));
 });
