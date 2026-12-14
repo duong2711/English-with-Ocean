@@ -6789,6 +6789,15 @@ function toggleCompletion(symbolElement) {
             myVocabNormSet = new Set(myVocabList.map(v => normalizeWord(v.word_norm || v.word)));
         }
 
+        function rebuildVocabLearnedSet() {
+            const learned = new Set();
+            myVocabList.forEach(v => {
+                const progress = vocabWordProgressMap[String(v.id)];
+                if (progress && progress.learned) learned.add(normalizeWord(v.word_norm || v.word));
+            });
+            vocabLearnedNormSet = learned;
+        }
+
         // Tải toàn bộ từ vựng cá nhân của học viên đang đăng nhập
         async function loadMyVocabulary(userId) {
             const targetUserId = userId || currentUserId;
@@ -6907,10 +6916,10 @@ function toggleCompletion(symbolElement) {
                 vocabLearnedNormSet = new Set();
                 lookupHistoryNormSet = new Set();
                 lookupHistoryLoadedForUser = null;
+                myVocabRenderDirty = true;
                 markKnownWordsInDom();
                 return;
             }
-
             if (myVocabLoadedForUser === requestedUser) {
                 startWordLookupHistoryLoad(requestedUser);
                 return;
@@ -6919,50 +6928,47 @@ function toggleCompletion(symbolElement) {
                 await myVocabLoadPromise;
                 return;
             }
-
             const loadingUser = requestedUser;
             const pending = (async function () {
-                // Never let one account's words remain highlighted while another account loads.
                 myVocabList = [];
                 myVocabNormSet = new Set();
                 lookupHistoryNormSet = new Set();
                 lookupHistoryLoadedForUser = null;
                 vocabWordProgressMap = {};
                 vocabLearnedNormSet = new Set();
+                myVocabRenderDirty = true;
                 markKnownWordsInDom();
 
-                await loadMyVocabulary(loadingUser);
+                // The word bank and pronunciation progress are independent Supabase reads.
+                // Fetch together instead of waiting for two sequential round trips.
+                await Promise.all([
+                    loadMyVocabulary(loadingUser),
+                    loadVocabWordProgress(loadingUser)
+                ]);
                 if (currentUserId !== loadingUser) return;
+
                 rebuildVocabNormSet();
-
-                // Paint the vocabulary list as soon as its primary data arrives.
-                // The progress query below will refresh learned/pronunciation badges.
-                if (myVocabPanel && myVocabPanel.style.display !== 'none') {
-                    renderMyVocabPanel();
-                }
-
-                // History may contain many rows and require pagination: load it in parallel
-                // with progress, but do not wait for it before showing the vocabulary panel.
+                rebuildVocabLearnedSet();
                 startWordLookupHistoryLoad(loadingUser);
-                await loadVocabWordProgress(loadingUser);
-                if (currentUserId !== loadingUser) return;
-
-                updateMyVocabPronBadge();
                 myVocabLoadedForUser = loadingUser;
+                updateMyVocabPronBadge();
                 markKnownWordsInDom();
+                if (myVocabPanel && myVocabPanel.style.display !== 'none') {
+                    await renderMyVocabPanel();
+                }
             })();
-
             myVocabLoadPromise = pending;
             myVocabLoadingUserId = loadingUser;
-            try {
-                await pending;
-            } finally {
+            try { await pending; }
+            finally {
                 if (myVocabLoadPromise === pending) {
                     myVocabLoadPromise = null;
                     myVocabLoadingUserId = null;
                 }
             }
         }
+
+
 
         // [MỚI] Tải tiến độ học từng từ (bảng "vocab_word_progress") của học viên đang đăng
         // nhập, rồi dựng lại "vocabLearnedNormSet" (dùng để tô VÀNG khi gặp lại từ đã học).
@@ -7105,6 +7111,7 @@ function toggleCompletion(symbolElement) {
                 throw error;
             }
             myVocabList.unshift(data);
+            myVocabRenderDirty = true;
             renderProfileAchievements(); // [MỚI] cập nhật ngay điểm chuyên cần, không cần đợi mở hồ sơ
             return { added: true, entry: data };
         }
@@ -7118,6 +7125,7 @@ function toggleCompletion(symbolElement) {
                 .eq('user_id', currentUserId);
             if (error) throw error;
             myVocabList = myVocabList.filter(v => v.id !== id);
+            myVocabRenderDirty = true;
         }
 
         // Bọc mỗi từ tiếng Anh trong câu bằng <span class="tappable-word"> để học viên chạm vào tra nghĩa.
@@ -8047,70 +8055,153 @@ function toggleCompletion(symbolElement) {
         const myVocabBackBtn    = document.getElementById('myvocab-back-btn');
         const myVocabListEl     = document.getElementById('myvocab-list');
 
+        let myVocabRenderedForUser = null;
+        let myVocabRenderDirty = true;
+        let myVocabRenderSequence = 0;
+        let myVocabLoadingOverlay = null;
+        let myVocabLoadingTimer = null;
+        let myVocabLoadingCount = 0;
+
+        function ensureMyVocabLoadingUI() {
+            if (myVocabLoadingOverlay && document.body.contains(myVocabLoadingOverlay)) return;
+            if (!document.getElementById('myvocab-loading-style')) {
+                const style = document.createElement('style');
+                style.id = 'myvocab-loading-style';
+                style.textContent = [
+                    '#myvocab-loading-overlay{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:20px;background:rgba(15,23,42,.30);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}',
+                    '#myvocab-loading-overlay.is-visible{opacity:1;visibility:visible;pointer-events:auto}',
+                    '#myvocab-loading-overlay .myvocab-loading-card{width:min(340px,calc(100vw - 40px));padding:24px 22px 21px;border:1px solid var(--ldd-dk-line,var(--border,#e2e8f0));border-radius:20px;background:var(--ldd-dk-surface,var(--surface,#fff));color:var(--ldd-dk-ink,var(--text,#1e293b));box-shadow:0 22px 70px rgba(15,23,42,.22);display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center}',
+                    '#myvocab-loading-overlay .myvocab-loading-spinner{width:38px;height:38px;border:3px solid var(--ldd-dk-line,var(--border,#e2e8f0));border-top-color:var(--primary,#4f6ef7);border-radius:50%;animation:myvocab-loading-spin .78s linear infinite}',
+                    '#myvocab-loading-overlay strong{font-size:.96rem;font-weight:800;line-height:1.35}',
+                    '#myvocab-loading-overlay .myvocab-loading-note{font-size:.76rem;line-height:1.5;color:var(--ldd-dk-muted,var(--text-muted,#64748b))}',
+                    '@keyframes myvocab-loading-spin{to{transform:rotate(360deg)}}',
+                    '@media(prefers-reduced-motion:reduce){#myvocab-loading-overlay .myvocab-loading-spinner{animation-duration:1.8s}}'
+                ].join('');
+                document.head.appendChild(style);
+            }
+            myVocabLoadingOverlay = document.createElement('div');
+            myVocabLoadingOverlay.id = 'myvocab-loading-overlay';
+            myVocabLoadingOverlay.setAttribute('aria-hidden', 'true');
+            myVocabLoadingOverlay.innerHTML =
+                '<div class="myvocab-loading-card" role="status" aria-live="polite">' +
+                    '<span class="myvocab-loading-spinner" aria-hidden="true"></span>' +
+                    '<strong>Đang tải kho từ vựng</strong>' +
+                    '<span class="myvocab-loading-note">Đang đồng bộ từ đã lưu và trạng thái luyện phát âm…</span>' +
+                '</div>';
+            document.body.appendChild(myVocabLoadingOverlay);
+        }
+
+        async function withMyVocabLoading(task) {
+            myVocabLoadingCount += 1;
+            ensureMyVocabLoadingUI();
+            if (myVocabLoadingCount === 1) {
+                if (myVocabLoadingTimer) clearTimeout(myVocabLoadingTimer);
+                myVocabLoadingTimer = setTimeout(() => {
+                    myVocabLoadingTimer = null;
+                    if (!myVocabLoadingCount || !myVocabLoadingOverlay) return;
+                    myVocabLoadingOverlay.classList.add('is-visible');
+                    myVocabLoadingOverlay.setAttribute('aria-hidden', 'false');
+                }, 150);
+            }
+            try { return await task(); }
+            finally {
+                myVocabLoadingCount = Math.max(0, myVocabLoadingCount - 1);
+                if (myVocabLoadingCount === 0) {
+                    if (myVocabLoadingTimer) { clearTimeout(myVocabLoadingTimer); myVocabLoadingTimer = null; }
+                    if (myVocabLoadingOverlay) {
+                        myVocabLoadingOverlay.classList.remove('is-visible');
+                        myVocabLoadingOverlay.setAttribute('aria-hidden', 'true');
+                    }
+                }
+            }
+        }
+
         function renderMyVocabPanel() {
-            if (!myVocabListEl) return;
-            if (myVocabList.length === 0) {
-                myVocabListEl.innerHTML = '<p class="news-empty-msg">Bạn chưa lưu từ vựng nào. Hãy chạm vào một từ trong lúc luyện dịch bài đọc (mục "Tin ngắn") để tự động lưu vào đây nhé!</p>';
-                return;
+            if (!myVocabListEl) return Promise.resolve();
+            const renderSequence = ++myVocabRenderSequence;
+            const renderUser = currentUserId || null;
+            const rows = myVocabList.slice();
+            myVocabRenderDirty = true;
+
+            if (rows.length === 0) {
+                myVocabListEl.innerHTML = '<p class="news-empty-msg">Bạn chưa lưu từ vựng nào. Hãy chạm vào một từ trong lúc luyện dịch bài đọc (mục &quot;Tin ngắn&quot;) để tự động lưu vào đây nhé!</p>';
+                myVocabRenderedForUser = renderUser;
+                myVocabRenderDirty = false;
+                return Promise.resolve();
             }
 
-            // Build one pronunciation index instead of rescanning the full list for every card.
             const pronunciationByWord = new Map();
-            myVocabList.forEach(function (entry) {
+            rows.forEach(function (entry) {
                 const norm = normalizeWord(entry.word_norm || entry.word);
                 if (!norm || pronunciationByWord.has(norm)) return;
                 const score = savedPronunciationScore(vocabWordProgressMap[String(entry.id)]);
                 if (score !== null) pronunciationByWord.set(norm, { id: entry.id, score: score });
             });
 
-            myVocabListEl.innerHTML = myVocabList.map(v => {
-                // [MỚI] Từ đã "đã học" (kiểm đúng liên tiếp 3 lần trong bài kiểm tra hàng tuần)
-                // -> nền xanh lá + nhãn "✓ Đã học".
-                const learned = isVocabWordLearned(v.id);
-                // [SỬA - Cloudflare Workers AI] Bất kể đã học hay chưa: từ CHƯA từng chấm phát
-                // âm -> badge "Chưa đọc" (bắt buộc đọc khi bấm vào); từ ĐÃ chấm rồi -> hiện %
-                // điểm phát âm gần nhất (pron_score) thay vì số lần đạt như trước.
-                const recorded = pronunciationByWord.get(normalizeWord(v.word_norm || v.word)) || null;
-                const pronounced = recorded !== null;
-                const pronBadge = pronounced
-                    ? `<span class="myvocab-pron-badge">🎤 ${Math.round(recorded.score)}%</span>`
-                    : '<span class="myvocab-pron-missing-badge">🎤 Chưa đọc</span>';
-                // [MỚI] Phiên âm IPA của từ (nếu có) — hiện ngay cạnh từ để học viên đọc chính
-                // xác hơn. Nhiều từ lưu TRƯỚC KHI có cột "phonetic" sẽ tạm thời không có, xem
-                // script bổ sung phiên âm hàng loạt gửi kèm (backfill-phonetics.mjs).
-                const phoneticHtml = v.phonetic
-                    ? `<span class="myvocab-phonetic">/${escapeHtmlNews(String(v.phonetic).replace(/^\/|\/$/g, ''))}/</span>`
-                    : '';
-                let hintHtml;
-                if (!pronounced) hintHtml = '<div class="myvocab-practice-hint myvocab-practice-hint-required">🎤 Bấm vào để đọc (bắt buộc)</div>';
-                else if (learned) hintHtml = '<div class="myvocab-review-hint">👆 Bấm vào để ôn lại nghĩa</div>';
-                else hintHtml = '<div class="myvocab-practice-hint">🎤 Bấm vào để luyện đọc thêm</div>';
-                return `
-                <div class="myvocab-item${learned ? ' myvocab-item-learned' : ''}" data-vocab-id="${v.id}">
-                    <div class="myvocab-item-top">
-                        <span class="myvocab-word">${escapeHtmlNews(v.word)}</span>
-                        ${phoneticHtml}
-                        ${learned ? '<span class="myvocab-learned-badge">✓ Đã học</span>' : ''}
-                        ${pronBadge}
-                        ${v.word_type ? `<span class="myvocab-tag">${escapeHtmlNews(v.word_type)}</span>` : ''}
-                        <button type="button" class="myvocab-delete-btn" data-vocab-id="${v.id}" title="Xóa từ này">🗑️</button>
-                    </div>
-                    <div class="myvocab-meaning">${escapeHtmlNews(v.meaning || '')}</div>
-                    ${v.usage_note ? `<div class="myvocab-usage"><strong>Cách dùng:</strong> ${escapeHtmlNews(v.usage_note)}</div>` : ''}
-                    ${v.example_en ? `<div class="myvocab-example">
-                        <div>📌 ${escapeHtmlNews(v.example_en)}</div>
-                        <div>→ ${escapeHtmlNews(v.example_vi || '')}</div>
-                    </div>` : ''}
-                    ${v.source_title ? `<div class="myvocab-source">📰 Gặp trong bài: ${escapeHtmlNews(v.source_title)}</div>` : ''}
-                    ${hintHtml}
-                </div>
-            `;
-            }).join('');
+            const fragment = document.createDocumentFragment();
+            const batchSize = 60;
+            const yieldToBrowser = () => new Promise(resolve => {
+                if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(resolve);
+                else setTimeout(resolve, 16);
+            });
+
+            return (async function () {
+                for (let start = 0; start < rows.length; start += batchSize) {
+                    if (renderSequence !== myVocabRenderSequence || renderUser !== (currentUserId || null)) return;
+                    const end = Math.min(start + batchSize, rows.length);
+                    const html = rows.slice(start, end).map(v => {
+                        const learned = isVocabWordLearned(v.id);
+                        const recorded = pronunciationByWord.get(normalizeWord(v.word_norm || v.word)) || null;
+                        const pronounced = recorded !== null;
+                        const pronBadge = pronounced
+                            ? `<span class="myvocab-pron-badge">🎤 ${Math.round(recorded.score)}%</span>`
+                            : '<span class="myvocab-pron-missing-badge">🎤 Chưa đọc</span>';
+                        const cleanPhonetic = v.phonetic ? String(v.phonetic).replace(/^\/|\/$/g, '') : '';
+                        const phoneticHtml = cleanPhonetic
+                            ? `<span class="myvocab-phonetic">/${escapeHtmlNews(cleanPhonetic)}/</span>`
+                            : '';
+                        let hintHtml;
+                        if (!pronounced) hintHtml = '<div class="myvocab-practice-hint myvocab-practice-hint-required">🎤 Bấm vào để đọc (bắt buộc)</div>';
+                        else if (learned) hintHtml = '<div class="myvocab-review-hint">👆 Bấm vào để ôn lại nghĩa</div>';
+                        else hintHtml = '<div class="myvocab-practice-hint">🎤 Bấm vào để luyện đọc thêm</div>';
+                        return `
+                        <div class="myvocab-item${learned ? ' myvocab-item-learned' : ''}" data-vocab-id="${escapeHtmlNews(v.id)}">
+                            <div class="myvocab-item-top">
+                                <span class="myvocab-word">${escapeHtmlNews(v.word)}</span>
+                                ${phoneticHtml}
+                                ${learned ? '<span class="myvocab-learned-badge">✓ Đã học</span>' : ''}
+                                ${pronBadge}
+                                ${v.word_type ? `<span class="myvocab-tag">${escapeHtmlNews(v.word_type)}</span>` : ''}
+                                <button type="button" class="myvocab-delete-btn" data-vocab-id="${escapeHtmlNews(v.id)}" title="Xóa từ này">🗑️</button>
+                            </div>
+                            <div class="myvocab-meaning">${escapeHtmlNews(v.meaning || '')}</div>
+                            ${v.usage_note ? `<div class="myvocab-usage"><strong>Cách dùng:</strong> ${escapeHtmlNews(v.usage_note)}</div>` : ''}
+                            ${v.example_en ? `<div class="myvocab-example"><div>📌 ${escapeHtmlNews(v.example_en)}</div><div>→ ${escapeHtmlNews(v.example_vi || '')}</div></div>` : ''}
+                            ${v.source_title ? `<div class="myvocab-source">📰 Gặp trong bài: ${escapeHtmlNews(v.source_title)}</div>` : ''}
+                            ${hintHtml}
+                        </div>`;
+                    }).join('');
+                    const template = document.createElement('template');
+                    template.innerHTML = html;
+                    fragment.appendChild(template.content);
+                    if (end < rows.length) await yieldToBrowser();
+                }
+                if (renderSequence !== myVocabRenderSequence || renderUser !== (currentUserId || null)) return;
+                myVocabListEl.replaceChildren(fragment);
+                myVocabRenderedForUser = renderUser;
+                myVocabRenderDirty = false;
+            })();
         }
 
+
+
         function renderMyVocabIfOpen() {
-            updateMyVocabPronBadge(); // [MỚI] luôn cập nhật badge, kể cả khi panel đang đóng
-            if (myVocabPanel && myVocabPanel.style.display !== 'none') renderMyVocabPanel();
+            updateMyVocabPronBadge();
+            if (myVocabPanel && myVocabPanel.style.display !== 'none') {
+                void renderMyVocabPanel();
+            } else {
+                myVocabRenderDirty = true;
+            }
         }
 
         // ===================================================================
@@ -8822,10 +8913,22 @@ function toggleCompletion(symbolElement) {
             myVocabFolderCard.addEventListener('click', async () => {
                 vocabFolderGrid.style.display = 'none';
                 myVocabPanel.style.display = 'block';
-                myVocabListEl.innerHTML = '<p class="news-loading-msg">Đang tải danh sách từ vựng...</p>';
-                await ensureMyVocabLoaded();
-                renderMyVocabPanel();
-                refreshVocabWeeklyBanner(); // [MỚI] kiểm tra/tạo bài kiểm tra tuần này nếu đủ điều kiện
+                const userKey = currentUserId || null;
+                const alreadyPainted = myVocabRenderedForUser === userKey &&
+                    !myVocabRenderDirty &&
+                    (!userKey || myVocabLoadedForUser === userKey);
+
+                if (!alreadyPainted) {
+                    myVocabListEl.innerHTML = '<p class="news-loading-msg">Đang chuẩn bị danh sách từ vựng...</p>';
+                    await withMyVocabLoading(async () => {
+                        await ensureMyVocabLoaded();
+                        if (myVocabRenderDirty || myVocabRenderedForUser !== (currentUserId || null)) {
+                            await renderMyVocabPanel();
+                        }
+                    });
+                }
+                // The weekly banner is independent and must not block the vocabulary cards.
+                refreshVocabWeeklyBanner();
             });
 
             myVocabBackBtn.addEventListener('click', () => {
@@ -8844,7 +8947,7 @@ function toggleCompletion(symbolElement) {
                         await deleteVocabEntry(id);
                         rebuildVocabNormSet();
                         markKnownWordsInDom();
-                        renderMyVocabPanel();
+                        await renderMyVocabPanel();
                     } catch (err) {
                         alert('Xóa từ vựng thất bại: ' + err.message);
                         delBtn.disabled = false;
@@ -8886,6 +8989,9 @@ function toggleCompletion(symbolElement) {
                 myVocabList = [];
                 myVocabNormSet = new Set();
                 myVocabLoadedForUser = null;
+                myVocabRenderedForUser = null;
+                myVocabRenderDirty = true;
+                myVocabRenderSequence += 1;
                 lookupHistoryNormSet = new Set();
                 lookupHistoryLoadedForUser = null;
                 vocabWordProgressMap = {};
