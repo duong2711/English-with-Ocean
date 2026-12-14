@@ -577,3 +577,8 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
     }
     #tab-trang-chu .ldd-home-rank-podium-medal { font-size: 1.1rem; }
 }
+
+/* Keep the podium large enough to show its Top 3 even in the blue home theme. */
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-leaderboard {
+    max-height: min(470px, 78vh) !important;
+}
