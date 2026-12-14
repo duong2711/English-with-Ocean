@@ -820,12 +820,9 @@
 
     function homeDiscoverySelectedItems(kind) {
         const list = homeDiscoveryPools[kind] || [];
-        if (!list.length) return [homeDiscoveryFallback(kind), homeDiscoveryMissingItem(kind)];
+        if (!list.length) return [homeDiscoveryFallback(kind)];
         const offset = ((Number(homeDiscoveryIndices[kind]) || 0) % list.length + list.length) % list.length;
-        const items = [list[offset]];
-        if (list.length > 1) items.push(list[(offset + 1) % list.length]);
-        else items.push(homeDiscoveryMissingItem(kind));
-        return items;
+        return [list[offset]];
     }
 
     function openHomeDiscoveryItem(item) {
@@ -931,8 +928,8 @@
         if (!section || !section.isConnected) return;
         const currentKind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
         const currentPool = homeDiscoveryPools[currentKind] || [];
-        if (currentPool.length > 2) {
-            homeDiscoveryIndices[currentKind] = ((Number(homeDiscoveryIndices[currentKind]) || 0) + 2) % currentPool.length;
+        if (currentPool.length > 1) {
+            homeDiscoveryIndices[currentKind] = ((Number(homeDiscoveryIndices[currentKind]) || 0) + 1) % currentPool.length;
         }
         const count = homeDiscoveryKinds.length;
         homeDiscoverySlideIndex = (homeDiscoverySlideIndex + direction + count) % count;
@@ -1046,14 +1043,10 @@
         slide.className = 'ldd-home-discovery-slide';
         slide.dataset.discoveryKind = kind;
         slide.setAttribute('role', 'group');
-        slide.setAttribute('aria-label', homeDiscoveryLabels[kind] + ' · hai gợi ý');
+        slide.setAttribute('aria-label', homeDiscoveryLabels[kind] + ' · một gợi ý');
 
-        const stack = document.createElement('div');
-        stack.className = 'ldd-home-discovery-stack';
-        homeDiscoverySelectedItems(kind).forEach(function (item) {
-            stack.appendChild(makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], item));
-        });
-        slide.append(stack, makeHomeDiscoveryArrow());
+        const selected = homeDiscoverySelectedItems(kind)[0];
+        slide.append(makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], selected), makeHomeDiscoveryArrow());
 
         if (animate) {
             const reducedMotion = window.matchMedia
