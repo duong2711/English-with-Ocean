@@ -284,7 +284,21 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
   assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-frame-center-v2'));
-  assert.ok(html.includes('ldd-shop.js?v=20261215-avatar-alignment-unified1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261215-avatar-adjustments-sync1'));
+});
+
+test('Saving avatar adjustments reapplies equipped avatars and refreshes both leaderboard views', () => {
+  const saveStart = shop.indexOf('async function saveImageAdjustments(itemId, button)');
+  const saveEnd = shop.indexOf('async function saveAvatarAssetUrl(itemId, button)', saveStart);
+  const save = shop.slice(saveStart, saveEnd);
+  assert.ok(saveStart >= 0 && saveEnd > saveStart);
+  assert.match(save, /leaderboardLooksCache = \{ key: '', fetchedAt: 0, promise: null \}/);
+  assert.match(save, /applyEquipped\(\)/);
+  assert.match(save, /ldd:shop-cosmetics-changed/);
+  assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
+  assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
+  assert.ok(html.includes('ldd-shop.js?v=20261215-avatar-adjustments-sync1'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261215-shop-avatar-board-refresh1'));
 });
 
 
