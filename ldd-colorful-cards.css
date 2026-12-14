@@ -285,3 +285,33 @@
   background-position:center!important;
   background-repeat:no-repeat!important;
 }
+
+
+/* LDD game cards — remove leftover icon glyphs and align the cover art. */
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child {
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  text-shadow:none!important;
+}
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child::before,
+#tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child::after {
+  content:none!important;
+  display:none!important;
+}
+@media(min-width:541px) {
+  #tab-giai-tri #entertainment-games-grid > .folder-card > span:first-child {
+    width:100%!important;
+    height:auto!important;
+    aspect-ratio:16 / 5;
+    min-height:0!important;
+    flex:0 0 auto!important;
+    box-sizing:border-box!important;
+    margin:0 0 12px!important;
+    border:0!important;
+    border-radius:12px!important;
+    background-size:cover!important;
+    background-position:center!important;
+    background-repeat:no-repeat!important;
+  }
+}
