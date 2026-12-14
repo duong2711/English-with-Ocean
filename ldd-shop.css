@@ -605,7 +605,9 @@
   height:100%!important;
   max-width:none!important;
   max-height:none!important;
-  object-fit:cover!important;
+  /* Match the shop-card preview: preserve the complete artwork when equipped. */
+  object-fit:contain!important;
+  object-position:center center!important;
   border-radius:inherit!important;
   pointer-events:none!important;
   background:transparent!important;
