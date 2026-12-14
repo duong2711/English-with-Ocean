@@ -28,6 +28,7 @@
     previewSkin: null,
     editingImageItemId: null,
     imageAdjustmentsDraft: null,
+    editingAssetUrlItemId: null,
     toastTimer: null,
     request: 0
   };
@@ -54,6 +55,20 @@
     fit: 'contain', scale: 1, x: 0, y: 0,
     brightness: 100, contrast: 100, saturation: 100, rotation: 0
   });
+
+  function normaliseAvatarAssetUrl(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw || raw.length > 1200) throw new Error('Link avatar phải có độ dài từ 1 đến 1.200 ký tự.');
+    let parsed;
+    try { parsed = new URL(raw); } catch (_) {
+      throw new Error('Link avatar chưa đúng định dạng HTTPS.');
+    }
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password ||
+        !/\.(gif|webp|apng|png|svg)$/i.test(parsed.pathname)) {
+      throw new Error('Dùng link HTTPS trực tiếp kết thúc bằng .gif, .webp, .apng, .png hoặc .svg.');
+    }
+    return parsed.href;
+  }
 
   function normaliseImageAdjustments(value) {
     const source = value && value.image_adjustments ? value.image_adjustments : (value || {});
@@ -583,9 +598,25 @@
       else if (kind === 'equip') equip(itemId, action);
       else if (kind === 'unequip') unequip(itemId, action);
       else if (kind === 'save-price') savePrice(itemId, action);
+      else if (kind === 'edit-avatar-url') {
+        if (!isShopAdmin() || isImpersonating()) return;
+        state.editingAssetUrlItemId = itemId;
+        state.editingImageItemId = null;
+        state.imageAdjustmentsDraft = null;
+        render();
+        const input = Array.from(tab.querySelectorAll('[data-avatar-url-input]'))
+          .find(node => node.dataset.itemId === itemId);
+        if (input) { input.focus(); input.select(); }
+      }
+      else if (kind === 'close-avatar-url-editor') {
+        state.editingAssetUrlItemId = null;
+        render();
+      }
+      else if (kind === 'save-avatar-url') saveAvatarAssetUrl(itemId, action);
       else if (kind === 'edit-image') {
         if (!isShopAdmin()) return;
         const item = currentItem(itemId);
+        state.editingAssetUrlItemId = null;
         state.editingImageItemId = itemId;
         state.imageAdjustmentsDraft = normaliseImageAdjustments(item);
         render();
@@ -632,6 +663,8 @@
     }
 
     tab.addEventListener('input', function (event) {
+      const urlControl = event.target.closest('[data-avatar-url-input]');
+      if (urlControl) updateAvatarUrlPreview(urlControl);
       const control = event.target.closest('[data-image-adjust]');
       if (control) updateImageDraftFromControl(control);
     });
@@ -783,6 +816,37 @@
       '</div></section>';
   }
 
+  function makeAvatarUrlEditor(item) {
+    const rawUrl = String(item.asset_url || '').trim();
+    const previewUrl = /^https:\/\//i.test(rawUrl) ? rawUrl : (rawUrl ? '/' + rawUrl.replace(/^\/+/, '') : '');
+    return '<section class="ldd-shop-avatar-url-editor" aria-label="Đổi link avatar">' +
+      '<div class="ldd-shop-avatar-url-editor-heading"><strong>Đổi link ảnh động</strong>' +
+        '<span>Chỉ cập nhật URL, không thay đổi vật phẩm đã bán.</span></div>' +
+      '<div class="ldd-shop-avatar-url-editor-layout">' +
+        '<div class="ldd-shop-avatar-url-preview"><img data-avatar-url-preview src="' + escapeHtml(previewUrl) +
+          '" alt="Xem trước ' + escapeHtml(item.name) + '"></div>' +
+        '<label class="ldd-shop-admin-field">URL ảnh/GIF mới' +
+          '<input type="url" maxlength="1200" required autocomplete="url" spellcheck="false" ' +
+            'data-avatar-url-input data-item-id="' + escapeHtml(item.item_id) + '" value="' + escapeHtml(rawUrl) + '">' +
+        '</label></div>' +
+      '<div class="ldd-shop-image-editor-actions">' +
+        '<button type="button" class="ldd-shop-btn subtle" data-shop-action="close-avatar-url-editor" data-item-id="' + escapeHtml(item.item_id) + '">Hủy</button>' +
+        '<button type="button" class="ldd-shop-btn primary" data-shop-action="save-avatar-url" data-item-id="' + escapeHtml(item.item_id) + '">Lưu link mới</button>' +
+      '</div></section>';
+  }
+
+  function updateAvatarUrlPreview(control) {
+    if (!control || !isShopAdmin()) return;
+    const card = control.closest('.ldd-shop-card');
+    const preview = card && card.querySelector('[data-avatar-url-preview]');
+    if (!preview) return;
+    try {
+      preview.src = normaliseAvatarAssetUrl(control.value);
+    } catch (_) {
+      // Keep the last valid preview while the administrator is editing the URL.
+    }
+  }
+
   function makeCard(item) {
     const owned = state.owned.has(item.item_id);
     const equipped = state.equipped[item.slot_key] === item.item_id;
@@ -814,6 +878,8 @@
 
     const adminControls = isShopAdmin() ?
       '<div class="ldd-shop-admin-item-controls">' +
+        (item.category === 'animated_avatar' ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-avatar-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
+          (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link') + '</button>' : '') +
         (item.asset_url ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-image" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingImageItemId === item.item_id ? 'Đang chỉnh ảnh/GIF' : 'Crop & Adjust') + '</button>' : '') +
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="' + (item.is_active === true ? 'hide-item' : 'restore-item') +
@@ -823,6 +889,8 @@
 
     const imageEditor = isShopAdmin() && state.editingImageItemId === item.item_id
       ? makeImageEditor(item) : '';
+    const avatarUrlEditor = isShopAdmin() && state.editingAssetUrlItemId === item.item_id
+      ? makeAvatarUrlEditor(item) : '';
 
     return '<article class="ldd-shop-card' + (owned ? ' is-owned' : '') + (item.is_active === true ? '' : ' is-hidden') + '" data-item-id="' + escapeHtml(item.item_id) + '">' +
       '<div class="ldd-shop-card-art">' + renderArt(item) + '</div>' +
@@ -833,7 +901,7 @@
         '<h3 class="ldd-shop-card-title">' + title + '</h3>' +
         '<p class="ldd-shop-card-description">' + desc + '</p>' +
         '<div class="ldd-shop-card-footer">' + priceDisplay + '<div class="ldd-shop-actions">' + actions + '</div></div>' +
-        adminControls + imageEditor +
+        adminControls + avatarUrlEditor + imageEditor +
       '</div></article>';
   }
 
@@ -1004,6 +1072,50 @@
         button.disabled = false;
         button.textContent = 'Lưu chỉnh sửa';
       }
+    }
+  }
+
+  async function saveAvatarAssetUrl(itemId, button) {
+    if (!isShopAdmin() || isImpersonating()) {
+      notify('Chỉ tài khoản quản trị mới được đổi link avatar.');
+      return;
+    }
+    const item = currentItem(itemId);
+    const card = button && button.closest('.ldd-shop-card');
+    const input = card && card.querySelector('[data-avatar-url-input]');
+    if (!item || item.category !== 'animated_avatar' || !input) return;
+
+    let assetUrl;
+    try {
+      assetUrl = normaliseAvatarAssetUrl(input.value);
+    } catch (error) {
+      notify(error && error.message ? error.message : 'Link avatar không hợp lệ.');
+      input.focus();
+      return;
+    }
+    if (assetUrl === String(item.asset_url || '').trim()) {
+      notify('Link avatar chưa thay đổi.');
+      return;
+    }
+
+    if (button) { button.disabled = true; button.textContent = 'Đang lưu…'; }
+    try {
+      const result = normaliseRpc(await api('/rest/v1/rpc/shop_admin_update_avatar_url', {
+        method: 'POST',
+        body: JSON.stringify({ p_item_id: itemId, p_asset_url: assetUrl })
+      }));
+      const savedUrl = String(result.asset_url || assetUrl);
+      state.catalog = state.catalog.map(row => row.item_id === itemId
+        ? Object.assign({}, row, { asset_url: savedUrl })
+        : row);
+      state.editingAssetUrlItemId = null;
+      leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+      applyEquipped();
+      render();
+      notify('Đã cập nhật link avatar "' + item.name + '".');
+    } catch (error) {
+      notify(mapError(error));
+      if (button) { button.disabled = false; button.textContent = 'Lưu link mới'; }
     }
   }
 
