@@ -91,3 +91,14 @@ test('personal vocabulary paints after the primary list query without waiting fo
   assert(loader.includes('if (myVocabLoadPromise && myVocabLoadingUserId === requestedUser)'),
     'parallel callers should share one in-flight vocabulary load');
 });
+
+test('personal vocabulary rendering uses one pronunciation-index pass, not a list scan per word', () => {
+  const start = main.indexOf('function renderMyVocabPanel() {');
+  const end = main.indexOf('function renderMyVocabIfOpen()', start);
+  const renderer = main.slice(start, end);
+  assert(start > 0 && end > start, 'find the personal vocabulary renderer');
+  assert(renderer.includes('const pronunciationByWord = new Map();'));
+  assert(renderer.includes('pronunciationByWord.get(normalizeWord(v.word_norm || v.word))'));
+  assert(!renderer.includes('recordedPronunciationForWord('),
+    'avoid scanning the whole vocabulary list once for every rendered card');
+});
