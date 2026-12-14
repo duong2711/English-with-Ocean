@@ -201,3 +201,61 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-arrow {
     transition: none !important;
   }
 }
+
+
+/* Orientation-aware discovery thumbnails.
+   Landscape artwork sits above its copy; portrait/square artwork stays on the left.
+   Cover fills the frame without stretching the source image. */
+#tab-trang-chu .ldd-home-discovery-thumb img,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-thumb img {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-open.is-landscape,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landscape {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  align-items: stretch !important;
+  gap: 6px !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-thumb,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-thumb {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  overflow: hidden !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-copy {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-self: stretch !important;
+  justify-self: stretch !important;
+}
+
+@media (max-width: 1023px) {
+  #tab-trang-chu .ldd-home-discovery-card.is-landscape,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape {
+    height: 184px !important;
+    min-height: 184px !important;
+  }
+}
+
+@media (max-width: 670px) {
+  #tab-trang-chu .ldd-home-discovery-card.is-landscape,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape {
+    height: 184px !important;
+    min-height: 184px !important;
+  }
+}
