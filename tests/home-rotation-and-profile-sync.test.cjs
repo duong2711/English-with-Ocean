@@ -111,9 +111,9 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.ok(homeLoader.includes('ldd-ui-today.js?v=20261214-discovery-natural-ratio1'));
-  assert.ok(upgradeLoader.includes('ldd-ui-home-phonetics.js?v=20261214-discovery-natural-ratio1'));
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-discovery-natural-ratio1'));
+  assert.ok(homeLoader.includes('ldd-ui-today.js?v=20261214-landscape-image-visible1'));
+  assert.ok(upgradeLoader.includes('ldd-ui-home-phonetics.js?v=20261214-landscape-image-visible1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261214-landscape-image-visible1'));
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
@@ -230,4 +230,6 @@ test('Landscape discovery thumbnails preserve source aspect ratio and avoid clip
   assert.match(today, /thumb\.style\.setProperty\('aspect-ratio',[\s\S]*?naturalWidth[\s\S]*?naturalHeight/);
   assert.match(today, /card\.style\.setProperty\('height', 'auto', 'important'\)/);
   assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape \.ldd-home-discovery-thumb[\s\S]*?flex: 0 0 auto !important/);
+  assert.match(today, /landscapeImage\.style\.setProperty\('height', 'auto', 'important'\)/);
+  assert.match(today, /landscapeImage\.style\.setProperty\('object-fit', 'contain', 'important'\)/);
 });
