@@ -932,9 +932,9 @@
         // Apply the centering directly to the live nodes as well as through CSS.
         // This avoids later theme/layout rules forcing the landscape copy back left.
         alignLandscapeCopy = function (naturalWidth, naturalHeight) {
-            // The arrow is a sibling of the card, not a child. Force the card and
-            // its action button to use one full-width column so old grid rules
-            // cannot reserve a phantom 34px track inside the card.
+            // Landscape art changes only the internal arrangement, never the
+            // discovery card's fixed outer frame. The image fills its viewport
+            // with cover, so slight edge cropping is intentional.
             card.style.setProperty('display', 'block', 'important');
             card.style.setProperty('box-sizing', 'border-box', 'important');
             card.style.setProperty('padding', '0', 'important');
@@ -952,10 +952,7 @@
             open.style.setProperty('margin', '0', 'important');
             open.style.setProperty('border', '0', 'important');
             open.style.setProperty('width', '100%', 'important');
-            // Preserve the original artwork ratio instead of cropping its heading.
-            card.style.setProperty('height', 'auto', 'important');
-            card.style.setProperty('min-height', '0', 'important');
-            open.style.setProperty('height', 'auto', 'important');
+            open.style.setProperty('height', '100%', 'important');
             open.style.setProperty('min-height', '0', 'important');
             open.style.setProperty('max-width', '100%', 'important');
             open.style.setProperty('min-width', '0', 'important');
@@ -965,19 +962,22 @@
             thumb.style.setProperty('padding', '0', 'important');
             thumb.style.setProperty('margin', '0', 'important');
             thumb.style.setProperty('border-radius', '13px 13px 0 0', 'important');
-            thumb.style.setProperty('flex', '0 0 auto', 'important');
+            thumb.style.setProperty('flex', '1 1 0%', 'important');
             thumb.style.setProperty('width', '100%', 'important');
-            thumb.style.setProperty('height', 'auto', 'important');
-            thumb.style.setProperty('aspect-ratio', naturalWidth > 0 && naturalHeight > 0 ? naturalWidth + ' / ' + naturalHeight : 'auto', 'important');
+            thumb.style.setProperty('height', '0', 'important');
+            thumb.style.setProperty('aspect-ratio', 'auto', 'important');
             thumb.style.setProperty('max-width', '100%', 'important');
+            thumb.style.setProperty('max-height', '100%', 'important');
             thumb.style.setProperty('min-width', '0', 'important');
             thumb.style.setProperty('min-height', '0', 'important');
             const landscapeImage = thumb.querySelector('img');
             if (landscapeImage) {
                 landscapeImage.style.setProperty('display', 'block', 'important');
                 landscapeImage.style.setProperty('width', '100%', 'important');
-                landscapeImage.style.setProperty('height', 'auto', 'important');
-                landscapeImage.style.setProperty('object-fit', 'contain', 'important');
+                landscapeImage.style.setProperty('height', '100%', 'important');
+                landscapeImage.style.setProperty('max-width', 'none', 'important');
+                landscapeImage.style.setProperty('max-height', 'none', 'important');
+                landscapeImage.style.setProperty('object-fit', 'cover', 'important');
                 landscapeImage.style.setProperty('object-position', 'center center', 'important');
             }
             copy.style.setProperty('flex', '0 0 auto', 'important');
@@ -988,6 +988,9 @@
             copy.style.setProperty('justify-content', 'center', 'important');
             copy.style.setProperty('text-align', 'center', 'important');
             copy.style.setProperty('width', '100%', 'important');
+            copy.style.setProperty('max-width', '100%', 'important');
+            copy.style.setProperty('box-sizing', 'border-box', 'important');
+            copy.style.setProperty('padding', '0 9px 9px', 'important');
             [kicker, title, description].forEach(function (node) {
                 node.style.setProperty('display', 'block', 'important');
                 node.style.setProperty('width', '100%', 'important');
