@@ -846,11 +846,17 @@
   }
 
   function makeCard(item) {
+    const admin = isShopAdmin();
     const owned = state.owned.has(item.item_id);
     const equipped = state.equipped[item.slot_key] === item.item_id;
     const affordable = state.balance >= Number(item.price || 0);
     let actions = '';
-    if (owned) {
+    if (admin) {
+      actions = equipped ?
+        '<button type="button" class="ldd-shop-btn equipped" disabled>✓ Đang sử dụng</button>' +
+        '<button type="button" class="ldd-shop-btn subtle" data-shop-action="unequip" data-item-id="' + escapeHtml(item.item_id) + '">Tháo</button>' :
+        '<button type="button" class="ldd-shop-btn primary" data-shop-action="equip" data-item-id="' + escapeHtml(item.item_id) + '">Trang bị miễn phí</button>';
+    } else if (owned) {
       actions = equipped ?
         '<button type="button" class="ldd-shop-btn equipped" disabled>✓ Đang sử dụng</button>' +
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="unequip" data-item-id="' + escapeHtml(item.item_id) + '">Tháo</button>' :
@@ -894,7 +900,7 @@
       '<div class="ldd-shop-card-art">' + renderArt(item) + '</div>' +
       '<div class="ldd-shop-card-body">' +
         '<div class="ldd-shop-card-topline"><span class="ldd-shop-rarity ' + escapeHtml(item.rarity || 'common') + '">' + rarityLabel(item.rarity) + '</span>' +
-        (owned ? '<span class="ldd-shop-owned-tag">Đã sở hữu</span>' : '') +
+        (admin ? '<span class="ldd-shop-owned-tag">Giáo viên dùng miễn phí</span>' : (owned ? '<span class="ldd-shop-owned-tag">Đã sở hữu</span>' : '')) +
         (item.is_active !== true ? '<span class="ldd-shop-hidden-tag">Đã ẩn</span>' : '') + '</div>' +
         '<h3 class="ldd-shop-card-title">' + title + '</h3>' +
         '<p class="ldd-shop-card-description">' + desc + '</p>' +
@@ -914,8 +920,8 @@
     const categoryButtons = document.querySelectorAll('#ldd-shop-categories [data-category]');
     categoryButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === state.category)));
 
-    // Active items are for sale. Inactive items are only loaded for users
-    // who already own them (the catalog RLS policy enforces this).
+    // Admins can browse the full catalog, including hidden items. Students
+    // receive active items plus any inactive items they already own.
     let items;
     if (state.category === 'inventory') {
       items = state.catalog.filter(item => state.owned.has(item.item_id));
@@ -1196,7 +1202,8 @@
       return;
     }
     const item = currentItem(itemId);
-    if (!item || !state.owned.has(itemId)) return;
+    const admin = isShopAdmin();
+    if (!item || (!admin && !state.owned.has(itemId))) return;
     if (button) { button.disabled = true; button.textContent = 'Đang trang bị…'; }
     try {
       await api('/rest/v1/rpc/shop_equip_item', {
@@ -1209,7 +1216,7 @@
       applyEquipped();
       document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       updatePreviewNotice();
-      notify('Đã trang bị ' + item.name + '.');
+      notify((admin ? 'Đã trang bị miễn phí ' : 'Đã trang bị ') + item.name + '.');
       render();
     } catch (error) {
       notify(mapError(error));
