@@ -261,6 +261,9 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, item\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-admin1-avatar-fit1-dk1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-shared-avatar-style1'));
+  assert.match(shop, /width:100%!important;height:100%!important/);
+  assert.match(shop, /max-width:none!important;max-height:none!important/);
+  assert.match(shopCss, /\\.ldd-shop-avatar-art img\\s*\\{[\\s\\S]*?width:100%!important;height:100%!important;[\\s\\S]*?max-width:none!important;max-height:none!important;/);
+  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-avatar-same-frame1-dk1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-same-frame1'));
 });
