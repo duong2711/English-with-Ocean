@@ -23,15 +23,16 @@ test('completed word cloud questions auto-advance after five seconds but can adv
   assert.match(styles, /\.ldd-cloud-next\{display:block/);
 });
 
-test('the game starts with a six-second preparation countdown from the server timestamp', () => {
-  assert.match(sql, /started_at=clock_timestamp\(\)\+interval '6 seconds'/);
-  assert.match(game, /const start=Date\.parse\(room\.started_at\|\|0\)/);
-  assert.match(game, /'Chuẩn bị '\+Math\.ceil\(\(start-Date\.now\(\)\)\/1000\)/);
+test('the game starts immediately without a client-side preparation countdown', () => {
+  assert.match(sql, /started_at=clock_timestamp\(\)/);
+  assert.doesNotMatch(sql, /started_at=clock_timestamp\(\)\+interval/);
+  assert.doesNotMatch(game, /Chuẩn bị/);
+  assert.doesNotMatch(game, /Date\.now\(\)<Date\.parse\(room\.started_at/);
 });
 
 test('word cloud assets are cache-busted through the current page loader', () => {
   assert.match(index, /ldd-ui-upgrade\.js\?v=20261214-word-cloud-next1-dk1/);
-  assert.match(loader, /ldd-word-cloud-game\.js\?v=20261214-next-question1/);
+  assert.match(loader, /ldd-word-cloud-game\.js\?v=20261214-start-now1/);
   assert.match(loader, /ldd-word-cloud\.css\?v=20261214-next-question1/);
 });
 
