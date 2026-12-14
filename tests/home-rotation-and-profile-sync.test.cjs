@@ -140,12 +140,12 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
-  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout5/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-aspect-layout5/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-aspect-layout4/);
+  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout6/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-aspect-layout6/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-aspect-layout5/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-aspect-layout4/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-aspect-layout5/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -206,4 +206,10 @@ test('Landscape discovery game cards cannot reserve the arrow as an inner grid c
   assert.match(today, /card\.style\.setProperty\('grid-template-columns', 'none', 'important'\)/);
   assert.match(today, /open\.style\.setProperty\('grid-template-columns', 'minmax\(0, 1fr\)', 'important'\)/);
   assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape[\s\S]*?grid-template-columns: none !important/);
+});
+
+test('Landscape discovery content uses flex column so no phantom grid track remains', () => {
+  assert.match(today, /open\.style\.setProperty\('display', 'flex', 'important'\)/);
+  assert.match(today, /open\.style\.setProperty\('flex-direction', 'column', 'important'\)/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape > \.ldd-home-discovery-open[\s\S]*?display: flex !important/);
 });
