@@ -323,3 +323,35 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landsc
   max-width: 100% !important;
   min-width: 0 !important;
 }
+
+
+/* Landscape card internals use flex column, never grid: no hidden/reserved side track. */
+#tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  gap: 6px !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb {
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-copy {
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
