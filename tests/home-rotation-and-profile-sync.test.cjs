@@ -205,5 +205,5 @@ test('Home discovery card uses its full width without a phantom arrow column', (
 test('Landscape discovery game cards cannot reserve the arrow as an inner grid column', () => {
   assert.match(today, /card\.style\.setProperty\('grid-template-columns', 'none', 'important'\)/);
   assert.match(today, /open\.style\.setProperty\('grid-template-columns', 'minmax\(0, 1fr\)', 'important'\)/);
-  assert.match(css, /\.ldd-home-discovery-card\.is-landscape[\s\S]*?grid-template-columns: none !important/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape[\s\S]*?grid-template-columns: none !important/);
 });
