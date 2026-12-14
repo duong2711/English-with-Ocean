@@ -446,3 +446,134 @@ body.ldd-ui-v2 .ldd-home-dashboard > .ldd-home-live-panel {
         animation: none !important;
     }
 }
+
+
+/* ===== Home leaderboard: Top 3 podium + compact rows for places 4–10 ===== */
+#tab-trang-chu .ldd-home-leaderboard {
+    max-height: min(470px, 78vh);
+    overflow-y: auto;
+    align-content: start;
+    scrollbar-gutter: stable;
+}
+#tab-trang-chu .ldd-home-rank-podium {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);
+    align-items: end;
+    gap: 8px;
+    padding: 10px 5px 11px;
+    border: 1px solid rgba(202,178,112,.22);
+    border-radius: 15px;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,226,139,.28), transparent 54%),
+        linear-gradient(135deg, rgba(241,247,252,.92), rgba(255,250,236,.92) 52%, rgba(248,239,251,.92));
+}
+#tab-trang-chu .ldd-home-rank-podium-place {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 9px 5px 7px;
+    border: 1px solid transparent;
+    border-radius: 14px 14px 10px 10px;
+    text-align: center;
+    box-shadow: 0 5px 14px rgba(63,71,91,.09);
+    overflow: visible;
+}
+#tab-trang-chu .ldd-home-rank-podium-place.rank-1 {
+    min-height: 218px;
+    background: linear-gradient(160deg,#fff8d9 0%,#ffe9a3 54%,#f7c94e 100%) !important;
+    border-color: #e8bd4b !important;
+    color: #684300 !important;
+}
+#tab-trang-chu .ldd-home-rank-podium-place.rank-2 {
+    min-height: 188px;
+    background: linear-gradient(160deg,#f7fbff 0%,#e5edf8 55%,#b9c9dc 100%) !important;
+    border-color: #b7c7dc !important;
+    color: #33465f !important;
+}
+#tab-trang-chu .ldd-home-rank-podium-place.rank-3 {
+    min-height: 174px;
+    background: linear-gradient(160deg,#fff5ee 0%,#f9dfcc 55%,#e8aa82 100%) !important;
+    border-color: #e9b18c !important;
+    color: #754024 !important;
+}
+#tab-trang-chu .ldd-home-rank-podium-medal {
+    display: grid;
+    min-height: 27px;
+    place-items: center;
+    font-size: 1.28rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 2px rgba(80,60,20,.13));
+}
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-avatar {
+    position: relative;
+    isolation: isolate;
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border: 3px solid rgba(255,255,255,.94);
+    border-radius: 50%;
+    background: rgba(255,255,255,.8);
+    box-shadow: 0 3px 9px rgba(30,42,69,.16);
+}
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-name {
+    display: -webkit-box;
+    max-width: 100%;
+    min-height: 2.35em;
+    color: inherit !important;
+    font-size: .72rem;
+    line-height: 1.18;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-score {
+    color: inherit !important;
+    font-size: .72rem;
+    font-weight: 950;
+    white-space: nowrap;
+}
+#tab-trang-chu .ldd-home-rank-podium-base {
+    display: grid;
+    width: 100%;
+    min-height: 25px;
+    place-items: center;
+    border-radius: 9px 9px 5px 5px;
+    background: linear-gradient(180deg,rgba(255,255,255,.72),rgba(112,86,42,.12));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
+    color: inherit;
+    font-size: .86rem;
+    font-weight: 950;
+}
+#tab-trang-chu .ldd-home-rank-podium-place.rank-1 .ldd-home-rank-podium-base { min-height: 40px; }
+#tab-trang-chu .ldd-home-rank-podium-place.rank-2 .ldd-home-rank-podium-base { min-height: 31px; }
+#tab-trang-chu .ldd-home-rank-podium-place.rank-3 .ldd-home-rank-podium-base { min-height: 24px; }
+#tab-trang-chu .ldd-home-rank-list {
+    display: grid;
+    gap: 6px;
+}
+#tab-trang-chu .ldd-home-rank-list-row {
+    min-height: 43px;
+}
+@media (max-width: 520px) {
+    #tab-trang-chu .ldd-home-leaderboard { max-height: min(440px, 76vh); }
+    #tab-trang-chu .ldd-home-rank-podium { gap: 5px; padding: 8px 4px 9px; }
+    #tab-trang-chu .ldd-home-rank-podium-place { padding: 8px 3px 6px; gap: 5px; }
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-1 { min-height: 192px; }
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-2 { min-height: 168px; }
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-3 { min-height: 156px; }
+    #tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-avatar {
+        width: 52px; height: 52px; flex-basis: 52px;
+    }
+    #tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-name { font-size: .66rem; }
+    #tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-score { font-size: .64rem; }
+}
+@media (max-width: 360px) {
+    #tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-avatar {
+        width: 46px; height: 46px; flex-basis: 46px;
+    }
+    #tab-trang-chu .ldd-home-rank-podium-medal { font-size: 1.1rem; }
+}
