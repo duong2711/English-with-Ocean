@@ -1692,14 +1692,27 @@
             const avatar = item.querySelector('.ldd-home-rank-avatar');
             const fallback = avatar.querySelector('.ldd-home-rank-fallback');
             fallback.textContent = name.trim() ? name.trim()[0].toUpperCase() : '?';
-            if (r.avatar_url) {
-              const img = document.createElement('img');
-              img.src = r.avatar_url;
-              img.alt = '';
-              img.loading = 'lazy';
-              avatar.insertBefore(img, fallback);
-              fallback.hidden = true;
-            }
+            const profileAvatarUrl = String(r.avatar_url || '').trim();
+            const defaultAvatarUrl = 'assets/shop/avatars/avatar-study.svg';
+            const img = document.createElement('img');
+            let usingDefaultAvatar = !profileAvatarUrl;
+            img.className = usingDefaultAvatar ? 'ldd-home-rank-avatar-default' : 'ldd-home-rank-avatar-image';
+            img.src = profileAvatarUrl || defaultAvatarUrl;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.onerror = function () {
+              if (usingDefaultAvatar) {
+                img.remove();
+                fallback.hidden = false;
+                return;
+              }
+              usingDefaultAvatar = true;
+              img.classList.remove('ldd-home-rank-avatar-image');
+              img.classList.add('ldd-home-rank-avatar-default');
+              img.src = defaultAvatarUrl;
+            };
+            avatar.insertBefore(img, fallback);
+            fallback.hidden = true;
             item.querySelector('.ldd-home-rank-name').textContent = name + (me && userIdValue === String(me) ? ' (Bạn)' : '');
             item.querySelector('.ldd-home-rank-score').textContent = Math.round(Number(r.diligence_score || 0)) + ' điểm';
             host.appendChild(item);
