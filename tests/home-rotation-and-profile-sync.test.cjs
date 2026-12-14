@@ -107,7 +107,7 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
-  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout2/);
+  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout3/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-aspect-layout2/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-aspect-layout2/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
