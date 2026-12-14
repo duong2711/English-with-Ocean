@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const today = fs.readFileSync(path.join(root, 'ldd-ui-today.js'), 'utf8');
 const todayCss = fs.readFileSync(path.join(root, 'ldd-ui-today.css'), 'utf8');
-const discoveryCss = fs.readFileSync(path.join(root, 'ldd-home-discovery-two-cards.css'), 'utf8');
+const discoveryCss = fs.readFileSync(path.join(root, 'ldd-home-discovery-single-card.css'), 'utf8');
 const mascot = fs.readFileSync(path.join(root, 'ldd-mascot-oci.js'), 'utf8');
 const mascotCss = fs.readFileSync(path.join(root, 'ldd-mascot-oci.css'), 'utf8');
 const profile = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
@@ -106,13 +106,13 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-two-cards1/);
-  assert.match(homeLoader, /ldd-home-discovery-two-cards\.css\?v=20261214-two-stacked-visible1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-two-cards-visible1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-two-cards-visible1/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-single-card1/);
+  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-one-visible1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-single-card1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-single-card1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-two-cards-visible1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-single-card1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -136,15 +136,15 @@ test('Home discovery game cards use the same four original R2 PNG thumbnails as 
   assert.match(source, /thumbnail: thumbnails\[node\.id\] \|\| ''/);
 });
 
-test('Home discovery renders two distinct stacked items per category and one shared category arrow', () => {
+test('Home discovery renders one visible card per category and advances one recommendation at a time', () => {
   assert.match(today, /function homeDiscoverySelectedItems\(kind\)/);
+  assert.match(today, /return \[list\[offset\]\]/);
   assert.match(today, /card\.classList\.add\('is-visible'\)/);
-  assert.match(discoveryCss, /ldd-home-discovery-stack > \.ldd-home-discovery-card[\s\S]*?opacity:1!important/);
-  assert.match(today, /if \(list\.length > 1\) items\.push\(list\[\(offset \+ 1\) % list\.length\]\)/);
+  assert.doesNotMatch(today, /ldd-home-discovery-stack/);
+  assert.doesNotMatch(today, /list\[\(offset \+ 1\) % list\.length\]/);
+  assert.match(today, /if \(currentPool\.length > 1\)[\s\S]*?\+ 1\) % currentPool\.length/);
   assert.match(today, /function makeHomeDiscoveryArrow\(\)/);
-  assert.match(today, /className = 'ldd-home-discovery-stack'/);
-  assert.match(today, /homeDiscoverySelectedItems\(kind\)\.forEach/);
-  assert.match(today, /slide\.append\(stack, makeHomeDiscoveryArrow\(\)\)/);
-  assert.match(discoveryCss, /\.ldd-home-discovery-slide[\s\S]*?grid-template-rows:repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(discoveryCss, /\.ldd-home-discovery-stack[\s\S]*?grid-template-rows:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(today, /slide\.append\(makeHomeDiscoveryCard\(kind, homeDiscoveryLabels\[kind\], selected\), makeHomeDiscoveryArrow\(\)\)/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-slide[\s\S]*?grid-template-rows:minmax\(0,1fr\)/);
+  assert.doesNotMatch(discoveryCss, /grid-template-rows:repeat\(2/);
 });
