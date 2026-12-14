@@ -23,8 +23,8 @@
 
     function ensureTodayAssets() {
         ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261214-discovery-aspect-layout2');
-        ensureStyle('ldd-home-discovery-single-card-style', 'ldd-home-discovery-single-card.css?v=20261214-discovery-aspect-layout5');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261214-discovery-aspect-layout5');
+        ensureStyle('ldd-home-discovery-single-card-style', 'ldd-home-discovery-single-card.css?v=20261214-discovery-aspect-layout6');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261214-discovery-aspect-layout6');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1');
     }
 
