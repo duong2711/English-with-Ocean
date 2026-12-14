@@ -114,8 +114,8 @@ test('Home Top 3 mirrors the current profile avatar and display name from the fu
   assert.ok(top3.includes('ldd-top3-avatar-img'));
   assert.ok(top3.includes('ldd-top3-avatar-fallback'));
   assert.ok(top3.includes('escapeHtml(item.name)'));
-  assert.match(profileGuideCss, /\\.ldd-top3-identity/);
-  assert.match(profileGuideCss, /\\.ldd-top3-avatar-img/);
+  assert.ok(profileGuideCss.includes('.ldd-top3-identity'));
+  assert.ok(profileGuideCss.includes('.ldd-top3-avatar-img'));
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
