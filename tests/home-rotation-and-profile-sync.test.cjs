@@ -107,11 +107,12 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-two-cards1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-two-cards1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-two-cards1/);
+  assert.match(homeLoader, /ldd-home-discovery-two-cards\.css\?v=20261214-two-stacked-visible1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-two-cards-visible1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-two-cards-visible1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-two-cards1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-two-cards-visible1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -137,6 +138,8 @@ test('Home discovery game cards use the same four original R2 PNG thumbnails as 
 
 test('Home discovery renders two distinct stacked items per category and one shared category arrow', () => {
   assert.match(today, /function homeDiscoverySelectedItems\(kind\)/);
+  assert.match(today, /card\.classList\.add\('is-visible'\)/);
+  assert.match(discoveryCss, /ldd-home-discovery-stack > \.ldd-home-discovery-card[\s\S]*?opacity:1!important/);
   assert.match(today, /if \(list\.length > 1\) items\.push\(list\[\(offset \+ 1\) % list\.length\]\)/);
   assert.match(today, /function makeHomeDiscoveryArrow\(\)/);
   assert.match(today, /className = 'ldd-home-discovery-stack'/);

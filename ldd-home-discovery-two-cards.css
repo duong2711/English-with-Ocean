@@ -134,3 +134,14 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
 @media (prefers-reduced-motion:reduce) {
   #tab-trang-chu .ldd-home-discovery-slide { transition:none!important; }
 }
+
+
+/* The legacy single-slide animation hides .ldd-home-discovery-card by default.
+   Each new stacked card is its own visible item, while the parent slide animates. */
+#tab-trang-chu .ldd-home-discovery-stack > .ldd-home-discovery-card,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-stack > .ldd-home-discovery-card {
+  display:block!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+}

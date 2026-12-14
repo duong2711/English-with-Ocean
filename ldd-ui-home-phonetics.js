@@ -23,8 +23,8 @@
 
     function ensureTodayAssets() {
         ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261214-discovery-two-cards1');
-        ensureStyle('ldd-home-discovery-two-cards-style', 'ldd-home-discovery-two-cards.css?v=20261214-two-stacked1');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261214-discovery-two-cards1');
+        ensureStyle('ldd-home-discovery-two-cards-style', 'ldd-home-discovery-two-cards.css?v=20261214-two-stacked-visible1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261214-discovery-two-cards-visible1');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1');
     }
 

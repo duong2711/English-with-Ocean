@@ -863,6 +863,7 @@
     function makeHomeDiscoveryCard(kind, label, item) {
         const card = document.createElement('div');
         card.className = 'ldd-home-discovery-card ldd-home-discovery-card-' + kind;
+        card.classList.add('is-visible');
         card.setAttribute('role', 'group');
         card.setAttribute('aria-label', label + ': ' + item.title);
 
