@@ -106,13 +106,13 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-single-card1/);
-  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-one-visible1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-single-card1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-single-card1/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
+  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout2/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-aspect-layout2/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-aspect-layout2/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-single-card1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-aspect-layout2/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -147,4 +147,12 @@ test('Home discovery renders one visible card per category and advances one reco
   assert.match(today, /slide\.append\(makeHomeDiscoveryCard\(kind, homeDiscoveryLabels\[kind\], selected\), makeHomeDiscoveryArrow\(\)\)/);
   assert.match(discoveryCss, /\.ldd-home-discovery-slide[\s\S]*?grid-template-rows:minmax\(0,1fr\)/);
   assert.doesNotMatch(discoveryCss, /grid-template-rows:repeat\(2/);
+});
+
+test('Home discovery chooses image layout from the intrinsic orientation and fills the thumbnail frame', () => {
+  assert.match(today, /image\.naturalWidth > image\.naturalHeight/);
+  assert.match(today, /open\.classList\.toggle\('is-landscape', landscape\)/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-open\.is-landscape[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
+  assert.match(discoveryCss, /object-fit: cover !important/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape[\s\S]*?min-height: 184px !important/);
 });
