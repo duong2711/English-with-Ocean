@@ -48,7 +48,7 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 });
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
-  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-clean-fit1'));
+  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-discovery-zoom1'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v=20261214-discovery-aspect-layout2'));
 });
 
@@ -72,4 +72,12 @@ test('game card icon spans are empty in static and dynamically created cards', (
   assert.ok(loader.includes('ldd-vocab-race.js?v=20261214-iconless1'));
   assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261214-iconless1'));
   assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261214-iconless1'));
+});
+
+
+test('homepage discovery game thumbnails crop embedded side whitespace without resizing the frame', () => {
+  assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game\s*\{[^}]*overflow:hidden!important/s);
+  assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game img\s*\{[^}]*transform:scale\(1\.25\)!important/s);
+  assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game img\s*\{[^}]*object-fit:cover!important/s);
+  assert.match(loader, /ldd-colorful-cards\.css\?v=20261214-game-covers-discovery-zoom1/);
 });
