@@ -478,4 +478,6 @@ test('shop administrator can equip every catalog item without creating student o
   assert.ok(adminEquipMigration.includes('or exists ('));
   assert.ok(adminEquipMigration.includes('public.student_shop_inventory'));
   assert.ok(adminEquipMigration.includes('delete from public.student_shop_equipped'));
+  const equippedIndexMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261215100100_index_shop_equipped_catalog_item.sql'), 'utf8');
+  assert.ok(equippedIndexMigration.includes('student_shop_equipped_item_catalog_idx'));
 });
