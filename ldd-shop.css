@@ -463,6 +463,8 @@
 #tab-cua-hang .ldd-shop-mini-browser.skin-galaxy {--mini-bg:#020106;--mini-bar:#221552;--mini-line:#543a9e;--mini-accent:#b978ff;--mini-hero:linear-gradient(120deg,#10052b,#3d1180);--mini-hero-text:#dcc4ff;--mini-card:#2c1c66}
 
 #tab-cua-hang .ldd-shop-avatar-art {
+  position:relative;
+  box-sizing:border-box;
   width:122px;height:122px;
   display:grid;place-items:center;
   border-radius:50%;
@@ -590,6 +592,30 @@
   background:var(--ldd-dk-bad,#fff0f1);color:var(--ldd-dk-bad-ink,#a12f3b);font-size:.73rem;
 }
 #tab-cua-hang .ldd-shop-error[hidden] {display:none!important;}
+
+/* One square image viewport contract for shop samples, editor previews and equipped avatars.
+   The same absolute inset + 100% box prevents layout/baseline differences from shifting
+   the artwork vertically between the sample and the live profile/leaderboard. */
+.ldd-shop-avatar-image {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  transform-origin:center center!important;
+  pointer-events:none!important;
+  background:transparent!important;
+}
 
 /* Cosmetic items on the account/profile surface */
 .ldd-shop-avatar-host,
@@ -1052,6 +1078,8 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   gap:6px;
 }
 #tab-cua-hang .ldd-shop-image-editor-preview {
+  position:relative;
+  box-sizing:border-box;
   width:min(100%,170px);
   aspect-ratio:1;
   display:grid;
