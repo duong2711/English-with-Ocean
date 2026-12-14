@@ -90,6 +90,78 @@
     image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
   }
 
+  // Show the complete source image inside a circular avatar. Merely using
+  // object-fit:contain is not enough: the circular host would still clip the
+  // four corners of a square image. Fit the image rectangle inside the circle.
+  function preserveFullAvatarArtwork(image) {
+    if (!image) return;
+    const host = image.parentElement;
+    if (!host) return;
+
+    if (image.__lddAvatarFitHandler) {
+      image.removeEventListener('load', image.__lddAvatarFitHandler);
+    }
+    if (image.__lddAvatarFitObserver) {
+      image.__lddAvatarFitObserver.disconnect();
+      image.__lddAvatarFitObserver = null;
+    }
+
+    image.classList.add('ldd-shop-full-artwork');
+    const fit = function () {
+      const sourceWidth = Number(image.naturalWidth || 0);
+      const sourceHeight = Number(image.naturalHeight || 0);
+      const hostRect = host.getBoundingClientRect();
+      if (!sourceWidth || !sourceHeight || !hostRect.width || !hostRect.height) return;
+
+      const ratio = sourceWidth / sourceHeight;
+      const safeDiagonal = 0.96;
+      const denominator = Math.sqrt(
+        Math.pow(ratio / hostRect.width, 2) + Math.pow(1 / hostRect.height, 2)
+      );
+      if (!Number.isFinite(denominator) || denominator <= 0) return;
+
+      const imageHeight = safeDiagonal / denominator;
+      const imageWidth = imageHeight * ratio;
+      image.style.setProperty('position', 'absolute', 'important');
+      image.style.setProperty('inset', 'auto', 'important');
+      image.style.setProperty('left', '50%', 'important');
+      image.style.setProperty('top', '50%', 'important');
+      image.style.setProperty('right', 'auto', 'important');
+      image.style.setProperty('bottom', 'auto', 'important');
+      image.style.setProperty('width', (imageWidth / hostRect.width * 100) + '%', 'important');
+      image.style.setProperty('height', (imageHeight / hostRect.height * 100) + '%', 'important');
+      image.style.setProperty('max-width', 'none', 'important');
+      image.style.setProperty('max-height', 'none', 'important');
+      image.style.setProperty('object-fit', 'contain', 'important');
+      image.style.setProperty('object-position', 'center center', 'important');
+      image.style.setProperty('border-radius', '0', 'important');
+      image.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+    };
+
+    image.__lddAvatarFitHandler = fit;
+    image.addEventListener('load', fit);
+    if (image.complete && image.naturalWidth) fit();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(fit);
+      observer.observe(host);
+      image.__lddAvatarFitObserver = observer;
+    }
+  }
+
+  function clearFullAvatarArtwork(image) {
+    if (!image) return;
+    if (image.__lddAvatarFitHandler) {
+      image.removeEventListener('load', image.__lddAvatarFitHandler);
+      image.__lddAvatarFitHandler = null;
+    }
+    if (image.__lddAvatarFitObserver) {
+      image.__lddAvatarFitObserver.disconnect();
+      image.__lddAvatarFitObserver = null;
+    }
+    image.classList.remove('ldd-shop-full-artwork');
+  }
+
   function isShopAdmin() {
     const session = readSession();
     return !!(session && session.user && session.user.id === SHOP_ADMIN_UID && !isImpersonating());
@@ -262,7 +334,9 @@
           if (baseImage) baseImage.style.visibility = 'hidden';
           if (fallback) fallback.hidden = true;
           applyImageAdjustments(overlay, look.avatar);
+          preserveFullAvatarArtwork(overlay);
           overlay.onerror = function () {
+            clearFullAvatarArtwork(overlay);
             overlay.remove();
             avatar.classList.remove('ldd-shop-board-avatar-host');
             if (baseImage) baseImage.style.visibility = '';
@@ -272,7 +346,10 @@
           overlay.src = /^https:\/\//i.test(asset) ? asset : '/' + asset.replace(/^\/+/, '');
           avatar.classList.add('ldd-shop-board-avatar-host');
         } else {
-          if (overlay) overlay.remove();
+          if (overlay) {
+            clearFullAvatarArtwork(overlay);
+            overlay.remove();
+          }
           avatar.classList.remove('ldd-shop-board-avatar-host');
           if (baseImage) baseImage.style.visibility = '';
           if (fallback) fallback.hidden = !!baseImage;
@@ -357,7 +434,10 @@
     const baseImage = host.querySelector(':scope > img:not(.ldd-shop-avatar-overlay)');
     let overlay = host.querySelector(':scope > .ldd-shop-avatar-overlay');
     if (!item) {
-      if (overlay) overlay.remove();
+      if (overlay) {
+        clearFullAvatarArtwork(overlay);
+        overlay.remove();
+      }
       if (baseImage) baseImage.style.visibility = '';
       host.classList.remove('ldd-shop-avatar-host');
       return;
@@ -373,8 +453,10 @@
     }
     const url = item.asset_url || '';
     applyImageAdjustments(overlay, item);
+    preserveFullAvatarArtwork(overlay);
     overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
     overlay.onerror = function () {
+      clearFullAvatarArtwork(overlay);
       overlay.remove();
       if (baseImage) baseImage.style.visibility = '';
       host.classList.remove('ldd-shop-avatar-host');
