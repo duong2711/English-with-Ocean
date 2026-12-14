@@ -1753,14 +1753,56 @@
             const medal = document.createElement('span');
             medal.className = 'ldd-home-rank-podium-medal rank-' + rank;
             medal.setAttribute('aria-label', 'Huy chương hạng ' + rank);
-            const medalMark = document.createElement('span');
-            medalMark.className = 'ldd-home-rank-podium-medal-mark';
-            medalMark.textContent = '★';
+
+            const shield = document.createElement('span');
+            shield.className = 'ldd-home-rank-podium-medal-shield';
+            const shieldFace = document.createElement('span');
+            shieldFace.className = 'ldd-home-rank-podium-medal-shield-face';
+            shield.appendChild(shieldFace);
+
+            const emblem = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            emblem.setAttribute('viewBox', '0 0 100 90');
+            emblem.setAttribute('aria-hidden', 'true');
+            emblem.classList.add('ldd-home-rank-podium-medal-mark');
+
+            if (rank === 3) {
+                const diamond = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                diamond.setAttribute('d', 'M50 10 L88 34 L50 82 L12 34 Z');
+                diamond.setAttribute('class', 'ldd-medal-diamond');
+                emblem.appendChild(diamond);
+                const diamondShine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                diamondShine.setAttribute('d', 'M50 10 L50 82 L12 34 Z');
+                diamondShine.setAttribute('class', 'ldd-medal-diamond-shine');
+                emblem.appendChild(diamondShine);
+            } else {
+                const crown = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                crown.setAttribute('d', 'M12 27 L30 42 L50 9 L70 42 L88 27 L79 72 L21 72 Z');
+                crown.setAttribute('class', 'ldd-medal-crown');
+                emblem.appendChild(crown);
+                const crownBand = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                crownBand.setAttribute('d', 'M21 60 H79 L76 72 H24 Z');
+                crownBand.setAttribute('class', 'ldd-medal-crown-band');
+                emblem.appendChild(crownBand);
+                [12, 50, 88].forEach(function (x) {
+                    const jewel = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    jewel.setAttribute('cx', String(x));
+                    jewel.setAttribute('cy', x === 50 ? '9' : '27');
+                    jewel.setAttribute('r', '7');
+                    jewel.setAttribute('class', 'ldd-medal-crown-jewel');
+                    emblem.appendChild(jewel);
+                });
+            }
+
+            const ribbon = document.createElement('span');
+            ribbon.className = 'ldd-home-rank-podium-medal-ribbon';
             const medalRank = document.createElement('span');
             medalRank.className = 'ldd-home-rank-podium-medal-rank';
-            medalRank.textContent = String(rank);
-            medal.appendChild(medalMark);
-            medal.appendChild(medalRank);
+            medalRank.textContent = rank === 1 ? 'VÔ ĐỊCH' : (rank === 2 ? 'Á QUÂN' : 'HẠNG BA');
+            ribbon.appendChild(medalRank);
+
+            medal.appendChild(shield);
+            medal.appendChild(emblem);
+            medal.appendChild(ribbon);
             item.appendChild(medal);
             item.appendChild(avatar);
             item.appendChild(nameNode);
