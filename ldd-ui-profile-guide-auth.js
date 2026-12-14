@@ -247,13 +247,11 @@
             const rankNode = row.querySelector('.leaderboard-rank');
             const nameNode = row.querySelector('.leaderboard-name');
             const scoreNode = row.querySelector('.leaderboard-score');
-            const avatarNode = row.querySelector('.leaderboard-avatar .ldd-shop-board-avatar-overlay, .leaderboard-avatar .leaderboard-avatar-img, .leaderboard-avatar img');
             const rankText = rankNode ? String(rankNode.textContent || '').trim() : String(index + 1);
             const parsedRank = parseInt(rankText.replace(/\D/g, ''), 10);
             return {
                 rank: Number.isFinite(parsedRank) ? parsedRank : index + 1,
                 name: nameNode ? cleanName(nameNode.textContent) : 'Học viên',
-                avatarUrl: avatarNode ? String(avatarNode.currentSrc || avatarNode.src || avatarNode.getAttribute('src') || '').trim() : '',
                 score: scoreNode ? String(scoreNode.textContent || '').trim() : '',
                 isMe: row.classList.contains('is-me') || !!row.querySelector('.leaderboard-me-tag')
             };
@@ -269,15 +267,10 @@
         const medals = ['🥇', '🥈', '🥉'];
         grid.innerHTML = rows.map(function (item, index) {
             const rank = index + 1;
-            const initial = item.name.trim() ? item.name.trim()[0].toUpperCase() : '?';
-            const avatarHtml = item.avatarUrl
-                ? '<img class="ldd-top3-avatar-img" src="' + escapeHtml(item.avatarUrl) + '" alt="" loading="lazy">'
-                : '<span class="ldd-top3-avatar-fallback">' + escapeHtml(initial) + '</span>';
             return '<article class="ldd-top3-card rank-' + rank + (item.isMe ? ' is-me' : '') + '">' +
                 '<div class="ldd-top3-rank"><span class="ldd-top3-medal">' + medals[index] + '</span><span class="ldd-top3-rank-label">Top ' + rank + '</span></div>' +
-                '<div class="ldd-top3-identity"><span class="ldd-top3-avatar">' + avatarHtml + '</span>' +
-                    '<div class="ldd-top3-person"><strong class="ldd-top3-name" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</strong>' +
-                    '<span class="ldd-top3-score">' + escapeHtml(item.score || 'Điểm chăm chỉ') + '</span></div></div>' +
+                '<strong class="ldd-top3-name" title="' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</strong>' +
+                '<span class="ldd-top3-score">' + escapeHtml(item.score || 'Điểm chăm chỉ') + '</span>' +
                 (item.isMe ? '<span class="ldd-top3-me">Bạn</span>' : '') +
             '</article>';
         }).join('');
