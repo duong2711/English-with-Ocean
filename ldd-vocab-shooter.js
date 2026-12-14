@@ -32,7 +32,7 @@
    if (!grid || $('shooter-folder-card')) return;
    const card = document.createElement('div');
    card.id = 'shooter-folder-card'; card.className = 'folder-card';
-   card.innerHTML = '<span class="shooter-folder-emoji">🔫</span><span><strong>Bắn từ / Ngữ pháp</strong><small>1–4 người · 30 thử thách · gõ để bắn</small></span>';
+   card.innerHTML = '<span class="shooter-folder-emoji" aria-hidden="true"></span><span><strong>Bắn từ / Ngữ pháp</strong><small>1–4 người · 30 thử thách · gõ để bắn</small></span>';
    grid.appendChild(card);
 
    const panel = document.createElement('section');
