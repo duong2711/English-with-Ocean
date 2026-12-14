@@ -355,3 +355,62 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landsc
   width: 100% !important;
   max-width: 100% !important;
 }
+
+
+/* Landscape media is full-bleed inside the rounded card.
+   Remove the card's inner padding so the image touches the frame; keep padding
+   only around the text block below it. */
+#tab-trang-chu .ldd-home-discovery-card.is-landscape,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape {
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape > .ldd-home-discovery-open {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb {
+  display: block !important;
+  flex: 1 1 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border-radius: 13px 13px 0 0 !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb > img,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-thumb > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-card.is-landscape .ldd-home-discovery-copy {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0 9px 9px !important;
+}
