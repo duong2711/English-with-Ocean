@@ -90,19 +90,6 @@
     image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
   }
 
-  // Use a true circular crop for equipped avatar artwork.
-  function applyCircularAvatarCrop(image) {
-    if (!image) return;
-    image.style.setProperty('width', '100%', 'important');
-    image.style.setProperty('height', '100%', 'important');
-    image.style.setProperty('max-width', 'none', 'important');
-    image.style.setProperty('max-height', 'none', 'important');
-    image.style.setProperty('object-fit', 'cover', 'important');
-    image.style.setProperty('object-position', 'center center', 'important');
-    image.style.setProperty('border-radius', '50%', 'important');
-    image.style.transformOrigin = 'center center';
-  }
-
   function isShopAdmin() {
     const session = readSession();
     return !!(session && session.user && session.user.id === SHOP_ADMIN_UID && !isImpersonating());
@@ -275,7 +262,6 @@
           if (baseImage) baseImage.style.visibility = 'hidden';
           if (fallback) fallback.hidden = true;
           applyImageAdjustments(overlay, look.avatar);
-          applyCircularAvatarCrop(overlay);
           overlay.onerror = function () {
             overlay.remove();
             avatar.classList.remove('ldd-shop-board-avatar-host');
@@ -286,9 +272,7 @@
           overlay.src = /^https:\/\//i.test(asset) ? asset : '/' + asset.replace(/^\/+/, '');
           avatar.classList.add('ldd-shop-board-avatar-host');
         } else {
-          if (overlay) {
-            overlay.remove();
-          }
+          if (overlay) overlay.remove();
           avatar.classList.remove('ldd-shop-board-avatar-host');
           if (baseImage) baseImage.style.visibility = '';
           if (fallback) fallback.hidden = !!baseImage;
@@ -373,9 +357,7 @@
     const baseImage = host.querySelector(':scope > img:not(.ldd-shop-avatar-overlay)');
     let overlay = host.querySelector(':scope > .ldd-shop-avatar-overlay');
     if (!item) {
-      if (overlay) {
-        overlay.remove();
-      }
+      if (overlay) overlay.remove();
       if (baseImage) baseImage.style.visibility = '';
       host.classList.remove('ldd-shop-avatar-host');
       return;
@@ -391,7 +373,6 @@
     }
     const url = item.asset_url || '';
     applyImageAdjustments(overlay, item);
-    applyCircularAvatarCrop(overlay);
     overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
     overlay.onerror = function () {
       overlay.remove();
