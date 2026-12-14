@@ -373,7 +373,18 @@
     }
     const url = item.asset_url || '';
     applyImageAdjustments(overlay, item);
-    overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
+    // The shop card preview renders this artwork at its native portrait ratio.
+    // Keep the profile host's existing circle and size, but do not force the GIF
+    // into a square; fill its width and center the natural-height image vertically.
+    if (host.matches && host.matches('#profile-modal .profile-avatar-preview')) {
+      overlay.style.setProperty('height', 'auto', 'important');
+      overlay.style.setProperty('top', '50%', 'important');
+      overlay.style.setProperty('left', '0', 'important');
+      overlay.style.setProperty('right', 'auto', 'important');
+      overlay.style.setProperty('bottom', 'auto', 'important');
+      overlay.style.setProperty('translate', '0 -50%', 'important');
+    }
+    overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\\/+/, '');
     overlay.onerror = function () {
       overlay.remove();
       if (baseImage) baseImage.style.visibility = '';
