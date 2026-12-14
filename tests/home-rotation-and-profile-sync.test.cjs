@@ -147,13 +147,13 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
-  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-natural-ratio1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-landscape-params-fix1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-landscape-params-fix1/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-fixed-frame1/);
+  assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-fixed-frame1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-fixed-frame1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-landscape-params-fix1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-fixed-frame1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -236,11 +236,15 @@ test('Landscape discovery image clears all inner insets and the arrow stays stil
   assert.match(discoveryCss, /ldd-home-discovery-slide > \.ldd-home-discovery-arrow:hover[\s\S]*?transform: none !important/);
 });
 
-test('Landscape discovery thumbnails preserve source aspect ratio and avoid clipping artwork', () => {
+test('Home discovery keeps a fixed frame and crops every image to fill its viewport', () => {
   assert.match(today, /alignLandscapeCopy\(image\.naturalWidth, image\.naturalHeight\)/);
-  assert.match(today, /thumb\.style\.setProperty\('aspect-ratio',[\s\S]*?naturalWidth[\s\S]*?naturalHeight/);
-  assert.match(today, /card\.style\.setProperty\('height', 'auto', 'important'\)/);
-  assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape \.ldd-home-discovery-thumb[\s\S]*?flex: 0 0 auto !important/);
-  assert.match(today, /landscapeImage\.style\.setProperty\('height', 'auto', 'important'\)/);
-  assert.match(today, /landscapeImage\.style\.setProperty\('object-fit', 'contain', 'important'\)/);
+  assert.match(today, /landscapeImage\.style\.setProperty\('height', '100%', 'important'\)/);
+  assert.match(today, /landscapeImage\.style\.setProperty\('object-fit', 'cover', 'important'\)/);
+  assert.doesNotMatch(today, /thumb\.style\.setProperty\('aspect-ratio',[\s\S]*?naturalWidth/);
+  assert.doesNotMatch(today, /card\.style\.setProperty\('height', 'auto', 'important'\)/);
+  assert.doesNotMatch(today, /landscapeImage\.style\.setProperty\('height', 'auto', 'important'\)/);
+  const fixedFrameCss = discoveryCss.slice(discoveryCss.lastIndexOf('/* Fixed discovery frame:'));
+  assert.match(fixedFrameCss, /\.ldd-home-discovery-card,[\s\S]*?height: 218px !important;[\s\S]*?max-height: 218px !important/);
+  assert.match(fixedFrameCss, /@media \(max-width: 1023px\)[\s\S]*?height: 184px !important;[\s\S]*?max-height: 184px !important/);
+  assert.match(fixedFrameCss, /object-fit: cover !important/);
 });
