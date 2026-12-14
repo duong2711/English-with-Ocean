@@ -12,8 +12,9 @@ const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 test('word cloud rounds expose a manual next-question control', () => {
   assert.match(game, /id="ldd-cloud-next"[^>]*>➡ Câu tiếp theo/);
-  assert.match(game, /\$\('ldd-cloud-next'\)\.addEventListener\('click',advanceRound\)/);
-  assert.match(game, /function advanceRound\(\)/);
+  assert.match(game, /advanceRound\\(true\\)/);
+  assert.match(game, /function advanceRound\\(force\\)/);
+  assert.match(game, /if\\(next<30\\)renderPlaying\\(\\)/);
 });
 
 test('completed word cloud questions auto-advance after five seconds but can advance immediately', () => {
@@ -32,7 +33,7 @@ test('the game starts immediately without a client-side preparation countdown', 
 
 test('word cloud assets are cache-busted through the current page loader', () => {
   assert.match(index, /ldd-ui-upgrade\.js\?v=20261214-word-cloud-next1-dk1/);
-  assert.match(loader, /ldd-word-cloud-game\.js\?v=20261214-start-now1/);
+  assert.match(loader, /ldd-word-cloud-game\\.js\\?v=20261214-next-click-immediate1/);
   assert.match(loader, /ldd-word-cloud\.css\?v=20261214-next-question1/);
 });
 
