@@ -3303,6 +3303,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     updated_at: new Date().toISOString()
                 }, { onConflict: 'user_id' });
                 if (eScore) console.error('Lỗi khi cập nhật điểm chăm chỉ:', eScore.message);
+                else document.dispatchEvent(new CustomEvent('ldd:leaderboard-score-row-saved'));
             } catch (errScore) {
                 console.error('Lỗi ngoại lệ khi cập nhật điểm chăm chỉ:', errScore.message);
             }
@@ -3362,9 +3363,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const isMe = r.user_id === currentUserId;
                     const name = r.display_name || 'Học viên';
                     const initial = name.trim() ? name.trim()[0].toUpperCase() : '?';
-                    const avatarHtml = r.avatar_url
-                        ? `<img src="${r.avatar_url}" class="leaderboard-avatar-img" alt="">`
-                        : `<span class="leaderboard-avatar-fallback">${initial}</span>`;
+                    const avatarSource = String(r.avatar_url || '').trim() || 'assets/shop/avatars/avatar-study.svg';
+                    const avatarHtml = `<img src="${escapeHtmlForAchievements(avatarSource)}" class="leaderboard-avatar-img" alt=""><span class="leaderboard-avatar-fallback" hidden>${initial}</span>`;
                     const excludeBtnHtml = isTeacher
                         ? `<button type="button" class="leaderboard-exclude-btn" data-user-id="${r.user_id}" data-name="${escapeHtmlForAchievements(name)}" title="Loại học viên này khỏi bảng xếp hạng">🚫</button>`
                         : '';
@@ -3402,6 +3402,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             boardEl.innerHTML = mainHtml + excludedSectionHtml;
+            boardEl.querySelectorAll('.leaderboard-avatar-img').forEach(function (img) {
+                img.addEventListener('error', function () {
+                    const fallbackUrl = 'assets/shop/avatars/avatar-study.svg';
+                    if (img.dataset.lddFallbackAttempted !== '1' && img.getAttribute('src') !== fallbackUrl) {
+                        img.dataset.lddFallbackAttempted = '1';
+                        img.src = fallbackUrl;
+                        return;
+                    }
+                    img.hidden = true;
+                    const fallback = img.parentElement && img.parentElement.querySelector('.leaderboard-avatar-fallback');
+                    if (fallback) fallback.hidden = false;
+                });
+            });
             wireLeaderboardAdminEvents(boardEl);
             // Show each learner's equipped avatar and frame on the shared profile leaderboard.
             if (window.LDDRewardShop && typeof window.LDDRewardShop.applyLeaderboardLooks === 'function') {
