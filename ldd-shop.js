@@ -996,7 +996,7 @@
     if (!item) return;
     if (action === 'delete') {
       const confirmed = window.confirm(
-        'Xóa hẳn vật phẩm "' + item.name + '"?\n\nChỉ xóa được khi chưa có học viên sở hữu hoặc giao dịch mua. Nếu đã có người mua, hãy dùng chức năng Ẩn vật phẩm.'
+        'Xóa vĩnh viễn vật phẩm "' + item.name + '"?\n\nThao tác này sẽ thu hồi vật phẩm khỏi kho của tất cả học viên, tháo trang bị đang dùng và xóa toàn bộ lịch sử mua liên quan. Điểm đã tiêu sẽ không được hoàn lại. Không thể khôi phục.'
       );
       if (!confirmed) return;
     }
@@ -1011,11 +1011,19 @@
       });
       if (action === 'delete') {
         state.catalog = state.catalog.filter(row => row.item_id !== itemId);
+        state.owned.delete(itemId);
+        if (item.slot_key && state.equipped[item.slot_key] === itemId) {
+          delete state.equipped[item.slot_key];
+        }
         if (state.editingImageItemId === itemId) {
           state.editingImageItemId = null;
           state.imageAdjustmentsDraft = null;
         }
-        notify('Đã xóa vật phẩm "' + item.name + '".');
+        if (state.editingAssetUrlItemId === itemId) state.editingAssetUrlItemId = null;
+        leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+        applyEquipped();
+        document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
+        notify('Đã xóa vĩnh viễn vật phẩm "' + item.name + '", gồm kho sở hữu và lịch sử mua liên quan.');
       } else {
         state.catalog = state.catalog.map(row => row.item_id === itemId
           ? Object.assign({}, row, { is_active: action === 'restore' })
@@ -1274,7 +1282,6 @@
     if (message.includes('ITEM_NOT_AVAILABLE')) return 'Vật phẩm hiện không còn được mở bán.';
     if (message.includes('AUTH_REQUIRED')) return 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.';
     if (message.includes('ADMIN_ONLY')) return 'Tài khoản hiện tại không có quyền quản lý cửa hàng.';
-    if (message.includes('ITEM_IN_USE')) return 'Không thể xóa: đã có học viên sở hữu hoặc mua vật phẩm này. Hãy ẩn vật phẩm thay vì xóa.';
     if (message.includes('ITEM_NOT_FOUND')) return 'Không tìm thấy vật phẩm trong cửa hàng.';
     if (message.includes('ITEM_HAS_NO_IMAGE')) return 'Vật phẩm này chưa có ảnh/GIF để chỉnh.';
     if (message.includes('INVALID_IMAGE_ADJUSTMENTS')) return 'Thông số crop/adjust không hợp lệ. Hãy kiểm tra lại các thanh điều chỉnh.';
