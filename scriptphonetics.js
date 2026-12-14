@@ -8053,6 +8053,17 @@ function toggleCompletion(symbolElement) {
                 myVocabListEl.innerHTML = '<p class="news-empty-msg">Bạn chưa lưu từ vựng nào. Hãy chạm vào một từ trong lúc luyện dịch bài đọc (mục "Tin ngắn") để tự động lưu vào đây nhé!</p>';
                 return;
             }
+
+            // Build the pronunciation lookup once. Calling recordedPronunciationForWord()
+            // for every card repeatedly scans myVocabList and becomes O(n²) for large banks.
+            const pronunciationByWord = new Map();
+            myVocabList.forEach(function (entry) {
+                const norm = normalizeWord(entry.word_norm || entry.word);
+                if (!norm || pronunciationByWord.has(norm)) return;
+                const score = savedPronunciationScore(vocabWordProgressMap[String(entry.id)]);
+                if (score !== null) pronunciationByWord.set(norm, { id: entry.id, score: score });
+            });
+
             myVocabListEl.innerHTML = myVocabList.map(v => {
                 // [MỚI] Từ đã "đã học" (kiểm đúng liên tiếp 3 lần trong bài kiểm tra hàng tuần)
                 // -> nền xanh lá + nhãn "✓ Đã học".
@@ -8060,7 +8071,7 @@ function toggleCompletion(symbolElement) {
                 // [SỬA - Cloudflare Workers AI] Bất kể đã học hay chưa: từ CHƯA từng chấm phát
                 // âm -> badge "Chưa đọc" (bắt buộc đọc khi bấm vào); từ ĐÃ chấm rồi -> hiện %
                 // điểm phát âm gần nhất (pron_score) thay vì số lần đạt như trước.
-                const recorded = recordedPronunciationForWord(v.word_norm || v.word);
+                const recorded = pronunciationByWord.get(normalizeWord(v.word_norm || v.word)) || null;
                 const pronounced = recorded !== null;
                 const pronBadge = pronounced
                     ? `<span class="myvocab-pron-badge">🎤 ${Math.round(recorded.score)}%</span>`
