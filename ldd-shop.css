@@ -592,7 +592,8 @@
 #tab-cua-hang .ldd-shop-error[hidden] {display:none!important;}
 
 /* Cosmetic items on the account/profile surface */
-.ldd-shop-avatar-host {
+.ldd-shop-avatar-host,
+.ldd-shop-board-avatar-host {
   position:relative!important;
   overflow:hidden!important;
 }
@@ -613,8 +614,19 @@
   background:transparent!important;
 }
 
-/* Profile, account and leaderboard all use the same square contain/center
-   overlay rule above. Keep no profile-specific sizing or vertical translation. */
+/* Lock equipped overlays to the same centered square frame as the shop preview. */
+.ldd-shop-avatar-host > .ldd-shop-avatar-overlay,
+.ldd-shop-board-avatar-host > .ldd-shop-board-avatar-overlay {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  border-radius:0!important;
+}
 @keyframes lddShopNeonPulse {0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
 @keyframes lddShopRainbowGlow {0%,100%{box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 10px rgba(178,132,255,.16)}50%{box-shadow:0 0 0 2px rgba(255,150,196,.2),0 0 16px rgba(105,201,255,.23)}}
 
