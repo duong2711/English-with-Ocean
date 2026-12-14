@@ -80,22 +80,13 @@
       'filter:brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%);';
   }
 
-  function applyImageAdjustments(image, value, options) {
+  function applyImageAdjustments(image, value) {
     if (!image) return;
     const a = normaliseImageAdjustments(value);
-    // Equipped avatars sit inside small circular account/profile hosts. Always
-    // contain the source artwork there; a saved "cover" fit can otherwise cut
-    // off the left/right edges even though the shop artwork preview is complete.
-    const preserveFullArtwork = !!(options && options.preserveFullArtwork);
-    const fit = preserveFullArtwork ? 'contain' : a.fit;
-    image.style.setProperty('object-fit', fit, 'important');
+    image.style.setProperty('object-fit', a.fit, 'important');
     image.style.setProperty('object-position', 'center center', 'important');
     image.style.transformOrigin = 'center center';
-    // Crop/zoom settings belong to the shop editor preview only. Reapplying
-    // them to the small equipped avatar re-crops the source even with contain.
-    image.style.transform = preserveFullArtwork
-      ? 'none'
-      : 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
+    image.style.transform = 'translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)';
     image.style.filter = 'brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)';
   }
 
@@ -270,7 +261,7 @@
           }
           if (baseImage) baseImage.style.visibility = 'hidden';
           if (fallback) fallback.hidden = true;
-          applyImageAdjustments(overlay, look.avatar, { preserveFullArtwork: true });
+          applyImageAdjustments(overlay, look.avatar);
           overlay.onerror = function () {
             overlay.remove();
             avatar.classList.remove('ldd-shop-board-avatar-host');
@@ -381,7 +372,7 @@
       host.appendChild(overlay);
     }
     const url = item.asset_url || '';
-    applyImageAdjustments(overlay, item, { preserveFullArtwork: true });
+    applyImageAdjustments(overlay, item);
     overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
     overlay.onerror = function () {
       overlay.remove();
