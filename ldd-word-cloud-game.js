@@ -31,7 +31,7 @@ async function identity(){
 function boot(){
  const grid=$('entertainment-games-grid');if(!grid||$('ldd-cloud-card'))return;
  const card=document.createElement('button');card.type='button';card.id='ldd-cloud-card';card.className='folder-card ldd-cloud-card';
- card.innerHTML='<span class="ldd-cloud-icon">☁️</span><span><strong>Tìm từ còn thiếu</strong><small>5 lựa chọn · 1 người / 2–4 người</small></span>';
+ card.innerHTML='<span class="ldd-cloud-icon" aria-hidden="true"></span><span><strong>Tìm từ còn thiếu</strong><small>5 lựa chọn · 1 người / 2–4 người</small></span>';
  grid.appendChild(card);
  const view=document.createElement('section');view.id='ldd-cloud-panel';view.className='ldd-cloud-panel';view.hidden=true;
  view.innerHTML=`
