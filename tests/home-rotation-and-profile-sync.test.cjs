@@ -271,12 +271,13 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
 });
 
 
+
 test('Account, profile and leaderboard avatars match the full-image fit of the reward-shop demo', () => {
-  assert.match(shopCss, /\\.ldd-shop-avatar-art img\\s*\\{[\\s\\S]*?object-fit:contain!important/);
-  assert.match(styleCss, /\\.account-avatar img\\s*\\{[^}]*object-fit:\\s*contain/);
-  assert.match(styleCss, /\\.profile-avatar-preview img\\s*\\{[^}]*object-fit:\\s*contain/);
-  assert.match(styleCss, /\\.leaderboard-avatar-img\\s*\\{[^}]*object-fit:\\s*contain/);
-  assert.match(timersCss, /\\.ldd-home-rank-avatar img\\s*\\{[^}]*object-fit:\\s*contain/);
-  assert.match(timersCss, /\\.ldd-home-rank-avatar \\.ldd-shop-board-avatar-overlay\\s*\\{[\\s\\S]*?object-fit:\\s*contain/);
-  assert.match(timersCss, /#profile-modal \\.leaderboard-avatar \\.ldd-shop-board-avatar-overlay\\s*\\{[\\s\\S]*?object-fit:\\s*contain/);
+  assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[\s\S]*?object-fit:contain!important/);
+  assert.match(styleCss, /\.account-avatar img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(styleCss, /\.profile-avatar-preview img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(styleCss, /\.leaderboard-avatar-img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(timersCss, /\.ldd-home-rank-avatar img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(timersCss, /\.ldd-home-rank-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
+  assert.match(timersCss, /#profile-modal \.leaderboard-avatar \.ldd-shop-board-avatar-overlay\s*\{[\s\S]*?object-fit:\s*contain/);
 });
