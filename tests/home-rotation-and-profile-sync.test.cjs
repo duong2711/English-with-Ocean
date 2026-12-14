@@ -283,7 +283,7 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, item\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-admin-btn-static1-dk1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-alignment-unified1'));
   assert.ok(html.includes('ldd-shop.js?v=20261215-avatar-alignment-unified1'));
 });
 
