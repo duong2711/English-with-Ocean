@@ -1068,6 +1068,13 @@
         ? Object.assign({}, row, { image_adjustments: result.image_adjustments || adjustments })
         : row);
       state.imageAdjustmentsDraft = normaliseImageAdjustments(result.image_adjustments || adjustments);
+
+      // The shop demo now reflects the saved values. Re-apply those same values
+      // to equipped account/profile avatars and force leaderboard cosmetics to
+      // reload the updated image_adjustments instead of using the 20s cache.
+      leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+      applyEquipped();
+      document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       render();
       notify('Đã lưu khung crop và thông số ảnh/GIF của "' + item.name + '".');
     } catch (error) {
@@ -1115,6 +1122,7 @@
       state.editingAssetUrlItemId = null;
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
+      document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       render();
       notify('Đã cập nhật link avatar "' + item.name + '".');
     } catch (error) {
