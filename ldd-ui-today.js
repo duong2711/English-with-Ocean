@@ -31,7 +31,7 @@
     let homeDiscoveryPromise = null;
     let homeDiscoveryIndices = { video: 0, comic: 0, game: 0 };
     const homeDiscoveryKinds = ['video', 'comic', 'game'];
-    const homeDiscoveryLabels = { video: 'VIDEO', comic: 'TRUYỆN TRANH', game: 'TRÒ CHƠI' };
+    const homeDiscoveryLabels = { video: 'PHIM ẢNH', comic: 'TRUYỆN TRANH', game: 'TRÒ CHƠI' };
     let homeDiscoverySlideIndex = 0;
     let homeDiscoveryTimer = null;
     
@@ -804,11 +804,28 @@
         return Object.assign({ kind: kind, id: '', thumbnail: '', disabled: true }, messages[kind]);
     }
 
-    function homeDiscoverySelected(kind) {
+    function homeDiscoveryMissingItem(kind) {
+        const names = { video: 'video', comic: 'truyện tranh', game: 'trò chơi' };
+        const icons = { video: '▶', comic: '📚', game: '🎮' };
+        return {
+            kind: kind,
+            id: '',
+            title: 'Đang bổ sung lựa chọn thứ hai',
+            description: 'Thư viện sẽ cập nhật thêm ' + names[kind] + ' tại đây.',
+            thumbnail: '',
+            icon: icons[kind],
+            disabled: true
+        };
+    }
+
+    function homeDiscoverySelectedItems(kind) {
         const list = homeDiscoveryPools[kind] || [];
-        if (!list.length) return homeDiscoveryFallback(kind);
-        const index = homeDiscoveryIndices[kind] % list.length;
-        return list[index];
+        if (!list.length) return [homeDiscoveryFallback(kind), homeDiscoveryMissingItem(kind)];
+        const offset = ((Number(homeDiscoveryIndices[kind]) || 0) % list.length + list.length) % list.length;
+        const items = [list[offset]];
+        if (list.length > 1) items.push(list[(offset + 1) % list.length]);
+        else items.push(homeDiscoveryMissingItem(kind));
+        return items;
     }
 
     function openHomeDiscoveryItem(item) {
@@ -843,7 +860,7 @@
         });
     }
 
-    function makeHomeDiscoveryCard(kind, label, item, section) {
+    function makeHomeDiscoveryCard(kind, label, item) {
         const card = document.createElement('div');
         card.className = 'ldd-home-discovery-card ldd-home-discovery-card-' + kind;
         card.setAttribute('role', 'group');
@@ -895,24 +912,30 @@
         copy.append(kicker, title, description);
         open.append(thumb, copy);
         if (!item.disabled) open.addEventListener('click', function () { openHomeDiscoveryItem(item); });
+        card.append(open);
+        return card;
+    }
 
-        // The arrow navigates to the next tab; the card's main area opens the item.
+    function makeHomeDiscoveryArrow() {
         const arrow = document.createElement('button');
         arrow.type = 'button';
         arrow.className = 'ldd-home-discovery-arrow';
         arrow.textContent = '›';
         arrow.setAttribute('aria-label', 'Chuyển sang mục khám phá tiếp theo');
         arrow.dataset.discoveryAction = 'next';
-
-        card.append(open, arrow);
-        return card;
+        return arrow;
     }
 
-    function moveHomeDiscovery(section, direction) {
+    function moveHomeDiscovery(section, direction, animate) {
         if (!section || !section.isConnected) return;
+        const currentKind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
+        const currentPool = homeDiscoveryPools[currentKind] || [];
+        if (currentPool.length > 2) {
+            homeDiscoveryIndices[currentKind] = ((Number(homeDiscoveryIndices[currentKind]) || 0) + 2) % currentPool.length;
+        }
         const count = homeDiscoveryKinds.length;
         homeDiscoverySlideIndex = (homeDiscoverySlideIndex + direction + count) % count;
-        paintHomeDiscovery(section, true, direction);
+        paintHomeDiscovery(section, animate !== false, direction);
     }
 
     function bindHomeDiscoverySwipe(section, list) {
@@ -1018,22 +1041,32 @@
         if (!list) return;
 
         const kind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
-        const card = makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], homeDiscoverySelected(kind), section);
-        card.classList.add('ldd-home-discovery-slide');
-        card.dataset.discoveryKind = kind;
+        const slide = document.createElement('div');
+        slide.className = 'ldd-home-discovery-slide';
+        slide.dataset.discoveryKind = kind;
+        slide.setAttribute('role', 'group');
+        slide.setAttribute('aria-label', homeDiscoveryLabels[kind] + ' · hai gợi ý');
+
+        const stack = document.createElement('div');
+        stack.className = 'ldd-home-discovery-stack';
+        homeDiscoverySelectedItems(kind).forEach(function (item) {
+            stack.appendChild(makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], item));
+        });
+        slide.append(stack, makeHomeDiscoveryArrow());
+
         if (animate) {
             const reducedMotion = window.matchMedia
                 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!reducedMotion) card.classList.add(direction < 0 ? 'is-enter-from-left' : 'is-enter-from-right');
+            if (!reducedMotion) slide.classList.add(direction < 0 ? 'is-enter-from-left' : 'is-enter-from-right');
         }
-        list.replaceChildren(card);
+        list.replaceChildren(slide);
 
         if (animate) {
             requestAnimationFrame(function () {
-                requestAnimationFrame(function () { card.classList.add('is-visible'); });
+                requestAnimationFrame(function () { slide.classList.add('is-visible'); });
             });
         } else {
-            card.classList.add('is-visible');
+            slide.classList.add('is-visible');
         }
     }
 
@@ -1068,8 +1101,7 @@
             // Reduced-motion preference disables the transition, not the content cycle.
             const reducedMotion = window.matchMedia
                 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            homeDiscoverySlideIndex = (homeDiscoverySlideIndex + 1) % homeDiscoveryKinds.length;
-            paintHomeDiscovery(target, !reducedMotion, 1);
+            moveHomeDiscovery(target, 1, !reducedMotion);
         }, 5500);
     }
 

@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const today = fs.readFileSync(path.join(root, 'ldd-ui-today.js'), 'utf8');
 const todayCss = fs.readFileSync(path.join(root, 'ldd-ui-today.css'), 'utf8');
+const discoveryCss = fs.readFileSync(path.join(root, 'ldd-home-discovery-two-cards.css'), 'utf8');
 const mascot = fs.readFileSync(path.join(root, 'ldd-mascot-oci.js'), 'utf8');
 const mascotCss = fs.readFileSync(path.join(root, 'ldd-mascot-oci.css'), 'utf8');
 const profile = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
@@ -105,12 +106,12 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261211-discovery-mobile-gridfix1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-game-thumbnails1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-thumbnail3/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-two-cards1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-two-cards1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-home-discovery-two-cards1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-teacher-vietnamese-inline-edit1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-thumbnail3/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-home-discovery-two-cards1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-teacher-vietnamese-inline-edit1'\)/);
 });
 
@@ -132,4 +133,15 @@ test('Home discovery game cards use the same four original R2 PNG thumbnails as 
   assert.ok(source.includes("'vocab-race-folder-card': 'https://r2test.lddenglish.page/%C4%90ua%20xe.png'"));
   assert.ok(source.includes("'ldd-cloud-card': 'https://r2test.lddenglish.page/%C4%90%C3%A1m%20m%C3%A2y.png'"));
   assert.match(source, /thumbnail: thumbnails\[node\.id\] \|\| ''/);
+});
+
+test('Home discovery renders two distinct stacked items per category and one shared category arrow', () => {
+  assert.match(today, /function homeDiscoverySelectedItems\(kind\)/);
+  assert.match(today, /if \(list\.length > 1\) items\.push\(list\[\(offset \+ 1\) % list\.length\]\)/);
+  assert.match(today, /function makeHomeDiscoveryArrow\(\)/);
+  assert.match(today, /className = 'ldd-home-discovery-stack'/);
+  assert.match(today, /homeDiscoverySelectedItems\(kind\)\.forEach/);
+  assert.match(today, /slide\.append\(stack, makeHomeDiscoveryArrow\(\)\)/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-slide[\s\S]*?grid-template-rows:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(discoveryCss, /\.ldd-home-discovery-stack[\s\S]*?grid-template-rows:repeat\(2,minmax\(0,1fr\)\)/);
 });
