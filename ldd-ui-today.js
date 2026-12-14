@@ -931,7 +931,7 @@
 
         // Apply the centering directly to the live nodes as well as through CSS.
         // This avoids later theme/layout rules forcing the landscape copy back left.
-        alignLandscapeCopy = function () {
+        alignLandscapeCopy = function (naturalWidth, naturalHeight) {
             // The arrow is a sibling of the card, not a child. Force the card and
             // its action button to use one full-width column so old grid rules
             // cannot reserve a phantom 34px track inside the card.
