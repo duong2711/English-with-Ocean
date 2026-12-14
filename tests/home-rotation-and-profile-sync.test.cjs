@@ -203,6 +203,7 @@ test('Landscape discovery copy is centered inline after the image orientation is
   assert.match(today, /copy\.style\.setProperty\('text-align', 'center', 'important'\)/);
   assert.match(today, /node\.style\.setProperty\('text-align', 'center', 'important'\)/);
   assert.match(today, /if \(landscape\) alignLandscapeCopy\(image\.naturalWidth, image\.naturalHeight\)/);
+  assert.match(today, /alignLandscapeCopy = function\s*\(naturalWidth, naturalHeight\)/);
 });
 
 test('Home discovery card uses its full width without a phantom arrow column', () => {
