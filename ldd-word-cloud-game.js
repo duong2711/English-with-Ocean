@@ -310,11 +310,6 @@ function renderPlaying(){
   advanceRound();return;
  }
  updateNextCountdown();
- const start=Date.parse(room.started_at||0);
- if(start>Date.now()){
-  $('ldd-cloud-round').textContent='Chuẩn bị '+Math.ceil((start-Date.now())/1000)+' giây';
-  $('ldd-cloud-words').replaceChildren();$('ldd-cloud-sentence').textContent='Cả phòng chuẩn bị chọn từ!';return;
- }
  const q=room.word_list[current];if(!q)return;
  $('ldd-cloud-round').textContent='Câu '+(current+1)+'/30';
  $('ldd-cloud-topic-label').textContent=room.topic_title||'';
@@ -339,7 +334,7 @@ function renderPlaying(){
  updateChances();
 }
 async function selectWord(button,value,index){
- if(!room||room.status!=='playing'||pending||index!==nextIndex()||Date.now()<Date.parse(room.started_at||0))return;
+ if(!room||room.status!=='playing'||pending||index!==nextIndex())return;
  if(twoMisses(room)&&wrongCount>=2)return;
  const q=room.word_list[index],id=room.id,strict=twoMisses(room);
  // Old rooms keep their original unlimited-guess 16-choice behaviour.
