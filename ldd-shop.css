@@ -1179,3 +1179,32 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   #tab-cua-hang .ldd-shop-avatar-url-editor-layout { grid-template-columns:1fr; }
   #tab-cua-hang .ldd-shop-avatar-url-preview { width:112px;height:112px; }
 }
+
+/* Admin shop buttons stay static: no hover lift, transition or brightness pulse. */
+#tab-cua-hang .ldd-shop-admin-panel .ldd-shop-btn,
+#tab-cua-hang .ldd-shop-admin-item-controls .ldd-shop-btn,
+#tab-cua-hang .ldd-shop-price-control .ldd-shop-btn,
+#tab-cua-hang .ldd-shop-image-editor-actions .ldd-shop-btn {
+  transition:none!important;
+}
+#tab-cua-hang .ldd-shop-admin-panel .ldd-shop-btn:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-admin-panel .ldd-shop-btn:active,
+#tab-cua-hang .ldd-shop-admin-item-controls .ldd-shop-btn:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-admin-item-controls .ldd-shop-btn:active,
+#tab-cua-hang .ldd-shop-price-control .ldd-shop-btn:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-price-control .ldd-shop-btn:active,
+#tab-cua-hang .ldd-shop-image-editor-actions .ldd-shop-btn:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-image-editor-actions .ldd-shop-btn:active {
+  transform:none!important;
+  filter:none!important;
+}
+#tab-cua-hang .ldd-shop-admin-panel .ldd-shop-btn.subtle:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-admin-item-controls .ldd-shop-btn.subtle:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-price-control .ldd-shop-btn.subtle:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-image-editor-actions .ldd-shop-btn.subtle:hover:not(:disabled) {
+  border-color:var(--border-strong)!important;
+}
+#tab-cua-hang .ldd-shop-admin-panel .ldd-shop-btn.danger:hover:not(:disabled),
+#tab-cua-hang .ldd-shop-admin-item-controls .ldd-shop-btn.danger:hover:not(:disabled) {
+  border-color:#e6a2a8!important;
+}
