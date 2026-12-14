@@ -3596,6 +3596,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (leaderboardEl && leaderboardEl.querySelector('.leaderboard-row')) {
                             await renderDiligenceLeaderboard(leaderboardEl);
                         }
+                        // Refresh the Home Top 10 as soon as the shared avatar mirror is updated.
+                        document.dispatchEvent(new CustomEvent('ldd:today-refresh'));
                     }
                 } catch (leaderboardAvatarError) {
                     console.warn('Lỗi khi đồng bộ ảnh đại diện lên bảng xếp hạng:', leaderboardAvatarError);
