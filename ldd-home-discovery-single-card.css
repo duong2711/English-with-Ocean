@@ -259,3 +259,27 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landsc
     min-height: 184px !important;
   }
 }
+
+
+/* Landscape discovery cards: center the copy as a balanced block below the image. */
+#tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-copy,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-copy {
+  display: grid !important;
+  justify-items: center !important;
+  align-content: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+}
+
+#tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-kind,
+#tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-title,
+#tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-description,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-kind,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-title,
+body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-discovery-open.is-landscape .ldd-home-discovery-description {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  text-align: center !important;
+}
