@@ -92,9 +92,7 @@
     const a = normaliseImageAdjustments(value);
     // This exact style string is shared by the shop demo, equipped avatar,
     // leaderboard avatar and the image-adjustment editor preview.
-    return 'display:block!important;width:100%!important;height:100%!important;' +
-      'max-width:none!important;max-height:none!important;box-sizing:border-box!important;' +
-      'object-fit:' + a.fit + '!important;object-position:center center!important;' +
+    return 'object-fit:' + a.fit + '!important;object-position:center center!important;' +
       'transform-origin:center center!important;' +
       'transform:translate(' + a.x + '%,' + a.y + '%) scale(' + a.scale + ') rotate(' + a.rotation + 'deg)!important;' +
       'filter:brightness(' + a.brightness + '%) contrast(' + a.contrast + '%) saturate(' + a.saturation + '%)!important;';
