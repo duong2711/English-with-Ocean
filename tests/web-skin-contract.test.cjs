@@ -12,6 +12,7 @@ const exam = fs.readFileSync(path.join(root, 'ldd-grade7-book-tests.css'), 'utf8
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const adminEquipMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261215100000_shop_admin_equip_all_catalog_items.sql'), 'utf8');
 
 const skinKeys = [
   'pink-dream',
@@ -339,7 +340,7 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
   assert.ok(index.includes('ldd-shop.css?v=20261214-admin-btn-static1-dk1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261215-shop-delete-owned-ledger1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261215-shop-admin-free-equip1'));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
     'Shop admin must be able to open the URL editor for each animated avatar');
   assert.ok(shop.includes('/rest/v1/rpc/shop_admin_update_avatar_url'),
@@ -464,4 +465,17 @@ test('Lucian full interaction system maps to LDD skins and is loaded after exist
   ]) assert.ok(system.includes(selector), 'Lucian interaction coverage missing: ' + selector);
   assert.doesNotMatch(system, /(^|[;{}]\\s*)(?:display|position|width|height|margin|padding|grid|flex|transform|top|left|right|bottom|z-index)\\s*:/m,
     'Lucian system must not change component geometry or layout');
+});
+
+
+test('shop administrator can equip every catalog item without creating student ownership', () => {
+  assert.ok(shop.includes('const admin = isShopAdmin();'));
+  assert.ok(shop.includes("if (!item || (!admin && !state.owned.has(itemId))) return;"));
+  assert.ok(shop.includes('Trang bị miễn phí'));
+  assert.ok(adminEquipMigration.includes('drop constraint if exists student_shop_equipped_owned_item_fkey'));
+  assert.ok(adminEquipMigration.includes('references public.shop_catalog(item_id)'));
+  assert.ok(adminEquipMigration.includes("v_uid = 'b30200bf-9cb9-4d95-93c7-d710545946cd'::uuid"));
+  assert.ok(adminEquipMigration.includes('or exists ('));
+  assert.ok(adminEquipMigration.includes('public.student_shop_inventory'));
+  assert.ok(adminEquipMigration.includes('delete from public.student_shop_equipped'));
 });
