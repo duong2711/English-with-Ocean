@@ -254,16 +254,13 @@ test('Home discovery keeps a fixed frame and crops every image to fill its viewp
   assert.match(fixedFrameCss, /object-fit: cover !important/);
 });
 
-test('Equipped avatar preserves the full artwork just like its shop preview', () => {
-  assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[^}]*object-fit:\s*contain/);
-  assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
-  assert.match(shop, /image\.style\.setProperty\('object-fit', a\.fit, 'important'\)/);
-  assert.match(shop, /image\.style\.setProperty\('object-position', 'center center', 'important'\)/);
-  assert.match(shop, /function preserveFullAvatarArtwork\(image\)/);
-  assert.match(shop, /image\.classList\.add\('ldd-shop-full-artwork'\)/);
-  assert.match(shop, /safeDiagonal \/ denominator/);
-  assert.match(shop, /preserveFullAvatarArtwork\(overlay\)/);
-  assert.match(shopCss, /\.ldd-shop-avatar-overlay\.ldd-shop-full-artwork[\s\S]*?object-fit:contain!important;[\s\S]*?border-radius:0!important;/);
-  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-avatar-full-image1-dk1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-full-image1'));
+test('Equipped avatar uses a circular cover crop in shop and equipped views', () => {
+  assert.match(shopCss, /\.ldd-shop-avatar-art img\s*\{[^}]*object-fit:\s*cover!important/);
+  assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:cover!important;[\s\S]*?border-radius:50%!important;/);
+  assert.match(shop, /function applyCircularAvatarCrop\(image\)/);
+  assert.match(shop, /image\.style\.setProperty\('object-fit', 'cover', 'important'\)/);
+  assert.match(shop, /applyCircularAvatarCrop\(overlay\)/);
+  assert.doesNotMatch(shop, /preserveFullAvatarArtwork|ldd-shop-full-artwork/);
+  assert.ok(html.includes('ldd-shop.css?v=20261214-shop-avatar-circle-crop1-dk1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261214-shop-avatar-circle-crop1'));
 });
