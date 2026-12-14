@@ -384,7 +384,7 @@
       overlay.style.setProperty('bottom', 'auto', 'important');
       overlay.style.setProperty('translate', '0 -50%', 'important');
     }
-    overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\\/+/, '');
+    overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
     overlay.onerror = function () {
       overlay.remove();
       if (baseImage) baseImage.style.visibility = '';
