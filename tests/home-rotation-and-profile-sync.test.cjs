@@ -125,7 +125,7 @@ test('Home leaderboard presents ranks 1–3 on a 2–1–3 podium and keeps rank
 
 test('Home leaderboard shows a default LDD avatar when a learner has no uploaded or equipped avatar', () => {
   const rankStart = today.indexOf('function makeRankEntry(');
-  const rankEnd = today.indexOf('function renderRank(host, rows)', rankStart);
+  const rankEnd = today.indexOf('function applyLeaderboardCosmetics', rankStart);
   const rankRenderer = today.slice(rankStart, rankEnd);
   assert.ok(rankRenderer.includes("const defaultAvatarUrl = 'assets/shop/avatars/avatar-study.svg'"));
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
