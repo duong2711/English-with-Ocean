@@ -190,7 +190,10 @@ test('Home discovery renders one visible card per category and advances one reco
   assert.doesNotMatch(discoveryCss, /grid-template-rows:repeat\(2/);
 });
 
-test('Home discovery chooses image layout from the intrinsic orientation and fills the thumbnail frame', () => {
+test('Home discovery keeps film thumbnails landscape from first render and fills the thumbnail frame', () => {
+  assert.match(today, /const isLandscapeCard = kind === 'video'/);
+  assert.match(today, /open\.classList\.add\(isLandscapeCard \? 'is-landscape' : 'is-portrait'\)/);
+  assert.match(today, /kind === 'video' \|\| image\.naturalWidth > image\.naturalHeight/);
   assert.match(today, /image\.naturalWidth > image\.naturalHeight/);
   assert.match(today, /open\.classList\.toggle\('is-landscape', landscape\)/);
   assert.match(discoveryCss, /\.ldd-home-discovery-open\.is-landscape[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
