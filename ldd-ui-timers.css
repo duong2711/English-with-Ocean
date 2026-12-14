@@ -1002,3 +1002,118 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-leaderboard {
         margin-bottom:-9px;
     }
 }
+
+
+/* ===== Diligence podium: original compact medals + blurred matching avatar backdrops ===== */
+#tab-trang-chu .ldd-home-rank-podium-place {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    gap: 5px;
+    padding: 9px 5px 13px;
+    background: rgba(255,255,255,.12) !important;
+}
+#tab-trang-chu .ldd-home-rank-podium-place.rank-1 {
+    min-height: 226px;
+    color: #684300 !important;
+    border-color: rgba(232,189,75,.9) !important;
+    --podium-glass: rgba(255,248,220,.50);
+}
+#tab-trang-chu .ldd-home-rank-podium-place.rank-2 {
+    min-height: 198px;
+    color: #33465f !important;
+    border-color: rgba(183,199,220,.95) !important;
+    --podium-glass: rgba(244,249,255,.52);
+}
+#tab-trang-chu .ldd-home-rank-podium-place.rank-3 {
+    min-height: 188px;
+    color: #754024 !important;
+    border-color: rgba(233,177,140,.95) !important;
+    --podium-glass: rgba(255,244,235,.52);
+}
+#tab-trang-chu .ldd-home-rank-podium-backdrop {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: rgba(255,255,255,.32);
+    pointer-events: none;
+}
+#tab-trang-chu .ldd-home-rank-podium-backdrop img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    transform: scale(1.14);
+    filter: blur(8px) saturate(.86);
+    opacity: .82;
+}
+#tab-trang-chu .ldd-home-rank-podium-backdrop::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(160deg, rgba(255,255,255,.40), var(--podium-glass, rgba(255,255,255,.52)));
+}
+#tab-trang-chu .ldd-home-rank-podium-backdrop.is-unavailable {
+    display: none;
+}
+#tab-trang-chu .ldd-home-rank-podium-medal {
+    position: relative;
+    isolation: auto;
+    display: grid;
+    width: auto;
+    height: auto;
+    min-height: 27px;
+    flex: 0 0 auto;
+    place-items: center;
+    margin: 0 auto 1px;
+    font-size: 1.28rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 2px rgba(80,60,20,.17));
+}
+#tab-trang-chu .ldd-home-rank-podium-medal::before,
+#tab-trang-chu .ldd-home-rank-podium-medal::after {
+    display: none !important;
+    content: none !important;
+}
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-avatar,
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-name,
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-score {
+    position: relative;
+    z-index: 1;
+}
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-avatar {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+}
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain !important;
+    object-position: center center !important;
+}
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-name,
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-score {
+    text-shadow: 0 1px 3px rgba(255,255,255,.82);
+}
+@media (max-width: 520px) {
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-1 { min-height: 214px; }
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-2 { min-height: 190px; }
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-3 { min-height: 180px; }
+    #tab-trang-chu .ldd-home-rank-podium-medal { font-size: 1.18rem; }
+}
+@media (max-width: 360px) {
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-1 .ldd-home-rank-avatar {
+        width: 70px; height: 70px; flex-basis: 70px;
+    }
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-2 .ldd-home-rank-avatar {
+        width: 62px; height: 62px; flex-basis: 62px;
+    }
+    #tab-trang-chu .ldd-home-rank-podium-place.rank-3 .ldd-home-rank-avatar {
+        width: 58px; height: 58px; flex-basis: 58px;
+    }
+}

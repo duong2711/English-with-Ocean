@@ -1723,14 +1723,36 @@
         const profileAvatarUrl = String(row.avatar_url || '').trim();
         const defaultAvatarUrl = 'assets/shop/avatars/avatar-study.svg';
         const img = document.createElement('img');
+        const podiumBackdrop = podiumEntry ? document.createElement('span') : null;
+        let podiumBackdropImage = null;
+        if (podiumBackdrop) {
+            podiumBackdrop.className = 'ldd-home-rank-podium-backdrop';
+            podiumBackdrop.setAttribute('aria-hidden', 'true');
+            podiumBackdropImage = document.createElement('img');
+            podiumBackdropImage.alt = '';
+            podiumBackdropImage.loading = 'lazy';
+            podiumBackdropImage.decoding = 'async';
+            podiumBackdropImage.onerror = function () {
+                const baseAvatarImage = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
+                const baseSource = baseAvatarImage && (baseAvatarImage.currentSrc || baseAvatarImage.src);
+                if (baseSource && podiumBackdropImage.src !== baseSource) {
+                    podiumBackdropImage.src = baseSource;
+                    return;
+                }
+                podiumBackdrop.classList.add('is-unavailable');
+            };
+            podiumBackdrop.appendChild(podiumBackdropImage);
+        }
         let usingDefaultAvatar = !profileAvatarUrl;
         img.className = usingDefaultAvatar ? 'ldd-home-rank-avatar-default' : 'ldd-home-rank-avatar-image';
         img.src = profileAvatarUrl || defaultAvatarUrl;
+        if (podiumBackdropImage) podiumBackdropImage.src = img.src;
         img.alt = '';
         img.loading = 'lazy';
         img.onerror = function () {
             if (usingDefaultAvatar) {
                 img.remove();
+                if (podiumBackdrop) podiumBackdrop.classList.add('is-unavailable');
                 fallback.hidden = false;
                 return;
             }
@@ -1738,6 +1760,10 @@
             img.classList.remove('ldd-home-rank-avatar-image');
             img.classList.add('ldd-home-rank-avatar-default');
             img.src = defaultAvatarUrl;
+            if (podiumBackdropImage) {
+                podiumBackdrop.classList.remove('is-unavailable');
+                podiumBackdropImage.src = defaultAvatarUrl;
+            }
         };
         avatar.insertBefore(img, fallback);
         fallback.hidden = true;
@@ -1752,62 +1778,14 @@
         if (podiumEntry) {
             const medal = document.createElement('span');
             medal.className = 'ldd-home-rank-podium-medal rank-' + rank;
+            medal.textContent = ['🥇', '🥈', '🥉'][rank - 1] || String(rank);
             medal.setAttribute('aria-label', 'Huy chương hạng ' + rank);
 
-            const shield = document.createElement('span');
-            shield.className = 'ldd-home-rank-podium-medal-shield';
-            const shieldFace = document.createElement('span');
-            shieldFace.className = 'ldd-home-rank-podium-medal-shield-face';
-            shield.appendChild(shieldFace);
-
-            const emblem = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            emblem.setAttribute('viewBox', '0 0 100 90');
-            emblem.setAttribute('aria-hidden', 'true');
-            emblem.classList.add('ldd-home-rank-podium-medal-mark');
-
-            if (rank === 3) {
-                const diamond = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                diamond.setAttribute('d', 'M50 10 L88 34 L50 82 L12 34 Z');
-                diamond.setAttribute('class', 'ldd-medal-diamond');
-                emblem.appendChild(diamond);
-                const diamondShine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                diamondShine.setAttribute('d', 'M50 10 L50 82 L12 34 Z');
-                diamondShine.setAttribute('class', 'ldd-medal-diamond-shine');
-                emblem.appendChild(diamondShine);
-            } else {
-                const crown = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                crown.setAttribute('d', 'M12 27 L30 42 L50 9 L70 42 L88 27 L79 72 L21 72 Z');
-                crown.setAttribute('class', 'ldd-medal-crown');
-                emblem.appendChild(crown);
-                const crownBand = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                crownBand.setAttribute('d', 'M21 60 H79 L76 72 H24 Z');
-                crownBand.setAttribute('class', 'ldd-medal-crown-band');
-                emblem.appendChild(crownBand);
-                [12, 50, 88].forEach(function (x) {
-                    const jewel = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                    jewel.setAttribute('cx', String(x));
-                    jewel.setAttribute('cy', x === 50 ? '9' : '27');
-                    jewel.setAttribute('r', '7');
-                    jewel.setAttribute('class', 'ldd-medal-crown-jewel');
-                    emblem.appendChild(jewel);
-                });
-            }
-
-            const ribbon = document.createElement('span');
-            ribbon.className = 'ldd-home-rank-podium-medal-ribbon';
-            const medalRank = document.createElement('span');
-            medalRank.className = 'ldd-home-rank-podium-medal-rank';
-            medalRank.textContent = rank === 1 ? 'VÔ ĐỊCH' : (rank === 2 ? 'Á QUÂN' : 'HẠNG BA');
-            ribbon.appendChild(medalRank);
-
-            medal.appendChild(shield);
-            medal.appendChild(emblem);
-            medal.appendChild(ribbon);
+            if (podiumBackdrop) item.appendChild(podiumBackdrop);
             item.appendChild(medal);
             item.appendChild(avatar);
             item.appendChild(nameNode);
-            item.appendChild(score);
-        } else {
+            item.appendChild(score);        } else {
             const pos = document.createElement('span');
             pos.className = 'ldd-home-rank-pos';
             pos.textContent = String(rank);
@@ -1866,7 +1844,22 @@
     function applyLeaderboardCosmetics(host, rows) {
         const shop = window.LDDRewardShop;
         if (!shop || typeof shop.applyLeaderboardLooks !== 'function') return;
-        shop.applyLeaderboardLooks(host, rows);
+        Promise.resolve(shop.applyLeaderboardLooks(host, rows)).then(function () {
+            if (!host || !host.isConnected) return;
+            host.querySelectorAll('.ldd-home-rank-podium-place').forEach(function (row) {
+                const avatar = row.querySelector('.ldd-home-rank-avatar');
+                const backdropImage = row.querySelector('.ldd-home-rank-podium-backdrop img');
+                if (!avatar || !backdropImage) return;
+                const equippedAvatar = avatar.querySelector('.ldd-shop-board-avatar-overlay');
+                const baseAvatar = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
+                const sourceImage = equippedAvatar || baseAvatar;
+                const source = sourceImage && (sourceImage.currentSrc || sourceImage.src);
+                if (!source || backdropImage.src === source) return;
+                const backdrop = row.querySelector('.ldd-home-rank-podium-backdrop');
+                if (backdrop) backdrop.classList.remove('is-unavailable');
+                backdropImage.src = source;
+            });
+        }).catch(function () {});
     }
 
     function refreshAllLeaderboardCosmetics() {
