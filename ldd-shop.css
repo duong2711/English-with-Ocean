@@ -472,7 +472,12 @@
   overflow:hidden;
 }
 #tab-cua-hang .ldd-shop-avatar-art img {
-  width:100%;height:100%;object-fit:contain;display:block;
+  display:block!important;
+  width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;
+  box-sizing:border-box!important;
+  object-fit:contain!important;object-position:center center!important;
+  border-radius:inherit!important;
 }
 #tab-cua-hang .ldd-shop-frame-art {
   width:100%;
