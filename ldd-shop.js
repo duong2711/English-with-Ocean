@@ -386,17 +386,9 @@
     }
     const url = item.asset_url || '';
     applyImageAdjustments(overlay, item);
-    // The shop card preview renders this artwork at its native portrait ratio.
-    // Keep the profile host's existing circle and size, but do not force the GIF
-    // into a square; fill its width and center the natural-height image vertically.
-    if (host.matches && host.matches('#profile-modal .profile-avatar-preview')) {
-      overlay.style.setProperty('height', 'auto', 'important');
-      overlay.style.setProperty('top', '50%', 'important');
-      overlay.style.setProperty('left', '0', 'important');
-      overlay.style.setProperty('right', 'auto', 'important');
-      overlay.style.setProperty('bottom', 'auto', 'important');
-      overlay.style.setProperty('translate', '0 -50%', 'important');
-    }
+    // Use the same square contain/center positioning as the reward-shop sample.
+    // Do not apply a profile-only natural-height override: it enlarges portrait
+    // artwork and makes its visible crop differ from the shop and leaderboard.
     overlay.src = url.startsWith('http') ? url : '/' + url.replace(/^\/+/, '');
     overlay.onerror = function () {
       overlay.remove();
