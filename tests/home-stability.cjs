@@ -54,3 +54,24 @@ Promise.resolve().then(()=>{
  const filter=d.createElement('select');filter.dataset.gradeFilter='';d.body.append(filter);
  return Promise.resolve();
 }).then(()=>{assert.equal(scheduled,1,'New grade controls still receive defaults');console.log('PASS: stable rows/focus, unchanged tasks/rank, expiry, removal, empty state, scoped observer');dom.window.close();}).catch(e=>{console.error(e);dom.window.close();process.exitCode=1;});
+
+
+const rankHost = d.getElementById('ldd-home-leaderboard');
+const sampleTopTen = Array.from({length: 10}, (_, i) => ({
+  user_id: 'student-' + (i + 1),
+  display_name: ['Thiện Nhân', 'I am a KING', 'Đại Dương', 'Hoàng Minh', 'Quốc Thịnh', 'Yến Vy', 'Học viên 7', 'Học viên 8', 'Học viên 9', 'Học viên 10'][i],
+  diligence_score: [4067, 2180, 624, 330, 100, 11, 9, 8, 7, 6][i],
+  avatar_url: null
+}));
+w.todayTest.renderLive({...state, rank: sampleTopTen});
+const podium = rankHost.querySelector('.ldd-home-rank-podium');
+assert.ok(podium, 'Top 3 must render in a dedicated podium');
+assert.deepEqual(Array.from(podium.children, row => row.dataset.rank), ['2', '1', '3'],
+  'The podium visual order must be second, first, third');
+assert.deepEqual(Array.from(podium.children, row => row.querySelector('.ldd-home-rank-name').textContent),
+  ['I am a KING', 'Thiện Nhân', 'Đại Dương']);
+assert.deepEqual(Array.from(rankHost.querySelectorAll('.ldd-home-rank-list-row'), row => row.dataset.rank),
+  ['4', '5', '6', '7', '8', '9', '10'],
+  'Places four through ten must remain regular list rows');
+assert.match(rankHost.textContent, /4067 điểm/);
+assert.match(rankHost.textContent, /330 điểm/);
