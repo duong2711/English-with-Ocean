@@ -1751,18 +1751,20 @@
 
         if (podiumEntry) {
             const medal = document.createElement('span');
-            medal.className = 'ldd-home-rank-podium-medal';
-            medal.textContent = ['🥇', '🥈', '🥉'][rank - 1] || String(rank);
-            const base = document.createElement('div');
-            base.className = 'ldd-home-rank-podium-base';
-            const baseRank = document.createElement('span');
-            baseRank.textContent = String(rank);
-            base.appendChild(baseRank);
+            medal.className = 'ldd-home-rank-podium-medal rank-' + rank;
+            medal.setAttribute('aria-label', 'Huy chương hạng ' + rank);
+            const medalMark = document.createElement('span');
+            medalMark.className = 'ldd-home-rank-podium-medal-mark';
+            medalMark.textContent = '★';
+            const medalRank = document.createElement('span');
+            medalRank.className = 'ldd-home-rank-podium-medal-rank';
+            medalRank.textContent = String(rank);
+            medal.appendChild(medalMark);
+            medal.appendChild(medalRank);
             item.appendChild(medal);
             item.appendChild(avatar);
             item.appendChild(nameNode);
             item.appendChild(score);
-            item.appendChild(base);
         } else {
             const pos = document.createElement('span');
             pos.className = 'ldd-home-rank-pos';
