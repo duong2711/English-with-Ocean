@@ -89,5 +89,5 @@ test('homepage discovery game thumbnails crop embedded side whitespace without r
   assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game\s*\{[^}]*overflow:hidden!important/s);
   assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game img\s*\{[^}]*transform:scale\(1\.25\)!important/s);
   assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game img\s*\{[^}]*object-fit:cover!important/s);
-  assert.match(loader, /ldd-colorful-cards\.css\?v=20261214-game-covers-discovery-zoom1/);
+  assert.match(loader, /ldd-colorful-cards\.css\?v=20261214-game-covers-fullbleed1/);
 });
