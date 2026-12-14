@@ -112,11 +112,11 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-aspect-layout2/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-aspect-layout3/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-aspect-layout2/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-aspect-layout2/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261214-discovery-aspect-layout3/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-aspect-layout3/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-aspect-layout2/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261214-discovery-aspect-layout3/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -159,4 +159,11 @@ test('Home discovery chooses image layout from the intrinsic orientation and fil
   assert.match(discoveryCss, /\.ldd-home-discovery-open\.is-landscape[\s\S]*?grid-template-columns: minmax\(0, 1fr\) !important/);
   assert.match(discoveryCss, /object-fit: cover !important/);
   assert.match(discoveryCss, /\.ldd-home-discovery-card\.is-landscape[\s\S]*?min-height: 184px !important/);
+});
+
+test('Landscape discovery copy is centered inline after the image orientation is detected', () => {
+  assert.match(today, /alignLandscapeCopy = function\s*\(\)/);
+  assert.match(today, /copy\.style\.setProperty\('text-align', 'center', 'important'\)/);
+  assert.match(today, /node\.style\.setProperty\('text-align', 'center', 'important'\)/);
+  assert.match(today, /if \(landscape\) alignLandscapeCopy\(\)/);
 });
