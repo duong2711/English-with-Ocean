@@ -14,6 +14,8 @@
   const AUTH_KEY = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
   const TAB_ID = 'tab-cua-hang';
   const SHOP_ADMIN_UID = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
+  const SHOP_CATALOG_BATCH_SIZE = 1000;
+  const SHOP_PAGE_SIZE = 36;
 
   const state = {
     catalog: [],
@@ -23,6 +25,7 @@
     earned: 0,
     spent: 0,
     category: 'all',
+    page: 1,
     loading: false,
     loadedUser: null,
     previewSkin: null,
@@ -103,11 +106,39 @@
     if (!safeUrl) return '';
     const cls = escapeHtml(className || '');
     if (isVideoAssetUrl(safeUrl)) {
-      return '<video class="' + cls + '" src="' + escapeHtml(safeUrl) +
-        '" autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>';
+      // Store previews are loaded only near the viewport. Equipped nameplates
+      // still use createShopAssetNode() and remain animated immediately.
+      return '<video class="' + cls + '" data-shop-video-src="' + escapeHtml(safeUrl) +
+        '" autoplay loop muted playsinline preload="none" aria-hidden="true"></video>';
     }
     return '<img class="' + cls + '" src="' + escapeHtml(safeUrl) +
       '" alt="' + escapeHtml(alt || '') + '" loading="lazy" decoding="async">';
+  }
+
+  let shopVideoObserver = null;
+
+  function observeShopPreviewVideos(root) {
+    if (!root) return;
+    if (shopVideoObserver) shopVideoObserver.disconnect();
+    const videos = Array.from(root.querySelectorAll('video[data-shop-video-src]'));
+    if (!videos.length) return;
+    const activate = function (video) {
+      const url = video.getAttribute('data-shop-video-src');
+      if (url && !video.getAttribute('src')) video.setAttribute('src', url);
+      const playback = video.play();
+      if (playback && playback.catch) playback.catch(function () {});
+    };
+    if (!('IntersectionObserver' in window)) {
+      videos.forEach(activate);
+      return;
+    }
+    shopVideoObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) activate(entry.target);
+        else entry.target.pause();
+      });
+    }, { rootMargin: '120px 0px' });
+    videos.forEach(function (video) { shopVideoObserver.observe(video); });
   }
 
   function createShopAssetNode(url, className) {
@@ -229,8 +260,17 @@
   }
 
   async function getCatalog() {
-    const data = await api('/rest/v1/shop_catalog?select=*&order=sort_order.asc', {method:'GET'});
-    return Array.isArray(data) ? data : [];
+    const all = [];
+    for (let offset = 0; ; offset += SHOP_CATALOG_BATCH_SIZE) {
+      const data = await api(
+        '/rest/v1/shop_catalog?select=*&order=sort_order.asc&limit=' + SHOP_CATALOG_BATCH_SIZE + '&offset=' + offset,
+        { method: 'GET' }
+      );
+      if (!Array.isArray(data) || !data.length) break;
+      all.push.apply(all, data);
+      if (data.length < SHOP_CATALOG_BATCH_SIZE) break;
+    }
+    return all;
   }
 
   async function getState() {
@@ -735,6 +775,7 @@
         '</div>' +
         '<div class="ldd-shop-error" id="ldd-shop-error" hidden></div>' +
         '<div class="ldd-shop-grid" id="ldd-shop-grid"><div class="ldd-shop-loading">Đang tải cửa hàng…</div></div>' +
+        '<nav class="ldd-shop-pagination" id="ldd-shop-pagination" aria-label="Phân trang cửa hàng" hidden></nav>' +
         '<div class="ldd-shop-toast" id="ldd-shop-toast" role="status" aria-live="polite" hidden></div>' +
       '</div>';
     inside.appendChild(tab);
@@ -743,7 +784,19 @@
       const category = event.target.closest('[data-category]');
       if (category) {
         state.category = category.dataset.category;
+        state.page = 1;
         render();
+        return;
+      }
+      const pageButton = event.target.closest('[data-shop-page]');
+      if (pageButton) {
+        const totalPages = Number(pageButton.dataset.totalPages) || 1;
+        state.page = pageButton.dataset.shopPage === 'previous'
+          ? Math.max(1, state.page - 1)
+          : Math.min(totalPages, state.page + 1);
+        render();
+        const grid = $('ldd-shop-grid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       const action = event.target.closest('[data-shop-action]');
@@ -1138,23 +1191,43 @@
       items = items.filter(item => item.category === state.category);
     }
 
+    const totalItems = items.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / SHOP_PAGE_SIZE));
+    state.page = Math.max(1, Math.min(totalPages, Number(state.page) || 1));
+
     const count = $('ldd-shop-count');
     if (count) {
       const totalOwned = state.owned.size;
       count.textContent = state.category === 'inventory'
         ? totalOwned + ' vật phẩm trong kho'
         : (state.category === 'hidden'
-          ? items.length + ' vật phẩm đang ẩn'
-          : items.length + ' vật phẩm đang mở bán');
+          ? totalItems + ' vật phẩm đang ẩn'
+          : totalItems + ' vật phẩm đang mở bán');
     }
 
-    if (!items.length) {
-      const text = state.category === 'inventory' ? 'Bạn chưa sở hữu vật phẩm nào.' :
+    const pagination = $('ldd-shop-pagination');
+    if (pagination) {
+      pagination.hidden = totalPages <= 1;
+      pagination.innerHTML = totalPages <= 1 ? '' :
+        '<button type="button" class="ldd-shop-page-btn" data-shop-page="previous" data-total-pages="' + totalPages + '"' +
+          (state.page <= 1 ? ' disabled' : '') + '>‹ Trước</button>' +
+        '<span class="ldd-shop-page-label">Trang ' + state.page.toLocaleString('vi-VN') + ' / ' + totalPages.toLocaleString('vi-VN') + '</span>' +
+        '<button type="button" class="ldd-shop-page-btn" data-shop-page="next" data-total-pages="' + totalPages + '"' +
+          (state.page >= totalPages ? ' disabled' : '') + '>Tiếp ›</button>';
+    }
+
+    if (!totalItems) {
+      const emptyText = state.category === 'inventory' ? 'Bạn chưa sở hữu vật phẩm nào.' :
         (state.category === 'hidden' ? 'Không có vật phẩm nào đang ẩn.' : 'Danh mục này chưa có vật phẩm.');
-      grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">🎒</span><strong>Chưa có vật phẩm</strong><p>' + text + '</p></div>';
+      grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">🎒</span><strong>Chưa có vật phẩm</strong><p>' + emptyText + '</p></div>';
+      observeShopPreviewVideos(grid);
       return;
     }
-    grid.innerHTML = items.map(makeCard).join('');
+
+    const start = (state.page - 1) * SHOP_PAGE_SIZE;
+    const visibleItems = items.slice(start, start + SHOP_PAGE_SIZE);
+    grid.innerHTML = visibleItems.map(makeCard).join('');
+    observeShopPreviewVideos(grid);
     updatePreviewNotice();
   }
 
