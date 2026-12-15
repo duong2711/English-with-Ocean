@@ -693,13 +693,17 @@
       'ldd-shop-name-frame-golden-laurel',
       'ldd-shop-name-frame-rainbow-spark'
     ];
-    // Apply the frame to the clickable account control only. Do not wrap
-    // #account-area, because that container also owns the dropdown/menu.
-    const buttons = [$('account-trigger'), $('account-burger')].filter(Boolean);
-    buttons.forEach(function (button) {
-      button.classList.remove.apply(button.classList, classes);
+    // Apply the account frame to the header trigger, mobile menu trigger,
+    // and the identity row inside the opened account dropdown.
+    const hosts = [
+      $('account-trigger'),
+      $('account-burger'),
+      document.querySelector('#account-menu .account-menu-identity')
+    ].filter(Boolean);
+    hosts.forEach(function (host) {
+      host.classList.remove.apply(host.classList, classes);
       if (item && item.frame_key && classes.includes('ldd-shop-name-frame-' + item.frame_key)) {
-        button.classList.add('ldd-shop-name-frame-' + item.frame_key);
+        host.classList.add('ldd-shop-name-frame-' + item.frame_key);
       }
     });
 
