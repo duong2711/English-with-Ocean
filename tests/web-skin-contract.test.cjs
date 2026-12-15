@@ -341,7 +341,7 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
   assert.ok(index.includes('ldd-shop.css?v=20261215-avatar-render-unified-v3'));
   assert.ok(index.includes('ldd-shop.js?v=20261215-top5-account-frame2'));
-  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261215-top5-account-frame3'));
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261215-shop-press-scale-off1'));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
     'Shop admin must be able to open the URL editor for each animated avatar');
   assert.ok(shop.includes('/rest/v1/rpc/shop_admin_update_avatar_url'),
