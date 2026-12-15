@@ -23584,16 +23584,41 @@ function toggleCompletion(symbolElement) {
         clearTimeout(answerSaveTimer);
         const { correct, total } = gradeWholeTest(currentTest, currentAnswers);
         try {
-            const { data, error } = await sb.from('custom_test_submissions').update({
+            const submissionUpdate = {
                 answers: currentAnswers,
                 violation_count: violationCount,
                 status: 'submitted',
                 submitted_at: new Date().toISOString(),
                 score_correct: correct,
                 score_total: total
-            }).eq('id', currentSubmission.id).select().single();
+            };
+            // A teacher may reset an attempt while the learner still has the exam open.
+            // PATCH without a returned row looks successful (204), but select().single()
+            // then fails with PGRST116. Check for a row explicitly and restore it by the
+            // table's unique (test_id, student_email) key so the current answers are kept.
+            const { data, error } = await sb.from('custom_test_submissions')
+                .update(submissionUpdate)
+                .eq('id', currentSubmission.id)
+                .select()
+                .maybeSingle();
             if (error) throw error;
-            currentSubmission = data;
+            if (data) {
+                currentSubmission = data;
+            } else {
+                const restorePayload = Object.assign({}, submissionUpdate, {
+                    test_id: currentTest.id,
+                    student_email: currentEmail,
+                    started_at: currentSubmission.started_at || new Date().toISOString(),
+                    attempt_number: Number(currentSubmission.attempt_number) || 1
+                });
+                const { data: restored, error: restoreError } = await sb
+                    .from('custom_test_submissions')
+                    .upsert(restorePayload, { onConflict: 'test_id,student_email' })
+                    .select()
+                    .single();
+                if (restoreError) throw restoreError;
+                currentSubmission = restored;
+            }
         } catch (err) {
             if (!auto) { alert('Nộp bài thất bại: ' + err.message); return; }
         }
