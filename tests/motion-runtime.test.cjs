@@ -122,8 +122,8 @@ test('home-side, today shell and live cards do not receive hover zoom', () => {
 
 test('the HTML entry point cache-busts the UI loader after hover fixes', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261215-top5-account-frame3'));
-  assert.ok(loader.includes('ldd-motion-pilot.css?v=20261213-pilot7-home-hover-lock1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261215-shop-press-scale-off1'));
+  assert.ok(loader.includes('ldd-motion-pilot.css?v=20261215-shop-press-scale-off1'));
 });
 
 test('large personal vocabulary lists are not individually animated or hover-bound', () => {
