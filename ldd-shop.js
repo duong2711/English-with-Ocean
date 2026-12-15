@@ -994,8 +994,11 @@
     const host = card && card.querySelector('[data-asset-url-preview]');
     if (!item || !host) return;
     let url;
-    try { url = normaliseCosmeticAssetUrl(control.value, item.category); }
-    catch (_) { return; }
+    try {
+      url = item.category === 'animated_avatar'
+        ? normaliseAvatarAssetUrl(control.value)
+        : normaliseCosmeticAssetUrl(control.value, item.category);
+    } catch (_) { return; }
 
     const wantsVideo = isVideoAssetUrl(url);
     let media = host.querySelector('img,video');
