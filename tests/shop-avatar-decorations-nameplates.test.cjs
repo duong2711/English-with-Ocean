@@ -73,6 +73,10 @@ test('Equipped Avatar Decorations and Nameplates also render on every diligence 
   assert.match(shopCss, /\.ldd-home-rank-row\.ldd-home-rank-list-row > \.ldd-shop-board-nameplate-bg/);
   assert.match(shopCss, /\.ldd-home-rank-row\.ldd-home-rank-list-row\.ldd-shop-board-nameplate-active::after/);
   assert.doesNotMatch(shop, /name\.parentNode\.insertBefore\(host, name\)/);
+  assert.match(shopCss, /#profile-modal \.leaderboard-row\.ldd-shop-board-nameplate-active\s*\{[^}]*position:relative!important;[^}]*isolation:isolate!important;[^}]*overflow:hidden!important;/s);
+  assert.match(shopCss, /#profile-modal \.leaderboard-row > \.ldd-shop-board-nameplate-bg\s*\{[^}]*position:absolute!important;[^}]*inset:0!important;[^}]*object-fit:cover!important;/s);
+  assert.match(shopCss, /#profile-modal \.leaderboard-row\.ldd-shop-board-nameplate-active::after/);
+  assert.match(shopCss, /#profile-modal \.leaderboard-row\.ldd-shop-board-nameplate-active > :not\(\.ldd-shop-board-nameplate-bg\)/);
 });
 
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
