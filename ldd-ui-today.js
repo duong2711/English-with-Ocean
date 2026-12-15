@@ -1701,13 +1701,12 @@
     }
     function pad(n) { return String(n).padStart(2, '0'); }
 
-    function makeRankEntry(row, rank, me, podiumEntry) {
+    function makeRankEntry(row, rank, me) {
         const userIdValue = String(row.user_id || '');
         const name = String(row.display_name || 'Học viên');
         const isMe = me && userIdValue === String(me);
-        const item = document.createElement(podiumEntry ? 'article' : 'div');
-        item.className = 'ldd-home-rank-row' +
-            (podiumEntry ? ' ldd-home-rank-podium-place rank-' + rank : ' ldd-home-rank-list-row') +
+        const item = document.createElement('div');
+        item.className = 'ldd-home-rank-row ldd-home-rank-list-row' +
             (isMe ? ' is-me' : '');
         item.dataset.userId = userIdValue;
         item.dataset.rank = String(rank);
@@ -1723,36 +1722,14 @@
         const profileAvatarUrl = String(row.avatar_url || '').trim();
         const defaultAvatarUrl = 'assets/shop/avatars/avatar-study.svg';
         const img = document.createElement('img');
-        const podiumBackdrop = podiumEntry ? document.createElement('span') : null;
-        let podiumBackdropImage = null;
-        if (podiumBackdrop) {
-            podiumBackdrop.className = 'ldd-home-rank-podium-backdrop';
-            podiumBackdrop.setAttribute('aria-hidden', 'true');
-            podiumBackdropImage = document.createElement('img');
-            podiumBackdropImage.alt = '';
-            podiumBackdropImage.loading = 'lazy';
-            podiumBackdropImage.decoding = 'async';
-            podiumBackdropImage.onerror = function () {
-                const baseAvatarImage = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
-                const baseSource = baseAvatarImage && (baseAvatarImage.currentSrc || baseAvatarImage.src);
-                if (baseSource && podiumBackdropImage.src !== baseSource) {
-                    podiumBackdropImage.src = baseSource;
-                    return;
-                }
-                podiumBackdrop.classList.add('is-unavailable');
-            };
-            podiumBackdrop.appendChild(podiumBackdropImage);
-        }
         let usingDefaultAvatar = !profileAvatarUrl;
         img.className = usingDefaultAvatar ? 'ldd-home-rank-avatar-default' : 'ldd-home-rank-avatar-image';
         img.src = profileAvatarUrl || defaultAvatarUrl;
-        if (podiumBackdropImage) podiumBackdropImage.src = img.src;
         img.alt = '';
         img.loading = 'lazy';
         img.onerror = function () {
             if (usingDefaultAvatar) {
                 img.remove();
-                if (podiumBackdrop) podiumBackdrop.classList.add('is-unavailable');
                 fallback.hidden = false;
                 return;
             }
@@ -1760,43 +1737,28 @@
             img.classList.remove('ldd-home-rank-avatar-image');
             img.classList.add('ldd-home-rank-avatar-default');
             img.src = defaultAvatarUrl;
-            if (podiumBackdropImage) {
-                podiumBackdrop.classList.remove('is-unavailable');
-                podiumBackdropImage.src = defaultAvatarUrl;
-            }
         };
         avatar.insertBefore(img, fallback);
         fallback.hidden = true;
 
+        const pos = document.createElement('span');
+        pos.className = 'ldd-home-rank-pos';
+        pos.textContent = String(rank);
+
         const nameNode = document.createElement('span');
         nameNode.className = 'ldd-home-rank-name';
         nameNode.textContent = name + (isMe ? ' (Bạn)' : '');
+
         const score = document.createElement('strong');
         score.className = 'ldd-home-rank-score';
         score.textContent = Math.round(Number(row.diligence_score || 0)) + ' điểm';
 
-        if (podiumEntry) {
-            const medal = document.createElement('span');
-            medal.className = 'ldd-home-rank-podium-medal rank-' + rank;
-            medal.textContent = ['🥇', '🥈', '🥉'][rank - 1] || String(rank);
-            medal.setAttribute('aria-label', 'Huy chương hạng ' + rank);
+        const profile = document.createElement('div');
+        profile.className = 'ldd-home-rank-profile';
+        profile.appendChild(avatar);
+        profile.appendChild(nameNode);
 
-            if (podiumBackdrop) item.appendChild(podiumBackdrop);
-            item.appendChild(medal);
-            item.appendChild(avatar);
-            item.appendChild(nameNode);
-            item.appendChild(score);        } else {
-            const pos = document.createElement('span');
-            pos.className = 'ldd-home-rank-pos';
-            pos.textContent = String(rank);
-            const profile = document.createElement('div');
-            profile.className = 'ldd-home-rank-profile';
-            profile.appendChild(avatar);
-            profile.appendChild(nameNode);
-            item.appendChild(pos);
-            item.appendChild(profile);
-            item.appendChild(score);
-        }
+        item.append(pos, profile, score);
         return item;
     }
 
@@ -1814,29 +1776,13 @@
         }
 
         const me = userId();
-        const podium = document.createElement('div');
-        podium.className = 'ldd-home-rank-podium';
-        podium.setAttribute('aria-label', 'Bục vinh danh ba học viên dẫn đầu');
-
-        // The visual order is 2nd – 1st – 3rd, with first place raised in the center.
-        [
-            { row: rankRows[1], rank: 2 },
-            { row: rankRows[0], rank: 1 },
-            { row: rankRows[2], rank: 3 }
-        ].forEach(function (entry) {
-            if (entry.row) podium.appendChild(makeRankEntry(entry.row, entry.rank, me, true));
+        const list = document.createElement('div');
+        list.className = 'ldd-home-rank-list';
+        list.setAttribute('aria-label', 'Bảng xếp hạng chăm chỉ Top 5');
+        rankRows.forEach(function (row, index) {
+            list.appendChild(makeRankEntry(row, index + 1, me));
         });
-        host.appendChild(podium);
-
-        const remaining = rankRows.slice(3);
-        if (remaining.length) {
-            const list = document.createElement('div');
-            list.className = 'ldd-home-rank-list';
-            remaining.forEach(function (row, index) {
-                list.appendChild(makeRankEntry(row, index + 4, me, false));
-            });
-            host.appendChild(list);
-        }
+        host.appendChild(list);
 
         applyLeaderboardCosmetics(host, host._lddRankRows);
     }
@@ -1844,22 +1790,7 @@
     function applyLeaderboardCosmetics(host, rows) {
         const shop = window.LDDRewardShop;
         if (!shop || typeof shop.applyLeaderboardLooks !== 'function') return;
-        Promise.resolve(shop.applyLeaderboardLooks(host, rows)).then(function () {
-            if (!host || !host.isConnected) return;
-            host.querySelectorAll('.ldd-home-rank-podium-place').forEach(function (row) {
-                const avatar = row.querySelector('.ldd-home-rank-avatar');
-                const backdropImage = row.querySelector('.ldd-home-rank-podium-backdrop img');
-                if (!avatar || !backdropImage) return;
-                const equippedAvatar = avatar.querySelector('.ldd-shop-board-avatar-overlay');
-                const baseAvatar = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
-                const sourceImage = equippedAvatar || baseAvatar;
-                const source = sourceImage && (sourceImage.currentSrc || sourceImage.src);
-                if (!source || backdropImage.src === source) return;
-                const backdrop = row.querySelector('.ldd-home-rank-podium-backdrop');
-                if (backdrop) backdrop.classList.remove('is-unavailable');
-                backdropImage.src = source;
-            });
-        }).catch(function () {});
+        Promise.resolve(shop.applyLeaderboardLooks(host, rows)).catch(function () {});
     }
 
     function refreshAllLeaderboardCosmetics() {
