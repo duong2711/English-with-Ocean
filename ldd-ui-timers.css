@@ -1146,7 +1146,6 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-leaderboard {
     border-radius: 50%;
 }
 #tab-trang-chu .ldd-home-rank-name {
-    display: inline-block;
     max-width: 100%;
     padding: 4px 8px;
     border-radius: 8px;
