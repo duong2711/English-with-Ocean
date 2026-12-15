@@ -432,17 +432,14 @@
         const avatar = row.querySelector('.ldd-home-rank-avatar, .leaderboard-avatar');
         const score = row.querySelector('.ldd-home-rank-score');
         applyLeaderboardNameplate(row, look.nameplate);
-        // Clear legacy whole-row/score frames, then retain the account frame
-        // only around the Top 3 avatar.
+        // The equipped account frame surrounds the complete leaderboard row.
+        // Clear legacy avatar/score placements before applying it to the row.
         row.classList.remove.apply(row.classList, frameClasses);
         if (avatar) avatar.classList.remove.apply(avatar.classList, frameClasses);
         if (score) score.classList.remove.apply(score.classList, frameClasses);
         const frameClass = look.frame_key && frameClasses.includes('ldd-shop-board-frame-' + look.frame_key)
           ? 'ldd-shop-board-frame-' + look.frame_key : '';
-        if (frameClass && avatar &&
-            (Number(row.dataset.rank) >= 1 && Number(row.dataset.rank) <= 3)) {
-          avatar.classList.add(frameClass);
-        }
+        if (frameClass) row.classList.add(frameClass);
         if (!avatar) return;
         applyLeaderboardAvatarDecoration(avatar, look.avatar_decoration);
         const baseImage = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
