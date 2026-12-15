@@ -74,3 +74,15 @@ test('daily mission keeps vertical feedback but never shifts horizontally', () =
   assert.ok(rule.includes('transform: translateY(-1px) scale(1.018) !important;'));
   assert.ok(!rule.includes('translateX'));
 });
+
+
+test('reward shop controls never zoom while pressed', () => {
+  const start = css.indexOf('/* SHOP PRESS OVERRIDE');
+  assert.ok(start >= 0, 'Reward shop press override exists');
+  const rule = css.slice(start);
+  assert.match(rule, /#tab-cua-hang[\s\S]*:active/);
+  assert.ok(rule.includes('transform: none !important;'));
+  assert.ok(rule.includes('translate: none !important;'));
+  assert.ok(rule.includes('scale: 1 !important;'));
+  assert.ok(rule.includes('rotate: none !important;'));
+});
