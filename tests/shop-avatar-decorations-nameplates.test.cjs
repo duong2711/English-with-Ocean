@@ -11,7 +11,7 @@ const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const migration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261215110000_shop_avatar_decorations_nameplates.sql'),
+  path.join(root, 'supabase/migrations/20261215082331_shop_avatar_decorations_nameplates.sql'),
   'utf8'
 );
 
