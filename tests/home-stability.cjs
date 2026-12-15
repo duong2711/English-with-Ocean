@@ -64,15 +64,13 @@ const sampleTopTen = Array.from({length: 10}, (_, i) => ({
   avatar_url: null
 }));
 w.todayTest.renderLive({...state, rank: sampleTopTen});
-const podium = rankHost.querySelector('.ldd-home-rank-podium');
-assert.ok(podium, 'Top 3 must render in a dedicated podium');
-assert.deepEqual(Array.from(podium.children, row => row.dataset.rank), ['2', '1', '3'],
-  'The podium visual order must be second, first, third');
-assert.deepEqual(Array.from(podium.children, row => row.querySelector('.ldd-home-rank-name').textContent),
-  ['I am a KING', 'Thiện Nhân', 'Đại Dương']);
+assert.equal(rankHost.querySelector('.ldd-home-rank-podium'), null,
+  'The old podium must not be rendered');
 assert.deepEqual(Array.from(rankHost.querySelectorAll('.ldd-home-rank-list-row'), row => row.dataset.rank),
-  ['4', '5'],
-  'Only places four and five remain as regular list rows');
+  ['1', '2', '3', '4', '5'],
+  'All Top 5 learners must render as consecutive rows in rank order');
+assert.deepEqual(Array.from(rankHost.querySelectorAll('.ldd-home-rank-list-row .ldd-home-rank-name'), node => node.textContent),
+  ['Thiện Nhân', 'I am a KING', 'Đại Dương', 'Hoàng Minh', 'Quốc Thịnh']);
 assert.equal(rankHost.querySelectorAll('.ldd-home-rank-row').length, 5,
   'The homepage leaderboard must render five learners at most');
 assert.match(rankHost.textContent, /4067 điểm/);
