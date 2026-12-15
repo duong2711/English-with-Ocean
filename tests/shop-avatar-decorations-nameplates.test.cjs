@@ -106,6 +106,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261215-board-cosmetics1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261215-board-cosmetics3'));
   assert.ok(index.includes('ldd-shop.js?v=20261215-board-cosmetics3'));
 });
