@@ -486,6 +486,31 @@
     });
   }
 
+  function ensureAvatarDecorationFrame(host) {
+    if (!host || !host.parentNode) return null;
+    let frame = host.parentElement;
+    if (frame && frame.classList.contains('ldd-shop-avatar-decoration-host')) return frame;
+
+    // Keep the circular avatar element itself as the clipping viewport.
+    // The outer wrapper is only a positioning layer for the decoration art.
+    frame = document.createElement('span');
+    frame.className = 'ldd-shop-avatar-decoration-host';
+    frame.setAttribute('aria-label', 'Khung trang trí avatar');
+    host.parentNode.insertBefore(frame, host);
+    frame.appendChild(host);
+    return frame;
+  }
+
+  function removeAvatarDecorationFrame(host) {
+    if (!host || !host.parentElement) return;
+    const frame = host.parentElement;
+    if (!frame.classList.contains('ldd-shop-avatar-decoration-host')) return;
+    const overlay = frame.querySelector(':scope > .ldd-shop-avatar-decoration-overlay');
+    if (overlay) overlay.remove();
+    frame.parentNode.insertBefore(host, frame);
+    frame.remove();
+  }
+
   function applyAvatarDecoration(item) {
     const hosts = [
       $('account-avatar-img') && $('account-avatar-img').parentElement,
@@ -494,26 +519,26 @@
     ].filter(Boolean);
 
     hosts.forEach(function (host) {
-      let overlay = host.querySelector(':scope > .ldd-shop-avatar-decoration-overlay');
       if (!item || !item.asset_url) {
-        if (overlay) overlay.remove();
-        host.classList.remove('ldd-shop-avatar-decoration-host');
+        removeAvatarDecorationFrame(host);
         return;
       }
-      host.classList.add('ldd-shop-avatar-decoration-host');
+
+      const frame = ensureAvatarDecorationFrame(host);
+      if (!frame) return;
+      let overlay = frame.querySelector(':scope > .ldd-shop-avatar-decoration-overlay');
       if (!overlay || ((overlay.tagName === 'VIDEO') !== isVideoAssetUrl(item.asset_url))) {
         if (overlay) overlay.remove();
         overlay = createShopAssetNode(item.asset_url, 'ldd-shop-avatar-decoration-overlay');
         if (!overlay) return;
-        host.appendChild(overlay);
+        frame.appendChild(overlay);
       } else {
         const nextUrl = resolveShopAssetUrl(item.asset_url);
         if (overlay.getAttribute('src') !== nextUrl) overlay.src = nextUrl;
       }
       if (!isVideoAssetUrl(item.asset_url)) applyImageAdjustments(overlay, item);
       overlay.onerror = function () {
-        overlay.remove();
-        host.classList.remove('ldd-shop-avatar-decoration-host');
+        removeAvatarDecorationFrame(host);
       };
     });
   }
