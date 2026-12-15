@@ -6,6 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const today = fs.readFileSync(path.join(root, 'ldd-ui-today.js'), 'utf8');
 const todayCss = fs.readFileSync(path.join(root, 'ldd-ui-today.css'), 'utf8');
+const homeUiCss = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.css'), 'utf8');
 const discoveryCss = fs.readFileSync(path.join(root, 'ldd-home-discovery-single-card.css'), 'utf8');
 const mascot = fs.readFileSync(path.join(root, 'ldd-mascot-oci.js'), 'utf8');
 const mascotCss = fs.readFileSync(path.join(root, 'ldd-mascot-oci.css'), 'utf8');
@@ -346,4 +347,15 @@ test('Shop avatar sample, editor preview and equipped avatars share one centered
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-image-editor-preview\s*\{[\s\S]*?position:relative/);
   assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-render-unified-v3'));
   assert.ok(html.includes('ldd-shop.js?v=20261215-top5-account-frame2'));
+});
+
+
+test('Today shell stays full-width and vertically stacked from tablet through mobile', () => {
+  assert.match(homeUiCss, /@media \(max-width:760px\)[\s\S]*?\.ldd-home-side:not\(\.ldd-today-shell\)\s*\{\s*display:grid;[\s\S]*?grid-template-columns:\s*repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(homeUiCss, /@media \(max-width:440px\)[\s\S]*?\.ldd-home-side:not\(\.ldd-today-shell\)\s*\{\s*grid-template-columns:\s*1fr;/);
+  assert.match(todayCss, /#tab-trang-chu \.ldd-home-side\.ldd-today-shell,\s*body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-side\.ldd-today-shell\s*\{[\s\S]*?display:\s*flex\s*!important;[\s\S]*?flex-direction:\s*column\s*!important;[\s\S]*?grid-template-columns:\s*none\s*!important;/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261215-today-shell-responsive1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.css\?v=20261215-today-shell-responsive1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-today-shell-responsive1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-today-shell-responsive1/);
 });
