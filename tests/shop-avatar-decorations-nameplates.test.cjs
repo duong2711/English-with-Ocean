@@ -34,7 +34,11 @@ test('Avatar Decorations wrap existing circular account and profile avatars with
     assert.ok(shop.includes("$('" + id + "')"));
   }
   assert.match(shop, /ldd-shop-avatar-decoration-overlay/);
+  assert.match(shop, /function ensureAvatarDecorationFrame\(host\)/);
+  assert.match(shop, /function removeAvatarDecorationFrame\(host\)/);
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host\s*\{[^}]*overflow:visible!important/s);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.account-avatar[\s\S]*?overflow:hidden!important/);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.profile-avatar-preview[\s\S]*?overflow:hidden!important/);
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.ldd-shop-avatar-decoration-overlay\s*\{[^}]*inset:-12%!important/s);
   assert.match(shop, /function applyAvatar\(item\)/);
   assert.doesNotMatch(shop, /applyAvatarDecoration\(item\)[\s\S]{0,500}baseImage\.style\.visibility\s*=\s*'hidden'/);
@@ -74,6 +78,6 @@ test('Database constraints and unequip RPC accept exactly the five supported sho
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261215-avatar-decorations-nameplates1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261215-avatar-decorations-nameplates1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261215-avatar-circle-clip-fix1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261215-avatar-circle-clip-fix1'));
 });
