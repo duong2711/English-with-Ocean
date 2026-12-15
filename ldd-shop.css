@@ -1239,22 +1239,32 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
    Avatar Decorations + Nameplates — account cosmetics
    ========================================================= */
 
-/* Keep the avatar itself circular while allowing a transparent
-   decoration asset to extend beyond the circular crop. */
+/* Avatar Decorations live on an outer wrapper. The avatar node inside
+   remains the fixed circular clipping viewport at all times. */
 .ldd-shop-avatar-decoration-host {
   position:relative!important;
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
   overflow:visible!important;
-  isolation:isolate;
+  isolation:isolate!important;
+  vertical-align:middle!important;
+  line-height:0!important;
 }
-.ldd-shop-avatar-decoration-host > img:not(.ldd-shop-avatar-overlay):not(.ldd-shop-avatar-decoration-overlay),
-.ldd-shop-avatar-decoration-host > video:not(.ldd-shop-avatar-decoration-overlay) {
+.ldd-shop-avatar-decoration-host > .account-avatar,
+.ldd-shop-avatar-decoration-host > .profile-avatar-preview {
+  position:relative!important;
+  z-index:1!important;
+  overflow:hidden!important;
   border-radius:50%!important;
   clip-path:circle(50%)!important;
+  flex:0 0 auto!important;
 }
 .ldd-shop-avatar-decoration-host > .ldd-shop-avatar-decoration-overlay {
   position:absolute!important;
   inset:-12%!important;
-  z-index:12!important;
+  z-index:3!important;
   display:block!important;
   width:124%!important;
   height:124%!important;
