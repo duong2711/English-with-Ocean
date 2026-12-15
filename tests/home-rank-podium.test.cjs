@@ -18,11 +18,14 @@ test('homepage leaderboard uses a centered first-place podium with second and th
   assert.match(today, /ldd-home-rank-list-row/);
 });
 
-test('the original Top 10 dataset and equipped shop cosmetics still apply to podium and list rows', () => {
+test('the homepage leaderboard is capped at Top 5 and equipped account frames target avatar rings and score badges', () => {
+  assert.match(today, /rows\.slice\(0, 5\)/);
+  assert.match(today, /limit: '5'/);
   assert.match(today, /host\._lddRankRows = rankRows/);
   assert.match(today, /applyLeaderboardCosmetics\(host, host\._lddRankRows\)/);
-  assert.match(shop, /\.ldd-home-rank-row, \.leaderboard-row/);
-  assert.match(shop, /row\.querySelector\('\.ldd-home-rank-avatar, \.leaderboard-avatar'\)/);
+  assert.match(shop, /rows\.slice\(0, 5\)/);
+  assert.match(shop, /score\.classList\.add\(frameClass\)/);
+  assert.match(shop, /avatar\.classList\.add\(frameClass\)/);
 });
 
 test('podium styling is responsive, theme-safe, and cache-busted through both loaders', () => {
@@ -31,8 +34,8 @@ test('podium styling is responsive, theme-safe, and cache-busted through both lo
   assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-3/);
   assert.match(timersCss, /@media \(max-width: 520px\)[\s\S]*?\.ldd-home-rank-podium/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top3-medal-hex2/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top3-medal-hex1/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame1/);
 });
 
 test('podium restores small original medals and uses each ranked learner avatar as a blurred background', () => {
@@ -47,4 +50,6 @@ test('podium restores small original medals and uses each ranked learner avatar 
   assert.match(timersCss, /rank-1 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 92px/);
   assert.match(timersCss, /rank-2 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 82px/);
   assert.match(timersCss, /rank-3 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 78px/);
+  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-aurora/);
+  assert.match(timersCss, /\.ldd-home-rank-score\.ldd-shop-board-frame-golden-laurel/);
 });
