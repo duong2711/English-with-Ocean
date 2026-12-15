@@ -1489,3 +1489,44 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   object-fit:contain;
   display:block;
 }
+
+
+/* Large cosmetic catalogs stay responsive: only one compact page is mounted. */
+#tab-cua-hang .ldd-shop-pagination {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  margin:22px 0 4px;
+}
+#tab-cua-hang .ldd-shop-pagination[hidden] { display:none!important; }
+#tab-cua-hang .ldd-shop-page-btn {
+  min-height:38px;
+  padding:8px 14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--text);
+  font:inherit;
+  font-size:.76rem;
+  font-weight:800;
+  cursor:pointer;
+}
+#tab-cua-hang .ldd-shop-page-btn:hover:not(:disabled) {
+  border-color:var(--primary);
+  color:var(--primary);
+}
+#tab-cua-hang .ldd-shop-page-btn:disabled {
+  opacity:.38;
+  cursor:not-allowed;
+}
+#tab-cua-hang .ldd-shop-page-label {
+  color:var(--text-muted);
+  font-size:.76rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:420px) {
+  #tab-cua-hang .ldd-shop-pagination { gap:8px; }
+  #tab-cua-hang .ldd-shop-page-btn { min-height:36px;padding:7px 10px; }
+}
