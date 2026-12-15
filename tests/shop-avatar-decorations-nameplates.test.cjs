@@ -79,6 +79,16 @@ test('Equipped Avatar Decorations and Nameplates also render on every diligence 
   assert.match(shopCss, /#profile-modal \.leaderboard-row\.ldd-shop-board-nameplate-active > :not\(\.ldd-shop-board-nameplate-bg\)/);
 });
 
+
+test('Equipped account frame is applied to the opened account-menu identity as well as the header controls', () => {
+  assert.match(shop, /document\.querySelector\('#account-menu \.account-menu-identity'\)/);
+  assert.match(shop, /host\.classList\.add\('ldd-shop-name-frame-' \+ item\.frame_key\)/);
+  assert.match(shopCss, /#account-menu \.account-menu-identity\[class\*="ldd-shop-name-frame-"\]/);
+  for (const key of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
+    assert.ok(shopCss.includes('#account-menu .account-menu-identity.ldd-shop-name-frame-' + key));
+  }
+});
+
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
   assert.match(shop, /function addCustomCosmetic\(event\)/);
   assert.match(shop, /shop_admin_add_cosmetic/);
@@ -110,6 +120,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261215-profile-nameplate-fix1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261215-board-cosmetics3'));
+  assert.ok(index.includes('ldd-shop.css?v=20261215-menu-account-frame1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261215-menu-account-frame1'));
 });
