@@ -207,3 +207,13 @@ body.ldd-motion-pilot {
     rotate: none !important;
   }
 }
+
+
+/* SHOP PRESS OVERRIDE — pressing shop controls never scales the surface.
+   Hover lift remains unchanged; this only removes click/touch-down zoom. */
+html body.ldd-motion-pilot #tab-cua-hang :is(.ldd-shop-card, .ldd-shop-category, .ldd-shop-btn, button, [role="button"]):active {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: none !important;
+}
