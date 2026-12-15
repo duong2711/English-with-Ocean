@@ -235,7 +235,7 @@
 
   function applyLeaderboardLooks(host, rows) {
     if (!host) return Promise.resolve({});
-    const list = Array.isArray(rows) ? rows.slice(0, 10) : [];
+    const list = Array.isArray(rows) ? rows.slice(0, 5) : [];
     const signature = list.map(row => String(row && row.user_id || '')).join('|');
     host.dataset.lddShopLooksSignature = signature;
     return getLeaderboardCosmetics(list).then(function (looks) {
@@ -253,12 +253,22 @@
         if (!row) return;
 
         const look = looks && looks[userId] || {};
-        row.classList.remove.apply(row.classList, frameClasses);
-        if (look.frame_key && frameClasses.includes('ldd-shop-board-frame-' + look.frame_key)) {
-          row.classList.add('ldd-shop-board-frame-' + look.frame_key);
-        }
-
         const avatar = row.querySelector('.ldd-home-rank-avatar, .leaderboard-avatar');
+        const score = row.querySelector('.ldd-home-rank-score');
+        // Remove any old whole-row frame and apply the equipped account frame to
+        // the Top 3 avatar ring and the score badge only.
+        row.classList.remove.apply(row.classList, frameClasses);
+        [avatar, score].filter(Boolean).forEach(function (node) {
+          node.classList.remove.apply(node.classList, frameClasses);
+        });
+        const frameClass = look.frame_key && frameClasses.includes('ldd-shop-board-frame-' + look.frame_key)
+          ? 'ldd-shop-board-frame-' + look.frame_key : '';
+        if (frameClass) {
+          if (avatar && (row.classList.contains('ldd-home-rank-podium-place') || (Number(row.dataset.rank) >= 1 && Number(row.dataset.rank) <= 3))) {
+            avatar.classList.add(frameClass);
+          }
+          if (score) score.classList.add(frameClass);
+        }
         if (!avatar) return;
         const baseImage = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
         let overlay = avatar.querySelector(':scope > .ldd-shop-board-avatar-overlay');
@@ -296,7 +306,7 @@
   }
 
   async function getLeaderboardCosmetics(rows) {
-    const ids = Array.from(new Set((Array.isArray(rows) ? rows : []).slice(0, 10)
+    const ids = Array.from(new Set((Array.isArray(rows) ? rows : []).slice(0, 5)
       .map(row => String(row && row.user_id || '').trim())
       .filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))));
     if (!ids.length || !readSession()) return {};
