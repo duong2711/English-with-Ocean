@@ -1,0 +1,79 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
+const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const migration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261215110000_shop_avatar_decorations_nameplates.sql'),
+  'utf8'
+);
+
+test('shop JavaScript parses without syntax errors', () => {
+  assert.doesNotThrow(() => new vm.Script(shop, { filename: 'ldd-shop.js' }));
+});
+
+test('Avatar Decorations and Nameplates are separate shop categories and equipment slots', () => {
+  for (const category of ['avatar_decoration', 'nameplate']) {
+    assert.ok(shop.includes("data-category=\"" + category + "\""));
+    assert.ok(shop.includes("applyEquipped"));
+    assert.ok(shop.includes("equippedItem('" + category + "')"));
+  }
+  assert.match(shop, /slot_key\]\s*===\s*item\.item_id/);
+});
+
+test('Avatar Decorations wrap existing circular account and profile avatars without replacing the avatar image', () => {
+  assert.match(shop, /function applyAvatarDecoration\(item\)/);
+  for (const id of ['account-avatar-img', 'account-avatar-img-menu', 'profile-avatar-img']) {
+    assert.ok(shop.includes("$('" + id + "')"));
+  }
+  assert.match(shop, /ldd-shop-avatar-decoration-overlay/);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host\s*\{[^}]*overflow:visible!important/s);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.ldd-shop-avatar-decoration-overlay\s*\{[^}]*inset:-12%!important/s);
+  assert.match(shop, /function applyAvatar\(item\)/);
+  assert.doesNotMatch(shop, /applyAvatarDecoration\(item\)[\s\S]{0,500}baseImage\.style\.visibility\s*=\s*'hidden'/);
+});
+
+test('Nameplates add a background behind both account identity surfaces and support video assets', () => {
+  assert.match(shop, /function applyNameplate\(item\)/);
+  assert.match(shop, /\$\('account-trigger'\)/);
+  assert.match(shop, /document\.querySelector\('\.account-menu-identity'\)/);
+  assert.match(shop, /function isVideoAssetUrl\(value\)/);
+  assert.match(shop, /node\.autoplay = true/);
+  assert.match(shop, /node\.loop = true/);
+  assert.match(shop, /node\.muted = true/);
+  assert.match(shop, /\.ldd-shop-nameplate-bg/);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-nameplate-host/);
+  assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host/);
+  assert.match(shopCss, /\.ldd-shop-nameplate-host::after/);
+});
+
+test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
+  assert.match(shop, /function addCustomCosmetic\(event\)/);
+  assert.match(shop, /shop_admin_add_cosmetic/);
+  assert.match(shop, /shop_admin_update_cosmetic_asset/);
+  assert.match(shop, /function saveCosmeticAssetUrl\(itemId, button\)/);
+  assert.match(migration, /create or replace function public\.shop_admin_add_cosmetic/i);
+  assert.match(migration, /create or replace function public\.shop_admin_update_cosmetic_asset/i);
+  assert.match(migration, /v_uid is distinct from 'b30200bf-9cb9-4d95-93c7-d710545946cd'::uuid/);
+  assert.match(migration, /grant execute on function public\.shop_admin_add_cosmetic[\s\S]*?to authenticated/i);
+});
+
+test('Database constraints and unequip RPC accept exactly the five supported shop slots', () => {
+  for (const slot of ['web_skin', 'animated_avatar', 'name_frame', 'avatar_decoration', 'nameplate']) {
+    assert.ok(migration.includes("'" + slot + "'::text"), 'Missing slot: ' + slot);
+  }
+  assert.match(migration, /create or replace function public\.shop_unequip_item/i);
+  assert.match(migration, /'avatar_decoration'[\s\S]*?'nameplate'/);
+});
+
+test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
+  assert.ok(index.includes('ldd-shop.css?v=20261215-avatar-decorations-nameplates1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261215-avatar-decorations-nameplates1'));
+});
