@@ -1137,3 +1137,63 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-leaderboard {
         font-size: 1.48rem;
     }
 }
+
+/* TOP 5 LEADERBOARD — use the learner's equipped account frame only as an
+   avatar ring (Top 3) and a score badge, never as a border around the row. */
+#tab-trang-chu .ldd-home-rank-podium-place .ldd-home-rank-avatar {
+    box-sizing: border-box;
+    border: 2px solid var(--ldd-skin-line-strong, var(--ldd-dk-line, var(--border-strong, rgba(255,255,255,.94)))) !important;
+    border-radius: 50%;
+}
+#tab-trang-chu .ldd-home-rank-name {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 8px;
+    border-radius: 8px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+#tab-trang-chu .ldd-home-rank-score {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 26px;
+    padding: 4px 9px;
+    border: 1px solid var(--ldd-skin-line, var(--border, #d8e0ec));
+    border-radius: 9px;
+    background: var(--skin-panel-soft, var(--surface-2, rgba(255,255,255,.72)));
+    box-shadow: 0 2px 8px rgba(25,35,55,.10);
+}
+#tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-aurora,
+#tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-aurora {
+    border-color: #6fd2d1 !important;
+    box-shadow: 0 0 0 2px rgba(111,210,209,.17), 0 0 12px rgba(100,181,255,.24);
+}
+#tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-neon-wave,
+#tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-neon-wave {
+    border-color: #59dfff !important;
+    box-shadow: 0 0 0 2px rgba(39,216,255,.18), 0 0 13px rgba(39,216,255,.25);
+}
+#tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-golden-laurel,
+#tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-golden-laurel {
+    border-color: #c99a34 !important;
+    box-shadow: 0 0 0 2px rgba(213,163,57,.15), 0 0 11px rgba(213,163,57,.17);
+}
+#tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-rainbow-spark,
+#tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-rainbow-spark {
+    border-color: transparent !important;
+    background: linear-gradient(var(--skin-panel-soft, var(--surface-2, #f8f9ff)), var(--skin-panel-soft, var(--surface-2, #f8f9ff))) padding-box,
+      linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box !important;
+    box-shadow: 0 0 0 2px rgba(178,132,255,.15), 0 0 12px rgba(178,132,255,.20);
+}
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-aurora,
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-aurora,
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-neon-wave,
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-neon-wave,
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-golden-laurel,
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-golden-laurel,
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-rainbow-spark,
+body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-score.ldd-shop-board-frame-rainbow-spark {
+    border-width: 1px !important;
+}
