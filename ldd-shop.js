@@ -341,6 +341,72 @@
     return itemId ? currentItem(itemId) : null;
   }
 
+  function applyLeaderboardAvatarDecoration(avatar, item) {
+    if (!avatar) return;
+    if (!item || !item.asset_url) {
+      removeAvatarDecorationFrame(avatar);
+      return;
+    }
+
+    const frame = ensureAvatarDecorationFrame(avatar);
+    if (!frame) return;
+    const nextUrl = resolveShopAssetUrl(item.asset_url);
+    const isVideo = isVideoAssetUrl(nextUrl);
+    let overlay = frame.querySelector(':scope > .ldd-shop-avatar-decoration-overlay');
+    if (!overlay || ((overlay.tagName === 'VIDEO') !== isVideo)) {
+      if (overlay) overlay.remove();
+      overlay = createShopAssetNode(nextUrl, 'ldd-shop-avatar-decoration-overlay');
+      if (!overlay) return;
+      frame.appendChild(overlay);
+    } else if (overlay.getAttribute('src') !== nextUrl) {
+      overlay.src = nextUrl;
+    }
+    if (!isVideo) applyImageAdjustments(overlay, item);
+    overlay.onerror = function () {
+      removeAvatarDecorationFrame(avatar);
+    };
+  }
+
+  function applyLeaderboardNameplate(row, item) {
+    if (!row) return;
+    const name = row.querySelector('.ldd-home-rank-name');
+    if (!name) return;
+
+    let host = name.parentElement;
+    if (!host || !host.classList.contains('ldd-shop-board-nameplate-host')) {
+      if (!item || !item.asset_url) return;
+      host = document.createElement('span');
+      host.className = 'ldd-shop-board-nameplate-host';
+      name.parentNode.insertBefore(host, name);
+      host.appendChild(name);
+    }
+
+    const background = host.querySelector(':scope > .ldd-shop-board-nameplate-bg');
+    if (!item || !item.asset_url) {
+      if (background) background.remove();
+      host.parentNode.insertBefore(name, host);
+      host.remove();
+      return;
+    }
+
+    const nextUrl = resolveShopAssetUrl(item.asset_url);
+    const isVideo = isVideoAssetUrl(nextUrl);
+    const sameAsset = background &&
+      ((background.tagName === 'VIDEO') === isVideo) &&
+      background.getAttribute('src') === nextUrl;
+    if (!sameAsset) {
+      if (background) background.remove();
+      const nextBackground = createShopAssetNode(nextUrl, 'ldd-shop-board-nameplate-bg');
+      if (!nextBackground) return;
+      host.insertBefore(nextBackground, host.firstChild);
+      nextBackground.onerror = function () {
+        nextBackground.remove();
+        host.classList.remove('ldd-shop-board-nameplate-host');
+      };
+    }
+    host.classList.add('ldd-shop-board-nameplate-host');
+  }
+
   function applyLeaderboardLooks(host, rows) {
     if (!host) return Promise.resolve({});
     const list = Array.isArray(rows) ? rows.slice(0, 5) : [];
@@ -363,6 +429,7 @@
         const look = looks && looks[userId] || {};
         const avatar = row.querySelector('.ldd-home-rank-avatar, .leaderboard-avatar');
         const score = row.querySelector('.ldd-home-rank-score');
+        applyLeaderboardNameplate(row, look.nameplate);
         // Clear legacy whole-row/score frames, then retain the account frame
         // only around the Top 3 avatar.
         row.classList.remove.apply(row.classList, frameClasses);
@@ -375,6 +442,7 @@
           avatar.classList.add(frameClass);
         }
         if (!avatar) return;
+        applyLeaderboardAvatarDecoration(avatar, look.avatar_decoration);
         const baseImage = avatar.querySelector('img:not(.ldd-shop-board-avatar-overlay)');
         let overlay = avatar.querySelector(':scope > .ldd-shop-board-avatar-overlay');
         const fallback = avatar.querySelector('.ldd-home-rank-fallback, .leaderboard-avatar-fallback');
@@ -450,6 +518,19 @@
             item_id: item.item_id,
             asset_url: item.asset_url,
             image_adjustments: item.image_adjustments
+          };
+        }
+        if (entry.slot_key === 'avatar_decoration' && item.category === 'avatar_decoration' && item.asset_url) {
+          result[userId].avatar_decoration = {
+            item_id: item.item_id,
+            asset_url: item.asset_url,
+            image_adjustments: item.image_adjustments
+          };
+        }
+        if (entry.slot_key === 'nameplate' && item.category === 'nameplate' && item.asset_url) {
+          result[userId].nameplate = {
+            item_id: item.item_id,
+            asset_url: item.asset_url
           };
         }
         if (entry.slot_key === 'name_frame' && item.category === 'name_frame' && item.frame_key) {
