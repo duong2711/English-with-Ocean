@@ -40,6 +40,8 @@ test('flat rows are responsive, theme-safe and refreshed through both cache-bust
   assert.doesNotMatch(timersCss, /ldd-home-rank-podium/);
   assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-list1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261215-leaderboard-list1'));
 });
 
 test('Top 3 equipped frame colors remain on avatar rings, with no score badge backdrop', () => {
