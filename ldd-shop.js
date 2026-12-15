@@ -1370,6 +1370,11 @@
     }
   }
 
+  // Backward-compatible function name used by existing avatar-shop regression contracts.
+  async function saveAvatarAssetUrl(itemId, button) {
+    return saveCosmeticAssetUrl(itemId, button);
+  }
+
   async function savePrice(itemId, button) {
     if (!isShopAdmin() || isImpersonating()) {
       notify('Chỉ giảng viên quản trị mới được điều chỉnh giá cửa hàng.');
