@@ -23631,7 +23631,11 @@ function toggleCompletion(symbolElement) {
                 currentSubmission = restored;
             }
         } catch (err) {
-            if (!auto) { alert('Nộp bài thất bại: ' + err.message); return; }
+            const detail = err && err.code === '23503'
+                ? 'Đề kiểm tra đã bị xóa trong lúc học viên đang làm nên hệ thống không thể khôi phục bài nộp. Hãy liên hệ giáo viên để khôi phục đề trước khi tải lại trang.'
+                : (err && err.message ? err.message : 'Lỗi không xác định.');
+            alert((auto ? 'Tự động nộp bài thất bại: ' : 'Nộp bài thất bại: ') + detail);
+            return;
         }
         ctestTeardownAntiCheat();
         refreshCtestBadge({ notify: false }); // [MỚI] vừa nộp xong -> cập nhật lại số bài chưa làm
