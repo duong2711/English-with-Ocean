@@ -122,7 +122,7 @@ test('Home leaderboard presents ranks 1–3 on a 2–1–3 podium and keeps only
   assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-2/);
   assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-3/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame1/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame2/);
 });
 
 test('Home leaderboard shows a default LDD avatar when a learner has no uploaded or equipped avatar', () => {
@@ -133,9 +133,9 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-top5-account-frame1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame2/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-top5-account-frame2/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame2/);
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
@@ -171,7 +171,7 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-fixed-frame1-dk1/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame2/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261214-discovery-fixed-frame1-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
