@@ -371,7 +371,7 @@
         const frameClass = look.frame_key && frameClasses.includes('ldd-shop-board-frame-' + look.frame_key)
           ? 'ldd-shop-board-frame-' + look.frame_key : '';
         if (frameClass && avatar &&
-            (row.classList.contains('ldd-home-rank-podium-place') || (Number(row.dataset.rank) >= 1 && Number(row.dataset.rank) <= 3))) {
+            (Number(row.dataset.rank) >= 1 && Number(row.dataset.rank) <= 3)) {
           avatar.classList.add(frameClass);
         }
         if (!avatar) return;
