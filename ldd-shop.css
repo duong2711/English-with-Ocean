@@ -1233,3 +1233,231 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 #tab-cua-hang .ldd-shop-admin-item-controls .ldd-shop-btn.danger:hover:not(:disabled) {
   border-color:#e6a2a8!important;
 }
+
+
+/* =========================================================
+   Avatar Decorations + Nameplates — account cosmetics
+   ========================================================= */
+
+/* Keep the avatar itself circular while allowing a transparent
+   decoration asset to extend beyond the circular crop. */
+.ldd-shop-avatar-decoration-host {
+  position:relative!important;
+  overflow:visible!important;
+  isolation:isolate;
+}
+.ldd-shop-avatar-decoration-host > img:not(.ldd-shop-avatar-overlay):not(.ldd-shop-avatar-decoration-overlay),
+.ldd-shop-avatar-decoration-host > video:not(.ldd-shop-avatar-decoration-overlay) {
+  border-radius:50%!important;
+  clip-path:circle(50%)!important;
+}
+.ldd-shop-avatar-decoration-host > .ldd-shop-avatar-decoration-overlay {
+  position:absolute!important;
+  inset:-12%!important;
+  z-index:12!important;
+  display:block!important;
+  width:124%!important;
+  height:124%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  pointer-events:none!important;
+  background:transparent!important;
+  transform-origin:center center!important;
+}
+.ldd-shop-avatar-decoration-host > .ldd-shop-avatar-decoration-overlay[aria-hidden="true"] {
+  user-select:none!important;
+}
+
+/* Nameplates sit behind the existing identity content. The dark scrim
+   protects text contrast without hiding animated artwork. */
+#account-trigger.ldd-shop-nameplate-host,
+.account-menu-identity.ldd-shop-nameplate-host {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+}
+#account-trigger.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg,
+.account-menu-identity.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg {
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:inherit!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  pointer-events:none!important;
+  background:transparent!important;
+}
+#account-trigger.ldd-shop-nameplate-host::after,
+.account-menu-identity.ldd-shop-nameplate-host::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(100deg,rgba(10,16,30,.36),rgba(10,16,30,.12));
+}
+#account-trigger.ldd-shop-nameplate-host > :not(.ldd-shop-nameplate-bg),
+.account-menu-identity.ldd-shop-nameplate-host > :not(.ldd-shop-nameplate-bg) {
+  position:relative;
+  z-index:2;
+}
+#account-trigger.ldd-shop-nameplate-host .account-name,
+#account-trigger.ldd-shop-nameplate-host .account-caret,
+.account-menu-identity.ldd-shop-nameplate-host .account-name {
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
+}
+#account-trigger.ldd-shop-nameplate-host .account-avatar,
+.account-menu-identity.ldd-shop-nameplate-host .account-avatar {
+  box-shadow:0 1px 5px rgba(0,0,0,.24);
+}
+
+/* Shop previews show the two new cosmetics on the same kind of account
+   surfaces where they will be equipped. */
+#tab-cua-hang .ldd-shop-decoration-art,
+#tab-cua-hang .ldd-shop-nameplate-art {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:132px;
+  padding:12px;
+  box-sizing:border-box;
+  background:
+    radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--primary) 13%,transparent),transparent 52%),
+    var(--surface-2);
+}
+#tab-cua-hang .ldd-shop-decoration-demo-avatar {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:76px;
+  border:2px solid var(--border-strong);
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--primary-dark);
+  font-size:1.3rem;
+  font-weight:900;
+  box-shadow:var(--shadow-md);
+}
+#tab-cua-hang .ldd-shop-decoration-demo-avatar > .ldd-shop-decoration-demo-overlay {
+  position:absolute;
+  inset:-12%;
+  display:block;
+  width:124%;
+  height:124%;
+  object-fit:contain;
+  object-position:center;
+  pointer-events:none;
+}
+#tab-cua-hang .ldd-shop-nameplate-demo-trigger,
+#tab-cua-hang .ldd-shop-nameplate-demo-menu {
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:min(260px,94%);
+  min-height:48px;
+  padding:7px 12px;
+  overflow:hidden;
+  border:1px solid var(--border-strong);
+  border-radius:20px;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:var(--shadow-sm);
+  box-sizing:border-box;
+}
+#tab-cua-hang .ldd-shop-nameplate-demo-menu {
+  width:min(260px,94%);
+  min-height:42px;
+  margin-top:7px;
+  border-radius:12px;
+}
+#tab-cua-hang .ldd-shop-nameplate-demo-bg {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  pointer-events:none;
+}
+#tab-cua-hang .ldd-shop-nameplate-demo-trigger::after,
+#tab-cua-hang .ldd-shop-nameplate-demo-menu::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(100deg,rgba(10,16,30,.36),rgba(10,16,30,.12));
+  pointer-events:none;
+}
+#tab-cua-hang .ldd-shop-nameplate-demo-avatar,
+#tab-cua-hang .ldd-shop-nameplate-demo-trigger strong,
+#tab-cua-hang .ldd-shop-nameplate-demo-caret {
+  position:relative;
+  z-index:2;
+  color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.72);
+}
+#tab-cua-hang .ldd-shop-nameplate-demo-avatar {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:28px;
+  height:28px;
+  border:1px solid rgba(255,255,255,.72);
+  border-radius:50%;
+  background:rgba(255,255,255,.18);
+  font-size:.76rem;
+  font-weight:900;
+}
+#tab-cua-hang .ldd-shop-nameplate-demo-trigger strong { flex:1;min-width:0;font-size:.8rem; }
+#tab-cua-hang .ldd-shop-nameplate-demo-caret { flex:none;font-size:.7rem; }
+#tab-cua-hang .ldd-shop-avatar-art video,
+#tab-cua-hang .ldd-shop-decoration-demo-overlay,
+#tab-cua-hang .ldd-shop-nameplate-demo-bg {
+  pointer-events:none;
+}
+#tab-cua-hang .ldd-shop-avatar-url-preview video,
+#tab-cua-hang .ldd-shop-avatar-url-preview img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#tab-cua-hang .ldd-shop-asset-url-preview-media {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+#tab-cua-hang .ldd-shop-cosmetic-form {
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--border);
+}
+@media(max-width:600px) {
+  #account-trigger.ldd-shop-nameplate-host {
+    max-width:min(170px,calc(100vw - 112px));
+  }
+}
