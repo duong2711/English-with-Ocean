@@ -376,22 +376,15 @@
 
   function applyLeaderboardNameplate(row, item) {
     if (!row) return;
-    const name = row.querySelector('.ldd-home-rank-name');
-    if (!name) return;
 
-    let host = name.parentElement;
-    if (!host || !host.classList.contains('ldd-shop-board-nameplate-host')) {
-      if (!item || !item.asset_url) return;
-      host = document.createElement('span');
-      host.className = 'ldd-shop-board-nameplate-host';
-      name.parentNode.insertBefore(host, name);
-      host.appendChild(name);
-    }
+    // Migrate rows created by the previous wrapper-based implementation.
+    const legacyHost = row.querySelector('.ldd-shop-board-nameplate-host');
+    if (legacyHost) removeLeaderboardNameplateHost(legacyHost);
 
-    const background = host.querySelector(':scope > .ldd-shop-board-nameplate-bg');
+    const background = row.querySelector(':scope > .ldd-shop-board-nameplate-bg');
     if (!item || !item.asset_url) {
       if (background) background.remove();
-      removeLeaderboardNameplateHost(host);
+      row.classList.remove('ldd-shop-board-nameplate-active');
       return;
     }
 
@@ -404,15 +397,16 @@
       if (background) background.remove();
       const nextBackground = createShopAssetNode(nextUrl, 'ldd-shop-board-nameplate-bg');
       if (!nextBackground) {
-        removeLeaderboardNameplateHost(host);
+        row.classList.remove('ldd-shop-board-nameplate-active');
         return;
       }
-      host.insertBefore(nextBackground, host.firstChild);
+      row.insertBefore(nextBackground, row.firstChild);
       nextBackground.onerror = function () {
-        removeLeaderboardNameplateHost(host);
+        nextBackground.remove();
+        row.classList.remove('ldd-shop-board-nameplate-active');
       };
     }
-    host.classList.add('ldd-shop-board-nameplate-host');
+    row.classList.add('ldd-shop-board-nameplate-active');
   }
 
   function applyLeaderboardLooks(host, rows) {
