@@ -141,5 +141,6 @@ body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]
 }
 #tab-trang-chu .ldd-home-intro:not(#_):not(#__) { border-radius: 20px !important; }
 .ldd-home-leaderboard:not(#_), .ldd-shop-loading:not(#_), .roadmap-day:not(#_) { border-radius: 16px !important; }
-#header-tabs-nav:not(#_) { border-radius: 999px; }
+/* Thanh điều hướng chính: hai đầu vuông, giữ nguyên các tab bên trong. */
+#header-tabs-nav:not(#_) { border-radius: 0; }
 .schedule-grid:not(#_) > div, .schedule-block:not(#_), #lich-hoc-admin-controls:not(#_) button { border-radius: 9px !important; }
