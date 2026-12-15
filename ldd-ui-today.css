@@ -2143,6 +2143,13 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
 /* Size the entire Today panel from its own available width, not the viewport. */
 #tab-trang-chu .ldd-home-side.ldd-today-shell,
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-home-side.ldd-today-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  grid-template-columns: none !important;
+  grid-template-rows: none !important;
+  grid-auto-flow: row !important;
+  align-items: stretch !important;
   container-name: ldd-today;
   container-type: inline-size;
   box-sizing: border-box !important;
