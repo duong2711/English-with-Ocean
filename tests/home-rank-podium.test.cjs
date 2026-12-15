@@ -35,8 +35,8 @@ test('podium styling is responsive, theme-safe, and cache-busted through both lo
   assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-3/);
   assert.match(timersCss, /@media \(max-width: 520px\)[\s\S]*?\.ldd-home-rank-podium/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame3/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame3/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame4/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame4/);
 });
 
 test('podium restores small original medals and uses each ranked learner avatar as a blurred background', () => {
@@ -53,4 +53,9 @@ test('podium restores small original medals and uses each ranked learner avatar 
   assert.match(timersCss, /rank-3 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 78px/);
   assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-aurora/);
   assert.doesNotMatch(timersCss, /\.ldd-home-rank-score\.ldd-shop-board-frame-/);
+});
+
+ 
+test('the outer Top 3 podium wrapper has no background or border', () => {
+  assert.match(timersCss, /#tab-trang-chu \.ldd-home-rank-podium\s*\{[^}]*background:\s*none !important;[^}]*border:\s*0 !important;/);
 });
