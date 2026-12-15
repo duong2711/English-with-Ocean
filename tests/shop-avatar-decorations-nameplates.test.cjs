@@ -83,7 +83,7 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
   assert.match(shop, /SHOP_PAGE_SIZE\s*=\s*36/);
   assert.match(shop, /limit=' \+ SHOP_CATALOG_BATCH_SIZE \+ '&offset=' \+ offset/);
   assert.match(shop, /items\.slice\(start, start \+ SHOP_PAGE_SIZE\)/);
-  assert.match(shop, /id=\\"ldd-shop-pagination\\"/);
+  assert.match(shop, /id=[\"']ldd-shop-pagination[\"']/);
   assert.match(shop, /data-shop-video-src/);
   assert.match(shop, /new IntersectionObserver/);
 });
