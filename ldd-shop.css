@@ -520,37 +520,45 @@
 /* Put the cosmetic frame around the clickable account button only.
    The dropdown menu and the surrounding account container stay untouched. */
 #account-trigger[class*="ldd-shop-name-frame-"],
-#account-burger[class*="ldd-shop-name-frame-"] {
+#account-burger[class*="ldd-shop-name-frame-"],
+#account-menu .account-menu-identity[class*="ldd-shop-name-frame-"] {
+  box-sizing:border-box!important;
   border:2px solid transparent!important;
+  border-radius:10px!important;
   transition:box-shadow .2s ease,filter .2s ease,background .2s ease,border-color .2s ease;
 }
 #account-trigger.ldd-shop-name-frame-aurora,
-#account-burger.ldd-shop-name-frame-aurora {
+#account-burger.ldd-shop-name-frame-aurora,
+#account-menu .account-menu-identity.ldd-shop-name-frame-aurora {
   border-color:#6fd2d1!important;
   background:linear-gradient(110deg,rgba(111,210,209,.20),rgba(142,127,255,.18))!important;
   box-shadow:0 0 0 2px rgba(111,210,209,.12),0 0 13px rgba(100,181,255,.22)!important;
 }
 #account-trigger.ldd-shop-name-frame-neon-wave,
-#account-burger.ldd-shop-name-frame-neon-wave {
+#account-burger.ldd-shop-name-frame-neon-wave,
+#account-menu .account-menu-identity.ldd-shop-name-frame-neon-wave {
   border-color:#59dfff!important;
   background:linear-gradient(110deg,rgba(39,216,255,.17),rgba(167,139,250,.18))!important;
   box-shadow:0 0 0 2px rgba(39,216,255,.14),0 0 14px rgba(39,216,255,.23)!important;
   animation:lddShopNeonPulse 2.8s ease-in-out infinite;
 }
 #account-trigger.ldd-shop-name-frame-golden-laurel,
-#account-burger.ldd-shop-name-frame-golden-laurel {
+#account-burger.ldd-shop-name-frame-golden-laurel,
+#account-menu .account-menu-identity.ldd-shop-name-frame-golden-laurel {
   border-color:#c99a34!important;
   background:linear-gradient(110deg,rgba(255,227,151,.24),rgba(255,250,225,.15))!important;
   box-shadow:0 0 0 2px rgba(213,163,57,.11),0 0 12px rgba(213,163,57,.15)!important;
 }
 #account-trigger.ldd-shop-name-frame-rainbow-spark,
-#account-burger.ldd-shop-name-frame-rainbow-spark {
+#account-burger.ldd-shop-name-frame-rainbow-spark,
+#account-menu .account-menu-identity.ldd-shop-name-frame-rainbow-spark {
   border-color:transparent!important;
   background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box!important;
   box-shadow:0 0 0 2px rgba(178,132,255,.12),0 0 14px rgba(178,132,255,.22)!important;
   animation:lddShopRainbowGlow 3.8s linear infinite;
 }
-#account-trigger[class*="ldd-shop-name-frame-"]:hover {
+#account-trigger[class*="ldd-shop-name-frame-"]:hover,
+#account-menu .account-menu-identity[class*="ldd-shop-name-frame-"]:hover {
   filter:brightness(1.05);
 }
 #tab-cua-hang .ldd-shop-frame-demo.aurora {border:2px solid #6fd2d1;box-shadow:0 0 0 3px rgba(111,210,209,.15),0 0 18px rgba(100,181,255,.3);background:linear-gradient(135deg,rgba(111,210,209,.13),rgba(142,127,255,.10));}
