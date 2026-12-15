@@ -32,7 +32,7 @@ test('the game starts immediately without a client-side preparation countdown', 
 });
 
 test('word cloud assets are cache-busted through the current page loader', () => {
-  assert.match(index, /ldd-ui-upgrade\.js\?v=20261214-word-cloud-next1-dk1/);
+  assert.match(index, /ldd-ui-upgrade\.js\?v=20261215-today-shell-responsive1/);
   assert.ok(loader.includes("ldd-word-cloud-game.js?v=20261215-feedback1"));
   assert.match(loader, /ldd-word-cloud\.css\?v=20261214-next-question1/);
 });
