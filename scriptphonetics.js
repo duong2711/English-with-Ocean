@@ -22070,8 +22070,19 @@ function toggleCompletion(symbolElement) {
     if (deleteBtn) {
         deleteBtn.addEventListener('click', async () => {
             if (!currentEditingTestId) return;
-            if (!confirm('Xoá vĩnh viễn bài kiểm tra này (kèm mọi bài nộp của học viên)?')) return;
             try {
+                // Never cascade-delete an attempt while a learner is still working.
+                const { count, error: countError } = await sb
+                    .from('custom_test_submissions')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('test_id', currentEditingTestId)
+                    .eq('status', 'in_progress');
+                if (countError) throw countError;
+                if ((count || 0) > 0) {
+                    alert('Không thể xóa đề này vì vẫn có học viên đang làm bài. Hãy quay lại danh sách và dùng nút Ẩn bài để ngừng giao đề; bài làm đang thực hiện sẽ được giữ lại.');
+                    return;
+                }
+                if (!confirm('Xoá vĩnh viễn bài kiểm tra này (kèm mọi bài nộp đã có)?')) return;
                 const { error } = await sb.from('custom_tests').delete().eq('id', currentEditingTestId);
                 if (error) throw error;
                 myTestsCache = myTestsCache.filter(t => t.id !== currentEditingTestId);
