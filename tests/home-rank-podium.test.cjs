@@ -9,6 +9,7 @@ const timersCss = fs.readFileSync(path.join(root, 'ldd-ui-timers.css'), 'utf8');
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const homeLoader = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 test('homepage leaderboard renders all Top 5 learners as consecutive rows in rank order', () => {
   assert.match(today, /function makeRankEntry\(row, rank, me\)/);
