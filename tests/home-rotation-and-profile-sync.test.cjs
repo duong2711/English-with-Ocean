@@ -136,7 +136,7 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-today-shell-responsive1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame3/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-today-shell-responsive1/);
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
@@ -176,7 +176,7 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-today-shell-responsive1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame3/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-today-shell-responsive1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
