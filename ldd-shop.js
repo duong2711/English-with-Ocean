@@ -744,7 +744,8 @@
         state.editingAssetUrlItemId = null;
         render();
       }
-      else if (kind === 'save-asset-url' || kind === 'save-avatar-url') saveCosmeticAssetUrl(itemId, action);
+      else if (kind === 'save-avatar-url') saveAvatarAssetUrl(itemId, action);
+      else if (kind === 'save-asset-url') saveCosmeticAssetUrl(itemId, action);
       else if (kind === 'edit-image') {
         if (!isShopAdmin()) return;
         const item = currentItem(itemId);
@@ -983,7 +984,8 @@
         '</label></div>' +
       '<div class="ldd-shop-image-editor-actions">' +
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="close-asset-url-editor" data-item-id="' + escapeHtml(item.item_id) + '">Hủy</button>' +
-        '<button type="button" class="ldd-shop-btn primary" data-shop-action="save-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">Lưu link mới</button>' +
+        '<button type="button" class="ldd-shop-btn primary" data-shop-action="' + (item.category === 'animated_avatar' ? 'save-avatar-url' : 'save-asset-url') +
+          '" data-item-id="' + escapeHtml(item.item_id) + '">Lưu link mới</button>' +
       '</div></section>';
   }
 
@@ -1372,9 +1374,48 @@
     }
   }
 
-  // Backward-compatible function name used by existing avatar-shop regression contracts.
   async function saveAvatarAssetUrl(itemId, button) {
-    return saveCosmeticAssetUrl(itemId, button);
+    if (!isShopAdmin() || isImpersonating()) {
+      notify('Chỉ tài khoản quản trị mới được đổi link avatar.');
+      return;
+    }
+    const item = currentItem(itemId);
+    const card = button && button.closest('.ldd-shop-card');
+    const input = card && card.querySelector('[data-asset-url-input]');
+    if (!item || item.category !== 'animated_avatar' || !input) return;
+
+    let assetUrl;
+    try { assetUrl = normaliseAvatarAssetUrl(input.value); }
+    catch (error) {
+      notify(error && error.message ? error.message : 'Link avatar không hợp lệ.');
+      input.focus();
+      return;
+    }
+    if (assetUrl === String(item.asset_url || '').trim()) {
+      notify('Link avatar chưa thay đổi.');
+      return;
+    }
+
+    if (button) { button.disabled = true; button.textContent = 'Đang lưu…'; }
+    try {
+      const result = normaliseRpc(await api('/rest/v1/rpc/shop_admin_update_avatar_url', {
+        method: 'POST',
+        body: JSON.stringify({ p_item_id: itemId, p_asset_url: assetUrl })
+      }));
+      const savedUrl = String(result.asset_url || assetUrl);
+      state.catalog = state.catalog.map(row => row.item_id === itemId
+        ? Object.assign({}, row, { asset_url: savedUrl })
+        : row);
+      state.editingAssetUrlItemId = null;
+      leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+      applyEquipped();
+      document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
+      render();
+      notify('Đã cập nhật link avatar "' + item.name + '".');
+    } catch (error) {
+      notify(mapError(error));
+      if (button) { button.disabled = false; button.textContent = 'Lưu link mới'; }
+    }
   }
 
   async function savePrice(itemId, button) {
