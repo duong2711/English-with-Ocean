@@ -20,14 +20,15 @@ test('homepage leaderboard renders all Top 5 learners as consecutive rows in ran
   assert.doesNotMatch(today, /rankRows\.slice\(3\)/);
 });
 
-test('the homepage leaderboard remains Top 5 and equipped account frames target only Top 3 avatar rings', () => {
+test('the homepage leaderboard remains Top 5 and equipped account frames target each complete leaderboard row', () => {
   assert.match(today, /rows\.slice\(0, 5\)/);
   assert.match(today, /limit: '5'/);
   assert.match(today, /host\._lddRankRows = rankRows/);
   assert.match(today, /applyLeaderboardCosmetics\(host, host\._lddRankRows\)/);
   assert.match(shop, /rows\.slice\(0, 5\)/);
   assert.doesNotMatch(shop, /score\.classList\.add\(frameClass\)/);
-  assert.match(shop, /avatar\.classList\.add\(frameClass\)/);
+  assert.match(shop, /row\.classList\.add\(frameClass\)/);
+  assert.doesNotMatch(shop, /avatar\.classList\.add\(frameClass\)/);
   assert.doesNotMatch(shop, /ldd-home-rank-podium-place/);
   assert.doesNotMatch(today, /applyLeaderboardNameBackdrop/);
 });
@@ -38,17 +39,18 @@ test('flat rows are responsive, theme-safe and refreshed through both cache-bust
   assert.match(timersCss, /data-rank="1"[\s\S]*?data-rank="2"[\s\S]*?data-rank="3"/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
   assert.doesNotMatch(timersCss, /ldd-home-rank-podium/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-list1/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-row-frame1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
   assert.ok(index.includes('ldd-ui-upgrade.js?v=20261215-leaderboard-list1'));
 });
 
-test('Top 3 equipped frame colors remain on avatar rings, with no score badge backdrop', () => {
-  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-aurora/);
-  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-neon-wave/);
-  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-golden-laurel/);
-  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-rainbow-spark/);
+test('Equipped account frames surround full leaderboard rows, including the current user row', () => {
+  assert.match(timersCss, /\.ldd-home-rank-row\.ldd-home-rank-list-row\.ldd-shop-board-frame-aurora/);
+  assert.match(timersCss, /\.ldd-home-rank-row\.ldd-home-rank-list-row\.ldd-shop-board-frame-neon-wave/);
+  assert.match(timersCss, /\.ldd-home-rank-row\.ldd-home-rank-list-row\.ldd-shop-board-frame-golden-laurel/);
+  assert.match(timersCss, /\.ldd-home-rank-row\.ldd-home-rank-list-row\.ldd-shop-board-frame-rainbow-spark/);
+  assert.doesNotMatch(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-/);
   assert.doesNotMatch(timersCss, /\.ldd-home-rank-score\s*\{[^}]*background:/);
   assert.doesNotMatch(today, /ldd-home-rank-podium-backdrop|ldd-home-rank-podium-medal/);
 });
