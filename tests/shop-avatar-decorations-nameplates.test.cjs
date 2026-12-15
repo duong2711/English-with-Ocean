@@ -59,6 +59,19 @@ test('Nameplates add a background behind both account identity surfaces and supp
   assert.match(shopCss, /\.ldd-shop-nameplate-host::after/);
 });
 
+
+test('Equipped Avatar Decorations and Nameplates also render on every diligence leaderboard row', () => {
+  assert.match(shop, /function applyLeaderboardAvatarDecoration\(avatar, item\)/);
+  assert.match(shop, /function applyLeaderboardNameplate\(row, item\)/);
+  assert.match(shop, /applyLeaderboardAvatarDecoration\(avatar, look\.avatar_decoration\)/);
+  assert.match(shop, /applyLeaderboardNameplate\(row, look\.nameplate\)/);
+  assert.match(shop, /entry\.slot_key === 'avatar_decoration'[\s\S]*?result\[userId\]\.avatar_decoration/);
+  assert.match(shop, /entry\.slot_key === 'nameplate'[\s\S]*?result\[userId\]\.nameplate/);
+  assert.match(shopCss, /\.ldd-home-rank-profile > \.ldd-shop-avatar-decoration-host/);
+  assert.match(shopCss, /\.ldd-shop-board-nameplate-host::after/);
+  assert.match(shopCss, /\.ldd-shop-board-nameplate-host > \.ldd-home-rank-name/);
+});
+
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
   assert.match(shop, /function addCustomCosmetic\(event\)/);
   assert.match(shop, /shop_admin_add_cosmetic/);
@@ -90,6 +103,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261215-avatar-decoration-center2'));
-  assert.ok(index.includes('ldd-shop.js?v=20261215-shop-catalog-pages1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261215-board-cosmetics1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261215-board-cosmetics1'));
 });
