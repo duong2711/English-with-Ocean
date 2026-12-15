@@ -1610,3 +1610,46 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.78)!important;
 }
+
+
+/* Nameplates on the profile-modal leaderboard: keep the asset as a row background,
+   never as a normal flex child (which would stretch the row and displace its contents). */
+#profile-modal .leaderboard-row.ldd-shop-board-nameplate-active {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+}
+#profile-modal .leaderboard-row > .ldd-shop-board-nameplate-bg {
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:inherit!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  pointer-events:none!important;
+  background:transparent!important;
+}
+#profile-modal .leaderboard-row.ldd-shop-board-nameplate-active::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(100deg,rgba(10,16,30,.48),rgba(10,16,30,.22));
+}
+#profile-modal .leaderboard-row.ldd-shop-board-nameplate-active > :not(.ldd-shop-board-nameplate-bg) {
+  position:relative!important;
+  z-index:2!important;
+}
+#profile-modal .leaderboard-row.ldd-shop-board-nameplate-active :is(.leaderboard-rank,.leaderboard-name,.leaderboard-score,.leaderboard-me-tag) {
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.78)!important;
+}
