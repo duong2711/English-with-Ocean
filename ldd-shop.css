@@ -1270,8 +1270,8 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   translate:-50% -50%!important;
   z-index:3!important;
   display:block!important;
-  width:132%!important;
-  height:132%!important;
+  width:140%!important;
+  height:140%!important;
   min-width:0!important;
   min-height:0!important;
   max-width:none!important;
@@ -1359,11 +1359,14 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
     var(--surface-2);
 }
 #tab-cua-hang .ldd-shop-decoration-demo-avatar {
-  position:relative;
-  display:grid;
-  place-items:center;
-  width:76px;
-  height:76px;
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  justify-self:center!important;
+  align-self:center!important;
+  margin-inline:auto!important;
+  width:82px!important;
+  height:82px!important;
   border:2px solid var(--border-strong);
   border-radius:50%;
   background:var(--surface);
@@ -1373,23 +1376,25 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   box-shadow:var(--shadow-md);
 }
 #tab-cua-hang .ldd-shop-decoration-demo-avatar > .ldd-shop-decoration-demo-overlay {
-  position:absolute;
-  left:50%;
-  top:50%;
-  right:auto;
-  bottom:auto;
-  translate:-50% -50%;
-  display:block;
-  width:132%;
-  height:132%;
-  max-width:none;
-  max-height:none;
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-  object-fit:contain;
-  object-position:center center;
-  pointer-events:none;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  translate:-50% -50%!important;
+  display:block!important;
+  width:140%!important;
+  height:140%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  pointer-events:none!important;
 }
 #tab-cua-hang .ldd-shop-nameplate-demo-trigger,
 #tab-cua-hang .ldd-shop-nameplate-demo-menu {
