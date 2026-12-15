@@ -1549,3 +1549,73 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   #tab-cua-hang .ldd-shop-pagination { gap:8px; }
   #tab-cua-hang .ldd-shop-page-btn { min-height:36px;padding:7px 10px; }
 }
+
+
+/* Avatar Decorations + Nameplates on the compact diligence leaderboard. */
+#tab-trang-chu .ldd-home-rank-profile > .ldd-shop-avatar-decoration-host {
+  width:30px!important;
+  height:30px!important;
+  flex:0 0 30px!important;
+}
+#tab-trang-chu .ldd-home-rank-profile > .ldd-shop-avatar-decoration-host > .ldd-home-rank-avatar {
+  position:relative!important;
+  z-index:1!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  clip-path:circle(50%)!important;
+  flex:0 0 30px!important;
+}
+#tab-trang-chu .ldd-home-rank-profile > .ldd-shop-avatar-decoration-host > .ldd-shop-avatar-decoration-overlay {
+  width:140%!important;
+  height:140%!important;
+}
+#tab-trang-chu .ldd-shop-board-nameplate-host {
+  position:relative!important;
+  display:flex!important;
+  flex:1 1 auto!important;
+  align-items:center!important;
+  min-width:0!important;
+  max-width:100%!important;
+  padding:3px 7px!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:7px!important;
+  background:rgba(35,48,72,.08)!important;
+}
+#tab-trang-chu .ldd-shop-board-nameplate-bg {
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:inherit!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  pointer-events:none!important;
+  background:transparent!important;
+}
+#tab-trang-chu .ldd-shop-board-nameplate-host::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(100deg,rgba(10,16,30,.48),rgba(10,16,30,.22));
+}
+#tab-trang-chu .ldd-shop-board-nameplate-host > .ldd-home-rank-name {
+  position:relative!important;
+  z-index:2!important;
+  display:block!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.78)!important;
+}
