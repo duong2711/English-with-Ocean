@@ -1569,21 +1569,12 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   width:140%!important;
   height:140%!important;
 }
-#tab-trang-chu .ldd-shop-board-nameplate-host {
+#tab-trang-chu .ldd-home-rank-row.ldd-home-rank-list-row {
   position:relative!important;
-  display:flex!important;
-  flex:1 1 auto!important;
-  align-items:center!important;
-  min-width:0!important;
-  max-width:100%!important;
-  padding:3px 7px!important;
-  overflow:hidden!important;
   isolation:isolate!important;
-  border:1px solid rgba(255,255,255,.18)!important;
-  border-radius:7px!important;
-  background:rgba(35,48,72,.08)!important;
+  overflow:hidden!important;
 }
-#tab-trang-chu .ldd-shop-board-nameplate-bg {
+#tab-trang-chu .ldd-home-rank-row.ldd-home-rank-list-row > .ldd-shop-board-nameplate-bg {
   position:absolute!important;
   inset:0!important;
   z-index:0!important;
@@ -1601,7 +1592,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   pointer-events:none!important;
   background:transparent!important;
 }
-#tab-trang-chu .ldd-shop-board-nameplate-host::after {
+#tab-trang-chu .ldd-home-rank-row.ldd-home-rank-list-row.ldd-shop-board-nameplate-active::after {
   content:"";
   position:absolute;
   inset:0;
@@ -1609,13 +1600,13 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   pointer-events:none;
   background:linear-gradient(100deg,rgba(10,16,30,.48),rgba(10,16,30,.22));
 }
-#tab-trang-chu .ldd-shop-board-nameplate-host > .ldd-home-rank-name {
+#tab-trang-chu .ldd-home-rank-row.ldd-home-rank-list-row.ldd-shop-board-nameplate-active > :not(.ldd-shop-board-nameplate-bg) {
   position:relative!important;
   z-index:2!important;
-  display:block!important;
-  flex:1 1 auto!important;
-  width:100%!important;
-  min-width:0!important;
+}
+#tab-trang-chu .ldd-home-rank-row.ldd-home-rank-list-row.ldd-shop-board-nameplate-active .ldd-home-rank-pos,
+#tab-trang-chu .ldd-home-rank-row.ldd-home-rank-list-row.ldd-shop-board-nameplate-active .ldd-home-rank-name,
+#tab-trang-chu .ldd-home-rank-row.ldd-home-rank-list-row.ldd-shop-board-nameplate-active .ldd-home-rank-score {
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.78)!important;
 }
