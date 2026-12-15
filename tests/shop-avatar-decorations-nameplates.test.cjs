@@ -77,7 +77,18 @@ test('Database constraints and unequip RPC accept exactly the five supported sho
   assert.match(migration, /'avatar_decoration'[\s\S]*?'nameplate'/);
 });
 
+
+test('Large reward catalogs load in batches, render 36 products per page, and lazy-load nameplate videos', () => {
+  assert.match(shop, /SHOP_CATALOG_BATCH_SIZE\s*=\s*1000/);
+  assert.match(shop, /SHOP_PAGE_SIZE\s*=\s*36/);
+  assert.match(shop, /limit=' \+ SHOP_CATALOG_BATCH_SIZE \+ '&offset=' \+ offset/);
+  assert.match(shop, /items\.slice\(start, start \+ SHOP_PAGE_SIZE\)/);
+  assert.match(shop, /id=\\"ldd-shop-pagination\\"/);
+  assert.match(shop, /data-shop-video-src/);
+  assert.match(shop, /new IntersectionObserver/);
+});
+
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261215-avatar-circle-clip-fix1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261215-avatar-circle-clip-fix1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261215-shop-catalog-pages1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261215-shop-catalog-pages1'));
 });
