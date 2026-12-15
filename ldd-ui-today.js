@@ -1852,7 +1852,6 @@
             const r = Number(channels[0]), g = Number(channels[1]), b = Number(channels[2]);
             const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
             const lightText = luminance >= 0.55;
-            nameNode.style.setProperty('display', 'inline-block');
             nameNode.style.setProperty('padding', '4px 8px');
             nameNode.style.setProperty('border-radius', '8px');
             nameNode.style.setProperty('background-color', lightText ? 'rgba(15, 20, 32, .78)' : 'rgba(255, 255, 255, .88)', 'important');
