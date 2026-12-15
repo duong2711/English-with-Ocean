@@ -1461,3 +1461,21 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
     max-width:min(170px,calc(100vw - 112px));
   }
 }
+
+/* Ensure Nameplates keep readable foreground text on both light and dark skins. */
+#account-trigger.ldd-shop-nameplate-host .account-name,
+#account-trigger.ldd-shop-nameplate-host .account-caret {
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
+}
+#account-menu .account-menu-identity.ldd-shop-nameplate-host .account-name {
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
+}
+#tab-cua-hang .ldd-shop-avatar-art video,
+#tab-cua-hang .ldd-shop-avatar-art img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+}
