@@ -71,7 +71,9 @@ assert.deepEqual(Array.from(podium.children, row => row.dataset.rank), ['2', '1'
 assert.deepEqual(Array.from(podium.children, row => row.querySelector('.ldd-home-rank-name').textContent),
   ['I am a KING', 'Thiện Nhân', 'Đại Dương']);
 assert.deepEqual(Array.from(rankHost.querySelectorAll('.ldd-home-rank-list-row'), row => row.dataset.rank),
-  ['4', '5', '6', '7', '8', '9', '10'],
-  'Places four through ten must remain regular list rows');
+  ['4', '5'],
+  'Only places four and five remain as regular list rows');
+assert.equal(rankHost.querySelectorAll('.ldd-home-rank-row').length, 5,
+  'The homepage leaderboard must render five learners at most');
 assert.match(rankHost.textContent, /4067 điểm/);
 assert.match(rankHost.textContent, /330 điểm/);
