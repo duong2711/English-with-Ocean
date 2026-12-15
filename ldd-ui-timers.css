@@ -1180,3 +1180,11 @@ body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-avatar.ldd-shop-bo
 body[data-ldd-web-skin] #inside #tab-trang-chu .ldd-home-rank-avatar.ldd-shop-board-frame-rainbow-spark {
     border-width: 1px !important;
 }
+
+
+/* DILIGENCE PODIUM OUTER WRAPPER: TRANSPARENT */
+#tab-trang-chu .ldd-home-rank-podium {
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0;
+}
