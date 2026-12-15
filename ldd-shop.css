@@ -1263,15 +1263,20 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 }
 .ldd-shop-avatar-decoration-host > .ldd-shop-avatar-decoration-overlay {
   position:absolute!important;
-  inset:-12%!important;
+  left:50%!important;
+  top:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  translate:-50% -50%!important;
   z-index:3!important;
   display:block!important;
-  width:124%!important;
-  height:124%!important;
+  width:132%!important;
+  height:132%!important;
   min-width:0!important;
   min-height:0!important;
   max-width:none!important;
   max-height:none!important;
+  box-sizing:border-box!important;
   margin:0!important;
   padding:0!important;
   border:0!important;
@@ -1369,12 +1374,21 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 }
 #tab-cua-hang .ldd-shop-decoration-demo-avatar > .ldd-shop-decoration-demo-overlay {
   position:absolute;
-  inset:-12%;
+  left:50%;
+  top:50%;
+  right:auto;
+  bottom:auto;
+  translate:-50% -50%;
   display:block;
-  width:124%;
-  height:124%;
+  width:132%;
+  height:132%;
+  max-width:none;
+  max-height:none;
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
   object-fit:contain;
-  object-position:center;
+  object-position:center center;
   pointer-events:none;
 }
 #tab-cua-hang .ldd-shop-nameplate-demo-trigger,
