@@ -122,7 +122,7 @@ test('Home leaderboard presents ranks 1–3 on a 2–1–3 podium and keeps only
   assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-2/);
   assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-3/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame2/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame3/);
 });
 
 test('Home leaderboard shows a default LDD avatar when a learner has no uploaded or equipped avatar', () => {
@@ -133,9 +133,9 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame2/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-top5-account-frame2/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame2/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame3/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-top5-account-frame3/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame3/);
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
@@ -171,11 +171,11 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261214-discovery-fixed-frame1-dk1/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame2/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-top5-account-frame2/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame3/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-top5-account-frame3/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame2/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-top5-account-frame3/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -301,7 +301,7 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
   assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-render-unified-v3'));
-  assert.ok(html.includes('ldd-shop.js?v=20261215-top5-account-frame1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261215-top5-account-frame2'));
 });
 
 test('Saving avatar adjustments reapplies equipped avatars and refreshes both leaderboard views', () => {
@@ -314,7 +314,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(save, /ldd:shop-cosmetics-changed/);
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
-  assert.ok(html.includes('ldd-shop.js?v=20261215-top5-account-frame1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261215-top5-account-frame2'));
   assert.ok(html.includes('scriptphonetics.js?v=20261215-shop-avatar-board-refresh1-perf1'));
 });
 
@@ -333,7 +333,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
   assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-render-unified-v3'));
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261215-top5-account-frame2'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261215-top5-account-frame3'));
 });
 
 
@@ -345,5 +345,5 @@ test('Shop avatar sample, editor preview and equipped avatars share one centered
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-avatar-art\s*\{[\s\S]*?position:relative/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-image-editor-preview\s*\{[\s\S]*?position:relative/);
   assert.ok(html.includes('ldd-shop.css?v=20261215-avatar-render-unified-v3'));
-  assert.ok(html.includes('ldd-shop.js?v=20261215-top5-account-frame1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261215-top5-account-frame2'));
 });
