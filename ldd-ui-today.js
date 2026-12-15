@@ -1838,27 +1838,7 @@
             host.appendChild(list);
         }
 
-        applyLeaderboardNameBackdrop(host);
         applyLeaderboardCosmetics(host, host._lddRankRows);
-    }
-
-    function applyLeaderboardNameBackdrop(host) {
-        if (!host) return;
-        host.querySelectorAll('.ldd-home-rank-name').forEach(function (nameNode) {
-            let color = '';
-            try { color = window.getComputedStyle(nameNode).color || ''; } catch (e) {}
-            const channels = color.match(/[\d.]+/g);
-            if (!channels || channels.length < 3) return;
-            const r = Number(channels[0]), g = Number(channels[1]), b = Number(channels[2]);
-            const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-            const lightText = luminance >= 0.55;
-            nameNode.style.setProperty('padding', '4px 8px');
-            nameNode.style.setProperty('border-radius', '8px');
-            nameNode.style.setProperty('background-color', lightText ? 'rgba(15, 20, 32, .78)' : 'rgba(255, 255, 255, .88)', 'important');
-            nameNode.style.setProperty('border', lightText ? '1px solid rgba(255,255,255,.22)' : '1px solid rgba(20,32,52,.14)', 'important');
-            nameNode.style.setProperty('box-shadow', '0 2px 8px rgba(0,0,0,.10)');
-            nameNode.style.setProperty('backdrop-filter', 'blur(5px)');
-        });
     }
 
     function applyLeaderboardCosmetics(host, rows) {
@@ -1885,7 +1865,6 @@
     function refreshAllLeaderboardCosmetics() {
         document.querySelectorAll('.ldd-home-leaderboard').forEach(function (host) {
             if (Array.isArray(host._lddRankRows)) {
-                applyLeaderboardNameBackdrop(host);
                 applyLeaderboardCosmetics(host, host._lddRankRows);
             }
         });
