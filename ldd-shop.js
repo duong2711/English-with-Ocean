@@ -1057,8 +1057,10 @@
 
     const adminControls = isShopAdmin() ?
       '<div class="ldd-shop-admin-item-controls">' +
-        (['animated_avatar','avatar_decoration','nameplate'].includes(item.category) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
-          (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link media') + '</button>' : '') +
+        (item.category === 'animated_avatar' ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-avatar-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
+          (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link') + '</button>' :
+          (['avatar_decoration','nameplate'].includes(item.category) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
+            (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link media') + '</button>' : '')) +
         (item.category === 'animated_avatar' && item.asset_url && !isVideoAssetUrl(item.asset_url) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-image" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingImageItemId === item.item_id ? 'Đang chỉnh ảnh/GIF' : 'Crop & Adjust') + '</button>' : '') +
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="' + (item.is_active === true ? 'hide-item' : 'restore-item') +
