@@ -39,7 +39,8 @@ test('Avatar Decorations wrap existing circular account and profile avatars with
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host\s*\{[^}]*overflow:visible!important/s);
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.account-avatar[\s\S]*?overflow:hidden!important/);
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.profile-avatar-preview[\s\S]*?overflow:hidden!important/);
-  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.ldd-shop-avatar-decoration-overlay\s*\{[^}]*inset:-12%!important/s);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.ldd-shop-avatar-decoration-overlay\s*\{[^}]*left:50%!important;[^}]*top:50%!important;[^}]*translate:-50% -50%!important;[^}]*width:132%!important;[^}]*height:132%!important;/s);
+  assert.match(shopCss, /#tab-cua-hang \.ldd-shop-decoration-demo-avatar > \.ldd-shop-decoration-demo-overlay\s*\{[^}]*left:50%;[^}]*top:50%;[^}]*translate:-50% -50%;[^}]*width:132%;[^}]*height:132%;/s);
   assert.match(shop, /function applyAvatar\(item\)/);
   assert.doesNotMatch(shop, /applyAvatarDecoration\(item\)[\s\S]{0,500}baseImage\.style\.visibility\s*=\s*'hidden'/);
 });
@@ -89,6 +90,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261215-shop-catalog-pages1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261215-avatar-decoration-center1'));
   assert.ok(index.includes('ldd-shop.js?v=20261215-shop-catalog-pages1'));
 });
