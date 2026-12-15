@@ -10,15 +10,16 @@ const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const homeLoader = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
 
-test('homepage leaderboard uses a centered first-place podium with second and third on either side', () => {
-  assert.match(today, /function makeRankEntry\(row, rank, me, podiumEntry\)/);
-  assert.match(today, /\{ row: rankRows\[1\], rank: 2 \}[\s\S]*?\{ row: rankRows\[0\], rank: 1 \}[\s\S]*?\{ row: rankRows\[2\], rank: 3 \}/);
-  assert.match(today, /rankRows\.slice\(3\)/);
-  assert.match(today, /ldd-home-rank-podium-place rank-/);
-  assert.match(today, /ldd-home-rank-list-row/);
+test('homepage leaderboard renders all Top 5 learners as consecutive rows in rank order', () => {
+  assert.match(today, /function makeRankEntry\(row, rank, me\)/);
+  assert.match(today, /rankRows\.forEach\(function \(row, index\)\s*\{\s*list\.appendChild\(makeRankEntry\(row, index \+ 1, me\)\)/);
+  assert.match(today, /className = 'ldd-home-rank-list'/);
+  assert.match(today, /ldd-home-rank-row ldd-home-rank-list-row/);
+  assert.doesNotMatch(today, /ldd-home-rank-podium/);
+  assert.doesNotMatch(today, /rankRows\.slice\(3\)/);
 });
 
-test('the homepage leaderboard is Top 5 and equipped account frames target only Top 3 avatar rings', () => {
+test('the homepage leaderboard remains Top 5 and equipped account frames target only Top 3 avatar rings', () => {
   assert.match(today, /rows\.slice\(0, 5\)/);
   assert.match(today, /limit: '5'/);
   assert.match(today, /host\._lddRankRows = rankRows/);
@@ -26,36 +27,25 @@ test('the homepage leaderboard is Top 5 and equipped account frames target only 
   assert.match(shop, /rows\.slice\(0, 5\)/);
   assert.doesNotMatch(shop, /score\.classList\.add\(frameClass\)/);
   assert.match(shop, /avatar\.classList\.add\(frameClass\)/);
+  assert.doesNotMatch(shop, /ldd-home-rank-podium-place/);
   assert.doesNotMatch(today, /applyLeaderboardNameBackdrop/);
 });
 
-test('podium styling is responsive, theme-safe, and cache-busted through both loaders', () => {
-  assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-1/);
-  assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-2/);
-  assert.match(timersCss, /\.ldd-home-rank-podium-place\.rank-3/);
-  assert.match(timersCss, /@media \(max-width: 520px\)[\s\S]*?\.ldd-home-rank-podium/);
+test('flat rows are responsive, theme-safe and refreshed through both cache-busted loaders', () => {
+  assert.match(timersCss, /\.ldd-home-rank-list\s*\{[^}]*display:\s*grid/);
+  assert.match(timersCss, /\.ldd-home-rank-list-row\s*\{[^}]*min-height:\s*43px/);
+  assert.match(timersCss, /data-rank="1"[\s\S]*?data-rank="2"[\s\S]*?data-rank="3"/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-top5-account-frame4/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-top5-account-frame3/);
+  assert.doesNotMatch(timersCss, /ldd-home-rank-podium/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-list1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
 });
 
-test('podium restores small original medals and uses each ranked learner avatar as a blurred background', () => {
-  assert.doesNotMatch(today, /ldd-home-rank-podium-base/);
-  assert.match(today, /medal\.textContent = \['🥇', '🥈', '🥉'\]/);
-  assert.match(today, /ldd-home-rank-podium-backdrop/);
-  assert.match(today, /Promise\.resolve\(shop\.applyLeaderboardLooks/);
-  assert.doesNotMatch(today, /ldd-home-rank-podium-medal-shield/);
-  assert.match(timersCss, /\.ldd-home-rank-podium-medal\s*\{[\s\S]*?min-height:\s*27px/);
-  assert.match(timersCss, /\.ldd-home-rank-podium-backdrop img\s*\{[\s\S]*?object-fit:\s*cover/);
-  assert.match(timersCss, /\.ldd-home-rank-podium-backdrop img\s*\{[\s\S]*?filter:\s*blur\(/);
-  assert.match(timersCss, /rank-1 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 92px/);
-  assert.match(timersCss, /rank-2 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 82px/);
-  assert.match(timersCss, /rank-3 \.ldd-home-rank-avatar\s*\{[\s\S]*?width: 78px/);
+test('Top 3 equipped frame colors remain on avatar rings, with no score badge backdrop', () => {
   assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-aurora/);
-  assert.doesNotMatch(timersCss, /\.ldd-home-rank-score\.ldd-shop-board-frame-/);
-});
-
- 
-test('the outer Top 3 podium wrapper has no background or border', () => {
-  assert.match(timersCss, /#tab-trang-chu \.ldd-home-rank-podium\s*\{[^}]*background:\s*none !important;[^}]*border:\s*0 !important;/);
+  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-neon-wave/);
+  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-golden-laurel/);
+  assert.match(timersCss, /\.ldd-home-rank-avatar\.ldd-shop-board-frame-rainbow-spark/);
+  assert.doesNotMatch(timersCss, /\.ldd-home-rank-score\s*\{[^}]*background:/);
+  assert.doesNotMatch(today, /ldd-home-rank-podium-backdrop|ldd-home-rank-podium-medal/);
 });
