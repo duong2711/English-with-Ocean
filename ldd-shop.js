@@ -367,6 +367,13 @@
     };
   }
 
+  function removeLeaderboardNameplateHost(host) {
+    if (!host || !host.parentNode) return;
+    const name = host.querySelector('.ldd-home-rank-name');
+    if (name) host.parentNode.insertBefore(name, host);
+    host.remove();
+  }
+
   function applyLeaderboardNameplate(row, item) {
     if (!row) return;
     const name = row.querySelector('.ldd-home-rank-name');
@@ -384,8 +391,7 @@
     const background = host.querySelector(':scope > .ldd-shop-board-nameplate-bg');
     if (!item || !item.asset_url) {
       if (background) background.remove();
-      host.parentNode.insertBefore(name, host);
-      host.remove();
+      removeLeaderboardNameplateHost(host);
       return;
     }
 
@@ -397,11 +403,13 @@
     if (!sameAsset) {
       if (background) background.remove();
       const nextBackground = createShopAssetNode(nextUrl, 'ldd-shop-board-nameplate-bg');
-      if (!nextBackground) return;
+      if (!nextBackground) {
+        removeLeaderboardNameplateHost(host);
+        return;
+      }
       host.insertBefore(nextBackground, host.firstChild);
       nextBackground.onerror = function () {
-        nextBackground.remove();
-        host.classList.remove('ldd-shop-board-nameplate-host');
+        removeLeaderboardNameplateHost(host);
       };
     }
     host.classList.add('ldd-shop-board-nameplate-host');
