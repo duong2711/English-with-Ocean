@@ -57,9 +57,9 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(lookupOverlayRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261216-overlay-top-layer1'));
-  assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-cross-browser-account-frame1'));
+  assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-cross-browser-overlay2'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261216-cross-browser-account-frame1'));
-  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261216-cross-browser-compat1'));
+  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261216-cross-browser-compat2'));
 });
 
 test('Account menu is portaled to body so no header stacking context can cover it', () => {
