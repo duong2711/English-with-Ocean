@@ -1412,8 +1412,8 @@ body[data-ldd-web-skin="galaxy-explorer"] .account-menu-identity.ldd-shop-namepl
   box-shadow:0 1px 5px rgba(0,0,0,.24);
 }
 
-/* Rainbow Spark is a border-only effect. The button fill stays transparent
-   so the equipped Nameplate behind it remains fully visible. */
+/* Rainbow Spark uses a separate overlay for its rainbow border.
+   Only the account-trigger receives the contrast fill defined below. */
 #site-header.ldd-shop-nameplate-host #account-trigger.ldd-shop-name-frame-rainbow-spark,
 #site-header.ldd-shop-nameplate-host #account-burger.ldd-shop-name-frame-rainbow-spark,
 #account-menu .account-menu-identity.ldd-shop-name-frame-rainbow-spark {
