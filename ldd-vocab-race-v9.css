@@ -176,7 +176,7 @@ body .vocab-race-panel.is-race-fullscreen,
 body .vocab-race-panel.is-race-fullscreen-fallback{
     position:fixed!important;
     inset:0!important;
-    z-index:2147483000!important;
+    z-index:2147483001!important;
     width:100vw!important;
     max-width:none!important;
     height:100vh!important;

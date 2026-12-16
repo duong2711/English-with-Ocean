@@ -308,6 +308,7 @@ function render(){
  $('ldd-cloud-playing').hidden=!room||room.status!=='playing';
  $('ldd-cloud-finished').hidden=!room||room.status!=='finished';
  if(room&&room.status==='finished')startAutoReturn();else stopAutoReturn();
+ $('ldd-cloud-panel').classList.toggle('is-cloud-playing',!!room&&room.status==='playing');
  if(!room)return;
  if(room.status==='lobby')renderLobby();
  if(room.status==='playing')renderPlaying();

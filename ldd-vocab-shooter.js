@@ -124,6 +124,8 @@
    }
    window.addEventListener('resize',updateMobileViewport,{passive:true});
    window.addEventListener('orientationchange',updateMobileViewport,{passive:true});
+   window.addEventListener('resize',()=>{if(room&&room.status==='playing')syncMobileLayout();},{passive:true});
+   window.addEventListener('orientationchange',()=>setTimeout(()=>{if(room&&room.status==='playing')syncMobileLayout();},250),{passive:true});
    $('shooter-stage').addEventListener('pointerdown',()=>{if(room && room.status==='playing' && !$('shooter-panel').classList.contains('is-shooter-mobile-playing'))$('shooter-answer').focus({preventScroll:true});});
    document.addEventListener('visibilitychange',onVisibility);
    window.addEventListener('online',onVisibility);
@@ -141,13 +143,15 @@
    const p=$('shooter-panel');
    if(!p || !p.classList.contains('is-shooter-mobile-playing'))return;
    const vv=window.visualViewport;
-   p.style.setProperty('--shooter-vvh',Math.round(vv&&vv.height||window.innerHeight)+'px');
+   const vvh=Math.round(vv&&vv.height||window.innerHeight);
+   p.style.setProperty('--shooter-vvh',vvh+'px');
+   p.classList.toggle('is-shooter-kbd-short',vvh<330);
    p.style.setProperty('--shooter-vvtop',Math.max(0,Math.round(vv&&vv.offsetTop||0))+'px');
  }
  function syncMobileLayout(){
    const p=$('shooter-panel'),input=$('shooter-answer');
    if(!p || !input)return;
-   const mobile=!!(room&&room.status==='playing'&&panelOpen&&window.matchMedia&&window.matchMedia('(max-width:740px)').matches);
+   const mobile=!!(room&&room.status==='playing'&&panelOpen&&window.matchMedia&&window.matchMedia('(max-width:740px), (max-height:1000px)').matches);
    p.classList.toggle('is-shooter-mobile-playing',mobile);
    document.body.classList.remove('ldd-shooter-lock-scroll');
    $('shooter-mobile-toolbar').hidden=!mobile;
@@ -156,7 +160,7 @@
    input.readOnly=false;
    input.setAttribute('inputmode','text');
    if(mobile)updateMobileViewport();
-   else {p.style.removeProperty('--shooter-vvh');p.style.removeProperty('--shooter-vvtop');}
+   else {p.classList.remove('is-shooter-kbd-short');p.style.removeProperty('--shooter-vvh');p.style.removeProperty('--shooter-vvtop');}
  }
  function info(message,level) {
    const el=$('shooter-info'); if(!el) return;

@@ -9851,6 +9851,7 @@ function toggleCompletion(symbolElement) {
             loadAndSubscribe();
         }
         function hidePanel() {
+            lotoPanel.classList.remove('is-loto-playing');
             lotoPanel.style.display = 'none';
             entertainmentGrid.style.display = '';
             if (lotoChannel) { sb.removeChannel(lotoChannel); lotoChannel = null; }
@@ -10348,14 +10349,18 @@ function toggleCompletion(symbolElement) {
         function render() {
             if (!lotoState) return;
             publishLotoState(lotoState);
+            // Đang chơi: bàn chơi chiếm cả màn hình để vừa mọi cỡ máy mà không phải cuộn.
+            lotoPanel.classList.toggle('is-loto-playing', lotoState.status === 'playing');
             const isAdmin = lotoState.admin_id === currentUserId;
             const isP1 = lotoState.player1_id === currentUserId;
             const isP2 = lotoState.player2_id === currentUserId;
 
+            // Chỉ hiện phần trước dấu @ để không lộ địa chỉ email đầy đủ của người chơi khác.
+            const shortName = (email) => email ? String(email).split('@')[0] : 'chưa có';
             rosterLine.textContent =
-                '🎙️ Trọng tài: ' + (lotoState.admin_email || 'chưa có') +
-                '   |   🟦 Người chơi 1: ' + (lotoState.player1_email || 'chưa có') +
-                '   |   🟥 Người chơi 2: ' + (lotoState.player2_email || 'chưa có');
+                '🎙️ Trọng tài: ' + shortName(lotoState.admin_email) +
+                '   |   🟦 Người chơi 1: ' + shortName(lotoState.player1_email) +
+                '   |   🟥 Người chơi 2: ' + shortName(lotoState.player2_email);
 
             updatePickCard(pickCardP1, pickStatusP1, pickBtnP1, unpickBtnP1, lotoState.player1_id, lotoState.player1_email, isP1);
             updatePickCard(pickCardP2, pickStatusP2, pickBtnP2, unpickBtnP2, lotoState.player2_id, lotoState.player2_email, isP2);

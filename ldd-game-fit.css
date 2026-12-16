@@ -1,0 +1,127 @@
+/* LDD English · Game fit: while a match is running, Word-cloud and Loto take the whole
+   screen (like the shooter and race do), so everything fits any phone, tablet or
+   laptop without scrolling or zooming. Lobby and result screens keep the normal page. */
+
+/* ===== Tìm từ còn thiếu ===== */
+#ldd-cloud-panel.is-cloud-playing{
+ position:fixed!important;inset:0!important;z-index:2147483001!important;
+ margin:0!important;max-width:none!important;width:100vw!important;
+ height:100vh!important;height:100dvh!important;
+ background:#0b1536!important;overscroll-behavior:contain;
+}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-shell{
+ height:100%;border-radius:0;border:0;box-shadow:none;
+ padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+ display:flex;flex-direction:column;gap:0;overflow:hidden;
+}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-head{flex:none;margin:0 0 6px;gap:10px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-head p{display:none}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-head h3{font-size:clamp(15px,2.6dvh,22px)}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-head .ldd-cloud-secondary{min-height:36px;padding:6px 12px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-notice{flex:none;min-height:0;margin:0}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-notice:empty{display:none}
+#ldd-cloud-panel.is-cloud-playing #ldd-cloud-playing{
+ flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+}
+#ldd-cloud-panel.is-cloud-playing #ldd-cloud-playing[hidden]{display:none!important}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-round-head{flex:none;margin:0 0 4px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-scores{flex:none;margin:0 0 6px;gap:5px;flex-wrap:nowrap;overflow-x:auto}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-score{flex:1 0 110px;padding:5px 9px;gap:8px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-score b{font-size:16px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-question{flex:none;padding:clamp(8px,1.8dvh,18px) 12px;margin:0 0 6px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-sentence{font-size:clamp(16px,3.4dvh,32px);line-height:1.35;margin:4px 0}
+#ldd-cloud-panel.is-cloud-playing #ldd-cloud-hint{font-size:clamp(12px,1.8dvh,15px);margin:2px auto 0;line-height:1.35}
+#ldd-cloud-panel.is-cloud-playing #ldd-cloud-kind{font-size:11px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-words{
+ flex:1 1 0;min-height:0!important;max-height:none!important;
+ padding:10px 12px!important;gap:clamp(8px,1.6dvh,17px) clamp(10px,2vw,22px)!important;
+ overflow-y:auto;
+}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-word{
+ min-height:42px!important;padding:8px 16px!important;
+ font-size:clamp(13px,var(--word-size,18px),26px)!important;
+}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-chances{flex:none;margin:4px auto 0!important;font-size:12px!important}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-feedback{flex:none;min-height:18px;margin:4px 0 0;font-size:13px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-next{flex:none;margin:6px auto 0;min-height:40px}
+#ldd-cloud-panel.is-cloud-playing .ldd-cloud-next-note{flex:none;margin:4px auto 0}
+@media(max-height:480px){
+ #ldd-cloud-panel.is-cloud-playing .ldd-cloud-shell{padding:4px 10px}
+ #ldd-cloud-panel.is-cloud-playing .ldd-cloud-head h3{display:none}
+ #ldd-cloud-panel.is-cloud-playing .ldd-cloud-scores,
+ #ldd-cloud-panel.is-cloud-playing #ldd-cloud-hint,
+ #ldd-cloud-panel.is-cloud-playing .ldd-cloud-chances{display:none}
+ #ldd-cloud-panel.is-cloud-playing .ldd-cloud-word{min-height:36px!important;padding:5px 12px!important}
+}
+
+/* ===== Lô tô ===== */
+#tab-giai-tri #loto-panel.is-loto-playing{
+ position:fixed!important;inset:0!important;z-index:2147483001!important;
+ margin:0!important;max-width:none!important;width:100vw!important;
+ height:100vh!important;height:100dvh!important;
+ padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px))!important;
+ border-radius:0!important;border:0!important;box-sizing:border-box;
+ background:var(--ldd-dk-raised,#f4f6f8)!important;
+ display:flex!important;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
+}
+#tab-giai-tri #loto-panel.is-loto-playing > .grammar-panel-header{flex:none;margin:0 0 4px;padding:0;min-height:0}
+#tab-giai-tri #loto-panel.is-loto-playing > .grammar-panel-header h3{font-size:clamp(.9rem,2.2dvh,1.15rem);margin:0}
+#tab-giai-tri #loto-panel.is-loto-playing #loto-game-panel{
+ flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;
+ padding:0!important;border:0!important;box-shadow:none!important;background:none!important;overflow:hidden;
+}
+#tab-giai-tri #loto-panel.is-loto-playing #loto-roster-line{display:none}
+#tab-giai-tri #loto-panel.is-loto-playing #loto-setup-screen{display:none!important}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-table-screen{
+ flex:1 1 auto;min-height:0;gap:6px;overflow:hidden;
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-admin-zone{
+ flex:none;padding:8px 10px;gap:6px;max-height:42%;overflow:auto;
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-random-hint{display:none}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-random-row{padding:0}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-timer-row{
+ flex:none;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-current-result{flex:1;padding:6px 8px;font-size:clamp(.8rem,2dvh,1rem)}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-timer-display{
+ font-size:clamp(1.4rem,4.6dvh,2.4rem);min-width:64px;padding:2px 10px;border-radius:12px;
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-sheets-row{
+ flex:1 1 0;min-height:0;display:grid;gap:8px;
+ grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);
+}
+@media(max-aspect-ratio:1/1){
+ #tab-giai-tri #loto-panel.is-loto-playing .loto-sheets-row{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-player-block{
+ min-width:0;min-height:0;padding:6px 8px;gap:4px;display:flex;flex-direction:column;
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-player-header{flex:none}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-player-name{font-size:.82rem}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-sheet-grid{
+ flex:1 1 0;min-height:0;aspect-ratio:1/1;align-self:center;max-width:100%;
+ grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(3px,.7dvh,6px)!important;
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-cell{
+ aspect-ratio:auto;min-width:0;min-height:0;border-radius:10px;
+ font-size:clamp(.85rem,3.3dvmin,1.5rem);
+}
+#tab-giai-tri #loto-panel.is-loto-playing .loto-log{display:none}
+
+/* A running match is a fixed full-screen layer. The tab-enter animation keeps a
+   transform on its tab (fill-mode: both) which would trap that layer below the
+   site header/footer, so switch it off while a match is on screen. */
+body:has(#shooter-panel.is-shooter-mobile-playing,
+         #ldd-cloud-panel.is-cloud-playing,
+         #tab-giai-tri #loto-panel.is-loto-playing,
+         #vocab-race-panel.is-race-fullscreen) .main-tab-content,
+body:has(#shooter-panel.is-shooter-mobile-playing,
+         #ldd-cloud-panel.is-cloud-playing,
+         #tab-giai-tri #loto-panel.is-loto-playing,
+         #vocab-race-panel.is-race-fullscreen) .ldd-ent-view {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  will-change: auto !important;
+}

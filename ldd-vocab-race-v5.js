@@ -288,6 +288,7 @@
     }
 
     let raceFullscreenLayoutRaf = 0;
+    let autoFitRoomId = '';
 
     function scheduleRaceFullscreenLayout() {
         if (raceFullscreenLayoutRaf) cancelAnimationFrame(raceFullscreenLayoutRaf);
@@ -1189,6 +1190,8 @@
 
     function leaveLocalRoom() {
         stopAutoReturn();
+        autoFitRoomId = '';
+        if (racePanel() && racePanel().classList.contains('is-race-fullscreen-fallback')) { racePanel().classList.remove('is-race-fullscreen-fallback'); syncRaceFullscreenState(); }
         unsubscribe();
         room = null; players = []; claimPending = false; timeoutPending = false; advancePending = false; charging = null;
         publishRoomState(null);
@@ -1212,6 +1215,18 @@
         $('vocab-race-game').style.display = room.status === 'playing' ? 'block' : 'none';
         $('vocab-race-finish').style.display = room.status === 'finished' ? 'block' : 'none';
         if (room.status !== 'finished') stopAutoReturn();
+        // Đang đua: tự bật chế độ vừa màn hình (không cần quyền toàn màn hình của trình duyệt)
+        // để đường đua và nút điều khiển luôn nằm gọn trong một màn hình.
+        if (room.status === 'playing') {
+            if (autoFitRoomId !== String(room.id) && panel && !raceFullscreenActive()) {
+                autoFitRoomId = String(room.id);
+                panel.classList.add('is-race-fullscreen-fallback');
+                syncRaceFullscreenState();
+            }
+        } else if (panel && autoFitRoomId && panel.classList.contains('is-race-fullscreen-fallback') && !nativeRaceFullscreenElement()) {
+            panel.classList.remove('is-race-fullscreen-fallback');
+            syncRaceFullscreenState();
+        }
         if (room.status === 'lobby') renderLobby();
         else if (room.status === 'playing') renderGame();
         else renderFinish();
