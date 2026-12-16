@@ -112,7 +112,7 @@ async function main() {
             await page.waitForFunction(() => {
               const menu = document.getElementById('account-menu');
               return menu && menu.classList.contains('open');
-            }, { timeout: 8000 });
+            }, null, { timeout: 8000 });
             await page.waitForTimeout(450);
 
             const accountMenuState = await page.evaluate(() => {
@@ -203,7 +203,7 @@ async function main() {
             }
 
             mobileOverlayChecks = { accountMenu: accountMenuState, quickLookup: quickLookupState };
-            const closeLookup = page.locator('#ldd-quick-lookup-close');
+            const closeLookup = page.locator('.ldd-quick-lookup-close');
             if (await closeLookup.count()) await closeLookup.click({ force: true });
           } catch (error) {
             failures.push(viewport.name + ': mobile overlay interaction failed — ' +
@@ -266,6 +266,7 @@ async function main() {
           };
         });
 
+        if (metrics && mobileOverlayChecks) metrics.mobileOverlayChecks = mobileOverlayChecks;
         brokenImages.push(...metrics.localBrokenImages);
       } catch (error) {
         navigationError = error.stack || error.message || String(error);
@@ -284,6 +285,7 @@ async function main() {
         metrics,
         pageErrors: summarizeList(pageErrors, 5),
         failedAssets: summarizeList([...new Set(failedAssets)], 12),
+        mobileOverlayChecks,
         screenshot: screenshotPath
       };
       results.push(result);
