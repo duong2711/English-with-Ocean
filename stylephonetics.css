@@ -9995,3 +9995,28 @@ body.about-me-open { overflow: hidden; }
 .ldd-exam-lookup-hint {
     margin-left: 14px !important;
 }
+
+
+/* Tablet desktop-row nav: let the tab strip shrink and scroll instead of
+   being pushed outside the fixed header by the logo/account controls. */
+@media (min-width: 900px) and (max-width: 1199px) {
+    #site-header {
+        min-width: 0;
+        gap: 8px;
+    }
+    #site-header > #header-tabs-nav {
+        position: static !important;
+        display: flex !important;
+        flex: 1 1 0% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        white-space: nowrap !important;
+        justify-content: flex-start !important;
+    }
+    #site-header > #account-area {
+        flex: 0 0 auto !important;
+        min-width: 0 !important;
+    }
+}
