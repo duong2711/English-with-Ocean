@@ -664,10 +664,16 @@
   }
 
   function applyNameplate(item) {
-    // Keep the header nameplate inside the account control only. The navigation
-    // tabs and the fixed header background must remain unobstructed.
+    // The Nameplate belongs to the full fixed site header. Remove the legacy
+    // account-trigger layer before moving it so cached builds cannot double-render.
+    const legacyAccountTrigger = $('account-trigger');
+    if (legacyAccountTrigger) {
+      const legacyBackground = legacyAccountTrigger.querySelector(':scope > .ldd-shop-nameplate-bg');
+      if (legacyBackground) legacyBackground.remove();
+      legacyAccountTrigger.classList.remove('ldd-shop-nameplate-host');
+    }
     const hosts = [
-      $('account-trigger'),
+      $('site-header'),
       document.querySelector('#account-menu .account-menu-identity')
     ].filter(Boolean);
 
