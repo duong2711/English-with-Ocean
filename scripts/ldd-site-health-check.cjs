@@ -349,34 +349,60 @@ async function checkLiveSite() {
       const appJs = await readLiveEntryAsset(html, liveBase, 'scriptphonetics.js');
       const upgradeJs = await readLiveEntryAsset(html, liveBase, 'ldd-ui-upgrade.js');
       const baseCss = await readLiveEntryAsset(html, liveBase, 'stylephonetics.css');
+      const menuCss = await readLiveEntryAsset(html, liveBase, 'ldd-lucian-menu.css');
 
       if (!appJs.text.includes('document.body.appendChild(accountMenu)') ||
-          !appJs.text.includes("style.setProperty('top', top + 'px', 'important')")) {
-        failures.push('The live scriptphonetics.js is missing the mobile account-menu portal/positioning fix.');
+          !appJs.text.includes("style.setProperty('top', top + 'px', 'important')") ||
+          !appJs.text.includes("classList.add('ldd-account-menu-open')") ||
+          !appJs.text.includes('window.visualViewport')) {
+        failures.push('The live scriptphonetics.js is missing the cross-browser account-menu state/viewport fix.');
+      }
+      if (menuCss.text.includes(':has(#account-menu.open)') ||
+          !menuCss.text.includes('body.ldd-account-menu-open #account-burger')) {
+        failures.push('The live Lucian menu stylesheet still depends on :has() for account-menu state.');
       }
       if (!baseCss.text.includes('html body #account-menu.account-menu') ||
           !baseCss.text.includes('z-index: 2147483647 !important;')) {
         failures.push('The live stylephonetics.css is missing the global account-menu priority rule.');
       }
 
-      const quickLookupRef = upgradeJs.text.match(/ldd-quick-lookup\.css\?v=[^'"]+/);
-      if (!quickLookupRef) {
-        failures.push('The live UI loader does not request ldd-quick-lookup.css.');
+      const quickLookupCssRef = upgradeJs.text.match(/ldd-quick-lookup\.css\?v=[^'"]+/);
+      const quickLookupJsRef = upgradeJs.text.match(/ldd-quick-lookup\.js\?v=[^'"]+/);
+      if (!quickLookupCssRef || !quickLookupJsRef) {
+        failures.push('The live UI loader does not request both quick-lookup assets.');
       } else {
-        const quickLookupUrl = new URL(quickLookupRef[0], upgradeJs.url);
-        const quickLookupResponse = await fetch(quickLookupUrl.href, {
-          redirect: 'follow',
-          cache: 'no-store',
-          signal: AbortSignal.timeout(30000),
-          headers: { 'cache-control': 'no-cache' }
-        });
-        if (!quickLookupResponse.ok) {
-          failures.push('Live quick-lookup stylesheet returned HTTP ' + quickLookupResponse.status + '.');
+        const quickLookupCssUrl = new URL(quickLookupCssRef[0], upgradeJs.url);
+        const quickLookupJsUrl = new URL(quickLookupJsRef[0], upgradeJs.url);
+        const [quickLookupCssResponse, quickLookupJsResponse] = await Promise.all([
+          fetch(quickLookupCssUrl.href, {
+            redirect: 'follow',
+            cache: 'no-store',
+            signal: AbortSignal.timeout(30000),
+            headers: { 'cache-control': 'no-cache' }
+          }),
+          fetch(quickLookupJsUrl.href, {
+            redirect: 'follow',
+            cache: 'no-store',
+            signal: AbortSignal.timeout(30000),
+            headers: { 'cache-control': 'no-cache' }
+          })
+        ]);
+        if (!quickLookupCssResponse.ok || !quickLookupJsResponse.ok) {
+          failures.push('A live quick-lookup asset returned a non-success HTTP response.');
         } else {
-          const quickLookupCss = await quickLookupResponse.text();
+          const [quickLookupCss, quickLookupJs] = await Promise.all([
+            quickLookupCssResponse.text(),
+            quickLookupJsResponse.text()
+          ]);
           if (!quickLookupCss.includes('body > .ldd-quick-lookup-overlay') ||
-              !quickLookupCss.includes('z-index: 2147483647 !important;')) {
-            failures.push('The live quick-lookup stylesheet is missing the top-layer overlay fix.');
+              !quickLookupCss.includes('z-index: 2147483647 !important;') ||
+              quickLookupCss.includes('#account-area:has(') ||
+              !quickLookupCss.includes('.ldd-quick-lookup-frame-rainbow-spark')) {
+            failures.push('The live quick-lookup stylesheet is missing its overlay or :has()-free frame fix.');
+          }
+          if (!quickLookupJs.includes('function syncAccountFrame()') ||
+              !quickLookupJs.includes('new MutationObserver(syncAccountFrame)')) {
+            failures.push('The live quick-lookup script is missing the account-frame class synchronizer.');
           }
         }
       }
