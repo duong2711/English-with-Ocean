@@ -45,23 +45,22 @@ test('Avatar Decorations wrap existing circular account and profile avatars with
   assert.doesNotMatch(shop, /applyAvatarDecoration\(item\)[\s\S]{0,500}baseImage\.style\.visibility\s*=\s*'hidden'/);
 });
 
-test('Nameplates align to the right edge of the fixed site header and keep natural width', () => {
+test('Nameplates are clipped to the right-side account trigger, not the navigation background', () => {
   assert.match(shop, /function applyNameplate\(item\)/);
-  assert.match(shop, /\$\('site-header'\)/);
-  assert.match(shop, /document\.querySelector\('#account-menu \.account-menu-identity'\)/);
   const nameplateFunction = shop.slice(
     shop.indexOf('function applyNameplate(item)'),
     shop.indexOf('function applyNameFrame(item)')
   );
-  assert.ok(nameplateFunction.length > 0);
-  assert.doesNotMatch(nameplateFunction, /\$\('account-trigger'\)/);
+  assert.ok(nameplateFunction.includes("$('account-trigger')"));
+  assert.ok(nameplateFunction.includes("document.querySelector('#account-menu .account-menu-identity')"));
+  assert.doesNotMatch(nameplateFunction, /\$\('site-header'\)/);
   assert.match(shop, /function isVideoAssetUrl\(value\)/);
   assert.match(shop, /node\.autoplay = true/);
   assert.match(shop, /node\.loop = true/);
   assert.match(shop, /node\.muted = true/);
-  assert.match(shop, /\.ldd-shop-nameplate-bg/);
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host/);
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*right:0!important;[^}]*width:auto!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-nameplate-host\s*\{[^}]*overflow:hidden!important;/s);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*inset:0!important;[^}]*width:100%!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*linear-gradient\(transparent,transparent\) padding-box/s);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host/);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host::after/);
 });
@@ -127,6 +126,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-header-right1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261216-nameplate-header-right1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-account-clip1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261216-nameplate-account-clip1'));
 });
