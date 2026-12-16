@@ -2272,7 +2272,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Đóng menu dropdown tài khoản
     function closeAccountMenu() {
-        if (accountMenu) accountMenu.classList.remove('open');
+        if (accountMenu) {
+            accountMenu.classList.remove('open');
+            accountMenu.setAttribute('aria-hidden', 'true');
+        }
+        if (document.body) document.body.classList.remove('ldd-account-menu-open');
     }
 
     // [MỚI] "Lịch học" / "Hướng dẫn" giờ nằm chung trong menu tài khoản (vẫn giữ class
@@ -2291,10 +2295,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const triggerBtn = isMobileTrigger ? accountBurger : accountTrigger;
         if (!triggerBtn) return;
         const rect = triggerBtn.getBoundingClientRect();
-        const top = Math.max(8, rect.bottom + 8);
+        // Mobile browsers can expose a layout viewport larger than the visible
+        // area while browser chrome or the on-screen keyboard is changing.
+        // Use VisualViewport when available; keep the Window fallback for older
+        // engines and embedded webviews.
+        const visualViewport = window.visualViewport || null;
+        const viewportLeft = visualViewport ? visualViewport.offsetLeft : 0;
+        const viewportTop = visualViewport ? visualViewport.offsetTop : 0;
+        const viewportWidth = visualViewport ? visualViewport.width : window.innerWidth;
+        const viewportHeight = visualViewport ? visualViewport.height : window.innerHeight;
+        const visibleRight = viewportLeft + viewportWidth;
+        const visibleBottom = viewportTop + viewportHeight;
+        const top = Math.max(viewportTop + 8, rect.bottom + 8);
         let left = rect.right - accountMenu.offsetWidth;
-        const minLeft = 8;
-        const maxLeft = window.innerWidth - accountMenu.offsetWidth - 8;
+        const minLeft = viewportLeft + 8;
+        const maxLeft = Math.max(minLeft, visibleRight - accountMenu.offsetWidth - 8);
         if (left < minLeft) left = minLeft;
         if (left > maxLeft) left = maxLeft;
 
@@ -2307,7 +2322,7 @@ document.addEventListener('DOMContentLoaded', () => {
         accountMenu.style.setProperty('right', 'auto', 'important');
 
         if (isMobileTrigger || window.matchMedia('(max-width: 768px)').matches) {
-            const availableHeight = Math.max(160, window.innerHeight - top - 12);
+            const availableHeight = Math.max(120, visibleBottom - top - 12);
             accountMenu.style.setProperty('max-height', availableHeight + 'px', 'important');
         } else {
             accountMenu.style.removeProperty('max-height');
@@ -2323,6 +2338,8 @@ document.addEventListener('DOMContentLoaded', () => {
             closeAccountMenu();
         } else {
             accountMenu.classList.add('open');
+            accountMenu.setAttribute('aria-hidden', 'false');
+            if (document.body) document.body.classList.add('ldd-account-menu-open');
             positionAccountMenu();
         }
     }
@@ -2344,7 +2361,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const clickedTrigger = (accountTrigger && accountTrigger.contains(e.target)) || (accountBurger && accountBurger.contains(e.target));
         if (!clickedInsideMenu && !clickedTrigger) closeAccountMenu();
     });
-    window.addEventListener('resize', () => { if (accountMenu && accountMenu.classList.contains('open')) positionAccountMenu(); });
+    const repositionOpenAccountMenu = () => {
+        if (accountMenu && accountMenu.classList.contains('open')) positionAccountMenu();
+    };
+    window.addEventListener('resize', repositionOpenAccountMenu, { passive: true });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', repositionOpenAccountMenu, { passive: true });
+        window.visualViewport.addEventListener('scroll', repositionOpenAccountMenu, { passive: true });
+    }
 
     // ============================================================
     // [MỚI] HƯỚNG DẪN THAM QUAN LẦN ĐẦU (ONBOARDING TOUR) — tự động
