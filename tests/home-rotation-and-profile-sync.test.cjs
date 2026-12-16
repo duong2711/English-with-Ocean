@@ -101,7 +101,7 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(profile, /stopDiligenceLeaderboardRealtime\(\)/);
   assert.match(profile, /sb\s*\.channel\('ldd-diligence-leaderboard-' \+ currentUserId\)/);
   assert.match(profile, /\.on\('postgres_changes', \{[\s\S]*?table: 'diligence_scores'/);
-  assert.match(html, /scriptphonetics\.js\?v=20261214-leaderboard-avatar-refresh1-dk1/);
+  assert.match(html, /scriptphonetics\.js\?v=20261216-mobile-account-menu-over-nav2/);
   const avatarSyncStart = profile.indexOf(".update({ avatar_url: publicUrl })");
   const avatarSyncEnd = profile.indexOf("applyAccountIdentityToUI()", avatarSyncStart);
   assert.ok(avatarSyncStart >= 0 && avatarSyncEnd > avatarSyncStart);
@@ -122,7 +122,7 @@ test('Home leaderboard presents all Top 5 learners as normal rows in rank order'
   assert.match(timersCss, /data-rank="1"[\s\S]*?data-rank="2"[\s\S]*?data-rank="3"/);
   assert.doesNotMatch(timersCss, /ldd-home-rank-podium/);
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
-  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-list1/);
+  assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-row-frame1/);
 });
 
 test('Home leaderboard shows a default LDD avatar when a learner has no uploaded or equipped avatar', () => {
@@ -134,8 +134,8 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-today-shell-responsive1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-leaderboard-list1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-overlay-top-layer-priority1/);
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
@@ -172,10 +172,10 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261215-today-shell-responsive1/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-today-shell-responsive1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-leaderboard-list1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-overlay-top-layer-priority1/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -355,6 +355,6 @@ test('Today shell stays full-width and vertically stacked from tablet through mo
   assert.match(todayCss, /#tab-trang-chu \.ldd-home-side\.ldd-today-shell,\s*body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-side\.ldd-today-shell\s*\{[\s\S]*?display:\s*flex\s*!important;[\s\S]*?flex-direction:\s*column\s*!important;[\s\S]*?grid-template-columns:\s*none\s*!important;/);
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261215-today-shell-responsive1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.css\?v=20261215-today-shell-responsive1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-today-shell-responsive1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261215-leaderboard-list1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-overlay-top-layer-priority1/);
 });
