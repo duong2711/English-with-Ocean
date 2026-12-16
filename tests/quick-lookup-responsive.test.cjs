@@ -11,6 +11,7 @@ const baseCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
 const blueCss = fs.readFileSync(path.join(root, 'ldd-home-blue-preview.css'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const upgradeJs = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+const quickLookupJs = fs.readFileSync(path.join(root, 'ldd-quick-lookup.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const menuCss = fs.readFileSync(path.join(root, 'ldd-lucian-menu.css'), 'utf8');
 
@@ -21,7 +22,14 @@ test('Quick lookup inherits each equipped account frame border', () => {
       'Missing matching quick-lookup frame: ' + frame
     );
   }
-  assert.match(lookupCss, /#account-area:has\(#account-trigger\[class\*="ldd-shop-name-frame-"\]\) #ldd-quick-lookup-trigger/);
+  assert.doesNotMatch(lookupCss, /:has\(/);
+  assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-has-frame/);
+  assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-aurora/);
+  assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-neon-wave/);
+  assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-golden-laurel/);
+  assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-rainbow-spark/);
+  assert.match(quickLookupJs, /function syncAccountFrame\(\)/);
+  assert.match(quickLookupJs, /new MutationObserver\(syncAccountFrame\)/);
   assert.match(lookupCss, /background: rgba\(255,255,255,\.35\) !important;/);
   assert.match(lookupCss, /background: rgba\(0,0,0,\.35\) !important;/);
   assert.match(lookupCss, /-webkit-mask-composite: xor;/);
@@ -49,6 +57,7 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261216-overlay-top-layer1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-cross-browser-account-frame1'));
+  assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261216-cross-browser-account-frame1'));
   assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261216-cross-browser-compat1'));
 });
 
