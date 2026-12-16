@@ -1328,7 +1328,6 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 
 /* Keep the header content above the Nameplate artwork. */
 #site-header.ldd-shop-nameplate-host > .header-logo,
-#site-header.ldd-shop-nameplate-host > #header-tabs-nav,
 #site-header.ldd-shop-nameplate-host > #account-area {
   position:relative!important;
   z-index:2!important;
@@ -1340,6 +1339,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 @media(min-width:900px) {
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
     position:relative!important;
+    z-index:2!important;
     background:transparent!important;
   }
 }
