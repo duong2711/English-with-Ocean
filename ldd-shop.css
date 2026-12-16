@@ -1326,15 +1326,6 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   background:transparent!important;
 }
 
-/* Darken the artwork slightly so the account identity stays readable. */
-#site-header.ldd-shop-nameplate-host::after {
-  content:"";
-  position:absolute!important;
-  inset:0!important;
-  z-index:2!important;
-  background:rgba(0,0,0,.35)!important;
-  pointer-events:none!important;
-}
 
 /* Keep all interactive header content above the tint without changing layout. */
 #site-header.ldd-shop-nameplate-host > .header-logo,
