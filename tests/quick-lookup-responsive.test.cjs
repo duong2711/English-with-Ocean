@@ -73,7 +73,7 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(appJs, /visualViewport \? visualViewport\.height : window\.innerHeight/);
   assert.doesNotMatch(blueCss, /body\.ldd-blue-app-theme-active #site-header \.account-menu/);
   assert.match(blueCss, /body\.ldd-blue-app-theme-active #account-menu\.account-menu/);
-  assert.ok(indexHtml.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu1'));
+  assert.ok(indexHtml.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
   const headerStart = indexHtml.indexOf('<header id="site-header">');
   const headerEnd = indexHtml.indexOf('</header>', headerStart);
   const accountMenuStart = indexHtml.indexOf('<div id="account-menu"');
