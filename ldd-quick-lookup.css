@@ -198,3 +198,54 @@ body.ldd-quick-lookup-open { overflow: hidden; }
     .ldd-quick-bird-body, .ldd-quick-bird-wing, .ldd-quick-bird-tail,
     .ldd-quick-bird-sparkles, .ldd-quick-bird-shadow { animation: none !important; }
 }
+
+
+/* When an account frame is equipped, the quick-lookup button borrows its border.
+   Light icon inks get a 35% white tint; dark-skin white inks get a 35% black tint. */
+#account-area:has(#account-trigger[class*="ldd-shop-name-frame-"]) #ldd-quick-lookup-trigger {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    border: 2px solid transparent !important;
+    background: rgba(255,255,255,.35) !important;
+    color: var(--text, #273e60) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
+#account-area:has(#account-trigger[class*="ldd-shop-name-frame-"]) #ldd-quick-lookup-trigger {
+    background: rgba(0,0,0,.35) !important;
+}
+
+/* Aurora */
+#account-area:has(#account-trigger.ldd-shop-name-frame-aurora) #ldd-quick-lookup-trigger {
+    border-color: #6fd2d1 !important;
+    box-shadow: 0 0 0 2px rgba(111,210,209,.12), 0 0 13px rgba(100,181,255,.22);
+}
+/* Neon Wave */
+#account-area:has(#account-trigger.ldd-shop-name-frame-neon-wave) #ldd-quick-lookup-trigger {
+    border-color: #59dfff !important;
+    box-shadow: 0 0 0 2px rgba(39,216,255,.14), 0 0 14px rgba(39,216,255,.23);
+}
+/* Golden Laurel */
+#account-area:has(#account-trigger.ldd-shop-name-frame-golden-laurel) #ldd-quick-lookup-trigger {
+    border-color: #c99a34 !important;
+    box-shadow: 0 0 0 2px rgba(213,163,57,.11), 0 0 12px rgba(213,163,57,.15);
+}
+/* Rainbow Spark */
+#account-area:has(#account-trigger.ldd-shop-name-frame-rainbow-spark) #ldd-quick-lookup-trigger {
+    border-color: transparent !important;
+    box-shadow: 0 0 0 2px rgba(178,132,255,.12), 0 0 14px rgba(178,132,255,.22);
+}
+#account-area:has(#account-trigger.ldd-shop-name-frame-rainbow-spark) #ldd-quick-lookup-trigger::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
