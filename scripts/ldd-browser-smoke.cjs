@@ -146,6 +146,8 @@ async function main() {
               return {
                 menuIsBodyChild: menu.parentElement === document.body,
                 menuIsOpen: menu.classList.contains('open'),
+                bodyOpenClass: document.body.classList.contains('ldd-account-menu-open'),
+                ariaHidden: menu.getAttribute('aria-hidden'),
                 menuDisplay: getComputedStyle(menu).display,
                 menuPosition: getComputedStyle(menu).position,
                 menuZIndex: getComputedStyle(menu).zIndex,
@@ -162,6 +164,9 @@ async function main() {
             }
             if (!accountMenuState.menuIsOpen || accountMenuState.menuDisplay === 'none') {
               failures.push(viewport.name + ': account menu did not open.');
+            }
+            if (!accountMenuState.bodyOpenClass || accountMenuState.ariaHidden !== 'false') {
+              failures.push(viewport.name + ': account menu fallback state did not synchronize.');
             }
             if (accountMenuState.menuPosition !== 'fixed' ||
                 Number(accountMenuState.menuZIndex) < 2147483647) {
