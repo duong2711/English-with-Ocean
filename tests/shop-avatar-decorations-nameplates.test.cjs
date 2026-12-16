@@ -56,7 +56,8 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.doesNotMatch(nameplateFunction, /\$\('account-trigger'\)/);
   assert.match(nameplateFunction, /legacyAccountTrigger/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*right:0!important;[^}]*z-index:1!important;[^}]*width:auto!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
-  assert.match(shopCss, /@media\(min-width:900px\)[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{[^}]*position:relative!important;[^}]*background:transparent!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:2!important;/);
+  assert.match(shopCss, /@media\(min-width:900px\)[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{[^}]*position:relative!important;[^}]*z-index:2!important;[^}]*background:transparent!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*linear-gradient\(transparent,transparent\) padding-box/s);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host/);
 });
@@ -122,6 +123,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-site-header-overlay1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261216-nameplate-site-header-overlay1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-site-header-overlay2'));
+  assert.ok(index.includes('ldd-shop.js?v=20261216-nameplate-site-header-overlay2'));
 });
