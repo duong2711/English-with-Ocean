@@ -49,6 +49,7 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261216-overlay-top-layer1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-overlay-top-layer1'));
+  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261216-overlay-top-layer-priority1'));
 });
 
 test('Account menu is portaled to body so no header stacking context can cover it', () => {
@@ -63,10 +64,10 @@ test('Account menu is portaled to body so no header stacking context can cover i
     appJs.indexOf('function positionAccountMenu()'),
     appJs.indexOf('function toggleAccountMenu(e)')
   );
-  assert.match(mobileAccountPosition, /style\\.setProperty\\('top', top \\+ 'px', 'important'\\)/);
-  assert.match(mobileAccountPosition, /style\\.setProperty\\('left', left \\+ 'px', 'important'\\)/);
-  assert.match(mobileAccountPosition, /style\\.setProperty\\('right', 'auto', 'important'\\)/);
-  assert.match(mobileAccountPosition, /window\\.innerHeight - top - 12/);
+  assert.match(mobileAccountPosition, /style\.setProperty\('top', top \+ 'px', 'important'\)/);
+  assert.match(mobileAccountPosition, /style\.setProperty\('left', left \+ 'px', 'important'\)/);
+  assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
+  assert.match(mobileAccountPosition, /window\.innerHeight - top - 12/);
   assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261216-account-menu-body-portal1'));
   assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-account-menu-body-portal1'));
 });
