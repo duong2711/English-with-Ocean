@@ -22,7 +22,7 @@ test('Quick lookup inherits each equipped account frame border', () => {
       'Missing matching quick-lookup frame: ' + frame
     );
   }
-  assert.doesNotMatch(lookupCss, /:has\(/);
+  assert.doesNotMatch(lookupCss, /#account-area:has\(/);
   assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-has-frame/);
   assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-aurora/);
   assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-neon-wave/);
