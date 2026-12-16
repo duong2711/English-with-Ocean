@@ -38,9 +38,13 @@ test('Blue preview keeps separate-row navigation on small tablets and inline nav
 });
 
 test('Account dropdown and quick lookup dialog stay above all navigation layers', () => {
-  assert.match(baseCss, /html body #account-menu\\.account-menu\\s*\\{[^}]*z-index:\\s*2147483647\\s*!important;/s);
-  assert.match(lookupCss, /body > \\.ldd-quick-lookup-overlay\\s*\\{[^}]*z-index:\\s*2147483647\\s*!important;/s);
-  assert.match(lookupCss, /body > \\.ldd-quick-lookup-overlay > \\.ldd-quick-lookup-dialog\\s*\\{[^}]*z-index:\\s*1\\s*!important;/s);
+  const accountLayerRule = baseCss.split('html body #account-menu.account-menu {')[1]?.split('}')[0] || '';
+  const lookupOverlayRule = lookupCss.split('body > .ldd-quick-lookup-overlay {')[1]?.split('}')[0] || '';
+  const lookupDialogRule = lookupCss.split('body > .ldd-quick-lookup-overlay > .ldd-quick-lookup-dialog {')[1]?.split('}')[0] || '';
+
+  assert.ok(accountLayerRule.includes('z-index: 2147483647 !important;'));
+  assert.ok(lookupOverlayRule.includes('z-index: 2147483647 !important;'));
+  assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261216-overlay-top-layer1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-overlay-top-layer1'));
 });
