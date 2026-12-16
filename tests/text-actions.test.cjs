@@ -97,7 +97,7 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard5-dk1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261214-child-topic-clean1-dk1/);
  assert.match(page,/ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat1/);
- assert.match(page,/scriptphonetics\.js\?v=20261216-cross-browser-account-menu1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261216-cross-browser-account-menu2/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
  assert.match(annotations,/student_test_annotations/);
@@ -286,7 +286,7 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/📝 Ghi chú GV/);
  assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
- assert.match(page,/scriptphonetics\.js\?v=20261216-cross-browser-account-menu1/);
+ assert.match(page,/scriptphonetics\.js\?v=20261216-cross-browser-account-menu2/);
 });
 
 
