@@ -9,7 +9,7 @@ const page=fs.readFileSync(path.join(root,'index.html'),'utf8');
 test('student private-test result no longer renders the knowledge-score summary panel',()=>{
   assert.doesNotMatch(source,/resultSectionsEl\.prepend\(LDDTestSkills\.report\(ctx\.skillRows,\s*['"]Kết quả theo điểm kiến thức['"]\)\)/);
   assert.doesNotMatch(source,/resultSectionsEl\.(?:append|prepend)\([^;]*ctest-skill-report/);
-  assert.match(page,/scriptphonetics\.js\?v=20261211-hide-skill-report1-dk1/);
+  assert.match(page,/scriptphonetics\.js\?v=20261216-mobile-account-menu-over-nav2/);
   // The teacher's separate submitted-tests overview remains available.
   assert.match(source,/reportHost\.appendChild\(LDDTestSkills\.report\(rows,/);
 });
