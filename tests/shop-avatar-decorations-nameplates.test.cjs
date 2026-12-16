@@ -70,7 +70,8 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?#account-menu \.account-menu-identity\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*background:transparent!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark::before,[\s\S]*?mask-composite:exclude;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-frame-demo\.rainbow-spark\s*\{[^}]*background:transparent!important;/);
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host::after\s*\{[^}]*background:rgba\(0,0,0,\.35\)!important;/s);
+  assert.doesNotMatch(shopCss, /#site-header\.ldd-shop-nameplate-host::after\s*\{/,
+    'The full site header must not receive the black tint overlay');
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger \.account-name,[\s\S]*?color:#fff!important;/);
   assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?background:rgba\(0,0,0,\.35\)!important;/);
   assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#fff!important;/);
