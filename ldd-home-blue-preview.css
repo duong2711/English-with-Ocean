@@ -750,15 +750,15 @@ body.ldd-blue-app-theme-active #inside :is(button.primary,button.btn-primary,.pr
   .grammar-admin-btn-primary,#login-btn) {
   border-radius: 10px;
 }
-body.ldd-blue-app-theme-active #site-header .account-menu {
+body.ldd-blue-app-theme-active #account-menu.account-menu {
   border: 1px solid var(--ldd-dk-line,#dce7f3);
   border-radius: 14px;
   box-shadow: 0 12px 32px rgba(26,57,94,.13);
 }
-body.ldd-blue-app-theme-active #site-header .account-menu-item {
+body.ldd-blue-app-theme-active #account-menu .account-menu-item {
   border-radius: 9px;
 }
-body.ldd-blue-app-theme-active #site-header .account-menu-item:hover {
+body.ldd-blue-app-theme-active #account-menu .account-menu-item:hover {
   background: var(--ldd-dk-tint,#f1f6fc);
 }
 body.ldd-blue-app-theme-active #site-footer {
