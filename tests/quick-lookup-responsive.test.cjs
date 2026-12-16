@@ -9,6 +9,8 @@ const root = path.resolve(__dirname, '..');
 const lookupCss = fs.readFileSync(path.join(root, 'ldd-quick-lookup.css'), 'utf8');
 const baseCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
 const blueCss = fs.readFileSync(path.join(root, 'ldd-home-blue-preview.css'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const upgradeJs = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 
 test('Quick lookup inherits each equipped account frame border', () => {
   for (const frame of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
@@ -33,4 +35,12 @@ test('Blue preview keeps separate-row navigation on small tablets and inline nav
   assert.match(blueCss, /@media \(min-width: 760px\) and \(max-width: 899px\)[\s\S]*?position: fixed !important;[\s\S]*?width: 100% !important;[\s\S]*?overflow-x: auto !important;/);
   assert.match(blueCss, /@media \(min-width: 900px\) and \(max-width: 1199px\)[\s\S]*?position: static !important;[\s\S]*?min-width: 0 !important;[\s\S]*?overflow-x: auto !important;/);
   assert.doesNotMatch(blueCss, /Keep tablet header on one stable row; the tab strip scrolls inside its slot/);
+});
+
+test('Account dropdown and quick lookup dialog stay above all navigation layers', () => {
+  assert.match(baseCss, /html body #account-menu\\.account-menu\\s*\\{[^}]*z-index:\\s*2147483647\\s*!important;/s);
+  assert.match(lookupCss, /body > \\.ldd-quick-lookup-overlay\\s*\\{[^}]*z-index:\\s*2147483647\\s*!important;/s);
+  assert.match(lookupCss, /body > \\.ldd-quick-lookup-overlay > \\.ldd-quick-lookup-dialog\\s*\\{[^}]*z-index:\\s*1\\s*!important;/s);
+  assert.ok(indexHtml.includes('stylephonetics.css?v=20261216-overlay-top-layer1'));
+  assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-overlay-top-layer1'));
 });
