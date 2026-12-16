@@ -140,9 +140,22 @@ body:is([data-ldd-web-skin="cyber-night"], [data-ldd-web-skin="galaxy-explorer"]
   border-radius: 12px;
 }
 #tab-trang-chu .ldd-home-intro:not(#_):not(#__) { border-radius: 20px !important; }
-.ldd-home-leaderboard:not(#_), .ldd-shop-loading:not(#_), .roadmap-day:not(#_) { border-radius: 16px !important; }
+.ldd-shop-loading:not(#_), .roadmap-day:not(#_) { border-radius: 16px !important; }
 /* Thanh điều hướng chính: ép hai đầu thanh bao ngoài vuông; không đổi góc của từng tab. */
 body #site-header #header-tabs-nav.ldd-lx-nav {
   border-radius: 0 !important;
 }
 .schedule-grid:not(#_) > div, .schedule-block:not(#_), #lich-hoc-admin-controls:not(#_) button { border-radius: 9px !important; }
+
+
+/* Home leaderboard list: remove the outer panel surface only.
+   Keep the parent live card and each learner row/frame unchanged. */
+#tab-trang-chu #ldd-home-leaderboard:not(#_):not(#__) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
