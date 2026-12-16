@@ -1882,6 +1882,10 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
    760-899px keeps the nav on its own row below the header;
    900-1199px places it in the header as a horizontally scrollable flex item. */
 @media (min-width: 760px) and (max-width: 899px) {
+  :root {
+    --tabbar-h: 56px;
+    --total-top: calc(var(--header-h) + var(--tabbar-h) + var(--banner-h));
+  }
   body.ldd-blue-app-theme-active #site-header {
     overflow: visible !important;
   }
