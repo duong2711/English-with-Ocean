@@ -135,7 +135,7 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat2/);
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
@@ -175,7 +175,7 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat2/);
   assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
 });
 
@@ -333,7 +333,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
   assert.ok(html.includes('ldd-shop.css?v=20261216-no-site-header-tint1'));
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261216-cross-browser-compat1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261216-cross-browser-compat2'));
 });
 
 
@@ -356,5 +356,5 @@ test('Today shell stays full-width and vertically stacked from tablet through mo
   assert.match(homeLoader, /ldd-ui-today\.css\?v=20261215-today-shell-responsive1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.css\?v=20261215-today-shell-responsive1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
-  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat1/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat2/);
 });
