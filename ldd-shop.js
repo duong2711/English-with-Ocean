@@ -664,9 +664,11 @@
   }
 
   function applyNameplate(item) {
+    // The header nameplate belongs to the full fixed header, not the account
+    // button. The account dropdown keeps its own independent identity plate.
     const hosts = [
-      $('account-trigger'),
-      document.querySelector('.account-menu-identity')
+      $('site-header'),
+      document.querySelector('#account-menu .account-menu-identity')
     ].filter(Boolean);
 
     hosts.forEach(function (host) {
