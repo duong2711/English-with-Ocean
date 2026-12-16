@@ -105,22 +105,25 @@
                 <span></span><span></span><span></span>
             </button>
 
-            <div id="account-menu" class="account-menu">
-                <div class="account-menu-identity">
-                    <span class="account-avatar avatar-lg">
-                        <img id="account-avatar-img-menu" src="" alt="" style="display:none;">
-                        <span id="account-avatar-fallback-menu">?</span>
-                    </span>
-                    <span id="account-display-name-menu" class="account-name"></span>
-                </div>
-                <button type="button" id="open-profile-btn" class="account-menu-item">👤 Hồ sơ</button>
-                <button type="button" id="teacher-impersonate-btn" class="account-menu-item account-menu-item-teacher" style="display:none;">🔎 Xem tài khoản học viên</button>
-                <button type="button" class="account-menu-item main-tab-btn" data-main-target="tab-lich-hoc">🗓️ Lịch học</button>
-                <button type="button" class="account-menu-item main-tab-btn" data-main-target="tab-huong-dan">📖 Hướng dẫn</button>
-                <button type="button" id="logout-btn" class="account-menu-item account-menu-item-danger">⏻ Đăng xuất</button>
-            </div>
+
         </div>
     </header>
+
+    <!-- Account menu is a body-level overlay, not a child of the fixed header. -->
+    <div id="account-menu" class="account-menu">
+        <div class="account-menu-identity">
+            <span class="account-avatar avatar-lg">
+                <img id="account-avatar-img-menu" src="" alt="" style="display:none;">
+                <span id="account-avatar-fallback-menu">?</span>
+            </span>
+            <span id="account-display-name-menu" class="account-name"></span>
+        </div>
+        <button type="button" id="open-profile-btn" class="account-menu-item">👤 Hồ sơ</button>
+        <button type="button" id="teacher-impersonate-btn" class="account-menu-item account-menu-item-teacher" style="display:none;">🔎 Xem tài khoản học viên</button>
+        <button type="button" class="account-menu-item main-tab-btn" data-main-target="tab-lich-hoc">🗓️ Lịch học</button>
+        <button type="button" class="account-menu-item main-tab-btn" data-main-target="tab-huong-dan">📖 Hướng dẫn</button>
+        <button type="button" id="logout-btn" class="account-menu-item account-menu-item-danger">⏻ Đăng xuất</button>
+    </div>
 
     <!-- ===== ABOUT ME — clone giao diện Linkbio, chạy native trong LDD English ===== -->
     <div id="about-me-modal" class="about-me-modal" aria-hidden="true">
