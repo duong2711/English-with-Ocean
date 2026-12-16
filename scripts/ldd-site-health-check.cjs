@@ -83,6 +83,40 @@ function getCssAssets(css, baseUrl) {
   return assets;
 }
 
+function getEntryAssetRefs(html, baseUrl) {
+  const base = new URL(baseUrl);
+  return Array.from(new Set(getTagAssets(html, base)
+    .filter(asset => asset.kind === 'script' || asset.kind === 'css')
+    .map(asset => {
+      const url = new URL(asset.url, asset.from);
+      return url.origin === base.origin ? url.pathname + url.search : null;
+    })
+    .filter(Boolean))).sort();
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function readLiveEntryAsset(html, baseUrl, filename) {
+  const base = new URL(baseUrl);
+  const asset = getTagAssets(html, base).find(item => {
+    const url = new URL(item.url, item.from);
+    return url.origin === base.origin && url.pathname.endsWith('/' + filename);
+  });
+  if (!asset) throw new Error('Production HTML does not reference ' + filename);
+
+  const url = new URL(asset.url, asset.from);
+  const response = await fetch(url.href, {
+    redirect: 'follow',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(30000),
+    headers: { 'cache-control': 'no-cache' }
+  });
+  if (!response.ok) throw new Error(filename + ' returned HTTP ' + response.status);
+  return { url: url.href, text: await response.text() };
+}
+
 function writeReport(title, lines, failures) {
   const report = [
     '# ' + title,
@@ -206,17 +240,33 @@ async function checkLiveSite() {
 
   let homeResponse;
   let html;
+  const localHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const expectedEntryRefs = getEntryAssetRefs(localHtml, LOCAL_BASE);
+  let observedEntryRefs = [];
+
   try {
-    homeResponse = await fetch(LIVE_BASE.href, {
-      redirect: 'follow',
-      cache: 'no-store',
-      signal: AbortSignal.timeout(30000),
-      headers: { 'cache-control': 'no-cache' }
-    });
-    if (!homeResponse.ok) {
-      throw new Error('HTTP ' + homeResponse.status + ' ' + homeResponse.statusText);
+    // GitHub Pages deployment and the production smoke job run in parallel.
+    // Revalidate the homepage until it serves the exact cache-busted entry
+    // assets from the checked-out main branch, rather than accepting an older
+    // but still healthy HTML page.
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const probeUrl = new URL(LIVE_BASE.href);
+      probeUrl.searchParams.set('__ldd_health_probe', Date.now() + '-' + attempt);
+      homeResponse = await fetch(probeUrl.href, {
+        redirect: 'follow',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30000),
+        headers: { 'cache-control': 'no-cache' }
+      });
+      if (!homeResponse.ok) {
+        throw new Error('HTTP ' + homeResponse.status + ' ' + homeResponse.statusText);
+      }
+      html = await homeResponse.text();
+      observedEntryRefs = getEntryAssetRefs(html, new URL(homeResponse.url || LIVE_BASE.href));
+      const missingEntryRefs = expectedEntryRefs.filter(ref => !observedEntryRefs.includes(ref));
+      if (!missingEntryRefs.length) break;
+      if (attempt < 23) await sleep(5000);
     }
-    html = await homeResponse.text();
   } catch (error) {
     writeReport('LDD production site monitor', ['URL: ' + LIVE_BASE.href], ['Homepage request failed: ' + error.message]);
     process.exitCode = 1;
@@ -230,7 +280,17 @@ async function checkLiveSite() {
     failures.push('Production HTML does not reference the main application script.');
   }
 
-  const queue = getTagAssets(html, new URL(homeResponse.url || LIVE_BASE.href));
+  const missingEntryRefs = expectedEntryRefs.filter(ref => !observedEntryRefs.includes(ref));
+  if (missingEntryRefs.length) {
+    failures.push(
+      'Production HTML is still serving entry assets from an older deployment. Missing current refs: ' +
+      missingEntryRefs.join(', ') +
+      '. Current production refs: ' + observedEntryRefs.join(', ')
+    );
+  }
+
+  const liveBase = new URL(homeResponse.url || LIVE_BASE.href);
+  const queue = getTagAssets(html, liveBase);
   const maxAssets = 3000;
 
   while (queue.length) {
@@ -289,10 +349,55 @@ async function checkLiveSite() {
       'Homepage HTTP status: ' + homeResponse.status,
       'Unique same-origin assets checked: ' + checked,
       'CSS files parsed for nested url()/@import references: ' + cssChecked,
-      'Third-party CDN/API availability and JavaScript interaction flows are outside this smoke check.'
+      'Entry asset versions match the checked-out main branch: ' + (missingEntryRefs.length ? 'NO' : 'YES'),
+      'Entry assets: ' + observedEntryRefs.join(', '),
+      'Third-party CDN/API availability and interactive rendering are checked separately.'
     ],
     failures
   );
+
+  // Confirm that the live entry points contain the expected runtime fixes;
+  // a 200 response alone is not enough to prove the browser received them.
+  if (!missingEntryRefs.length) {
+    try {
+      const appJs = await readLiveEntryAsset(html, liveBase, 'scriptphonetics.js');
+      const upgradeJs = await readLiveEntryAsset(html, liveBase, 'ldd-ui-upgrade.js');
+      const baseCss = await readLiveEntryAsset(html, liveBase, 'stylephonetics.css');
+
+      if (!appJs.text.includes('document.body.appendChild(accountMenu)') ||
+          !appJs.text.includes("style.setProperty('top', top + 'px', 'important')")) {
+        failures.push('The live scriptphonetics.js is missing the mobile account-menu portal/positioning fix.');
+      }
+      if (!baseCss.text.includes('html body #account-menu.account-menu') ||
+          !baseCss.text.includes('z-index: 2147483647 !important;')) {
+        failures.push('The live stylephonetics.css is missing the global account-menu priority rule.');
+      }
+
+      const quickLookupRef = upgradeJs.text.match(/ldd-quick-lookup\.css\?v=[^'"]+/);
+      if (!quickLookupRef) {
+        failures.push('The live UI loader does not request ldd-quick-lookup.css.');
+      } else {
+        const quickLookupUrl = new URL(quickLookupRef[0], upgradeJs.url);
+        const quickLookupResponse = await fetch(quickLookupUrl.href, {
+          redirect: 'follow',
+          cache: 'no-store',
+          signal: AbortSignal.timeout(30000),
+          headers: { 'cache-control': 'no-cache' }
+        });
+        if (!quickLookupResponse.ok) {
+          failures.push('Live quick-lookup stylesheet returned HTTP ' + quickLookupResponse.status + '.');
+        } else {
+          const quickLookupCss = await quickLookupResponse.text();
+          if (!quickLookupCss.includes('body > .ldd-quick-lookup-overlay') ||
+              !quickLookupCss.includes('z-index: 2147483647 !important;')) {
+            failures.push('The live quick-lookup stylesheet is missing the top-layer overlay fix.');
+          }
+        }
+      }
+    } catch (error) {
+      failures.push('Could not verify the live account/lookup runtime assets: ' + error.message);
+    }
+  }
 
   if (failures.length) process.exitCode = 1;
 }
