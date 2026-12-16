@@ -160,3 +160,5 @@ body .vocab-race-finish h3 { color: var(--ldd-dk-accent-ink,#3d559f); font-size:
     body .vocab-race-entry-card { border-radius: 16px; }
     body .vocab-race-panel-head { padding-bottom: 11px; }
 }
+
+.vocab-race-autoreturn{margin:10px 0 2px;font-size:13px;font-weight:700;opacity:.8;text-align:center}

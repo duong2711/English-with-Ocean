@@ -274,3 +274,5 @@ body.ldd-shooter-lock-scroll{overflow:hidden!important}
  #shooter-panel.is-shooter-sequential.is-shooter-mobile-playing .shooter-word b{font-size:clamp(14px,3.8vw,20px)!important}
  #shooter-panel.is-shooter-sequential.is-shooter-mobile-playing .shooter-word small{display:block!important;font-size:clamp(11px,3vw,14px)!important}
 }
+
+.shooter-autoreturn{margin:10px 0 2px;font-size:13px;font-weight:700;opacity:.8;text-align:center}

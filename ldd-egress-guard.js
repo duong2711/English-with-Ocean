@@ -59,7 +59,7 @@
     }
 
     function isLiveGameTable(table) {
-        return !!table && (table.indexOf('vocab_race_') === 0 || table.indexOf('ldd_shooter_') === 0);
+        return !!table && (table.indexOf('vocab_race_') === 0 || table.indexOf('ldd_shooter_') === 0 || table.indexOf('ldd_cloud_') === 0);
     }
 
     function headersFrom(input, init) {

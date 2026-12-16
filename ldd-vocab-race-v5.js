@@ -229,7 +229,7 @@
                     </div>
                 </div>
             </div>
-            <div id="vocab-race-finish" class="vocab-race-finish" style="display:none"><div class="vocab-race-trophy">🏆</div><h3>Kết thúc 20 lượt</h3><p>Hạng 1 nhận <b>+20 điểm chăm chỉ</b>.</p><div id="vocab-race-ranking" class="vocab-race-ranking"></div><div class="vocab-race-finish-actions"><button type="button" id="vocab-race-replay-btn" class="vocab-race-primary">Chơi lại cùng phòng</button><button type="button" id="vocab-race-finish-leave" class="vocab-race-secondary">Rời phòng</button></div></div>`;
+            <div id="vocab-race-finish" class="vocab-race-finish" style="display:none"><div class="vocab-race-trophy">🏆</div><h3>Kết thúc 20 lượt</h3><p>Hạng 1 nhận <b>+20 điểm chăm chỉ</b>.</p><div id="vocab-race-ranking" class="vocab-race-ranking"></div><p id="vocab-race-autoreturn" class="vocab-race-autoreturn" aria-live="polite"></p><div class="vocab-race-finish-actions"><button type="button" id="vocab-race-replay-btn" class="vocab-race-primary">Chơi lại cùng phòng</button><button type="button" id="vocab-race-finish-leave" class="vocab-race-secondary">Rời phòng</button></div></div>`;
         grid.insertAdjacentElement('afterend', panel);
         if (window.LDDGameGrammar) window.LDDGameGrammar.mount('race', 'vocab-race-topic-select');
     }
@@ -573,7 +573,8 @@
         const { data } = await raceSb.from('vocab_race_players').select('room_id,joined_at').eq('user_id', me.id).order('joined_at', { ascending:false }).limit(4);
         for (const p of (data || [])) {
             const { data:r } = await raceSb.from('vocab_race_rooms').select('id,status').eq('id', p.room_id).maybeSingle();
-            if (r && ['lobby','playing','finished'].includes(r.status)) { await attachRoom(r.id); return; }
+            // Ván đã kết thúc thì không mở lại bảng điểm cũ: vào thẳng màn chuẩn bị chơi.
+            if (r && ['lobby','playing'].includes(r.status)) { await attachRoom(r.id); return; }
         }
     }
 
@@ -1187,6 +1188,7 @@
     }
 
     function leaveLocalRoom() {
+        stopAutoReturn();
         unsubscribe();
         room = null; players = []; claimPending = false; timeoutPending = false; advancePending = false; charging = null;
         publishRoomState(null);
@@ -1209,6 +1211,7 @@
         $('vocab-race-lobby').style.display = room.status === 'lobby' ? 'block' : 'none';
         $('vocab-race-game').style.display = room.status === 'playing' ? 'block' : 'none';
         $('vocab-race-finish').style.display = room.status === 'finished' ? 'block' : 'none';
+        if (room.status !== 'finished') stopAutoReturn();
         if (room.status === 'lobby') renderLobby();
         else if (room.status === 'playing') renderGame();
         else renderFinish();
@@ -1522,7 +1525,30 @@
         box.className = 'vocab-race-event' + cls;
     }
 
+    // Hết ván: hiện bảng xếp hạng vài giây rồi tự về màn chuẩn bị chơi (nút vẫn bấm được ngay).
+    const AUTO_RETURN_SECONDS = 10;
+    let returnTimer = null, returnEndsAt = 0;
+    function stopAutoReturn() { if (returnTimer) { clearInterval(returnTimer); returnTimer = null; } }
+    function startAutoReturn() {
+        if (returnTimer) return;
+        returnEndsAt = Date.now() + AUTO_RETURN_SECONDS * 1000;
+        const tick = () => {
+            const left = Math.ceil((returnEndsAt - Date.now()) / 1000);
+            setText($('vocab-race-autoreturn'), 'Tự động quay lại màn chuẩn bị sau ' + Math.max(0, left) + ' giây');
+            if (left <= 0) {
+                stopAutoReturn();
+                if (room && room.status === 'finished') {
+                    if (raceFullscreenActive()) exitRaceFullscreen();
+                    leaveLocalRoom();
+                }
+            }
+        };
+        tick();
+        returnTimer = setInterval(tick, 500);
+    }
+
     function renderFinish() {
+        startAutoReturn();
         const solo = !!(room && room.questions && room.questions[0] && room.questions[0].play_mode==='solo');
         const note=$('vocab-race-finish')&&$('vocab-race-finish').querySelector('p');
         if(note)note.textContent=solo?'Luyện tập một mình: điểm theo từng câu, không cộng thưởng hạng nhất.':'Hạng 1 nhận +20 điểm chăm chỉ.';

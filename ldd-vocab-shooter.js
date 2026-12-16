@@ -26,6 +26,8 @@
  let optimisticShots = new Set(), rosterRefreshTimer = null, mobileNativeKeyboard = true;
  let lobbySyncTimer = null, rosterEventVersion = 0, pendingJoinNotice = false;
  let rosterLoadedRevision = -1;
+ const seenAt = new Map(); // lúc từng câu bắt đầu rơi trên chính máy này
+ let shotSyncTimer = null, shotSyncBusy = false;
 
  function addUI() {
    const grid = $('entertainment-games-grid');
@@ -92,6 +94,7 @@
          '<div class="shooter-medal">🏆</div><h3>HOÀN THÀNH 30 THỬ THÁCH!</h3>',
          '<p>Mỗi từ/câu được bắn trúng đầu tiên được cộng <b>+1 điểm chăm chỉ</b>.</p>',
          '<div class="shooter-results" id="shooter-results"></div>',
+         '<p class="shooter-autoreturn" id="shooter-autoreturn" aria-live="polite"></p>',
          '<button type="button" class="shooter-primary" id="shooter-new">🎮 Chơi ván mới</button>',
       '</div>',
     '</div>'
@@ -271,6 +274,7 @@
    if(channel && sb){sb.removeChannel(channel);channel=null;needsRoomRefresh=true;}
    hasSubscribed=false;
    clearTimeout(lobbySyncTimer);lobbySyncTimer=null;
+   clearInterval(shotSyncTimer);shotSyncTimer=null;
    if(rosterRefreshTimer){clearTimeout(rosterRefreshTimer);rosterRefreshTimer=null;}
   }
   function stopFrame() {if(frame){cancelAnimationFrame(frame);frame=0;}}
@@ -282,7 +286,7 @@
    if(!error && data && Number.isFinite(Date.parse(data)))offset=Date.parse(data)-(t0+t1)/2;
  }
  function resetWordNodes(){
-   nodes.clear();activeWords=[];
+   nodes.clear();activeWords=[];seenAt.clear();
    const layer=$('shooter-words-layer');if(layer)layer.textContent='';
  }
  async function enterRoom(code,quiet){
@@ -311,10 +315,19 @@
    for(let i=0;i<WORD_COUNT;i++)if(!shots.has(i))return i;
    return WORD_COUNT;
  }
+ const STATUS_RANK={lobby:0,playing:1,finished:2};
+ // Cập nhật trực tiếp có thể thiếu cột lớn không đổi (word_list) và phản hồi chậm có thể cũ hơn.
+ function mergeRoom(next){
+   if(!room || !next || next.id!==room.id)return next;
+   const merged=Object.assign({},room,next);
+   if(!merged.word_list)merged.word_list=room.word_list;
+   if(STATUS_RANK[room.status]>STATUS_RANK[merged.status])merged.status=room.status;
+   return merged;
+ }
  function setRoom(r){
    if(!r)return;
    const changed=!room || room.id!==r.id;
-   room=r;
+   room=changed?r:mergeRoom(r);
    $('shooter-panel').classList.toggle('is-shooter-sequential',isSequentialRoom());
    const label=$('shooter-answer')&&$('shooter-answer').previousElementSibling;
    if(label)label.textContent=isGrammarRoom()?'⌨️ Sắp xếp rồi gõ câu tiếng Anh đúng (không cần dấu câu)':isSequentialRoom()?'⌨️ Gõ đúng từ đang hiển thị để mở từ tiếp theo':'⌨️ Gõ từ tiếng Anh đang rơi để bắn ngay (không cần Enter)';
@@ -333,10 +346,11 @@
        needsRoomRefresh=false;
        const id=room.id;
        const {data,error}=await sb.rpc('ldd_shooter_join',{p_code:room.code,p_name:me.name});
-       if(!error && data && room && room.id===id)room=data;
+       if(!error && data && room && room.id===id)room=mergeRoom(data);
      }
      if(!channel)subscribeRoom();
      scheduleLobbySync();
+     startShotSync();
      await Promise.all([refreshSnapshot(),syncClock()]);
      render();playFrames();scheduleLobbySync();
    }finally{resumeBusy=false;}
@@ -375,6 +389,27 @@
    // A revision is acknowledged only after its roster query succeeds.
    if(room && room.id===id && room.status==='lobby' && rosterLoadedRevision!==Number(room.roster_revision||0))scheduleRosterRefresh();
   }
+  // Nhiều người chơi: nếu kênh trực tiếp chậm, chỉ hỏi các phát bắn mới hơn câu đang xem.
+  async function checkShots(){
+   if(!room || !sb || shotSyncBusy || room.status!=='playing' || !isSequentialRoom() || !activePanel())return;
+   const id=room.id,from=nextUnclaimedIndex();
+   if(from>=WORD_COUNT)return;
+   shotSyncBusy=true;
+   try{
+     const {data,error}=await sb.from('ldd_shooter_claims').select('room_id,word_index,user_id,claimed_at').eq('room_id',id).gte('word_index',from).limit(30);
+     if(!error && room && room.id===id)(data||[]).forEach(applyShot);
+   }catch(_){}
+   finally{shotSyncBusy=false;}
+  }
+  function startShotSync(){
+   if(shotSyncTimer || !room || Number(room.capacity)===1)return;
+   shotSyncTimer=setInterval(checkShots,3000);
+  }
+  function announceShot(){
+   if(!channel || !room)return;
+   const sent=channel.send({type:'broadcast',event:'shooter-shot',payload:{room_id:room.id}});
+   if(sent && sent.catch)sent.catch(()=>{});
+  }
   function sendJoinNotice(){
    if(!channel || !room)return;
    const sent=channel.send({type:'broadcast',event:'shooter-joined',payload:{room_id:room.id}});
@@ -395,6 +430,7 @@
         render();scheduleRosterRefresh();
       })
       .on('broadcast',{event:'shooter-joined'},()=>scheduleRosterRefresh())
+     .on('broadcast',{event:'shooter-shot'},()=>checkShots())
      .on('postgres_changes',{event:'INSERT',schema:'public',table:'ldd_shooter_claims',filter:'room_id=eq.'+id},p=>{
        if(p.new && p.new.room_id===id)applyShot(p.new);
      })
@@ -402,7 +438,7 @@
        if(!p.new || !room || p.new.id!==room.id)return;
        const previousStatus=room.status;
         const previousRevision=Number(room.roster_revision||0);
-        room=p.new;render();
+        room=mergeRoom(p.new);render();
         if(room.status==='lobby' && Number(room.roster_revision||0)!==previousRevision)scheduleRosterRefresh();
         if(room.status==='playing'){clearTimeout(lobbySyncTimer);lobbySyncTimer=null;playFrames();}else{stopFrame();scheduleLobbySync();}
        if(room.status==='finished' && previousStatus!=='finished')refreshSnapshot();
@@ -479,6 +515,7 @@
    $('shooter-lobby').hidden=mode!=='lobby';
    $('shooter-game').hidden=mode!=='playing';
    $('shooter-finish').hidden=mode!=='finished';
+   if(mode==='finished')startAutoReturn();else stopAutoReturn();
    syncMobileLayout();
    if(!room)return;
    if(mode==='lobby'){
@@ -572,9 +609,10 @@
    el.style.minWidth='0';
    el.style.left='50%';
    el.style.top='0px';
-   const prev=shots.get(current-1);
-   const spawnedAt=current===0?room.started_at:prev&&prev.claimed_at;
-   const since=Math.max(0,Date.now()+offset-Date.parse(spawnedAt||room.started_at));
+   // Đếm giờ rơi bằng đồng hồ của chính máy này (không trộn với giờ máy chủ),
+   // nên từ luôn rơi dù đồng hồ thiết bị nhanh hay chậm.
+   if(!seenAt.has(current))seenAt.set(current,performance.now());
+   const since=performance.now()-seenAt.get(current);
    const maxY=Math.max(14,stage.clientHeight-el.offsetHeight-65);
    const travelDuration=isGrammarRoom()?18000:14000;
    const y=Math.round(14+(maxY-14)*Math.min(1,since/travelDuration));
@@ -693,6 +731,7 @@
      if(!room||room.id!==id)return;
      if(data && data.ok){
        applyShot({room_id:id,word_index:index,user_id:me.id,claimed_at:new Date().toISOString()});
+       announceShot();
      }else{
        const reason=data && data.reason;
        $('shooter-feedback').textContent=reason==='already_claimed'?'⚡ Bạn khác đã bắn nhanh hơn!':
@@ -735,7 +774,7 @@
    try{
      const {data,error}=await sb.rpc('ldd_shooter_finish',{p_room:id});
      if(error)throw error;
-     if(room && room.id===id && data && data.status==='finished'){room=data;render();stopFrame();}
+     if(room && room.id===id && data && data.status==='finished'){room=mergeRoom(data);render();stopFrame();}
    }catch(e){info('Chưa thể chốt ván: '+errText(e),'error');}
    finally{finishPending=false;}
  }
@@ -771,7 +810,7 @@
    try{
      const {data,error}=await sb.rpc('ldd_shooter_start',{p_room:room.id});
      if(error)throw error;
-     room=data;await Promise.all([syncClock(),refreshSnapshot()]);render();playFrames();
+     room=mergeRoom(data);await Promise.all([syncClock(),refreshSnapshot()]);startShotSync();render();playFrames();
      info(isGrammarRoom()?'Ván ngữ pháp bắt đầu. Sắp xếp rồi gõ câu đúng!':'Ván chơi bắt đầu. Chuẩn bị gõ từ!');
    }catch(e){info(errText(e),'error');btn.disabled=false;}
  }
@@ -786,7 +825,23 @@
      if(previous.status==='lobby')await sb.rpc('ldd_shooter_leave',{p_room:previous.id});
    }catch(e){info(errText(e),'error');}
  }
+ // Hết ván: hiện bảng điểm vài giây rồi tự về màn chuẩn bị chơi (nút vẫn bấm được ngay).
+ const AUTO_RETURN_SECONDS=8;
+ let returnTimer=null,returnEndsAt=0;
+ function stopAutoReturn(){if(returnTimer){clearInterval(returnTimer);returnTimer=null;}}
+ function startAutoReturn(){
+   if(returnTimer)return;
+   returnEndsAt=Date.now()+AUTO_RETURN_SECONDS*1000;
+   const tick=()=>{
+     const left=Math.ceil((returnEndsAt-Date.now())/1000);
+     const note=$('shooter-autoreturn');
+     if(note)note.textContent='Tự động quay lại màn chuẩn bị sau '+Math.max(0,left)+' giây';
+     if(left<=0){stopAutoReturn();newGame();}
+   };
+   tick();returnTimer=setInterval(tick,500);
+ }
  function newGame(){
+   stopAutoReturn();
    unsubscribe();stopFrame();resetWordNodes();
    room=null;roster=[];shots.clear();pending.clear();optimisticShots.clear();
    if(me)localStorage.removeItem('ldd-shooter-room-'+me.id);

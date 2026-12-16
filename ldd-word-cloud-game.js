@@ -13,6 +13,7 @@ const translateErr=e=>{const value=String(e&&e.message||e||'Lỗi không xác đ
 let sb=null,me=null,room=null,players=[],shots=new Map(),channel=null;
 let opened=false,busy=false,pending=false,shown=-1,refreshing=false,syncBusy=false,liveTimer=0,lobbyTimer=0;
 let lastBackgroundSync=0,revealUntil=0,revealTimer=0,revealedRound=-1;
+let passedRound=-1,lastRoundCheck=0,roundChecking=false;
 const ROUND_REVEAL_MS=5000;
 let wrongCount=0,wrongRound=-1,wrongLoading=false;
 const cloud=r=>!!(r&&r.word_list&&r.word_list[0]&&r.word_list[0].game_mode==='word_cloud');
@@ -74,6 +75,7 @@ function boot(){
    <div class="ldd-cloud-trophy">🏆</div><h3>HOÀN THÀNH 30 CÂU!</h3>
    <p>Người trả lời đúng nhanh nhất mỗi lượt nhận 1 điểm chăm chỉ.</p>
    <div id="ldd-cloud-results"></div>
+   <p id="ldd-cloud-autoreturn" class="ldd-cloud-autoreturn" aria-live="polite"></p>
    <button type="button" id="ldd-cloud-again" class="ldd-cloud-primary">Tạo ván mới</button>
  </div></div>`;
  grid.insertAdjacentElement('afterend',view);
@@ -132,10 +134,50 @@ async function loadTopics(){
  });
  select.value='__mixed';select.dataset.loaded='1';
 }
+const STATUS_RANK={lobby:0,playing:1,finished:2};
+// Cập nhật trực tiếp có thể thiếu cột lớn không đổi (word_list), còn phản hồi đến chậm
+// có thể cũ hơn màn hình: gộp vào phòng đang có và không bao giờ lùi vòng.
+function mergeRoom(next){
+ if(!room||!next||next.id!==room.id)return next;
+ const merged=Object.assign({},room,next);
+ if(!merged.word_list)merged.word_list=room.word_list;
+ if(STATUS_RANK[room.status]>STATUS_RANK[merged.status])merged.status=room.status;
+ merged.cloud_round_index=Math.max(Number(room.cloud_round_index)||0,Number(next.cloud_round_index)||0);
+ return merged;
+}
+// Trạng thái phòng mới từ máy chủ; nếu vòng đã qua thì hiện đáp án vòng đang xem.
+function applyRoom(next){
+ if(!room||!next||next.id!==room.id)return false;
+ const previous=nextIndex();
+ room=mergeRoom(next);
+ const advanced=twoMisses(room)&&nextIndex()>previous;
+ if(advanced&&room.status==='playing'&&previous<30){
+  const done=room.word_list&&room.word_list[previous];
+  showRoundReveal(previous,'✅ Vòng đã hoàn thành. Đáp án: '+(done&&done.en||''));
+  if(room.status==='playing')$('ldd-cloud-round').textContent='Câu '+(previous+1)+'/30';
+  renderScores();
+ }else render();
+ return advanced;
+}
+// Đọc một dòng rất nhỏ để người chơi không phải chờ khi kênh trực tiếp bị chậm.
+async function checkRound(){
+ if(!room||!sb||roundChecking||!opened||document.hidden||!twoMisses(room))return;
+ roundChecking=true;const id=room.id;lastRoundCheck=Date.now();
+ try{
+  const {data,error}=await sb.from('ldd_shooter_rooms').select('id,status,cloud_round_index').eq('id',id).maybeSingle();
+  if(error||!data||!room||room.id!==id)return;
+  if(data.status!==room.status||Number(data.cloud_round_index)>nextIndex()){applyRoom(data);await snapshot();}
+ }catch(_){}
+ finally{roundChecking=false;}
+}
+function announceRound(){
+ if(!channel||!room)return;
+ const p=channel.send({type:'broadcast',event:'cloud-advanced',payload:{room:room.id}});if(p&&p.catch)p.catch(()=>{});
+}
 function setRoom(r){
  if(!cloud(r))throw Error('Mã phòng thuộc một trò chơi khác.');
- const changed=!room||room.id!==r.id;room=r;localStorage.setItem(storeKey(),room.code);
- if(changed){shots.clear();players=[];shown=-1;pending=false;wrongCount=0;wrongRound=-1;}
+ const changed=!room||room.id!==r.id;room=changed?r:mergeRoom(r);localStorage.setItem(storeKey(),room.code);
+ if(changed){shots.clear();players=[];shown=-1;pending=false;wrongCount=0;wrongRound=-1;passedRound=-1;}
  render();
 }
 async function createRoom(){
@@ -175,16 +217,10 @@ function subscribe(){
  .on('postgres_changes',{event:'*',schema:'public',table:'ldd_shooter_players',filter:'room_id=eq.'+id},()=>snapshot())
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'ldd_shooter_rooms',filter:'id=eq.'+id},p=>{
   if(!room||!p.new||p.new.id!==id)return;
-  const previousRound=twoMisses(room)?Math.max(0,Number(room.cloud_round_index)||0):nextIndex();
-  room=p.new;
-  const advanced=twoMisses(room)?Math.max(0,Number(room.cloud_round_index)||0):previousRound;
-  if(room.status!=='finished'&&advanced>previousRound&&previousRound<30){
-   const completed=room.word_list&&room.word_list[previousRound];
-   showRoundReveal(previousRound,'✅ Vòng đã hoàn thành. Đáp án: '+(completed&&completed.en||''));
-   renderScores();
-  }else render();
+  applyRoom(p.new);
   if(room.status==='finished'){updateNextCountdown();snapshot();}
  })
+ .on('broadcast',{event:'cloud-advanced'},()=>checkRound())
  .on('broadcast',{event:'cloud-joined'},()=>snapshot())
  .subscribe(status=>{
   if(status==='SUBSCRIBED'){snapshot();sendJoin();}
@@ -239,7 +275,7 @@ async function sync(){
  try{
   const {data,error}=await client().rpc('ldd_cloud_join',{p_code:room.code,p_name:me.name});
   if(error)throw error;if(!room||room.id!==id)return;
-  if(cloud(data)){room=data;render();}await snapshot();
+  if(cloud(data))applyRoom(data);await snapshot();
  }catch(e){notify('Lỗi đồng bộ: '+translateErr(e),'error');}
  finally{syncBusy=false;}
 }
@@ -251,15 +287,16 @@ async function resume(){
   if(!opened||document.hidden||!room)return;
   if(room.status==='lobby'){sync();return;}
   if(room.status==='playing'&&Date.now()-lastBackgroundSync>=12000){
-    lastBackgroundSync=Date.now();sync();
+    lastBackgroundSync=Date.now();sync();return;
   }
+  if(room.status==='playing'&&Number(room.capacity)>1&&Date.now()-lastRoundCheck>=3000)checkRound();
  },1800);
 }
 async function startRoom(){
  if(!room||!me||busy||room.host_user_id!==me.id)return;busy=true;$('ldd-cloud-start').disabled=true;
  try{
   const {data,error}=await client().rpc('ldd_shooter_start',{p_room:room.id});
-  if(error)throw error;room=data;render();notify('Bắt đầu! Hãy chọn từ đúng nhanh nhất.','success');await resume();
+  if(error)throw error;room=mergeRoom(data);render();notify('Bắt đầu! Hãy chọn từ đúng nhanh nhất.','success');await resume();
  }catch(e){notify(translateErr(e),'error');}
  finally{busy=false;$('ldd-cloud-start').disabled=false;}
 }
@@ -270,6 +307,7 @@ function render(){
  $('ldd-cloud-lobby').hidden=!room||room.status!=='lobby';
  $('ldd-cloud-playing').hidden=!room||room.status!=='playing';
  $('ldd-cloud-finished').hidden=!room||room.status!=='finished';
+ if(room&&room.status==='finished')startAutoReturn();else stopAutoReturn();
  if(!room)return;
  if(room.status==='lobby')renderLobby();
  if(room.status==='playing')renderPlaying();
@@ -316,7 +354,7 @@ function renderPlaying(){
  $('ldd-cloud-topic-label').textContent=room.topic_title||'';
  $('ldd-cloud-kind').textContent=q.cloud_mode==='grammar'?'✏️ Ngữ pháp':'📖 Từ vựng';
  if(shown===current){updateChances();return;}
- renderScores();shown=current;pending=false;
+ renderScores();shown=current;pending=false;passedRound=Math.max(passedRound,current-1);
  if(wrongRound!==current){wrongRound=current;wrongCount=0;}
  $('ldd-cloud-feedback').textContent='Chọn 1 trong '+q.choices.length+' từ để hoàn thiện câu.';
  $('ldd-cloud-hint').textContent=q.hint||q.vi||'';
@@ -358,14 +396,18 @@ async function selectWord(button,value,index){
   if(strict){
    if(!data||!data.ok){
     unmark();$('ldd-cloud-feedback').textContent='Đang cập nhật vòng chơi…';
-    await sync();return;
+    if(data&&Number(data.round_index)>nextIndex())applyRoom(Object.assign({},room,{cloud_round_index:Number(data.round_index)}));
+    sync();return;
    }
-   wrongRound=index;wrongCount=Number(data.wrong_count||0);
    const result=data.result;
+   // Phản hồi về một vòng mình đã rời đi thì không được ghi đè lên câu mới.
+   if(result!=='correct'&&result!=='round_skipped'&&nextIndex()!==index)return;
+   wrongRound=index;wrongCount=Number(data.wrong_count||0);
    if(result==='correct'){
-    room.cloud_round_index=Number(data.round_index);
+    room.cloud_round_index=Math.max(nextIndex(),Number(data.round_index)||0);
     if(Number(data.round_index)===30)room.status='finished';
     applyShot({room_id:id,word_index:index,user_id:me.id,claimed_at:new Date().toISOString()});
+    announceRound();
    }else if(result==='wrong_once'){
     button.classList.add('wrong');
     $('ldd-cloud-feedback').textContent='⚠️ Sai lần 1. Chỉ còn 1 cơ hội!';
@@ -375,9 +417,10 @@ async function selectWord(button,value,index){
       ?'⛔ Sai lần 2. Tất cả đã mất lượt — chuyển câu mới.'
       :'⛔ Sai lần 2 — bạn mất lượt vòng này, chờ người khác.';
     if(result==='round_skipped'){
-      room.cloud_round_index=Number(data.round_index);
+      room.cloud_round_index=Math.max(nextIndex(),Number(data.round_index)||0);
       if(Number(data.round_index)===30){room.status='finished';render();}
       else showRoundReveal(index,'⛔ Tất cả đã hết lượt. Đáp án đúng: '+q.en);
+      announceRound();
     }
    }
    updateChances();
@@ -404,8 +447,8 @@ function updateNextCountdown(){
  setText(note,seconds>0?'Tự động chuyển sau '+seconds+' giây nếu bạn chưa bấm.':'Đang chuyển sang câu tiếp theo…');
 }
 function showRoundReveal(index,feedback){
- if(!room||!room.word_list||!room.word_list[index])return;
- if(revealedRound===index&&revealUntil>Date.now()){updateNextCountdown();return;}
+ if(!room||!room.word_list||!room.word_list[index]||index<=passedRound)return;
+ if(revealedRound===index&&revealUntil>Date.now()){if(feedback)setText($('ldd-cloud-feedback'),feedback);updateNextCountdown();return;}
  const q=room.word_list[index];revealedRound=index;shown=index;pending=false;
  $('ldd-cloud-kind').textContent=q.cloud_mode==='grammar'?'✏️ Ngữ pháp':'📖 Từ vựng';
  $('ldd-cloud-hint').textContent=q.hint||q.vi||'';
@@ -439,6 +482,7 @@ function applyShot(s){
  }
  if(i===29)room.status='finished';
  if(room.status==='finished'){render();renderScores();return;}
+ if(i<=passedRound){renderScores();return;}
  if(shown===i||nextIndex()>i){
   const q=room.word_list[i];
   showRoundReveal(i,(me&&s.user_id===me.id?'🎯 Bạn nhanh nhất! +1 điểm — ':'⚡ Một người chơi đã trả lời đúng — ')+q.en);
@@ -458,9 +502,22 @@ async function leaveRoom(){
  if(!room)return;const old=room;resetRoom();
  if(old.status==='lobby'){try{await client().rpc('ldd_shooter_leave',{p_room:old.id});}catch(_){}}
 }
+// Hết ván: hiện bảng điểm vài giây rồi tự về màn chuẩn bị chơi (nút vẫn bấm được ngay).
+const AUTO_RETURN_SECONDS=8;let returnTimer=null,returnEndsAt=0;
+function stopAutoReturn(){if(returnTimer){clearInterval(returnTimer);returnTimer=null;}}
+function startAutoReturn(){
+ if(returnTimer)return;
+ returnEndsAt=Date.now()+AUTO_RETURN_SECONDS*1000;
+ const tick=()=>{
+  const left=Math.ceil((returnEndsAt-Date.now())/1000),note=$('ldd-cloud-autoreturn');
+  if(note)note.textContent='Tự động quay lại màn chuẩn bị sau '+Math.max(0,left)+' giây';
+  if(left<=0){stopAutoReturn();resetRoom();}
+ };
+ tick();returnTimer=setInterval(tick,500);
+}
 function resetRoom(){
- stopLive();if(me)localStorage.removeItem(storeKey());
- room=null;players=[];shots.clear();shown=-1;pending=false;wrongCount=0;wrongRound=-1;lastBackgroundSync=0;render();notify('Chọn nội dung và tạo phòng mới.');
+ stopAutoReturn();stopLive();if(me)localStorage.removeItem(storeKey());
+ room=null;players=[];shots.clear();shown=-1;pending=false;wrongCount=0;wrongRound=-1;lastBackgroundSync=0;passedRound=-1;lastRoundCheck=0;render();notify('Chọn nội dung và tạo phòng mới.');
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
