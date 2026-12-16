@@ -11,6 +11,8 @@ const baseCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
 const blueCss = fs.readFileSync(path.join(root, 'ldd-home-blue-preview.css'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const upgradeJs = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+const appJs = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
+const menuCss = fs.readFileSync(path.join(root, 'ldd-lucian-menu.css'), 'utf8');
 
 test('Quick lookup inherits each equipped account frame border', () => {
   for (const frame of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
@@ -47,4 +49,16 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261216-overlay-top-layer1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-overlay-top-layer1'));
+});
+
+test('Account menu is portaled to body so no header stacking context can cover it', () => {
+  assert.match(appJs, /const accountMenu = document\.getElementById\('account-menu'\);[\s\S]*?document\.body\.appendChild\(accountMenu\);/);
+  assert.match(appJs, /dd\._dropdownMenuEl \|\| dd\.querySelector\('\.header-tab-dropdown-menu'\)/);
+  assert.match(menuCss, /body:has\(#account-menu\.open\) #account-trigger \.account-caret/);
+  assert.match(menuCss, /body:has\(#account-menu\.open\) #account-burger span:nth-child\(1\)/);
+  assert.doesNotMatch(blueCss, /body\.ldd-blue-app-theme-active #site-header \.account-menu/);
+  assert.match(blueCss, /body\.ldd-blue-app-theme-active #account-menu\.account-menu/);
+  assert.ok(indexHtml.includes('scriptphonetics.js?v=20261216-account-menu-body-portal1'));
+  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261216-account-menu-body-portal1'));
+  assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-account-menu-body-portal1'));
 });
