@@ -79,6 +79,7 @@ async function main() {
       let pageUrl = TARGET.href;
       let navigationError = null;
       let metrics = null;
+      let mobileOverlayChecks = null;
 
       try {
         const response = await page.goto(pageUrl, {
@@ -93,7 +94,6 @@ async function main() {
         await page.locator('#site-header').waitFor({ state: 'visible', timeout: 15000 });
         await page.waitForTimeout(1800);
 
-        let mobileOverlayChecks = null;
         if (viewport.width <= 600) {
           try {
             // The public smoke page is logged out, so expose the real account
