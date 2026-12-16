@@ -18,7 +18,7 @@ const menuCss = fs.readFileSync(path.join(root, 'ldd-lucian-menu.css'), 'utf8');
 test('Quick lookup inherits each equipped account frame border', () => {
   for (const frame of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
     assert.ok(
-      lookupCss.includes('#account-trigger.ldd-shop-name-frame-' + frame),
+      lookupCss.includes('#ldd-quick-lookup-trigger.ldd-quick-lookup-frame-' + frame),
       'Missing matching quick-lookup frame: ' + frame
     );
   }
@@ -29,6 +29,7 @@ test('Quick lookup inherits each equipped account frame border', () => {
   assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-golden-laurel/);
   assert.match(lookupCss, /#ldd-quick-lookup-trigger\.ldd-quick-lookup-frame-rainbow-spark/);
   assert.match(quickLookupJs, /function syncAccountFrame\(\)/);
+  assert.match(quickLookupJs, /accountTrigger\.classList\.contains\('ldd-shop-name-frame-' \+ key\)/);
   assert.match(quickLookupJs, /new MutationObserver\(syncAccountFrame\)/);
   assert.match(lookupCss, /background: rgba\(255,255,255,\.35\) !important;/);
   assert.match(lookupCss, /background: rgba\(0,0,0,\.35\) !important;/);
@@ -69,6 +70,7 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(menuCss, /body\.ldd-account-menu-open #account-burger span:nth-child\(1\)/);
   assert.match(appJs, /document\.body\.classList\.add\('ldd-account-menu-open'\)/);
   assert.match(appJs, /document\.body\.classList\.remove\('ldd-account-menu-open'\)/);
+  assert.match(appJs, /new MutationObserver\(syncAccountMenuOpenState\)/);
   assert.match(appJs, /window\.visualViewport\.addEventListener\('resize'/);
   assert.match(appJs, /visualViewport \? visualViewport\.height : window\.innerHeight/);
   assert.doesNotMatch(blueCss, /body\.ldd-blue-app-theme-active #site-header \.account-menu/);
