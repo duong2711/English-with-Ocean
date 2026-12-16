@@ -53,7 +53,11 @@ test('Nameplates render on the full site header above the desktop navigation sur
   );
   assert.ok(nameplateFunction.includes("$('site-header')"));
   assert.ok(nameplateFunction.includes("document.querySelector('#account-menu .account-menu-identity')"));
-  assert.doesNotMatch(nameplateFunction, /\$\('account-trigger'\)/);
+  const nameplateHostsStart = nameplateFunction.indexOf('const hosts = [');
+  const nameplateHostsEnd = nameplateFunction.indexOf('].filter(Boolean);', nameplateHostsStart);
+  const nameplateHosts = nameplateFunction.slice(nameplateHostsStart, nameplateHostsEnd);
+  assert.ok(nameplateHosts.includes("$('site-header')"));
+  assert.doesNotMatch(nameplateHosts, /account-trigger/);
   assert.match(nameplateFunction, /legacyAccountTrigger/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*right:0!important;[^}]*z-index:1!important;[^}]*width:auto!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:2!important;/);
