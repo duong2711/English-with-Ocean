@@ -342,20 +342,6 @@ async function checkLiveSite() {
     }
   }
 
-  writeReport(
-    'LDD production site monitor',
-    [
-      'Production URL: ' + LIVE_BASE.href,
-      'Homepage HTTP status: ' + homeResponse.status,
-      'Unique same-origin assets checked: ' + checked,
-      'CSS files parsed for nested url()/@import references: ' + cssChecked,
-      'Entry asset versions match the checked-out main branch: ' + (missingEntryRefs.length ? 'NO' : 'YES'),
-      'Entry assets: ' + observedEntryRefs.join(', '),
-      'Third-party CDN/API availability and interactive rendering are checked separately.'
-    ],
-    failures
-  );
-
   // Confirm that the live entry points contain the expected runtime fixes;
   // a 200 response alone is not enough to prove the browser received them.
   if (!missingEntryRefs.length) {
@@ -398,6 +384,20 @@ async function checkLiveSite() {
       failures.push('Could not verify the live account/lookup runtime assets: ' + error.message);
     }
   }
+
+  writeReport(
+    'LDD production site monitor',
+    [
+      'Production URL: ' + LIVE_BASE.href,
+      'Homepage HTTP status: ' + homeResponse.status,
+      'Unique same-origin assets checked: ' + checked,
+      'CSS files parsed for nested url()/@import references: ' + cssChecked,
+      'Entry asset versions match the checked-out main branch: ' + (missingEntryRefs.length ? 'NO' : 'YES'),
+      'Entry assets: ' + observedEntryRefs.join(', '),
+      'Third-party CDN/API availability and interactive rendering are checked separately.'
+    ],
+    failures
+  );
 
   if (failures.length) process.exitCode = 1;
 }
