@@ -1781,3 +1781,25 @@ body[data-ldd-web-skin="galaxy-explorer"] #account-menu .account-menu-identity.l
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.78)!important;
 }
+
+
+/* Account trigger: keep the equipped account-frame border visible and use a
+   35% contrast fill. Light text gets a black tint; dark text gets a white tint.
+   Nameplate mode uses the inverse because its foreground text is inverted. */
+#account-trigger[class*="ldd-shop-name-frame-"] {
+  box-sizing:border-box!important;
+  border-width:2px!important;
+  border-style:solid!important;
+  background:rgba(255,255,255,.35)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #account-trigger[class*="ldd-shop-name-frame-"],
+body[data-ldd-web-skin="galaxy-explorer"] #account-trigger[class*="ldd-shop-name-frame-"] {
+  background:rgba(0,0,0,.35)!important;
+}
+#site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] {
+  background:rgba(0,0,0,.35)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"],
+body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] {
+  background:rgba(255,255,255,.35)!important;
+}
