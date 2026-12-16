@@ -65,7 +65,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
   assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
   assert.match(mascot, /details\.style\.setProperty\('display','flow-root','important'\)/);
-  assert.ok(html.includes('<script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8"></script>'));
+  assert.ok(html.includes('<script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8" defer></script>'));
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
@@ -158,7 +158,7 @@ test('Profile leaderboard always shows an image avatar and falls back to the LDD
   assert.ok(profile.includes("const avatarSource = String(r.avatar_url || '').trim() || 'assets/shop/avatars/avatar-study.svg'"));
   assert.ok(profile.includes("img.dataset.lddFallbackAttempted !== '1'"));
   assert.ok(profile.includes("document.dispatchEvent(new CustomEvent('ldd:leaderboard-score-row-saved'))"));
-  assert.ok(html.includes('scriptphonetics.js?v=20261214-leaderboard-avatar-refresh2-dk1'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261216-mobile-account-menu-over-nav2'));
 });
 
 test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop and mobile sizes', () => {
@@ -300,7 +300,7 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, item\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
-  assert.ok(html.includes('ldd-shop.css?v=20261216-nameplate-tint-theme-text1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261216-no-site-header-tint1'));
   assert.ok(html.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
 });
 
@@ -315,7 +315,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
   assert.ok(html.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
-  assert.ok(html.includes('scriptphonetics.js?v=20261215-shop-avatar-board-refresh1-perf1'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261216-mobile-account-menu-over-nav2'));
 });
 
 
@@ -332,7 +332,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.doesNotMatch(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)/);
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
-  assert.ok(html.includes('ldd-shop.css?v=20261216-nameplate-tint-theme-text1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261216-no-site-header-tint1'));
   assert.ok(html.includes('ldd-ui-upgrade.js?v=20261216-overlay-top-layer-priority1'));
 });
 
@@ -344,7 +344,7 @@ test('Shop avatar sample, editor preview and equipped avatars share one centered
   assert.match(shopCss, /\.ldd-shop-avatar-image\s*\{[\s\S]*?position:absolute!important;[\s\S]*?inset:0!important;[\s\S]*?width:100%!important;[\s\S]*?height:100%!important;[\s\S]*?object-position:center center!important;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-avatar-art\s*\{[\s\S]*?position:relative/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-image-editor-preview\s*\{[\s\S]*?position:relative/);
-  assert.ok(html.includes('ldd-shop.css?v=20261216-nameplate-tint-theme-text1'));
+  assert.ok(html.includes('ldd-shop.css?v=20261216-no-site-header-tint1'));
   assert.ok(html.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
 });
 
