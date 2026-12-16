@@ -647,6 +647,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountTrigger = document.getElementById('account-trigger');
     const accountBurger = document.getElementById('account-burger');
     const accountMenu = document.getElementById('account-menu');
+    // Portal the account dropdown to <body>: the header and tab strip create
+    // their own stacking/overflow contexts, so a child z-index cannot escape them.
+    if (accountMenu && document.body && accountMenu.parentNode !== document.body) {
+        document.body.appendChild(accountMenu);
+    }
     const openProfileBtn = document.getElementById('open-profile-btn');
     const profileModal = document.getElementById('profile-modal');
     const profileModalClose = document.getElementById('profile-modal-close');
@@ -2312,7 +2317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeAllHeaderTabDropdowns() {
         document.querySelectorAll('.header-tab-dropdown.open').forEach(dd => {
             dd.classList.remove('open');
-            const menu = dd.querySelector('.header-tab-dropdown-menu');
+            const menu = dd._dropdownMenuEl || dd.querySelector('.header-tab-dropdown-menu');
             if (menu) menu.classList.remove('open');
         });
     }
