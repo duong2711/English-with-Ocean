@@ -1388,10 +1388,39 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   box-shadow:0 1px 5px rgba(0,0,0,.24);
 }
 
-/* Rainbow frame keeps its gradient border but has a transparent center,
-   allowing the header Nameplate to remain visible behind the account trigger. */
-#site-header.ldd-shop-nameplate-host #account-trigger.ldd-shop-name-frame-rainbow-spark {
-  background:linear-gradient(transparent,transparent) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box!important;
+/* Rainbow Spark is a border-only effect. The button fill stays transparent
+   so the equipped Nameplate behind it remains fully visible. */
+#site-header.ldd-shop-nameplate-host #account-trigger.ldd-shop-name-frame-rainbow-spark,
+#site-header.ldd-shop-nameplate-host #account-burger.ldd-shop-name-frame-rainbow-spark,
+#account-menu .account-menu-identity.ldd-shop-name-frame-rainbow-spark {
+  position:relative!important;
+  isolation:isolate!important;
+  border-color:transparent!important;
+  background:transparent!important;
+}
+#site-header.ldd-shop-nameplate-host #account-trigger.ldd-shop-name-frame-rainbow-spark::before,
+#site-header.ldd-shop-nameplate-host #account-burger.ldd-shop-name-frame-rainbow-spark::before,
+#account-menu .account-menu-identity.ldd-shop-name-frame-rainbow-spark::before,
+#tab-cua-hang .ldd-shop-frame-demo.rainbow-spark::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:5;
+  box-sizing:border-box;
+  padding:2px;
+  border-radius:inherit;
+  background:linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+#tab-cua-hang .ldd-shop-frame-demo.rainbow-spark {
+  position:relative;
+  isolation:isolate;
+  border-color:transparent!important;
+  background:transparent!important;
+  box-shadow:0 0 16px rgba(178,132,255,.25);
 }
 
 /* Shop previews show the two new cosmetics on the same kind of account
