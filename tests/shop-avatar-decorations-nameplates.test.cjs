@@ -39,8 +39,8 @@ test('Avatar Decorations wrap existing circular account and profile avatars with
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host\s*\{[^}]*overflow:visible!important/s);
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.account-avatar[\s\S]*?overflow:hidden!important/);
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.profile-avatar-preview[\s\S]*?overflow:hidden!important/);
-  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.ldd-shop-avatar-decoration-overlay\s*\{[^}]*left:50%!important;[^}]*top:50%!important;[^}]*translate:-50% -50%!important;[^}]*width:136%!important;[^}]*height:136%!important;/s);
-  assert.match(shopCss, /#tab-cua-hang \.ldd-shop-decoration-demo-avatar > \.ldd-shop-decoration-demo-overlay\s*\{[^}]*left:50%!important;[^}]*top:50%!important;[^}]*translate:-50% -50%!important;[^}]*width:136%!important;[^}]*height:136%!important;/s);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host > \.ldd-shop-avatar-decoration-overlay\s*\{[^}]*left:50%!important;[^}]*top:50%!important;[^}]*translate:-50% -50%!important;[^}]*width:134%!important;[^}]*height:134%!important;/s);
+  assert.match(shopCss, /#tab-cua-hang \.ldd-shop-decoration-demo-avatar > \.ldd-shop-decoration-demo-overlay\s*\{[^}]*left:50%!important;[^}]*top:50%!important;[^}]*translate:-50% -50%!important;[^}]*width:134%!important;[^}]*height:134%!important;/s);
   assert.match(shop, /function applyAvatar\(item\)/);
   assert.doesNotMatch(shop, /applyAvatarDecoration\(item\)[\s\S]{0,500}baseImage\.style\.visibility\s*=\s*'hidden'/);
 });
