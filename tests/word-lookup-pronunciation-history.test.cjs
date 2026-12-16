@@ -73,7 +73,7 @@ test('previously scored words can be viewed and optionally practiced without loc
   assert(main.includes("wordLookupPronounceRow.style.display = wordLookupPreviousScore === null ? 'none' : 'flex';"));
   assert(main.includes('if (!force && wordLookupPronounceRequired && !wordLookupPronounceDone'));
   assert(main.includes('recordPronunciationAttempt(wordLookupPronounceVocabId, score)'));
-  assert(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu1'));
+  assert(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
 });
 
 test('personal vocabulary paints after the primary list query without waiting for lookup-history pagination', () => {
