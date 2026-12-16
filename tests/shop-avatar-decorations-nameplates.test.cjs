@@ -45,18 +45,20 @@ test('Avatar Decorations wrap existing circular account and profile avatars with
   assert.doesNotMatch(shop, /applyAvatarDecoration\(item\)[\s\S]{0,500}baseImage\.style\.visibility\s*=\s*'hidden'/);
 });
 
-test('Nameplates add a background behind both account identity surfaces and support video assets', () => {
+test('Nameplates align to the right edge of the fixed site header and keep natural width', () => {
   assert.match(shop, /function applyNameplate\(item\)/);
-  assert.match(shop, /\$\('account-trigger'\)/);
-  assert.match(shop, /document\.querySelector\('\.account-menu-identity'\)/);
+  assert.match(shop, /\$\('site-header'\)/);
+  assert.match(shop, /document\.querySelector\('#account-menu \.account-menu-identity'\)/);
+  assert.doesNotMatch(shop, /function applyNameplate\(item\)[\s\S]*?\$\('account-trigger'\)/);
   assert.match(shop, /function isVideoAssetUrl\(value\)/);
   assert.match(shop, /node\.autoplay = true/);
   assert.match(shop, /node\.loop = true/);
   assert.match(shop, /node\.muted = true/);
   assert.match(shop, /\.ldd-shop-nameplate-bg/);
-  assert.match(shopCss, /#account-trigger\.ldd-shop-nameplate-host/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*right:0!important;[^}]*width:auto!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host/);
-  assert.match(shopCss, /\.ldd-shop-nameplate-host::after/);
+  assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host::after/);
 });
 
 
@@ -120,6 +122,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261215-menu-account-frame1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261215-menu-account-frame1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-header-right1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261216-nameplate-header-right1'));
 });
