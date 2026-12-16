@@ -132,7 +132,7 @@
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1');
         ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261215-feedback1-end1');
-        ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261216-cross-browser-account-frame1');
+        ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261216-cross-browser-overlay2');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261213-teacher-vietnamese-inline-edit1-dk1');
         ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1');
