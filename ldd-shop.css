@@ -1299,34 +1299,45 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   user-select:none!important;
 }
 
-/* The header nameplate is a right-aligned artwork layer. It follows the
-   fixed header's height while keeping its own intrinsic aspect ratio. */
-#site-header.ldd-shop-nameplate-host {
+/* Nameplates are clipped to the account control at the far-right of the
+   header. This prevents wide source artwork from covering navigation tabs. */
+#account-trigger.ldd-shop-nameplate-host {
+  position:relative!important;
   isolation:isolate!important;
+  overflow:hidden!important;
 }
-#site-header.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg {
+#account-trigger.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg {
   position:absolute!important;
-  top:0!important;
-  right:0!important;
-  bottom:auto!important;
-  left:auto!important;
-  z-index:-1!important;
+  inset:0!important;
+  z-index:0!important;
   display:block!important;
-  width:auto!important;
+  width:100%!important;
   height:100%!important;
-  max-width:100%!important;
-  max-height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
   margin:0!important;
   padding:0!important;
   border:0!important;
-  border-radius:0!important;
-  object-fit:contain!important;
+  border-radius:inherit!important;
+  object-fit:cover!important;
   object-position:right center!important;
   pointer-events:none!important;
   background:transparent!important;
 }
+#account-trigger.ldd-shop-nameplate-host::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(100deg,rgba(10,16,30,.36),rgba(10,16,30,.12));
+}
+#account-trigger.ldd-shop-nameplate-host > :not(.ldd-shop-nameplate-bg) {
+  position:relative!important;
+  z-index:2!important;
+}
 
-/* The account dropdown identity retains a full-surface nameplate. */
+/* The account dropdown identity retains its independent full-surface plate. */
 .account-menu-identity.ldd-shop-nameplate-host {
   position:relative!important;
   isolation:isolate!important;
@@ -1362,14 +1373,20 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   position:relative;
   z-index:2;
 }
-#site-header.ldd-shop-nameplate-host #account-trigger .account-name,
-#site-header.ldd-shop-nameplate-host #account-trigger .account-caret,
+#account-trigger.ldd-shop-nameplate-host .account-name,
+#account-trigger.ldd-shop-nameplate-host .account-caret,
 .account-menu-identity.ldd-shop-nameplate-host .account-name {
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
 }
 .account-menu-identity.ldd-shop-nameplate-host .account-avatar {
   box-shadow:0 1px 5px rgba(0,0,0,.24);
+}
+
+/* Rainbow frame keeps a transparent fill so the equipped Nameplate remains
+   visible behind account-trigger while the gradient border stays intact. */
+#account-trigger.ldd-shop-name-frame-rainbow-spark {
+  background:linear-gradient(transparent,transparent) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box!important;
 }
 
 /* Shop previews show the two new cosmetics on the same kind of account
