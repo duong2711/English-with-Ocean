@@ -49,7 +49,12 @@ test('Nameplates align to the right edge of the fixed site header and keep natur
   assert.match(shop, /function applyNameplate\(item\)/);
   assert.match(shop, /\$\('site-header'\)/);
   assert.match(shop, /document\.querySelector\('#account-menu \.account-menu-identity'\)/);
-  assert.doesNotMatch(shop, /function applyNameplate\(item\)[\s\S]*?\$\('account-trigger'\)/);
+  const nameplateFunction = shop.slice(
+    shop.indexOf('function applyNameplate(item)'),
+    shop.indexOf('function applyNameFrame(item)')
+  );
+  assert.ok(nameplateFunction.length > 0);
+  assert.doesNotMatch(nameplateFunction, /\$\('account-trigger'\)/);
   assert.match(shop, /function isVideoAssetUrl\(value\)/);
   assert.match(shop, /node\.autoplay = true/);
   assert.match(shop, /node\.loop = true/);
