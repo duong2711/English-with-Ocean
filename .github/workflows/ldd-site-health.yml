@@ -94,12 +94,18 @@ jobs:
           exit 1
       - name: Install pinned Playwright
         run: npm install --no-save --no-package-lock playwright@1.65.2
-      - name: Install Chromium and system dependencies
-        run: npx playwright install --with-deps chromium
+      - name: Install Chromium Firefox and WebKit dependencies
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Run responsive browser smoke
         env:
           LDD_BROWSER_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
-        run: node scripts/ldd-browser-smoke.cjs
+        run: |
+          for engine in chromium firefox webkit; do
+            echo "Running LDD browser smoke on $engine"
+            LDD_BROWSER_ENGINE="$engine" \
+            LDD_BROWSER_OUTPUT="artifacts/ldd-browser-smoke/$engine" \
+              node scripts/ldd-browser-smoke.cjs
+          done
       - name: Run single-click and double-click Matching controls in Chromium
         run: node tests/exam-matching-playwright.cjs
       - name: Run exam text action gesture regression in Chromium
