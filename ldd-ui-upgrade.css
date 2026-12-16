@@ -63,14 +63,15 @@
   html body #account-menu.account-menu {
     display: none;
     position: fixed !important;
-    top: max(72px, calc(env(safe-area-inset-top) + 64px)) !important;
+    /* Place the dropdown below the complete fixed header, including the mobile tab row. */
+    top: calc(var(--total-top, 100px) + 8px) !important;
     right: max(8px, env(safe-area-inset-right)) !important;
     left: auto !important;
     /* Do not set both top and bottom: an auto-height fixed box would stretch
        across the remaining viewport and block every control underneath. */
     bottom: auto !important;
     width: min(340px, calc(100vw - 16px)) !important;
-    max-height: calc(100dvh - 88px) !important;
+    max-height: calc(100dvh - var(--total-top, 100px) - 24px) !important;
     min-height: 0 !important;
     height: auto !important;
     overflow-y: auto !important;
