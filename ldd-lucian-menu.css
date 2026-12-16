@@ -21,47 +21,64 @@ body #site-header #header-tabs-nav.ldd-lx-nav > .header-tab-dropdown > .header-t
 body #site-header #header-tabs-nav.ldd-lx-nav > .header-tab-btn.active::after,
 body #site-header #header-tabs-nav.ldd-lx-nav > .header-tab-dropdown > .header-tab-btn.active::after { display: none; }
 
-/* ---- Menu tab và menu tài khoản xổ xuống; đóng lại thì cuộn lên ----
-   Chỉ dùng clip-path/translate nên không đổi vị trí hay kích thước menu.
-   Chủ web chọn cho hai menu này luôn có hiệu ứng, kể cả khi máy đã tắt
-   hiệu ứng (giảm chuyển động). Vì vậy cần :not(#_) và !important để thắng
-   các luật tắt hiệu ứng chung ở những file CSS khác.
-   Trình duyệt cũ không hỗ trợ sẽ đóng/mở ngay như trước. */
-:is(.header-tab-dropdown-menu, #account-menu):not(#_) {
+/* ---- Compatible dropdown motion: standard transforms, no :has() state dependency ----
+   The actual open/closed state is owned by the .open class. The body class is
+   mirrored by scriptphonetics.js for browsers without relational selectors.
+   Unsupported clip-path/animation declarations simply fall back to opacity
+   and transform; the menu remains usable in every engine. */
+body .header-tab-dropdown-menu,
+html body #account-menu.account-menu {
   border-radius: 16px;
-  opacity: 0; translate: 0 -10px; pointer-events: none;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
   clip-path: inset(0 0 100% 0 round 16px);
-  transition: clip-path .2s ease-in, translate .2s ease-in, opacity .2s ease-in, display .2s allow-discrete !important;
+  transition: opacity .2s ease-in, transform .2s ease-in, clip-path .2s ease-in !important;
 }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open {
-  opacity: 1; translate: 0 0; pointer-events: auto;
-  clip-path: inset(-48px round 16px); /* chừa chỗ cho bóng đổ */
-  transition: clip-path .42s cubic-bezier(.22,.8,.3,1), translate .42s cubic-bezier(.22,.8,.3,1), opacity .2s ease-out, display .42s allow-discrete !important;
+body .header-tab-dropdown-menu.open,
+html body #account-menu.account-menu.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  clip-path: inset(-48px round 16px);
+  transition: opacity .2s ease-out, transform .42s cubic-bezier(.22,.8,.3,1), clip-path .42s cubic-bezier(.22,.8,.3,1) !important;
 }
-@starting-style {
-  :is(.header-tab-dropdown-menu, #account-menu):not(#_).open {
-    opacity: 0; translate: 0 -10px; clip-path: inset(0 0 100% 0 round 16px);
-  }
+body .header-tab-dropdown-menu.open > *,
+html body #account-menu.account-menu.open > * {
+  animation: lddLxItem .34s cubic-bezier(.2,.8,.2,1) backwards !important;
 }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open > * { animation: lddLxItem .34s cubic-bezier(.2,.8,.2,1) backwards !important; }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open > :nth-child(2) { animation-delay: .045s !important; }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open > :nth-child(3) { animation-delay: .09s !important; }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open > :nth-child(4) { animation-delay: .135s !important; }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open > :nth-child(5) { animation-delay: .18s !important; }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open > :nth-child(6) { animation-delay: .21s !important; }
-:is(.header-tab-dropdown-menu, #account-menu):not(#_).open > :nth-child(n+7) { animation-delay: .24s !important; }
-@keyframes lddLxItem { from { opacity: 0; translate: 0 -12px; } }
-.account-caret { transition: rotate .3s; }
-body:has(#account-menu.open) #account-trigger .account-caret { rotate: 180deg; }
+body .header-tab-dropdown-menu.open > :nth-child(2),
+html body #account-menu.account-menu.open > :nth-child(2) { animation-delay: .045s !important; }
+body .header-tab-dropdown-menu.open > :nth-child(3),
+html body #account-menu.account-menu.open > :nth-child(3) { animation-delay: .09s !important; }
+body .header-tab-dropdown-menu.open > :nth-child(4),
+html body #account-menu.account-menu.open > :nth-child(4) { animation-delay: .135s !important; }
+body .header-tab-dropdown-menu.open > :nth-child(5),
+html body #account-menu.account-menu.open > :nth-child(5) { animation-delay: .18s !important; }
+body .header-tab-dropdown-menu.open > :nth-child(6),
+html body #account-menu.account-menu.open > :nth-child(6) { animation-delay: .21s !important; }
+body .header-tab-dropdown-menu.open > :nth-child(n+7),
+html body #account-menu.account-menu.open > :nth-child(n+7) { animation-delay: .24s !important; }
+@keyframes lddLxItem {
+  from { opacity: 0; transform: translateY(-12px); }
+}
+.account-caret { transition: transform .3s; }
+body.ldd-account-menu-open #account-trigger .account-caret { transform: rotate(180deg); }
 
-/* ---- #408: nút ba gạch biến thành dấu X khi menu tài khoản mở ---- */
-#account-burger span { transition: translate .25s, rotate .3s cubic-bezier(.34,1.45,.64,1), opacity .2s; }
-body:has(#account-menu.open) #account-burger span:nth-child(1) { translate: 0 6px; rotate: 45deg; }
-body:has(#account-menu.open) #account-burger span:nth-child(2) { opacity: 0; }
-body:has(#account-menu.open) #account-burger span:nth-child(3) { translate: 0 -6px; rotate: -45deg; }
+/* ---- #408: hamburger changes into X using ordinary transform ---- */
+#account-burger span { transition: transform .25s, opacity .2s; }
+body.ldd-account-menu-open #account-burger span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+body.ldd-account-menu-open #account-burger span:nth-child(2) { opacity: 0; }
+body.ldd-account-menu-open #account-burger span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .ldd-lx-pill.is-moving, #account-burger span, .account-caret { transition: none; }
+  .ldd-lx-pill.is-moving,
+  #account-burger span,
+  .account-caret { transition: none; }
 }
 
 /* Calm navigation hover: keep the existing color state, remove flashing motion. */
