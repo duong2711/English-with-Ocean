@@ -10020,3 +10020,8 @@ body.about-me-open { overflow: hidden; }
         min-width: 0 !important;
     }
 }
+
+/* Global overlay priority: keep the account menu above every navigation row at every breakpoint. */
+html body #account-menu.account-menu {
+    z-index: 2147483647 !important;
+}
