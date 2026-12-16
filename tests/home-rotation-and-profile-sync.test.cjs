@@ -333,7 +333,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
   assert.ok(html.includes('ldd-shop.css?v=20261216-nameplate-tint-theme-text1'));
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261215-leaderboard-list1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261216-overlay-top-layer-priority1'));
 });
 
 
