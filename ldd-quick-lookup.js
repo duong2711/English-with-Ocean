@@ -43,6 +43,26 @@
             '<path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
         account.insertBefore(trigger, account.firstElementChild);
 
+        // Mirror equipped account-frame classes onto the quick-lookup trigger.
+        // This avoids relying on CSS :has(), which is missing in older engines.
+        const accountTrigger = document.getElementById('account-trigger');
+        const accountFrameKeys = ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark'];
+        function syncAccountFrame() {
+            const activeFrame = accountFrameKeys.find(function (key) {
+                return accountTrigger &&
+                    accountTrigger.classList.contains('ldd-shop-name-frame-' + key);
+            }) || '';
+            trigger.classList.toggle('ldd-quick-lookup-has-frame', !!activeFrame);
+            accountFrameKeys.forEach(function (key) {
+                trigger.classList.toggle('ldd-quick-lookup-frame-' + key, key === activeFrame);
+            });
+        }
+        syncAccountFrame();
+        if (accountTrigger && typeof MutationObserver === 'function') {
+            const frameObserver = new MutationObserver(syncAccountFrame);
+            frameObserver.observe(accountTrigger, { attributes: true, attributeFilter: ['class'] });
+        }
+
         const overlay = document.createElement('div');
         overlay.id = 'ldd-quick-lookup-overlay';
         overlay.className = 'ldd-quick-lookup-overlay';
