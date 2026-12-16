@@ -1299,42 +1299,49 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   user-select:none!important;
 }
 
-/* Nameplates are clipped to the account control at the far-right of the
-   header. This prevents wide source artwork from covering navigation tabs. */
-#account-trigger.ldd-shop-nameplate-host {
-  position:relative!important;
+/* Nameplates belong to the full fixed header. The artwork is a separate
+   foreground layer above the header/nav surface, aligned to the right. */
+#site-header.ldd-shop-nameplate-host {
   isolation:isolate!important;
-  overflow:hidden!important;
 }
-#account-trigger.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg {
+#site-header.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg {
   position:absolute!important;
-  inset:0!important;
-  z-index:0!important;
+  top:0!important;
+  right:0!important;
+  bottom:auto!important;
+  left:auto!important;
+  z-index:1!important;
   display:block!important;
-  width:100%!important;
+  width:auto!important;
   height:100%!important;
   max-width:none!important;
-  max-height:none!important;
+  max-height:100%!important;
   margin:0!important;
   padding:0!important;
   border:0!important;
-  border-radius:inherit!important;
-  object-fit:cover!important;
+  border-radius:0!important;
+  object-fit:contain!important;
   object-position:right center!important;
   pointer-events:none!important;
   background:transparent!important;
 }
-#account-trigger.ldd-shop-nameplate-host::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:1;
-  pointer-events:none;
-  background:linear-gradient(100deg,rgba(10,16,30,.36),rgba(10,16,30,.12));
-}
-#account-trigger.ldd-shop-nameplate-host > :not(.ldd-shop-nameplate-bg) {
+
+/* Keep the header content above the Nameplate artwork. */
+#site-header.ldd-shop-nameplate-host > .header-logo,
+#site-header.ldd-shop-nameplate-host > #header-tabs-nav,
+#site-header.ldd-shop-nameplate-host > #account-area {
   position:relative!important;
   z-index:2!important;
+}
+
+/* On desktop the tabs share the header row. Clear only the opaque nav strip
+   so the Nameplate can be seen above the site-header surface, not hidden below it.
+   Mobile/tablet tabs live on their own row and keep their normal solid surface. */
+@media(min-width:900px) {
+  #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
+    position:relative!important;
+    background:transparent!important;
+  }
 }
 
 /* The account dropdown identity retains its independent full-surface plate. */
@@ -1373,8 +1380,6 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   position:relative;
   z-index:2;
 }
-#account-trigger.ldd-shop-nameplate-host .account-name,
-#account-trigger.ldd-shop-nameplate-host .account-caret,
 .account-menu-identity.ldd-shop-nameplate-host .account-name {
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
@@ -1383,9 +1388,9 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   box-shadow:0 1px 5px rgba(0,0,0,.24);
 }
 
-/* Rainbow frame keeps a transparent fill so the equipped Nameplate remains
-   visible behind account-trigger while the gradient border stays intact. */
-#account-trigger.ldd-shop-name-frame-rainbow-spark {
+/* Rainbow frame keeps its gradient border but has a transparent center,
+   allowing the header Nameplate to remain visible behind the account trigger. */
+#site-header.ldd-shop-nameplate-host #account-trigger.ldd-shop-name-frame-rainbow-spark {
   background:linear-gradient(transparent,transparent) padding-box,linear-gradient(100deg,#ff7bac,#ffca54,#67d8c0,#6f9bff,#ad7bff) border-box!important;
 }
 
