@@ -60,6 +60,12 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.doesNotMatch(blueCss, /body\.ldd-blue-app-theme-active #site-header \.account-menu/);
   assert.match(blueCss, /body\.ldd-blue-app-theme-active #account-menu\.account-menu/);
   assert.ok(indexHtml.includes('scriptphonetics.js?v=20261216-mobile-account-menu-over-nav2'));
+  const headerStart = indexHtml.indexOf('<header id="site-header">');
+  const headerEnd = indexHtml.indexOf('</header>', headerStart);
+  const accountMenuStart = indexHtml.indexOf('<div id="account-menu"');
+  assert.ok(headerStart >= 0 && headerEnd > headerStart);
+  assert.ok(accountMenuStart > headerEnd, 'Account menu must be a body-level sibling after the fixed header');
+  assert.ok(!indexHtml.slice(headerStart, headerEnd).includes('id="account-menu"'));
   const mobileAccountPosition = appJs.slice(
     appJs.indexOf('function positionAccountMenu()'),
     appJs.indexOf('function toggleAccountMenu(e)')
