@@ -93,6 +93,124 @@ async function main() {
         await page.locator('#site-header').waitFor({ state: 'visible', timeout: 15000 });
         await page.waitForTimeout(1800);
 
+        let mobileOverlayChecks = null;
+        if (viewport.width <= 600) {
+          try {
+            // The public smoke page is logged out, so expose the real account
+            // controls temporarily and exercise their actual click handlers.
+            await page.evaluate(() => {
+              const accountArea = document.getElementById('account-area');
+              const burger = document.getElementById('account-burger');
+              const trigger = document.getElementById('account-trigger');
+              if (accountArea) accountArea.style.setProperty('display', 'flex', 'important');
+              if (burger) burger.style.setProperty('display', 'flex', 'important');
+              if (trigger) trigger.style.setProperty('display', 'none', 'important');
+            });
+
+            await page.locator('#account-burger').waitFor({ state: 'visible', timeout: 8000 });
+            await page.locator('#account-burger').click({ force: true });
+            await page.waitForFunction(() => {
+              const menu = document.getElementById('account-menu');
+              return menu && menu.classList.contains('open');
+            }, { timeout: 8000 });
+            await page.waitForTimeout(450);
+
+            const accountMenuState = await page.evaluate(() => {
+              const menu = document.getElementById('account-menu');
+              const burger = document.getElementById('account-burger');
+              const nav = document.getElementById('header-tabs-nav');
+              const menuRect = menu.getBoundingClientRect();
+              const burgerRect = burger.getBoundingClientRect();
+              const navRect = nav.getBoundingClientRect();
+              const overlapLeft = Math.max(menuRect.left, navRect.left);
+              const overlapRight = Math.min(menuRect.right, navRect.right);
+              const overlapTop = Math.max(menuRect.top, navRect.top);
+              const overlapBottom = Math.min(menuRect.bottom, navRect.bottom);
+              const hasOverlap = overlapRight > overlapLeft && overlapBottom > overlapTop;
+              let navOverlapHitBelongsToMenu = true;
+              if (hasOverlap) {
+                const hit = document.elementFromPoint(
+                  (overlapLeft + overlapRight) / 2,
+                  (overlapTop + overlapBottom) / 2
+                );
+                navOverlapHitBelongsToMenu = !!hit && menu.contains(hit);
+              }
+              return {
+                menuIsBodyChild: menu.parentElement === document.body,
+                menuIsOpen: menu.classList.contains('open'),
+                menuDisplay: getComputedStyle(menu).display,
+                menuPosition: getComputedStyle(menu).position,
+                menuZIndex: getComputedStyle(menu).zIndex,
+                menuTop: menuRect.top,
+                burgerBottom: burgerRect.bottom,
+                menuAnchoredToBurger: Math.abs(menuRect.top - (burgerRect.bottom + 8)) <= 2,
+                navOverlap: hasOverlap,
+                navOverlapHitBelongsToMenu
+              };
+            });
+
+            if (!accountMenuState.menuIsBodyChild) {
+              failures.push(viewport.name + ': account menu is still nested inside the header instead of body.');
+            }
+            if (!accountMenuState.menuIsOpen || accountMenuState.menuDisplay === 'none') {
+              failures.push(viewport.name + ': account menu did not open.');
+            }
+            if (accountMenuState.menuPosition !== 'fixed' ||
+                Number(accountMenuState.menuZIndex) < 2147483647) {
+              failures.push(viewport.name + ': account menu is not on the top fixed layer.');
+            }
+            if (!accountMenuState.menuAnchoredToBurger) {
+              failures.push(viewport.name + ': account menu is not positioned below the visible burger.');
+            }
+            if (accountMenuState.navOverlap && !accountMenuState.navOverlapHitBelongsToMenu) {
+              failures.push(viewport.name + ': navigation wins hit-testing where it overlaps the account menu.');
+            }
+
+            await page.locator('#ldd-quick-lookup-trigger').waitFor({ state: 'visible', timeout: 8000 });
+            await page.locator('#ldd-quick-lookup-trigger').click({ force: true });
+            await page.waitForFunction(() => {
+              const overlay = document.getElementById('ldd-quick-lookup-overlay');
+              return overlay && !overlay.hidden;
+            }, { timeout: 8000 });
+
+            const quickLookupState = await page.evaluate(() => {
+              const overlay = document.getElementById('ldd-quick-lookup-overlay');
+              const dialog = overlay.querySelector('.ldd-quick-lookup-dialog');
+              const nav = document.getElementById('header-tabs-nav');
+              const navRect = nav.getBoundingClientRect();
+              const hit = document.elementFromPoint(
+                Math.max(1, Math.min(window.innerWidth - 2, navRect.left + navRect.width / 2)),
+                Math.max(1, Math.min(window.innerHeight - 2, navRect.top + navRect.height / 2))
+              );
+              return {
+                overlayIsBodyChild: overlay.parentElement === document.body,
+                overlayPosition: getComputedStyle(overlay).position,
+                overlayZIndex: getComputedStyle(overlay).zIndex,
+                dialogPosition: getComputedStyle(dialog).position,
+                dialogZIndex: getComputedStyle(dialog).zIndex,
+                overlayCoversNavigation: !!hit && overlay.contains(hit)
+              };
+            });
+
+            if (!quickLookupState.overlayIsBodyChild ||
+                quickLookupState.overlayPosition !== 'fixed' ||
+                Number(quickLookupState.overlayZIndex) < 2147483647) {
+              failures.push(viewport.name + ': quick lookup overlay is not on the top fixed layer.');
+            }
+            if (Number(quickLookupState.dialogZIndex) < 1 ||
+                !quickLookupState.overlayCoversNavigation) {
+              failures.push(viewport.name + ': quick lookup dialog/overlay is behind the navigation.');
+            }
+
+            mobileOverlayChecks = { accountMenu: accountMenuState, quickLookup: quickLookupState };
+            const closeLookup = page.locator('#ldd-quick-lookup-close');
+            if (await closeLookup.count()) await closeLookup.click({ force: true });
+          } catch (error) {
+            failures.push(viewport.name + ': mobile overlay interaction failed — ' +
+              (error.stack || error.message || String(error)));
+          }
+        }
+
         metrics = await page.evaluate(() => {
           const root = document.documentElement;
           const header = document.getElementById('site-header');
