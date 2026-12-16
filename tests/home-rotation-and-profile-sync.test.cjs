@@ -101,7 +101,7 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(profile, /stopDiligenceLeaderboardRealtime\(\)/);
   assert.match(profile, /sb\s*\.channel\('ldd-diligence-leaderboard-' \+ currentUserId\)/);
   assert.match(profile, /\.on\('postgres_changes', \{[\s\S]*?table: 'diligence_scores'/);
-  assert.match(html, /scriptphonetics\.js\?v=20261216-cross-browser-account-menu1/);
+  assert.match(html, /scriptphonetics\.js\?v=20261216-cross-browser-account-menu2/);
   const avatarSyncStart = profile.indexOf(".update({ avatar_url: publicUrl })");
   const avatarSyncEnd = profile.indexOf("applyAccountIdentityToUI()", avatarSyncStart);
   assert.ok(avatarSyncStart >= 0 && avatarSyncEnd > avatarSyncStart);
@@ -158,7 +158,7 @@ test('Profile leaderboard always shows an image avatar and falls back to the LDD
   assert.ok(profile.includes("const avatarSource = String(r.avatar_url || '').trim() || 'assets/shop/avatars/avatar-study.svg'"));
   assert.ok(profile.includes("img.dataset.lddFallbackAttempted !== '1'"));
   assert.ok(profile.includes("document.dispatchEvent(new CustomEvent('ldd:leaderboard-score-row-saved'))"));
-  assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu1'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
 });
 
 test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop and mobile sizes', () => {
@@ -315,7 +315,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
   assert.ok(html.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
-  assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu1'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
 });
 
 
