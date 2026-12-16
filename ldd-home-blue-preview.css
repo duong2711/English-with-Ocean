@@ -1878,28 +1878,55 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
 }
 
 
-/* Keep tablet header on one stable row; the tab strip scrolls inside its slot. */
-@media (min-width: 760px) and (max-width: 1199px) {
+/* Tablet navigation has two native layouts:
+   760-899px keeps the nav on its own row below the header;
+   900-1199px places it in the header as a horizontally scrollable flex item. */
+@media (min-width: 760px) and (max-width: 899px) {
+  body.ldd-blue-app-theme-active #site-header {
+    overflow: visible !important;
+  }
+  body.ldd-blue-app-theme-active #site-header #header-tabs-nav {
+    display: flex !important;
+    position: fixed !important;
+    top: calc(var(--banner-h) + var(--header-h)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: var(--tabbar-h) !important;
+    flex: 0 0 auto !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    z-index: 899 !important;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
   body.ldd-blue-app-theme-active #site-header {
     flex-wrap: nowrap !important;
     min-height: 62px !important;
     height: 62px !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
   body.ldd-blue-app-theme-active #site-header .header-logo {
     flex: 0 0 42px !important;
   }
   body.ldd-blue-app-theme-active #site-header #header-tabs-nav {
     display: flex !important;
-    flex: 1 1 0 !important;
+    position: static !important;
+    flex: 1 1 0% !important;
     min-width: 0 !important;
-    max-width: calc(100vw - 224px) !important;
+    max-width: none !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     white-space: nowrap !important;
+    justify-content: flex-start !important;
   }
   body.ldd-blue-app-theme-active #site-header #account-area {
+    display: flex !important;
     flex: 0 0 auto !important;
+    min-width: 0 !important;
     margin-left: auto !important;
   }
 }
