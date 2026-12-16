@@ -67,7 +67,9 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.match(desktopNavRule[1], /background:transparent!important;/);
   assert.doesNotMatch(desktopNavRule[1], /position|top|right|bottom|left|transform|margin|padding|width|height\s*:/,
     'The Nameplate layer must not change navigation position or geometry');
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*linear-gradient\(transparent,transparent\) padding-box/s);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?#account-menu \.account-menu-identity\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*background:transparent!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark::before,[\s\S]*?mask-composite:exclude;/);
+  assert.match(shopCss, /#tab-cua-hang \.ldd-shop-frame-demo\.rainbow-spark\s*\{[^}]*background:transparent!important;/);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host/);
 });
 
@@ -132,6 +134,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-site-header-overlay4'));
-  assert.ok(index.includes('ldd-shop.js?v=20261216-nameplate-site-header-overlay4'));
+  assert.ok(index.includes('ldd-shop.css?v=20261216-rainbow-border-only1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
 });
