@@ -2279,6 +2279,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.body) document.body.classList.remove('ldd-account-menu-open');
     }
 
+    // Other teacher/admin modules also close the menu directly by removing
+    // .open. Mirror every such state change onto <body> so the icon and
+    // fallback CSS cannot become stale in another browser engine.
+    function syncAccountMenuOpenState() {
+        if (!accountMenu || !document.body) return;
+        const open = accountMenu.classList.contains('open');
+        document.body.classList.toggle('ldd-account-menu-open', open);
+        accountMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    }
+    if (accountMenu && typeof MutationObserver === 'function') {
+        const accountMenuStateObserver = new MutationObserver(syncAccountMenuOpenState);
+        accountMenuStateObserver.observe(accountMenu, { attributes: true, attributeFilter: ['class'] });
+        syncAccountMenuOpenState();
+    }
+
     // [MỚI] "Lịch học" / "Hướng dẫn" giờ nằm chung trong menu tài khoản (vẫn giữ class
     // "main-tab-btn" nên việc chuyển tab vẫn do listener chung ở dưới xử lý) — chỉ cần
     // đóng menu lại ngay sau khi bấm, giống hành vi của "Hồ sơ"/"Đăng xuất".
