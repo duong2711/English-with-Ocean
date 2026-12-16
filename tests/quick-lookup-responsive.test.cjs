@@ -55,8 +55,13 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
 test('Account menu is portaled to body so no header stacking context can cover it', () => {
   assert.match(appJs, /const accountMenu = document\.getElementById\('account-menu'\);[\s\S]*?document\.body\.appendChild\(accountMenu\);/);
   assert.match(appJs, /dd\._dropdownMenuEl \|\| dd\.querySelector\('\.header-tab-dropdown-menu'\)/);
-  assert.match(menuCss, /body:has\(#account-menu\.open\) #account-trigger \.account-caret/);
-  assert.match(menuCss, /body:has\(#account-menu\.open\) #account-burger span:nth-child\(1\)/);
+  assert.doesNotMatch(menuCss, /:has\(#account-menu\.open\)/);
+  assert.match(menuCss, /body\.ldd-account-menu-open #account-trigger \.account-caret/);
+  assert.match(menuCss, /body\.ldd-account-menu-open #account-burger span:nth-child\(1\)/);
+  assert.match(appJs, /document\.body\.classList\.add\('ldd-account-menu-open'\)/);
+  assert.match(appJs, /document\.body\.classList\.remove\('ldd-account-menu-open'\)/);
+  assert.match(appJs, /window\.visualViewport\.addEventListener\('resize'/);
+  assert.match(appJs, /visualViewport \? visualViewport\.height : window\.innerHeight/);
   assert.doesNotMatch(blueCss, /body\.ldd-blue-app-theme-active #site-header \.account-menu/);
   assert.match(blueCss, /body\.ldd-blue-app-theme-active #account-menu\.account-menu/);
   assert.ok(indexHtml.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu1'));
@@ -73,7 +78,7 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('top', top \+ 'px', 'important'\)/);
   assert.match(mobileAccountPosition, /style\.setProperty\('left', left \+ 'px', 'important'\)/);
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
-  assert.match(mobileAccountPosition, /window\.innerHeight - top - 12/);
+  assert.match(mobileAccountPosition, /visibleBottom - top - 12/);
   assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261216-account-menu-body-portal1'));
   assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-cross-browser-menu1'));
 });
