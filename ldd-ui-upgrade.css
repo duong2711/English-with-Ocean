@@ -80,7 +80,8 @@
     overscroll-behavior-y: contain !important;
     touch-action: pan-y !important;
     box-sizing: border-box !important;
-    z-index: 99999 !important;
+    /* Keep the account menu above every fixed header/navigation layer. */
+    z-index: 2147483647 !important;
   }
   html body #account-menu.account-menu.open,
   html body #account-menu.account-menu.active,
