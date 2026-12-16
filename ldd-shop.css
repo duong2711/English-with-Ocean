@@ -1326,11 +1326,21 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   background:transparent!important;
 }
 
-/* Keep the header content above the Nameplate artwork. */
+/* Darken the artwork slightly so the account identity stays readable. */
+#site-header.ldd-shop-nameplate-host::after {
+  content:"";
+  position:absolute!important;
+  inset:0!important;
+  z-index:2!important;
+  background:rgba(0,0,0,.35)!important;
+  pointer-events:none!important;
+}
+
+/* Keep all interactive header content above the tint without changing layout. */
 #site-header.ldd-shop-nameplate-host > .header-logo,
 #site-header.ldd-shop-nameplate-host > #account-area {
   position:relative!important;
-  z-index:2!important;
+  z-index:3!important;
 }
 
 /* On desktop the tabs share the header row. Clear only the opaque nav strip
@@ -1339,7 +1349,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 @media(min-width:900px) {
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
     /* Foreground layer only; layout stays owned by the base navigation CSS. */
-    z-index:2!important;
+    z-index:3!important;
     background:transparent!important;
   }
 }
@@ -1374,15 +1384,29 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   inset:0;
   z-index:1;
   pointer-events:none;
-  background:linear-gradient(100deg,rgba(10,16,30,.36),rgba(10,16,30,.12));
+  background:rgba(0,0,0,.35);
 }
 .account-menu-identity.ldd-shop-nameplate-host > :not(.ldd-shop-nameplate-bg) {
   position:relative;
   z-index:2;
 }
+/* Light skins: white identity text above the 35% black Nameplate tint. */
+#site-header.ldd-shop-nameplate-host #account-trigger .account-name,
+#site-header.ldd-shop-nameplate-host #account-trigger .account-caret,
 .account-menu-identity.ldd-shop-nameplate-host .account-name {
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
+}
+
+/* Dark skins: invert only the text tone; retain the same 35% black tint. */
+body[data-ldd-web-skin="cyber-night"] #site-header.ldd-shop-nameplate-host #account-trigger .account-name,
+body[data-ldd-web-skin="cyber-night"] #site-header.ldd-shop-nameplate-host #account-trigger .account-caret,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #account-trigger .account-name,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #account-trigger .account-caret,
+body[data-ldd-web-skin="cyber-night"] .account-menu-identity.ldd-shop-nameplate-host .account-name,
+body[data-ldd-web-skin="galaxy-explorer"] .account-menu-identity.ldd-shop-nameplate-host .account-name {
+  color:#000!important;
+  text-shadow:0 1px 2px rgba(255,255,255,.28)!important;
 }
 .account-menu-identity.ldd-shop-nameplate-host .account-avatar {
   box-shadow:0 1px 5px rgba(0,0,0,.24);
@@ -1567,6 +1591,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 }
 
 /* Ensure Nameplates keep readable foreground text on both light and dark skins. */
+/* Legacy trigger hosts retain the default light-skin text treatment. */
 #account-trigger.ldd-shop-nameplate-host .account-name,
 #account-trigger.ldd-shop-nameplate-host .account-caret {
   color:#fff!important;
@@ -1575,6 +1600,11 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 #account-menu .account-menu-identity.ldd-shop-nameplate-host .account-name {
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
+}
+body[data-ldd-web-skin="cyber-night"] #account-menu .account-menu-identity.ldd-shop-nameplate-host .account-name,
+body[data-ldd-web-skin="galaxy-explorer"] #account-menu .account-menu-identity.ldd-shop-nameplate-host .account-name {
+  color:#000!important;
+  text-shadow:0 1px 2px rgba(255,255,255,.28)!important;
 }
 #tab-cua-hang .ldd-shop-avatar-art video,
 #tab-cua-hang .ldd-shop-avatar-art img {
