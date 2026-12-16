@@ -60,7 +60,7 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.doesNotMatch(nameplateHosts, /account-trigger/);
   assert.match(nameplateFunction, /legacyAccountTrigger/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*right:0!important;[^}]*z-index:1!important;[^}]*width:auto!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:2!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:3!important;/);
   const desktopNavRule = shopCss.match(/@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{([^}]*)\}/);
   assert.ok(desktopNavRule, 'Desktop Nameplate must define a nav foreground layer');
   assert.match(desktopNavRule[1], /z-index:2!important;/);
@@ -139,6 +139,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261216-rainbow-border-only1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-tint-theme-text1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261216-nameplate-tint-theme-text1'));
 });
