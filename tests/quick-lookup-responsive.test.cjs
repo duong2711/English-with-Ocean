@@ -59,7 +59,7 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(menuCss, /body:has\(#account-menu\.open\) #account-burger span:nth-child\(1\)/);
   assert.doesNotMatch(blueCss, /body\.ldd-blue-app-theme-active #site-header \.account-menu/);
   assert.match(blueCss, /body\.ldd-blue-app-theme-active #account-menu\.account-menu/);
-  assert.ok(indexHtml.includes('scriptphonetics.js?v=20261216-mobile-account-menu-over-nav2'));
+  assert.ok(indexHtml.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu1'));
   const headerStart = indexHtml.indexOf('<header id="site-header">');
   const headerEnd = indexHtml.indexOf('</header>', headerStart);
   const accountMenuStart = indexHtml.indexOf('<div id="account-menu"');
@@ -75,5 +75,5 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
   assert.match(mobileAccountPosition, /window\.innerHeight - top - 12/);
   assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261216-account-menu-body-portal1'));
-  assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-account-menu-body-portal1'));
+  assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-cross-browser-menu1'));
 });
