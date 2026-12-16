@@ -11,6 +11,10 @@ const OUTPUT_DIR = path.resolve(process.env.LDD_BROWSER_OUTPUT || 'artifacts/ldd
 const VIEWPORTS = [
   { name: 'mobile-360', width: 360, height: 800 },
   { name: 'tablet-768', width: 768, height: 1024 },
+  { name: 'tablet-899', width: 899, height: 1024 },
+  { name: 'tablet-900', width: 900, height: 1024 },
+  { name: 'tablet-1024', width: 1024, height: 1366 },
+  { name: 'tablet-1199', width: 1199, height: 900 },
   { name: 'desktop-1440', width: 1440, height: 900 }
 ];
 
