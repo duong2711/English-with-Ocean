@@ -2,11 +2,19 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { chromium, firefox, webkit } = require('playwright');
 
 const TARGET_URL = process.env.LDD_BROWSER_URL || 'https://lddenglish.page/';
 const TARGET = new URL(TARGET_URL);
-const OUTPUT_DIR = path.resolve(process.env.LDD_BROWSER_OUTPUT || 'artifacts/ldd-browser-smoke');
+const ENGINE_NAME = process.env.LDD_BROWSER_ENGINE || 'chromium';
+const BROWSER_ENGINES = { chromium, firefox, webkit };
+const BROWSER_ENGINE = BROWSER_ENGINES[ENGINE_NAME];
+if (!BROWSER_ENGINE) {
+  throw new Error('Unsupported LDD_BROWSER_ENGINE: ' + ENGINE_NAME);
+}
+const OUTPUT_DIR = path.resolve(
+  process.env.LDD_BROWSER_OUTPUT || path.join('artifacts', 'ldd-browser-smoke', ENGINE_NAME)
+);
 
 const VIEWPORTS = [
   { name: 'mobile-360', width: 360, height: 800 },
@@ -27,7 +35,7 @@ async function main() {
 
   const failures = [];
   const results = [];
-  const browser = await chromium.launch({ headless: true });
+  const browser = await BROWSER_ENGINE.launch({ headless: true });
 
   try {
     for (const viewport of VIEWPORTS) {
@@ -315,6 +323,7 @@ async function main() {
 
   const report = {
     target: TARGET.href,
+    engine: ENGINE_NAME,
     checkedAt: new Date().toISOString(),
     viewports: results,
     failures
@@ -326,6 +335,7 @@ async function main() {
   console.log('LDD responsive browser smoke');
   console.log(JSON.stringify({
     target: report.target,
+    engine: report.engine,
     viewports: results.map(result => ({
       name: result.viewport.name,
       horizontalOverflow: result.metrics?.horizontalOverflow ?? null,
