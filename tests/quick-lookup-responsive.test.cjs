@@ -29,6 +29,7 @@ test('Standard tablet header keeps the inline tab navigation visible and scrolla
 });
 
 test('Blue preview keeps separate-row navigation on small tablets and inline navigation on wider tablets', () => {
+  assert.match(blueCss, /@media \(min-width: 760px\) and \(max-width: 899px\)[\s\S]*?--tabbar-h: 56px;[\s\S]*?--total-top: calc\(var\(--header-h\) \+ var\(--tabbar-h\) \+ var\(--banner-h\)\);/);
   assert.match(blueCss, /@media \(min-width: 760px\) and \(max-width: 899px\)[\s\S]*?position: fixed !important;[\s\S]*?width: 100% !important;[\s\S]*?overflow-x: auto !important;/);
   assert.match(blueCss, /@media \(min-width: 900px\) and \(max-width: 1199px\)[\s\S]*?position: static !important;[\s\S]*?min-width: 0 !important;[\s\S]*?overflow-x: auto !important;/);
   assert.doesNotMatch(blueCss, /Keep tablet header on one stable row; the tab strip scrolls inside its slot/);
