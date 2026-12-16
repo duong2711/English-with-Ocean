@@ -113,6 +113,18 @@ test('Equipped account frame is applied to the opened account-menu identity as w
   }
 });
 
+
+test('Header account trigger keeps its equipped frame and uses a 35% contrast fill', () => {
+  assert.match(shopCss, /#account-trigger\\[class\\*="ldd-shop-name-frame-"\\]\\s*\\{[^}]*border-width:2px!important;[^}]*background:rgba\\(255,255,255,\\.35\\)!important;/s);
+  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #account-trigger\\[class\\*="ldd-shop-name-frame-"\\],[\\s\\S]*?background:rgba\\(0,0,0,\\.35\\)!important;/);
+  assert.match(shopCss, /#site-header\\.ldd-shop-nameplate-host #account-trigger\\[class\\*="ldd-shop-name-frame-"\\]\\s*\\{[^}]*background:rgba\\(0,0,0,\\.35\\)!important;/s);
+  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #site-header\\.ldd-shop-nameplate-host #account-trigger\\[class\\*="ldd-shop-name-frame-"\\],[\\s\\S]*?background:rgba\\(255,255,255,\\.35\\)!important;/);
+  for (const key of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
+    assert.ok(shopCss.includes('#account-trigger.ldd-shop-name-frame-' + key),
+      'The account-trigger must receive the ' + key + ' frame');
+  }
+});
+
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
   assert.match(shop, /function addCustomCosmetic\(event\)/);
   assert.match(shop, /shop_admin_add_cosmetic/);
@@ -144,6 +156,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261216-no-site-header-tint1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261216-account-trigger-contrast35-v1'));
   assert.ok(index.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
 });
