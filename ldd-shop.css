@@ -1338,7 +1338,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
    Mobile/tablet tabs live on their own row and keep their normal solid surface. */
 @media(min-width:900px) {
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
-    /* z-index works on this flex item; keep its existing position/geometry intact. */
+    /* Foreground layer only; layout stays owned by the base navigation CSS. */
     z-index:2!important;
     background:transparent!important;
   }
