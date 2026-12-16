@@ -250,3 +250,14 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
     mask-composite: exclude;
     pointer-events: none;
 }
+
+/* Keep the AI lookup modal in its own viewport-level layer above the fixed site header and navigation. */
+body > .ldd-quick-lookup-overlay {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    isolation: isolate !important;
+}
+body > .ldd-quick-lookup-overlay > .ldd-quick-lookup-dialog {
+    position: relative !important;
+    z-index: 1 !important;
+}
