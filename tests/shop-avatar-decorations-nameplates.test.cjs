@@ -72,6 +72,10 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-frame-demo\.rainbow-spark\s*\{[^}]*background:transparent!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host::after\s*\{[^}]*background:rgba\(0,0,0,\.35\)!important;/s);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger \.account-name,[\s\S]*?color:#fff!important;/);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?background:rgba\(0,0,0,\.35\)!important;/);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#fff!important;/);
+  assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#000!important;/);
+  assert.match(shopCss, /body\[data-ldd-web-skin="galaxy-explorer"\] #account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#000!important;/);
   assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #site-header\.ldd-shop-nameplate-host #account-trigger \.account-name,[\s\S]*?color:#000!important;/);
   assert.match(shopCss, /body\[data-ldd-web-skin="galaxy-explorer"\][\s\S]*?#account-trigger \.account-name/);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host::after\s*\{[^}]*background:rgba\(0,0,0,\.35\);/s);
@@ -139,6 +143,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261216-nameplate-tint-theme-text1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261216-rainbow-trigger-contrast1'));
   assert.ok(index.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
 });
