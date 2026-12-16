@@ -1299,15 +1299,39 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   user-select:none!important;
 }
 
-/* Nameplates sit behind the existing identity content. The dark scrim
-   protects text contrast without hiding animated artwork. */
-#account-trigger.ldd-shop-nameplate-host,
+/* The header nameplate is a right-aligned artwork layer. It follows the
+   fixed header's height while keeping its own intrinsic aspect ratio. */
+#site-header.ldd-shop-nameplate-host {
+  isolation:isolate!important;
+}
+#site-header.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg {
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:auto!important;
+  left:auto!important;
+  z-index:-1!important;
+  display:block!important;
+  width:auto!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  object-fit:contain!important;
+  object-position:right center!important;
+  pointer-events:none!important;
+  background:transparent!important;
+}
+
+/* The account dropdown identity retains a full-surface nameplate. */
 .account-menu-identity.ldd-shop-nameplate-host {
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
 }
-#account-trigger.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg,
 .account-menu-identity.ldd-shop-nameplate-host > .ldd-shop-nameplate-bg {
   position:absolute!important;
   inset:0!important;
@@ -1326,7 +1350,6 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   pointer-events:none!important;
   background:transparent!important;
 }
-#account-trigger.ldd-shop-nameplate-host::after,
 .account-menu-identity.ldd-shop-nameplate-host::after {
   content:"";
   position:absolute;
@@ -1335,18 +1358,16 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   pointer-events:none;
   background:linear-gradient(100deg,rgba(10,16,30,.36),rgba(10,16,30,.12));
 }
-#account-trigger.ldd-shop-nameplate-host > :not(.ldd-shop-nameplate-bg),
 .account-menu-identity.ldd-shop-nameplate-host > :not(.ldd-shop-nameplate-bg) {
   position:relative;
   z-index:2;
 }
-#account-trigger.ldd-shop-nameplate-host .account-name,
-#account-trigger.ldd-shop-nameplate-host .account-caret,
+#site-header.ldd-shop-nameplate-host #account-trigger .account-name,
+#site-header.ldd-shop-nameplate-host #account-trigger .account-caret,
 .account-menu-identity.ldd-shop-nameplate-host .account-name {
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
 }
-#account-trigger.ldd-shop-nameplate-host .account-avatar,
 .account-menu-identity.ldd-shop-nameplate-host .account-avatar {
   box-shadow:0 1px 5px rgba(0,0,0,.24);
 }
@@ -1492,11 +1513,6 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   margin-top:14px;
   padding-top:14px;
   border-top:1px solid var(--border);
-}
-@media(max-width:600px) {
-  #account-trigger.ldd-shop-nameplate-host {
-    max-width:min(170px,calc(100vw - 112px));
-  }
 }
 
 /* Ensure Nameplates keep readable foreground text on both light and dark skins. */
