@@ -2291,13 +2291,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const triggerBtn = isMobileTrigger ? accountBurger : accountTrigger;
         if (!triggerBtn) return;
         const rect = triggerBtn.getBoundingClientRect();
-        accountMenu.style.top = (rect.bottom + 8) + 'px';
+        const top = Math.max(8, rect.bottom + 8);
         let left = rect.right - accountMenu.offsetWidth;
         const minLeft = 8;
         const maxLeft = window.innerWidth - accountMenu.offsetWidth - 8;
         if (left < minLeft) left = minLeft;
         if (left > maxLeft) left = maxLeft;
-        accountMenu.style.left = left + 'px';
+
+        // The mobile stylesheet intentionally uses !important for fixed menu
+        // placement. Override that old "below the whole tab bar" top value with
+        // the live trigger coordinates so the menu opens beneath the burger and
+        // can overlap the nav row while staying on the top visual layer.
+        accountMenu.style.setProperty('top', top + 'px', 'important');
+        accountMenu.style.setProperty('left', left + 'px', 'important');
+        accountMenu.style.setProperty('right', 'auto', 'important');
+
+        if (isMobileTrigger || window.matchMedia('(max-width: 768px)').matches) {
+            const availableHeight = Math.max(160, window.innerHeight - top - 12);
+            accountMenu.style.setProperty('max-height', availableHeight + 'px', 'important');
+        } else {
+            accountMenu.style.removeProperty('max-height');
+        }
     }
 
     function toggleAccountMenu(e) {
