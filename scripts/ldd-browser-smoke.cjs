@@ -228,6 +228,23 @@ async function main() {
           const root = document.documentElement;
           const header = document.getElementById('site-header');
           const loginForm = document.getElementById('login-form');
+          const nav = document.getElementById('header-tabs-nav');
+          const pill = nav && nav.querySelector('.ldd-lx-pill.is-ready');
+          const activeNavButton = nav && nav.querySelector(
+            ':scope > .header-tab-btn.active, :scope > .header-tab-dropdown > .header-tab-btn.active'
+          );
+          let navigationPillAlignment = null;
+          if (pill && activeNavButton && activeNavButton.getClientRects().length) {
+            const pillRect = pill.getBoundingClientRect();
+            const buttonRect = activeNavButton.getBoundingClientRect();
+            navigationPillAlignment = {
+              horizontalOffset: Math.round(Math.abs(pillRect.left - buttonRect.left) * 100) / 100,
+              widthDelta: Math.round(Math.abs(pillRect.width - buttonRect.width) * 100) / 100,
+              verticalCenterOffset: Math.round(Math.abs(
+                (pillRect.top + pillRect.height / 2) - (buttonRect.top + buttonRect.height / 2)
+              ) * 100) / 100
+            };
+          }
           const overflowElements = Array.from(document.querySelectorAll('body *'))
             .filter(element => {
               const rect = element.getBoundingClientRect();
@@ -273,6 +290,7 @@ async function main() {
             loginFormPresent: !!loginForm,
             visibleNavigationButtons: Array.from(document.querySelectorAll('#header-tabs-nav button'))
               .filter(button => button.getClientRects().length > 0).length,
+            navigationPillAlignment,
             visibleImageCount: Array.from(document.images).filter(image => image.getClientRects().length > 0).length,
             localBrokenImages,
             overflowElements
@@ -305,6 +323,13 @@ async function main() {
 
       if (navigationError) failures.push(viewport.name + ': ' + navigationError);
       if (metrics && !metrics.headerVisible) failures.push(viewport.name + ': #site-header is not visible.');
+      if (metrics && metrics.navigationPillAlignment &&
+          (metrics.navigationPillAlignment.horizontalOffset > 3 ||
+           metrics.navigationPillAlignment.widthDelta > 3 ||
+           metrics.navigationPillAlignment.verticalCenterOffset > 3)) {
+        failures.push(viewport.name + ': sliding tab pill is misaligned — ' +
+          JSON.stringify(metrics.navigationPillAlignment));
+      }
       if (metrics && !metrics.loginFormPresent) failures.push(viewport.name + ': expected login form is missing from the public page.');
       if (metrics && metrics.horizontalOverflow > 8) {
         failures.push(viewport.name + ': horizontal page overflow is ' +
