@@ -333,14 +333,30 @@ test('Cyber Night and Galaxy Explorer are shop skins while owned inactive items 
     'Existing owned/equipped themes must continue to apply');
 });
 
+test('diligence points shop provides live category-aware search', () => {
+  assert.match(shop, /searchQuery: ''/);
+  assert.match(shop, /id="ldd-shop-search"/);
+  assert.match(shop, /data-shop-clear-search/);
+  assert.match(shop, /function normaliseShopSearchText\(value\)/);
+  assert.match(shop, /const searchQuery = normaliseShopSearchText\(state\.searchQuery\)/);
+  assert.match(shop, /item\.name, item\.description, item\.item_id, item\.category/);
+  assert.match(shop, /totalItems \+ ' kết quả tìm kiếm'/);
+  assert.match(shop, /Không tìm thấy vật phẩm/);
+  assert.match(shop, /state\.page = 1/);
+  assert.match(shopCss, /#tab-cua-hang \.ldd-shop-search:focus-within/);
+  assert.match(shopCss, /#tab-cua-hang #ldd-shop-search/);
+  assert.ok(index.includes('ldd-shop.css?v=20261218-search-bar1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
+});
+
 test('shop button text color is selected for the actual accent background', () => {
   assert.ok(shopCss.includes('color: var(--ldd-color-on-accent, #fff) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-text, var(--text)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261218-background-opacity80-perf-v3'));
-  assert.ok(index.includes('ldd-shop.js?v=20261218-background-30fps-dpr1-v2'));
+  assert.ok(index.includes('ldd-shop.css?v=20261218-search-bar1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
     'Shop admin must be able to open the URL editor for each animated avatar');
