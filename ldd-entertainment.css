@@ -3,6 +3,7 @@
 #tab-giai-tri .ldd-ent-player[hidden] { display: none !important; }
 
 #tab-giai-tri .ldd-entertainment-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
     margin: 4px 0 18px;
 }
 #tab-giai-tri .ldd-entertainment-hero::after {
@@ -1381,13 +1382,13 @@ body:has(.ldd-ent-upload-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 760px) {
     #tab-giai-tri .ldd-entertainment-hero {
-        grid-template-columns: 48px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         align-items: start;
-        gap: 12px;
+        gap: 10px;
         padding: 16px;
     }
     #tab-giai-tri .ldd-entertainment-hero-badge {
-        grid-column: 2;
+        grid-column: 1;
         justify-self: start;
     }
 }
