@@ -1878,10 +1878,8 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
 }
 
 
-/* Tablet navigation has two native layouts:
-   760-899px keeps the nav on its own row below the header;
-   900-1099px places it in the header as a horizontally scrollable flex item;
-   1100px+ switches to the desktop preview sidebar/header layout. */
+/* Tablet navigation uses a dedicated row through 1024px. Above that,
+   the nav returns inline beside the account controls. */
 @media (min-width: 760px) and (max-width: 899px) {
   :root {
     --tabbar-h: 56px;
@@ -1907,7 +1905,7 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     z-index: 899 !important;
   }
 }
-@media (min-width: 900px) and (max-width: 1099px) {
+@media (min-width: 1025px) and (max-width: 1099px) {
   body.ldd-blue-app-theme-active #site-header {
     flex-wrap: nowrap !important;
     min-height: 62px !important;
@@ -2246,4 +2244,86 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week .ldd-study-week-ac
 body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding-bottom:18px!important; }
 @media (max-width:670px) {
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding-bottom:12px!important; }
+}
+
+
+/* Compact laptop and tablet (768–1024px):
+   keep utility controls on the top row and place the full tab strip on its
+   own scrollable row. This prevents the history controls, AI lookup and
+   account button from colliding with the first navigation tabs. */
+@media (min-width: 768px) and (max-width: 1024px) {
+  :root {
+    --header-h: 62px;
+    --tabbar-h: 56px;
+    --total-top: calc(var(--header-h) + var(--tabbar-h) + var(--banner-h));
+  }
+
+  body.ldd-blue-app-theme-active #site-header {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    overflow: visible !important;
+    padding: 7px 12px !important;
+    gap: 8px !important;
+  }
+
+  body.ldd-blue-app-theme-active #site-header .header-logo {
+    display: flex !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+  }
+
+  body.ldd-blue-app-theme-active #site-header #ldd-tab-history-nav {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    gap: 3px !important;
+    padding: 2px !important;
+  }
+
+  body.ldd-blue-app-theme-active #site-header #header-tabs-nav {
+    display: flex !important;
+    position: fixed !important;
+    top: calc(var(--banner-h) + var(--header-h)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: var(--tabbar-h) !important;
+    flex: 0 0 auto !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    justify-content: flex-start !important;
+    z-index: 899 !important;
+  }
+
+  body.ldd-blue-app-theme-active #site-header #account-area {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+    margin-left: auto !important;
+  }
+
+  body.ldd-blue-app-theme-active #site-header #ldd-quick-lookup-trigger {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    margin: 0 7px 0 0 !important;
+  }
+
+  body.ldd-blue-app-theme-active #site-header #account-trigger {
+    min-width: 0 !important;
+    max-width: 166px !important;
+  }
+
+  body.ldd-blue-app-theme-active #site-header .account-name {
+    max-width: 88px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
 }
