@@ -1911,14 +1911,21 @@ body.ldd-background-skin-host {
   overflow:hidden;
   pointer-events:none;
 }
-#tab-cua-hang .ldd-shop-background-effect-preview > bb-star-trail,
 #tab-cua-hang .ldd-shop-background-effect-preview > bb-ambient-ribbon,
-#tab-cua-hang .ldd-shop-background-effect-preview > bb-neon-rails,
 #tab-cua-hang .ldd-shop-background-effect-preview > bb-contour-flow,
-#tab-cua-hang .ldd-shop-background-effect-preview > bb-liquid-lines,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-digital-glitch,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-digital-rain,
 #tab-cua-hang .ldd-shop-background-effect-preview > bb-drifting-orbs,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-fluid-morph,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-glow-swirl,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-gradient-slats,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-hexagon-wave,
 #tab-cua-hang .ldd-shop-background-effect-preview > bb-light-shafts,
-#tab-cua-hang .ldd-shop-background-effect-preview > bb-silk-waves {
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-liquid-lines,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-neon-rails,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-silk-waves,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-smoke-ring,
+#tab-cua-hang .ldd-shop-background-effect-preview > bb-star-trail {
   display:block;
   width:100%;
   height:100%;
@@ -1956,14 +1963,21 @@ body.ldd-background-skin-host {
   overflow:hidden;
 }
 #ldd-site-background-skin-layer .ldd-beautiful-background,
-#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-star-trail,
 #ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-ambient-ribbon,
-#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-neon-rails,
 #ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-contour-flow,
-#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-liquid-lines,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-digital-glitch,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-digital-rain,
 #ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-drifting-orbs,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-fluid-morph,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-glow-swirl,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-gradient-slats,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-hexagon-wave,
 #ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-light-shafts,
-#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-silk-waves {
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-liquid-lines,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-neon-rails,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-silk-waves,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-smoke-ring,
+#ldd-site-background-skin-layer .ldd-site-background-skin-effect > bb-star-trail {
   display:block;
   width:100%;
   height:100%;
