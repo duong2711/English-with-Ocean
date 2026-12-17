@@ -68,6 +68,8 @@ test('a subtitle cue containing two sentences is not split by guessed durations'
   assert.equal(cues[0].start, 1);
   assert.equal(cues[0].end, 5);
   assert.match(cues[0].text, /She is \{kind\}/);
+  assert.equal(cues[1].text, 'Thank you, Mom.');
+  assert.doesNotMatch(cues[1].text, /\{[^}]+\}/, 'short dialogue remains visible without a cloze');
 });
 
 
