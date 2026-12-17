@@ -2004,3 +2004,12 @@ body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with
     animation:none!important;
   }
 }
+
+
+/* Keep the source/licence link visible in the Background Skin notice. */
+#tab-cua-hang .ldd-shop-background-compat-note a {
+  color:var(--primary);
+  font-weight:850;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
