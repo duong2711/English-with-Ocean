@@ -47,9 +47,6 @@
             el('h2', '', 'Giải trí');
         const hero = el('section', 'ldd-vocab-hero ldd-entertainment-hero');
 
-        const icon = el('div', 'ldd-vocab-hero-icon', '🎮');
-        icon.setAttribute('aria-hidden', 'true');
-
         const copy = el('div', 'ldd-vocab-hero-copy');
         const kicker = el('div', 'ldd-vocab-hero-kicker', 'KHÁM PHÁ & GIẢI TRÍ');
         const desc = el('p', '',
@@ -60,7 +57,7 @@
         const badge = el('span', 'ldd-entertainment-hero-badge',
             'Trò chơi · Phim ảnh · Truyện tranh');
 
-        hero.append(icon, copy, badge);
+        hero.append(copy, badge);
         tab.insertBefore(hero, home);
     }
 
