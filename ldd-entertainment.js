@@ -40,6 +40,30 @@
         } catch (_) { return ''; }
     }
 
+    function addEntertainmentHero(tab, home) {
+        if (!tab || !home || tab.querySelector('.ldd-entertainment-hero')) return;
+
+        const title = Array.from(tab.children).find(node => node.tagName === 'H2') ||
+            el('h2', '', 'Giải trí');
+        const hero = el('section', 'ldd-vocab-hero ldd-entertainment-hero');
+
+        const icon = el('div', 'ldd-vocab-hero-icon', '🎮');
+        icon.setAttribute('aria-hidden', 'true');
+
+        const copy = el('div', 'ldd-vocab-hero-copy');
+        const kicker = el('div', 'ldd-vocab-hero-kicker', 'KHÁM PHÁ & GIẢI TRÍ');
+        const desc = el('p', '',
+            'Khám phá trò chơi tương tác, phim ảnh và truyện tranh để học tiếng Anh qua trải nghiệm.');
+
+        copy.append(kicker, title, desc);
+
+        const badge = el('span', 'ldd-entertainment-hero-badge',
+            'Trò chơi · Phim ảnh · Truyện tranh');
+
+        hero.append(icon, copy, badge);
+        tab.insertBefore(hero, home);
+    }
+
     function section(id, title) {
         const view = el('section', 'ldd-ent-view ldd-ent-library-view');
         view.id = id;
@@ -262,6 +286,7 @@
         const tab = $('tab-giai-tri');
         const home = $('entertainment-folder-grid');
         const games = $('ldd-ent-games-panel');
+        if (tab && home) addEntertainmentHero(tab, home);
         if (!tab || !home || !games || $('ldd-ent-movies-panel')) return;
 
         const movies = section('ldd-ent-movies-panel', '🎬 Phim ảnh');
