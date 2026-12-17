@@ -110,7 +110,7 @@ test('All 15 components fill the 16:9 shop preview and fixed site background', (
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
   assert.ok(index.includes('ldd-shop.css?v=20261218-background-effects-v8'));
-  assert.ok(index.includes('ldd-shop.js?v=20261218-background-effects-v6'));
+  assert.ok(index.includes('ldd-shop.js?v=20261218-background-theme-colors-v1'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
   assert.match(sources, /15 animated backgrounds/);
