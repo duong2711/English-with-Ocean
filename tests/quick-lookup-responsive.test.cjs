@@ -73,8 +73,9 @@ test('All skins use the tablet two-row navigation from 768px through 1024px', ()
     '#ldd-tab-history-nav',
     '#ldd-quick-lookup-trigger'
   ]) assert.ok(tablet.includes(rule), 'Global tablet header is missing: ' + rule);
+  assert.doesNotMatch(tablet, /#site-header > #ldd-tab-history-nav\\s*\\{[^}]*display:\\s*flex/);
   assert.match(baseCss, /@media \(min-width: 900px\)[\s\S]*?\.header-tabs\s*\{[^}]*position: static;/);
-  assert.ok(indexHtml.includes('stylephonetics.css?v=20261218-tablet-nav-all-skins1'));
+  assert.ok(indexHtml.includes('stylephonetics.css?v=20261218-tablet-nav-all-skins2'));
 });
 
 test('Blue preview keeps utility controls above a dedicated nav row from 768px through 1024px', () => {
