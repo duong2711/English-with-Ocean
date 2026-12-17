@@ -385,18 +385,18 @@ test('equipped leaderboard frames remain visible when a Web Skin is active', () 
 test('All major learning tabs receive a shared dashboard-style section surface', () => {
   assert.match(skins, /Shared section surfaces across learning tabs/);
   for (const selector of [
-    '> \.folder-grid',
-    '> \.grammar-header',
-    '> #grammar-panels',
-    '> #guide-display',
-    '> \.schedule-wrapper',
-    '> \.huongdan-panel',
-    '> \.ldd-ent-view',
-    '> \.roadmap-pager',
-    '> \.grade-panel',
-    '> \.wip-panel',
-    '> \\[id\\$="-panel"\\]'
-  ]) assert.ok(skins.includes(selector.replaceAll('\\\\','\\')), 'Missing section selector: ' + selector);
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .folder-grid',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .grammar-header',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > #grammar-panels',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > #guide-display',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .schedule-wrapper',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .huongdan-panel',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .ldd-ent-view',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .roadmap-pager',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .grade-panel',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > .wip-panel',
+    '#inside > .main-tab-content:not(#tab-trang-chu) > [id$="-panel"]'
+  ]) assert.ok(skins.includes(selector), 'Missing section selector: ' + selector);
   assert.match(skins, /border-radius:22px/);
   assert.match(skins, /var\(--surface,#fff\)/);
   assert.match(skins, /var\(--ldd-skin-shadow,0 10px 26px/);
