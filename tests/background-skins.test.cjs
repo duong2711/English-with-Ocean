@@ -103,29 +103,32 @@ test('Displayed Background Skins use real photo WebPs from a pinned GitHub sourc
 
 
 test('Shop assets use current cache versions and Background Skin category styles are present', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261217-background-effects-v6'));
-  assert.ok(index.includes('ldd-shop.js?v=20261217-background-effects-v4'));
+  assert.ok(index.includes('ldd-shop.css?v=20261217-background-effects-v7'));
+  assert.ok(index.includes('ldd-shop.js?v=20261217-background-effects-v5'));
   assert.match(shopCss, /\.ldd-shop-background-art/);
 });
 
 
-test('Background Skins use the eight animated components from Niekes and preserve the home owl', () => {
+test('Background Skins use only animated components; legacy photos never render', () => {
   const expectedTags = [
     'bb-star-trail','bb-ambient-ribbon','bb-neon-rails','bb-contour-flow',
     'bb-liquid-lines','bb-drifting-orbs','bb-light-shafts','bb-silk-waves'
   ];
-  assert.match(shop, /const BACKGROUND_EFFECTS = Object\.freeze\(/);
+  assert.match(shop, /const BACKGROUND_EFFECTS = Object\\.freeze\\(/);
   for (const tag of expectedTags) assert.ok(shop.includes(tag), 'Missing animated background: ' + tag);
   assert.match(shop, /function createBackgroundEffectElement/);
   assert.match(shop, /function backgroundEffectMarkup/);
   assert.match(shop, /ldd-site-background-skin-effect/);
   assert.match(shop, /ldd-shop-background-effect-preview/);
-  assert.match(shop, /--ldd-background-skin-image/);
   assert.match(shop, /data-ldd-background-skin/);
-  assert.match(shopCss, /#ldd-site-background-skin-layer > \.ldd-site-background-skin-effect/);
-  assert.match(shopCss, /body\.ldd-background-skin-host #tab-trang-chu \.ldd-study-next\s*\{/);
-  assert.match(shopCss, /\.ldd-shop-background-effect-preview/);
+  assert.doesNotMatch(shop, /function applyBackgroundSkin\\(item\\)[\\s\\S]*?querySelector\\('img'\\)/);
+  assert.doesNotMatch(shop, /if \\(item\\.category === 'background_skin'\\)[\\s\\S]*?shopAssetMediaMarkup/);
+  assert.match(shopCss, /#ldd-site-background-skin-layer > \\.ldd-site-background-skin-effect/);
+  assert.match(shopCss, /#tab-cua-hang \\.ldd-shop-background-art[\\s\\S]*?aspect-ratio:16\\/9/);
+  assert.match(shopCss, /#tab-cua-hang \\.ldd-shop-background-effect-preview[\\s\\S]*?inset:0/);
+  assert.match(shopCss, /body\\.ldd-background-skin-host #tab-trang-chu \\.ldd-study-next\\s*\\{/);
   assert.match(shopCss, /prefers-reduced-motion:reduce/);
-  assert.doesNotMatch(shopCss, /\.ldd-study-next-with-companion \.ldd-study-companion\s*\{/);
-});
+  assert.doesNotMatch(shopCss, /#tab-cua-hang \\.ldd-shop-background-art > img/);
+  assert.doesNotMatch(shopCss, /\\.ldd-study-next-with-companion \\.ldd-study-companion\\s*\\{/);
+});;
 
