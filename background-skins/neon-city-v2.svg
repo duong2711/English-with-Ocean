@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<title>Neon City — quiet midnight skyline</title>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0a1830"/><stop offset=".58" stop-color="#112c45"/><stop offset="1" stop-color="#1b2947"/></linearGradient>
+ <radialGradient id="cyan"><stop stop-color="#36d4d0" stop-opacity=".34"/><stop offset="1" stop-color="#36d4d0" stop-opacity="0"/></radialGradient>
+ <radialGradient id="violet"><stop stop-color="#8770db" stop-opacity=".28"/><stop offset="1" stop-color="#8770db" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#294d68"/><stop offset="1" stop-color="#101f39"/></linearGradient>
+ <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#31405b" stop-opacity=".3"/><stop offset="1" stop-color="#090f24" stop-opacity=".85"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="510" cy="410" rx="650" ry="470" fill="url(#cyan)"/>
+<ellipse cx="1500" cy="370" rx="620" ry="460" fill="url(#violet)"/>
+<path d="M0 745L0 590 130 590 130 480 270 480 270 640 390 640 390 530 540 530 540 675 680 675 680 455 820 455 820 660 950 660 950 515 1110 515 1110 660 1230 660 1230 420 1400 420 1400 660 1530 660 1530 510 1680 510 1680 655 1810 655 1810 560 1920 560 1920 760Z" fill="#142940"/>
+<path d="M0 745L0 650 180 650 180 525 290 525 290 690 470 690 470 570 600 570 600 708 760 708 760 500 875 500 875 690 1040 690 1040 565 1180 565 1180 690 1320 690 1320 470 1470 470 1470 690 1620 690 1620 560 1750 560 1750 690 1920 690 1920 750Z" fill="url(#glass)" opacity=".92"/>
+<g fill="#75ddd3" opacity=".33">
+ <path d="M205 565h22v7h-22zm0 24h22v7h-22zm190 47h22v7h-22zm190-45h24v7h-24zm250-38h23v7h-23zm0 25h23v7h-23zm250 20h22v7h-22zm250-65h24v7h-24zm0 28h24v7h-24zm190 20h24v7h-24z"/>
+</g>
+<path d="M0 755C400 740 650 780 960 760S1510 730 1920 760V1080H0Z" fill="url(#road)"/>
+<path d="M720 1080L920 760M1200 1080L1000 760" stroke="#83d6d1" stroke-opacity=".16" stroke-width="3"/>
+<path d="M0 840C520 800 1320 800 1920 845" fill="none" stroke="#75ddd3" stroke-opacity=".16" stroke-width="2"/>
+<path d="M0 935C500 890 1390 890 1920 935" fill="none" stroke="#a18ce7" stroke-opacity=".12" stroke-width="2"/>
+<g fill="#d7f4f1" opacity=".45"><circle cx="160" cy="220" r="2"/><circle cx="480" cy="160" r="2"/><circle cx="900" cy="255" r="2"/><circle cx="1320" cy="160" r="2"/><circle cx="1740" cy="270" r="2"/></g>
+</svg>
