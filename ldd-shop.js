@@ -710,65 +710,33 @@
     layer = document.createElement('div');
     layer.id = 'ldd-site-background-skin-layer';
     layer.setAttribute('aria-hidden', 'true');
-    const image = document.createElement('img');
-    image.alt = '';
-    image.decoding = 'async';
-    image.loading = 'eager';
-    layer.appendChild(image);
     document.body.insertBefore(layer, document.body.firstChild);
     return layer;
   }
 
   function applyBackgroundSkin(item) {
-    const assetUrl = item && item.asset_url ? resolveShopAssetUrl(item.asset_url) : '';
     const effect = item && BACKGROUND_EFFECTS[item.item_id];
-    if (!item || item.category !== 'background_skin' || (!assetUrl && !effect)) {
+    if (!item || item.category !== 'background_skin' || !effect) {
       const existing = $('ldd-site-background-skin-layer');
       if (existing) existing.remove();
       document.body.classList.remove('ldd-background-skin-host');
       document.body.removeAttribute('data-ldd-background-skin');
-      document.body.style.removeProperty('--ldd-background-skin-image');
       return;
     }
 
     const layer = ensureBackgroundSkinLayer();
-    const image = layer.querySelector('img');
     document.body.classList.add('ldd-background-skin-host');
     document.body.setAttribute('data-ldd-background-skin', item.item_id || '');
-    // Keep the previous photograph as a graceful fallback if the module CDN is unavailable.
-    if (assetUrl) {
-      document.body.style.setProperty('--ldd-background-skin-image', 'url(' + JSON.stringify(assetUrl) + ')');
-      if (image && image.getAttribute('src') !== assetUrl) image.setAttribute('src', assetUrl);
-    } else if (image) {
-      image.removeAttribute('src');
-    }
 
     let effectHost = layer.querySelector(':scope > .ldd-site-background-skin-effect');
-    if (effect) {
-      if (!effectHost || effectHost.dataset.effectId !== item.item_id) {
-        const replacement = createBackgroundEffectElement(item, 'ldd-site-background-skin-effect');
-        if (replacement) {
-          replacement.dataset.effectId = item.item_id;
-          if (effectHost) effectHost.replaceWith(replacement);
-          else layer.appendChild(replacement);
-          effectHost = replacement;
-        }
+    if (!effectHost || effectHost.dataset.effectId !== item.item_id) {
+      const replacement = createBackgroundEffectElement(item, 'ldd-site-background-skin-effect');
+      if (replacement) {
+        replacement.dataset.effectId = item.item_id;
+        if (effectHost) effectHost.replaceWith(replacement);
+        else layer.appendChild(replacement);
+        effectHost = replacement;
       }
-    } else if (effectHost) {
-      effectHost.remove();
-    }
-
-    if (image) {
-      image.onerror = function () {
-        image.remove();
-        // The animated component remains active even when its fallback image fails.
-        if (!effect) {
-          layer.remove();
-          document.body.classList.remove('ldd-background-skin-host');
-          document.body.removeAttribute('data-ldd-background-skin');
-          document.body.style.removeProperty('--ldd-background-skin-image');
-        }
-      };
     }
   }
 
@@ -1278,9 +1246,8 @@
 
   function renderArt(item) {
     if (item.category === 'background_skin') {
-      const media = shopAssetMediaMarkup(item.asset_url, 'ldd-shop-background-art-image', item.name);
       const animated = backgroundEffectMarkup(item.item_id, 'ldd-shop-background-effect-preview');
-      return '<div class="ldd-shop-background-art">' + (media || '<span>🖼️</span>') + animated + '</div>';
+      return '<div class="ldd-shop-background-art">' + animated + '</div>';
     }
     if (item.category === 'web_skin') {
       const classes = {
