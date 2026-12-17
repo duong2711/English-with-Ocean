@@ -1969,6 +1969,7 @@ body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with
 }
 body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::after {
   content:"";
+  clip-path:none!important;
   display:block!important;
   position:absolute;
   z-index:0;
