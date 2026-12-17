@@ -41,15 +41,16 @@ test('Standard tablet header keeps the inline tab navigation visible and scrolla
   assert.match(baseCss, /@media \(min-width: 900px\) and \(max-width: 1199px\)[\s\S]*?#site-header > #header-tabs-nav\s*\{[^}]*display: flex !important;[^}]*min-width: 0 !important;[^}]*overflow-x: auto !important;/);
 });
 
-test('Blue preview keeps separate-row navigation on small tablets and inline navigation on wider tablets', () => {
-  assert.match(blueCss, /@media \(min-width: 760px\) and \(max-width: 899px\)[\s\S]*?--tabbar-h: 56px;[\s\S]*?--total-top: calc\(var\(--header-h\) \+ var\(--tabbar-h\) \+ var\(--banner-h\)\);/);
-  assert.match(blueCss, /@media \(min-width: 760px\) and \(max-width: 899px\)[\s\S]*?position: fixed !important;[\s\S]*?width: 100% !important;[\s\S]*?overflow-x: auto !important;/);
-  assert.match(blueCss, /@media \(min-width: 900px\) and \(max-width: 1099px\)[\s\S]*?position: static !important;[\s\S]*?min-width: 0 !important;[\s\S]*?overflow-x: auto !important;/);
-  assert.match(blueCss, /@media \(min-width: 760px\) and \(max-width: 1099px\)[\s\S]*?flex-wrap: wrap !important;/);
-  assert.match(blueCss, /@media \(min-width: 1100px\)[\s\S]*?#site-header \.header-logo,[\s\S]*?#site-header #header-tabs-nav\s*\{\s*display: none !important;/);
-  assert.doesNotMatch(blueCss, /@media \(min-width: 900px\) and \(max-width: 1199px\)/);
-  assert.doesNotMatch(blueCss, /@media \(min-width: 760px\) and \(max-width: 1199px\)/);
-  assert.doesNotMatch(blueCss, /Keep tablet header on one stable row; the tab strip scrolls inside its slot/);
+test('Blue preview keeps utility controls above a dedicated nav row from 768px through 1024px', () => {
+  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?--tabbar-h: 56px;[\\s\\S]*?--total-top: calc\\(var\\(--header-h\\) \\+ var\\(--tabbar-h\\) \\+ var\\(--banner-h\\)\\);/);
+  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?flex-wrap: nowrap !important;[\\s\\S]*?height: 62px !important;/);
+  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?#header-tabs-nav\\s*\\{[\\s\\S]*?position: fixed !important;[\\s\\S]*?top: calc\\(var\\(--banner-h\\) \\+ var\\(--header-h\\)\\) !important;[\\s\\S]*?width: 100% !important;[\\s\\S]*?overflow-x: auto !important;/);
+  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?#ldd-tab-history-nav\\s*\\{[^}]*flex: 0 0 auto !important;/);
+  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?#ldd-quick-lookup-trigger\\s*\\{[^}]*flex: 0 0 40px !important;/);
+  assert.match(blueCss, /@media \\(min-width: 1025px\\) and \\(max-width: 1099px\\)[\\s\\S]*?position: static !important;[\\s\\S]*?min-width: 0 !important;[\\s\\S]*?overflow-x: auto !important;/);
+  assert.match(blueCss, /@media \\(min-width: 1100px\\)[\\s\\S]*?#site-header \\.header-logo,[\\s\\S]*?#site-header #header-tabs-nav\\s*\\{\\s*display: none !important;/);
+  assert.doesNotMatch(blueCss, /@media \\(min-width: 900px\\) and \\(max-width: 1099px\\)/);
+  assert.doesNotMatch(blueCss, /@media \\(min-width: 760px\\) and \\(max-width: 1099px\\)[\\s\\S]*?flex-wrap: wrap !important;[\\s\\S]*?position: static !important;/);
 });
 
 test('Account dropdown and quick lookup dialog stay above all navigation layers', () => {
@@ -94,6 +95,6 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('left', left \+ 'px', 'important'\)/);
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
   assert.match(mobileAccountPosition, /visibleBottom - top - 12/);
-  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261218-laptop-tablet-header1'));
+  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261218-tablet-header-two-row1'));
   assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-cross-browser-menu1'));
 });
