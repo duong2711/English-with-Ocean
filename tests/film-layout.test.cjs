@@ -591,18 +591,34 @@ test('learner transcript keeps every dialogue cue visible and gates only cloze c
   const standalone = js.slice(js.indexOf('async function openLesson('));
   assert.ok(standalone.includes('if (idx !== -1 && blanksIn(segments[idx]?.text).length > 0) questionAt(idx);'));
 });
-test('teacher auto-cloze creates one source-faithful gap in every cue and validates exact Vietnamese focus', () => {
+test('teacher auto-cloze distributes short blanks only across substantial dialogue segments', () => {
   assert.ok(js.includes('async function ensureClozeAndViFocus(segments, onProgress = () => {})'));
-  assert.ok(js.includes('const needs = [];'));
-  assert.ok(js.includes('const englishAt = uniquePhrasePosition(input.english, englishPhrase);'));
-  assert.ok(js.includes('const vietnameseAt = uniquePhrasePosition(input.vietnamese, vietnamesePhrase);'));
-  assert.ok(js.includes("cue.text = cue.text.slice(0, englishAt) + '{'"));
+  assert.ok(js.includes('const AUTO_CLOZE_MIN_WORDS = 4;'));
+  assert.ok(js.includes('const AUTO_CLOZE_MAX_WORDS = 3;'));
+  assert.ok(js.includes('const AUTO_CLOZE_MAX_CHARS = 36;'));
+  assert.ok(js.includes('if (!isAutoClozeEligibleCue(cue))'));
+  assert.ok(js.includes('!isShortAutoClozePhrase(englishPhrase)'));
+  assert.ok(js.includes('Ưu tiên MỘT từ; chỉ dùng cụm cố định tối đa 3 từ'));
+  assert.ok(js.includes('không chọn cả mệnh đề, cả câu, cụm dài hoặc ghép nhiều câu'));
   assert.ok(js.includes('cue.translation_focus = [vietnamesePhrase];'));
   assert.ok(js.includes('await fillMissingViFocus(next);'));
-  assert.ok(js.includes("const autoClozeButton = button('Tạo ô trống + in đậm nghĩa Việt cho tất cả câu'"));
+  assert.ok(js.includes("button('Tạo ô trống ngắn theo từng đoạn + in đậm nghĩa Việt'"));
   assert.ok(js.includes('.update({ segments: converted })'));
   assert.ok(js.includes('withTranslations = await ensureClozeAndViFocus(withTranslations);'));
   assert.ok(js.includes('Không có dữ liệu nào được lưu.'));
+});
+
+test('automatic cloze length rules exempt short segments and reject long phrase blanks', () => {
+  const helperStart = js.indexOf('  const AUTO_CLOZE_MIN_WORDS =');
+  const helperEnd = js.indexOf('  // Add at most one short', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart);
+  const helpers = new Function(js.slice(helperStart, helperEnd) +
+    '\nreturn { isAutoClozeEligibleCue, isShortAutoClozePhrase };')();
+  assert.equal(helpers.isAutoClozeEligibleCue({text:'Oh, no.'}), false);
+  assert.equal(helpers.isAutoClozeEligibleCue({text:'I really want to go home.'}), true);
+  assert.equal(helpers.isShortAutoClozePhrase('look after'), true);
+  assert.equal(helpers.isShortAutoClozePhrase('get out of here'), false);
+  assert.equal(helpers.isShortAutoClozePhrase('I do not know what happened'), false);
 });
 test('caption replay preserves exact source cue boundaries', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
@@ -626,22 +642,44 @@ test('caption replay preserves exact source cue boundaries', () => {
   assert.doesNotMatch(exercise, /playbackRate|setPlaybackRate|paddingForGap|CUE_PADDING_SECONDS/);
 });
 
-test('Vietnamese film gloss highlights only explicitly aligned blanks and opens dictionary', () => {
+test('Vietnamese film gloss bolds only the exact aligned phrase for every blank', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /Array\.isArray\(cue\.translation_focus\)/);
-  assert.match(exercise, /const targets = blanksIn\(cue\.text\);/);
-  assert.match(exercise, /const findAvailableTranslationFocus = \(needle, fromIndex\)/);
-  assert.match(exercise, /lowerViText\.indexOf\(needle, fromIndex\)/);
-  assert.match(exercise, /button\(viText\.slice\(start,end\),'ldd-vi-cloze-focus'\)/);
-  assert.match(exercise, /window\.LDDTextActions\.explainVietnamese\(viText\.slice\(start,end\), viText\)/);
+  assert.match(exercise, /alignedVietnameseFocusSpans\(cue, viText\)/);
+  assert.match(exercise, /translation\.textContent = viText/);
+  assert.match(exercise, /const exactMeaning = viText\.slice\(start,end\)/);
+  assert.match(exercise, /window\.LDDTextActions\.explainVietnamese\(exactMeaning, viText\)/);
   assert.match(js, /function decodeViFocus\(line, english\)/);
   assert.match(js, /function encodeViFocus\(cue\)/);
+  assert.match(js, /function alignedVietnameseFocusSpans\(cue, sourceText/);
   assert.match(js, /translations\.value = cues\.map\(encodeViFocus\)\.join/);
   assert.match(js, /decodeViFocus\(translated\[i\], segment\.text\)/);
-  assert.match(js, /bọc \*\*nghĩa cần tô đậm\*\*/);
+
+  const helperStart = js.indexOf('  function uniquePhrasePosition');
+  const helperEnd = js.indexOf('  const AUTO_CLOZE_MIN_WORDS', helperStart);
+  const makeHelpers = new Function('blanksIn', js.slice(helperStart, helperEnd) +
+    '\nreturn { alignedVietnameseFocusSpans };');
+  const { alignedVietnameseFocusSpans } = makeHelpers(text =>
+    Array.from(String(text || '').matchAll(/\{([^{}]+)\}/g), match => match[1])
+  );
+  const cue = {
+    text: 'He {gave} it to {her} yesterday.',
+    translation_vi: 'Hôm qua anh ấy đưa nó cho cô ấy.',
+    translation_focus: ['đưa', 'cô ấy']
+  };
+  const spans = alignedVietnameseFocusSpans(cue);
+  assert.deepEqual(spans.map(({start,end}) => cue.translation_vi.slice(start,end)),
+    ['đưa', 'cô ấy']);
+  assert.equal(alignedVietnameseFocusSpans({
+    text: 'She {said} hello.',
+    translation_vi: 'Cô ấy nói với cô ấy.',
+    translation_focus: ['cô ấy']
+  }), null, 'ambiguous repeated text must remain unbolded');
+  assert.equal(alignedVietnameseFocusSpans({
+    text: 'They {found} the {key}.',
+    translation_vi: 'Họ tìm thấy chìa khóa.',
+    translation_focus: ['tìm thấy']
+  }), null, 'every English blank needs exactly one Vietnamese span');
 });
-
-
 test('fullscreen transcript does not fight manual scrolling through long dialogue cards', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.ok(exercise.includes('const inFullscreen = document.fullscreenElement === fullscreenHost || fallbackFullscreen;'));
