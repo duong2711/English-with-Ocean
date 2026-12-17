@@ -122,9 +122,9 @@
             ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261215-shop-press-scale-off1');
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261214-vocab-list-performance1');
         }
-        ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1');
-        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261214-child-topic-clean1-dk1');
-        ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1');
+        ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1');
+        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261214-child-topic-clean1-dk1&section=20261218-v1');
+        ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1');
@@ -147,8 +147,8 @@
         ensureScript('ldd-egress-guard-script', 'ldd-egress-guard.js?v=20261213-daytick-events1');
         ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=1-dk1');
         ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
-        ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261214-child-topic-clean1-dk1&headings=20261218-v1');
-        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261215-leaderboard-list1&headings=20261218-v1');
+        ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261214-child-topic-clean1-dk1&section=20261218-v1&headings=20261218-v1');
+        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261215-leaderboard-list1&section=20261218-v1&headings=20261218-v1');
         ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
         ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
@@ -728,7 +728,7 @@
         roadmaps.forEach(function (cfg) {
             const tab = document.getElementById(cfg.id);
             if (!tab) return;
-            tab.classList.add('ldd-roadmap-page');
+            tab.classList.add('ldd-roadmap-page', 'ldd-section-surface');
             if (tab.querySelector('.ldd-roadmap-hero')) return;
 
             // Preserve the original direct tab title; create a fallback heading
