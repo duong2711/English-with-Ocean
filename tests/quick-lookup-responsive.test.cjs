@@ -14,6 +14,9 @@ const upgradeJs = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const quickLookupJs = fs.readFileSync(path.join(root, 'ldd-quick-lookup.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const menuCss = fs.readFileSync(path.join(root, 'ldd-lucian-menu.css'), 'utf8');
+const menuJs = fs.readFileSync(path.join(root, 'ldd-lucian-menu.js'), 'utf8');
+const vocabJs = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.js'), 'utf8');
+const vocabCss = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
 
 test('Quick lookup inherits each equipped account frame border', () => {
   for (const frame of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
@@ -35,6 +38,23 @@ test('Quick lookup inherits each equipped account frame border', () => {
   assert.match(lookupCss, /background: rgba\(0,0,0,\.35\) !important;/);
   assert.match(lookupCss, /-webkit-mask-composite: xor;/);
   assert.match(lookupCss, /mask-composite: exclude;/);
+});
+
+test('Sliding pill uses the actual containing block when tablet nav is static', () => {
+  assert.match(menuCss, /body #site-header #header-tabs-nav\.ldd-lx-rel\s*\{[^}]*position: relative !important;/);
+  assert.match(menuJs, /var origin = pill\.offsetParent \|\| nav;/);
+  assert.match(menuJs, /var o = origin\.getBoundingClientRect\(\), b = button\.getBoundingClientRect\(\);/);
+  assert.match(menuJs, /var x = b\.left - o\.left - origin\.clientLeft \+ origin\.scrollLeft;/);
+  assert.match(menuJs, /nav\.addEventListener\('scroll', queue, \{ passive: true \}\)/);
+});
+
+test('Vocabulary hero uses the same icon-free text layout as other section headings', () => {
+  assert.match(vocabJs, /hero\.className = 'ldd-vocab-hero'/);
+  assert.doesNotMatch(vocabJs, /ldd-vocab-hero-icon/);
+  assert.match(vocabJs, /hero\.appendChild\(copy\)/);
+  assert.doesNotMatch(vocabCss, /grid-template-columns: 58px minmax\(0, 1fr\) auto;/);
+  assert.match(vocabCss, /\.ldd-vocab-hero\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/s);
+  assert.match(vocabCss, /@media \(max-width: 760px\)[\s\S]*?\.ldd-vocab-hero\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
 });
 
 test('Standard tablet header keeps the inline tab navigation visible and scrollable', () => {
