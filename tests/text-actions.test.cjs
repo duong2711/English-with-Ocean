@@ -96,7 +96,7 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard5-dk1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261214-child-topic-clean1-dk1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat2/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261217-film-cloze-cache3/);
  assert.match(page,/scriptphonetics\.js\?v=20261216-cross-browser-account-menu2/);
 });
 test('assigned-test highlights and notes use account-owned Supabase rows and safe text anchors',()=>{
@@ -130,7 +130,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
- assert.match(page,/ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat2/);
+ assert.match(page,/ldd-ui-upgrade\.js\?v=20261217-film-cloze-cache3/);
 });
 
 test('every dictionary-enabled reading surface uses the same three actions by default',()=>{
