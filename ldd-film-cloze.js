@@ -581,15 +581,12 @@
   }
   function markBlank(line) {
     if (blanksIn(line).length) return line;
-    const matches = [...line.matchAll(/[A-Za-z][A-Za-z'’-]{3,}/g)]
+    // Very short cues stay as readable dialogue; do not force a blank into them.
+    if (!isAutoClozeEligibleCue({ text: line })) return line;
+    const matches = [...String(line || '').matchAll(/[A-Za-z][A-Za-z'’-]{3,}/g)]
       .filter(match => !stopWords.has(match[0].toLowerCase()));
-    if (!matches.length) {
-      const fallback = [...line.matchAll(/[A-Za-z]+/g)];
-      if (!fallback.length) return '';
-      const last = fallback[fallback.length - 1];
-      return line.slice(0, last.index) + '{' + last[0] + '}' + line.slice(last.index + last[0].length);
-    }
-    // Deterministic so editing/reopening subtitles keeps the same targets.
+    if (!matches.length) return line;
+    // One short word per source cue keeps playback and grading easy to follow.
     const picked = matches[Math.floor(matches.length / 2)];
     return line.slice(0, picked.index) + '{' + picked[0] + '}' + line.slice(picked.index + picked[0].length);
   }
