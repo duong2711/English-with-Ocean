@@ -48,13 +48,23 @@ test('Sliding pill uses the actual containing block when tablet nav is static', 
   assert.match(menuJs, /nav\.addEventListener\('scroll', queue, \{ passive: true \}\)/);
 });
 
-test('Vocabulary hero uses the same icon-free text layout as other section headings', () => {
+test('Vocabulary hero uses the same full icon-free card layout as pronunciation and entertainment', () => {
   assert.match(vocabJs, /hero\.className = 'ldd-vocab-hero'/);
   assert.doesNotMatch(vocabJs, /ldd-vocab-hero-icon/);
   assert.doesNotMatch(vocabCss, /ldd-vocab-hero-icon/);
   assert.match(vocabJs, /hero\.appendChild\(copy\)/);
-  assert.doesNotMatch(vocabCss, /grid-template-columns: 58px minmax\(0, 1fr\) auto;/);
-  assert.match(vocabCss, /\.ldd-vocab-hero\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/s);
+
+  const heroStart = vocabCss.indexOf('.ldd-vocab-hero {');
+  const heroEnd = vocabCss.indexOf('\n}', heroStart);
+  const heroBase = vocabCss.slice(heroStart, heroEnd);
+  assert.ok(heroStart >= 0 && heroEnd > heroStart);
+  assert.match(heroBase, /linear-gradient\(135deg/);
+  assert.match(heroBase, /border: 1px solid var\(--border\)/);
+  assert.match(heroBase, /border-radius: var\(--radius-lg\)/);
+  assert.match(heroBase, /box-shadow: var\(--shadow-sm\)/);
+  assert.match(vocabCss, /body\.ldd-ui-v2 #tab-tu-vung \.ldd-vocab-hero\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
+  assert.doesNotMatch(vocabCss, /#tab-tu-vung \.ldd-vocab-hero::after \{\s*content: none/);
+  assert.doesNotMatch(vocabCss, /#tab-tu-vung \.ldd-vocab-hero-kicker \{\s*display: none/);
   assert.match(vocabCss, /@media \(max-width: 760px\)[\s\S]*?\.ldd-vocab-hero\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
 });
 
@@ -112,7 +122,7 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(accountLayerRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupOverlayRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
-  assert.ok(indexHtml.includes('stylephonetics.css?v=20261216-overlay-top-layer1'));
+  assert.ok(indexHtml.includes('stylephonetics.css?v=20261218-tablet-nav-all-skins2'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-cross-browser-overlay2'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261216-cross-browser-account-frame1'));
   assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
@@ -147,5 +157,5 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
   assert.match(mobileAccountPosition, /visibleBottom - top - 12/);
   assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261218-tablet-header-two-row1'));
-  assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-cross-browser-menu1'));
+  assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261218-pill-offset-parent1'));
 });
