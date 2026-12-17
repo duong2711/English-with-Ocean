@@ -83,6 +83,11 @@ test('Background Skin also updates the home owl backdrop and explains light/dark
   assert.match(shop, /Background Skin sáng với Web Skin sáng/);
   assert.match(shopCss, /\.ldd-shop-background-compat-note/);
   assert.match(shopCss, /body\.ldd-background-skin-host #tab-trang-chu \.ldd-study-next\.ldd-study-next-with-companion\s*\{/);
-  assert.match(shopCss, /\.ldd-study-next\.ldd-study-next-with-companion\s*\{[^}]*var\(--ldd-background-skin-image\)/s);
+  assert.match(shopCss, /linear-gradient\(90deg,rgba\(7,15,35/);
+  assert.match(shopCss, /var\(--ldd-background-skin-image\)/);
+  assert.match(shopCss, /\.ldd-study-next\.ldd-study-next-with-companion::before\s*\{[^}]*radial-gradient/s);
+  assert.match(shopCss, /\.ldd-study-next\.ldd-study-next-with-companion::after\s*\{[^}]*radial-gradient/s);
+  assert.match(shopCss, /@keyframes lddStudyAuroraDriftA/);
+  assert.match(shopCss, /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(shopCss, /\.ldd-study-next-with-companion \.ldd-study-companion\s*\{/);
 });
