@@ -39,20 +39,6 @@ body.ldd-ui-v2 #tab-tu-vung.ldd-vocab-page {
     letter-spacing: -.09em;
     pointer-events: none;
 }
-.ldd-vocab-hero-icon {
-    position: relative;
-    z-index: 1;
-    width: 56px;
-    height: 56px;
-    display: grid;
-    place-items: center;
-    border-radius: 16px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: var(--ldd-dk-on-accent,#fff);
-    font-size: 1.08rem;
-    font-weight: 800;
-    box-shadow: 0 8px 22px rgba(79,110,247,.22);
-}
 .ldd-vocab-hero-copy { position: relative; z-index: 1; min-width: 0; }
 .ldd-vocab-hero-kicker {
     margin-bottom: 4px;
