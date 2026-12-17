@@ -51,6 +51,7 @@ test('Sliding pill uses the actual containing block when tablet nav is static', 
 test('Vocabulary hero uses the same icon-free text layout as other section headings', () => {
   assert.match(vocabJs, /hero\.className = 'ldd-vocab-hero'/);
   assert.doesNotMatch(vocabJs, /ldd-vocab-hero-icon/);
+  assert.doesNotMatch(vocabCss, /ldd-vocab-hero-icon/);
   assert.match(vocabJs, /hero\.appendChild\(copy\)/);
   assert.doesNotMatch(vocabCss, /grid-template-columns: 58px minmax\(0, 1fr\) auto;/);
   assert.match(vocabCss, /\.ldd-vocab-hero\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/s);
