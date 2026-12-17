@@ -133,6 +133,14 @@ test('Golden Laurel renders its account frame as a dedicated border overlay with
   assert.match(shopCss, /#site-header\\.ldd-shop-nameplate-host #account-trigger\\[class\\*="ldd-shop-name-frame-"\\][\\s\\S]*?background:rgba\\(0,0,0,\\.35\\)!important;/);
 });
 
+test('Account trigger uses neutral light/dark colors when no account frame is equipped', () => {
+  assert.match(shopCss, /#account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\)\\s*\\{[^}]*background:#fff!important;[^}]*color:#111!important;/s);
+  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\)[\\s\\S]*?background:#000!important;[\\s\\S]*?color:#fff!important;/);
+  assert.match(shopCss, /body\\[data-ldd-web-skin="galaxy-explorer"\\] #account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\)/);
+  assert.match(shopCss, /#account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\) \\.account-name,[\\s\\S]*?color:#111!important;/);
+  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\) \\.account-name,[\\s\\S]*?color:#fff!important;/);
+});
+
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
   assert.match(shop, /function addCustomCosmetic\(event\)/);
   assert.match(shop, /shop_admin_add_cosmetic/);
