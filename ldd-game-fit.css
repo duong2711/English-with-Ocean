@@ -125,3 +125,118 @@ body:has(#shooter-panel.is-shooter-mobile-playing,
   filter: none !important;
   will-change: auto !important;
 }
+
+/* =====================================================================
+   Chuẩn bị chơi (chọn trò · tạo / vào phòng · phòng chờ)
+   Trên điện thoại, tablet nhỏ và laptop thấp, màn hình chuẩn bị cũng chiếm
+   trọn một màn hình, gọn lại để không phải kéo lên kéo xuống.
+   ===================================================================== */
+@media (max-width:900px),(max-height:820px){
+ body:has(#shooter-panel[style*="display: block"]:not(.is-shooter-kbd-short),
+          #vocab-race-panel[style*="display: block"],
+          #tab-giai-tri #loto-panel[style*="display: block"],
+          #ldd-cloud-panel:not([hidden])) :is(.main-tab-content,.ldd-ent-view){
+  animation:none!important;transform:none!important;filter:none!important;will-change:auto!important;
+ }
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing),
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing){
+  position:fixed!important;inset:0!important;z-index:2147483001!important;
+  width:100vw!important;max-width:none!important;
+  height:100vh!important;height:100dvh!important;
+  margin:0!important;border-radius:0!important;box-sizing:border-box!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)!important;
+ }
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing){background:#0b1536!important}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing){background:var(--ldd-dk-raised,#f4f6f8)!important}
+
+ /* ---------- Bắn từ ---------- */
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-shell{
+  padding:10px 12px;border-radius:0;border:0;box-shadow:none;min-height:100%;box-sizing:border-box}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-head{gap:10px;margin:0 0 6px;align-items:center}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-head p,
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-head .shooter-full{display:none}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-head h3{font-size:clamp(16px,3.4dvh,22px);margin:0}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-info{margin:0 0 6px;font-size:12px;min-height:0}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-info:empty{display:none}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-entry{gap:8px;grid-template-columns:1fr}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-box{padding:10px 12px}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-box h4{margin:0 0 6px;font-size:15px}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-box p{display:none}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-field{margin:0 0 6px;font-size:12px;gap:3px}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-field select,
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-code,
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-primary,
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-ghost{min-height:38px;padding-top:6px;padding-bottom:6px;font-size:14px}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-room{padding:10px 12px}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-room-note{margin:4px 0;font-size:12px}
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-room-code{font-size:24px}
+}
+@media (max-width:900px) and (min-aspect-ratio:11/10),(max-height:820px) and (min-aspect-ratio:11/10){
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing) .shooter-entry{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media (max-width:900px),(max-height:820px){
+ /* ---------- Tìm từ còn thiếu ---------- */
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-shell{padding:10px 12px;border-radius:0;border:0;box-shadow:none;min-height:100%;box-sizing:border-box}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-head{gap:10px;margin:0 0 6px;align-items:center}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-head p{display:none}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-head h3{font-size:clamp(16px,3.4dvh,22px);margin:0}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-head .ldd-cloud-secondary{min-height:38px;padding:6px 12px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-notice{margin:0 0 6px;min-height:0;font-size:12px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-notice:empty{display:none}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-entry{gap:8px;grid-template-columns:1fr}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-box{padding:10px 12px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-box h4{margin:0 0 6px;font-size:15px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-box p{display:none}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-topic-field{margin:0 0 6px;font-size:12px;gap:3px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-topic-field select,#ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-box input,#ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-primary,#ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-secondary{min-height:38px;padding-top:6px;padding-bottom:6px;font-size:14px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-lobby{padding:10px 12px;gap:8px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-lobby p{margin:2px 0;font-size:12px}
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-room-top strong{font-size:24px}
+
+ /* ---------- Đua xe từ vựng ---------- */
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback){padding:8px 10px!important}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-panel-head{gap:10px;margin:0 0 6px!important;padding:0!important;align-items:center}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-head-copy p,#vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-fullscreen-btn{display:none!important}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-head-copy h3{font-size:clamp(16px,3.4dvh,22px);margin:0}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-status:empty{display:none}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-entry{gap:8px;grid-template-columns:1fr!important}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-entry-card{padding:10px 12px!important}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-entry-card h4{margin:0 0 6px;font-size:15px}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-entry-card p,#vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-entry-icon{display:none}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-topic-field{margin:0 0 6px;font-size:12px;gap:3px}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-topic-field select,#vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-code-row input,#vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-code-row button,#vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-primary,#vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-secondary{min-height:38px;padding-top:6px;padding-bottom:6px;font-size:14px}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-lobby{padding:10px 12px!important;gap:8px}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-room-code{font-size:24px}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-hint{margin:2px 0;font-size:12px}
+
+ /* ---------- Lô tô ---------- */
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .grammar-panel-header{margin:0!important;padding:8px 12px!important;gap:10px;flex:none}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .grammar-panel-header h3{font-size:clamp(15px,3dvh,20px);margin:0}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-game-panel{padding:8px 12px!important;margin:0!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-roster-line{font-size:11px;padding:5px 8px;margin:0 0 6px}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-screen{padding:10px 12px!important;gap:8px!important;margin:0!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-intro{display:none}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-pick-grid{gap:8px!important;margin:0!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-pick-card{padding:8px 10px!important;gap:4px!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-pick-label{font-size:14px!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-pick-btn,#tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-btn-secondary,#tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-action-btn{min-height:36px;padding:6px 12px!important;font-size:13px!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-admin-toggle{margin:0!important;font-size:13px!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-start-box{gap:8px!important;flex-wrap:wrap;justify-content:center;align-items:center}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-start-box input{width:70px;min-height:34px;padding:4px 8px}
+}
+@media (max-width:900px) and (min-aspect-ratio:11/10),(max-height:820px) and (min-aspect-ratio:11/10){
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) .ldd-cloud-entry{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-entry{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-height:520px) and (min-aspect-ratio:11/10){
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-roster-line,
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-admin-status{display:none}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-start-box{flex-direction:row!important;flex-wrap:nowrap}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-screen{padding:6px 12px!important;gap:6px!important}
+}

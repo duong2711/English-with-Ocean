@@ -10350,7 +10350,7 @@ function toggleCompletion(symbolElement) {
             if (!lotoState) return;
             publishLotoState(lotoState);
             // Đang chơi: bàn chơi chiếm cả màn hình để vừa mọi cỡ máy mà không phải cuộn.
-            lotoPanel.classList.toggle('is-loto-playing', lotoState.status === 'playing');
+            lotoPanel.classList.toggle('is-loto-playing', lotoState.status === 'playing' || lotoState.status === 'finished');
             const isAdmin = lotoState.admin_id === currentUserId;
             const isP1 = lotoState.player1_id === currentUserId;
             const isP2 = lotoState.player2_id === currentUserId;
