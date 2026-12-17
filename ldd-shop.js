@@ -158,6 +158,108 @@
         'reach': '0.82',
         'speed': '0.3'
       }
+    },
+    'background-skin-digital-glitch': {
+      tag: 'bb-digital-glitch',
+      attributes: {
+        'bg-colors': '#001122,#001122',
+        'bg-angle': '0',
+        'characters': 'ABCDEF0123456789',
+        'randomness': '0.9',
+        'font-size': '14',
+        'font-color-hue-start': '185',
+        'font-color-hue-end': '215',
+        'font-color-saturation-start': '88',
+        'font-color-saturation-end': '100',
+        'font-color-lightness-start': '54',
+        'font-color-lightness-end': '70',
+        'speed': '5.5',
+        'clean-trail': 'true'
+      }
+    },
+    'background-skin-digital-rain': {
+      tag: 'bb-digital-rain',
+      attributes: {
+        'bg-colors': '#000000,#052319',
+        'bg-angle': '90',
+        'characters': 'ｱｲｳｴｵｶｷｸｹｺ',
+        'randomness': '0.94',
+        'font-size': '16',
+        'font-color-hue-start': '115',
+        'font-color-hue-end': '145',
+        'font-color-saturation-start': '85',
+        'font-color-saturation-end': '100',
+        'font-color-lightness-start': '42',
+        'font-color-lightness-end': '62',
+        'speed': '6.8',
+        'trail-opacity': '0.08',
+        'clean-trail': 'true'
+      }
+    },
+    'background-skin-fluid-morph': {
+      tag: 'bb-fluid-morph',
+      attributes: {
+        'colors': '#0d9488,#14b8a6,#2dd4bf,#5eead4,#99f6e4,#0f766e,#115e59',
+        'bg-colors': '#042f2e',
+        'speed': '0.78',
+        'variation': '0.6',
+        'stagger': '0.22'
+      }
+    },
+    'background-skin-glow-swirl': {
+      tag: 'bb-glow-swirl',
+      attributes: {
+        'swirl-colors': '#fff3a3,#ffd23f,#9be15d',
+        'particle-amount': '440',
+        'particle-size': '3.5',
+        'spread': '0.72',
+        'turns': '4.2',
+        'glow': '10',
+        'speed': '0.55',
+        'bg-colors': '#030a06,#0b1f12',
+        'trail-opacity': '0.12'
+      }
+    },
+    'background-skin-gradient-slats': {
+      tag: 'bb-gradient-slats',
+      attributes: {
+        'wash-colors': '#00334e,#0f8b8d,#3ec1d3,#f6f7d7',
+        'slat-amount': '20',
+        'slat-angle': '12',
+        'slat-shade': '0.86',
+        'speed': '0.65'
+      }
+    },
+    'background-skin-hexagon-wave': {
+      tag: 'bb-hexagon-wave',
+      attributes: {
+        'bg-colors': '#061827,#0b2634',
+        'hex-size': '58',
+        'wave-amplitude': '4.5',
+        'wave-speed': '0.7',
+        'wave-x-factor': '-0.004',
+        'wave-y-factor': '-0.006',
+        'base-lightness': '18',
+        'lightness-range': '19',
+        'hex-hue-start': '175',
+        'hex-hue-end': '215',
+        'hex-saturation': '58',
+        'hex-scale': '0.95',
+        'trail-opacity': '0.06',
+        'clean-trail': 'true'
+      }
+    },
+    'background-skin-smoke-ring': {
+      tag: 'bb-smoke-ring',
+      attributes: {
+        'ring-colors': '#00ffa3,#00c2ff,#7a5cff',
+        'ring-size': '0.18',
+        'ring-wobble': '0.05',
+        'speed': '0.72',
+        'bg-colors': '#020617,#0f172a',
+        'bg-angle': '90',
+        'trail-opacity': '0.004'
+      }
     }
   });
 
@@ -1446,7 +1548,7 @@
       '<div class="ldd-shop-admin-item-controls">' +
         (item.category === 'animated_avatar' ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-avatar-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link') + '</button>' :
-          (['avatar_decoration','nameplate','background_skin'].includes(item.category) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
+          (['avatar_decoration','nameplate'].includes(item.category) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
             (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : (item.category === 'background_skin' ? 'Đổi link background' : 'Đổi link media')) + '</button>' : '')) +
         (item.category === 'animated_avatar' && item.asset_url && !isVideoAssetUrl(item.asset_url) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-image" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingImageItemId === item.item_id ? 'Đang chỉnh ảnh/GIF' : 'Crop & Adjust') + '</button>' : '') +
@@ -1794,7 +1896,7 @@
     const item = currentItem(itemId);
     const card = button && button.closest('.ldd-shop-card');
     const input = card && card.querySelector('[data-asset-url-input]');
-    if (!item || !['animated_avatar','avatar_decoration','nameplate','background_skin'].includes(item.category) || !input) return;
+    if (!item || !['animated_avatar','avatar_decoration','nameplate'].includes(item.category) || !input) return;
 
     let assetUrl;
     try {
@@ -2007,7 +2109,7 @@
   function previewSkin(itemId) {
     const item = currentItem(itemId);
     if (!item) return;
-    if (item.category === 'background_skin' && item.asset_url) {
+    if (item.category === 'background_skin' && BACKGROUND_EFFECTS[item.item_id]) {
       state.previewSkin = null;
       state.previewBackground = item.item_id;
     } else if (item.category === 'web_skin' && item.web_skin_key) {
