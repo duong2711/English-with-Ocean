@@ -1280,11 +1280,11 @@
         '</section>' +
         '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +
         '<div class="ldd-shop-search-row">' +
-          '<label class="ldd-shop-search" for="ldd-shop-search">' +
+          '<div class="ldd-shop-search" role="search">' +
             '<span class="ldd-shop-search-icon" aria-hidden="true"></span>' +
             '<input id="ldd-shop-search" type="search" value="' + escapeHtml(state.searchQuery || '') + '" placeholder="Tìm vật phẩm theo tên hoặc mô tả…" autocomplete="off" aria-label="Tìm vật phẩm trong cửa hàng">' +
             '<button type="button" class="ldd-shop-search-clear" id="ldd-shop-search-clear" data-shop-clear-search aria-label="Xóa nội dung tìm kiếm"' + (state.searchQuery ? '' : ' hidden') + '>×</button>' +
-          '</label>' +
+          '</div>' +
         '</div>' +
         '<div class="ldd-shop-toolbar">' +
           '<div class="ldd-shop-categories" id="ldd-shop-categories">' +
@@ -1723,7 +1723,7 @@
       .replace(/Đ/g, 'D')
       .replace(/đ/g, 'd')
       .normalize('NFD')
-      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .trim();
   }
