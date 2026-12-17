@@ -24,11 +24,22 @@ const assets = [
   'sky-islands',
   'aurora-night'
 ];
-const refreshedAssets = assets.map(slug => slug + '-v2');
-const artworkMigration = fs.readFileSync(
-  path.join(root, 'supabase/migrations/20261217170000_refresh_background_skin_artwork.sql'),
+const photoMigration = fs.readFileSync(
+  path.join(root, 'supabase/migrations/20261217180000_use_github_photo_backgrounds.sql'),
   'utf8'
 );
+const photoSources = fs.readFileSync(path.join(root, 'background-skins/SOURCES.md'), 'utf8');
+const upstreamRevision = 'f3e1234bf462dd59c4481950d863f6a7070d2fec';
+const photoAssets = [
+  ['background-skin-galaxy-dream', 'sky-pedra', 'CC BY-SA 4.0'],
+  ['background-skin-neon-city', 'earth-europe', 'Public domain'],
+  ['background-skin-mystic-forest', 'nc-mossy-forest', 'CC BY 4.0'],
+  ['background-skin-aurora-night', 'sky-linnutee', 'CC BY-SA 4.0'],
+  ['background-skin-sakura-moon', 'nc-loch-tummel', 'CC BY-SA 4.0'],
+  ['background-skin-ocean-depth', 'beach-nosy', 'CC BY-SA 4.0'],
+  ['background-skin-cozy-library', 'nc-khao-sok', 'CC BY 4.0'],
+  ['background-skin-sky-islands', 'nc-kuang-si', 'CC BY-SA 4.0']
+];
 
 test('Background Skin shop JavaScript parses without syntax errors', () => {
   assert.doesNotThrow(() => new vm.Script(shop, { filename: 'ldd-shop.js' }));
@@ -62,7 +73,7 @@ test('Full-site background layer is fixed behind the site, inert, and does not r
   assert.match(shop, /data-ldd-background-skin/);
 });
 
-test('Initial collection contains eight original static SVG backgrounds priced at 150 points', () => {
+test('The original seed keeps eight valid fallback SVGs and prices them at 150 points', () => {
   for (const slug of assets) {
     const assetPath = path.join(root, 'background-skins', slug + '.svg');
     assert.ok(fs.existsSync(assetPath), 'Missing asset: ' + slug);
@@ -75,26 +86,25 @@ test('Initial collection contains eight original static SVG backgrounds priced a
   assert.match(migration, /150,seed\.rarity/);
 });
 
-test('Redesigned Background Skins use fresh, self-contained SVG asset paths', () => {
-  assert.equal(refreshedAssets.length, 8);
-  for (const slug of refreshedAssets) {
-    const assetPath = path.join(root, 'background-skins', slug + '.svg');
-    assert.ok(fs.existsSync(assetPath), 'Missing redesigned asset: ' + slug);
-    const svg = fs.readFileSync(assetPath, 'utf8');
-    assert.match(svg, /^<svg\s/);
-    assert.match(svg, /<title>/);
-    assert.match(svg, /viewBox="0 0 1920 1080"/);
-    assert.doesNotMatch(svg, /<(?:script|animate|foreignObject)\b|\b(?:href|src)=["']https?:\/\//i);
-    assert.ok(artworkMigration.includes('background-skins/' + slug + '.svg'));
+test('Displayed Background Skins use real photo WebPs from a pinned GitHub source with attribution', () => {
+  assert.equal(photoAssets.length, 8);
+  for (const [itemId, slug, licence] of photoAssets) {
+    const url = 'https://raw.githubusercontent.com/vesaaa/cleanviddatv/' + upstreamRevision + '/wallpapers/files/' + slug + '.webp';
+    assert.ok(photoMigration.includes(itemId), 'Missing catalog item: ' + itemId);
+    assert.ok(photoMigration.includes(url), 'Missing pinned GitHub asset URL: ' + slug);
+    assert.ok(photoSources.includes(slug + '.webp'), 'Missing source documentation: ' + slug);
+    assert.ok(photoSources.includes(licence), 'Missing licence attribution for: ' + slug);
   }
-  for (const slug of assets) {
-    assert.match(artworkMigration, new RegExp('background-skin-' + slug));
-  }
+  assert.match(photoSources, /Wikimedia Commons/);
+  assert.match(photoSources, /upstream revision/);
+  assert.match(shop, /Xem nguồn ảnh và giấy phép/);
+  assert.match(shop, /raw\.githubusercontent\.com/);
 });
 
+
 test('Shop assets use current cache versions and Background Skin category styles are present', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261217-background-skins-v4'));
-  assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v2'));
+  assert.ok(index.includes('ldd-shop.css?v=20261217-background-skins-v5'));
+  assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v3'));
   assert.match(shopCss, /\.ldd-shop-background-art/);
 });
 
