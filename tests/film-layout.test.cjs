@@ -432,7 +432,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261213-teacher-vietnamese-inline-edit1/);
+  assert.match(bootstrap, /ldd-film-cloze\\.js\\?v=20261217-short-paragraph-cloze1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261213-teacher-vietnamese-inline-edit1-dk1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=20261216-cross-browser-compat2/);
 });
@@ -986,17 +986,29 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(css, /\.ldd-film-caption-translation\[hidden\][\s\S]*?\{display:none!important\}/);
   assert.match(css, /\.ldd-film-study-settings\s*\{/);
 });
-test('Vietnamese phrases corresponding to English cloze blanks are bold and legacy lessons can be aligned', () => {
-  const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /button\(viText\.slice\(start,end\),'ldd-vi-cloze-focus'\)/);
-  assert.match(exercise, /const findAvailableTranslationFocus = \(needle, fromIndex\)/);
-  assert.match(exercise, /nextSearchOffset = first \+ needle\.length/);
-  assert.match(css, /\.ldd-film-caption-translation \.ldd-vi-cloze-focus\s*\{[^}]*font-weight:800;/s);
-  assert.match(js, /const alignViFocusButton = button\('Căn nghĩa Việt để in đậm từ bị đục lỗ'/);
-  assert.match(js, /await fillMissingViFocus\(sourceCues\.map\(cue => \(\{ \.\.\.cue \}\)\)\)/);
-  assert.match(js, /\.update\(\{ segments: alignedSegments \}\)/);
+test('legacy Vietnamese cloze alignment uses exact, unique spans only', () => {
+  const helperStart = js.indexOf('  function uniquePhrasePosition');
+  const helperEnd = js.indexOf('  const AUTO_CLOZE_MIN_WORDS', helperStart);
+  const makeHelpers = new Function('blanksIn', js.slice(helperStart, helperEnd) +
+    '\nreturn { alignedVietnameseFocusSpans, encodeViFocus };');
+  const { alignedVietnameseFocusSpans, encodeViFocus } = makeHelpers(text =>
+    Array.from(String(text || '').matchAll(/\{([^{}]+)\}/g), match => match[1])
+  );
+  const exact = {
+    text: 'They {found} the {key}.',
+    translation_vi: 'Họ tìm thấy chiếc chìa khóa.',
+    translation_focus: ['tìm thấy', 'chiếc chìa khóa']
+  };
+  assert.deepEqual(alignedVietnameseFocusSpans(exact).map(({start,end}) =>
+    exact.translation_vi.slice(start,end)), ['tìm thấy', 'chiếc chìa khóa']);
+  assert.equal(encodeViFocus(exact),
+    'Họ **tìm thấy** **chiếc chìa khóa**.');
+  assert.equal(encodeViFocus({
+    text: 'She {said} hello.',
+    translation_vi: 'Cô ấy nói với cô ấy.',
+    translation_focus: ['cô ấy']
+  }), 'Cô ấy nói với cô ấy.', 'ambiguous phrase must remain plain');
 });
-
 
 test('teacher can edit Vietnamese dialogue inline together with English and timestamps', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
