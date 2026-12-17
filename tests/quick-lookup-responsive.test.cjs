@@ -94,6 +94,6 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('left', left \+ 'px', 'important'\)/);
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
   assert.match(mobileAccountPosition, /visibleBottom - top - 12/);
-  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261216-account-menu-body-portal1'));
+  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261218-laptop-tablet-header1'));
   assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261216-cross-browser-menu1'));
 });
