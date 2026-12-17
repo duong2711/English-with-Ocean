@@ -47,11 +47,47 @@
     'galaxy-explorer':'Galaxy Explorer'
   };
 
+
+  function getThemeBackgroundPalette() {
+    const body = document.body;
+    const style = body && window.getComputedStyle ? window.getComputedStyle(body) : null;
+    const read = function (names, fallback) {
+      if (!style) return fallback;
+      for (const name of names) {
+        const value = String(style.getPropertyValue(name) || '').trim();
+        if (value && value !== 'transparent' && value !== 'currentColor') return value;
+      }
+      return fallback;
+    };
+    const bodyBackground = style && style.backgroundColor && style.backgroundColor !== 'rgba(0, 0, 0, 0)'
+      ? style.backgroundColor
+      : '#f7f9fc';
+    const page = read(['--ldd-color-page', '--bg'], bodyBackground);
+    const surface = read(['--ldd-color-surface-subtle', '--surface-2'], page);
+    const raised = read(['--ldd-color-surface', '--surface'], surface);
+    const accent = read(['--ldd-color-accent-bg', '--primary'], raised);
+    return {
+      background: [page, surface],
+      wash: [page, surface, accent, raised]
+    };
+  }
+
+  function getBackgroundEffectAttributes(effect) {
+    const attributes = Object.assign({}, effect && effect.attributes || {});
+    const palette = getThemeBackgroundPalette();
+    // All Beautiful Backgrounds inherit bg-colors from the shared base component.
+    attributes['bg-colors'] = palette.background.join(',');
+    // Gradient Slats paints its own wash, so its visible colors must follow the active Web Skin too.
+    if (effect && effect.tag === 'bb-gradient-slats') {
+      attributes['wash-colors'] = palette.wash.join(',');
+    }
+    return attributes;
+  }
+
   const BACKGROUND_EFFECTS = Object.freeze({
     'background-skin-galaxy-dream': {
       tag: 'bb-star-trail',
       attributes: {
-        'bg-colors': '#050817,#11143a',
         'particle-colors': '#a9c8ff,#e3d7ff,#ffffff',
         'particle-amount': '220',
         'particle-size-min': '0.5',
@@ -68,7 +104,6 @@
     'background-skin-sakura-moon': {
       tag: 'bb-ambient-ribbon',
       attributes: {
-        'bg-colors': '#160b23,#2e1533',
         'ribbon-count': '4',
         'ribbon-width': '72',
         'ribbon-rotation': '22',
@@ -88,7 +123,6 @@
     'background-skin-neon-city': {
       tag: 'bb-neon-rails',
       attributes: {
-        'bg-colors': '#020715,#07152b',
         'particle-colors': '#20ddff,#8b70ff,#ff65c9',
         'particle-amount': '190',
         'particle-size-min': '0.55',
@@ -103,7 +137,6 @@
     'background-skin-mystic-forest': {
       tag: 'bb-contour-flow',
       attributes: {
-        'bg-colors': '#06170f,#102b1e',
         'line-colors': '#397456,#76a77c,#c1d49a',
         'particle-amount': '650',
         'particle-life': '7',
@@ -117,7 +150,6 @@
     'background-skin-ocean-depth': {
       tag: 'bb-liquid-lines',
       attributes: {
-        'bg-colors': '#031722,#052a3b',
         'line-colors': '#14c9c1,#2584c9,#8ce7d1',
         'line-count': '13',
         'line-amplitude': '26',
@@ -130,7 +162,6 @@
     'background-skin-cozy-library': {
       tag: 'bb-drifting-orbs',
       attributes: {
-        'bg-colors': '#17110d,#2b1c15',
         'orb-colors': '#75472f,#b77845,#d8a96b,#ead19c',
         'orb-amount': '18',
         'orb-size': '230',
@@ -141,7 +172,6 @@
     'background-skin-sky-islands': {
       tag: 'bb-light-shafts',
       attributes: {
-        'bg-colors': '#071a30,#0d2c4c',
         'shaft-colors': '#73cfff,#a4d7ff,#e7f5ff',
         'shaft-amount': '28',
         'shaft-angle': '8',
@@ -151,7 +181,6 @@
     'background-skin-aurora-night': {
       tag: 'bb-silk-waves',
       attributes: {
-        'bg-colors': '#070b25,#1c1646',
         'silk-color': '#4d62b4',
         'swell': '0.14',
         'sheen': '0.62',
@@ -162,7 +191,6 @@
     'background-skin-digital-glitch': {
       tag: 'bb-digital-glitch',
       attributes: {
-        'bg-colors': '#001122,#001122',
         'bg-angle': '0',
         'characters': 'ABCDEF0123456789',
         'randomness': '0.9',
@@ -180,7 +208,6 @@
     'background-skin-digital-rain': {
       tag: 'bb-digital-rain',
       attributes: {
-        'bg-colors': '#000000,#052319',
         'bg-angle': '90',
         'characters': 'ｱｲｳｴｵｶｷｸｹｺ',
         'randomness': '0.94',
@@ -200,7 +227,6 @@
       tag: 'bb-fluid-morph',
       attributes: {
         'colors': '#0d9488,#14b8a6,#2dd4bf,#5eead4,#99f6e4,#0f766e,#115e59',
-        'bg-colors': '#042f2e',
         'speed': '0.78',
         'variation': '0.6',
         'stagger': '0.22'
@@ -216,14 +242,12 @@
         'turns': '4.2',
         'glow': '10',
         'speed': '0.55',
-        'bg-colors': '#030a06,#0b1f12',
         'trail-opacity': '0.12'
       }
     },
     'background-skin-gradient-slats': {
       tag: 'bb-gradient-slats',
       attributes: {
-        'wash-colors': '#00334e,#0f8b8d,#3ec1d3,#f6f7d7',
         'slat-amount': '20',
         'slat-angle': '12',
         'slat-shade': '0.86',
@@ -233,7 +257,6 @@
     'background-skin-hexagon-wave': {
       tag: 'bb-hexagon-wave',
       attributes: {
-        'bg-colors': '#061827,#0b2634',
         'hex-size': '58',
         'wave-amplitude': '4.5',
         'wave-speed': '0.7',
@@ -256,7 +279,6 @@
         'ring-size': '0.18',
         'ring-wobble': '0.05',
         'speed': '0.72',
-        'bg-colors': '#020617,#0f172a',
         'bg-angle': '90',
         'trail-opacity': '0.004'
       }
@@ -274,11 +296,12 @@
   function backgroundEffectMarkup(itemId, className) {
     const effect = BACKGROUND_EFFECTS[itemId];
     if (!effect) return '';
-    const attributes = Object.entries(effect.attributes || {}).map(function (entry) {
+    const attributes = Object.entries(getBackgroundEffectAttributes(effect)).map(function (entry) {
       return entry[0] + '="' + escapeHtml(entry[1]) + '"';
     }).join(' ');
     return '<div class="' + escapeHtml(className || '') + '"><' + effect.tag +
-      ' class="ldd-beautiful-background" ' + attributes + '></' + effect.tag + '></div>';
+      ' class="ldd-beautiful-background" data-background-skin-id="' + escapeHtml(itemId) +
+      '" ' + attributes + '></' + effect.tag + '></div>';
   }
 
   function createBackgroundEffectElement(item, className) {
@@ -287,11 +310,41 @@
     const wrapper = document.createElement('div');
     wrapper.className = className || '';
     const element = document.createElement(effect.tag);
-    Object.entries(effect.attributes || {}).forEach(function (entry) {
+    element.dataset.backgroundSkinId = item.item_id;
+    Object.entries(getBackgroundEffectAttributes(effect)).forEach(function (entry) {
       element.setAttribute(entry[0], entry[1]);
     });
     wrapper.appendChild(element);
     return wrapper;
+  }
+
+  function applyBackgroundEffectThemeColors(element, effect) {
+    if (!element || !effect) return;
+    const attributes = getBackgroundEffectAttributes(effect);
+    element.setAttribute('bg-colors', attributes['bg-colors']);
+    if (attributes['wash-colors']) element.setAttribute('wash-colors', attributes['wash-colors']);
+  }
+
+  function syncBackgroundEffectThemeColors(root) {
+    const scope = root || document;
+    if (!scope || !scope.querySelectorAll) return;
+    scope.querySelectorAll('[data-background-skin-id]').forEach(function (element) {
+      const effect = BACKGROUND_EFFECTS[element.dataset.backgroundSkinId];
+      if (effect) applyBackgroundEffectThemeColors(element, effect);
+    });
+  }
+
+  function installBackgroundThemeObserver() {
+    if (!document.body || document.body.dataset.lddBackgroundThemeObserver === '1') return;
+    document.body.dataset.lddBackgroundThemeObserver = '1';
+    const observer = new MutationObserver(function () {
+      syncBackgroundEffectThemeColors(document);
+    });
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['data-ldd-web-skin']
+    });
+    syncBackgroundEffectThemeColors(document);
   }
 
   const DEFAULT_IMAGE_ADJUSTMENTS = Object.freeze({
@@ -845,6 +898,10 @@
         else layer.appendChild(replacement);
         effectHost = replacement;
       }
+    }
+    if (effectHost) {
+      const effectElement = effectHost.querySelector('[data-background-skin-id]');
+      if (effectElement) applyBackgroundEffectThemeColors(effectElement, effect);
     }
   }
 
@@ -2247,6 +2304,7 @@
     ensureTab();
     ensureNavigation();
     installShopTabIsolation();
+    installBackgroundThemeObserver();
     const shopTab = $(TAB_ID);
     const exitPreviewButton = $('ldd-shop-exit-preview');
     const avatarForm = $('ldd-shop-avatar-form');
