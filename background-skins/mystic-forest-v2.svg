@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<title>Mystic Forest — misty evergreen dusk</title>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0c2631"/><stop offset=".55" stop-color="#17483f"/><stop offset="1" stop-color="#263e3d"/></linearGradient>
+ <radialGradient id="mist"><stop stop-color="#c0d99e" stop-opacity=".42"/><stop offset="1" stop-color="#c0d99e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#426a58"/><stop offset="1" stop-color="#172f32"/></linearGradient>
+ <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#193a37"/><stop offset="1" stop-color="#0b202b"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="46"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="1000" cy="380" rx="700" ry="400" fill="url(#mist)" filter="url(#soft)"/>
+<path d="M0 690L210 495 390 655 620 430 850 670 1090 470 1310 665 1530 440 1740 640 1920 510V1080H0Z" fill="#1c4742" opacity=".68"/>
+<path d="M0 770L260 620 440 740 720 550 950 760 1190 590 1410 760 1660 565 1920 750V1080H0Z" fill="url(#ridge)"/>
+<path d="M0 850C320 760 550 840 820 795S1390 780 1920 850V1080H0Z" fill="url(#front)"/>
+<g fill="#0d2a2b" opacity=".9">
+ <path d="M0 1080V500l95 150 72-112 88 155 68-105 96 160 0 332Z"/>
+ <path d="M1920 1080V460l-110 180-70-105-100 160-70-110-110 170v325Z"/>
+ <path d="M250 1080V720l66 105 52-75 70 110v220Zm1280 0V710l75 110 48-70 75 120v210Z"/>
+</g>
+<g fill="none" stroke="#c8e2bc" stroke-opacity=".16" stroke-width="3"><path d="M0 790C420 700 700 820 1040 760S1580 735 1920 805"/><path d="M0 875C420 810 760 900 1150 840S1600 850 1920 880"/></g>
+<g fill="#d8edb2" opacity=".55"><circle cx="285" cy="395" r="3"/><circle cx="470" cy="520" r="2"/><circle cx="760" cy="345" r="3"/><circle cx="1120" cy="460" r="2.5"/><circle cx="1400" cy="330" r="3"/><circle cx="1660" cy="510" r="2"/></g>
+</svg>
