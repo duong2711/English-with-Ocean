@@ -41,7 +41,7 @@ begin
   if v_uid is null then
     raise exception 'AUTH_REQUIRED';
   end if;
-  if p_slot_key not in (
+  if p_slot_key is null or p_slot_key not in (
     'web_skin','animated_avatar','name_frame',
     'avatar_decoration','nameplate','background_skin'
   ) then
