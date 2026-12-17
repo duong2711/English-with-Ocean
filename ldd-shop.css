@@ -1916,7 +1916,7 @@ body.ldd-background-skin-host {
 }
 
 
-/* Background Skin readability guidance and matching home companion backdrop. */
+/* Background Skin readability guidance and home daily-task card backdrop. */
 #tab-cua-hang .ldd-shop-background-compat-note {
   display:block;
   padding:11px 14px;
@@ -1931,17 +1931,18 @@ body.ldd-background-skin-host {
 #tab-cua-hang .ldd-shop-background-compat-note strong {
   color:var(--text);
 }
-body.ldd-background-skin-host #tab-trang-chu .ldd-study-next-with-companion .ldd-study-companion {
-  box-sizing:border-box;
-  min-height:142px;
-  padding:10px 8px;
-  border:1px solid rgba(255,255,255,.3);
-  border-radius:16px;
+
+/* Apply the equipped/previewed image to the WHOLE daily-task card, not the
+   mascot child. Keep a soft dark overlay so the existing white copy stays legible. */
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion {
   background-image:
-    linear-gradient(180deg,rgba(8,18,36,.18),rgba(8,18,36,.46)),
-    var(--ldd-background-skin-image);
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
-  box-shadow:0 8px 22px rgba(8,18,36,.16);
+    linear-gradient(180deg,rgba(8,18,36,.30),rgba(8,18,36,.52)),
+    var(--ldd-background-skin-image) !important;
+  background-size:cover,cover;
+  background-position:center center,center center;
+  background-repeat:no-repeat,no-repeat;
+}
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::before,
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::after {
+  display:none !important;
 }
