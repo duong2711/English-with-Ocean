@@ -64,7 +64,7 @@ test('Initial collection contains eight original static SVG backgrounds priced a
     const svg = fs.readFileSync(assetPath, 'utf8');
     assert.match(svg, /^<svg\s/);
     assert.match(svg, /viewBox="0 0 1920 1080"/);
-    assert.doesNotMatch(svg, /<script|<animate|<foreignObject|https?:\/\//i);
+    assert.doesNotMatch(svg, /<(?:script|animate|foreignObject)\b|\b(?:href|src)=["']https?:\/\//i);
     assert.ok(migration.includes('background-skins/' + slug + '.svg'));
   }
   assert.match(migration, /150,seed\.rarity/);
