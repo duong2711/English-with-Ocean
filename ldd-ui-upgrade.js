@@ -124,7 +124,7 @@
         }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261214-child-topic-clean1-dk1&section=20261218-v1');
-        ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1');
+        ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v1');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1');
@@ -134,7 +134,7 @@
         ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261217-fit11-exit1');
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261215-feedback1-end1');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261216-cross-browser-overlay2');
-        ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1');
+        ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261213-teacher-vietnamese-inline-edit1-dk1');
         ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
@@ -148,7 +148,7 @@
         ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=1-dk1');
         ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
         ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261214-child-topic-clean1-dk1&section=20261218-v1&headings=20261218-v1');
-        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261215-leaderboard-list1&section=20261218-v1&headings=20261218-v1');
+        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261215-leaderboard-list1&section=20261218-v1&headings=20261218-v1&hero=20261218-v1');
         ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
         ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
@@ -161,7 +161,7 @@
         ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261214-iconless1-end1-fit1-exit1');
         ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261216-cross-browser-account-frame1');
         ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
-        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-entertainment-root-fix1');
+        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-entertainment-root-fix1&hero=20261218-v1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261206-ep2-transcript-gate1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261217-short-paragraph-cloze2');
         ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');
