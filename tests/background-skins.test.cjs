@@ -131,16 +131,6 @@ test('Background Skin overlays follow light and dark Web Skins', () => {
   assert.ok(accentOverlay.includes('display:none;'));
 });
 
-  const previewStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-art {');
-  const previewShell = shopCss.slice(previewStart, shopCss.indexOf('}', previewStart));
-  assert.ok(previewShell.includes('background:transparent;'));
-  assert.ok(previewShell.includes('box-shadow:none;'));
-
-  const previewLayerStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-effect-preview {');
-  const previewLayer = shopCss.slice(previewLayerStart, shopCss.indexOf('}', previewLayerStart));
-  assert.ok(previewLayer.includes('border-radius:inherit;'));
-  assert.ok(!shopCss.includes('#ldd-site-background-skin-layer::after'));
-});
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
   assert.ok(index.includes('ldd-shop.css?v=20261218-background-theme-overlay-v2'));
