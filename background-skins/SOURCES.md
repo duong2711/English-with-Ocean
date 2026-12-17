@@ -30,3 +30,23 @@ The upstream wallpaper collection documents that its photographs were cropped to
 - [Wallpaper catalogue](https://github.com/vesaaa/cleanviddatv/blob/f3e1234bf462dd59c4481950d863f6a7070d2fec/wallpapers/catalog.json)
 - [Wallpaper usage and source notes](https://github.com/vesaaa/cleanviddatv/blob/f3e1234bf462dd59c4481950d863f6a7070d2fec/wallpapers/README.md)
 - [Nature photo credits](https://github.com/vesaaa/cleanviddatv/blob/f3e1234bf462dd59c4481950d863f6a7070d2fec/themes/nature-calm/CREDITS.md)
+
+
+## Animated Background Skin renderer
+
+The eight equipped Background Skins now render animated Canvas components from
+[Niekes/beautiful-backgrounds](https://github.com/Niekes/beautiful-backgrounds),
+pinned through the npm package CDN at version **2.5.0**. The project is licensed
+under the **MIT License**. The existing photo WebPs remain only as fallback
+artwork if the module CDN cannot load; their individual image licences above
+still apply and are separate from the MIT-licensed animation code.
+
+The LDD item-to-effect mapping is:
+- Galaxy Dream — Star Trail
+- Sakura Moon — Ambient Ribbon
+- Neon City — Neon Rails
+- Mystic Forest — Contour Flow
+- Ocean Depth — Liquid Lines
+- Cozy Library — Drifting Orbs
+- Sky Islands — Light Shafts
+- Aurora Night — Silk Waves
