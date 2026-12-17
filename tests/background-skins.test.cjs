@@ -43,18 +43,18 @@ test('Background Skin shop JavaScript parses without syntax errors', () => {
 });
 
 test('Background colors follow the currently applied Web Skin for every effect', () => {
-  assert.match(shop, /function getThemeBackgroundPalette\\(\\)/);
-  assert.match(shop, /--ldd-color-page/);
-  assert.match(shop, /--ldd-color-surface-subtle/);
-  assert.match(shop, /--ldd-color-accent-bg/);
-  assert.match(shop, /attributes\\['bg-colors'\\] = palette\\.background\\.join/);
-  assert.match(shop, /effect\\.tag === 'bb-gradient-slats'/);
-  assert.match(shop, /attributes\\['wash-colors'\\] = palette\\.wash\\.join/);
-  assert.match(shop, /function syncBackgroundEffectThemeColors/);
-  assert.match(shop, /attributeFilter: \\['data-ldd-web-skin'\\]/);
-  assert.match(shop, /data-background-skin-id/);
-  assert.doesNotMatch(shop, /^\\s*'bg-colors':/m);
-  assert.doesNotMatch(shop, /^\\s*'wash-colors':/m);
+  assert.ok(shop.includes('function getThemeBackgroundPalette()'));
+  assert.ok(shop.includes('--ldd-color-page'));
+  assert.ok(shop.includes('--ldd-color-surface-subtle'));
+  assert.ok(shop.includes('--ldd-color-accent-bg'));
+  assert.ok(shop.includes("attributes['bg-colors'] = palette.background.join(',')"));
+  assert.ok(shop.includes("effect && effect.tag === 'bb-gradient-slats'"));
+  assert.ok(shop.includes("attributes['wash-colors'] = palette.wash.join(',')"));
+  assert.ok(shop.includes('function syncBackgroundEffectThemeColors'));
+  assert.ok(shop.includes("attributeFilter: ['data-ldd-web-skin']"));
+  assert.ok(shop.includes('data-background-skin-id'));
+  assert.ok(!shop.split('\\n').some(line => line.trim().startsWith("'bg-colors':")));
+  assert.ok(!shop.split('\\n').some(line => line.trim().startsWith("'wash-colors':")));
 });
 
 test('All 15 beautiful-backgrounds components are mapped to unique shop item IDs', () => {
