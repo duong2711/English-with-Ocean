@@ -337,6 +337,9 @@ test('diligence points shop provides live category-aware search', () => {
   assert.match(shop, /searchQuery: ''/);
   assert.match(shop, /id="ldd-shop-search"/);
   assert.match(shop, /data-shop-clear-search/);
+  assert.ok(shop.includes('<div class="ldd-shop-search" role="search">'));
+  assert.ok(shop.includes(".replace(/[\\u0300-\\u036f]/g, '')"));
+  assert.match(shop, /state\.searchQuery = event\.target\.value \|\| ''/);
   assert.match(shop, /function normaliseShopSearchText\(value\)/);
   assert.match(shop, /const searchQuery = normaliseShopSearchText\(state\.searchQuery\)/);
   assert.match(shop, /item\.name, item\.description, item\.item_id, item\.category/);
