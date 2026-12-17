@@ -612,7 +612,8 @@
           Number.isFinite(current.end) && current.end > current.start) {
         const marked = markBlank(text);
         // Keep every subtitle cue, including short dialogue without a cloze.
-        // Blank-free cues remain readable and are not counted as graded questions.
+        // Blank-free cues remain readable, retain their original timestamp window,
+        // and are not counted as graded questions or playback gates.
         if (marked) {
           result.push({
             start: Math.round(current.start * 1000) / 1000,
