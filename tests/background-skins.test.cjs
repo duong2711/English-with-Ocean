@@ -108,8 +108,16 @@ test('All 15 components fill the 16:9 shop preview and fixed site background', (
   assert.ok(!shopCss.includes('--ldd-background-skin-image'));
 });
 
+test('Background Skin artwork has no decorative overlay or dark veil', () => {
+  assert.match(shopCss, /\.ldd-shop-card-art:has\(\.ldd-shop-background-art\)::after\\s*\\{[^}]*content:none;[^}]*display:none;/s);
+  assert.match(shopCss, /\.ldd-shop-background-art\\s*\\{[^}]*background:transparent;[^}]*box-shadow:none;/s);
+  assert.match(shopCss, /\.ldd-shop-background-effect-preview\\s*\\{[^}]*border-radius:inherit;/s);
+  assert.doesNotMatch(shopCss, /#ldd-site-background-skin-layer::after\\s*\\{[^}]*background:/s);
+  assert.doesNotMatch(shopCss, /#ldd-site-background-skin-layer::after\\s*\\{/);
+});
+
 test('Shop cache versions and upstream source documentation stay in sync', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261218-background-effects-v8'));
+  assert.ok(index.includes('ldd-shop.css?v=20261218-background-theme-clean-v1'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-background-theme-colors-v1'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
