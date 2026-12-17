@@ -29,6 +29,7 @@
     loading: false,
     loadedUser: null,
     previewSkin: null,
+    previewBackground: null,
     editingImageItemId: null,
     imageAdjustmentsDraft: null,
     editingAssetUrlItemId: null,
@@ -82,6 +83,21 @@
     const raw = String(value == null ? '' : value).trim();
     if (!raw) return '';
     return /^https:\/\//i.test(raw) ? raw : '/' + raw.replace(/^\/+/, '');
+  }
+
+  function normaliseBackgroundAssetUrl(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw || raw.length > 1200) throw new Error('Link background phải có độ dài từ 1 đến 1.200 ký tự.');
+    if (/^\/?background-skins\/[a-z0-9-]+\.svg$/i.test(raw)) return raw.replace(/^\/+/, '');
+    let parsed;
+    try { parsed = new URL(raw); } catch (_) {
+      throw new Error('Dùng đường dẫn background-skins/ten-anh.svg hoặc link HTTPS trực tiếp.');
+    }
+    if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password ||
+        !/\.(avif|webp|png|jpe?g|svg)$/i.test(parsed.pathname)) {
+      throw new Error('Background phải là SVG, AVIF, WebP, PNG hoặc JPG qua HTTPS.');
+    }
+    return parsed.href;
   }
 
   function normaliseCosmeticAssetUrl(value, category) {
@@ -295,6 +311,7 @@
     state.equipped = {};
     state.loadedUser = null;
     state.previewSkin = null;
+    state.previewBackground = null;
     applyEquipped();
     updateAdminPanel();
   }
@@ -550,6 +567,45 @@
     }
   }
 
+  function ensureBackgroundSkinLayer() {
+    let layer = $('ldd-site-background-skin-layer');
+    if (layer) return layer;
+    layer = document.createElement('div');
+    layer.id = 'ldd-site-background-skin-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    const image = document.createElement('img');
+    image.alt = '';
+    image.decoding = 'async';
+    image.loading = 'eager';
+    layer.appendChild(image);
+    document.body.insertBefore(layer, document.body.firstChild);
+    return layer;
+  }
+
+  function applyBackgroundSkin(item) {
+    const assetUrl = item && item.asset_url ? resolveShopAssetUrl(item.asset_url) : '';
+    if (!assetUrl) {
+      const existing = $('ldd-site-background-skin-layer');
+      if (existing) existing.remove();
+      document.body.classList.remove('ldd-background-skin-host');
+      document.body.removeAttribute('data-ldd-background-skin');
+      return;
+    }
+
+    const layer = ensureBackgroundSkinLayer();
+    const image = layer.querySelector('img');
+    document.body.classList.add('ldd-background-skin-host');
+    document.body.setAttribute('data-ldd-background-skin', item.item_id || '');
+    if (image && image.getAttribute('src') !== assetUrl) image.setAttribute('src', assetUrl);
+    if (image) {
+      image.onerror = function () {
+        layer.remove();
+        document.body.classList.remove('ldd-background-skin-host');
+        document.body.removeAttribute('data-ldd-background-skin');
+      };
+    }
+  }
+
   function applyEquipped() {
     const skin = equippedItem('web_skin');
     const activeSkin = state.previewSkin || (skin && skin.web_skin_key) || null;
@@ -560,6 +616,9 @@
     applyAvatarDecoration(equippedItem('avatar_decoration'));
     applyNameFrame(equippedItem('name_frame'));
     applyNameplate(equippedItem('nameplate'));
+    applyBackgroundSkin(state.previewBackground
+      ? currentItem(state.previewBackground)
+      : equippedItem('background_skin'));
   }
 
   function addOverlay(host, item) {
@@ -850,12 +909,20 @@
             '<label class="ldd-shop-admin-field ldd-shop-admin-description">Mô tả<textarea id="ldd-shop-cosmetic-description" name="description" maxlength="180" rows="2" placeholder="Mô tả ngắn về vật phẩm"></textarea></label>' +
             '<div class="ldd-shop-admin-footer"><span>Hỗ trợ PNG, APNG, GIF, WebP, SVG, JPG, WEBM và MP4. Video sẽ tự chạy, lặp và tắt tiếng khi được trang bị.</span><button type="submit" class="ldd-shop-btn primary" id="ldd-shop-cosmetic-submit">＋ Thêm vật phẩm trang trí</button></div>' +
           '</form>' +
+          '<form id="ldd-shop-background-form" class="ldd-shop-admin-form">' +
+            '<label class="ldd-shop-admin-field">Tên background<input name="name" type="text" maxlength="48" placeholder="Ví dụ: Aurora Dreams" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-url">Đường dẫn SVG hoặc URL HTTPS<input name="asset_url" type="text" maxlength="1200" placeholder="background-skins/ten-anh.svg hoặc https://cdn.example.com/bg.webp" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-price">Giá điểm<input name="price" type="number" min="1" max="5000" value="150" required></label>' +
+            '<label class="ldd-shop-admin-field ldd-shop-admin-description">Mô tả<textarea name="description" maxlength="180" rows="2" placeholder="Mô tả phong cách background"></textarea></label>' +
+            '<div class="ldd-shop-admin-footer"><span>Background tĩnh, áp dụng toàn website. Dùng SVG trong thư mục background-skins/ hoặc ảnh HTTPS đã tối ưu.</span><button type="submit" class="ldd-shop-btn primary" id="ldd-shop-background-submit">＋ Thêm Background Skin</button></div>' +
+          '</form>' +
         '</section>' +
         '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +
         '<div class="ldd-shop-toolbar">' +
           '<div class="ldd-shop-categories" id="ldd-shop-categories">' +
             '<button type="button" class="ldd-shop-category" data-category="all" aria-pressed="true">Tất cả</button>' +
             '<button type="button" class="ldd-shop-category" data-category="web_skin" aria-pressed="false">🎨 Web Skin</button>' +
+            '<button type="button" class="ldd-shop-category" data-category="background_skin" aria-pressed="false">🖼️ Background Skins</button>' +
             '<button type="button" class="ldd-shop-category" data-category="animated_avatar" aria-pressed="false">✨ Avatar động</button>' +
             '<button type="button" class="ldd-shop-category" data-category="avatar_decoration" aria-pressed="false">🪄 Avatar Decorations</button>' +
             '<button type="button" class="ldd-shop-category" data-category="name_frame" aria-pressed="false">💫 Khung account</button>' +
@@ -1043,6 +1110,10 @@
   }
 
   function renderArt(item) {
+    if (item.category === 'background_skin') {
+      const media = shopAssetMediaMarkup(item.asset_url, 'ldd-shop-background-art-image', item.name);
+      return '<div class="ldd-shop-background-art">' + (media || '<span>🖼️</span>') + '</div>';
+    }
     if (item.category === 'web_skin') {
       const classes = {
         'pink-dream':'skin-pink',
@@ -1090,7 +1161,8 @@
       animated_avatar:'Avatar động',
       avatar_decoration:'Avatar Decorations',
       name_frame:'Khung viền tên',
-      nameplate:'Nameplates'
+      nameplate:'Nameplates',
+      background_skin:'Background Skins'
     })[category] || '';
   }
 
@@ -1149,7 +1221,7 @@
       '<div class="ldd-shop-avatar-url-editor-layout">' +
         '<div class="ldd-shop-avatar-url-preview" data-asset-url-preview>' + preview + '</div>' +
         '<label class="ldd-shop-admin-field">URL mới' +
-          '<input type="url" maxlength="1200" required autocomplete="url" spellcheck="false" ' +
+          '<input type="text" maxlength="1200" required autocomplete="url" spellcheck="false" ' +
             'data-asset-url-input data-item-id="' + escapeHtml(item.item_id) + '" value="' + escapeHtml(rawUrl) + '">' +
         '</label></div>' +
       '<div class="ldd-shop-image-editor-actions">' +
@@ -1169,7 +1241,9 @@
     try {
       url = item.category === 'animated_avatar'
         ? normaliseAvatarAssetUrl(control.value)
-        : normaliseCosmeticAssetUrl(control.value, item.category);
+        : (item.category === 'background_skin'
+          ? normaliseBackgroundAssetUrl(control.value)
+          : normaliseCosmeticAssetUrl(control.value, item.category));
     } catch (_) { return; }
 
     const wantsVideo = isVideoAssetUrl(url);
@@ -1209,7 +1283,7 @@
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="unequip" data-item-id="' + escapeHtml(item.item_id) + '">Tháo</button>' :
         '<button type="button" class="ldd-shop-btn primary" data-shop-action="equip" data-item-id="' + escapeHtml(item.item_id) + '">Trang bị</button>';
     } else {
-      if (item.category === 'web_skin') {
+      if (item.category === 'web_skin' || item.category === 'background_skin') {
         actions += '<button type="button" class="ldd-shop-btn subtle" data-shop-action="preview" data-item-id="' + escapeHtml(item.item_id) + '">Xem thử</button>';
       }
       actions += '<button type="button" class="ldd-shop-btn primary" data-shop-action="buy" data-item-id="' + escapeHtml(item.item_id) + '"' +
@@ -1231,7 +1305,7 @@
       '<div class="ldd-shop-admin-item-controls">' +
         (item.category === 'animated_avatar' ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-avatar-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link') + '</button>' :
-          (['avatar_decoration','nameplate'].includes(item.category) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
+          (['avatar_decoration','nameplate','background_skin'].includes(item.category) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
             (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link media') + '</button>' : '')) +
         (item.category === 'animated_avatar' && item.asset_url && !isVideoAssetUrl(item.asset_url) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-image" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingImageItemId === item.item_id ? 'Đang chỉnh ảnh/GIF' : 'Crop & Adjust') + '</button>' : '') +
@@ -1416,6 +1490,59 @@
     }
   }
 
+  async function addCustomBackgroundSkin(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = $('ldd-shop-background-submit');
+    if (!isShopAdmin() || isImpersonating()) {
+      notify('Chỉ tài khoản quản trị mới được thêm Background Skin.');
+      return;
+    }
+
+    const name = String(form.elements.name.value || '').trim();
+    const rawAssetUrl = String(form.elements.asset_url.value || '').trim();
+    const description = String(form.elements.description.value || '').trim();
+    const price = Number(form.elements.price.value);
+    let assetUrl;
+    try { assetUrl = normaliseBackgroundAssetUrl(rawAssetUrl); }
+    catch (error) {
+      notify(error && error.message ? error.message : 'Link background không hợp lệ.');
+      return;
+    }
+    if (name.length < 2 || name.length > 48 || !Number.isInteger(price) || price < 1 || price > 5000) {
+      notify('Tên background cần 2–48 ký tự; giá từ 1 đến 5.000 điểm.');
+      return;
+    }
+
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 44) || 'new-background';
+    const itemId = 'background-skin-' + slug;
+    if (button) { button.disabled = true; button.textContent = 'Đang thêm…'; }
+    try {
+      await api('/rest/v1/rpc/shop_admin_add_background_skin', {
+        method: 'POST',
+        body: JSON.stringify({
+          p_item_id: itemId,
+          p_name: name,
+          p_description: description,
+          p_asset_url: assetUrl,
+          p_price: price
+        })
+      });
+      state.category = 'background_skin';
+      state.page = 1;
+      form.reset();
+      if (form.elements.price) form.elements.price.value = '150';
+      state.catalog = await getCatalog();
+      render();
+      notify('Đã thêm Background Skin “' + name + '” vào cửa hàng.');
+    } catch (error) {
+      notify(mapError(error));
+    } finally {
+      if (button) { button.disabled = false; button.textContent = '＋ Thêm Background Skin'; }
+    }
+  }
+
   async function manageItem(itemId, action, button) {
     if (!isShopAdmin() || isImpersonating()) {
       notify('Chỉ tài khoản quản trị mới được quản lý vật phẩm.');
@@ -1525,13 +1652,15 @@
     const item = currentItem(itemId);
     const card = button && button.closest('.ldd-shop-card');
     const input = card && card.querySelector('[data-asset-url-input]');
-    if (!item || !['animated_avatar','avatar_decoration','nameplate'].includes(item.category) || !input) return;
+    if (!item || !['animated_avatar','avatar_decoration','nameplate','background_skin'].includes(item.category) || !input) return;
 
     let assetUrl;
     try {
       assetUrl = item.category === 'animated_avatar'
         ? normaliseAvatarAssetUrl(input.value)
-        : normaliseCosmeticAssetUrl(input.value, item.category);
+        : (item.category === 'background_skin'
+          ? normaliseBackgroundAssetUrl(input.value)
+          : normaliseCosmeticAssetUrl(input.value, item.category));
     } catch (error) {
       notify(error && error.message ? error.message : 'Link vật phẩm không hợp lệ.');
       input.focus();
@@ -1544,7 +1673,10 @@
 
     if (button) { button.disabled = true; button.textContent = 'Đang lưu…'; }
     try {
-      const result = normaliseRpc(await api('/rest/v1/rpc/shop_admin_update_cosmetic_asset', {
+      const updateRpc = item.category === 'background_skin'
+        ? 'shop_admin_update_background_asset'
+        : 'shop_admin_update_cosmetic_asset';
+      const result = normaliseRpc(await api('/rest/v1/rpc/' + updateRpc, {
         method: 'POST',
         body: JSON.stringify({ p_item_id: itemId, p_asset_url: assetUrl })
       }));
@@ -1689,6 +1821,7 @@
       });
       state.equipped[item.slot_key] = itemId;
       state.previewSkin = null;
+      state.previewBackground = null;
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
       document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
@@ -1730,8 +1863,16 @@
 
   function previewSkin(itemId) {
     const item = currentItem(itemId);
-    if (!item || item.category !== 'web_skin' || !item.web_skin_key) return;
-    state.previewSkin = item.web_skin_key;
+    if (!item) return;
+    if (item.category === 'background_skin' && item.asset_url) {
+      state.previewSkin = null;
+      state.previewBackground = item.item_id;
+    } else if (item.category === 'web_skin' && item.web_skin_key) {
+      state.previewBackground = null;
+      state.previewSkin = item.web_skin_key;
+    } else {
+      return;
+    }
     applyEquipped();
     updatePreviewNotice();
     notify('Đang xem thử ' + item.name + '. Chế độ này không trừ điểm và không lưu vào tài khoản.');
@@ -1739,6 +1880,7 @@
 
   function exitPreview() {
     state.previewSkin = null;
+    state.previewBackground = null;
     applyEquipped();
     updatePreviewNotice();
   }
@@ -1746,8 +1888,14 @@
   function updatePreviewNotice() {
     const notice = $('ldd-shop-preview-notice');
     const text = $('ldd-shop-preview-text');
-    if (notice) notice.hidden = !state.previewSkin;
-    if (text && state.previewSkin) text.textContent = 'Đang xem thử ' + (skinNames[state.previewSkin] || state.previewSkin) + '. Chỉ bạn nhìn thấy, chưa mua và chưa lưu.';
+    const hasPreview = !!(state.previewSkin || state.previewBackground);
+    const backgroundItem = state.previewBackground ? currentItem(state.previewBackground) : null;
+    if (notice) notice.hidden = !hasPreview;
+    if (text && hasPreview) {
+      text.textContent = backgroundItem
+        ? 'Đang xem thử background ' + backgroundItem.name + '. Chỉ bạn nhìn thấy, chưa mua và chưa lưu.'
+        : 'Đang xem thử ' + (skinNames[state.previewSkin] || state.previewSkin) + '. Chỉ bạn nhìn thấy, chưa mua và chưa lưu.';
+    }
   }
 
   function notify(message) {
@@ -1772,6 +1920,9 @@
     if (message.includes('INVALID_AVATAR_URL')) return 'Link phải là HTTPS trực tiếp tới file GIF, WebP, APNG hoặc PNG.';
     if (message.includes('INVALID_COSMETIC_URL')) return 'Link phải là HTTPS trực tiếp tới ảnh hoặc video được hỗ trợ.';
     if (message.includes('INVALID_COSMETIC_CATEGORY')) return 'Loại vật phẩm trang trí không hợp lệ.';
+    if (message.includes('INVALID_BACKGROUND_URL')) return 'Background cần là SVG trong thư mục background-skins/ hoặc ảnh HTTPS được hỗ trợ.';
+    if (message.includes('INVALID_BACKGROUND_NAME')) return 'Tên background cần từ 2 đến 48 ký tự.';
+    if (message.includes('BACKGROUND_SKIN_NOT_FOUND')) return 'Không tìm thấy Background Skin cần cập nhật.';
     if (message.includes('INVALID_ITEM_ID') || message.includes('ITEM_ID_EXISTS')) return 'Tên avatar này đã được dùng. Hãy đổi tên avatar rồi thử lại.';
     if (message.includes('INVALID_AVATAR_NAME')) return 'Tên avatar cần từ 2 đến 48 ký tự.';
     if (message.includes('INVALID_AVATAR_PRICE')) return 'Giá avatar phải từ 1 đến 5.000 điểm.';
@@ -1857,6 +2008,8 @@
     if (avatarForm) avatarForm.addEventListener('submit', addCustomAvatar);
     const cosmeticForm = $('ldd-shop-cosmetic-form');
     if (cosmeticForm) cosmeticForm.addEventListener('submit', addCustomCosmetic);
+    const backgroundForm = $('ldd-shop-background-form');
+    if (backgroundForm) backgroundForm.addEventListener('submit', addCustomBackgroundSkin);
     updateAdminPanel();
     if (exitPreviewButton) exitPreviewButton.addEventListener('click', exitPreview);
     document.addEventListener('click', function (event) {
