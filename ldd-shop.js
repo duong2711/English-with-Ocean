@@ -1306,7 +1306,7 @@
         (item.category === 'animated_avatar' ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-avatar-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link') + '</button>' :
           (['avatar_decoration','nameplate','background_skin'].includes(item.category) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-asset-url" data-item-id="' + escapeHtml(item.item_id) + '">' +
-            (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : 'Đổi link media') + '</button>' : '')) +
+            (state.editingAssetUrlItemId === item.item_id ? 'Đang đổi link' : (item.category === 'background_skin' ? 'Đổi link background' : 'Đổi link media')) + '</button>' : '')) +
         (item.category === 'animated_avatar' && item.asset_url && !isVideoAssetUrl(item.asset_url) ? '<button type="button" class="ldd-shop-btn subtle" data-shop-action="edit-image" data-item-id="' + escapeHtml(item.item_id) + '">' +
           (state.editingImageItemId === item.item_id ? 'Đang chỉnh ảnh/GIF' : 'Crop & Adjust') + '</button>' : '') +
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="' + (item.is_active === true ? 'hide-item' : 'restore-item') +
@@ -1576,6 +1576,7 @@
           state.imageAdjustmentsDraft = null;
         }
         if (state.editingAssetUrlItemId === itemId) state.editingAssetUrlItemId = null;
+        if (state.previewBackground === itemId) state.previewBackground = null;
         leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
         applyEquipped();
         document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
