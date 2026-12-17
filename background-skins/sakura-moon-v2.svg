@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<title>Sakura Moon — soft spring dawn</title>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbf4f0"/><stop offset=".56" stop-color="#f3e9ef"/><stop offset="1" stop-color="#e4e6f1"/></linearGradient>
+  <radialGradient id="sun"><stop stop-color="#fffdf4"/><stop offset=".68" stop-color="#f8dfdf" stop-opacity=".78"/><stop offset="1" stop-color="#f8dfdf" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8c7d6"/><stop offset="1" stop-color="#b9b6ce"/></linearGradient>
+  <linearGradient id="hill2"><stop stop-color="#e5d8dd"/><stop offset="1" stop-color="#c7c4d7"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<ellipse cx="1430" cy="300" rx="390" ry="340" fill="url(#sun)"/>
+<circle cx="1430" cy="300" r="142" fill="#fff9ef" opacity=".64"/>
+<path d="M0 760C260 650 520 700 760 790S1260 700 1500 750 1780 710 1920 660V1080H0Z" fill="url(#hill2)" opacity=".8"/>
+<path d="M0 870C330 770 560 840 820 900S1340 820 1570 855 1810 820 1920 790V1080H0Z" fill="url(#hill)" opacity=".76"/>
+<path d="M0 930C420 870 690 930 970 965S1470 900 1920 890V1080H0Z" fill="#d9d5df" opacity=".68"/>
+<g fill="none" stroke="#967d98" stroke-width="9" stroke-linecap="round" opacity=".44"><path d="M1850 0C1760 170 1680 260 1540 355S1380 510 1330 625"/><path d="M1695 190C1600 180 1525 135 1460 75"/><path d="M1590 295C1505 290 1435 250 1370 190"/><path d="M1505 390C1430 395 1365 370 1300 320"/></g>
+<g fill="#f7c9d7" opacity=".86">
+ <g transform="translate(1580 160)"><ellipse cy="-17" rx="11" ry="18"/><ellipse cx="17" cy="-5" rx="11" ry="18" transform="rotate(72 17 -5)"/><ellipse cx="10" cy="15" rx="11" ry="18" transform="rotate(144 10 15)"/><ellipse cx="-10" cy="15" rx="11" ry="18" transform="rotate(216 -10 15)"/><ellipse cx="-17" cy="-5" rx="11" ry="18" transform="rotate(288 -17 -5)"/><circle r="6" fill="#d69aab"/></g>
+ <g transform="translate(1430 255) scale(.78)"><ellipse cy="-17" rx="11" ry="18"/><ellipse cx="17" cy="-5" rx="11" ry="18" transform="rotate(72 17 -5)"/><ellipse cx="10" cy="15" rx="11" ry="18" transform="rotate(144 10 15)"/><ellipse cx="-10" cy="15" rx="11" ry="18" transform="rotate(216 -10 15)"/><ellipse cx="-17" cy="-5" rx="11" ry="18" transform="rotate(288 -17 -5)"/><circle r="6" fill="#d69aab"/></g>
+ <g transform="translate(1730 70) scale(.62)"><ellipse cy="-17" rx="11" ry="18"/><ellipse cx="17" cy="-5" rx="11" ry="18" transform="rotate(72 17 -5)"/><ellipse cx="10" cy="15" rx="11" ry="18" transform="rotate(144 10 15)"/><ellipse cx="-10" cy="15" rx="11" ry="18" transform="rotate(216 -10 15)"/><ellipse cx="-17" cy="-5" rx="11" ry="18" transform="rotate(288 -17 -5)"/><circle r="6" fill="#d69aab"/></g>
+</g>
+<g fill="#e6aebe" opacity=".5"><ellipse cx="1180" cy="250" rx="8" ry="17" transform="rotate(-30 1180 250)"/><ellipse cx="1260" cy="190" rx="7" ry="14" transform="rotate(34 1260 190)"/><ellipse cx="1820" cy="420" rx="7" ry="14" transform="rotate(40 1820 420)"/><ellipse cx="1100" cy="380" rx="6" ry="12" transform="rotate(-24 1100 380)"/></g>
+</svg>
