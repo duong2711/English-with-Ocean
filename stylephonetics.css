@@ -10049,7 +10049,6 @@ body.about-me-open { overflow: hidden; }
     }
 
     #site-header > #ldd-tab-history-nav {
-        display: flex;
         flex: 0 0 auto !important;
         min-width: 0 !important;
         margin: 0 !important;
