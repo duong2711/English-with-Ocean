@@ -98,7 +98,7 @@ test('Displayed Background Skins use real photo WebPs from a pinned GitHub sourc
   assert.match(photoSources, /Wikimedia Commons/);
   assert.match(photoSources, /upstream revision/);
   assert.match(shop, /Xem nguồn ảnh và giấy phép/);
-  assert.match(shop, /raw\.githubusercontent\.com/);
+  assert.match(photoMigration, /raw\\.githubusercontent\\.com/);
 });
 
 
