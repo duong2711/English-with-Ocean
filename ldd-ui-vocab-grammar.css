@@ -15,7 +15,7 @@ body.ldd-ui-v2 #tab-tu-vung.ldd-vocab-page {
     position: relative;
     overflow: hidden;
     display: grid;
-    grid-template-columns: 58px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 16px;
     margin: 4px 0 18px;
@@ -430,18 +430,13 @@ body.ldd-ui-v2 #grammar-panels [class*="grammar-"][class*="card"] {
    ============================================================= */
 @media (max-width: 760px) {
     .ldd-vocab-hero {
-        grid-template-columns: 48px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         padding: 16px;
-        gap: 12px;
-    }
-    .ldd-vocab-hero-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 13px;
+        gap: 10px;
     }
     .ldd-vocab-hero-stat {
         grid-column: 1 / -1;
-        margin-left: 60px;
+        margin-left: 0;
         width: fit-content;
         min-width: 0;
         display: flex;
@@ -493,7 +488,7 @@ body.ldd-ui-v2 #grammar-panels [class*="grammar-"][class*="card"] {
     }
     .ldd-vocab-card-copy { padding-right: 12px; }
 
-    .ldd-vocab-hero-stat { margin-left: 58px; }
+    .ldd-vocab-hero-stat { margin-left: 0; }
     body.ldd-ui-v2 #grammar-folder-grid .grammar-folder-card,
     body.ldd-ui-v2 #grammar-folder-grid > .folder-card {
         min-height: 112px;
