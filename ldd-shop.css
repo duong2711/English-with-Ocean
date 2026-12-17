@@ -1914,3 +1914,34 @@ body.ldd-background-skin-host {
 @media(max-width:620px) {
   #tab-cua-hang .ldd-shop-background-art { min-height:132px; }
 }
+
+
+/* Background Skin readability guidance and matching home companion backdrop. */
+#tab-cua-hang .ldd-shop-background-compat-note {
+  display:block;
+  padding:11px 14px;
+  border:1px solid var(--border-strong);
+  border-left:4px solid #d69a28;
+  border-radius:12px;
+  background:var(--surface-2);
+  color:var(--text-muted);
+  font-size:.74rem;
+  line-height:1.55;
+}
+#tab-cua-hang .ldd-shop-background-compat-note strong {
+  color:var(--text);
+}
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next-with-companion .ldd-study-companion {
+  box-sizing:border-box;
+  min-height:142px;
+  padding:10px 8px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:16px;
+  background-image:
+    linear-gradient(180deg,rgba(8,18,36,.18),rgba(8,18,36,.46)),
+    var(--ldd-background-skin-image);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:0 8px 22px rgba(8,18,36,.16);
+}
