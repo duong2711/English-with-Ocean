@@ -41,5 +41,5 @@ test('Pronunciation and entertainment hero assets are cache-busted through the U
   assert.match(loader, /ldd-ui-home-phonetics\.js\?v=[^']+&hero=20261218-v2/);
   assert.match(loader, /ldd-entertainment\.css\?v=[^']+&hero=20261218-v2/);
   assert.match(loader, /ldd-entertainment\.js\?v=[^']+&hero=20261218-v2/);
-  assert.ok(html.includes('&hero=20261218-v3'));
+  assert.ok(html.includes('&hero=20261218-v6'));
 });
