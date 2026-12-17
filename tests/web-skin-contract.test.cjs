@@ -382,11 +382,34 @@ test('equipped leaderboard frames remain visible when a Web Skin is active', () 
   assert.ok(frameOverride.includes('border-box'));
 });
 
+test('All major learning tabs receive a shared dashboard-style section surface', () => {
+  assert.match(skins, /Shared section surfaces across learning tabs/);
+  for (const selector of [
+    '> \.folder-grid',
+    '> \.grammar-header',
+    '> #grammar-panels',
+    '> #guide-display',
+    '> \.schedule-wrapper',
+    '> \.huongdan-panel',
+    '> \.ldd-ent-view',
+    '> \.roadmap-pager',
+    '> \.grade-panel',
+    '> \.wip-panel',
+    '> \\[id\\$="-panel"\\]'
+  ]) assert.ok(skins.includes(selector.replaceAll('\\\\','\\')), 'Missing section selector: ' + selector);
+  assert.match(skins, /border-radius:22px/);
+  assert.match(skins, /var\(--surface,#fff\)/);
+  assert.match(skins, /var\(--ldd-skin-shadow,0 10px 26px/);
+  assert.match(skins, /@media \(max-width:760px\)/);
+  assert.match(skins, /@media \(max-width:420px\)/);
+  assert.ok(index.includes('ldd-skin-universal.css?v=20261218-dashboard-sections-v1'));
+});
+
 test('semantic theme contract is loaded and the dynamic exam stylesheet is versioned', () => {
   const link = index.indexOf('id="ldd-skin-universal-css"');
   const close = index.lastIndexOf('</body>');
   assert.ok(link >= 0 && link < close);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261214-button-text-dk1'));
+  assert.ok(index.includes('ldd-skin-universal.css?v=20261218-dashboard-sections-v1'));
 
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1'));
