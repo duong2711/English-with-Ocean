@@ -71,8 +71,8 @@ test('Initial collection contains eight original static SVG backgrounds priced a
 });
 
 test('Shop assets use a fresh cache version and Background Skin category styles are present', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261217-background-skins-v1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261217-background-skins-v2'));
+  assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v2'));
   assert.match(shopCss, /\.ldd-shop-background-art/);
 });
 
@@ -82,6 +82,7 @@ test('Background Skin also updates the home owl backdrop and explains light/dark
   assert.match(shop, /Background Skin tối với Web Skin tối/);
   assert.match(shop, /Background Skin sáng với Web Skin sáng/);
   assert.match(shopCss, /\.ldd-shop-background-compat-note/);
-  assert.match(shopCss, /\.ldd-study-next-with-companion \.ldd-study-companion/);
-  assert.match(shopCss, /var\(--ldd-background-skin-image\)/);
+  assert.match(shopCss, /body\.ldd-background-skin-host #tab-trang-chu \.ldd-study-next\.ldd-study-next-with-companion\s*\{/);
+  assert.match(shopCss, /\.ldd-study-next\.ldd-study-next-with-companion\s*\{[^}]*var\(--ldd-background-skin-image\)/s);
+  assert.doesNotMatch(shopCss, /\.ldd-study-next-with-companion \.ldd-study-companion\s*\{/);
 });
