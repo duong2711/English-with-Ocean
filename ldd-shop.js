@@ -721,10 +721,16 @@
       if (existing) existing.remove();
       document.body.classList.remove('ldd-background-skin-host');
       document.body.removeAttribute('data-ldd-background-skin');
+      document.body.style.removeProperty('--ldd-background-skin-image');
       return;
     }
 
     const layer = ensureBackgroundSkinLayer();
+    // Remove any image node left by an older renderer; the Canvas effect is the only artwork.
+    Array.from(layer.children).forEach(function (child) {
+      if (child.tagName === 'IMG') child.remove();
+    });
+    document.body.style.removeProperty('--ldd-background-skin-image');
     document.body.classList.add('ldd-background-skin-host');
     document.body.setAttribute('data-ldd-background-skin', item.item_id || '');
 
