@@ -8,6 +8,33 @@ body.ldd-ui-v2 #tab-phien-am {
     margin-inline: auto;
 }
 
+/* Shared section surface for study tabs. Mirrors the home dashboard
+   while keeping overflow visible so menus, popups and controls are not clipped. */
+.ldd-section-surface {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    padding: 22px;
+    background:
+        linear-gradient(135deg, rgba(79,110,247,.10), var(--ldd-dk-surface,rgba(255,255,255,.96)) 48%, rgba(16,185,129,.06)),
+        var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow-sm);
+}
+.ldd-section-surface::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 260px;
+    height: 260px;
+    right: -110px;
+    top: -140px;
+    border: 36px solid rgba(79,110,247,.055);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
 .ldd-home-dashboard {
     position: relative;
     overflow: hidden;
@@ -257,6 +284,7 @@ body.ldd-ui-v2 #record-controls button {
 }
 
 @media (max-width:760px) {
+    .ldd-section-surface { padding: 17px; }
     .ldd-home-dashboard { grid-template-columns: 1fr; padding: 17px; }
     .ldd-home-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .ldd-home-side:not(.ldd-today-shell) { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
