@@ -25,6 +25,7 @@
     earned: 0,
     spent: 0,
     category: 'all',
+    searchQuery: '',
     page: 1,
     loading: false,
     loadedUser: null,
@@ -1278,6 +1279,13 @@
           '</form>' +
         '</section>' +
         '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +
+        '<div class="ldd-shop-search-row">' +
+          '<label class="ldd-shop-search" for="ldd-shop-search">' +
+            '<span class="ldd-shop-search-icon" aria-hidden="true"></span>' +
+            '<input id="ldd-shop-search" type="search" value="' + escapeHtml(state.searchQuery || '') + '" placeholder="Tìm vật phẩm theo tên hoặc mô tả…" autocomplete="off" aria-label="Tìm vật phẩm trong cửa hàng">' +
+            '<button type="button" class="ldd-shop-search-clear" id="ldd-shop-search-clear" data-shop-clear-search aria-label="Xóa nội dung tìm kiếm"' + (state.searchQuery ? '' : ' hidden') + '>×</button>' +
+          '</label>' +
+        '</div>' +
         '<div class="ldd-shop-toolbar">' +
           '<div class="ldd-shop-categories" id="ldd-shop-categories">' +
             '<button type="button" class="ldd-shop-category" data-category="all" aria-pressed="true">Tất cả</button>' +
@@ -1300,6 +1308,17 @@
     inside.appendChild(tab);
 
     tab.addEventListener('click', function (event) {
+      const clearSearch = event.target.closest('[data-shop-clear-search]');
+      if (clearSearch) {
+        state.searchQuery = '';
+        state.page = 1;
+        const input = $('ldd-shop-search');
+        if (input) input.value = '';
+        clearSearch.hidden = true;
+        render();
+        if (input) input.focus();
+        return;
+      }
       const category = event.target.closest('[data-category]');
       if (category) {
         state.category = category.dataset.category;
@@ -1393,6 +1412,13 @@
     }
 
     tab.addEventListener('input', function (event) {
+      if (event.target && event.target.id === 'ldd-shop-search') {
+        state.searchQuery = event.target.value || '';
+        state.page = 1;
+        const clearButton = $('ldd-shop-search-clear');
+        if (clearButton) clearButton.hidden = !state.searchQuery;
+        render();
+      }
       const urlControl = event.target.closest('[data-asset-url-input], [data-avatar-url-input]');
       if (urlControl) updateCosmeticAssetUrlPreview(urlControl);
       const control = event.target.closest('[data-image-adjust]');
@@ -1692,6 +1718,16 @@
       '</div></article>';
   }
 
+  function normaliseShopSearchText(value) {
+    return String(value == null ? '' : value)
+      .replace(/Đ/g, 'D')
+      .replace(/đ/g, 'd')
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
   function render() {
     updateAdminPanel();
     const grid = $('ldd-shop-grid');
@@ -1717,6 +1753,16 @@
       items = items.filter(item => item.category === state.category);
     }
 
+    const searchQuery = normaliseShopSearchText(state.searchQuery);
+    if (searchQuery) {
+      items = items.filter(item => {
+        const searchable = normaliseShopSearchText([
+          item.name, item.description, item.item_id, item.category
+        ].join(' '));
+        return searchable.includes(searchQuery);
+      });
+    }
+
     const totalItems = items.length;
     const totalPages = Math.max(1, Math.ceil(totalItems / SHOP_PAGE_SIZE));
     state.page = Math.max(1, Math.min(totalPages, Number(state.page) || 1));
@@ -1724,11 +1770,13 @@
     const count = $('ldd-shop-count');
     if (count) {
       const totalOwned = state.owned.size;
-      count.textContent = state.category === 'inventory'
-        ? totalOwned + ' vật phẩm trong kho'
-        : (state.category === 'hidden'
-          ? totalItems + ' vật phẩm đang ẩn'
-          : totalItems + ' vật phẩm đang mở bán');
+      count.textContent = searchQuery
+        ? totalItems + ' kết quả tìm kiếm'
+        : (state.category === 'inventory'
+          ? totalOwned + ' vật phẩm trong kho'
+          : (state.category === 'hidden'
+            ? totalItems + ' vật phẩm đang ẩn'
+            : totalItems + ' vật phẩm đang mở bán'));
     }
 
     const pagination = $('ldd-shop-pagination');
@@ -1743,10 +1791,14 @@
     }
 
     if (!totalItems) {
-      const emptyText = state.category === 'inventory' ? 'Bạn chưa sở hữu vật phẩm nào.' :
-        (state.category === 'hidden' ? 'Không có vật phẩm nào đang ẩn.' : 'Danh mục này chưa có vật phẩm.');
-      grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">🎒</span><strong>Chưa có vật phẩm</strong><p>' + emptyText + '</p></div>';
+      const emptyTitle = searchQuery ? 'Không tìm thấy vật phẩm' : 'Chưa có vật phẩm';
+      const emptyText = searchQuery
+        ? 'Thử từ khóa khác hoặc xóa nội dung tìm kiếm để xem thêm vật phẩm.'
+        : (state.category === 'inventory' ? 'Bạn chưa sở hữu vật phẩm nào.' :
+          (state.category === 'hidden' ? 'Không có vật phẩm nào đang ẩn.' : 'Danh mục này chưa có vật phẩm.'));
+      grid.innerHTML = '<div class="ldd-shop-empty"><span class="ldd-shop-empty-icon">' + (searchQuery ? '🔎' : '🎒') + '</span><strong>' + emptyTitle + '</strong><p>' + emptyText + '</p></div>';
       observeShopPreviewVideos(grid);
+      updatePreviewNotice();
       return;
     }
 
