@@ -1742,3 +1742,82 @@ body[data-ldd-web-skin="nature-forest"] #inside :is(
 ) :is(span, strong, small, i, svg) {
   color: inherit !important;
 }
+
+
+/* Shared section surfaces across learning tabs.
+   Match the calm framed treatment of the Home dashboard without flattening
+   the individual cards, media players, question sheets or game controls. */
+#inside > .main-tab-content:not(#tab-trang-chu) > .folder-grid,
+#inside > .main-tab-content:not(#tab-trang-chu) > .grammar-header,
+#inside > .main-tab-content:not(#tab-trang-chu) > .grammar-admin-bar,
+#inside > .main-tab-content:not(#tab-trang-chu) > #grammar-panels,
+#inside > .main-tab-content:not(#tab-trang-chu) > #guide-display,
+#inside > .main-tab-content:not(#tab-trang-chu) > #lich-hoc-admin-controls,
+#inside > .main-tab-content:not(#tab-trang-chu) > .phonam-grading-panel,
+#inside > .main-tab-content:not(#tab-trang-chu) > .ipa-chart,
+#inside > .main-tab-content:not(#tab-trang-chu) > .schedule-wrapper,
+#inside > .main-tab-content:not(#tab-trang-chu) > .huongdan-panel,
+#inside > .main-tab-content:not(#tab-trang-chu) > .ldd-ent-view,
+#inside > .main-tab-content:not(#tab-trang-chu) > .roadmap-pager,
+#inside > .main-tab-content:not(#tab-trang-chu) > .grade-panel,
+#inside > .main-tab-content:not(#tab-trang-chu) > .wip-panel,
+#inside > .main-tab-content:not(#tab-trang-chu) > [id$="-panel"] {
+  box-sizing:border-box;
+  min-width:0;
+  padding:clamp(15px,2vw,22px);
+  margin-block-end:clamp(14px,1.8vw,20px);
+  border:1px solid var(--border,rgba(70,90,120,.16));
+  border-radius:22px;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb,var(--primary,#4774d9) 8%,transparent) 0%,
+      var(--surface,#fff) 48%,
+      color-mix(in srgb,var(--success,#3c9a70) 5%,transparent) 100%
+    ),
+    var(--surface,#fff);
+  box-shadow:var(--ldd-skin-shadow,0 10px 26px rgba(30,45,70,.08));
+}
+
+@media (max-width:760px) {
+  #inside > .main-tab-content:not(#tab-trang-chu) > .folder-grid,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .grammar-header,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .grammar-admin-bar,
+  #inside > .main-tab-content:not(#tab-trang-chu) > #grammar-panels,
+  #inside > .main-tab-content:not(#tab-trang-chu) > #guide-display,
+  #inside > .main-tab-content:not(#tab-trang-chu) > #lich-hoc-admin-controls,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .phonam-grading-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .ipa-chart,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .schedule-wrapper,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .huongdan-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .ldd-ent-view,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .roadmap-pager,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .grade-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .wip-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > [id$="-panel"] {
+    padding:15px;
+    border-radius:18px;
+    margin-block-end:14px;
+  }
+}
+
+@media (max-width:420px) {
+  #inside > .main-tab-content:not(#tab-trang-chu) > .folder-grid,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .grammar-header,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .grammar-admin-bar,
+  #inside > .main-tab-content:not(#tab-trang-chu) > #grammar-panels,
+  #inside > .main-tab-content:not(#tab-trang-chu) > #guide-display,
+  #inside > .main-tab-content:not(#tab-trang-chu) > #lich-hoc-admin-controls,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .phonam-grading-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .ipa-chart,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .schedule-wrapper,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .huongdan-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .ldd-ent-view,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .roadmap-pager,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .grade-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > .wip-panel,
+  #inside > .main-tab-content:not(#tab-trang-chu) > [id$="-panel"] {
+    padding:12px;
+    border-radius:16px;
+  }
+}
