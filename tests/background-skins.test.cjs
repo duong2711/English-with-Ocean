@@ -53,8 +53,8 @@ test('Background colors follow the currently applied Web Skin for every effect',
   assert.ok(shop.includes('function syncBackgroundEffectThemeColors'));
   assert.ok(shop.includes("attributeFilter: ['data-ldd-web-skin']"));
   assert.ok(shop.includes('data-background-skin-id'));
-  assert.ok(!shop.split('\\n').some(line => line.trim().startsWith("'bg-colors':")));
-  assert.ok(!shop.split('\\n').some(line => line.trim().startsWith("'wash-colors':")));
+  assert.ok(!shop.split(String.fromCharCode(10)).some(line => line.trim().startsWith("'bg-colors':")));
+  assert.ok(!shop.split(String.fromCharCode(10)).some(line => line.trim().startsWith("'wash-colors':")));
 });
 
 test('All 15 beautiful-backgrounds components are mapped to unique shop item IDs', () => {
