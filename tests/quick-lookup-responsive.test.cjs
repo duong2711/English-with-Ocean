@@ -58,8 +58,23 @@ test('Vocabulary hero uses the same icon-free text layout as other section headi
   assert.match(vocabCss, /@media \(max-width: 760px\)[\s\S]*?\.ldd-vocab-hero\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
 });
 
-test('Standard tablet header keeps the inline tab navigation visible and scrollable', () => {
-  assert.match(baseCss, /@media \(min-width: 900px\) and \(max-width: 1199px\)[\s\S]*?#site-header > #header-tabs-nav\s*\{[^}]*display: flex !important;[^}]*min-width: 0 !important;[^}]*overflow-x: auto !important;/);
+test('All skins use the tablet two-row navigation from 768px through 1024px', () => {
+  const start = baseCss.lastIndexOf('@media (min-width: 768px) and (max-width: 1024px) {');
+  assert.ok(start >= 0, 'Global 768–1024px tablet header block exists');
+  const tablet = baseCss.slice(start, baseCss.indexOf('/* Global overlay priority', start));
+  for (const rule of [
+    '--header-h: 62px;',
+    '--tabbar-h: 56px;',
+    '--total-top: calc(var(--header-h) + var(--tabbar-h) + var(--banner-h));',
+    'position: fixed !important;',
+    'top: calc(var(--banner-h) + var(--header-h)) !important;',
+    'height: var(--tabbar-h) !important;',
+    'overflow-x: auto !important;',
+    '#ldd-tab-history-nav',
+    '#ldd-quick-lookup-trigger'
+  ]) assert.ok(tablet.includes(rule), 'Global tablet header is missing: ' + rule);
+  assert.match(baseCss, /@media \(min-width: 900px\)[\s\S]*?\.header-tabs\s*\{[^}]*position: static;/);
+  assert.ok(indexHtml.includes('stylephonetics.css?v=20261218-tablet-nav-all-skins1'));
 });
 
 test('Blue preview keeps utility controls above a dedicated nav row from 768px through 1024px', () => {
