@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<title>Aurora Night — northern lights over quiet mountains</title>
+<defs>
+ <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#07172e"/><stop offset=".54" stop-color="#102e43"/><stop offset="1" stop-color="#15283e"/></linearGradient>
+ <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6ff0c1" stop-opacity="0"/><stop offset=".42" stop-color="#71e5c2" stop-opacity=".54"/><stop offset=".72" stop-color="#8bd1e5" stop-opacity=".34"/><stop offset="1" stop-color="#b6a1e9" stop-opacity="0"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#3fae9e" stop-opacity=".3"/><stop offset="1" stop-color="#3fae9e" stop-opacity="0"/></radialGradient>
+ <linearGradient id="mount" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#284d55"/><stop offset="1" stop-color="#081c2b"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="34"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#night)"/>
+<ellipse cx="990" cy="360" rx="780" ry="330" fill="url(#glow)" filter="url(#soft)"/>
+<path d="M-80 570C220 190 420 210 680 465S1110 650 1350 330 1730 170 2010 440" fill="none" stroke="#43d7b4" stroke-opacity=".18" stroke-width="180" filter="url(#soft)"/>
+<path d="M-80 570C220 190 420 210 680 465S1110 650 1350 330 1730 170 2010 440" fill="none" stroke="url(#ribbon)" stroke-width="128"/>
+<path d="M-60 640C260 345 480 350 720 565S1110 725 1390 455 1740 320 2000 550" fill="none" stroke="#8caee0" stroke-opacity=".12" stroke-width="76"/>
+<path d="M0 830L230 650 430 800 700 600 930 825 1190 650 1420 840 1680 610 1920 820V1080H0Z" fill="#183a49" opacity=".88"/>
+<path d="M0 900L270 745 480 900 760 710 1010 920 1280 740 1510 900 1760 715 1920 850V1080H0Z" fill="url(#mount)"/>
+<g fill="#d9f8eb" opacity=".5"><circle cx="180" cy="210" r="2"/><circle cx="420" cy="140" r="2.5"/><circle cx="770" cy="230" r="2"/><circle cx="1120" cy="140" r="2.5"/><circle cx="1500" cy="180" r="2"/><circle cx="1770" cy="300" r="2"/></g>
+<path d="M0 1010C420 970 720 1025 1040 1000S1540 980 1920 1020" fill="none" stroke="#83cdb9" stroke-opacity=".14" stroke-width="3"/>
+</svg>
