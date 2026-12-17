@@ -147,8 +147,8 @@
         ensureScript('ldd-egress-guard-script', 'ldd-egress-guard.js?v=20261213-daytick-events1');
         ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=1-dk1');
         ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
-        ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261214-child-topic-clean1-dk1');
-        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261215-leaderboard-list1');
+        ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261214-child-topic-clean1-dk1&headings=20261218-v1');
+        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261215-leaderboard-list1&headings=20261218-v1');
         ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
         ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
@@ -718,11 +718,11 @@
 
     function enhanceLearningRoadmaps() {
         const roadmaps = [
-            { id: 'tab-mat-goc', icon: '01', kicker: 'Lộ trình nền tảng', desc: 'Đi từng bước từ phiên âm, từ vựng và ngữ pháp để xây lại nền tiếng Anh thật chắc.', badge: 'Bắt đầu từ nền tảng' },
-            { id: 'tab-thi-thcs', icon: '6–9', kicker: 'Lộ trình THCS', desc: 'Ôn theo khối lớp, bám chủ điểm trọng tâm và luyện lại kiến thức theo từng chặng.', badge: 'Theo chương trình THCS' },
-            { id: 'tab-thi-thpt', icon: '10+', kicker: 'Lộ trình THPT', desc: 'Hệ thống kiến thức theo lớp và mục tiêu thi, ưu tiên phần cần dùng thật trong bài kiểm tra.', badge: 'Theo chương trình THPT' },
-            { id: 'tab-di-lam', icon: 'PRO', kicker: 'English for Work', desc: 'Tập trung nghe, nói, đọc và viết trong các tình huống công việc thực tế.', badge: 'Ứng dụng thực tế' },
-            { id: 'tab-ielts', icon: 'IELTS', kicker: 'IELTS Roadmap', desc: 'Chia mục tiêu thành từng chặng rõ ràng để biết mình đang học gì và vì sao cần học phần đó.', badge: 'Theo từng chặng' }
+            { id: 'tab-mat-goc', title: 'Mất gốc', icon: '01', kicker: 'Lộ trình nền tảng', desc: 'Đi từng bước từ phiên âm, từ vựng và ngữ pháp để xây lại nền tiếng Anh thật chắc.', badge: 'Bắt đầu từ nền tảng' },
+            { id: 'tab-thi-thcs', title: 'THCS', icon: '6–9', kicker: 'Lộ trình THCS', desc: 'Ôn theo khối lớp, bám chủ điểm trọng tâm và luyện lại kiến thức theo từng chặng.', badge: 'Theo chương trình THCS' },
+            { id: 'tab-thi-thpt', title: 'THPT', icon: '10+', kicker: 'Lộ trình THPT', desc: 'Hệ thống kiến thức theo lớp và mục tiêu thi, ưu tiên phần cần dùng thật trong bài kiểm tra.', badge: 'Theo chương trình THPT' },
+            { id: 'tab-di-lam', title: 'Tiếng Anh đi làm', icon: 'PRO', kicker: 'English for Work', desc: 'Tập trung nghe, nói, đọc và viết trong các tình huống công việc thực tế.', badge: 'Ứng dụng thực tế' },
+            { id: 'tab-ielts', title: 'IELTS', icon: 'IELTS', kicker: 'IELTS Roadmap', desc: 'Chia mục tiêu thành từng chặng rõ ràng để biết mình đang học gì và vì sao cần học phần đó.', badge: 'Theo từng chặng' }
         ];
 
         roadmaps.forEach(function (cfg) {
@@ -731,8 +731,11 @@
             tab.classList.add('ldd-roadmap-page');
             if (tab.querySelector('.ldd-roadmap-hero')) return;
 
-            const title = Array.from(tab.children).find(function (el) { return el.tagName === 'H2'; });
-            if (!title) return;
+            // Preserve the original direct tab title; create a fallback heading
+            // for legacy/lazy tab variants that do not provide a top-level H2.
+            const title = Array.from(tab.children).find(function (el) { return el.tagName === 'H2'; }) ||
+                document.createElement('h2');
+            if (!title.parentNode) title.textContent = cfg.title;
 
             const hero = document.createElement('section');
             hero.className = 'ldd-roadmap-hero';
@@ -765,6 +768,25 @@
             hero.appendChild(badge);
             tab.insertBefore(hero, tab.firstChild);
         });
+
+        // Some roadmap panels are created on demand after the UI loader runs.
+        // Keep a short-lived observer only while one of the known tab roots is absent.
+        if (roadmaps.some(function (cfg) { return !document.getElementById(cfg.id); })) {
+            watchLearningRoadmapTabs(roadmaps);
+        }
+    }
+
+    function watchLearningRoadmapTabs(roadmaps) {
+        if (!document.body || document.body.dataset.lddRoadmapHeadingObserver === '1') return;
+        document.body.dataset.lddRoadmapHeadingObserver = '1';
+
+        const observer = new MutationObserver(function () {
+            if (!roadmaps.every(function (cfg) { return !!document.getElementById(cfg.id); })) return;
+            observer.disconnect();
+            delete document.body.dataset.lddRoadmapHeadingObserver;
+            enhanceLearningRoadmaps();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
     }
 
     function enhanceReadingLab() {
