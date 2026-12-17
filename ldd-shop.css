@@ -1860,6 +1860,16 @@ body[data-ldd-web-skin="galaxy-explorer"] #account-trigger:not([class*="ldd-shop
 }
 
 
+/* Background Skin overlay follows the active Web Skin: a soft light veil for
+   light palettes, and a restrained deep veil for dark palettes. */
+body {
+  --ldd-background-skin-overlay: rgba(255,255,255,.10);
+}
+body[data-ldd-web-skin="cyber-night"],
+body[data-ldd-web-skin="galaxy-explorer"] {
+  --ldd-background-skin-overlay: rgba(5,9,22,.18);
+}
+
 /* Full-site Background Skins. The image layer sits behind all site content,
    while the existing Web Skin continues to control component colors. */
 body.ldd-background-skin-host {
@@ -1880,6 +1890,14 @@ body.ldd-background-skin-host {
   object-fit:cover;
   object-position:center center;
 }
+#ldd-site-background-skin-layer::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  background:var(--ldd-background-skin-overlay, rgba(255,255,255,.10));
+  pointer-events:none;
+}
 #tab-cua-hang .ldd-shop-background-art {
   position:relative;
   display:block;
@@ -1898,6 +1916,7 @@ body.ldd-background-skin-host {
 }
 #tab-cua-hang .ldd-shop-background-effect-preview {
   position:absolute;
+  z-index:1;
   inset:0;
   display:block;
   width:100%;
@@ -1907,6 +1926,15 @@ body.ldd-background-skin-host {
   overflow:hidden;
   border-radius:inherit;
   box-shadow:none;
+  pointer-events:none;
+}
+#tab-cua-hang .ldd-shop-background-art::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  inset:0;
+  border-radius:inherit;
+  background:var(--ldd-background-skin-overlay, rgba(255,255,255,.10));
   pointer-events:none;
 }
 /* Background Skin artwork should stay unobstructed by the shop card's accent orb. */
