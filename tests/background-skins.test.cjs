@@ -50,7 +50,7 @@ test('Students can preview a background without purchasing and restore the equip
 
 test('Full-site background layer is fixed behind the site, inert, and does not replace Web Skin state', () => {
   assert.match(shop, /id = 'ldd-site-background-skin-layer'/);
-  assert.match(shop, /pointer-events:none/);
+  assert.match(shopCss, /pointer-events:none/);
   assert.match(shopCss, /#ldd-site-background-skin-layer\s*\{[^}]*position:fixed;[^}]*inset:0;[^}]*z-index:-1;[^}]*pointer-events:none;/s);
   assert.match(shopCss, /#ldd-site-background-skin-layer > img\s*\{[^}]*object-fit:cover;/s);
   assert.match(shop, /data-ldd-web-skin/);
