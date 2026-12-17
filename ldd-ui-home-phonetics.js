@@ -265,11 +265,6 @@
         const heading = document.createElement('section');
         heading.className = 'ldd-phonetics-heading ldd-vocab-hero';
 
-        const icon = document.createElement('div');
-        icon.className = 'ldd-vocab-hero-icon';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = 'ə';
-
         const copy = document.createElement('div');
         copy.className = 'ldd-vocab-hero-copy ldd-phonetics-heading-copy';
 
@@ -288,7 +283,7 @@
         badge.textContent = 'IPA · Video · Ghi âm';
 
         copy.append(kicker, title, desc);
-        heading.append(icon, copy, badge);
+        heading.append(copy, badge);
         if (anchor) tab.insertBefore(heading, anchor);
         else tab.appendChild(heading);
     }
