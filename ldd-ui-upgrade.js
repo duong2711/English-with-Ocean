@@ -163,7 +163,7 @@
         ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
         ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-entertainment-root-fix1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261206-ep2-transcript-gate1');
-        ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261217-short-paragraph-cloze1');
+        ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261217-short-paragraph-cloze2');
         ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');
         ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1');
         ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
