@@ -50,3 +50,11 @@ The LDD item-to-effect mapping is:
 - Cozy Library — Drifting Orbs
 - Sky Islands — Light Shafts
 - Aurora Night — Silk Waves
+
+
+## Renderer update (17 December 2026)
+
+LDD now renders the eight Background Skins exclusively with animated Canvas
+components. The older photo WebP URLs remain in historical catalogue records
+for traceability, but the current shop preview and full-page renderer do not
+create, request, or display those photos. The animation is the sole artwork.
