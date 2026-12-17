@@ -83,7 +83,8 @@ test('All skins use the tablet two-row navigation from 768px through 1024px', ()
     '#ldd-tab-history-nav',
     '#ldd-quick-lookup-trigger'
   ]) assert.ok(tablet.includes(rule), 'Global tablet header is missing: ' + rule);
-  assert.doesNotMatch(tablet, /#site-header > #ldd-tab-history-nav\\s*\\{[^}]*display:\\s*flex/);
+  const historyBlock = tablet.split('#site-header > #ldd-tab-history-nav {')[1]?.split('}')[0] || '';
+  assert.ok(!historyBlock.includes('display: flex'), 'Keep the history controls hidden until their logged-in state is active');
   assert.match(baseCss, /@media \(min-width: 900px\)[\s\S]*?\.header-tabs\s*\{[^}]*position: static;/);
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261218-tablet-nav-all-skins2'));
 });
