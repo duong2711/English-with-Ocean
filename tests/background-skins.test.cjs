@@ -98,7 +98,7 @@ test('Shop cache versions and upstream source documentation stay in sync', () =>
   assert.ok(index.includes('ldd-shop.js?v=20261218-background-effects-v6'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
-  assert.match(sources, /15 animated components/);
+  assert.match(sources, /15 animated backgrounds/);
   assert.match(sources, /MIT/);
 });
 
