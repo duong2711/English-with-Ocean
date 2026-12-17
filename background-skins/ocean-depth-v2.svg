@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<title>Ocean Depth — sunlit sea glass</title>
+<defs>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dff4f0"/><stop offset=".48" stop-color="#b9e4df"/><stop offset="1" stop-color="#8fc9c8"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fffef2" stop-opacity=".9"/><stop offset=".5" stop-color="#fff5d9" stop-opacity=".46"/><stop offset="1" stop-color="#fff5d9" stop-opacity="0"/></radialGradient>
+ <linearGradient id="wave" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5fa9a9" stop-opacity=".08"/><stop offset="1" stop-color="#3a8b91" stop-opacity=".34"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="50"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#sea)"/>
+<ellipse cx="1380" cy="175" rx="560" ry="340" fill="url(#sun)"/>
+<path d="M1180 0L1430 0 1060 780 840 780Z" fill="#fff" opacity=".12"/>
+<path d="M1460 0L1610 0 1290 700 1150 700Z" fill="#fff" opacity=".10"/>
+<ellipse cx="430" cy="370" rx="520" ry="190" fill="#f6fff7" opacity=".28" filter="url(#blur)"/>
+<path d="M0 700C260 610 430 670 650 740S1090 815 1320 720 1690 620 1920 715V1080H0Z" fill="url(#wave)"/>
+<path d="M0 820C280 710 480 790 710 850S1130 910 1370 820 1720 760 1920 830" fill="none" stroke="#eefcf2" stroke-opacity=".48" stroke-width="4"/>
+<path d="M0 930C320 840 530 900 770 950S1270 1000 1490 930 1780 900 1920 940" fill="none" stroke="#4f9b9a" stroke-opacity=".20" stroke-width="3"/>
+<g fill="none" stroke="#ffffff" stroke-opacity=".24" stroke-width="2"><path d="M160 280q170-50 340 0t340 0"/><path d="M1110 430q145-40 290 0t290 0"/><path d="M450 520q130-35 260 0t260 0"/></g>
+<g fill="#fff" opacity=".5"><circle cx="280" cy="620" r="4"/><circle cx="360" cy="665" r="2.5"/><circle cx="1580" cy="560" r="3"/><circle cx="1660" cy="610" r="2"/></g>
+</svg>
