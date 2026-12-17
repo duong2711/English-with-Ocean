@@ -248,7 +248,10 @@
 
 
     function addPhoneticsHeading(tab) {
-        if (tab.querySelector('.ldd-phonetics-heading')) return;
+        const existing = tab.querySelector('.ldd-phonetics-heading');
+        if (existing && existing.classList.contains('ldd-vocab-hero')) return;
+        if (existing) existing.remove();
+
         const guide = tab.querySelector('#guide-display');
         const chart = tab.querySelector('.ipa-chart');
         const grading = tab.querySelector('#phonam-grading-panel');
@@ -259,9 +262,33 @@
         const anchor = topLevelChild(guide) || topLevelChild(chart) ||
             (grading && grading.parentNode === tab ? grading.nextSibling : null);
 
-        const heading = document.createElement('div');
-        heading.className = 'ldd-phonetics-heading';
-        heading.innerHTML = '<div class="ldd-phonetics-heading-copy"><h2>Phiên âm</h2></div><span class="ldd-phonetics-badge">IPA · Video · Ghi âm</span>';
+        const heading = document.createElement('section');
+        heading.className = 'ldd-phonetics-heading ldd-vocab-hero';
+
+        const icon = document.createElement('div');
+        icon.className = 'ldd-vocab-hero-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = 'ə';
+
+        const copy = document.createElement('div');
+        copy.className = 'ldd-vocab-hero-copy ldd-phonetics-heading-copy';
+
+        const kicker = document.createElement('div');
+        kicker.className = 'ldd-vocab-hero-kicker';
+        kicker.textContent = 'LUYỆN PHÁT ÂM';
+
+        const title = document.createElement('h2');
+        title.textContent = 'Phiên âm';
+
+        const desc = document.createElement('p');
+        desc.textContent = 'Học bảng IPA, nghe mẫu phát âm và ghi âm để luyện nói rõ ràng, chính xác hơn.';
+
+        const badge = document.createElement('span');
+        badge.className = 'ldd-phonetics-badge';
+        badge.textContent = 'IPA · Video · Ghi âm';
+
+        copy.append(kicker, title, desc);
+        heading.append(icon, copy, badge);
         if (anchor) tab.insertBefore(heading, anchor);
         else tab.appendChild(heading);
     }
