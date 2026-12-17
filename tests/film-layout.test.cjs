@@ -594,11 +594,11 @@ test('learner transcript keeps every dialogue cue visible and gates only cloze c
 test('teacher auto-cloze distributes short blanks only across substantial dialogue segments', () => {
   assert.ok(js.includes('async function ensureClozeAndViFocus(segments, onProgress = () => {})'));
   assert.ok(js.includes('const AUTO_CLOZE_MIN_WORDS = 4;'));
-  assert.ok(js.includes('const AUTO_CLOZE_MAX_WORDS = 3;'));
-  assert.ok(js.includes('const AUTO_CLOZE_MAX_CHARS = 36;'));
+  assert.ok(js.includes('const AUTO_CLOZE_MAX_WORDS = 2;'));
+  assert.ok(js.includes('const AUTO_CLOZE_MAX_CHARS = 28;'));
   assert.ok(js.includes('if (!isAutoClozeEligibleCue(cue))'));
   assert.ok(js.includes('!isShortAutoClozePhrase(englishPhrase)'));
-  assert.ok(js.includes('Ưu tiên MỘT từ; chỉ dùng cụm cố định tối đa 3 từ'));
+  assert.ok(js.includes('Ưu tiên MỘT từ; chỉ dùng cụm cố định tối đa 2 từ'));
   assert.ok(js.includes('không chọn cả mệnh đề, cả câu, cụm dài hoặc ghép nhiều câu'));
   assert.ok(js.includes('cue.translation_focus = [vietnamesePhrase];'));
   assert.ok(js.includes('await fillMissingViFocus(next);'));
