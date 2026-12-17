@@ -143,7 +143,7 @@ test('Background Skin overlays follow light and dark Web Skins', () => {
 });
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261218-background-theme-clean-v1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261218-background-theme-overlay-v2'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-background-theme-colors-v1'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
