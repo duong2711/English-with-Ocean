@@ -1932,17 +1932,74 @@ body.ldd-background-skin-host {
   color:var(--text);
 }
 
-/* Apply the equipped/previewed image to the WHOLE daily-task card, not the
-   mascot child. Keep a soft dark overlay so the existing white copy stays legible. */
+/* Aurora Mesh treatment inspired by the CC0 motion-backgrounds project.
+   Keep the selected Background Skin as the card image; a left-to-right veil
+   protects the copy while two soft, slow color fields add depth behind it. */
 body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  border:1px solid rgba(173,198,255,.34)!important;
+  background-color:#0b1730!important;
   background-image:
-    linear-gradient(180deg,rgba(8,18,36,.30),rgba(8,18,36,.52)),
+    linear-gradient(90deg,rgba(7,15,35,.88) 0%,rgba(7,17,38,.70) 48%,rgba(8,20,42,.34) 100%),
     var(--ldd-background-skin-image) !important;
   background-size:cover,cover;
   background-position:center center,center center;
   background-repeat:no-repeat,no-repeat;
+  box-shadow:0 12px 30px rgba(5,12,30,.22),inset 0 1px 0 rgba(255,255,255,.10)!important;
 }
-body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::before,
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::before {
+  content:"";
+  display:block!important;
+  position:absolute;
+  z-index:0;
+  inset:-42% -20%;
+  width:auto;
+  height:auto;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 22% 34%,rgba(79,140,255,.58) 0%,rgba(79,140,255,0) 39%),
+    radial-gradient(ellipse at 66% 72%,rgba(177,76,255,.42) 0%,rgba(177,76,255,0) 43%);
+  filter:blur(34px) saturate(118%);
+  opacity:.66;
+  mix-blend-mode:screen;
+  pointer-events:none;
+  animation:lddStudyAuroraDriftA 28s ease-in-out infinite alternate;
+}
 body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::after {
-  display:none !important;
+  content:"";
+  display:block!important;
+  position:absolute;
+  z-index:0;
+  inset:-34% -18%;
+  width:auto;
+  height:auto;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 78% 24%,rgba(0,214,194,.43) 0%,rgba(0,214,194,0) 38%),
+    radial-gradient(ellipse at 48% 88%,rgba(255,94,160,.24) 0%,rgba(255,94,160,0) 36%);
+  filter:blur(40px) saturate(118%);
+  opacity:.58;
+  mix-blend-mode:screen;
+  pointer-events:none;
+  animation:lddStudyAuroraDriftB 34s ease-in-out infinite alternate;
+}
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion > * {
+  position:relative;
+  z-index:1;
+}
+@keyframes lddStudyAuroraDriftA {
+  0% { transform:translate3d(-2%,0,0) scale(.96); }
+  100% { transform:translate3d(4%,3%,0) scale(1.08); }
+}
+@keyframes lddStudyAuroraDriftB {
+  0% { transform:translate3d(2%,1%,0) scale(1.04); }
+  100% { transform:translate3d(-4%,-3%,0) scale(.94); }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::before,
+  body.ldd-background-skin-host #tab-trang-chu .ldd-study-next.ldd-study-next-with-companion::after {
+    animation:none!important;
+  }
 }
