@@ -503,32 +503,11 @@ body.ldd-ui-v2 #grammar-panels [class*="grammar-"][class*="card"] {
 @media(max-width:480px) { .school-vocab-grid { grid-template-columns:1fr; } .school-vocab-row { grid-template-columns:1fr; gap:5px; } }
 
 
-/* Student-first vocabulary catalog: categories, not another large hero.
-   Keep the original markup and navigation while making the folder grid primary. */
+/* Keep vocabulary on the shared full hero surface used by Pronunciation
+   and Entertainment. The vocabulary hero has no icon or side badge, so its
+   text copy occupies one clean column while retaining the shared card skin. */
 body.ldd-ui-v2 #tab-tu-vung .ldd-vocab-hero {
-    display: block;
-    min-height: 0;
-    margin: 0 0 14px;
-    padding: 5px 2px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    overflow: visible;
-}
-body.ldd-ui-v2 #tab-tu-vung .ldd-vocab-hero::after { content: none; }
-body.ldd-ui-v2 #tab-tu-vung .ldd-vocab-hero-icon,
-body.ldd-ui-v2 #tab-tu-vung .ldd-vocab-hero-kicker { display: none; }
-body.ldd-ui-v2 #tab-tu-vung .ldd-vocab-hero h2 {
-    margin: 0;
-    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
-    letter-spacing: -.025em;
-}
-body.ldd-ui-v2 #tab-tu-vung .ldd-vocab-hero p {
-    max-width: 680px;
-    margin: 4px 0 0;
-    line-height: 1.4;
-    font-size: .82rem;
+    grid-template-columns: minmax(0, 1fr);
 }
 body.ldd-ui-v2 #vocab-folder-grid > #myvocab-folder-card {
     border-color: var(--ldd-dk-line,#c1d0f7);
