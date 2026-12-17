@@ -347,6 +347,66 @@
     syncBackgroundEffectThemeColors(document);
   }
 
+  // The upstream canvas components normally repaint on every animation frame.
+  // Cap Background Skins at 30 FPS and device-pixel-ratio 1 to reduce CPU/GPU
+  // cost while keeping movement smooth on desktop and mobile.
+  function installBackgroundPerformanceBudget() {
+    if (!window.customElements || !document.documentElement ||
+        document.documentElement.dataset.lddBackgroundPerformanceBudget === '1') return;
+    document.documentElement.dataset.lddBackgroundPerformanceBudget = '1';
+
+    const tags = Array.from(new Set(Object.values(BACKGROUND_EFFECTS).map(effect => effect.tag)));
+    Promise.all(tags.map(tag => customElements.whenDefined(tag))).then(function () {
+      const loopOwners = new WeakSet();
+      const resizeOwners = new WeakSet();
+
+      function findMethodOwner(prototype, methodName) {
+        let current = prototype;
+        while (current && current !== Object.prototype) {
+          if (Object.prototype.hasOwnProperty.call(current, methodName)) return current;
+          current = Object.getPrototypeOf(current);
+        }
+        return null;
+      }
+
+      tags.forEach(function (tag) {
+        const Component = customElements.get(tag);
+        if (!Component || !Component.prototype) return;
+
+        const loopOwner = findMethodOwner(Component.prototype, 'loop');
+        if (loopOwner && !loopOwners.has(loopOwner) && typeof loopOwner.loop === 'function') {
+          const originalLoop = loopOwner.loop;
+          const lastFrameAt = new WeakMap();
+          const minimumFrameInterval = 1000 / 30;
+          loopOwner.loop = function (deltaTime) {
+            const now = performance.now();
+            const previous = lastFrameAt.get(this);
+            if (previous !== undefined && now - previous < minimumFrameInterval) return;
+            lastFrameAt.set(this, now);
+            const elapsed = previous === undefined ? deltaTime : (now - previous) / 1000;
+            return originalLoop.call(this, Math.min(Math.max(Number(elapsed) || 0, 0), 0.1));
+          };
+          loopOwners.add(loopOwner);
+        }
+
+        const resizeOwner = findMethodOwner(Component.prototype, 'resizeCanvas');
+        if (resizeOwner && !resizeOwners.has(resizeOwner) && typeof resizeOwner.resizeCanvas === 'function') {
+          const originalResize = resizeOwner.resizeCanvas;
+          resizeOwner.resizeCanvas = function () {
+            const configuredRatio = Number(this.maxPixelRatio);
+            this.maxPixelRatio = Number.isFinite(configuredRatio) && configuredRatio > 0
+              ? Math.min(configuredRatio, 1)
+              : 1;
+            return originalResize.call(this);
+          };
+          resizeOwners.add(resizeOwner);
+        }
+      });
+    }).catch(function (error) {
+      console.warn('[LDD Background Skins] Performance budget could not be installed.', error);
+    });
+  }
+
   const DEFAULT_IMAGE_ADJUSTMENTS = Object.freeze({
     fit: 'contain', scale: 1, x: 0, y: 0,
     brightness: 100, contrast: 100, saturation: 100, rotation: 0
@@ -2305,6 +2365,7 @@
     ensureNavigation();
     installShopTabIsolation();
     installBackgroundThemeObserver();
+    installBackgroundPerformanceBudget();
     const shopTab = $(TAB_ID);
     const exitPreviewButton = $('ldd-shop-exit-preview');
     const avatarForm = $('ldd-shop-avatar-form');
