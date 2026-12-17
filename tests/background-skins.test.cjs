@@ -108,12 +108,28 @@ test('All 15 components fill the 16:9 shop preview and fixed site background', (
   assert.ok(!shopCss.includes('--ldd-background-skin-image'));
 });
 
-test('Background Skin artwork has no decorative overlay or dark veil', () => {
+test('Background Skin overlays follow light and dark Web Skins', () => {
+  assert.ok(shopCss.includes('--ldd-background-skin-overlay: rgba(255,255,255,.10);'));
+  assert.ok(shopCss.includes('body[data-ldd-web-skin="cyber-night"],'));
+  assert.ok(shopCss.includes('body[data-ldd-web-skin="galaxy-explorer"]'));
+  assert.ok(shopCss.includes('--ldd-background-skin-overlay: rgba(5,9,22,.18);'));
+
+  const siteOverlayStart = shopCss.indexOf('#ldd-site-background-skin-layer::after {');
+  assert.ok(siteOverlayStart >= 0);
+  const siteOverlay = shopCss.slice(siteOverlayStart, shopCss.indexOf('}', siteOverlayStart));
+  assert.ok(siteOverlay.includes('background:var(--ldd-background-skin-overlay'));
+
+  const previewOverlayStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-art::after {');
+  assert.ok(previewOverlayStart >= 0);
+  const previewOverlay = shopCss.slice(previewOverlayStart, shopCss.indexOf('}', previewOverlayStart));
+  assert.ok(previewOverlay.includes('background:var(--ldd-background-skin-overlay'));
+  assert.ok(previewOverlay.includes('pointer-events:none;'));
+
   const accentOverlayStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-card-art:has(.ldd-shop-background-art)::after');
-  assert.ok(accentOverlayStart >= 0);
   const accentOverlay = shopCss.slice(accentOverlayStart, shopCss.indexOf('}', accentOverlayStart));
   assert.ok(accentOverlay.includes('content:none;'));
   assert.ok(accentOverlay.includes('display:none;'));
+});
 
   const previewStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-art {');
   const previewShell = shopCss.slice(previewStart, shopCss.indexOf('}', previewStart));
