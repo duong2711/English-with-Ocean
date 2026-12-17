@@ -265,9 +265,11 @@
       const result = data?.result;
       const clozes = result?.clozes;
       const unmatched = Array.isArray(result?.unmatched) ? result.unmatched : [];
+      if (!Array.isArray(clozes))
+        throw Error('AI chưa trả danh sách từ/cụm từ cho các đoạn cần xử lý. Không có dữ liệu nào được lưu.');
       const returned = [...clozes, ...unmatched];
       const returnedIndexes = returned.map(item => Number(item?.index));
-      if (!Array.isArray(clozes) || returned.length !== batch.length ||
+      if (returned.length !== batch.length ||
           new Set(returnedIndexes).size !== batch.length ||
           batch.some(input => !returnedIndexes.includes(input.index)))
         throw Error('AI trả kết quả chưa đủ hoặc trùng đoạn ở các mục ' + batch.map(x => x.index + 1).join(', ') + '. Không có dữ liệu nào được lưu.');
