@@ -48,7 +48,10 @@
 
     function enhanceHomeAndPhonetics() {
         const phoneticsTab = document.getElementById('tab-phien-am');
-        if (!phoneticsTab) return;
+        if (!phoneticsTab) {
+            watchPhoneticsTab();
+            return;
+        }
         const homeTab = ensureHomeTab(phoneticsTab);
         addHomeDashboard(homeTab);
         addPhoneticsHeading(phoneticsTab);
@@ -58,6 +61,20 @@
         const active = document.querySelector('.main-tab-content.active');
         const hasLddHistory = !!(history.state && history.state.lddNav === true);
         if (isLoggedIn() && !hasLddHistory && (!active || active.id === 'tab-phien-am')) activateHomeDirect();
+    }
+
+    // Retry if the pronunciation tab is mounted after the initial page load.
+    function watchPhoneticsTab() {
+        if (!document.body || document.body.dataset.lddPhoneticsTabObserver === '1') return;
+        document.body.dataset.lddPhoneticsTabObserver = '1';
+
+        const observer = new MutationObserver(function () {
+            if (!document.getElementById('tab-phien-am')) return;
+            observer.disconnect();
+            delete document.body.dataset.lddPhoneticsTabObserver;
+            enhanceHomeAndPhonetics();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
     }
 
     function isLoggedIn() {
@@ -231,13 +248,21 @@
 
     function addPhoneticsHeading(tab) {
         if (tab.querySelector('.ldd-phonetics-heading')) return;
-        const guide = document.getElementById('guide-display');
+        const guide = tab.querySelector('#guide-display');
         const chart = tab.querySelector('.ipa-chart');
-        if (!guide && !chart) return;
+        const grading = tab.querySelector('#phonam-grading-panel');
+        const topLevelChild = function (node) {
+            while (node && node.parentNode !== tab) node = node.parentNode;
+            return node && node.parentNode === tab ? node : null;
+        };
+        const anchor = topLevelChild(guide) || topLevelChild(chart) ||
+            (grading && grading.parentNode === tab ? grading.nextSibling : null);
+
         const heading = document.createElement('div');
         heading.className = 'ldd-phonetics-heading';
         heading.innerHTML = '<div class="ldd-phonetics-heading-copy"><h2>Phiên âm</h2></div><span class="ldd-phonetics-badge">IPA · Video · Ghi âm</span>';
-        tab.insertBefore(heading, guide || chart);
+        if (anchor) tab.insertBefore(heading, anchor);
+        else tab.appendChild(heading);
     }
 })();
 
