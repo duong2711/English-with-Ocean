@@ -15,7 +15,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 test('Pronunciation heading uses the vocabulary hero structure and content hierarchy', () => {
   assert.match(phoneticsJs, /heading\.className = 'ldd-phonetics-heading ldd-vocab-hero'/);
-  assert.match(phoneticsJs, /ldd-vocab-hero-icon/);
+  assert.doesNotMatch(phoneticsJs, /icon\\.className = 'ldd-vocab-hero-icon'/);
   assert.match(phoneticsJs, /ldd-vocab-hero-kicker/);
   assert.match(phoneticsJs, /LUYỆN PHÁT ÂM/);
   assert.match(phoneticsJs, /Học bảng IPA, nghe mẫu phát âm và ghi âm/);
@@ -27,6 +27,7 @@ test('Pronunciation heading uses the vocabulary hero structure and content hiera
 test('Entertainment heading is wrapped as a vocabulary hero without duplicating the original title', () => {
   assert.match(entertainmentJs, /function addEntertainmentHero\(tab, home\)/);
   assert.match(entertainmentJs, /ldd-vocab-hero ldd-entertainment-hero/);
+  assert.doesNotMatch(entertainmentJs, /ldd-vocab-hero-icon/);
   assert.match(entertainmentJs, /copy\.append\(kicker, title, desc\)/);
   assert.match(entertainmentJs, /tab\.insertBefore\(hero, home\)/);
   assert.match(entertainmentJs, /if \(tab && home\) addEntertainmentHero\(tab, home\)/);
@@ -39,5 +40,5 @@ test('Pronunciation and entertainment hero assets are cache-busted through the U
   assert.match(loader, /ldd-ui-home-phonetics\.js\?v=[^']+&hero=20261218-v1/);
   assert.match(loader, /ldd-entertainment\.css\?v=[^']+&hero=20261218-v1/);
   assert.match(loader, /ldd-entertainment\.js\?v=[^']+&hero=20261218-v1/);
-  assert.ok(html.includes('&hero=20261218-v1'));
+  assert.ok(html.includes('&hero=20261218-v2'));
 });
