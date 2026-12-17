@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+<title>Cozy Library — warm paper and quiet study</title>
+<defs>
+ <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#faf4e8"/><stop offset=".58" stop-color="#f2eadb"/><stop offset="1" stop-color="#e9e3d5"/></linearGradient>
+ <radialGradient id="lamp"><stop stop-color="#fff8df" stop-opacity=".92"/><stop offset=".58" stop-color="#f4ddb1" stop-opacity=".42"/><stop offset="1" stop-color="#f4ddb1" stop-opacity="0"/></radialGradient>
+ <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e2d7c4"/><stop offset="1" stop-color="#d4c8b5"/></linearGradient>
+ <linearGradient id="shelf" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#bca98f"/><stop offset="1" stop-color="#8f826f"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#paper)"/>
+<ellipse cx="1440" cy="300" rx="620" ry="480" fill="url(#lamp)"/>
+<path d="M1130 1080V450C1130 205 1285 80 1515 80S1900 205 1900 450V1080Z" fill="url(#arch)" opacity=".34"/>
+<path d="M1200 1080V470C1200 285 1330 170 1515 170S1830 285 1830 470V1080" fill="none" stroke="#b8a58e" stroke-opacity=".26" stroke-width="8"/>
+<g opacity=".7">
+ <rect x="120" y="820" width="1680" height="18" rx="9" fill="url(#shelf)"/>
+ <rect x="120" y="1000" width="1680" height="14" rx="7" fill="#b9a78f" opacity=".45"/>
+ <g><rect x="1320" y="650" width="44" height="170" rx="7" fill="#a9b4a0"/><rect x="1373" y="620" width="52" height="200" rx="7" fill="#c78f7c"/><rect x="1434" y="675" width="42" height="145" rx="7" fill="#8295a0"/><rect x="1486" y="635" width="62" height="185" rx="7" fill="#d0b184"/><rect x="1558" y="660" width="48" height="160" rx="7" fill="#98a58e"/><rect x="1616" y="610" width="54" height="210" rx="7" fill="#b58e81"/><rect x="1680" y="685" width="42" height="135" rx="7" fill="#8393a7"/></g>
+ <g><rect x="134" y="850" width="56" height="150" rx="7" fill="#c9a98c"/><rect x="200" y="875" width="42" height="125" rx="7" fill="#95a397"/><rect x="252" y="840" width="68" height="160" rx="7" fill="#9aa8b1"/><rect x="330" y="860" width="50" height="140" rx="7" fill="#d0b98e"/></g>
+</g>
+<path d="M0 0H1920V1080H0Z" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="24"/>
+<g fill="none" stroke="#c3b49e" stroke-opacity=".34" stroke-width="2"><path d="M0 170H900M0 195H700M0 220H830"/><path d="M120 270H620"/></g>
+</svg>
