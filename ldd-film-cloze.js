@@ -92,8 +92,10 @@
     const raw = String(line || '');
     const targets = blanksIn(english);
     const found = [...raw.matchAll(/\*\*([^*\n]+)\*\*/g)].map(m => m[1].trim());
-    if (found.length !== targets.length)
+    if (found.length && found.length !== targets.length)
       throw Error('Mỗi ô trống tiếng Anh phải có đúng một cụm nghĩa tiếng Việt được bọc **...**.');
+    if ((raw.match(/\*\*/g) || []).length !== found.length * 2)
+      throw Error('Dấu **...** chưa khớp chính xác; chỉ bọc đúng cụm nghĩa Việt tương ứng, không thêm dấu in đậm khác.');
     const translation_vi = raw.replace(/\*\*([^*\n]+)\*\*/g, '$1');
     if (found.length) {
       const spans = found.map(phrase => {
