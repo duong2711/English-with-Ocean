@@ -209,7 +209,7 @@ body.ldd-ui-v2 #tab-phien-am {
 .ldd-home-stat.is-good .ldd-home-stat-value { color: var(--success-dark); }
 
 .ldd-phonetics-heading.ldd-vocab-hero {
-    grid-template-columns: 58px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     margin: 4px 0 18px;
 }
 .ldd-phonetics-heading.ldd-vocab-hero::after {
@@ -282,13 +282,13 @@ body.ldd-ui-v2 #record-controls button {
 
 @media (max-width:760px) {
     .ldd-phonetics-heading.ldd-vocab-hero {
-        grid-template-columns: 48px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         align-items: start;
-        gap: 12px;
+        gap: 10px;
         padding: 16px;
     }
     .ldd-phonetics-heading .ldd-phonetics-badge {
-        grid-column: 2;
+        grid-column: 1;
         justify-self: start;
     }
     .ldd-section-surface { padding: 17px; }
