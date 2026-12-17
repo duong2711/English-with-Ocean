@@ -42,6 +42,21 @@ test('Background Skin shop JavaScript parses without syntax errors', () => {
   assert.doesNotThrow(() => new vm.Script(shop, { filename: 'ldd-shop.js' }));
 });
 
+test('Background colors follow the currently applied Web Skin for every effect', () => {
+  assert.match(shop, /function getThemeBackgroundPalette\\(\\)/);
+  assert.match(shop, /--ldd-color-page/);
+  assert.match(shop, /--ldd-color-surface-subtle/);
+  assert.match(shop, /--ldd-color-accent-bg/);
+  assert.match(shop, /attributes\\['bg-colors'\\] = palette\\.background\\.join/);
+  assert.match(shop, /effect\\.tag === 'bb-gradient-slats'/);
+  assert.match(shop, /attributes\\['wash-colors'\\] = palette\\.wash\\.join/);
+  assert.match(shop, /function syncBackgroundEffectThemeColors/);
+  assert.match(shop, /attributeFilter: \\['data-ldd-web-skin'\\]/);
+  assert.match(shop, /data-background-skin-id/);
+  assert.doesNotMatch(shop, /^\\s*'bg-colors':/m);
+  assert.doesNotMatch(shop, /^\\s*'wash-colors':/m);
+});
+
 test('All 15 beautiful-backgrounds components are mapped to unique shop item IDs', () => {
   assert.match(shop, /const BACKGROUND_EFFECTS = Object\.freeze\(/);
   for (const [itemId, tag] of effects) {
