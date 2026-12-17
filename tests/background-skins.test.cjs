@@ -75,3 +75,13 @@ test('Shop assets use a fresh cache version and Background Skin category styles 
   assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v1'));
   assert.match(shopCss, /\.ldd-shop-background-art/);
 });
+
+
+test('Background Skin also updates the home owl backdrop and explains light/dark compatibility', () => {
+  assert.match(shop, /--ldd-background-skin-image/);
+  assert.match(shop, /Background Skin tối với Web Skin tối/);
+  assert.match(shop, /Background Skin sáng với Web Skin sáng/);
+  assert.match(shopCss, /\.ldd-shop-background-compat-note/);
+  assert.match(shopCss, /\.ldd-study-next-with-companion \.ldd-study-companion/);
+  assert.match(shopCss, /var\(--ldd-background-skin-image\)/);
+});
