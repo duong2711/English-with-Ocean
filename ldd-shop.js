@@ -589,6 +589,7 @@
       if (existing) existing.remove();
       document.body.classList.remove('ldd-background-skin-host');
       document.body.removeAttribute('data-ldd-background-skin');
+      document.body.style.removeProperty('--ldd-background-skin-image');
       return;
     }
 
@@ -596,12 +597,15 @@
     const image = layer.querySelector('img');
     document.body.classList.add('ldd-background-skin-host');
     document.body.setAttribute('data-ldd-background-skin', item.item_id || '');
+    // Reuse the exact equipped/preview asset for the home companion's backdrop.
+    document.body.style.setProperty('--ldd-background-skin-image', 'url(' + JSON.stringify(assetUrl) + ')');
     if (image && image.getAttribute('src') !== assetUrl) image.setAttribute('src', assetUrl);
     if (image) {
       image.onerror = function () {
         layer.remove();
         document.body.classList.remove('ldd-background-skin-host');
         document.body.removeAttribute('data-ldd-background-skin');
+        document.body.style.removeProperty('--ldd-background-skin-image');
       };
     }
   }
@@ -892,6 +896,7 @@
           '</div>' +
         '</section>' +
         '<div class="ldd-shop-promise"><span>🔒</span><span><strong>Vật phẩm thuộc về bạn sau khi mua.</strong> Điểm đã dùng được ghi riêng, không làm thay đổi điểm học tập của bạn.</span></div>' +
+        '<div class="ldd-shop-background-compat-note" role="note"><strong>⚠️ Lưu ý khi kết hợp giao diện:</strong> Nên dùng Background Skin tối với Web Skin tối và Background Skin sáng với Web Skin sáng. Kết hợp không tương thích có thể khiến chữ bị chìm hoặc khó đọc. Background Skin cũng thay đổi phần nền phía sau Cú ở trang chủ.</div>' +
         '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>' +
           '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Quản lý cửa hàng</h2><p>Thêm avatar bằng link trực tiếp hoặc đổi giá ngay trên từng thẻ sản phẩm. Học viên không có quyền quản lý cửa hàng.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
           '<form id="ldd-shop-avatar-form" class="ldd-shop-admin-form">' +
