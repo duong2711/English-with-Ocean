@@ -129,9 +129,10 @@ test('Background Skins use only animated components; legacy photos never render'
   assert.ok(!applyCode.includes("querySelector('img')"));
 
   const artStart = shop.indexOf('function renderArt(item)');
-  const artEnd = shop.indexOf('function ', artStart + 12);
-  const artCode = shop.slice(artStart, artEnd);
-  assert.ok(!artCode.includes('shopAssetMediaMarkup(item.asset_url'));
+  const backgroundArtStart = shop.indexOf("if (item.category === 'background_skin')", artStart);
+  const nextArtBranch = shop.indexOf("if (item.category === 'web_skin')", backgroundArtStart);
+  const backgroundArtCode = shop.slice(backgroundArtStart, nextArtBranch);
+  assert.ok(!backgroundArtCode.includes('shopAssetMediaMarkup'));
 
   assert.ok(shopCss.includes('#ldd-site-background-skin-layer > .ldd-site-background-skin-effect'));
   assert.ok(shopCss.includes('aspect-ratio:16/9'));
