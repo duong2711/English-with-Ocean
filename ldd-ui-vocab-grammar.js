@@ -23,7 +23,7 @@
             return;
         }
 
-        tab.classList.add('ldd-vocab-page');
+        tab.classList.add('ldd-vocab-page', 'ldd-section-surface');
         installVocabularyNavigationGuard(tab, grid);
         addVocabularyHero(tab, grid);
         decorateVocabularyCards(grid);
