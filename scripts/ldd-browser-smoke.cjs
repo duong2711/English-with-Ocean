@@ -229,6 +229,17 @@ async function main() {
           const header = document.getElementById('site-header');
           const loginForm = document.getElementById('login-form');
           const nav = document.getElementById('header-tabs-nav');
+          const headerRect = header && header.getBoundingClientRect();
+          const navRect = nav && nav.getBoundingClientRect();
+          const tabletNavigationLayout = window.innerWidth >= 768 && window.innerWidth <= 1024 &&
+            headerRect && navRect ? {
+              navPosition: getComputedStyle(nav).position,
+              headerBottom: Math.round(headerRect.bottom),
+              navTop: Math.round(navRect.top),
+              navHeight: Math.round(navRect.height),
+              navWidth: Math.round(navRect.width),
+              viewportWidth: window.innerWidth
+            } : null;
           const pill = nav && nav.querySelector('.ldd-lx-pill.is-ready');
           const activeNavButton = nav && nav.querySelector(
             ':scope > .header-tab-btn.active, :scope > .header-tab-dropdown > .header-tab-btn.active'
@@ -291,6 +302,7 @@ async function main() {
             visibleNavigationButtons: Array.from(document.querySelectorAll('#header-tabs-nav button'))
               .filter(button => button.getClientRects().length > 0).length,
             navigationPillAlignment,
+            tabletNavigationLayout,
             visibleImageCount: Array.from(document.images).filter(image => image.getClientRects().length > 0).length,
             localBrokenImages,
             overflowElements
@@ -323,6 +335,16 @@ async function main() {
 
       if (navigationError) failures.push(viewport.name + ': ' + navigationError);
       if (metrics && !metrics.headerVisible) failures.push(viewport.name + ': #site-header is not visible.');
+      if (metrics && metrics.tabletNavigationLayout) {
+        const tablet = metrics.tabletNavigationLayout;
+        if (tablet.navPosition !== 'fixed' ||
+            Math.abs(tablet.navTop - tablet.headerBottom) > 2 ||
+            tablet.navHeight < 48 ||
+            tablet.navWidth < tablet.viewportWidth - 2) {
+          failures.push(viewport.name + ': tablet navigation is not in its own full-width row — ' +
+            JSON.stringify(tablet));
+        }
+      }
       if (metrics && metrics.navigationPillAlignment &&
           (metrics.navigationPillAlignment.horizontalOffset > 3 ||
            metrics.navigationPillAlignment.widthDelta > 3 ||
