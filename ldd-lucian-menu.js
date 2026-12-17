@@ -28,11 +28,20 @@
     nav.classList.remove('ldd-lx-rel');
     if (getComputedStyle(nav).position === 'static') nav.classList.add('ldd-lx-rel');
     nav.classList.add('ldd-lx-nav');
-    var n = nav.getBoundingClientRect(), b = button.getBoundingClientRect();
-    var x = b.left - n.left - nav.clientLeft + nav.scrollLeft, y = b.top - n.top - nav.clientTop + nav.scrollTop;
+    // Position the pill relative to its real CSS containing block.
+    // At tablet widths the tab bar can be static inside a fixed header;
+    // measuring against the nav in that case offsets the pill by the nav's
+    // left/top position and makes it cover the history controls instead.
+    var origin = pill.offsetParent || nav;
+    var o = origin.getBoundingClientRect(), b = button.getBoundingClientRect();
+    var x = b.left - o.left - origin.clientLeft + origin.scrollLeft;
+    var y = b.top - o.top - origin.clientTop + origin.scrollTop;
     var height = Math.min(b.height, 34);
     y += (b.height - height) / 2;
-    var next = [x, y, b.width, height].map(Math.round).join();
+    var originKey = (origin.id || origin.className || origin.tagName || 'origin').toString();
+    var next = [originKey, x, y, b.width, height].map(function (v) {
+      return typeof v === 'number' ? Math.round(v) : v;
+    }).join();
     if (next === last) return;
     // Chỉ trượt khi đổi sang tab khác; đổi cỡ màn hình thì đặt thẳng vào chỗ.
     pill.classList.toggle('is-moving', !!lastButton && lastButton !== button);
@@ -53,6 +62,7 @@
     if (records.some(function (r) { return r.target !== pill && !(r.target === nav && r.type === 'attributes'); })) queue();
   }).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
   window.addEventListener('resize', queue);
+  nav.addEventListener('scroll', queue, { passive: true });
   if (window.ResizeObserver) {
     var sizes = new ResizeObserver(queue);
     sizes.observe(nav);
