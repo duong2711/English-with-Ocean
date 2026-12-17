@@ -101,3 +101,10 @@ test('Shop cache versions and upstream source documentation stay in sync', () =>
   assert.match(sources, /15 animated components/);
   assert.match(sources, /MIT/);
 });
+
+test('Each catalogue effect uses one distinct component and no admin image URL editor', () => {
+  const componentTags = effects.map(([, tag]) => tag);
+  assert.equal(new Set(componentTags).size, 15);
+  assert.doesNotMatch(shop, /\['avatar_decoration','nameplate','background_skin'\]\.includes\(item\.category\)/);
+  assert.match(expansionMigration, /asset_url = null/);
+});
