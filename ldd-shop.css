@@ -1470,6 +1470,34 @@ body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #
   text-shadow:0 1px 2px rgba(255,255,255,.28)!important;
 }
 
+/* Golden Laurel gets its own border overlay, just like Rainbow Spark.
+   Keep the account button's skin-aware 35% contrast fill underneath it. */
+#account-trigger.ldd-shop-name-frame-golden-laurel,
+#account-burger.ldd-shop-name-frame-golden-laurel,
+#account-menu .account-menu-identity.ldd-shop-name-frame-golden-laurel,
+#tab-cua-hang .ldd-shop-frame-demo.golden-laurel {
+  position:relative!important;
+  isolation:isolate!important;
+  border-color:transparent!important;
+}
+#account-trigger.ldd-shop-name-frame-golden-laurel::before,
+#account-burger.ldd-shop-name-frame-golden-laurel::before,
+#account-menu .account-menu-identity.ldd-shop-name-frame-golden-laurel::before,
+#tab-cua-hang .ldd-shop-frame-demo.golden-laurel::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:5;
+  box-sizing:border-box;
+  padding:2px;
+  border-radius:inherit;
+  background:linear-gradient(115deg,#fff0b3,#d5a339,#8c641d,#f3d681,#c99a34);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+
 /* Shop previews show the two new cosmetics on the same kind of account
    surfaces where they will be equipped. */
 #tab-cua-hang .ldd-shop-decoration-art,
