@@ -611,7 +611,9 @@
       if (text && Number.isFinite(current.start) &&
           Number.isFinite(current.end) && current.end > current.start) {
         const marked = markBlank(text);
-        if (marked && blanksIn(marked).length) {
+        // Keep every subtitle cue, including short dialogue without a cloze.
+        // Blank-free cues remain readable and are not counted as graded questions.
+        if (marked) {
           result.push({
             start: Math.round(current.start * 1000) / 1000,
             end: Math.round(current.end * 1000) / 1000,
