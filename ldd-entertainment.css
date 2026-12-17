@@ -2,6 +2,37 @@
 #tab-giai-tri .ldd-ent-view[hidden],
 #tab-giai-tri .ldd-ent-player[hidden] { display: none !important; }
 
+#tab-giai-tri .ldd-entertainment-hero {
+    margin: 4px 0 18px;
+}
+#tab-giai-tri .ldd-entertainment-hero::after {
+    content: '▶';
+    right: 22px;
+    top: -30px;
+    font-size: 7.8rem;
+    letter-spacing: -.08em;
+}
+#tab-giai-tri .ldd-entertainment-hero-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--ldd-dk-surface,rgba(255,255,255,.82));
+    color: var(--primary-dark);
+    font-size: .68rem;
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: center;
+}
+#tab-giai-tri.ldd-film-is-watching > .ldd-entertainment-hero {
+    display: none !important;
+}
+
 #tab-giai-tri .ldd-entertainment-root-grid,
 #tab-giai-tri .ldd-ent-game-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
@@ -1344,5 +1375,19 @@ body:has(.ldd-ent-upload-dialog[open]) { overflow: hidden; }
     #tab-giai-tri .ldd-comic-translation-pane .ldd-comic-translation-input,
     #tab-giai-tri .ldd-comic-translation-pane .ldd-comic-translation-input {
         min-height: 130px;
+    }
+}
+
+
+@media (max-width: 760px) {
+    #tab-giai-tri .ldd-entertainment-hero {
+        grid-template-columns: 48px minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+        padding: 16px;
+    }
+    #tab-giai-tri .ldd-entertainment-hero-badge {
+        grid-column: 2;
+        justify-self: start;
     }
 }
