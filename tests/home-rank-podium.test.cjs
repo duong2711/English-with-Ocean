@@ -42,7 +42,7 @@ test('flat rows are responsive, theme-safe and refreshed through both cache-bust
   assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-row-frame1/);
   assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
-  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261216-cross-browser-compat2'));
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
 });
 
 test('Equipped account frames surround full leaderboard rows, including the current user row', () => {
