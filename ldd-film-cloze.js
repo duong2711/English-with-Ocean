@@ -220,7 +220,7 @@
       words.length >= 1 && words.length <= AUTO_CLOZE_MAX_WORDS && !/[.!?;]/.test(phrase);
   }
 
-  // Add at most one short, source-faithful cloze to each sufficiently substantial cue.
+  // Add at most one short (one- or two-word), source-faithful cloze to each substantial cue.
   // The model must quote exact English and Vietnamese substrings; all spans
   // are checked locally before any database write can occur.
   async function ensureClozeAndViFocus(segments, onProgress = () => {}) {
