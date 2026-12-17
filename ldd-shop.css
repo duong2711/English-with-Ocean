@@ -1858,3 +1858,59 @@ body[data-ldd-web-skin="galaxy-explorer"] #account-trigger:not([class*="ldd-shop
   color:#fff!important;
   text-shadow:none!important;
 }
+
+
+/* Full-site Background Skins. The image layer sits behind all site content,
+   while the existing Web Skin continues to control component colors. */
+body.ldd-background-skin-host {
+  isolation:isolate;
+}
+#ldd-site-background-skin-layer {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+  contain:paint;
+}
+#ldd-site-background-skin-layer > img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center center;
+}
+#ldd-site-background-skin-layer::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(9,14,28,.12),rgba(9,14,28,.20));
+}
+#tab-cua-hang .ldd-shop-background-art {
+  position:relative;
+  width:100%;
+  min-height:164px;
+  aspect-ratio:16/9;
+  overflow:hidden;
+  border-radius:12px;
+  background:var(--surface-2);
+}
+#tab-cua-hang .ldd-shop-background-art > img {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
+#tab-cua-hang .ldd-shop-background-art::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.12));
+}
+@media(max-width:620px) {
+  #tab-cua-hang .ldd-shop-background-art { min-height:132px; }
+}

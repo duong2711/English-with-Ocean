@@ -115,10 +115,10 @@ test('Equipped account frame is applied to the opened account-menu identity as w
 
 
 test('Header account trigger keeps its equipped frame and uses a 35% contrast fill', () => {
-  assert.match(shopCss, /#account-trigger\\[class\\*="ldd-shop-name-frame-"\\]\\s*\\{[^}]*border-width:2px!important;[^}]*background:rgba\\(255,255,255,\\.35\\)!important;/s);
-  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #account-trigger\\[class\\*="ldd-shop-name-frame-"\\],[\\s\\S]*?background:rgba\\(0,0,0,\\.35\\)!important;/);
-  assert.match(shopCss, /#site-header\\.ldd-shop-nameplate-host #account-trigger\\[class\\*="ldd-shop-name-frame-"\\]\\s*\\{[^}]*background:rgba\\(0,0,0,\\.35\\)!important;/s);
-  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #site-header\\.ldd-shop-nameplate-host #account-trigger\\[class\\*="ldd-shop-name-frame-"\\],[\\s\\S]*?background:rgba\\(255,255,255,\\.35\\)!important;/);
+  assert.match(shopCss, /#account-trigger\[class\*="ldd-shop-name-frame-"\]\s*\{[^}]*border-width:2px!important;[^}]*background:rgba\(255,255,255,\.35\)!important;/s);
+  assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #account-trigger\[class\*="ldd-shop-name-frame-"\],[\s\S]*?background:rgba\(0,0,0,\.35\)!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\[class\*="ldd-shop-name-frame-"\]\s*\{[^}]*background:rgba\(0,0,0,\.35\)!important;/s);
+  assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #site-header\.ldd-shop-nameplate-host #account-trigger\[class\*="ldd-shop-name-frame-"\],[\s\S]*?background:rgba\(255,255,255,\.35\)!important;/);
   for (const key of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
     assert.ok(shopCss.includes('#account-trigger.ldd-shop-name-frame-' + key),
       'The account-trigger must receive the ' + key + ' frame');
@@ -126,19 +126,19 @@ test('Header account trigger keeps its equipped frame and uses a 35% contrast fi
 });
 
 test('Golden Laurel renders its account frame as a dedicated border overlay without replacing the contrast fill', () => {
-  assert.match(shopCss, /#account-trigger\\.ldd-shop-name-frame-golden-laurel,[\\s\\S]*?border-color:transparent!important;/);
-  assert.match(shopCss, /#account-trigger\\.ldd-shop-name-frame-golden-laurel::before,[\\s\\S]*?mask-composite:exclude;/);
-  assert.match(shopCss, /background:linear-gradient\\(115deg,#fff0b3,#d5a339,#8c641d,#f3d681,#c99a34\\)/);
-  assert.match(shopCss, /#account-trigger\\[class\\*="ldd-shop-name-frame-"\\][\\s\\S]*?background:rgba\\(255,255,255,\\.35\\)!important;/);
-  assert.match(shopCss, /#site-header\\.ldd-shop-nameplate-host #account-trigger\\[class\\*="ldd-shop-name-frame-"\\][\\s\\S]*?background:rgba\\(0,0,0,\\.35\\)!important;/);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-golden-laurel,[\s\S]*?border-color:transparent!important;/);
+  assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-golden-laurel::before,[\s\S]*?mask-composite:exclude;/);
+  assert.match(shopCss, /background:linear-gradient\(115deg,#fff0b3,#d5a339,#8c641d,#f3d681,#c99a34\)/);
+  assert.match(shopCss, /#account-trigger\[class\*="ldd-shop-name-frame-"\][\s\S]*?background:rgba\(255,255,255,\.35\)!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\[class\*="ldd-shop-name-frame-"\][\s\S]*?background:rgba\(0,0,0,\.35\)!important;/);
 });
 
 test('Account trigger uses neutral light/dark colors when no account frame is equipped', () => {
-  assert.match(shopCss, /#account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\)\\s*\\{[^}]*background:#fff!important;[^}]*color:#111!important;/s);
-  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\)[\\s\\S]*?background:#000!important;[\\s\\S]*?color:#fff!important;/);
-  assert.match(shopCss, /body\\[data-ldd-web-skin="galaxy-explorer"\\] #account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\)/);
-  assert.match(shopCss, /#account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\) \\.account-name,[\\s\\S]*?color:#111!important;/);
-  assert.match(shopCss, /body\\[data-ldd-web-skin="cyber-night"\\] #account-trigger:not\\(\\[class\\*="ldd-shop-name-frame-"\\]\\) \\.account-name,[\\s\\S]*?color:#fff!important;/);
+  assert.match(shopCss, /#account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\)\s*\{[^}]*background:#fff!important;[^}]*color:#111!important;/s);
+  assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\)[\s\S]*?background:#000!important;[\s\S]*?color:#fff!important;/);
+  assert.match(shopCss, /body\[data-ldd-web-skin="galaxy-explorer"\] #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\)/);
+  assert.match(shopCss, /#account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\) \.account-name,[\s\S]*?color:#111!important;/);
+  assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\) \.account-name,[\s\S]*?color:#fff!important;/);
 });
 
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
@@ -172,6 +172,6 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261216-account-trigger-contrast35-v1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261216-rainbow-border-only1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261217-background-skins-v1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v1'));
 });
