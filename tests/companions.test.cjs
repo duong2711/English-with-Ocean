@@ -1,0 +1,31 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+test('companion items cost 200 points and use their own equipment slot', () => {
+  const sql = read('supabase/migrations/20261218100000_companion_catalog.sql');
+  for (const id of ['companion-cat', 'companion-frog', 'companion-wolf']) assert.match(sql, new RegExp("'" + id + "'"));
+  assert.match(sql, /'companion','companion'[\s\S]*?\n\s+200,'epic'/);
+  assert.match(sql, /student_shop_equipped_slot_key_check[\s\S]*'companion'::text/);
+  assert.match(sql, /shop_unequip_item[\s\S]*'companion'/);
+});
+
+test('shop lists companions and applies the equipped one', () => {
+  const shop = read('ldd-shop.js');
+  assert.match(shop, /data-category="companion"/);
+  assert.match(shop, /applyCompanion\(equippedItem\('companion'\)\)/);
+  const html = read('index.html');
+  assert.ok(html.indexOf('ldd-companions.js') > 0 && html.indexOf('ldd-companions.js') < html.indexOf('ldd-shop.js'));
+});
+
+test('every companion reuses the owl class vocabulary so progress and friend effects keep working', () => {
+  const src = read('ldd-companions.js');
+  for (const cls of ['ldd-owl-body', 'ldd-owl-eye-opening', 'ldd-owl-eye-aperture', 'ldd-owl-pupils', 'ldd-owl-happy', 'ldd-owl-wing', 'ldd-owl-book', 'ldd-owl-pencil', 'ldd-owl-stars', 'ldd-owl-check']) {
+    assert.ok(src.includes(cls), cls);
+  }
+  const friend = read('ldd-owl-friend.js');
+  for (const action of ['tail', 'ears', 'puff', 'leap', 'howl']) assert.match(friend, new RegExp(action + ': function'));
+});

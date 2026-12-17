@@ -7,12 +7,18 @@
 
     var OWL = '#tab-trang-chu .ldd-companion-owl';
     var SLEEP_AFTER = 75000;
-    var LINES = {
-        start: ['Mình bắt đầu một việc nhỏ nhé!', 'Học 5 phút thôi cũng được nè!', 'Cú đang đợi em đấy!',
-            'Đọc một bài báo ngắn không?', 'Ôn vài từ vựng cùng Cú nha!'],
-        going: ['Em đang làm tốt lắm!', 'Cố thêm chút nữa thôi!', 'Cú cổ vũ em đây!', 'Uống ngụm nước rồi học tiếp nhé.'],
-        done: ['Xong hết rồi, giỏi quá!', 'Cú tự hào về em!', 'Hôm nay em đỉnh thật!'],
-        poke: ['Hihi, nhột quá!', 'Cú đây!', 'Chào em!', 'Đập tay nào!', 'Em gọi Cú hả?']
+    // Lời thoại theo từng bạn (Cú/Mèo/Ếch/Sói) lấy từ ldd-companions.js.
+    function companionKey(owl) {
+        return (owl && owl.getAttribute('data-companion')) || 'owl';
+    }
+    function voice(owl) {
+        var api = window.LDDCompanions;
+        return api && api.voice ? api.voice(companionKey(owl)) : FALLBACK_VOICE;
+    }
+    var FALLBACK_VOICE = {
+        call: 'Cú',
+        start: ['Mình bắt đầu một việc nhỏ nhé!'], going: ['Em đang làm tốt lắm!'], done: ['Xong hết rồi, giỏi quá!'],
+        poke: ['Chào em!'], sleep: 'Zzz…', wake: 'Em quay lại rồi!', hello: 'Chào em, học cùng Cú nhé!', extra: []
     };
 
     var lastActive = Date.now();
@@ -137,18 +143,64 @@
                 { transform: 'rotate(0deg)' }, { transform: 'rotate(-7deg)' }, { transform: 'rotate(7deg)' },
                 { transform: 'rotate(-4deg)' }, { transform: 'rotate(0deg)' }
             ], { duration: 650, easing: 'ease-in-out' });
+        },
+        // Động tác riêng: Mèo vẫy đuôi/ngoáy tai, Ếch phồng má/nhảy xa, Sói hú.
+        tail: function (owl) {
+            move(owl, '.ldd-owl-tail', [
+                { transform: 'rotate(0deg)' }, { transform: 'rotate(16deg)' }, { transform: 'rotate(-12deg)' },
+                { transform: 'rotate(14deg)' }, { transform: 'rotate(0deg)' }
+            ], { duration: 520, iterations: 3, easing: 'ease-in-out' });
+        },
+        ears: function (owl) {
+            move(owl, '.ldd-owl-ear', [
+                { transform: 'translateY(0)' }, { transform: 'translateY(-3px) scale(1.12)' }, { transform: 'translateY(0)' }
+            ], { duration: 260, iterations: 3, easing: 'ease-in-out' });
+            ACTIONS.tilt(owl);
+        },
+        puff: function (owl) {
+            var puff = owl.querySelector('.ldd-owl-puff');
+            if (puff) {
+                puff.style.opacity = '.9';
+                window.setTimeout(function () { puff.style.opacity = ''; }, 1700);
+                move(owl, '.ldd-owl-puff', [
+                    { transform: 'scale(1)' }, { transform: 'scale(1.7,1.5)' }, { transform: 'scale(1)' }
+                ], { duration: 420, iterations: 3, easing: 'ease-in-out' });
+            }
+            move(owl, '.ldd-owl-body', [
+                { transform: 'scale(1,1)' }, { transform: 'scale(1.05,.95)' }, { transform: 'scale(1,1)' }
+            ], { duration: 420, iterations: 3, easing: 'ease-in-out' });
+        },
+        leap: function (owl) {
+            move(owl, '.ldd-owl-body', [
+                { transform: 'translateY(0) scale(1,1)' }, { transform: 'translateY(3px) scale(1.1,.86)', offset: .2 },
+                { transform: 'translateY(-18px) scale(.95,1.1)', offset: .55 }, { transform: 'translateY(0) scale(1.06,.94)', offset: .85 },
+                { transform: 'translateY(0) scale(1,1)' }
+            ], { duration: 900, easing: 'ease-in-out' });
+        },
+        howl: function (owl) {
+            wideEyes(owl, 1800);
+            move(owl, '.ldd-owl-body', [
+                { transform: 'rotate(0deg) translateY(0)' }, { transform: 'rotate(-14deg) translateY(-4px) scale(1.04)', offset: .3 },
+                { transform: 'rotate(-14deg) translateY(-4px) scale(1.04)', offset: .75 }, { transform: 'rotate(0deg) translateY(0)' }
+            ], { duration: 1800, easing: 'ease-in-out' });
+            flash(owl, '.ldd-owl-stars', 1800);
         }
     };
+    var GENERIC = ['hop', 'wave', 'tilt', 'wiggle'];
 
-    function act(owl) {
-        var names = Object.keys(ACTIONS);
-        ACTIONS[names[Math.floor(Math.random() * names.length)]](owl);
+    function act(owl, forced) {
+        var v = voice(owl);
+        var names = GENERIC.concat(v.extra || []);
+        var name = forced || names[Math.floor(Math.random() * names.length)];
+        ACTIONS[name](owl);
+        return name;
     }
 
     function mood(owl) {
         var box = owl.closest('.ldd-study-companion');
         var level = box ? Number(box.dataset.milestone || 0) : 0;
-        return level >= 4 ? LINES.done : level > 0 ? LINES.going : LINES.start;
+        var v = voice(owl);
+        return level >= 4 ? v.done : level > 0 ? v.going : v.start;
     }
 
     function poke(owl) {
@@ -156,8 +208,10 @@
         lastActive = Date.now();
         owl.classList.remove('is-asleep');
         wideEyes(owl, 2600);
-        act(owl);
-        say(owl, pick(Math.random() < .6 ? LINES.poke : mood(owl)));
+        var did = act(owl);
+        var v = voice(owl);
+        var line = did === 'howl' ? 'Awooo~!' : did === 'puff' ? 'Ộp ộp!' : pick(Math.random() < .6 ? v.poke : mood(owl));
+        say(owl, line);
         schedule();
     }
 
@@ -171,7 +225,7 @@
         var owl = currentOwl();
         if (homeTabActive() && visible(owl) && !reduced()) {
             if (Date.now() - lastActive > SLEEP_AFTER) {
-                if (!asleep) say(owl, 'Zzz… Cú ngủ gật mất…');
+                if (!asleep) say(owl, voice(owl).sleep);
                 asleep = true;
                 owl.classList.add('is-asleep');
             } else {
@@ -192,7 +246,7 @@
         if (!visible(owl)) return;
         wideEyes(owl, 2600);
         ACTIONS.hop(owl);
-        say(owl, 'Ơ, em quay lại rồi!');
+        say(owl, voice(owl).wake);
     }
 
     var pointer = null;
@@ -227,7 +281,8 @@
         owl.removeAttribute('aria-hidden');
         owl.setAttribute('role', 'button');
         owl.setAttribute('tabindex', '0');
-        owl.setAttribute('aria-label', 'Chơi với bạn Cú');
+        var meta = window.LDDCompanions && window.LDDCompanions.META && window.LDDCompanions.META[companionKey(owl)];
+        owl.setAttribute('aria-label', 'Chơi với ' + (meta ? meta.label : 'bạn Cú'));
         owl.addEventListener('click', function () { poke(owl); });
         owl.addEventListener('pointerenter', function (event) {
             if (event.pointerType === 'mouse') { wideEyes(owl, 1800); ACTIONS.wiggle(owl); }
@@ -253,7 +308,7 @@
                 wideEyes(now, 2600);
                 ACTIONS.wave(now);
                 var hour = new Date().getHours();
-                say(now, hour < 11 ? 'Chào buổi sáng em!' : hour < 18 ? 'Chào em, học cùng Cú nhé!' :
+                say(now, hour < 11 ? 'Chào buổi sáng em!' : hour < 18 ? voice(now).hello :
                     hour < 22 ? 'Chào buổi tối em!' : 'Khuya rồi, học nhẹ thôi nhé!');
             }, 1200);
         }

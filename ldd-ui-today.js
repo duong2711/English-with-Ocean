@@ -603,27 +603,9 @@
         return { done: completed.length, total: total, reliable: state.progressReliable !== false };
     }
 
-    let lastCompanionMilestone = '';
-    function buildStudyMascot(progress) {
-        const total = progress.total, done = Math.min(progress.done, total);
-        const percent = total ? Math.max(0, Math.min(100, Math.floor(done * 100 / total))) : 0;
-        const level = !total || !progress.reliable ? 0 : percent === 100 ? 4 : percent >= 75 ? 3 : percent >= 50 ? 2 : percent >= 25 ? 1 : 0;
-        const messages = ['Hoàn thành ' + total + ' việc bên dưới nhé!', 'Khởi đầu tốt lắm!', 'Được nửa chặng rồi!', 'Sắp hoàn thành rồi!', 'Hoàn thành hôm nay!'];
-        const node = document.createElement('div');
-        node.className = 'ldd-study-companion';
-        node.dataset.milestone = String(level);
-        // Eyes open from 20% at zero progress to 100% at full daily progress.
-        const eyeProgress = progress.reliable ? percent : 0;
-        const eyeOpen = 0.2 + (eyeProgress / 100) * 0.8;
-        // Keep the eye's natural width; the upper and lower lids reveal only
-        // a vertical slit that grows from 20% to 100% with daily progress.
-        node.style.setProperty('--ldd-owl-eye-radius', (eyeOpen * 50).toFixed(2) + '%');
-        const milestoneKey = userId() + ':' + todayIso() + ':' + level;
-        if (progress.reliable && milestoneKey !== lastCompanionMilestone) {
-            node.classList.add('is-animating');
-            lastCompanionMilestone = milestoneKey;
-        }
-        node.innerHTML = `
+    // Mascot SVG: Cú mặc định; Mèo/Ếch/Sói (mua ở Cửa hàng) do ldd-companions.js vẽ với cùng tên lớp.
+    function owlSvg() {
+        return `
             <svg class="ldd-companion-owl" viewBox="0 0 136 116" aria-hidden="true" focusable="false">
                 <ellipse cx="68" cy="107" rx="37" ry="5" fill="#102d4e" opacity=".32"/>
                 <g class="ldd-owl-headphones">
@@ -669,7 +651,40 @@
                 </g>
                 <g class="ldd-owl-stars" fill="#ffe596"><path d="m17 23 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/><path d="m117 6 2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1z"/><circle cx="126" cy="62" r="3"/><circle cx="11" cy="65" r="2.5"/></g>
                 <g class="ldd-owl-check"><circle cx="107" cy="91" r="13" fill="#fff0ae" stroke="#19365a" stroke-width="2"/><path d="m101 91 4 4 7-9" fill="none" stroke="#19725d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
-            </svg>
+            </svg>`;
+    }
+    window.LDDOwlSvg = owlSvg;
+    function companionSvg() {
+        const key = window.LDDCompanions && window.LDDCompanions.current ? window.LDDCompanions.current() : 'owl';
+        if (key && key !== 'owl') {
+            const custom = window.LDDCompanions.svg(key);
+            if (custom) return custom;
+        }
+        return owlSvg();
+    }
+
+    let lastCompanionMilestone = '';
+    function buildStudyMascot(progress) {
+        const total = progress.total, done = Math.min(progress.done, total);
+        const percent = total ? Math.max(0, Math.min(100, Math.floor(done * 100 / total))) : 0;
+        const level = !total || !progress.reliable ? 0 : percent === 100 ? 4 : percent >= 75 ? 3 : percent >= 50 ? 2 : percent >= 25 ? 1 : 0;
+        const messages = ['Hoàn thành ' + total + ' việc bên dưới nhé!', 'Khởi đầu tốt lắm!', 'Được nửa chặng rồi!', 'Sắp hoàn thành rồi!', 'Hoàn thành hôm nay!'];
+        const node = document.createElement('div');
+        node.className = 'ldd-study-companion';
+        node.dataset.milestone = String(level);
+        // Eyes open from 20% at zero progress to 100% at full daily progress.
+        const eyeProgress = progress.reliable ? percent : 0;
+        const eyeOpen = 0.2 + (eyeProgress / 100) * 0.8;
+        // Keep the eye's natural width; the upper and lower lids reveal only
+        // a vertical slit that grows from 20% to 100% with daily progress.
+        node.style.setProperty('--ldd-owl-eye-radius', (eyeOpen * 50).toFixed(2) + '%');
+        const milestoneKey = userId() + ':' + todayIso() + ':' + level;
+        if (progress.reliable && milestoneKey !== lastCompanionMilestone) {
+            node.classList.add('is-animating');
+            lastCompanionMilestone = milestoneKey;
+        }
+        node.innerHTML = `
+            ${companionSvg()}
             <div class="ldd-companion-ring" role="progressbar" aria-label="Tiến độ việc hôm nay" aria-valuemin="0" aria-valuemax="100">
                 <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="5"/><circle class="ldd-companion-fill" cx="32" cy="32" r="27" fill="none" stroke="#fff0ae" stroke-width="5" stroke-linecap="round" pathLength="100" transform="rotate(-90 32 32)"/></svg>
                 <strong></strong>

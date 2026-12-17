@@ -669,6 +669,18 @@
     updateAdminPanel();
   }
 
+  // shop_get_state có thể chưa trả về ô "companion": đọc thẳng bảng trang bị của chính học viên.
+  async function ensureCompanionEquipped(session) {
+    if (state.equipped.companion) return;
+    const hasCompanion = state.catalog.some(function (item) { return item.category === 'companion'; });
+    const uid = session && session.user && session.user.id;
+    if (!hasCompanion || !uid) return;
+    try {
+      const rows = await api('/rest/v1/student_shop_equipped?select=slot_key,item_id&slot_key=eq.companion&user_id=eq.' + encodeURIComponent(uid), { method: 'GET' });
+      if (Array.isArray(rows) && rows[0] && rows[0].item_id) state.equipped.companion = rows[0].item_id;
+    } catch (_) {}
+  }
+
   async function refresh(forceCatalog) {
     if (state.loading) return;
     const session = readSession();
@@ -693,6 +705,7 @@
       state.owned = new Set(Array.isArray(server.inventory) ? server.inventory : []);
       state.equipped = server.equipped && typeof server.equipped === 'object' ? server.equipped : {};
       state.loadedUser = session.user && session.user.id || null;
+      await ensureCompanionEquipped(session);
       applyEquipped();
       render();
     } catch (error) {
@@ -979,6 +992,16 @@
     applyBackgroundSkin(state.previewBackground
       ? currentItem(state.previewBackground)
       : equippedItem('background_skin'));
+    applyCompanion(equippedItem('companion'));
+  }
+
+  // Bạn đồng hành (Mèo/Ếch/Sói) thay con cú ở trang chủ khi được trang bị.
+  function applyCompanion(item) {
+    const api = window.LDDCompanions;
+    if (!api) return;
+    const session = readSession();
+    const key = item ? api.keyForItem(item.item_id) : null;
+    api.setCurrent(key || 'owl', session && session.user && session.user.id || '');
   }
 
   function addOverlay(host, item) {
@@ -1291,6 +1314,7 @@
             '<button type="button" class="ldd-shop-category" data-category="all" aria-pressed="true">Tất cả</button>' +
             '<button type="button" class="ldd-shop-category" data-category="web_skin" aria-pressed="false">🎨 Web Skin</button>' +
             '<button type="button" class="ldd-shop-category" data-category="background_skin" aria-pressed="false">🖼️ Background Skins</button>' +
+            '<button type="button" class="ldd-shop-category" data-category="companion" aria-pressed="false">🐾 Bạn đồng hành</button>' +
             '<button type="button" class="ldd-shop-category" data-category="animated_avatar" aria-pressed="false">✨ Avatar động</button>' +
             '<button type="button" class="ldd-shop-category" data-category="avatar_decoration" aria-pressed="false">🪄 Avatar Decorations</button>' +
             '<button type="button" class="ldd-shop-category" data-category="name_frame" aria-pressed="false">💫 Khung account</button>' +
@@ -1496,6 +1520,11 @@
   }
 
   function renderArt(item) {
+    if (item.category === 'companion') {
+      const key = window.LDDCompanions && window.LDDCompanions.keyForItem(item.item_id);
+      return '<div class="ldd-shop-companion-art" data-companion="' + escapeHtml(key || '') + '">' +
+        (key ? window.LDDCompanions.svg(key, { preview:true }) : '<span>🐾</span>') + '</div>';
+    }
     if (item.category === 'background_skin') {
       const animated = backgroundEffectMarkup(item.item_id, 'ldd-shop-background-effect-preview');
       return '<div class="ldd-shop-background-art">' + animated + '</div>';
@@ -1548,7 +1577,8 @@
       avatar_decoration:'Avatar Decorations',
       name_frame:'Khung viền tên',
       nameplate:'Nameplates',
-      background_skin:'Background Skins'
+      background_skin:'Background Skins',
+      companion:'Bạn đồng hành'
     })[category] || '';
   }
 

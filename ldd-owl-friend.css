@@ -27,3 +27,16 @@
 .ldd-owl-bubble.is-global {
     display: none !important;
 }
+
+/* Mèo / Ếch / Sói dùng chung hiệu ứng với Cú; chỉ cần mốc xoay cho các bộ phận riêng. */
+#tab-trang-chu .ldd-owl-tail, #tab-trang-chu .ldd-owl-ear, #tab-trang-chu .ldd-owl-puff {
+    transform-box: fill-box; transform-origin: center;
+}
+#tab-trang-chu .ldd-owl-tail { transform-origin: 8% 92%; }
+#tab-trang-chu .ldd-owl-puff { transition: opacity .25s ease; }
+@media (prefers-reduced-motion: no-preference) {
+    #tab-trang-chu .ldd-companion-owl[data-companion="cat"] .ldd-owl-tail,
+    #tab-trang-chu .ldd-companion-owl[data-companion="wolf"] .ldd-owl-tail { animation: lddCompanionTail 3.6s ease-in-out infinite; }
+    #tab-trang-chu .ldd-companion-owl.is-asleep .ldd-owl-tail { animation: none; }
+}
+@keyframes lddCompanionTail { 0%,70%,100% { transform: rotate(0deg); } 78% { transform: rotate(9deg); } 86% { transform: rotate(-7deg); } 94% { transform: rotate(5deg); } }
