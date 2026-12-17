@@ -232,7 +232,7 @@ async function main() {
           const headerRect = header && header.getBoundingClientRect();
           const navRect = nav && nav.getBoundingClientRect();
           const tabletNavigationLayout = window.innerWidth >= 768 && window.innerWidth <= 1024 &&
-            headerRect && navRect ? {
+            headerRect && navRect && nav && nav.getClientRects().length ? {
               navPosition: getComputedStyle(nav).position,
               headerBottom: Math.round(headerRect.bottom),
               navTop: Math.round(navRect.top),
