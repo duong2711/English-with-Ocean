@@ -206,8 +206,8 @@
   }
 
   const AUTO_CLOZE_MIN_WORDS = 4;
-  const AUTO_CLOZE_MAX_WORDS = 3;
-  const AUTO_CLOZE_MAX_CHARS = 36;
+  const AUTO_CLOZE_MAX_WORDS = 2;
+  const AUTO_CLOZE_MAX_CHARS = 28;
   function isAutoClozeEligibleCue(cue) {
     const source = String(cue?.text || '').replace(/\{[^{}]*\}/g, ' ');
     const words = source.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || [];
@@ -248,7 +248,7 @@
       const prompt = [
         'Bạn là giáo viên tiếng Anh tạo bài nghe điền từ đối chiếu Anh-Việt.',
         'Với MỖI đoạn thoại đủ nội dung, chọn tối đa MỘT từ hoặc cụm từ tiếng Anh ngắn, có ích cho người học.',
-        'Ưu tiên MỘT từ; chỉ dùng cụm cố định tối đa 3 từ và không quá 36 ký tự khi thật cần thiết.',
+        'Ưu tiên MỘT từ; chỉ dùng cụm cố định tối đa 2 từ và không quá 28 ký tự khi thật cần thiết.',
         'TUYỆT ĐỐI không chọn cả mệnh đề, cả câu, cụm dài hoặc ghép nhiều câu thành một đáp án.',
         'Mỗi đoạn là một đơn vị riêng; chỉ chọn từ/cụm có sẵn trong chính đoạn đó, không lấy nội dung từ đoạn khác.',
         'Không chọn tên riêng, đại từ, mạo từ, giới từ, từ đệm, tiếng cảm thán vô nghĩa hoặc từ tục.',
@@ -4022,7 +4022,7 @@
         const skippedClozes = Math.max(0, oldNoBlank - addedClozes);
         notice.textContent = '✓ Đã phân bổ ' + addedClozes + ' ô trống ngắn cho ' +
           addedClozes + '/' + oldNoBlank + ' đoạn cần bổ sung; bỏ qua ' + skippedClozes +
-          ' đoạn quá ngắn hoặc không có cụm Anh–Việt khớp chắc chắn. Mỗi đáp án tối đa 3 từ; timestamp, thứ tự đoạn và bản dịch gốc được giữ nguyên. Chỉ đúng cụm nghĩa Việt tương ứng được in đậm.';
+          ' đoạn quá ngắn hoặc không có cụm Anh–Việt khớp chắc chắn. Mỗi đáp án tối đa 2 từ; timestamp, thứ tự đoạn và bản dịch gốc được giữ nguyên. Chỉ đúng cụm nghĩa Việt tương ứng được in đậm.';
       } catch (error) {
         notice.textContent = 'Không thể tạo/lưu ô trống: ' + (error.message || 'Lỗi kết nối') +
           ' Không có thay đổi từng phần nào được ghi vào cơ sở dữ liệu.';
