@@ -989,7 +989,11 @@ test('teachers can save per-video card skipping and translation visibility setti
 test('legacy Vietnamese cloze alignment uses exact, unique spans only', () => {
   const helperStart = js.indexOf('  function uniquePhrasePosition');
   const helperEnd = js.indexOf('  const AUTO_CLOZE_MIN_WORDS', helperStart);
-  const makeHelpers = new Function('blanksIn', js.slice(helperStart, helperEnd) +
+  const encodeStart = js.indexOf('  function encodeViFocus(cue)');
+  const encodeEnd = js.indexOf('  // The teacher\'s publishing path', encodeStart);
+  const makeHelpers = new Function('blanksIn',
+    js.slice(helperStart, helperEnd) + '\n' +
+    js.slice(encodeStart, encodeEnd) +
     '\nreturn { alignedVietnameseFocusSpans, encodeViFocus };');
   const { alignedVietnameseFocusSpans, encodeViFocus } = makeHelpers(text =>
     Array.from(String(text || '').matchAll(/\{([^{}]+)\}/g), match => match[1])
