@@ -81,10 +81,10 @@ test('Redesigned Background Skins use fresh, self-contained SVG asset paths', ()
     const assetPath = path.join(root, 'background-skins', slug + '.svg');
     assert.ok(fs.existsSync(assetPath), 'Missing redesigned asset: ' + slug);
     const svg = fs.readFileSync(assetPath, 'utf8');
-    assert.match(svg, /^<svg\\s/);
+    assert.match(svg, /^<svg\s/);
     assert.match(svg, /<title>/);
     assert.match(svg, /viewBox="0 0 1920 1080"/);
-    assert.doesNotMatch(svg, /<(?:script|animate|foreignObject)\\b|\\b(?:href|src)=["']https?:\\/\\//i);
+    assert.doesNotMatch(svg, /<(?:script|animate|foreignObject)\b|\b(?:href|src)=["']https?:\/\//i);
     assert.ok(artworkMigration.includes('background-skins/' + slug + '.svg'));
   }
   for (const slug of assets) {
@@ -95,7 +95,7 @@ test('Redesigned Background Skins use fresh, self-contained SVG asset paths', ()
 test('Shop assets use current cache versions and Background Skin category styles are present', () => {
   assert.ok(index.includes('ldd-shop.css?v=20261217-background-skins-v4'));
   assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v2'));
-  assert.match(shopCss, /\\.ldd-shop-background-art/);
+  assert.match(shopCss, /\.ldd-shop-background-art/);
 });
 
 
