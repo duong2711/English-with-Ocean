@@ -300,8 +300,8 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, item\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
-  assert.ok(html.includes('ldd-shop.css?v=20261217-background-skins-v4'));
-  assert.ok(html.includes('ldd-shop.js?v=20261217-background-skins-v2'));
+  assert.ok(html.includes('ldd-shop.css?v=20261217-background-skins-v5'));
+  assert.ok(html.includes('ldd-shop.js?v=20261217-background-skins-v3'));
 });
 
 test('Saving avatar adjustments reapplies equipped avatars and refreshes both leaderboard views', () => {
@@ -314,7 +314,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(save, /ldd:shop-cosmetics-changed/);
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
-  assert.ok(html.includes('ldd-shop.js?v=20261217-background-skins-v2'));
+  assert.ok(html.includes('ldd-shop.js?v=20261217-background-skins-v3'));
   assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
 });
 
@@ -332,7 +332,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.doesNotMatch(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)/);
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
-  assert.ok(html.includes('ldd-shop.css?v=20261217-background-skins-v4'));
+  assert.ok(html.includes('ldd-shop.css?v=20261217-background-skins-v5'));
   assert.ok(html.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
 });
 
@@ -344,8 +344,8 @@ test('Shop avatar sample, editor preview and equipped avatars share one centered
   assert.match(shopCss, /\.ldd-shop-avatar-image\s*\{[\s\S]*?position:absolute!important;[\s\S]*?inset:0!important;[\s\S]*?width:100%!important;[\s\S]*?height:100%!important;[\s\S]*?object-position:center center!important;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-avatar-art\s*\{[\s\S]*?position:relative/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-image-editor-preview\s*\{[\s\S]*?position:relative/);
-  assert.ok(html.includes('ldd-shop.css?v=20261217-background-skins-v4'));
-  assert.ok(html.includes('ldd-shop.js?v=20261217-background-skins-v2'));
+  assert.ok(html.includes('ldd-shop.css?v=20261217-background-skins-v5'));
+  assert.ok(html.includes('ldd-shop.js?v=20261217-background-skins-v3'));
 });
 
 
