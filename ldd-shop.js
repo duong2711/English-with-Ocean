@@ -47,12 +47,149 @@
     'galaxy-explorer':'Galaxy Explorer'
   };
 
+  const BACKGROUND_EFFECTS = Object.freeze({
+    'background-skin-galaxy-dream': {
+      tag: 'bb-star-trail',
+      attributes: {
+        'bg-colors': '#050817,#11143a',
+        'particle-colors': '#a9c8ff,#e3d7ff,#ffffff',
+        'particle-amount': '220',
+        'particle-size-min': '0.5',
+        'particle-size-max': '1.25',
+        'particle-speed-min': '0.015',
+        'particle-speed-max': '0.04',
+        'particle-lifespan-min': '1800',
+        'particle-lifespan-max': '9000',
+        'particle-radius-min': '12',
+        'particle-radius-max': '240',
+        'trail-opacity': '0.05'
+      }
+    },
+    'background-skin-sakura-moon': {
+      tag: 'bb-ambient-ribbon',
+      attributes: {
+        'bg-colors': '#160b23,#2e1533',
+        'ribbon-count': '4',
+        'ribbon-width': '72',
+        'ribbon-rotation': '22',
+        'ribbon-hue-start': '310',
+        'ribbon-hue-end': '342',
+        'ribbon-saturation-start': '74',
+        'ribbon-saturation-end': '88',
+        'ribbon-lightness-start': '62',
+        'ribbon-lightness-end': '70',
+        'ribbon-amplitude': '0.42',
+        'ribbon-speed-min': '0.0015',
+        'ribbon-speed-max': '0.003',
+        'ribbon-line-width': '2',
+        'ribbon-line-opacity': '0.28'
+      }
+    },
+    'background-skin-neon-city': {
+      tag: 'bb-neon-rails',
+      attributes: {
+        'bg-colors': '#020715,#07152b',
+        'particle-colors': '#20ddff,#8b70ff,#ff65c9',
+        'particle-amount': '190',
+        'particle-size-min': '0.55',
+        'particle-size-max': '1.45',
+        'particle-speed-min': '12',
+        'particle-speed-max': '34',
+        'particle-lifespan-min': '1200',
+        'particle-lifespan-max': '6500',
+        'trail-opacity': '0.0125'
+      }
+    },
+    'background-skin-mystic-forest': {
+      tag: 'bb-contour-flow',
+      attributes: {
+        'bg-colors': '#06170f,#102b1e',
+        'line-colors': '#397456,#76a77c,#c1d49a',
+        'particle-amount': '650',
+        'particle-life': '7',
+        'pulse-strength': '0.24',
+        'pulse-speed': '0.06',
+        'line-opacity': '0.045',
+        'flow-speed': '48',
+        'terrain-size': '3200'
+      }
+    },
+    'background-skin-ocean-depth': {
+      tag: 'bb-liquid-lines',
+      attributes: {
+        'bg-colors': '#031722,#052a3b',
+        'line-colors': '#14c9c1,#2584c9,#8ce7d1',
+        'line-count': '13',
+        'line-amplitude': '26',
+        'line-frequency': '0.006',
+        'speed': '0.28',
+        'line-spacing': '34',
+        'line-width': '2'
+      }
+    },
+    'background-skin-cozy-library': {
+      tag: 'bb-drifting-orbs',
+      attributes: {
+        'bg-colors': '#17110d,#2b1c15',
+        'orb-colors': '#75472f,#b77845,#d8a96b,#ead19c',
+        'orb-amount': '18',
+        'orb-size': '230',
+        'orb-blur': '42',
+        'speed': '0.24'
+      }
+    },
+    'background-skin-sky-islands': {
+      tag: 'bb-light-shafts',
+      attributes: {
+        'bg-colors': '#071a30,#0d2c4c',
+        'shaft-colors': '#73cfff,#a4d7ff,#e7f5ff',
+        'shaft-amount': '28',
+        'shaft-angle': '8',
+        'speed': '0.24'
+      }
+    },
+    'background-skin-aurora-night': {
+      tag: 'bb-silk-waves',
+      attributes: {
+        'bg-colors': '#070b25,#1c1646',
+        'silk-color': '#4d62b4',
+        'swell': '0.14',
+        'sheen': '0.62',
+        'reach': '0.82',
+        'speed': '0.3'
+      }
+    }
+  });
+
   function $(id) { return document.getElementById(id); }
 
   function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
       return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];
     });
+  }
+
+  function backgroundEffectMarkup(itemId, className) {
+    const effect = BACKGROUND_EFFECTS[itemId];
+    if (!effect) return '';
+    const attributes = Object.entries(effect.attributes || {}).map(function (entry) {
+      return entry[0] + '="' + escapeHtml(entry[1]) + '"';
+    }).join(' ');
+    return '<div class="' + escapeHtml(className || '') + '"><' + effect.tag +
+      ' class="ldd-beautiful-background" ' + attributes + '></' + effect.tag + '></div>';
+  }
+
+  function createBackgroundEffectElement(item, className) {
+    const effect = item && BACKGROUND_EFFECTS[item.item_id];
+    if (!effect) return null;
+    const wrapper = document.createElement('div');
+    wrapper.className = className || '';
+    const element = document.createElement(effect.tag);
+    Object.entries(effect.attributes || {}).forEach(function (entry) {
+      element.setAttribute(entry[0], entry[1]);
+    });
+    wrapper.appendChild(element);
+    return wrapper;
   }
 
   const DEFAULT_IMAGE_ADJUSTMENTS = Object.freeze({
@@ -584,7 +721,8 @@
 
   function applyBackgroundSkin(item) {
     const assetUrl = item && item.asset_url ? resolveShopAssetUrl(item.asset_url) : '';
-    if (!assetUrl) {
+    const effect = item && BACKGROUND_EFFECTS[item.item_id];
+    if (!item || item.category !== 'background_skin' || (!assetUrl && !effect)) {
       const existing = $('ldd-site-background-skin-layer');
       if (existing) existing.remove();
       document.body.classList.remove('ldd-background-skin-host');
@@ -597,15 +735,39 @@
     const image = layer.querySelector('img');
     document.body.classList.add('ldd-background-skin-host');
     document.body.setAttribute('data-ldd-background-skin', item.item_id || '');
-    // Reuse the exact equipped/preview asset for the home companion's backdrop.
-    document.body.style.setProperty('--ldd-background-skin-image', 'url(' + JSON.stringify(assetUrl) + ')');
-    if (image && image.getAttribute('src') !== assetUrl) image.setAttribute('src', assetUrl);
+    // Keep the previous photograph as a graceful fallback if the module CDN is unavailable.
+    if (assetUrl) {
+      document.body.style.setProperty('--ldd-background-skin-image', 'url(' + JSON.stringify(assetUrl) + ')');
+      if (image && image.getAttribute('src') !== assetUrl) image.setAttribute('src', assetUrl);
+    } else if (image) {
+      image.removeAttribute('src');
+    }
+
+    let effectHost = layer.querySelector(':scope > .ldd-site-background-skin-effect');
+    if (effect) {
+      if (!effectHost || effectHost.dataset.effectId !== item.item_id) {
+        const replacement = createBackgroundEffectElement(item, 'ldd-site-background-skin-effect');
+        if (replacement) {
+          replacement.dataset.effectId = item.item_id;
+          if (effectHost) effectHost.replaceWith(replacement);
+          else layer.appendChild(replacement);
+          effectHost = replacement;
+        }
+      }
+    } else if (effectHost) {
+      effectHost.remove();
+    }
+
     if (image) {
       image.onerror = function () {
-        layer.remove();
-        document.body.classList.remove('ldd-background-skin-host');
-        document.body.removeAttribute('data-ldd-background-skin');
-        document.body.style.removeProperty('--ldd-background-skin-image');
+        image.remove();
+        // The animated component remains active even when its fallback image fails.
+        if (!effect) {
+          layer.remove();
+          document.body.classList.remove('ldd-background-skin-host');
+          document.body.removeAttribute('data-ldd-background-skin');
+          document.body.style.removeProperty('--ldd-background-skin-image');
+        }
       };
     }
   }
@@ -1117,7 +1279,8 @@
   function renderArt(item) {
     if (item.category === 'background_skin') {
       const media = shopAssetMediaMarkup(item.asset_url, 'ldd-shop-background-art-image', item.name);
-      return '<div class="ldd-shop-background-art">' + (media || '<span>🖼️</span>') + '</div>';
+      const animated = backgroundEffectMarkup(item.item_id, 'ldd-shop-background-effect-preview');
+      return '<div class="ldd-shop-background-art">' + (media || '<span>🖼️</span>') + animated + '</div>';
     }
     if (item.category === 'web_skin') {
       const classes = {
