@@ -103,23 +103,29 @@ test('Displayed Background Skins use real photo WebPs from a pinned GitHub sourc
 
 
 test('Shop assets use current cache versions and Background Skin category styles are present', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261217-background-skins-v5'));
-  assert.ok(index.includes('ldd-shop.js?v=20261217-background-skins-v3'));
+  assert.ok(index.includes('ldd-shop.css?v=20261217-background-effects-v6'));
+  assert.ok(index.includes('ldd-shop.js?v=20261217-background-effects-v4'));
   assert.match(shopCss, /\.ldd-shop-background-art/);
 });
 
 
-test('Background Skin also updates the home owl backdrop and explains light/dark compatibility', () => {
+test('Background Skins use the eight animated components from Niekes and preserve the home owl', () => {
+  const expectedTags = [
+    'bb-star-trail','bb-ambient-ribbon','bb-neon-rails','bb-contour-flow',
+    'bb-liquid-lines','bb-drifting-orbs','bb-light-shafts','bb-silk-waves'
+  ];
+  assert.match(shop, /const BACKGROUND_EFFECTS = Object\.freeze\(/);
+  for (const tag of expectedTags) assert.ok(shop.includes(tag), 'Missing animated background: ' + tag);
+  assert.match(shop, /function createBackgroundEffectElement/);
+  assert.match(shop, /function backgroundEffectMarkup/);
+  assert.match(shop, /ldd-site-background-skin-effect/);
+  assert.match(shop, /ldd-shop-background-effect-preview/);
   assert.match(shop, /--ldd-background-skin-image/);
-  assert.match(shop, /Background Skin tối với Web Skin tối/);
-  assert.match(shop, /Background Skin sáng với Web Skin sáng/);
-  assert.match(shopCss, /\.ldd-shop-background-compat-note/);
-  assert.match(shopCss, /body\.ldd-background-skin-host #tab-trang-chu \.ldd-study-next\.ldd-study-next-with-companion\s*\{/);
-  assert.match(shopCss, /linear-gradient\(90deg,rgba\(7,15,35/);
-  assert.match(shopCss, /var\(--ldd-background-skin-image\)/);
-  assert.match(shopCss, /\.ldd-study-next\.ldd-study-next-with-companion::before\s*\{[^}]*radial-gradient/s);
-  assert.match(shopCss, /\.ldd-study-next\.ldd-study-next-with-companion::after\s*\{[^}]*radial-gradient/s);
-  assert.match(shopCss, /@keyframes lddStudyAuroraDriftA/);
+  assert.match(shop, /data-ldd-background-skin/);
+  assert.match(shopCss, /#ldd-site-background-skin-layer > \.ldd-site-background-skin-effect/);
+  assert.match(shopCss, /body\.ldd-background-skin-host #tab-trang-chu \.ldd-study-next\s*\{/);
+  assert.match(shopCss, /\.ldd-shop-background-effect-preview/);
   assert.match(shopCss, /prefers-reduced-motion:reduce/);
   assert.doesNotMatch(shopCss, /\.ldd-study-next-with-companion \.ldd-study-companion\s*\{/);
 });
+
