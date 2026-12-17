@@ -1635,7 +1635,7 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
 
 /* Mid-size tablet: keep the original top navigation; collapse dashboard into
    comfortable rows before the right-hand column becomes too narrow. */
-@media (min-width: 760px) and (max-width: 1199px) {
+@media (min-width: 760px) and (max-width: 1099px) {
   :root {
     --header-h: 62px;
     --tabbar-h: 0px;
@@ -1880,7 +1880,8 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
 
 /* Tablet navigation has two native layouts:
    760-899px keeps the nav on its own row below the header;
-   900-1199px places it in the header as a horizontally scrollable flex item. */
+   900-1099px places it in the header as a horizontally scrollable flex item;
+   1100px+ switches to the desktop preview sidebar/header layout. */
 @media (min-width: 760px) and (max-width: 899px) {
   :root {
     --tabbar-h: 56px;
@@ -1906,7 +1907,7 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     z-index: 899 !important;
   }
 }
-@media (min-width: 900px) and (max-width: 1199px) {
+@media (min-width: 900px) and (max-width: 1099px) {
   body.ldd-blue-app-theme-active #site-header {
     flex-wrap: nowrap !important;
     min-height: 62px !important;
