@@ -109,11 +109,21 @@ test('All 15 components fill the 16:9 shop preview and fixed site background', (
 });
 
 test('Background Skin artwork has no decorative overlay or dark veil', () => {
-  assert.match(shopCss, /\.ldd-shop-card-art:has\(\.ldd-shop-background-art\)::after\\s*\\{[^}]*content:none;[^}]*display:none;/s);
-  assert.match(shopCss, /\.ldd-shop-background-art\\s*\\{[^}]*background:transparent;[^}]*box-shadow:none;/s);
-  assert.match(shopCss, /\.ldd-shop-background-effect-preview\\s*\\{[^}]*border-radius:inherit;/s);
-  assert.doesNotMatch(shopCss, /#ldd-site-background-skin-layer::after\\s*\\{[^}]*background:/s);
-  assert.doesNotMatch(shopCss, /#ldd-site-background-skin-layer::after\\s*\\{/);
+  const accentOverlayStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-card-art:has(.ldd-shop-background-art)::after');
+  assert.ok(accentOverlayStart >= 0);
+  const accentOverlay = shopCss.slice(accentOverlayStart, shopCss.indexOf('}', accentOverlayStart));
+  assert.ok(accentOverlay.includes('content:none;'));
+  assert.ok(accentOverlay.includes('display:none;'));
+
+  const previewStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-art {');
+  const previewShell = shopCss.slice(previewStart, shopCss.indexOf('}', previewStart));
+  assert.ok(previewShell.includes('background:transparent;'));
+  assert.ok(previewShell.includes('box-shadow:none;'));
+
+  const previewLayerStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-effect-preview {');
+  const previewLayer = shopCss.slice(previewLayerStart, shopCss.indexOf('}', previewLayerStart));
+  assert.ok(previewLayer.includes('border-radius:inherit;'));
+  assert.ok(!shopCss.includes('#ldd-site-background-skin-layer::after'));
 });
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
