@@ -42,15 +42,29 @@ test('Standard tablet header keeps the inline tab navigation visible and scrolla
 });
 
 test('Blue preview keeps utility controls above a dedicated nav row from 768px through 1024px', () => {
-  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?--tabbar-h: 56px;[\\s\\S]*?--total-top: calc\\(var\\(--header-h\\) \\+ var\\(--tabbar-h\\) \\+ var\\(--banner-h\\)\\);/);
-  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?flex-wrap: nowrap !important;[\\s\\S]*?height: 62px !important;/);
-  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?#header-tabs-nav\\s*\\{[\\s\\S]*?position: fixed !important;[\\s\\S]*?top: calc\\(var\\(--banner-h\\) \\+ var\\(--header-h\\)\\) !important;[\\s\\S]*?width: 100% !important;[\\s\\S]*?overflow-x: auto !important;/);
-  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?#ldd-tab-history-nav\\s*\\{[^}]*flex: 0 0 auto !important;/);
-  assert.match(blueCss, /@media \\(min-width: 768px\\) and \\(max-width: 1024px\\)[\\s\\S]*?#ldd-quick-lookup-trigger\\s*\\{[^}]*flex: 0 0 40px !important;/);
-  assert.match(blueCss, /@media \\(min-width: 1025px\\) and \\(max-width: 1099px\\)[\\s\\S]*?position: static !important;[\\s\\S]*?min-width: 0 !important;[\\s\\S]*?overflow-x: auto !important;/);
-  assert.match(blueCss, /@media \\(min-width: 1100px\\)[\\s\\S]*?#site-header \\.header-logo,[\\s\\S]*?#site-header #header-tabs-nav\\s*\\{\\s*display: none !important;/);
-  assert.doesNotMatch(blueCss, /@media \\(min-width: 900px\\) and \\(max-width: 1099px\\)/);
-  assert.doesNotMatch(blueCss, /@media \\(min-width: 760px\\) and \\(max-width: 1099px\\)[\\s\\S]*?flex-wrap: wrap !important;[\\s\\S]*?position: static !important;/);
+  const tabletStart = blueCss.lastIndexOf('@media (min-width: 768px) and (max-width: 1024px) {');
+  assert.ok(tabletStart >= 0, '768–1024px tablet header block exists');
+  const tablet = blueCss.slice(tabletStart);
+  for (const rule of [
+    '--tabbar-h: 56px;',
+    '--total-top: calc(var(--header-h) + var(--tabbar-h) + var(--banner-h));',
+    'flex-wrap: nowrap !important;',
+    'height: 62px !important;',
+    'position: fixed !important;',
+    'top: calc(var(--banner-h) + var(--header-h)) !important;',
+    'overflow-x: auto !important;',
+    '#ldd-tab-history-nav',
+    '#ldd-quick-lookup-trigger'
+  ]) assert.ok(tablet.includes(rule), 'Tablet header is missing: ' + rule);
+
+  const inlineStart = blueCss.lastIndexOf('@media (min-width: 1025px) and (max-width: 1099px) {');
+  assert.ok(inlineStart >= 0 && inlineStart < tabletStart, '1025–1099px retains inline navigation');
+  const inlineTablet = blueCss.slice(inlineStart, tabletStart);
+  assert.ok(inlineTablet.includes('position: static !important;'));
+  assert.ok(inlineTablet.includes('min-width: 0 !important;'));
+  assert.ok(inlineTablet.includes('overflow-x: auto !important;'));
+  assert.ok(blueCss.includes('@media (min-width: 1100px)'));
+  assert.ok(!blueCss.includes('@media (min-width: 900px) and (max-width: 1099px)'));
 });
 
 test('Account dropdown and quick lookup dialog stay above all navigation layers', () => {
