@@ -125,6 +125,14 @@ test('Header account trigger keeps its equipped frame and uses a 35% contrast fi
   }
 });
 
+test('Golden Laurel renders its account frame as a dedicated border overlay without replacing the contrast fill', () => {
+  assert.match(shopCss, /#account-trigger\\.ldd-shop-name-frame-golden-laurel,[\\s\\S]*?border-color:transparent!important;/);
+  assert.match(shopCss, /#account-trigger\\.ldd-shop-name-frame-golden-laurel::before,[\\s\\S]*?mask-composite:exclude;/);
+  assert.match(shopCss, /background:linear-gradient\\(115deg,#fff0b3,#d5a339,#8c641d,#f3d681,#c99a34\\)/);
+  assert.match(shopCss, /#account-trigger\\[class\\*="ldd-shop-name-frame-"\\][\\s\\S]*?background:rgba\\(255,255,255,\\.35\\)!important;/);
+  assert.match(shopCss, /#site-header\\.ldd-shop-nameplate-host #account-trigger\\[class\\*="ldd-shop-name-frame-"\\][\\s\\S]*?background:rgba\\(0,0,0,\\.35\\)!important;/);
+});
+
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
   assert.match(shop, /function addCustomCosmetic\(event\)/);
   assert.match(shop, /shop_admin_add_cosmetic/);
