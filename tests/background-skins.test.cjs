@@ -132,9 +132,28 @@ test('Background Skin overlays follow light and dark Web Skins', () => {
 });
 
 
+test('All Background Skins render at 80 percent opacity', () => {
+  const siteEffectStart = shopCss.indexOf('#ldd-site-background-skin-layer > .ldd-site-background-skin-effect {');
+  const siteEffect = shopCss.slice(siteEffectStart, shopCss.indexOf('}', siteEffectStart));
+  assert.ok(siteEffect.includes('opacity:.8;'));
+
+  const previewStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-effect-preview {');
+  const preview = shopCss.slice(previewStart, shopCss.indexOf('}', previewStart));
+  assert.ok(preview.includes('opacity:.8;'));
+});
+
+test('Background Skin canvas rendering is capped for lower CPU and GPU load', () => {
+  assert.ok(shop.includes('function installBackgroundPerformanceBudget()'));
+  assert.ok(shop.includes('1000 / 30'));
+  assert.ok(shop.includes('Math.min(configuredRatio, 1)'));
+  assert.ok(shop.includes('customElements.whenDefined(tag)'));
+  assert.ok(shop.includes('originalLoop.call(this'));
+  assert.ok(shop.includes('installBackgroundPerformanceBudget();'));
+});
+
 test('Shop cache versions and upstream source documentation stay in sync', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261218-background-theme-overlay-v2'));
-  assert.ok(index.includes('ldd-shop.js?v=20261218-background-theme-colors-v1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261218-background-opacity80-perf-v3'));
+  assert.ok(index.includes('ldd-shop.js?v=20261218-background-30fps-dpr1-v2'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
   assert.match(sources, /15 animated backgrounds/);
