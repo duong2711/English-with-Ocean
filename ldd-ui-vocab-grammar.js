@@ -18,7 +18,10 @@
     function enhanceVocabularyHub() {
         const tab = document.getElementById('tab-tu-vung');
         const grid = document.getElementById('vocab-folder-grid');
-        if (!tab || !grid) return;
+        if (!tab || !grid) {
+            watchVocabularyHub();
+            return;
+        }
 
         tab.classList.add('ldd-vocab-page');
         installVocabularyNavigationGuard(tab, grid);
@@ -26,6 +29,23 @@
         decorateVocabularyCards(grid);
         enhanceMyVocabFilters();
         enhanceSchoolVocabulary();
+    }
+
+    // The vocabulary tab/grid may be inserted after DOMContentLoaded.
+    // Retry only until both stable roots exist, then disconnect to avoid
+    // observing normal vocabulary interactions for the rest of the session.
+    function watchVocabularyHub() {
+        if (!document.body || document.body.dataset.lddVocabHubObserver === '1') return;
+        document.body.dataset.lddVocabHubObserver = '1';
+
+        const observer = new MutationObserver(function () {
+            if (!document.getElementById('tab-tu-vung') ||
+                !document.getElementById('vocab-folder-grid')) return;
+            observer.disconnect();
+            delete document.body.dataset.lddVocabHubObserver;
+            enhanceVocabularyHub();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
     }
 
     const VOCAB_VIEW_IDS = [
@@ -126,8 +146,12 @@
 
     function addVocabularyHero(tab, grid) {
         if (tab.querySelector('.ldd-vocab-hero')) return;
-        const title = Array.from(tab.children).find(function (el) { return el.tagName === 'H2'; });
-        if (!title) return;
+        // Reuse the original tab title when present. Some legacy tab variants
+        // omit it, so provide a visible fallback instead of silently skipping
+        // the entire heading/hero section.
+        const title = Array.from(tab.children).find(function (el) { return el.tagName === 'H2'; }) ||
+            document.createElement('h2');
+        if (!title.parentNode) title.textContent = 'Từ vựng';
 
         const hero = document.createElement('section');
         hero.className = 'ldd-vocab-hero';
