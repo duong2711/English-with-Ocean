@@ -59,8 +59,11 @@
         const finish = $('vocab-race-finish');
         if (finish && currentRoom && currentRoom.status === 'finished') {
             const title = finish.querySelector('h3');
+            const lr = currentRoom.last_result || {};
+            const left = (lr.round_result || lr).type === 'players_left';
             if (title) title.textContent = isHostEnded(currentRoom)
                 ? 'Chủ phòng đã kết thúc trò chơi'
+                : left ? 'Ván kết thúc vì các bạn khác đã thoát'
                 : 'Kết thúc 20 lượt';
         }
     }

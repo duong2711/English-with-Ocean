@@ -238,7 +238,11 @@
         const card = $('vocab-race-folder-card');
         if (!card) return;
         card.addEventListener('click', openPanel);
-        $('vocab-race-back-btn').addEventListener('click', closePanel);
+        $('vocab-race-back-btn').addEventListener('click', () => {
+            if (isMultiPlaying() && !confirm('Thoát trò chơi? Bạn sẽ rời phòng; nếu trong phòng chỉ còn 1 người thì ván kết thúc.')) return;
+            exitGame('button');
+        });
+        registerExit(0);
         $('vocab-race-fullscreen-btn').addEventListener('click', toggleRaceFullscreen);
         document.addEventListener('fullscreenchange', syncRaceFullscreenState);
         document.addEventListener('webkitfullscreenchange', syncRaceFullscreenState);
@@ -419,6 +423,59 @@
         else scheduleLobbySafetyCheck();
     }
 
+    function isSoloRoom(r) {
+        return !!(r && r.questions && r.questions[0] && r.questions[0].play_mode === 'solo');
+    }
+
+    function isMultiPlaying() {
+        return !!(room && me && room.status === 'playing' && !isSoloRoom(room) && myPlayer());
+    }
+
+    // Thoát trò chơi: nhiều người → rời phòng (còn ≥2 người thì ván tiếp tục, còn ≤1 thì kết thúc).
+    // Chơi đơn → chỉ đóng giao diện, tiến độ vẫn nằm trên máy chủ để mở lại là thấy.
+    async function exitGame(reason) {
+        const panel = $('vocab-race-panel');
+        const open = panel && panel.style.display !== 'none';
+        if (isMultiPlaying()) {
+            const id = room.id;
+            try { await raceSb.rpc('vocab_race_leave_play', { p_room:id }); } catch (_) {}
+            if (room && String(room.id) === String(id)) leaveLocalRoom();
+            closePanel();
+            return;
+        }
+        if (open || reason === 'button') closePanel();
+    }
+
+    function registerExit(n) {
+        if (window.LDDGameExit && window.LDDGameExit.register) {
+            window.LDDGameExit.register({
+                id:'race',
+                panelId:'vocab-race-panel',
+                active:() => !!(room && room.status === 'playing'),
+                exit:reason => exitGame(reason),
+                unload:() => {
+                    if (isMultiPlaying()) window.LDDGameExit.beaconRpc('vocab_race_leave_play', { p_room:room.id });
+                }
+            });
+            return;
+        }
+        if (n < 40) setTimeout(() => registerExit(n + 1), 250);
+    }
+
+    let multiWatchTimer = null;
+    function syncMultiWatch() {
+        const want = isMultiPlaying();
+        if (want && !multiWatchTimer) {
+            multiWatchTimer = setInterval(() => {
+                if (!isMultiPlaying() || document.hidden) return;
+                refreshRoom(room.id);
+            }, 4000);
+        } else if (!want && multiWatchTimer) {
+            clearInterval(multiWatchTimer);
+            multiWatchTimer = null;
+        }
+    }
+
     function closePanel() {
         if (raceFullscreenActive()) exitRaceFullscreen();
         $('vocab-race-panel').style.display = 'none';
@@ -451,7 +508,10 @@
             lifecycle_paused_at:r.lifecycle_paused_at || null,
             lifecycle_deadline:r.lifecycle_deadline || null,
             lifecycle_confirm_deadline:r.lifecycle_confirm_deadline || null,
-            lifecycle_reason:r.lifecycle_reason || null
+            lifecycle_reason:r.lifecycle_reason || null,
+            multi:(r.questions && r.questions[0])
+                ? r.questions[0].play_mode !== 'solo'
+                : !!(window.LDDVocabRaceRoomState && window.LDDVocabRaceRoomState.id === r.id && window.LDDVocabRaceRoomState.multi)
         } : null;
         window.LDDVocabRaceRoomState = state;
         document.dispatchEvent(new CustomEvent('ldd:vocab-race-room', { detail:state }));
@@ -1100,6 +1160,7 @@
         roomChannel = playerChannel = null;
         roomReady = playerReady = false;
         pendingJoinNotice = false;
+        if (multiWatchTimer) { clearInterval(multiWatchTimer); multiWatchTimer = null; }
     }
 
     function myPlayer() { return players.find(p => me && String(p.user_id) === String(me.id)) || null; }
@@ -1210,6 +1271,9 @@
             panel.classList.toggle('is-race-playing', room.status === 'playing');
             panel.classList.toggle('is-grammar-mode', /^grammar:/.test(String(room.topic_id || '')));
         }
+        const backBtn = $('vocab-race-back-btn');
+        if (backBtn) backBtn.textContent = room.status === 'playing' ? '🚪 Thoát' : '← Quay lại';
+        syncMultiWatch();
         $('vocab-race-entry').style.display = 'none';
         $('vocab-race-lobby').style.display = room.status === 'lobby' ? 'block' : 'none';
         $('vocab-race-game').style.display = room.status === 'playing' ? 'block' : 'none';

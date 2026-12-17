@@ -275,6 +275,12 @@
             (sameId(state.player1_id, uid) && !isBotLotoId(state.player1_id)) ||
             (sameId(state.player2_id, uid) && !isBotLotoId(state.player2_id))
         ));
+        // Nhiều người thật: người thoát bị loại khỏi ván (xử lý ở máy chủ), không tạm dừng chờ nữa.
+        if (ctx.participant && state && state.status === 'playing') {
+            const ids = [state.admin_id, state.player1_id, state.player2_id].filter(function (id) { return id && !isBotLotoId(id); });
+            const distinct = ids.filter(function (id, i) { return ids.indexOf(id) === i; });
+            if (distinct.length >= 2) ctx.participant = false;
+        }
         if (!ctx.participant) {
             ctx.lastSentVisible = null;
             ctx.lastSentAt = 0;
@@ -289,7 +295,8 @@
         const oldKey = ctx.roomKey;
         ctx.state = state || null;
         ctx.roomKey = state && state.id ? String(state.id) : null;
-        ctx.participant = !!ctx.roomKey;
+        // Phòng nhiều người đang đua: người thoát bị loại khỏi ván, không tạm dừng chờ nữa.
+        ctx.participant = !!ctx.roomKey && !(state && state.multi && state.status === 'playing');
         if (oldKey !== ctx.roomKey) {
             ctx.lastSentVisible = null;
             ctx.lastSentAt = 0;

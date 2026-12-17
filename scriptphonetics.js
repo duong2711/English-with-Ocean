@@ -9859,9 +9859,58 @@ function toggleCompletion(symbolElement) {
             stopLotoBotTimers();
             stopLotoAutoReset();
         }
+        // ---------------- THOÁT TRÒ CHƠI ----------------
+        function lotoHumanIds(s) {
+            const bots = [LOTO_BOT_ADMIN_ID, LOTO_BOT_P1_ID, LOTO_BOT_P2_ID];
+            const ids = [s && s.admin_id, s && s.player1_id, s && s.player2_id].filter(id => id && bots.indexOf(id) < 0);
+            return ids.filter((id, i) => ids.indexOf(id) === i);
+        }
+        function lotoMyRole() {
+            if (!lotoState || !currentUserId) return '';
+            if (lotoState.admin_id === currentUserId) return 'admin';
+            if (lotoState.player1_id === currentUserId) return 'player1';
+            if (lotoState.player2_id === currentUserId) return 'player2';
+            return '';
+        }
+        function lotoPanelOpen() { return lotoPanel.style.display !== 'none' && lotoPanel.style.display !== ''; }
+        function isLotoMultiPlaying() {
+            return !!(lotoState && lotoState.status === 'playing' && lotoMyRole() && lotoHumanIds(lotoState).length >= 2);
+        }
+        function lotoExitRpc() {
+            // Trả về [tên RPC, tham số] cho thao tác rời phòng phù hợp với trạng thái hiện tại.
+            if (!lotoState || !currentUserId) return null;
+            if (isLotoMultiPlaying()) return ['loto_leave_play', { p_user_id: currentUserId }];
+            if (lotoState.status === 'lobby' && lotoMyRole()) return ['loto_release_role', { p_role: lotoMyRole(), p_user_id: currentUserId }];
+            return null;
+        }
+        async function exitLotoGame() {
+            const call = lotoExitRpc();
+            hidePanel();
+            if (!call) return;
+            try { await sb.rpc(call[0], call[1]); } catch (_) {}
+        }
         lotoFolderCard.addEventListener('click', showPanel);
-        lotoBackBtn.addEventListener('click', hidePanel);
+        lotoBackBtn.addEventListener('click', () => {
+            if (isLotoMultiPlaying() && !confirm('Thoát trò chơi? Bạn sẽ rời ván; nếu chỉ còn 1 người thật thì ván kết thúc.')) return;
+            exitLotoGame();
+        });
         logoutBtn.addEventListener('click', hidePanel);
+        (function registerLotoExit(n) {
+            if (window.LDDGameExit && window.LDDGameExit.register) {
+                window.LDDGameExit.register({
+                    id: 'loto',
+                    panelId: 'loto-panel',
+                    active: () => lotoPanelOpen() && !!lotoExitRpc(),
+                    exit: () => exitLotoGame(),
+                    unload: () => {
+                        const call = lotoExitRpc();
+                        if (call) window.LDDGameExit.beaconRpc(call[0], call[1]);
+                    }
+                });
+                return;
+            }
+            if (n < 40) setTimeout(() => registerLotoExit(n + 1), 250);
+        })(0);
 
         async function loadAndSubscribe() {
             rosterLine.textContent = 'Đang tải dữ liệu ván chơi...';
@@ -10351,6 +10400,7 @@ function toggleCompletion(symbolElement) {
             publishLotoState(lotoState);
             // Đang chơi: bàn chơi chiếm cả màn hình để vừa mọi cỡ máy mà không phải cuộn.
             lotoPanel.classList.toggle('is-loto-playing', lotoState.status === 'playing' || lotoState.status === 'finished');
+            lotoBackBtn.textContent = lotoState.status === 'playing' ? '🚪 Thoát' : '← Quay lại';
             const isAdmin = lotoState.admin_id === currentUserId;
             const isP1 = lotoState.player1_id === currentUserId;
             const isP2 = lotoState.player2_id === currentUserId;

@@ -271,3 +271,6 @@ html body #shooter-panel .shooter-word small{font-size:clamp(11px,.8vw + 7px,18p
 html body #shooter-panel.is-shooter-sequential.is-shooter-mobile-playing .shooter-word small{font-size:clamp(13px,2.6dvmin,19px)!important;display:block!important}
 html body #shooter-panel.is-shooter-sequential.is-shooter-mobile-playing .shooter-word b{font-size:clamp(18px,4.6dvmin,34px)!important}
 html body #shooter-panel.is-shooter-mobile-playing:not(.is-shooter-sequential) .shooter-word b{font-size:clamp(14px,2.4dvmin,18px)!important}
+
+/* Đua xe: khi đang đua, nút thoát trò chơi là "Thoát"; ẩn nút thoát toàn màn hình để khỏi nhầm */
+html body .vocab-race-panel.is-race-playing .vocab-race-fullscreen-btn{display:none!important}

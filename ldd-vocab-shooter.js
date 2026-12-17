@@ -102,7 +102,10 @@
    grid.insertAdjacentElement('afterend', panel);
    if(window.LDDGameGrammar)window.LDDGameGrammar.mount('shooter','shooter-topic');
    card.addEventListener('click', openPanel);
-   $('shooter-back').addEventListener('click', () => closePanel(false));
+   $('shooter-back').addEventListener('click', () => {
+     if(isMultiPlaying() && !window.confirm('Thoát trò chơi? Bạn sẽ rời phòng; nếu trong phòng chỉ còn 1 người thì ván kết thúc.'))return;
+     exitGame('button');
+   });
    $('shooter-full').addEventListener('click', toggleFullscreen);
    $('shooter-create').addEventListener('click', createGame);
    $('shooter-join').addEventListener('click', joinGame);
@@ -133,7 +136,7 @@
    document.addEventListener('click',e=>{
      if(!panelOpen || !e.target || !e.target.closest) return;
      const nav = e.target.closest('[data-main-target]');
-     if(nav && nav.getAttribute('data-main-target')!=='tab-giai-tri'){closePanel(false);return;}
+     if(nav && nav.getAttribute('data-main-target')!=='tab-giai-tri'){exitGame('tab');return;}
      const other = e.target.closest('.folder-card');
      if(other && other.id !== 'shooter-folder-card') closePanel(true);
    },true);
@@ -257,10 +260,31 @@
      const saved=localStorage.getItem('ldd-shooter-room-'+me.id);
      if(!room && saved && /^[A-F0-9]{6}$/.test(saved)){
        await enterRoom(saved,true);
+       if(room && room.status==='finished')newGame();
      }else{
        render();if(room) resumeRoom();else info('Tạo phòng hoặc nhập mã phòng để bắt đầu.');
      }
    }catch(e){info(errText(e),'error');render();}
+ }
+ // Thoát trò chơi (nút Thoát, chuyển tab, panel bị ẩn).
+ // Chơi đơn: giữ nguyên phòng + tiến độ trên máy chủ để vào lại chơi tiếp.
+ // Nhiều người đang chơi: rời phòng; máy chủ tiếp tục (còn ≥2 người) hoặc kết thúc ván.
+ function isMultiPlaying(){return !!(room && me && room.status==='playing' && Number(room.capacity)>1);}
+ function exitGame(){
+   const r=room,leaving=isMultiPlaying();
+   let done=Promise.resolve();
+   if(leaving){
+     done=Promise.resolve(sb.rpc('ldd_shooter_leave_play',{p_room:r.id})).then(()=>{},()=>{});
+     newGame();
+   }
+   closePanel(false);
+   return done;
+ }
+ function registerExit(n){
+   if(window.LDDGameExit){
+     window.LDDGameExit.register({id:'shooter',panelId:'shooter-panel',active:isMultiPlaying,exit:exitGame,
+       unload:()=>{if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});}});
+   }else if(n<60)setTimeout(()=>registerExit(n+1),250);
  }
  function closePanel(keepGridHidden){
    panelOpen=false;removeFullscreen();
@@ -407,7 +431,21 @@
   }
   function startShotSync(){
    if(shotSyncTimer || !room || Number(room.capacity)===1)return;
-   shotSyncTimer=setInterval(checkShots,3000);
+   shotSyncTimer=setInterval(()=>{checkShots();if(room&&room.status==='playing'&&activePanel()){refreshPlayers();checkRoomEnd();}},3000);
+  }
+  // Có người thoát: máy chủ có thể kết thúc ván hoặc đổi chủ phòng. Hỏi lại trạng thái phòng (rất nhẹ).
+  async function checkRoomEnd(){
+   if(!room || !sb)return;
+   const id=room.id;
+   try{
+     const {data,error}=await sb.from('ldd_shooter_rooms').select('id,status,host_user_id,finished_at').eq('id',id).maybeSingle();
+     if(error || !data || !room || room.id!==id)return;
+     if(data.status!==room.status || data.host_user_id!==room.host_user_id){
+       room=mergeRoom(Object.assign({},room,data));
+       render();
+       if(room.status==='finished'){stopFrame();refreshSnapshot();}
+     }
+   }catch(_){}
   }
   function announceShot(){
    if(!channel || !room)return;
@@ -521,6 +559,8 @@
    $('shooter-finish').hidden=mode!=='finished';
    if(mode==='finished')startAutoReturn();else stopAutoReturn();
    syncMobileLayout();
+   const backBtn=$('shooter-back');
+   if(backBtn)backBtn.textContent=mode==='playing'?'🚪 Thoát':'← Quay lại';
    if(!room)return;
    if(mode==='lobby'){
      $('shooter-room-code').textContent=room.code;
@@ -563,6 +603,10 @@
      (me && p.user_id===me.id?' (Bạn)':'')+'</span><strong>'+String(scores.get(p.user_id)||0)+
      ' '+(isGrammarRoom()?'câu':'từ')+' · +'+String(scores.get(p.user_id)||0)+' điểm</strong></div>').join('')+
      '<p>Toàn phòng bắn trúng '+shots.size+'/30 '+(isGrammarRoom()?'câu':'từ')+'. '+(isSequentialRoom()?'Mỗi lần mở một thử thách sau khi người chơi bắn đúng.':'Câu/từ rơi xuống chưa kịp gõ không có điểm.')+'</p>';
+   const early=shots.size<30 && Number(room.capacity)>1;
+   const heading=document.querySelector('#shooter-finish h3');
+   if(heading)heading.textContent=early?'VÁN CHƠI KẾT THÚC':'HOÀN THÀNH 30 THỬ THÁCH!';
+   if(early)$('shooter-results').insertAdjacentHTML('beforeend','<p><b>Ván kết thúc sớm vì các bạn khác đã thoát khỏi phòng.</b></p>');
    $('shooter-feedback').textContent='';
    info('Ván chơi hoàn thành. Điểm đã được cộng ngay khi mỗi từ được xác nhận.','success');
  }
@@ -880,6 +924,7 @@
  }
  function boot(){
    addUI();
+   registerExit(0);
    // No backend requests or Realtime subscriptions until the student opens this game.
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});

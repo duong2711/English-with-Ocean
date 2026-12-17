@@ -81,7 +81,11 @@ function boot(){
  grid.insertAdjacentElement('afterend',view);
  if(window.LDDGameGrammar)window.LDDGameGrammar.mount('cloud','ldd-cloud-topic');
  card.addEventListener('click',openPanel);
- $('ldd-cloud-back').addEventListener('click',()=>closePanel(false));
+ registerExit(0);
+ $('ldd-cloud-back').addEventListener('click',()=>{
+  if(isMultiPlaying()&&!window.confirm('Thoát trò chơi? Bạn sẽ rời phòng; nếu trong phòng chỉ còn 1 người thì ván kết thúc.'))return;
+  exitGame(false);
+ });
  $('ldd-cloud-create').addEventListener('click',createRoom);
  $('ldd-cloud-join').addEventListener('click',joinRoom);
  $('ldd-cloud-code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6);});
@@ -95,9 +99,9 @@ function boot(){
  window.addEventListener('online',()=>{if(opened&&room)resume();});
  document.addEventListener('click',e=>{
   if(!opened||!e.target.closest)return;
-  const nav=e.target.closest('[data-main-target]');if(nav&&nav.dataset.mainTarget!=='tab-giai-tri')closePanel(false);
-  if(e.target.closest('#ldd-ent-games-back'))closePanel(false);
-  const other=e.target.closest('.folder-card');if(other&&other.id!=='ldd-cloud-card')closePanel(!!other.closest('#entertainment-games-grid'));
+  const nav=e.target.closest('[data-main-target]');if(nav&&nav.dataset.mainTarget!=='tab-giai-tri')exitGame(false);
+  if(e.target.closest('#ldd-ent-games-back'))exitGame(false);
+  const other=e.target.closest('.folder-card');if(other&&other.id!=='ldd-cloud-card')exitGame(!!other.closest('#entertainment-games-grid'));
  },true);
 }
 function stopLive(){
@@ -105,6 +109,26 @@ function stopLive(){
  clearTimeout(revealTimer);revealTimer=0;revealUntil=0;revealedRound=-1;
  updateNextCountdown();
  if(channel&&sb){sb.removeChannel(channel);channel=null;}
+}
+// Thoát trò chơi (nút Thoát, chuyển tab, panel bị ẩn).
+// Chơi đơn: giữ phòng + tiến độ trên máy chủ để vào lại chơi tiếp.
+// Nhiều người đang chơi: rời phòng; máy chủ tiếp tục (còn ≥2 người) hoặc kết thúc ván.
+function isMultiPlaying(){return !!(room&&me&&room.status==='playing'&&Number(room.capacity)>1);}
+function exitGame(keepHidden){
+ const r=room,leaving=isMultiPlaying();
+ let done=Promise.resolve();
+ if(leaving){
+  done=Promise.resolve(client().rpc('ldd_shooter_leave_play',{p_room:r.id})).then(()=>{},()=>{});
+  resetRoom();
+ }
+ closePanel(!!keepHidden);
+ return done;
+}
+function registerExit(n){
+ if(window.LDDGameExit){
+  window.LDDGameExit.register({id:'cloud',panelId:'ldd-cloud-panel',active:isMultiPlaying,exit:()=>exitGame(false),
+   unload:()=>{if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});}});
+ }else if(n<60)setTimeout(()=>registerExit(n+1),250);
 }
 function closePanel(keepHidden){
  opened=false;stopLive();$('ldd-cloud-panel').hidden=true;
@@ -119,6 +143,7 @@ async function openPanel(){
    const old=localStorage.getItem(storeKey());
    if(old&&/^[A-F0-9]{6}$/.test(old)){try{await attachCode(old);}catch(_){localStorage.removeItem(storeKey());}}
   }
+  if(room&&room.status==='finished')resetRoom();
   if(room)await resume();else{render();notify('Chọn nội dung để tạo phòng hoặc nhập mã tham gia.');}
  }catch(e){notify(translateErr(e),'error');}
 }
@@ -164,9 +189,9 @@ async function checkRound(){
  if(!room||!sb||roundChecking||!opened||document.hidden||!twoMisses(room))return;
  roundChecking=true;const id=room.id;lastRoundCheck=Date.now();
  try{
-  const {data,error}=await sb.from('ldd_shooter_rooms').select('id,status,cloud_round_index').eq('id',id).maybeSingle();
+  const {data,error}=await sb.from('ldd_shooter_rooms').select('id,status,cloud_round_index,host_user_id').eq('id',id).maybeSingle();
   if(error||!data||!room||room.id!==id)return;
-  if(data.status!==room.status||Number(data.cloud_round_index)>nextIndex()){applyRoom(data);await snapshot();}
+  if(data.status!==room.status||data.host_user_id!==room.host_user_id||Number(data.cloud_round_index)>nextIndex()){applyRoom(data);await snapshot();}
  }catch(_){}
  finally{roundChecking=false;}
 }
@@ -309,6 +334,7 @@ function render(){
  $('ldd-cloud-finished').hidden=!room||room.status!=='finished';
  if(room&&room.status==='finished')startAutoReturn();else stopAutoReturn();
  $('ldd-cloud-panel').classList.toggle('is-cloud-playing',!!room&&room.status==='playing');
+ const backBtn=$('ldd-cloud-back');if(backBtn)backBtn.textContent=room&&room.status==='playing'?'🚪 Thoát':'← Trò chơi';
  if(!room)return;
  if(room.status==='lobby')renderLobby();
  if(room.status==='playing')renderPlaying();
@@ -492,12 +518,15 @@ function applyShot(s){
 }
 function renderFinished(){
  const m=scoreMap(),out=$('ldd-cloud-results');out.replaceChildren();
+ const early=Number(room.capacity)>1&&nextIndex()<30,head=document.querySelector('#ldd-cloud-finished h3');
+ if(head)head.textContent=early?'VÁN CHƠI KẾT THÚC':'HOÀN THÀNH 30 CÂU!';
  players.slice().sort((a,b)=>(m.get(b.user_id)||0)-(m.get(a.user_id)||0)).forEach((p,i)=>{
   const div=document.createElement('div');div.className='ldd-cloud-result';
   const name=document.createElement('span');name.textContent=(['🥇','🥈','🥉','🏅'][i]||'🏅')+' '+(p.display_name||'Học viên');
   const score=document.createElement('strong');score.textContent=(m.get(p.user_id)||0)+' điểm';
   div.append(name,score);out.appendChild(div);
  });
+ if(early){const note=document.createElement('p');note.innerHTML='<b>Ván kết thúc sớm vì các bạn khác đã thoát khỏi phòng.</b>';out.appendChild(note);}
 }
 async function leaveRoom(){
  if(!room)return;const old=room;resetRoom();
