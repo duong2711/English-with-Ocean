@@ -152,7 +152,7 @@ test('Background Skin canvas rendering is capped for lower CPU and GPU load', ()
 });
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261218-search-bar1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261218-search-no-border1'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
