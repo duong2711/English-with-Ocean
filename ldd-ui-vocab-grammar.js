@@ -156,11 +156,6 @@
         const hero = document.createElement('section');
         hero.className = 'ldd-vocab-hero';
 
-        const icon = document.createElement('div');
-        icon.className = 'ldd-vocab-hero-icon';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = 'Aa';
-
         const copy = document.createElement('div');
         copy.className = 'ldd-vocab-hero-copy';
 
@@ -178,7 +173,6 @@
         // My vocabulary is an important study destination, not a hidden link.
         // Leave #myvocab-folder-card in the grid so its badge/count and
         // original click handler stay visible and usable.
-        hero.appendChild(icon);
         hero.appendChild(copy);
         grid.parentNode.insertBefore(hero, grid);
     }
