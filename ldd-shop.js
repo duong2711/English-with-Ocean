@@ -1850,6 +1850,7 @@
       });
       delete state.equipped[item.slot_key];
       state.previewSkin = null;
+      state.previewBackground = null;
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
       document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
@@ -2015,7 +2016,7 @@
     document.addEventListener('click', function (event) {
       const trigger = event.target.closest('.main-tab-btn[data-main-target="' + TAB_ID + '"]');
       if (trigger) {
-        if (state.previewSkin) exitPreview();
+        if (state.previewSkin || state.previewBackground) exitPreview();
         refresh(false);
       }
     });
