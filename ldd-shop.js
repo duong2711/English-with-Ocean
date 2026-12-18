@@ -995,6 +995,109 @@
     applyCompanion(equippedItem('companion'));
   }
 
+  // Hiệu ứng xác nhận trang bị: chạy một lần sau khi RPC thành công,
+  // không chạy khi tải trang, đồng bộ cosmetics hoặc xem thử.
+  const equipFeedbackTimers = new WeakMap();
+
+  function playEquipFeedback(item) {
+    if (!item || !document.body) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const slot = String(item.slot_key || '').toLowerCase();
+    const category = String(item.category || '').toLowerCase();
+    const kind = [slot, category].find(function (value) {
+      return [
+        'animated_avatar', 'avatar_decoration', 'name_frame',
+        'nameplate', 'web_skin', 'background_skin', 'companion'
+      ].includes(value);
+    });
+    if (!kind) return;
+
+    function animate(node, className) {
+      if (!node || !node.classList) return;
+      const previous = equipFeedbackTimers.get(node);
+      if (previous) {
+        window.clearTimeout(previous.timer);
+        node.classList.remove(previous.className);
+      }
+      node.classList.remove(className);
+      // Reflow only this small target so a repeated equip restarts the feedback.
+      void node.offsetWidth;
+      node.classList.add(className);
+      const timer = window.setTimeout(function () {
+        node.classList.remove(className);
+        equipFeedbackTimers.delete(node);
+      }, 950);
+      equipFeedbackTimers.set(node, { timer: timer, className: className });
+    }
+
+    const avatarNodes = [
+      $('account-avatar-img') && $('account-avatar-img').parentElement,
+      $('account-avatar-img-menu') && $('account-avatar-img-menu').parentElement,
+      $('profile-avatar-img') && $('profile-avatar-img').parentElement
+    ].filter(Boolean);
+
+    if (kind === 'animated_avatar') {
+      avatarNodes.forEach(function (node) {
+        animate(node, 'ldd-shop-equip-avatar');
+      });
+      return;
+    }
+
+    if (kind === 'avatar_decoration') {
+      avatarNodes.forEach(function (node) {
+        const frame = node.parentElement && node.parentElement.classList.contains('ldd-shop-avatar-decoration-host')
+          ? node.parentElement : node;
+        animate(frame, 'ldd-shop-equip-decoration');
+      });
+      return;
+    }
+
+    if (kind === 'name_frame') {
+      [
+        $('account-trigger'),
+        $('account-burger'),
+        document.querySelector('#account-menu .account-menu-identity')
+      ].filter(Boolean).forEach(function (node) {
+        animate(node, 'ldd-shop-equip-name-frame');
+      });
+      return;
+    }
+
+    if (kind === 'nameplate') {
+      [
+        document.querySelector('#site-header > .ldd-shop-nameplate-bg'),
+        document.querySelector('#account-menu .account-menu-identity > .ldd-shop-nameplate-bg')
+      ].filter(Boolean).forEach(function (node) {
+        animate(node, 'ldd-shop-equip-nameplate');
+      });
+      return;
+    }
+
+    if (kind === 'background_skin') {
+      const layer = $('ldd-site-background-skin-layer');
+      const effect = layer && layer.querySelector(':scope > .ldd-site-background-skin-effect');
+      animate(effect || layer, 'ldd-shop-equip-background');
+      return;
+    }
+
+    if (kind === 'web_skin') {
+      [
+        $('site-header'),
+        document.querySelector('#inside > .main-tab-content.active')
+      ].filter(Boolean).forEach(function (node) {
+        animate(node, 'ldd-shop-equip-theme');
+      });
+      return;
+    }
+
+    if (kind === 'companion') {
+      document.querySelectorAll('.ldd-study-companion').forEach(function (node) {
+        animate(node, 'ldd-shop-equip-companion');
+      });
+    }
+  }
+
   // Bạn đồng hành (Mèo/Ếch/Sói) thay con cú ở trang chủ khi được trang bị.
   function applyCompanion(item) {
     const api = window.LDDCompanions;
@@ -2075,6 +2178,7 @@
       // reload the updated image_adjustments instead of using the 20s cache.
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
+      playEquipFeedback(item);
       document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       render();
       notify('Đã lưu khung crop và thông số ảnh/GIF của "' + item.name + '".');
