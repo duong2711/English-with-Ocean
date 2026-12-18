@@ -198,3 +198,14 @@ test('equipping purchased cosmetics plays lightweight one-shot feedback without 
   assert.match(shop.slice(equipStart, previewStart), /playEquipFeedback\(item\)/);
   assert.doesNotMatch(shop.slice(pageSyncStart, shop.indexOf('function applyCompanion(', pageSyncStart)), /playEquipFeedback/);
 });
+
+
+test('equip feedback executes only in the successful equip handler', () => {
+  const equipStart = shop.indexOf('async function equip(');
+  const unequipStart = shop.indexOf('async function unequip(', equipStart);
+  const previewStart = shop.indexOf('function previewSkin(', unequipStart);
+  assert.ok(equipStart >= 0 && unequipStart > equipStart && previewStart > unequipStart);
+  assert.match(shop.slice(equipStart, unequipStart), /applyEquipped\(\);[\s\S]*?playEquipFeedback\(item\);/);
+  assert.doesNotMatch(shop.slice(unequipStart, previewStart), /playEquipFeedback/);
+  assert.equal((shop.match(/^\s*playEquipFeedback\(item\);\s*$/gm) || []).length, 1);
+});
