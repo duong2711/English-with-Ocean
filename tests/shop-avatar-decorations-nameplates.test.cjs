@@ -175,3 +175,26 @@ test('Homepage loads the updated shop JavaScript and CSS cache versions', () => 
   assert.ok(index.includes('ldd-shop.css?v=20261218-search-no-border1'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
 });
+
+
+test('equipping purchased cosmetics plays lightweight one-shot feedback without affecting preview or page-load sync', () => {
+  assert.match(shop, /function playEquipFeedback\(item\)/);
+  assert.match(shop, /playEquipFeedback\(item\);[\s\S]*?ldd:shop-cosmetics-changed/);
+  for (const cls of [
+    'ldd-shop-equip-avatar',
+    'ldd-shop-equip-decoration',
+    'ldd-shop-equip-name-frame',
+    'ldd-shop-equip-nameplate',
+    'ldd-shop-equip-background',
+    'ldd-shop-equip-theme',
+    'ldd-shop-equip-companion'
+  ]) assert.ok(shopCss.includes(cls), 'Missing feedback style: ' + cls);
+  assert.match(shop, /prefers-reduced-motion: reduce/);
+  assert.match(shopCss, /@media \(prefers-reduced-motion: reduce\)/);
+  const equipStart = shop.indexOf('async function equip(');
+  const previewStart = shop.indexOf('function previewSkin(');
+  const pageSyncStart = shop.indexOf('function applyEquipped(');
+  assert.ok(equipStart >= 0 && previewStart > equipStart && pageSyncStart >= 0);
+  assert.match(shop.slice(equipStart, previewStart), /playEquipFeedback\(item\)/);
+  assert.doesNotMatch(shop.slice(pageSyncStart, shop.indexOf('function applyCompanion(', pageSyncStart)), /playEquipFeedback/);
+});
