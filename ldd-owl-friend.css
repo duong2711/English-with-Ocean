@@ -40,3 +40,6 @@
     #tab-trang-chu .ldd-companion-owl.is-asleep .ldd-owl-tail { animation: none; }
 }
 @keyframes lddCompanionTail { 0%,70%,100% { transform: rotate(0deg); } 78% { transform: rotate(9deg); } 86% { transform: rotate(-7deg); } 94% { transform: rotate(5deg); } }
+
+/* Hoàn thành cả ngày (mốc 4): Mèo/Ếch/Sói nhắm mắt cười thay vì mắt tròn kèm dấu ^ (trông như đeo kính). */
+#tab-trang-chu .ldd-study-companion[data-milestone="4"] .ldd-companion-owl[data-companion] .ldd-owl-eyewhite { display: none; }

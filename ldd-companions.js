@@ -73,18 +73,21 @@
         var out = '<g class="ldd-owl-eye-opening">';
         cfg.xs.forEach(function (x, i) {
             out += '<g class="ldd-owl-eyes ldd-owl-eye-aperture">' +
-                '<circle cx="' + x + '" cy="' + cfg.cy + '" r="' + cfg.r + '" fill="#fffaf0"' + (cfg.rim ? ' stroke="' + cfg.rim + '" stroke-width="2"' : '') + '/>' +
+                '<circle class="ldd-owl-eyewhite" cx="' + x + '" cy="' + cfg.cy + '" r="' + cfg.r + '" fill="#fffaf0"' + (cfg.rim ? ' stroke="' + cfg.rim + '" stroke-width="2"' : '') + '/>' +
                 '<g class="ldd-owl-pupils">' + cfg.pupil(x + (i ? -2 : 2), cfg.cy) + '</g>' +
-                (cfg.preview ? '' : '<g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round">' +
-                '<path d="M' + (x - 6) + ' ' + (cfg.cy + 1) + 'q6-10 12 0"/></g>') + '</g>';
+                (cfg.preview ? '' : '<g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="4.2" stroke-linecap="round">' +
+                '<path d="M' + (x - 8) + ' ' + (cfg.cy + 3) + 'q8-13 16 0"/></g>') + '</g>';
         });
         return out + '</g>';
     }
 
     // Tay vẫy (hiện ở mốc 1/3/4) — dùng chung tên lớp .ldd-owl-wing.
-    function paw(fill, stroke, pad) {
-        return '<path class="ldd-owl-wing" d="M99 62Q124 62 119 36Q116 27 110 37L99 50" fill="' + fill + '" stroke="' + stroke +
-            '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    function paw(fill, stroke, tipX) {
+        var x = tipX || 121;
+        var d = 'M97 97Q' + x + ' 99 ' + x + ' 72';
+        return '<g class="ldd-owl-wing"><path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="14" stroke-linecap="round"/>' +
+            '<path d="' + d + '" fill="none" stroke="' + fill + '" stroke-width="8.4" stroke-linecap="round"/>' +
+            '<circle cx="' + x + '" cy="70" r="2.2" fill="#fff" opacity=".55"/></g>';
     }
 
     // ---------- MÈO ----------
@@ -135,7 +138,7 @@
             '<circle cx="63.5" cy="58" r="1.6" fill="' + O + '"/><circle cx="72.5" cy="58" r="1.6" fill="' + O + '"/>' +
             '<path d="M42 66Q68 90 94 66" fill="none" stroke="' + O + '" stroke-width="3.2" stroke-linecap="round"/><path d="M42 66l-3-2M94 66l3-2" stroke="' + O + '" stroke-width="2.6" stroke-linecap="round"/>' +
             '<ellipse class="ldd-owl-puff" cx="68" cy="80" rx="13" ry="8" fill="#ffc2cf" opacity="0"/>' +
-            (p ? '' : BOOK.replace('#b792ff', '#ffd47b') + paw(G, O) + PENCIL) + '</g>';
+            (p ? '' : BOOK.replace('#b792ff', '#ffd47b') + paw(G, O, 125) + PENCIL) + '</g>';
     }
 
     // ---------- SÓI ----------
