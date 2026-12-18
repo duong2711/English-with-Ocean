@@ -75,8 +75,8 @@
             out += '<g class="ldd-owl-eyes ldd-owl-eye-aperture">' +
                 '<circle cx="' + x + '" cy="' + cfg.cy + '" r="' + cfg.r + '" fill="#fffaf0"' + (cfg.rim ? ' stroke="' + cfg.rim + '" stroke-width="2"' : '') + '/>' +
                 '<g class="ldd-owl-pupils">' + cfg.pupil(x + (i ? -2 : 2), cfg.cy) + '</g>' +
-                '<g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round">' +
-                '<path d="M' + (x - 6) + ' ' + (cfg.cy + 1) + 'q6-10 12 0"/></g></g>';
+                (cfg.preview ? '' : '<g class="ldd-owl-happy" fill="none" stroke="#19365a" stroke-width="3.5" stroke-linecap="round">' +
+                '<path d="M' + (x - 6) + ' ' + (cfg.cy + 1) + 'q6-10 12 0"/></g>') + '</g>';
         });
         return out + '</g>';
     }
@@ -89,66 +89,82 @@
 
     // ---------- MÈO ----------
     function cat(p) {
-        var O = '#6b3a1a';
-        var body = '<g class="ldd-owl-body">' +
-            '<g class="ldd-owl-tail"><path d="M96 96C124 102 130 78 121 64" fill="none" stroke="' + O + '" stroke-width="13" stroke-linecap="round"/>' +
-            '<path d="M96 96C124 102 130 78 121 64" fill="none" stroke="#f0a35a" stroke-width="7.5" stroke-linecap="round"/></g>' +
-            '<path d="M33 36 29 5 57 23ZM103 36 107 5 79 23Z" fill="#f2a65a" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
-            '<path class="ldd-owl-ear" d="M36 28 35 14 48 23ZM100 28 101 14 88 23Z" fill="#ff9fb2"/>' +
-            '<ellipse cx="68" cy="65" rx="39" ry="42" fill="#f4b266" stroke="' + O + '" stroke-width="3"/>' +
-            '<path d="M68 24v10M58 26l2 8M78 26l-2 8" stroke="#c9742f" stroke-width="3.5" stroke-linecap="round" fill="none"/>' +
-            '<ellipse cx="68" cy="80" rx="25" ry="24" fill="#fff1dc"/>' +
-            eyes({ xs: [52, 84], cy: 49, r: 15, pupil: function (cx, cy) {
-                return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="9" ry="10" fill="#5bbd74"/><ellipse cx="' + cx + '" cy="' + cy +
-                    '" rx="3" ry="7" fill="#19365a"/><circle cx="' + (cx + 2.5) + '" cy="' + (cy - 3) + '" r="2" fill="#fff"/>'; } }) +
-            '<path d="M63 61h10l-5 5z" fill="#ff8fa3" stroke="' + O + '" stroke-width="1.5" stroke-linejoin="round"/>' +
-            '<path d="M68 66v3M68 69q-5 5-10 1M68 69q5 5 10 1" fill="none" stroke="' + O + '" stroke-width="2" stroke-linecap="round"/>' +
-            '<path d="M30 62 47 65M29 71 46 70M106 62 89 65M107 71 90 70" stroke="' + O + '" stroke-width="1.6" stroke-linecap="round"/>' +
-            '<path d="M47 86Q68 97 89 86" fill="none" stroke="#e4504d" stroke-width="5" stroke-linecap="round"/><circle cx="68" cy="94" r="4.2" fill="#ffd54a" stroke="#a9781a" stroke-width="1.4"/>' +
-            '<ellipse cx="51" cy="103" rx="11" ry="5.5" fill="#fff1dc" stroke="' + O + '" stroke-width="2"/><ellipse cx="85" cy="103" rx="11" ry="5.5" fill="#fff1dc" stroke="' + O + '" stroke-width="2"/>' +
-            (p ? '' : BOOK + paw('#f4b266', O) + PENCIL) + '</g>';
-        return body;
+        var O = '#7a3f1d', F = '#f7b267', L = '#fff1dc';
+        return '<g class="ldd-owl-body">' +
+            '<g class="ldd-owl-tail"><path d="M92 98C126 104 134 76 120 62" fill="none" stroke="' + O + '" stroke-width="14" stroke-linecap="round"/>' +
+            '<path d="M92 98C126 104 134 76 120 62" fill="none" stroke="' + F + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<path d="M123 70 117 60" stroke="#c9742f" stroke-width="8.5" stroke-linecap="round"/></g>' +
+            '<ellipse cx="68" cy="89" rx="31" ry="21" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<ellipse cx="68" cy="93" rx="19" ry="14" fill="' + L + '"/>' +
+            '<ellipse cx="50" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/><ellipse cx="86" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/>' +
+            '<path d="M44 106v-3M50 106v-3M56 106v-3M80 106v-3M86 106v-3M92 106v-3" stroke="' + O + '" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<path d="M27 46C21 22 23 6 30 6C41 7 53 15 60 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M109 46C115 22 113 6 106 6C95 7 83 15 76 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path class="ldd-owl-ear" d="M33 37C31 23 32 15 35 14C41 15 47 19 52 24ZM103 37C105 23 104 15 101 14C95 15 89 19 84 24Z" fill="#ff9fb2"/>' +
+            '<ellipse cx="68" cy="52" rx="44" ry="37" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<path d="M68 17v11M57 19l3 9M79 19l-3 9" stroke="#c9742f" stroke-width="3.6" stroke-linecap="round" fill="none"/>' +
+            '<path d="M25 52 33 53M26 62 34 60M111 52 103 53M110 62 102 60" stroke="#c9742f" stroke-width="3.2" stroke-linecap="round"/>' +
+            '<ellipse cx="57" cy="68" rx="14" ry="10" fill="' + L + '"/><ellipse cx="79" cy="68" rx="14" ry="10" fill="' + L + '"/>' +
+            '<ellipse cx="45" cy="28" rx="11" ry="4.5" fill="#fff" opacity=".28" transform="rotate(-24 45 28)"/>' +
+            '<circle cx="35" cy="63" r="6" fill="#ff8aa0" opacity=".5"/><circle cx="101" cy="63" r="6" fill="#ff8aa0" opacity=".5"/>' +
+            eyes({ preview: p, xs: [50, 86], cy: 48, r: 13.5, rim: O, pupil: function (cx, cy) {
+                return '<circle cx="' + cx + '" cy="' + cy + '" r="10" fill="#4fc27d"/><circle cx="' + cx + '" cy="' + cy + '" r="10" fill="none" stroke="#2c8a56" stroke-width="1.6"/>' +
+                    '<ellipse cx="' + cx + '" cy="' + cy + '" rx="3.6" ry="8" fill="#17304a"/><circle cx="' + (cx + 3.4) + '" cy="' + (cy - 4) + '" r="2.8" fill="#fff"/><circle cx="' + (cx - 3) + '" cy="' + (cy + 4) + '" r="1.4" fill="#fff"/>'; } }) +
+            '<path d="M63.5 60h9l-4.5 5.2z" fill="#ff7f9b" stroke="' + O + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+            '<path d="M68 65.5v3M68 68.5q-5 5-10.5 1.2M68 68.5q5 5 10.5 1.2" fill="none" stroke="' + O + '" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="M22 66 40 68M23 74 40 72M114 66 96 68M113 74 96 72" stroke="' + O + '" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>' +
+            '<path d="M47 82Q68 94 89 82" fill="none" stroke="#e4504d" stroke-width="5.5" stroke-linecap="round"/><circle cx="68" cy="91" r="4.6" fill="#ffd54a" stroke="#a9781a" stroke-width="1.5"/><path d="M66 91h4" stroke="#a9781a" stroke-width="1.2"/>' +
+            (p ? '' : BOOK + paw(F, O) + PENCIL) + '</g>';
     }
 
     // ---------- ẾCH ----------
     function frog(p) {
-        var O = '#2a6b3a';
+        var O = '#1f6a3a', G = '#72d36c', D = '#4cb256';
         return '<g class="ldd-owl-body">' +
-            '<circle cx="46" cy="36" r="19" fill="#6fcf6f" stroke="' + O + '" stroke-width="3"/><circle cx="90" cy="36" r="19" fill="#6fcf6f" stroke="' + O + '" stroke-width="3"/>' +
-            '<ellipse cx="68" cy="71" rx="44" ry="35" fill="#6fcf6f" stroke="' + O + '" stroke-width="3"/>' +
-            '<circle cx="46" cy="36" r="17" fill="#6fcf6f"/><circle cx="90" cy="36" r="17" fill="#6fcf6f"/>' +
-            '<circle cx="27" cy="62" r="3.5" fill="#4fae58"/><circle cx="109" cy="62" r="3.5" fill="#4fae58"/><circle cx="68" cy="26" r="0" fill="#4fae58"/>' +
-            '<ellipse cx="68" cy="88" rx="27" ry="17" fill="#e8ffd0"/>' +
-            eyes({ xs: [46, 90], cy: 36, r: 14, rim: O, pupil: function (cx, cy) {
-                return '<circle cx="' + cx + '" cy="' + cy + '" r="7.5" fill="#19365a"/><circle cx="' + (cx + 2.5) + '" cy="' + (cy - 3) + '" r="2.4" fill="#fff"/>'; } }) +
-            '<circle cx="34" cy="68" r="5.5" fill="#ffb8a8" opacity=".9"/><circle cx="102" cy="68" r="5.5" fill="#ffb8a8" opacity=".9"/>' +
-            '<circle cx="63" cy="57" r="1.5" fill="' + O + '"/><circle cx="73" cy="57" r="1.5" fill="' + O + '"/>' +
-            '<path d="M45 66Q68 86 91 66" fill="none" stroke="' + O + '" stroke-width="3" stroke-linecap="round"/>' +
-            '<ellipse class="ldd-owl-puff" cx="68" cy="84" rx="13" ry="8" fill="#ffd1dc" opacity=".0"/>' +
-            '<path d="M30 102q-8 7 2 8h16q5-8-8-9zM106 102q8 7-2 8H88q-5-8 8-9z" fill="#6fcf6f" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>' +
-            (p ? '' : BOOK.replace('#b792ff', '#ffd47b') + paw('#6fcf6f', O) + PENCIL) + '</g>';
+            '<path d="M24 98q-9 7 3 11h18q4-9-9-12zM112 98q9 7-3 11H91q-4-9 9-12z" fill="' + G + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M30 105v3M36 106v3M42 106v3M106 105v3M100 106v3M94 106v3" stroke="' + O + '" stroke-width="1.4" stroke-linecap="round"/>' +
+            '<circle cx="45" cy="34" r="20" fill="' + G + '" stroke="' + O + '" stroke-width="3"/><circle cx="91" cy="34" r="20" fill="' + G + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<ellipse cx="68" cy="70" rx="46" ry="35" fill="' + G + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<circle cx="45" cy="34" r="18.2" fill="' + G + '"/><circle cx="91" cy="34" r="18.2" fill="' + G + '"/>' +
+            '<circle cx="64" cy="46" r="3.4" fill="' + D + '"/><circle cx="74" cy="43" r="2.6" fill="' + D + '"/><circle cx="68" cy="52" r="2" fill="' + D + '"/><circle cx="26" cy="64" r="4.2" fill="' + D + '"/><circle cx="110" cy="64" r="4.2" fill="' + D + '"/><circle cx="31" cy="76" r="2.6" fill="' + D + '"/><circle cx="105" cy="76" r="2.6" fill="' + D + '"/>' +
+            '<ellipse cx="68" cy="86" rx="29" ry="19" fill="#eaffd2"/><path d="M52 90q16 6 32 0M55 96q13 4 26 0" fill="none" stroke="#b8e49a" stroke-width="2" stroke-linecap="round"/>' +
+            '<ellipse cx="38" cy="22" rx="9" ry="4" fill="#fff" opacity=".35" transform="rotate(-25 38 22)"/>' +
+            eyes({ preview: p, xs: [45, 91], cy: 34, r: 15, rim: O, pupil: function (cx, cy) {
+                return '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#17304a"/><circle cx="' + (cx + 3.4) + '" cy="' + (cy - 4) + '" r="3.2" fill="#fff"/><circle cx="' + (cx - 3.2) + '" cy="' + (cy + 4) + '" r="1.5" fill="#fff"/>'; } }) +
+            '<circle cx="32" cy="68" r="6.5" fill="#ff8fa3" opacity=".75"/><circle cx="104" cy="68" r="6.5" fill="#ff8fa3" opacity=".75"/>' +
+            '<circle cx="63.5" cy="58" r="1.6" fill="' + O + '"/><circle cx="72.5" cy="58" r="1.6" fill="' + O + '"/>' +
+            '<path d="M42 66Q68 90 94 66" fill="none" stroke="' + O + '" stroke-width="3.2" stroke-linecap="round"/><path d="M42 66l-3-2M94 66l3-2" stroke="' + O + '" stroke-width="2.6" stroke-linecap="round"/>' +
+            '<ellipse class="ldd-owl-puff" cx="68" cy="80" rx="13" ry="8" fill="#ffc2cf" opacity="0"/>' +
+            (p ? '' : BOOK.replace('#b792ff', '#ffd47b') + paw(G, O) + PENCIL) + '</g>';
     }
 
     // ---------- SÓI ----------
     function wolf(p) {
-        var O = '#2f3a55';
+        var O = '#2d3550', F = '#8e9bb8', DK = '#6f7d9e', L = '#f1f4fb';
         return '<g class="ldd-owl-body">' +
-            '<path class="ldd-owl-tail" d="M98 96Q132 96 128 64Q119 80 103 82Z" fill="#8f9bb3" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
-            '<path d="M34 38 27 3 59 24ZM102 38 109 3 77 24Z" fill="#8f9bb3" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
-            '<path class="ldd-owl-ear" d="M37 30 33 14 49 24ZM99 30 103 14 87 24Z" fill="#e3a9bb"/>' +
-            '<ellipse cx="68" cy="65" rx="39" ry="42" fill="#8f9bb3" stroke="' + O + '" stroke-width="3"/>' +
-            '<path d="M31 66Q22 80 36 90Q46 78 42 66ZM105 66Q114 80 100 90Q90 78 94 66Z" fill="#eef1f8"/>' +
-            '<ellipse cx="68" cy="80" rx="26" ry="22" fill="#eef1f8"/>' +
-            '<path d="M41 36l12 5M95 36l-12 5" stroke="' + O + '" stroke-width="3.5" stroke-linecap="round"/>' +
-            eyes({ xs: [52, 84], cy: 50, r: 14, pupil: function (cx, cy) {
-                return '<circle cx="' + cx + '" cy="' + cy + '" r="8.5" fill="#f2b632"/><circle cx="' + cx + '" cy="' + cy +
-                    '" r="4.4" fill="#19365a"/><circle cx="' + (cx + 2.4) + '" cy="' + (cy - 3) + '" r="1.9" fill="#fff"/>'; } }) +
-            '<ellipse cx="68" cy="70" rx="13" ry="10" fill="#fff"/><ellipse cx="68" cy="64" rx="6.5" ry="4.6" fill="' + O + '"/><ellipse cx="66" cy="62.6" rx="2" ry="1.2" fill="#fff" opacity=".8"/>' +
-            '<path d="M68 68v5M68 73q-6 5-11 0M68 73q6 5 11 0" fill="none" stroke="' + O + '" stroke-width="2" stroke-linecap="round"/>' +
-            '<path d="M41 88Q68 102 95 88L96 96Q68 110 40 96Z" fill="#e0555d" stroke="#7a2430" stroke-width="2.4" stroke-linejoin="round"/>' +
-            '<path d="M82 99 88 111 97 106 92 96Z" fill="#e0555d" stroke="#7a2430" stroke-width="2.2" stroke-linejoin="round"/>' +
-            '<ellipse cx="51" cy="103" rx="11" ry="5.5" fill="#eef1f8" stroke="' + O + '" stroke-width="2"/><ellipse cx="85" cy="103" rx="11" ry="5.5" fill="#eef1f8" stroke="' + O + '" stroke-width="2"/>' +
-            (p ? '' : BOOK + paw('#8f9bb3', O) + PENCIL) + '</g>';
+            '<g class="ldd-owl-tail"><path d="M92 100Q134 102 130 62Q124 82 100 84Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/><path d="M128 72Q130 62 129 64Q124 80 112 86Q124 84 128 72Z" fill="' + L + '"/></g>' +
+            '<ellipse cx="68" cy="90" rx="30" ry="20" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<ellipse cx="68" cy="94" rx="18" ry="13" fill="' + L + '"/>' +
+            '<ellipse cx="50" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/><ellipse cx="86" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/>' +
+            '<path d="M80 98 82 109 93 106 91 96Z" fill="#e0555d" stroke="#7a2430" stroke-width="2.4" stroke-linejoin="round"/>' +
+            '<path d="M30 46 21 5 59 24ZM106 46 115 5 77 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path class="ldd-owl-ear" d="M33 36 28 15 49 25ZM103 36 108 15 87 25Z" fill="#e8a8bb"/>' +
+            '<path d="M24 56C20 78 30 92 44 90L50 70ZM112 56C116 78 106 92 92 90L86 70Z" fill="' + L + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<ellipse cx="68" cy="53" rx="44" ry="37" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<path d="M24 62C24 82 40 92 54 88L50 70ZM112 62C112 82 96 92 82 88L86 70Z" fill="' + L + '"/>' +
+            '<path d="M46 56Q68 48 90 56Q92 86 68 92Q44 86 46 56Z" fill="' + L + '"/>' +
+            '<ellipse cx="68" cy="28" rx="20" ry="8" fill="' + DK + '"/>' +
+            '<path d="M68 14c-4 4-4 9 0 13 4-4 4-9 0-13z" fill="#ffd87a" stroke="#b4842a" stroke-width="1.2"/>' +
+            '<ellipse cx="44" cy="30" rx="9" ry="4" fill="#fff" opacity=".25" transform="rotate(-24 44 30)"/>' +
+            '<path d="M36 36l14 6M100 36l-14 6" stroke="' + O + '" stroke-width="4" stroke-linecap="round"/>' +
+            eyes({ preview: p, xs: [51, 85], cy: 50, r: 12.5, rim: O, pupil: function (cx, cy) {
+                return '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#f5b72f"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="none" stroke="#c98a14" stroke-width="1.4"/>' +
+                    '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="#17304a"/><circle cx="' + (cx + 3.2) + '" cy="' + (cy - 3.6) + '" r="2.5" fill="#fff"/><circle cx="' + (cx - 2.8) + '" cy="' + (cy + 3.4) + '" r="1.2" fill="#fff"/>'; } }) +
+            '<ellipse cx="68" cy="68" rx="9" ry="6.5" fill="' + O + '"/><ellipse cx="65.5" cy="66" rx="2.8" ry="1.5" fill="#fff" opacity=".75"/>' +
+            '<path d="M68 74v4M68 78q-6 5.5-12 0.5M68 78q6 5.5 12 0.5" fill="none" stroke="' + O + '" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<circle cx="39" cy="68" r="5.5" fill="#ff9aa8" opacity=".5"/><circle cx="97" cy="68" r="5.5" fill="#ff9aa8" opacity=".5"/>' +
+            '<path d="M42 86Q68 100 94 86L96 95Q68 109 40 95Z" fill="#e0555d" stroke="#7a2430" stroke-width="2.4" stroke-linejoin="round"/><path d="M52 93q16 6 32 0" stroke="#fff" stroke-width="1.6" opacity=".45" fill="none" stroke-linecap="round"/>' +
+            (p ? '' : BOOK + paw(F, O) + PENCIL) + '</g>';
     }
 
     var BUILDERS = { cat: cat, frog: frog, wolf: wolf };
