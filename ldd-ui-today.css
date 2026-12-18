@@ -15,7 +15,7 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-home-live-panel {
     grid-column: 1 / -1;
 }
 
-/* Phiên âm không còn landing page. Không giữ hàng Grid rỗng khi panel chờ chấm đang ẩn. */
+/* Phiên âm: bỏ hàng Grid rỗng và rút gọn khoảng cách từ hero đến hai bảng. */
 @media (min-width:900px) {
     body.ldd-ui-v2 #inside #tab-phien-am.active {
         grid-template-columns: 1fr 1.1fr;
@@ -23,6 +23,11 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-home-live-panel {
             "heading heading"
             "chart-area guide-area";
         padding-top: 14px;
+        row-gap: 12px;
+    }
+
+    body.ldd-ui-v2 #inside #tab-phien-am.active > .ldd-phonetics-heading.ldd-vocab-hero {
+        margin-bottom: 0;
     }
 
     body.ldd-ui-v2 #inside #tab-phien-am.active:has(> #phonam-grading-panel[style*="display: block"]) {
