@@ -2158,51 +2158,82 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
 @keyframes lddShopCompanionTail { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(10deg); } }
 
 
-/* One-shot micro-interactions when a purchased cosmetic is equipped.
-   These classes are added only after a successful equip action. */
+/* Clear one-shot equip feedback. Added only after the equip RPC succeeds. */
 @media (prefers-reduced-motion: no-preference) {
-  .ldd-shop-equip-avatar,
-  .ldd-shop-equip-decoration,
+  .ldd-shop-equip-avatar {
+    transform-origin:center center!important;
+    animation:lddShopEquipAvatarBounce 1.05s cubic-bezier(.2,.85,.25,1) both!important;
+    will-change:transform,filter;
+  }
+  .ldd-shop-equip-decoration {
+    transform-origin:center center!important;
+    animation:lddShopEquipDecorationTurn 1.1s cubic-bezier(.2,.85,.25,1) both!important;
+    will-change:transform,filter;
+  }
   .ldd-shop-equip-companion {
-    transform-origin:center center;
-    animation:lddShopEquipAvatarPop 620ms cubic-bezier(.2,.8,.25,1) both;
+    transform-origin:50% 85%!important;
+    animation:lddShopEquipCompanionHop 1.05s cubic-bezier(.2,.85,.25,1) both!important;
+    will-change:transform,filter;
   }
   .ldd-shop-equip-name-frame {
-    animation:lddShopEquipFrameFlash 720ms ease-out both;
+    animation:lddShopEquipFramePulse 1.15s ease-out both!important;
+    will-change:box-shadow,filter;
   }
   .ldd-shop-equip-nameplate {
-    animation:lddShopEquipNameplateReveal 720ms ease-out both;
+    transform-origin:right center!important;
+    animation:lddShopEquipNameplateSweep 1.1s cubic-bezier(.2,.8,.25,1) both!important;
+    will-change:translate,opacity,filter;
   }
   .ldd-shop-equip-background {
-    animation:lddShopEquipBackgroundReveal 760ms ease-out both;
+    animation:lddShopEquipBackgroundFlash 1.2s ease-out both!important;
+    will-change:filter,opacity;
   }
   .ldd-shop-equip-theme {
-    animation:lddShopEquipThemeGlow 680ms ease-out both;
+    animation:lddShopEquipThemePulse 1.1s ease-out both!important;
+    will-change:box-shadow,filter;
   }
 }
 
-@keyframes lddShopEquipAvatarPop {
-  0% { transform:scale(.96); filter:brightness(1); }
-  42% { transform:scale(1.045); filter:brightness(1.12) drop-shadow(0 0 7px rgba(120,170,255,.24)); }
-  100% { transform:scale(1); filter:brightness(1); }
+@keyframes lddShopEquipAvatarBounce {
+  0% { transform:scale(.78) rotate(-8deg); filter:brightness(.85) drop-shadow(0 0 0 transparent); }
+  36% { transform:scale(1.16) rotate(5deg); filter:brightness(1.28) drop-shadow(0 0 13px rgba(95,170,255,.7)); }
+  62% { transform:scale(.94) rotate(-2deg); filter:brightness(1.12) drop-shadow(0 0 9px rgba(95,170,255,.46)); }
+  82% { transform:scale(1.04) rotate(1deg); filter:brightness(1.06) drop-shadow(0 0 5px rgba(95,170,255,.24)); }
+  100% { transform:scale(1) rotate(0); filter:brightness(1) drop-shadow(0 0 0 transparent); }
 }
-@keyframes lddShopEquipFrameFlash {
-  0%,100% { filter:brightness(1); }
-  38% { filter:brightness(1.22) drop-shadow(0 0 6px rgba(130,190,255,.24)); }
+@keyframes lddShopEquipDecorationTurn {
+  0% { transform:scale(.82) rotate(-12deg); filter:brightness(.9) drop-shadow(0 0 0 transparent); }
+  42% { transform:scale(1.12) rotate(9deg); filter:brightness(1.35) drop-shadow(0 0 15px rgba(255,190,95,.75)); }
+  72% { transform:scale(.97) rotate(-3deg); filter:brightness(1.16) drop-shadow(0 0 9px rgba(255,190,95,.45)); }
+  100% { transform:scale(1) rotate(0); filter:brightness(1) drop-shadow(0 0 0 transparent); }
 }
-@keyframes lddShopEquipNameplateReveal {
-  0% { opacity:.55; translate:8px 0; }
-  55% { opacity:1; translate:-2px 0; }
-  100% { opacity:1; translate:0 0; }
+@keyframes lddShopEquipCompanionHop {
+  0% { transform:translateY(0) scale(1); filter:drop-shadow(0 0 0 transparent); }
+  34% { transform:translateY(-13px) scale(1.07); filter:drop-shadow(0 0 12px rgba(255,230,145,.72)); }
+  58% { transform:translateY(2px) scale(.96,1.03); filter:drop-shadow(0 0 8px rgba(255,230,145,.48)); }
+  78% { transform:translateY(-4px) scale(1.02); filter:drop-shadow(0 0 5px rgba(255,230,145,.3)); }
+  100% { transform:translateY(0) scale(1); filter:drop-shadow(0 0 0 transparent); }
 }
-@keyframes lddShopEquipBackgroundReveal {
-  0% { opacity:.72; filter:brightness(1.12); }
-  45% { opacity:1; filter:brightness(1.045); }
-  100% { opacity:1; filter:brightness(1); }
+@keyframes lddShopEquipFramePulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(92,180,255,0); filter:brightness(1); }
+  32% { box-shadow:0 0 0 7px rgba(92,180,255,.42),0 0 30px 8px rgba(92,180,255,.46); filter:brightness(1.28); }
+  62% { box-shadow:0 0 0 3px rgba(92,180,255,.22),0 0 18px 4px rgba(92,180,255,.28); filter:brightness(1.12); }
 }
-@keyframes lddShopEquipThemeGlow {
-  0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 0%,transparent); }
-  42% { box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 18%,transparent),0 0 18px color-mix(in srgb,var(--primary) 12%,transparent); }
+@keyframes lddShopEquipNameplateSweep {
+  0% { opacity:.25; translate:22px 0; scale:.94 1; filter:brightness(1.65) drop-shadow(0 0 0 transparent); }
+  42% { opacity:1; translate:-5px 0; scale:1.025 1; filter:brightness(1.38) drop-shadow(0 0 15px rgba(255,220,135,.75)); }
+  72% { opacity:1; translate:2px 0; scale:.99 1; filter:brightness(1.12) drop-shadow(0 0 8px rgba(255,220,135,.4)); }
+  100% { opacity:1; translate:0 0; scale:1 1; filter:brightness(1) drop-shadow(0 0 0 transparent); }
+}
+@keyframes lddShopEquipBackgroundFlash {
+  0%,100% { opacity:1; filter:brightness(1) saturate(1); }
+  30% { opacity:1; filter:brightness(1.3) saturate(1.45); }
+  58% { opacity:1; filter:brightness(1.14) saturate(1.22); }
+}
+@keyframes lddShopEquipThemePulse {
+  0%,100% { box-shadow:0 0 0 0 rgba(132,112,255,0); filter:brightness(1); }
+  34% { box-shadow:0 0 0 5px rgba(132,112,255,.28),0 0 26px 7px rgba(132,112,255,.36); filter:brightness(1.18); }
+  66% { box-shadow:0 0 0 2px rgba(132,112,255,.14),0 0 14px 3px rgba(132,112,255,.2); filter:brightness(1.07); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ldd-shop-equip-avatar,
@@ -2213,5 +2244,6 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   .ldd-shop-equip-background,
   .ldd-shop-equip-theme {
     animation:none!important;
+    will-change:auto!important;
   }
 }
