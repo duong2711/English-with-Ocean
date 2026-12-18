@@ -15,10 +15,17 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-home-live-panel {
     grid-column: 1 / -1;
 }
 
-/* Phiên âm không còn chứa landing page. */
+/* Phiên âm không còn landing page. Không giữ hàng Grid rỗng khi panel chờ chấm đang ẩn. */
 @media (min-width:900px) {
-    body.ldd-ui-v2 #tab-phien-am.active {
+    body.ldd-ui-v2 #inside #tab-phien-am.active {
         grid-template-columns: 1fr 1.1fr;
+        grid-template-areas:
+            "heading heading"
+            "chart-area guide-area";
+        padding-top: 14px;
+    }
+
+    body.ldd-ui-v2 #inside #tab-phien-am.active:has(> #phonam-grading-panel[style*="display: block"]) {
         grid-template-areas:
             "grading grading"
             "heading heading"
