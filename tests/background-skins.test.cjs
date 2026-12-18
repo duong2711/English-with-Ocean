@@ -166,3 +166,18 @@ test('Each catalogue effect uses one distinct component and no admin image URL e
   assert.doesNotMatch(shop, /\['avatar_decoration','nameplate','background_skin'\]\.includes\(item\.category\)/);
   assert.match(expansionMigration, /asset_url = null/);
 });
+
+
+test('students can adjust and persist their equipped Background Skin opacity per account', () => {
+  assert.ok(shop.includes("BACKGROUND_OPACITY_STORAGE_PREFIX = 'ldd-shop-background-opacity:'"));
+  assert.match(shop, /function normaliseBackgroundOpacity\(value\)/);
+  assert.match(shop, /function loadBackgroundOpacityForUser\(userId\)/);
+  assert.match(shop, /function setBackgroundOpacity\(value\)/);
+  assert.match(shop, /localStorage\.setItem\(BACKGROUND_OPACITY_STORAGE_PREFIX \+ userId/);
+  assert.match(shop, /min="20" max="100" step="5" value="80"/);
+  assert.match(shop, /data-shop-background-opacity-reset/);
+  assert.match(shop, /panel\.hidden = !available/);
+  assert.ok(shopCss.includes('opacity:var(--ldd-background-skin-opacity,.8);'));
+  assert.ok(shopCss.includes('.ldd-shop-background-opacity'));
+  assert.match(shop, /loadBackgroundOpacityForUser\(state\.loadedUser\)/);
+});
