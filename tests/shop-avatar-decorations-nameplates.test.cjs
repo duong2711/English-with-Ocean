@@ -209,3 +209,20 @@ test('equip feedback executes only in the successful equip handler', () => {
   assert.doesNotMatch(shop.slice(unequipStart, previewStart), /playEquipFeedback/);
   assert.equal((shop.match(/^\s*playEquipFeedback\(item\);\s*$/gm) || []).length, 1);
 });
+
+
+test('equip feedback has visible bounce, sweep and glow rather than a faint opacity-only change', () => {
+  for (const animation of [
+    'lddShopEquipAvatarBounce',
+    'lddShopEquipDecorationTurn',
+    'lddShopEquipCompanionHop',
+    'lddShopEquipFramePulse',
+    'lddShopEquipNameplateSweep',
+    'lddShopEquipBackgroundFlash',
+    'lddShopEquipThemePulse'
+  ]) assert.ok(shopCss.includes('@keyframes ' + animation), 'Missing animation: ' + animation);
+  assert.match(shopCss, /scale\(1\.16\)/);
+  assert.match(shopCss, /translateY\(-13px\)/);
+  assert.match(shopCss, /0 0 30px 8px/);
+  assert.match(shop, /}, 1350\)/);
+});
