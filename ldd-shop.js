@@ -1027,7 +1027,7 @@
       const timer = window.setTimeout(function () {
         node.classList.remove(className);
         equipFeedbackTimers.delete(node);
-      }, 950);
+      }, 1350);
       equipFeedbackTimers.set(node, { timer: timer, className: className });
     }
 
@@ -1076,8 +1076,7 @@
 
     if (kind === 'background_skin') {
       const layer = $('ldd-site-background-skin-layer');
-      const effect = layer && layer.querySelector(':scope > .ldd-site-background-skin-effect');
-      animate(effect || layer, 'ldd-shop-equip-background');
+      animate(layer, 'ldd-shop-equip-background');
       return;
     }
 
