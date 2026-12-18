@@ -132,14 +132,16 @@ test('Background Skin overlays follow light and dark Web Skins', () => {
 });
 
 
-test('All Background Skins render at 80 percent opacity', () => {
+test('Background Skins default to 80 percent opacity and allow a per-student adjustment', () => {
   const siteEffectStart = shopCss.indexOf('#ldd-site-background-skin-layer > .ldd-site-background-skin-effect {');
   const siteEffect = shopCss.slice(siteEffectStart, shopCss.indexOf('}', siteEffectStart));
-  assert.ok(siteEffect.includes('opacity:.8;'));
+  assert.ok(siteEffect.includes('opacity:var(--ldd-background-skin-opacity,.8);'));
 
   const previewStart = shopCss.indexOf('#tab-cua-hang .ldd-shop-background-effect-preview {');
   const preview = shopCss.slice(previewStart, shopCss.indexOf('}', previewStart));
   assert.ok(preview.includes('opacity:.8;'));
+  assert.ok(shop.includes("BACKGROUND_OPACITY_STORAGE_PREFIX = 'ldd-shop-background-opacity:'"));
+  assert.match(shop, /min="20" max="100" step="5" value="80"/);
 });
 
 test('Background Skin canvas rendering is capped for lower CPU and GPU load', () => {
