@@ -2156,3 +2156,62 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
 @keyframes lddShopCompanionBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes lddShopCompanionBlink { 0%,90%,100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
 @keyframes lddShopCompanionTail { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(10deg); } }
+
+
+/* One-shot micro-interactions when a purchased cosmetic is equipped.
+   These classes are added only after a successful equip action. */
+@media (prefers-reduced-motion: no-preference) {
+  .ldd-shop-equip-avatar,
+  .ldd-shop-equip-decoration,
+  .ldd-shop-equip-companion {
+    transform-origin:center center;
+    animation:lddShopEquipAvatarPop 620ms cubic-bezier(.2,.8,.25,1) both;
+  }
+  .ldd-shop-equip-name-frame {
+    animation:lddShopEquipFrameFlash 720ms ease-out both;
+  }
+  .ldd-shop-equip-nameplate {
+    animation:lddShopEquipNameplateReveal 720ms ease-out both;
+  }
+  .ldd-shop-equip-background {
+    animation:lddShopEquipBackgroundReveal 760ms ease-out both;
+  }
+  .ldd-shop-equip-theme {
+    animation:lddShopEquipThemeGlow 680ms ease-out both;
+  }
+}
+
+@keyframes lddShopEquipAvatarPop {
+  0% { transform:scale(.96); filter:brightness(1); }
+  42% { transform:scale(1.045); filter:brightness(1.12) drop-shadow(0 0 7px rgba(120,170,255,.24)); }
+  100% { transform:scale(1); filter:brightness(1); }
+}
+@keyframes lddShopEquipFrameFlash {
+  0%,100% { filter:brightness(1); }
+  38% { filter:brightness(1.22) drop-shadow(0 0 6px rgba(130,190,255,.24)); }
+}
+@keyframes lddShopEquipNameplateReveal {
+  0% { opacity:.55; translate:8px 0; }
+  55% { opacity:1; translate:-2px 0; }
+  100% { opacity:1; translate:0 0; }
+}
+@keyframes lddShopEquipBackgroundReveal {
+  0% { opacity:.72; filter:brightness(1.12); }
+  45% { opacity:1; filter:brightness(1.045); }
+  100% { opacity:1; filter:brightness(1); }
+}
+@keyframes lddShopEquipThemeGlow {
+  0%,100% { box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 0%,transparent); }
+  42% { box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 18%,transparent),0 0 18px color-mix(in srgb,var(--primary) 12%,transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ldd-shop-equip-avatar,
+  .ldd-shop-equip-decoration,
+  .ldd-shop-equip-companion,
+  .ldd-shop-equip-name-frame,
+  .ldd-shop-equip-nameplate,
+  .ldd-shop-equip-background,
+  .ldd-shop-equip-theme {
+    animation:none!important;
+  }
+}
