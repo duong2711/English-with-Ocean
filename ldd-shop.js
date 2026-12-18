@@ -2178,7 +2178,6 @@
       // reload the updated image_adjustments instead of using the 20s cache.
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
-      playEquipFeedback(item);
       document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       render();
       notify('Đã lưu khung crop và thông số ảnh/GIF của "' + item.name + '".');
@@ -2371,6 +2370,7 @@
       state.previewBackground = null;
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
+      playEquipFeedback(item);
       document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
       updatePreviewNotice();
       notify((admin ? 'Đã trang bị miễn phí ' : 'Đã trang bị ') + item.name + '.');
