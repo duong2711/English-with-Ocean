@@ -16,6 +16,7 @@
   const SHOP_ADMIN_UID = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
   const SHOP_CATALOG_BATCH_SIZE = 1000;
   const SHOP_PAGE_SIZE = 36;
+  const BACKGROUND_OPACITY_STORAGE_PREFIX = 'ldd-shop-background-opacity:';
 
   const state = {
     catalog: [],
@@ -31,6 +32,8 @@
     loadedUser: null,
     previewSkin: null,
     previewBackground: null,
+    backgroundOpacity: 80,
+    backgroundOpacityUser: null,
     editingImageItemId: null,
     imageAdjustmentsDraft: null,
     editingAssetUrlItemId: null,
@@ -665,7 +668,10 @@
     state.loadedUser = null;
     state.previewSkin = null;
     state.previewBackground = null;
+    state.backgroundOpacity = 80;
+    state.backgroundOpacityUser = null;
     applyEquipped();
+    updateBackgroundOpacityControl();
     updateAdminPanel();
   }
 
@@ -705,6 +711,7 @@
       state.owned = new Set(Array.isArray(server.inventory) ? server.inventory : []);
       state.equipped = server.equipped && typeof server.equipped === 'object' ? server.equipped : {};
       state.loadedUser = session.user && session.user.id || null;
+      loadBackgroundOpacityForUser(state.loadedUser);
       await ensureCompanionEquipped(session);
       applyEquipped();
       render();
@@ -943,6 +950,59 @@
     return layer;
   }
 
+  function normaliseBackgroundOpacity(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return 80;
+    return Math.max(20, Math.min(100, Math.round(number / 5) * 5));
+  }
+
+  function loadBackgroundOpacityForUser(userId) {
+    state.backgroundOpacityUser = userId || null;
+    let value = 80;
+    if (userId) {
+      try {
+        const stored = window.localStorage.getItem(BACKGROUND_OPACITY_STORAGE_PREFIX + userId);
+        if (stored !== null) value = normaliseBackgroundOpacity(stored);
+      } catch (_) {}
+    }
+    state.backgroundOpacity = value;
+  }
+
+  function applyBackgroundOpacity() {
+    if (!document.body) return;
+    document.body.style.setProperty('--ldd-background-skin-opacity', String(normaliseBackgroundOpacity(state.backgroundOpacity) / 100));
+  }
+
+  function updateBackgroundOpacityControl() {
+    const panel = $('ldd-shop-background-opacity');
+    if (!panel) return;
+    const backgroundItem = state.previewBackground
+      ? currentItem(state.previewBackground)
+      : equippedItem('background_skin');
+    const available = !!(state.loadedUser && !isImpersonating() && backgroundItem &&
+      backgroundItem.category === 'background_skin');
+    panel.hidden = !available;
+    if (!available) return;
+    const slider = $('ldd-shop-background-opacity-input');
+    const output = $('ldd-shop-background-opacity-value');
+    if (slider && slider.value !== String(state.backgroundOpacity)) slider.value = String(state.backgroundOpacity);
+    if (output) output.textContent = state.backgroundOpacity + '%';
+  }
+
+  function setBackgroundOpacity(value) {
+    const session = readSession();
+    const userId = session && session.user && session.user.id || null;
+    if (!userId || !state.loadedUser || userId !== state.loadedUser || isImpersonating()) return;
+    const next = normaliseBackgroundOpacity(value);
+    state.backgroundOpacity = next;
+    state.backgroundOpacityUser = userId;
+    try {
+      window.localStorage.setItem(BACKGROUND_OPACITY_STORAGE_PREFIX + userId, String(next));
+    } catch (_) {}
+    applyBackgroundOpacity();
+    updateBackgroundOpacityControl();
+  }
+
   function applyBackgroundSkin(item) {
     const effect = item && BACKGROUND_EFFECTS[item.item_id];
     if (!item || item.category !== 'background_skin' || !effect) {
@@ -951,6 +1011,7 @@
       document.body.classList.remove('ldd-background-skin-host');
       document.body.removeAttribute('data-ldd-background-skin');
       document.body.style.removeProperty('--ldd-background-skin-image');
+      document.body.style.removeProperty('--ldd-background-skin-opacity');
       return;
     }
 
@@ -992,7 +1053,9 @@
     applyBackgroundSkin(state.previewBackground
       ? currentItem(state.previewBackground)
       : equippedItem('background_skin'));
+    applyBackgroundOpacity();
     applyCompanion(equippedItem('companion'));
+    updateBackgroundOpacityControl();
   }
 
   // Hiệu ứng xác nhận trang bị: chạy một lần sau khi RPC thành công,
@@ -1377,6 +1440,11 @@
           '</div>' +
         '</section>' +
         '<div class="ldd-shop-promise"><span>🔒</span><span><strong>Vật phẩm thuộc về bạn sau khi mua.</strong> Điểm đã dùng được ghi riêng, không làm thay đổi điểm học tập của bạn.</span></div>' +
+        '<section class="ldd-shop-background-opacity" id="ldd-shop-background-opacity" hidden aria-label="Điều chỉnh độ hiển thị Background Skin">' +
+          '<div class="ldd-shop-background-opacity-heading"><div><strong>Độ hiển thị Background Skin</strong><span>Điều chỉnh nền rõ hơn hoặc mờ hơn theo sở thích.</span></div><output id="ldd-shop-background-opacity-value" for="ldd-shop-background-opacity-input">80%</output></div>' +
+          '<input id="ldd-shop-background-opacity-input" type="range" min="20" max="100" step="5" value="80" aria-label="Độ hiển thị Background Skin">' +
+          '<div class="ldd-shop-background-opacity-scale"><span>Mờ hơn</span><button type="button" data-shop-background-opacity-reset>↺ Mặc định 80%</button><span>Rõ hơn</span></div>' +
+        '</section>' +
         '<div class="ldd-shop-background-compat-note" role="note"><strong>⚠️ Lưu ý khi kết hợp giao diện:</strong> Nên dùng Background Skin tối với Web Skin tối và Background Skin sáng với Web Skin sáng. Kết hợp không tương thích có thể khiến chữ bị chìm hoặc khó đọc. Background Skin cũng thay đổi phần nền phía sau Cú ở trang chủ. <a href="https://github.com/duong2711/English-with-Ocean/blob/main/background-skins/SOURCES.md" target="_blank" rel="noopener noreferrer">Xem nguồn ảnh và giấy phép</a>.</div>' +
         '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>' +
           '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Quản lý cửa hàng</h2><p>Thêm avatar bằng link trực tiếp hoặc đổi giá ngay trên từng thẻ sản phẩm. Học viên không có quyền quản lý cửa hàng.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
@@ -1434,6 +1502,11 @@
     inside.appendChild(tab);
 
     tab.addEventListener('click', function (event) {
+      const opacityReset = event.target.closest('[data-shop-background-opacity-reset]');
+      if (opacityReset) {
+        setBackgroundOpacity(80);
+        return;
+      }
       const clearSearch = event.target.closest('[data-shop-clear-search]');
       if (clearSearch) {
         state.searchQuery = '';
@@ -1538,6 +1611,10 @@
     }
 
     tab.addEventListener('input', function (event) {
+      if (event.target && event.target.id === 'ldd-shop-background-opacity-input') {
+        setBackgroundOpacity(event.target.value);
+        return;
+      }
       if (event.target && event.target.id === 'ldd-shop-search') {
         state.searchQuery = event.target.value || '';
         state.page = 1;
