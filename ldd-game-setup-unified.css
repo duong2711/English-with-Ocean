@@ -18,26 +18,14 @@ html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-shell,
 html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-setup-shell {
   box-sizing: border-box;
   border: 1px solid var(--ldd-setup-line) !important;
-  border-radius: 0 !important;
+  border-radius: 22px !important;
   background: var(--ldd-setup-surface) !important;
   color: var(--ldd-setup-ink) !important;
   box-shadow: 0 14px 34px rgba(35, 49, 81, .09) !important;
 }
 
-/* Vocab Race uses the same skin-backed gradient shell as Word Cloud. */
-html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel {
-  color: var(--game-ink, #f8fbff) !important;
-  background: linear-gradient(142deg, var(--game-panel, #0b1536), var(--game-panel-soft, #1d244f) 63%, var(--game-panel, #102e49)) !important;
-}
-html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head {
-  border-bottom-color: var(--game-line, #4e6ea1) !important;
-}
-html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head h3 {
-  color: var(--game-ink, #fff) !important;
-}
-html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head p {
-  color: var(--game-muted, #c0d0ee) !important;
-}
+/* Vocab Race intentionally inherits the exact same shell tokens as Word Cloud.
+   Do not add a second background here: the shared shell rule above is authoritative. */
 
 /* Matching top bars, titles and back controls. */
 html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-head,
@@ -470,8 +458,9 @@ html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-room-to
     color: var(--ldd-setup-ink) !important;
   }
   html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen) {
-    background: linear-gradient(142deg, var(--game-panel, #0b1536), var(--game-panel-soft, #1d244f) 63%, var(--game-panel, #102e49)) !important;
-    color: var(--game-ink, #f8fbff) !important;
+    /* Same compact viewport treatment as the Word Cloud shell. */
+    background: var(--ldd-setup-surface) !important;
+    color: var(--ldd-setup-ink) !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
