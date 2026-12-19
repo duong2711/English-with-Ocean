@@ -950,6 +950,26 @@ test('caption replay waits for asynchronous seek and verifies first-click playba
   assert.match(exercise, /playNextCue = async idx =>/);
 });
 
+test('resuming from a dialogue stop does not send duplicate play commands to an active player', () => {
+  const exercise = js.slice(
+    js.indexOf('async function renderCaptionExercise('),
+    js.indexOf('async function openStandalone(')
+  );
+  const starter = exercise.slice(
+    exercise.indexOf('const startAdapterPlayback = async commandId => {'),
+    exercise.indexOf('playCue = async idx => {')
+  );
+  const resume = exercise.slice(
+    exercise.indexOf('playNextCue = async idx => {'),
+    exercise.indexOf('// Start at the beginning and keep every dialogue row in sync with the film')
+  );
+  assert.match(starter, /const alreadyStarting = adapter\.isPlaying\?\.\(\) === true \|\|\s*adapter\.isBuffering\?\.\(\) === true/);
+  assert.match(starter, /const firstPlay = alreadyStarting \? null : adapter\.play\(\)/);
+  assert.doesNotMatch(resume, /waitForPlayer\(180\)|adapter\.seek\(/);
+  assert.match(resume, /startAdapterPlayback\(commandId\)/);
+  assert.match(exercise, /if \(waitingForNext\) \{\s*if \(adapter\.isPlaying\?\.\(\)\) \{\s*void playNextCue\(stoppedCueIndex\)/);
+});
+
 
 test('teacher can change a saved film link without overwriting scripts or learner progress', () => {
   const editor = js.slice(js.indexOf('function setupEditor('), js.indexOf('async function getHomeRecommendations('));
