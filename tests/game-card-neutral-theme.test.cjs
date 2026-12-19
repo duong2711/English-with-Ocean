@@ -71,7 +71,7 @@ test('game card icon spans are empty in static and dynamically created cards', (
   assert.ok(loader.includes('ldd-word-cloud-game.js?v=20261220-back-label2'));
   assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1'));
   assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261219-solo-abandon1'));
-  assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261219-solo-abandon1'));
+  assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261220-inner-shell1'));
 });
 
 
