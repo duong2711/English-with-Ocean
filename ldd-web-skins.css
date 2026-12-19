@@ -1129,8 +1129,15 @@ body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel {
   --race8-success:#347a59;
   --race8-success-soft:var(--ldd-dk-ok,#e8f7ef);
   color:var(--game-ink)!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel > .vocab-race-shell {
   background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
   border:1px solid var(--game-line)!important;
+  border-radius:22px!important;
+  color:var(--game-ink)!important;
   box-shadow:var(--game-shadow)!important;
 }
 body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-panel-head {
