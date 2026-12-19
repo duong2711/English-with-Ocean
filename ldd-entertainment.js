@@ -302,6 +302,7 @@
             const hasOpenGame = gamesViewVisible &&
                 Array.from(games.querySelectorAll(GAME_PANEL_SELECTOR)).some(isGamePanelVisible);
             tab.classList.toggle('ldd-ent-game-open', hasOpenGame);
+            games.classList.toggle('ldd-ent-game-open', hasOpenGame);
         }
         function nodeContainsGamePanel(node) {
             return !!(node && node.nodeType === 1 &&
