@@ -1,0 +1,195 @@
+/* LDD English — user-controlled visual effects.
+   All rules are local to the browser preference class. They do not change
+   student_shop_equipped or the cosmetics other learners receive from the server. */
+
+#account-menu #ldd-effects-toggle {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+#account-menu #ldd-effects-toggle [data-effects-status] {
+  flex:0 0 auto;
+  color:var(--text-muted);
+  font-size:.72rem;
+  font-weight:800;
+  white-space:nowrap;
+}
+body[data-ldd-web-skin] #account-menu #ldd-effects-toggle [data-effects-status] {
+  color:var(--text-muted)!important;
+}
+
+/* Disable CSS motion globally. State changes still happen immediately; only
+   the visual interpolation, entrance animation and decorative pulse disappear. */
+html.ldd-effects-disabled *,
+html.ldd-effects-disabled *::before,
+html.ldd-effects-disabled *::after {
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+  caret-color:auto;
+}
+
+/* Remove hover/press lift, zoom, tilt, glow and brightness changes while
+   preserving the normal hover/focus colours and all click behaviour. */
+html.ldd-effects-disabled :is(
+  button:not(.ldd-cloud-word),
+  a,
+  [role="button"],
+  .folder-card,
+  .ldd-home-action,
+  .ldd-home-stat,
+  .ldd-home-live-card,
+  .ldd-shop-card,
+  .ldd-shop-category,
+  .ldd-shop-btn,
+  .news-card,
+  .kid-topic-card,
+  .ldd-stage-card,
+  .ldd-lab-card,
+  .ldd-focus-panel,
+  .ldd-tab-history-btn,
+  .header-tab-btn,
+  .main-tab-btn,
+  .account-menu-item,
+  .ldd-today-task,
+  .vocab-race-entry-card,
+  .vocab-race-option,
+  .ldd-cloud-box,
+  .loto-pick-card
+):hover,
+html.ldd-effects-disabled :is(
+  button:not(.ldd-cloud-word),
+  a,
+  [role="button"],
+  .folder-card,
+  .ldd-home-action,
+  .ldd-shop-card,
+  .ldd-shop-category,
+  .ldd-shop-btn,
+  .news-card,
+  .kid-topic-card,
+  .ldd-stage-card,
+  .ldd-tab-history-btn,
+  .header-tab-btn,
+  .main-tab-btn,
+  .account-menu-item,
+  .ldd-today-task
+):active {
+  transform:none!important;
+  translate:none!important;
+  scale:1!important;
+  rotate:none!important;
+  filter:none!important;
+  will-change:auto!important;
+}
+
+/* Hide equipped animated avatars, avatar decorations, nameplates, frames,
+   backgrounds and companions on this device only. Catalogue previews inside
+   the reward shop are deliberately left visible. */
+html.ldd-effects-disabled #ldd-site-background-skin-layer,
+html.ldd-effects-disabled .ldd-shop-avatar-overlay,
+html.ldd-effects-disabled .ldd-shop-avatar-decoration-overlay,
+html.ldd-effects-disabled .ldd-shop-board-avatar-overlay,
+html.ldd-effects-disabled .ldd-shop-nameplate-bg,
+html.ldd-effects-disabled .ldd-shop-board-nameplate-bg,
+html.ldd-effects-disabled .ldd-study-companion,
+html.ldd-effects-disabled .ldd-companion-ring,
+html.ldd-effects-disabled .ldd-companion-message,
+html.ldd-effects-disabled .ldd-companion-count {
+  display:none!important;
+  visibility:hidden!important;
+}
+
+/* Shop avatar rendering hides the original image while its cosmetic overlay
+   is active. Reveal that original image again when overlays are suppressed. */
+html.ldd-effects-disabled .ldd-shop-avatar-host > img:not(.ldd-shop-avatar-overlay),
+html.ldd-effects-disabled .ldd-shop-board-avatar-host > img:not(.ldd-shop-board-avatar-overlay) {
+  visibility:visible!important;
+}
+
+/* Reset equipped name frames on the account controls without changing their
+   current Web Skin surface, spacing or layout. */
+html.ldd-effects-disabled :is(
+  #account-trigger,
+  #account-burger,
+  #account-menu .account-menu-identity
+)[class*="ldd-shop-name-frame-"] {
+  border:1px solid var(--border)!important;
+  border-color:var(--border)!important;
+  background:var(--surface)!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+html.ldd-effects-disabled :is(
+  #account-trigger,
+  #account-burger,
+  #account-menu .account-menu-identity
+)[class*="ldd-shop-name-frame-"]::before,
+html.ldd-effects-disabled :is(
+  #account-trigger,
+  #account-burger,
+  #account-menu .account-menu-identity
+)[class*="ldd-shop-name-frame-"]::after {
+  content:none!important;
+  display:none!important;
+}
+
+/* Remove nameplate tint and restore the site's normal header/menu foreground. */
+html.ldd-effects-disabled #account-menu .account-menu-identity.ldd-shop-nameplate-host::after {
+  content:none!important;
+  display:none!important;
+}
+html.ldd-effects-disabled #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
+  background:var(--surface)!important;
+}
+html.ldd-effects-disabled #site-header.ldd-shop-nameplate-host #account-trigger :is(.account-name,.account-caret),
+html.ldd-effects-disabled .account-menu-identity.ldd-shop-nameplate-host .account-name {
+  color:var(--text)!important;
+  text-shadow:none!important;
+}
+
+/* Leaderboard cosmetics belonging to every learner are hidden in this view:
+   custom avatar art, row frames and nameplate backdrops. */
+html.ldd-effects-disabled .ldd-home-rank-row[class*="ldd-shop-board-frame-"],
+html.ldd-effects-disabled .leaderboard-row[class*="ldd-shop-board-frame-"] {
+  border:1px solid var(--border)!important;
+  border-color:var(--border)!important;
+  background:var(--surface-2)!important;
+  box-shadow:none!important;
+}
+html.ldd-effects-disabled .ldd-home-rank-row[class*="ldd-shop-board-frame-"]::before,
+html.ldd-effects-disabled .ldd-home-rank-row[class*="ldd-shop-board-frame-"]::after,
+html.ldd-effects-disabled .leaderboard-row[class*="ldd-shop-board-frame-"]::before,
+html.ldd-effects-disabled .leaderboard-row[class*="ldd-shop-board-frame-"]::after,
+html.ldd-effects-disabled .ldd-home-rank-row.ldd-shop-board-nameplate-active::after,
+html.ldd-effects-disabled .leaderboard-row.ldd-shop-board-nameplate-active::after {
+  content:none!important;
+  display:none!important;
+}
+html.ldd-effects-disabled .ldd-home-rank-row.ldd-shop-board-nameplate-active :is(.ldd-home-rank-pos,.ldd-home-rank-name,.ldd-home-rank-score),
+html.ldd-effects-disabled .leaderboard-row.ldd-shop-board-nameplate-active :is(.leaderboard-rank,.leaderboard-name,.leaderboard-score,.leaderboard-me-tag) {
+  color:var(--text)!important;
+  text-shadow:none!important;
+}
+
+/* Background Skin normally darkens the home daily-task card so text sits above
+   the animated canvas. Restore the ordinary themed card when the canvas is off. */
+html.ldd-effects-disabled body.ldd-background-skin-host #tab-trang-chu .ldd-study-next {
+  isolation:auto!important;
+  overflow:visible!important;
+  border-color:var(--border)!important;
+  background:var(--surface)!important;
+  color:var(--text)!important;
+  box-shadow:var(--shadow-sm)!important;
+}
+html.ldd-effects-disabled body.ldd-background-skin-host #tab-trang-chu .ldd-study-next :is(small,h3,p) {
+  color:var(--text-muted)!important;
+}
+html.ldd-effects-disabled body.ldd-background-skin-host #tab-trang-chu .ldd-study-next button {
+  background:var(--surface-2)!important;
+  border-color:var(--border)!important;
+  color:var(--text)!important;
+  box-shadow:none!important;
+}
