@@ -742,6 +742,10 @@
 
     const frame = ensureAvatarDecorationFrame(avatar);
     if (!frame) return;
+    // The home leaderboard adds its own row/nameplate stacking contexts.
+    // Keep the decoration host above those layers without changing avatar size.
+    frame.classList.add('ldd-shop-leaderboard-avatar-decoration-host');
+    frame.dataset.decorationItemId = String(item.item_id || '');
     const nextUrl = resolveShopAssetUrl(item.asset_url);
     const isVideo = isVideoAssetUrl(nextUrl);
     let overlay = frame.querySelector(':scope > .ldd-shop-avatar-decoration-overlay');
