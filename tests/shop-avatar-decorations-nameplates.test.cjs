@@ -92,6 +92,11 @@ test('Equipped Avatar Decorations and Nameplates also render on every diligence 
   assert.match(shop, /frame\.dataset\.decorationItemId = String\(item\.item_id \|\| ''\)/);
   assert.match(shop, /applyLeaderboardNameplate\(row, look\.nameplate\)/);
   assert.match(shop, /entry\.slot_key === 'avatar_decoration'[\s\S]*?result\[userId\]\.avatar_decoration/);
+  assert.match(shop, /\.filter\(id => \/\^\[a-z0-9\]\[a-z0-9-\]\{1,95\}\$\/i\.test\(id\)\)/);
+  const longDecorationId = 'cosmetic-avatar-decoration-cat-ears-tied-with-pink-bows-above-f52b3a58';
+  assert.ok(longDecorationId.length > 64);
+  assert.match(longDecorationId, /^[a-z0-9][a-z0-9-]{1,95}$/i,
+    'valid 70-character decoration item IDs must not be filtered out');
   assert.match(shop, /entry\.slot_key === 'nameplate'[\s\S]*?result\[userId\]\.nameplate/);
   assert.match(shopCss, /\.ldd-home-rank-profile > \.ldd-shop-avatar-decoration-host/);
   assert.match(shopCss, /\.ldd-shop-avatar-decoration-host\.ldd-shop-leaderboard-avatar-decoration-host\s*\{[^}]*z-index:4!important;[^}]*overflow:visible!important;/s);
