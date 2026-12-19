@@ -156,7 +156,7 @@
         ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
         ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
         ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
-        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label1');
+        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2');
         ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v5&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v2');
         ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
         ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1');
