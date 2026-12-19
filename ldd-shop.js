@@ -30,8 +30,7 @@
     page: 1,
     loading: false,
     loadedUser: null,
-    previewSkin: null,
-    previewBackground: null,
+    previewItemId: null,
     backgroundOpacity: 80,
     backgroundOpacityUser: null,
     editingImageItemId: null,
@@ -668,8 +667,7 @@
     state.owned.clear();
     state.equipped = {};
     state.loadedUser = null;
-    state.previewSkin = null;
-    state.previewBackground = null;
+    state.previewItemId = null;
     state.backgroundOpacity = 80;
     state.backgroundOpacityUser = null;
     applyEquipped();
@@ -731,6 +729,35 @@
   function equippedItem(slot) {
     const itemId = state.equipped[slot];
     return itemId ? currentItem(itemId) : null;
+  }
+
+  function previewItemForSlot(slot) {
+    const item = state.previewItemId ? currentItem(state.previewItemId) : null;
+    return item && (item.slot_key === slot || item.category === slot) ? item : null;
+  }
+
+  function activeItem(slot) {
+    return previewItemForSlot(slot) || equippedItem(slot);
+  }
+
+  function canPreviewItem(item) {
+    if (!item) return false;
+    switch (String(item.category || '')) {
+      case 'web_skin':
+        return !!(item.web_skin_key && skinNames[item.web_skin_key]);
+      case 'background_skin':
+        return !!BACKGROUND_EFFECTS[item.item_id];
+      case 'companion':
+        return !!(window.LDDCompanions && window.LDDCompanions.keyForItem(item.item_id));
+      case 'animated_avatar':
+      case 'avatar_decoration':
+      case 'nameplate':
+        return !!String(item.asset_url || '').trim();
+      case 'name_frame':
+        return ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark'].includes(String(item.frame_key || ''));
+      default:
+        return false;
+    }
   }
 
   function applyLeaderboardAvatarDecoration(avatar, item) {
@@ -983,9 +1010,7 @@
   function updateBackgroundOpacityControl() {
     const panel = $('ldd-shop-background-opacity');
     if (!panel) return;
-    const backgroundItem = state.previewBackground
-      ? currentItem(state.previewBackground)
-      : equippedItem('background_skin');
+    const backgroundItem = activeItem('background_skin');
     const available = !!(state.loadedUser && !isImpersonating() && backgroundItem &&
       backgroundItem.category === 'background_skin');
     panel.hidden = !available;
@@ -1048,20 +1073,18 @@
   }
 
   function applyEquipped() {
-    const skin = equippedItem('web_skin');
-    const activeSkin = state.previewSkin || (skin && skin.web_skin_key) || null;
+    const skin = activeItem('web_skin');
+    const activeSkin = skin && skin.web_skin_key || null;
     if (activeSkin && skinNames[activeSkin]) document.body.setAttribute('data-ldd-web-skin', activeSkin);
     else document.body.removeAttribute('data-ldd-web-skin');
 
-    applyAvatar(equippedItem('animated_avatar'));
-    applyAvatarDecoration(equippedItem('avatar_decoration'));
-    applyNameFrame(equippedItem('name_frame'));
-    applyNameplate(equippedItem('nameplate'));
-    applyBackgroundSkin(state.previewBackground
-      ? currentItem(state.previewBackground)
-      : equippedItem('background_skin'));
+    applyAvatar(activeItem('animated_avatar'));
+    applyAvatarDecoration(activeItem('avatar_decoration'));
+    applyNameFrame(activeItem('name_frame'));
+    applyNameplate(activeItem('nameplate'));
+    applyBackgroundSkin(activeItem('background_skin'));
     applyBackgroundOpacity();
-    applyCompanion(equippedItem('companion'));
+    applyCompanion(activeItem('companion'));
     updateBackgroundOpacityControl();
   }
 
@@ -1173,6 +1196,12 @@
     if (!api) return;
     const session = readSession();
     const key = item ? api.keyForItem(item.item_id) : null;
+    const preview = state.previewItemId ? currentItem(state.previewItemId) : null;
+    if (preview && preview.category === 'companion' && typeof api.previewCurrent === 'function') {
+      api.previewCurrent(key || 'owl');
+      return;
+    }
+    if (typeof api.clearPreview === 'function') api.clearPreview();
     api.setCurrent(key || 'owl', session && session.user && session.user.id || '');
   }
 
@@ -1876,21 +1905,24 @@
     const owned = state.owned.has(item.item_id);
     const equipped = state.equipped[item.slot_key] === item.item_id;
     const affordable = state.balance >= Number(item.price || 0);
-    let actions = '';
+    const isPreviewing = state.previewItemId === item.item_id;
+    const previewButton = canPreviewItem(item)
+      ? '<button type="button" class="ldd-shop-btn subtle' + (isPreviewing ? ' previewing' : '') +
+        '" data-shop-action="preview" data-item-id="' + escapeHtml(item.item_id) +
+        '" aria-pressed="' + String(isPreviewing) + '">' + (isPreviewing ? 'Đang xem thử' : 'Xem thử') + '</button>'
+      : '';
+    let actions = previewButton;
     if (admin) {
-      actions = equipped ?
+      actions += equipped ?
         '<button type="button" class="ldd-shop-btn equipped" disabled>✓ Đang sử dụng</button>' +
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="unequip" data-item-id="' + escapeHtml(item.item_id) + '">Tháo</button>' :
         '<button type="button" class="ldd-shop-btn primary" data-shop-action="equip" data-item-id="' + escapeHtml(item.item_id) + '">Trang bị miễn phí</button>';
     } else if (owned) {
-      actions = equipped ?
+      actions += equipped ?
         '<button type="button" class="ldd-shop-btn equipped" disabled>✓ Đang sử dụng</button>' +
         '<button type="button" class="ldd-shop-btn subtle" data-shop-action="unequip" data-item-id="' + escapeHtml(item.item_id) + '">Tháo</button>' :
         '<button type="button" class="ldd-shop-btn primary" data-shop-action="equip" data-item-id="' + escapeHtml(item.item_id) + '">Trang bị</button>';
     } else {
-      if (item.category === 'web_skin' || item.category === 'background_skin') {
-        actions += '<button type="button" class="ldd-shop-btn subtle" data-shop-action="preview" data-item-id="' + escapeHtml(item.item_id) + '">Xem thử</button>';
-      }
       actions += '<button type="button" class="ldd-shop-btn primary" data-shop-action="buy" data-item-id="' + escapeHtml(item.item_id) + '"' +
         (affordable ? '' : ' disabled') + '>' + (affordable ? 'Mua ngay' : 'Thiếu điểm') + '</button>';
     }
@@ -2232,7 +2264,7 @@
           state.imageAdjustmentsDraft = null;
         }
         if (state.editingAssetUrlItemId === itemId) state.editingAssetUrlItemId = null;
-        if (state.previewBackground === itemId) state.previewBackground = null;
+        if (state.previewItemId === itemId) state.previewItemId = null;
         leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
         applyEquipped();
         document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
@@ -2477,8 +2509,7 @@
         body:JSON.stringify({p_item_id:itemId})
       });
       state.equipped[item.slot_key] = itemId;
-      state.previewSkin = null;
-      state.previewBackground = null;
+      state.previewItemId = null;
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
       playEquipFeedback(item);
@@ -2507,8 +2538,7 @@
         body:JSON.stringify({p_slot_key:item.slot_key})
       });
       delete state.equipped[item.slot_key];
-      state.previewSkin = null;
-      state.previewBackground = null;
+      state.previewItemId = null;
       leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
       applyEquipped();
       document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
@@ -2522,38 +2552,37 @@
 
   function previewSkin(itemId) {
     const item = currentItem(itemId);
-    if (!item) return;
-    if (item.category === 'background_skin' && BACKGROUND_EFFECTS[item.item_id]) {
-      state.previewSkin = null;
-      state.previewBackground = item.item_id;
-    } else if (item.category === 'web_skin' && item.web_skin_key) {
-      state.previewBackground = null;
-      state.previewSkin = item.web_skin_key;
-    } else {
+    if (!item || !canPreviewItem(item) || !state.loadedUser || isImpersonating()) return;
+    if (state.previewItemId === item.item_id) {
+      exitPreview();
       return;
     }
+    // One browser-local preview at a time. The server equipment map is never
+    // mutated here; only the local renderer temporarily substitutes one slot.
+    state.previewItemId = item.item_id;
     applyEquipped();
     updatePreviewNotice();
-    notify('Đang xem thử ' + item.name + '. Chế độ này không trừ điểm và không lưu vào tài khoản.');
+    render();
+    notify('Đang xem thử ' + item.name +
+      '. Chỉ bạn trên trình duyệt này nhìn thấy; không trừ điểm, không lưu trang bị và không ảnh hưởng người khác.');
   }
 
   function exitPreview() {
-    state.previewSkin = null;
-    state.previewBackground = null;
+    if (!state.previewItemId) return;
+    state.previewItemId = null;
     applyEquipped();
     updatePreviewNotice();
+    render();
   }
 
   function updatePreviewNotice() {
     const notice = $('ldd-shop-preview-notice');
     const text = $('ldd-shop-preview-text');
-    const hasPreview = !!(state.previewSkin || state.previewBackground);
-    const backgroundItem = state.previewBackground ? currentItem(state.previewBackground) : null;
-    if (notice) notice.hidden = !hasPreview;
-    if (text && hasPreview) {
-      text.textContent = backgroundItem
-        ? 'Đang xem thử background ' + backgroundItem.name + '. Chỉ bạn nhìn thấy, chưa mua và chưa lưu.'
-        : 'Đang xem thử ' + (skinNames[state.previewSkin] || state.previewSkin) + '. Chỉ bạn nhìn thấy, chưa mua và chưa lưu.';
+    const item = state.previewItemId ? currentItem(state.previewItemId) : null;
+    if (notice) notice.hidden = !item;
+    if (text && item) {
+      text.textContent = 'Đang xem thử ' + item.name +
+        '. Chỉ bạn trên trình duyệt này nhìn thấy; không lưu trang bị và không ảnh hưởng người khác.';
     }
   }
 
@@ -2676,7 +2705,7 @@
     document.addEventListener('click', function (event) {
       const trigger = event.target.closest('.main-tab-btn[data-main-target="' + TAB_ID + '"]');
       if (trigger) {
-        if (state.previewSkin || state.previewBackground) exitPreview();
+        if (state.previewItemId) exitPreview();
         refresh(false);
       }
     });
