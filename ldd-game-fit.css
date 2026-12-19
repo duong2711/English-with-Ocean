@@ -831,10 +831,10 @@ html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing.is-shooter-kbd-
 
 /* CSS fallback based on the actual nested panel state. :has() is scoped to the
    Entertainment tab/container only; it does not scan the page body. */
-#tab-giai-trai:has(#ldd-ent-games-panel:not([hidden]) #loto-panel[style*="display: block"]) .ldd-entertainment-hero,
-#tab-giai-trai:has(#ldd-ent-games-panel:not([hidden]) #shooter-panel[style*="display: block"]) .ldd-entertainment-hero,
-#tab-giai-trai:has(#ldd-ent-games-panel:not([hidden]) #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero,
-#tab-giai-trai:has(#ldd-ent-games-panel:not([hidden]) #ldd-cloud-panel:not([hidden])) .ldd-entertainment-hero,
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #loto-panel[style*="display: block"]) .ldd-entertainment-hero,
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #shooter-panel[style*="display: block"]) .ldd-entertainment-hero,
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero,
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #ldd-cloud-panel:not([hidden])) .ldd-entertainment-hero,
 #ldd-ent-games-panel:not([hidden]):has(#loto-panel[style*="display: block"]) > .ldd-ent-panel-heading #ldd-ent-games-back,
 #ldd-ent-games-panel:not([hidden]):has(#shooter-panel[style*="display: block"]) > .ldd-ent-panel-heading #ldd-ent-games-back,
 #ldd-ent-games-panel:not([hidden]):has(#vocab-race-panel[style*="display: block"]) > .ldd-ent-panel-heading #ldd-ent-games-back,
