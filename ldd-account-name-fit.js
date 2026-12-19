@@ -35,6 +35,7 @@
       }
     }
 
+    name.classList.add('ldd-account-name-fit');
     renderName();
 
     const observer = new MutationObserver(renderName);
