@@ -41,6 +41,8 @@
     request: 0
   };
 
+  let searchRenderTimer = null;
+  const shopSearchTextCache = new WeakMap();
   let leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
 
   const skinNames = {
@@ -1509,6 +1511,7 @@
       }
       const clearSearch = event.target.closest('[data-shop-clear-search]');
       if (clearSearch) {
+        cancelScheduledSearchRender();
         state.searchQuery = '';
         state.page = 1;
         const input = $('ldd-shop-search');
@@ -1520,6 +1523,7 @@
       }
       const category = event.target.closest('[data-category]');
       if (category) {
+        cancelScheduledSearchRender();
         state.category = category.dataset.category;
         state.page = 1;
         render();
@@ -1527,6 +1531,7 @@
       }
       const pageButton = event.target.closest('[data-shop-page]');
       if (pageButton) {
+        cancelScheduledSearchRender();
         const totalPages = Number(pageButton.dataset.totalPages) || 1;
         state.page = pageButton.dataset.shopPage === 'previous'
           ? Math.max(1, state.page - 1)
@@ -1620,7 +1625,7 @@
         state.page = 1;
         const clearButton = $('ldd-shop-search-clear');
         if (clearButton) clearButton.hidden = !state.searchQuery;
-        render();
+        scheduleSearchRender();
       }
       const urlControl = event.target.closest('[data-asset-url-input], [data-avatar-url-input]');
       if (urlControl) updateCosmeticAssetUrlPreview(urlControl);
@@ -1932,9 +1937,37 @@
       .replace(/Đ/g, 'D')
       .replace(/đ/g, 'd')
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\\u0300-\\u036f]/g, '')
       .toLowerCase()
       .trim();
+  }
+
+  // Cache normalized text per catalogue object; typing no longer repeats
+  // diacritic normalization for every item on every keystroke.
+  function getShopSearchText(item) {
+    if (!item || typeof item !== 'object') return '';
+    if (shopSearchTextCache.has(item)) return shopSearchTextCache.get(item);
+    const text = normaliseShopSearchText([
+      item.name, item.description, item.item_id, item.category
+    ].join(' '));
+    shopSearchTextCache.set(item, text);
+    return text;
+  }
+
+  function cancelScheduledSearchRender() {
+    if (searchRenderTimer !== null) {
+      window.clearTimeout(searchRenderTimer);
+      searchRenderTimer = null;
+    }
+  }
+
+  function scheduleSearchRender() {
+    cancelScheduledSearchRender();
+    // Allow typed characters to paint before regenerating result cards.
+    searchRenderTimer = window.setTimeout(function () {
+      searchRenderTimer = null;
+      render();
+    }, 110);
   }
 
   function render() {
@@ -1965,12 +1998,7 @@
     const itemsBeforeSearch = items.length;
     const searchQuery = normaliseShopSearchText(state.searchQuery);
     if (searchQuery) {
-      items = items.filter(item => {
-        const searchable = normaliseShopSearchText([
-          item.name, item.description, item.item_id, item.category
-        ].join(' '));
-        return searchable.includes(searchQuery);
-      });
+      items = items.filter(item => getShopSearchText(item).includes(searchQuery));
     }
 
     const totalItems = items.length;
