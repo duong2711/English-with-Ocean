@@ -175,20 +175,18 @@ test('caption-practice controls remain usable on tablets and phones inside bound
   assert.doesNotMatch(js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {')), /openLesson\(/);
 });
 
-test('film pauses at every timed dialogue cue and gates incomplete cloze answers', () => {
+
+test('film pauses at every dialogue end without gating playback on cloze completion', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
-  assert.match(exercise, /const sessionHintPassed = new Set\(\);/);
-  assert.match(exercise, /const refreshGateIndex = \(\) => \{/);
-  assert.match(exercise, /!isComplete\(idx\) && !sessionHintPassed\.has\(idx\)/);
+  assert.doesNotMatch(exercise, /requireAnswersToContinue|waitingForAnswer|require_answers_to_continue/);
   assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
-  assert.match(exercise, /waitingForAnswer = blankCount > 0 && !alreadyComplete/);
-  assert.match(exercise, /waitingForNext = !waitingForAnswer/);
-  assert.match(exercise, /if \(hintAdvance && !isComplete\(idx\)\) sessionHintPassed\.add\(idx\)/);
-  assert.match(exercise, /waitingForAnswer && stoppedCueIndex === idx && isComplete\(idx\)/);
-  assert.ok(exercise.includes('Video sẽ tạm dừng ở cuối từng câu thoại'));
+  assert.match(exercise, /stoppedCueIndex = blockedIndex;\s*waitingForNext = true;/);
+  assert.match(exercise, /Nhấn Phát hoặc Space để sang hội thoại tiếp theo/);
+  assert.match(exercise, /const canAdvance = waitingForNext && stoppedCueIndex === idx/);
+  assert.match(exercise, /Math\.abs\(timeDelta\) > 0\.9/);
+  assert.match(exercise, /if \(waitingForNext\) \{[\s\S]*?playNextCue\(stoppedCueIndex\)/);
+  assert.match(exercise, /event\.code !== 'Space'/);
   assert.match(exercise, /const resetAllSessionHints = \(\) => \{/);
-  assert.match(exercise, /t < lastObservedPlaybackTime - 1/);
   assert.match(exercise, /resetSessionHintCue\(idx\)/);
   assert.match(exercise, /hintReveals\.clear\(\)/);
   assert.match(exercise, /try \{ adapter\.seek\(0\); adapter\.play\(\); \}/);
@@ -196,7 +194,9 @@ test('film pauses at every timed dialogue cue and gates incomplete cloze answers
   assert.doesNotMatch(exercise, /Hãy nghe hết câu này trước khi kiểm tra hoặc dùng Gợi ý/);
   assert.doesNotMatch(exercise, /list\.scrollIntoView/);
 });
-test('all caption controls remain available while playback pauses on unfinished answers', () => {
+
+
+test('all caption controls remain available while playback pauses at each dialogue', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(css, /\.ldd-film-caption-exercise\.is-next \{/);
   assert.match(css, /\.ldd-film-caption-seek\[disabled\] \{/);
@@ -205,6 +205,7 @@ test('all caption controls remain available while playback pauses on unfinished 
   assert.doesNotMatch(exercise, /row\.item\.classList\.toggle\('is-locked', locked\)/);
   assert.match(js, /isPlaying: \(\) => !!player && player\.getPlayerState\(\) === window\.YT\.PlayerState\.PLAYING/);
 });
+
 test('correct answers remain revealed while every dialogue cue gets its own stop', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const answers = new Map\(\(saved \|\| \[\]\)\.filter\(item => item\.status === 'correct'\)/);
@@ -281,6 +282,7 @@ test('teacher editor prioritizes an unpublished merged draft and saves drafts se
   assert.match(js, /Bài và điểm học viên hiện tại không thay đổi/);
 });
 
+
 test('caption rows provide a previous-cue button immediately to the left of replay', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const previous = button\('← Câu trước', 'ldd-film-caption-previous'\);/);
@@ -288,7 +290,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
   assert.match(exercise, /playCue = async idx => \{/);
@@ -296,6 +298,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(css, /\.ldd-film-caption-play-controls\s*\{[^}]*display:flex;[^}]*gap:6px;/s);
   assert.match(css, /\.ldd-film-caption-previous\s*\{[^}]*white-space:nowrap;/s);
 });
+
 test('teachers keep the existing transcript editor while learners can access every cloze row', () => {
   const mount = js.slice(js.indexOf('async function mount('), js.indexOf('async function renderCaptionExercise('));
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
@@ -305,12 +308,12 @@ test('teachers keep the existing transcript editor while learners can access eve
   assert.match(standalone, /async function openStandalone\(lesson, wrap, teacherPreview = false\)/);
   assert.match(standalone, /renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
   assert.match(exercise, /if \(!teacherPreview\) \{[\s\S]*?client\.from\('movie_cloze_progress'\)/);
-  assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
+  assert.doesNotMatch(exercise, /requireAnswersToContinue|waitingForAnswer/);
   assert.match(exercise, /row\.seek\.disabled = seekingForPlayback;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
-  assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
   assert.match(exercise, /playCue = async idx => \{/);
 });
+
 test('learner transcripts sort by timestamp while preserving original indices for saved answers and grading', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const displayEntries = raw\.map\(\(cue, sourceIndex\) => \(\{ cue, sourceIndex \}\)\);/);
@@ -324,10 +327,11 @@ test('learner transcripts sort by timestamp while preserving original indices fo
   assert.match(exercise, /raw\[sourceIndex\] = updatedCue;/);
 });
 
-test('mixed cue scripts preserve blank-free dialogue while gating graded progress', () => {
+
+test('mixed cue scripts preserve blank-free dialogue without gating playback on graded progress', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const gradedIndices = cues\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
-  assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
+  assert.doesNotMatch(exercise, /gateIndex|waitingForAnswer|requireAnswersToContinue/);
   assert.match(exercise, /gradedIndices\.flatMap\(idx =>/);
   assert.doesNotMatch(exercise, /throw Error\('Không tìm thấy câu hỏi điền từ\.'\)/);
 });
@@ -357,12 +361,13 @@ test('film recommendations follow the video without a phantom grid track or fixe
   assert.doesNotMatch(tightened, /"error captions"/);
 });
 
-test('YouTube hides native navigation and attempts autoplay, with a one-tap fallback', () => {
+
+test('YouTube exposes native seeking and keyboard controls, with a one-tap autoplay fallback', () => {
   const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(player, /playerVars:\s*\{[^}]*playsinline:1, autoplay:1, controls:0, fs:0, disablekb:1,[^}]*iv_load_policy:3, rel:0, cc_load_policy:0/s);
-  assert.match(js, /youtube-nocookie\.com\/embed\/[^\n]+\?rel=0&cc_load_policy=0&controls=0&fs=0&disablekb=1&iv_load_policy=3&playsinline=1/);
+  assert.match(player, /playerVars:\s*\{[^}]*playsinline:1, autoplay:1, controls:1, fs:0, disablekb:0,[^}]*iv_load_policy:3, rel:0, cc_load_policy:0/s);
+  assert.match(js, /youtube-nocookie\.com\/embed\/[^\n]+\?rel=0&cc_load_policy=0&controls=1&fs=0&disablekb=0&iv_load_policy=3&playsinline=1/);
   assert.match(player, /button\('', 'ldd-film-youtube-poster'\)/);
   assert.match(player, /poster\.append\(thumbnail, playIcon\);\s*container\.append\(poster\);/);
   assert.match(player, /onAutoplayBlocked: \(\) => showPlayFallback\(\)/);
@@ -372,7 +377,7 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   const timer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
   assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
   assert.ok(timer.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
-  assert.match(timer, /if \(waitingForNext \|\| waitingForAnswer\)/);
+  assert.match(timer, /if \(waitingForNext\)/);
   assert.ok(watch.includes("if (hasScript) {"));
   assert.ok(watch.includes("await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview)"));
   assert.ok(watch.includes("} else if (parsed.platform === 'bilibili-tv') {"));
@@ -381,6 +386,7 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.match(css, /\.ldd-film-autoplay-fallback\s*\{/);
   assert.doesNotMatch(css, /\.ldd-film-screen\s*>\s*iframe[^\{]*\{[^}]*transform:\s*scale\(/s);
 });
+
 test('MP4 autoplay blocking shows a tap-to-play control inside the video and resumes the playback clock', () => {
   const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
   assert.match(player, /const showBlockedPlayButton = \(\) => \{/);
@@ -452,6 +458,7 @@ test('season playlists keep their ordered clips together without breaking standa
   assert.match(css, /\.ldd-film-next\s*\{[^}]*min-height:44px;/s);
 });
 
+
 test('replaying a film subtitle keeps exact timestamps and pauses at its cue end', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
@@ -459,8 +466,9 @@ test('replaying a film subtitle keeps exact timestamps and pauses at its cue end
   const playbackTimer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
   assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
   assert.match(exercise, /activateCue\(activePlaybackCue\)/);
-  assert.match(exercise, /if \(waitingForNext \|\| waitingForAnswer\)/);
+  assert.match(exercise, /if \(waitingForNext\)/);
 });
+
 test('resuming after a hint continues from the exact paused video time', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /next\.addEventListener\('click', \(\) => \{\s*if \(stoppedCueIndex === idx && waitingForNext\) playNextCue\(idx\);/);
@@ -525,7 +533,8 @@ test('session reload restores only correct answers; a live hint response is show
   assert.ok(!hintBranch.includes('answers.set('));
   assert.ok(!hintBranch.includes('check.hidden = hint.hidden = true'));
 });
-test('hint fills the blank and reveals Câu sau only after the answer is returned', () => {
+
+test('hint fills a blank without gating the next dialogue', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const hintStart = exercise.indexOf("if (data && ['hint_new', 'hint_known'].includes(data.status)) {");
   const hintEnd = exercise.indexOf("if (!data || !(data.status === 'correct'", hintStart);
@@ -536,12 +545,13 @@ test('hint fills the blank and reveals Câu sau only after the answer is returne
   assert.match(hintBranch, /check\.hidden = true;\s*hint\.hidden = true;/);
   assert.match(hintBranch, /Đáp án gợi ý đã được điền vào ô/);
   assert.match(exercise, /const next = button\('Câu sau →'/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(exercise, /input\.classList\.remove\('done', 'hint-revealed'\);/);
   assert.match(exercise, /input\.readOnly = false;/);
   assert.match(css, /\.ldd-film-caption-input\.hint-revealed/);
-  assert.match(exercise, /playNextCue = async idx => \{[\s\S]*?const hintAdvance = waitingForNext && stoppedCueIndex === idx;[\s\S]*?sessionHintPassed\.add\(idx\)/);
+  assert.match(exercise, /playNextCue = async idx => \{[\s\S]*?const canAdvance = waitingForNext && stoppedCueIndex === idx/);
 });
+
 test('saved correct cloze answers retain their keyword while hint-only answers reset blank', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const savedAnswer = answers\.get\(key\);/);
@@ -578,23 +588,24 @@ test('hint RPC returns an answer to the live hint click but keeps hint progress 
   assert.ok(revealMigration.includes('answer_word = v_expected'));
   assert.ok(revealMigration.includes('set status = v_status, score_change = v_delta'));
 });
+
 test('learner transcript keeps every dialogue cue visible and pauses on every timed cue', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const gradedIndices = cues\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
-  assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
+  assert.doesNotMatch(exercise, /gateIndex|waitingForAnswer|requireAnswersToContinue/);
   assert.match(exercise, /item\.append\(heading, sentence, translation, actionRow, feedback\);\s*list\.append\(item\);/);
   assert.doesNotMatch(exercise, /item\.hidden = !teacherPreview && !cueHasBlank/);
   assert.match(exercise, /const previousIndex = idx - 1;/);
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
   assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
   assert.match(exercise, /if \(spokenIndex >= 0\) currentPlaybackCueIndex = spokenIndex/);
-  assert.match(exercise, /waitingForAnswer = blankCount > 0 && !alreadyComplete/);
-  assert.match(exercise, /waitingForNext = !waitingForAnswer/);
+  assert.match(exercise, /waitingForNext = true/);
   assert.match(exercise, /if \(items\.length\) \{\s*showCue\(0\);\s*playbackIndex = 0;/);
   assert.doesNotMatch(exercise, /!gradedIndices\.includes\(idx\)/);
   const standalone = js.slice(js.indexOf('async function openLesson('));
   assert.ok(standalone.includes('if (idx !== -1 && blanksIn(segments[idx]?.text).length > 0) questionAt(idx);'));
 });
+
 test('teacher auto-cloze distributes short blanks only across substantial dialogue segments', () => {
   assert.ok(js.includes('async function ensureClozeAndViFocus(segments, onProgress = () => {}, options = {})'));
   assert.ok(js.includes('const AUTO_CLOZE_MIN_WORDS = 1;'));
@@ -974,22 +985,23 @@ test('Gemini EP5 audio alignment is teacher-only and remains a review draft', ()
   assert.match(js, /Timestamp xuất bản chưa thay đổi/);
 });
 
-test('teachers can save per-video card skipping and translation visibility settings', () => {
+
+test('teachers can save per-video translation visibility without a playback answer gate', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
-  assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
+  assert.doesNotMatch(js, /require_answers_to_continue|allowSkipCards/);
   assert.match(exercise, /const showVietnameseTranslation = lesson\.show_translation !== false;/);
   assert.match(exercise, /translation\.hidden = !viText \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
-  assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
-  assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
+  assert.match(exercise, /hint\.disabled = seekingForPlayback \|\| alreadyCorrect/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
-  assert.match(js, /\.select\('segments,draft_segments,require_answers_to_continue,show_translation'\)/);
+  assert.match(js, /\.select\('segments,draft_segments,show_translation'\)/);
   assert.match(js, /saveStudySettings\.addEventListener\('click'/);
   assert.match(css, /\.ldd-film-caption-translation\[hidden\][\s\S]*?\{display:none!important\}/);
   assert.match(css, /\.ldd-film-study-settings\s*\{/);
 });
+
 test('legacy Vietnamese cloze alignment uses exact, unique spans only', () => {
   const helperStart = js.indexOf('  function uniquePhrasePosition');
   const helperEnd = js.indexOf('  const AUTO_CLOZE_MIN_WORDS', helperStart);
