@@ -144,6 +144,12 @@ test('Golden Laurel renders its account frame as a dedicated border overlay with
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\[class\*="ldd-shop-name-frame-"\][\s\S]*?background:rgba\(0,0,0,\.35\)!important;/);
 });
 
+test('Unframed account label and caret turn dark on the white Nameplate header surface', () => {
+  assert.match(shopCss, /body:not\(\[data-ldd-web-skin="cyber-night"\]\):not\(\[data-ldd-web-skin="galaxy-explorer"\]\)[\s\S]*?#site-header\.ldd-shop-nameplate-host #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\) \.account-name,[\s\S]*?color:#111!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\) \.account-caret/);
+  assert.match(shopCss, /text-shadow:none!important;/);
+});
+
 test('Unframed account label stays white on dark web skins after header preview styles', () => {
   assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #site-header #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\) \.account-name,[\s\S]*?color:#fff!important;/);
   assert.match(shopCss, /body\[data-ldd-web-skin="galaxy-explorer"\] #site-header #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\) \.account-name,[\s\S]*?color:#fff!important;/);
@@ -189,7 +195,7 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261219-account-default-contrast1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261219-account-default-contrast2'));
   assert.ok(index.includes('ldd-shop.js?v=20261219-leaderboard-avatar-decoration-layer1'));
 });
 
