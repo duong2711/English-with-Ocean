@@ -65,7 +65,7 @@ test('the shooter keeps the answer field and exit control visible when the nativ
 
 test('the updated visual viewport assets are cache-busted from the page and loader', () => {
   assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer2/);
-  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-game-layer8/);
+  assert.match(read('ldd-ui-upgrade.js'), /game-layer9-background-skin1/);
 });
 
 test('compact game screens are one opaque visible-viewport layer above header/footer, independent of JS flags', () => {
@@ -80,10 +80,10 @@ test('compact game screens are one opaque visible-viewport layer above header/fo
 
 test('equipped Background Skin remains visible behind Word Cloud and Shooter', () => {
   const css = read('ldd-game-fit.css');
-  assert.match(css, /body\\.ldd-background-skin-host #shooter-panel/);
-  assert.match(css, /body\\.ldd-background-skin-host #ldd-cloud-panel/);
+  assert.ok(css.includes('body.ldd-background-skin-host #shooter-panel'));
+  assert.ok(css.includes('body.ldd-background-skin-host #ldd-cloud-panel'));
   assert.match(css, /background:\s*transparent\s*!important/);
-  assert.match(css, /color-mix\\(in srgb, var\\(--game-panel\\) 84%, transparent\\)/);
+  assert.ok(css.includes('color-mix(in srgb, var(--game-panel) 84%, transparent)'));
   assert.match(css, /#shooter-panel:fullscreen/);
 });
 
@@ -95,6 +95,6 @@ test('all four game headers have a background from the active Web Skin palette',
     '#ldd-cloud-panel .ldd-cloud-head',
     '#loto-panel > .loto-setup-shell > .grammar-panel-header'
   ]) assert.ok(css.includes(selector), 'Missing themed game header: ' + selector);
-  assert.match(css, /background: linear-gradient\\(135deg, var\\(--game-panel\\), var\\(--game-panel-soft\\)\\) !important/);
-  assert.match(css, /border: 1px solid var\\(--game-line\\) !important/);
+  assert.ok(css.includes('background: linear-gradient(135deg, var(--game-panel), var(--game-panel-soft)) !important;'));
+  assert.ok(css.includes('border: 1px solid var(--game-line) !important;'));
 });
