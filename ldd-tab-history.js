@@ -7,6 +7,7 @@
     'use strict';
 
     const STORAGE_MAX_INDEX = 'ldd_tab_history_max_v3';
+    const TAB_HISTORY_PATH_KEY = 'ldd_tab_history_path_v1';
     const CONTEXT_STARTED_KEY = 'ldd_home_context_started_v1';
     const FORCE_HOME_KEY = 'ldd_force_home_after_login_v1';
     const POSITION_KEY = 'ldd_last_reading_position_v4';
@@ -52,6 +53,8 @@
     let savedPosition = null;
     let replayingPosition = false;
     let navigationPath = [];
+    let tabHistoryPath = [];
+    let historyExpanded = false;
     let nestedScroll = {};
     let saveTimer = null;
     const isPageReload = (function () {
@@ -87,15 +90,21 @@
     }
 
     function createHistoryControls(header) {
-        const nav = document.createElement('div');
+        const nav = document.createElement('nav');
         nav.id = 'ldd-tab-history-nav';
         nav.className = 'ldd-tab-history-nav';
-        nav.setAttribute('aria-label', 'Điều hướng học tập');
+        nav.setAttribute('aria-label', 'Lịch sử điều hướng tab');
         nav.innerHTML =
-            '<button type="button" id="ldd-tab-back" class="ldd-tab-history-btn" aria-label="Quay lại" title="Quay lại"><span aria-hidden="true">←</span></button>' +
-            '<button type="button" id="ldd-tab-home" class="ldd-tab-history-btn ldd-tab-home-btn" aria-label="Trang chủ" title="Trang chủ"><span aria-hidden="true">⌂</span></button>' +
-            '<button type="button" id="ldd-tab-forward" class="ldd-tab-history-btn" aria-label="Đi tới" title="Đi tới"><span aria-hidden="true">→</span></button>' +
-            '<span id="ldd-tab-current" class="ldd-tab-current" aria-live="polite"></span>';
+            '<button type="button" id="ldd-tab-back" class="ldd-tab-history-btn" aria-label="Quay lại tab trước" title="Quay lại tab trước" disabled>' +
+                '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>' +
+            '</button>' +
+            '<button type="button" id="ldd-tab-home" class="ldd-tab-history-btn ldd-tab-home-btn" aria-label="Trang chủ" title="Trang chủ">' +
+                '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7 8 2.5 13.5 7v6.5H9.8V10H6.2v3.5H2.5z"/></svg>' +
+            '</button>' +
+            '<ol id="ldd-tab-history-list" class="ldd-tab-history-list" aria-label="Các tab đã truy cập"></ol>' +
+            '<button type="button" id="ldd-tab-forward" class="ldd-tab-history-btn" aria-label="Đi tới tab tiếp theo" title="Đi tới tab tiếp theo" disabled>' +
+                '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 3.5 5 4.5-5 4.5"/></svg>' +
+            '</button>';
 
         const logo = header.querySelector('.header-logo');
         if (logo && logo.nextSibling) header.insertBefore(nav, logo.nextSibling);
@@ -104,16 +113,38 @@
 
         document.getElementById('ldd-tab-back').addEventListener('click', function () {
             if (currentIndex <= 0) return;
+            historyExpanded = false;
             rememberCurrentScroll();
             history.back();
         });
         document.getElementById('ldd-tab-forward').addEventListener('click', function () {
             if (currentIndex >= maxIndex) return;
+            historyExpanded = false;
             rememberCurrentScroll();
             history.forward();
         });
         document.getElementById('ldd-tab-home').addEventListener('click', function () {
+            historyExpanded = false;
             goToTab('tab-trang-chu');
+        });
+
+        const historyList = document.getElementById('ldd-tab-history-list');
+        historyList.addEventListener('click', function (event) {
+            const more = event.target.closest('[data-history-more]');
+            if (more) {
+                historyExpanded = true;
+                renderHistoryBreadcrumbs();
+                const firstStep = historyList.querySelector('[data-history-index]');
+                if (firstStep) firstStep.focus({ preventScroll: true });
+                return;
+            }
+
+            const step = event.target.closest('[data-history-index]');
+            if (!step) return;
+            const targetIndex = Number(step.dataset.historyIndex);
+            if (!Number.isInteger(targetIndex) || targetIndex === currentIndex) return;
+            historyExpanded = false;
+            history.go(targetIndex - currentIndex);
         });
     }
 
@@ -121,6 +152,9 @@
         const activeTab = getActiveTabId() || (validTab('tab-trang-chu') ? 'tab-trang-chu' : 'tab-phien-am');
         const state = history.state;
         const resumeTab = savedPosition && validTab(savedPosition.tab) ? savedPosition.tab : null;
+        tabHistoryPath = readTabHistoryPath();
+        historyExpanded = false;
+
         if (state && state.lddNav === true && validTab(state.lddTab)) {
             currentIndex = Number.isFinite(state.lddIndex) ? state.lddIndex : 0;
             navigationPath = [];
@@ -128,13 +162,18 @@
             const storedMax = parseInt(sessionStorage.getItem(STORAGE_MAX_INDEX) || '', 10);
             maxIndex = Number.isFinite(storedMax) ? Math.max(storedMax, currentIndex) : currentIndex;
             const target = resumeTab || state.lddTab;
+            rememberTabHistoryEntry(currentIndex, target);
             if (target !== activeTab) restoreTab(target, Number.isFinite(state.lddScrollY) ? state.lddScrollY : 0);
             if (target !== state.lddTab) replaceCurrentState({ lddTab: target });
         } else {
             currentIndex = 0;
             maxIndex = 0;
+            navigationPath = [];
+            nestedScroll = {};
             sessionStorage.setItem(STORAGE_MAX_INDEX, '0');
             const target = resumeTab || activeTab;
+            tabHistoryPath = [];
+            rememberTabHistoryEntry(0, target);
             history.replaceState({ lddNav: true, lddTab: target, lddIndex: 0, lddScrollY: window.scrollY || 0 }, '', window.location.href);
             if (target !== activeTab) restoreTab(target, 0);
         }
@@ -176,6 +215,8 @@
         history.pushState({ lddNav: true, lddTab: target, lddIndex: nextIndex, lddScrollY: 0 }, '', window.location.href);
         currentIndex = nextIndex;
         maxIndex = nextIndex;
+        tabHistoryPath = tabHistoryPath.filter(function (entry) { return entry.index <= currentIndex; });
+        rememberTabHistoryEntry(currentIndex, target);
         sessionStorage.setItem(STORAGE_MAX_INDEX, String(maxIndex));
         updateControls();
         saveCurrentPosition();
@@ -186,6 +227,7 @@
             const state = event.state;
             if (!state || state.lddNav !== true || !validTab(state.lddTab)) return;
             currentIndex = Number.isFinite(state.lddIndex) ? state.lddIndex : 0;
+            rememberTabHistoryEntry(currentIndex, state.lddTab);
             const storedMax = parseInt(sessionStorage.getItem(STORAGE_MAX_INDEX) || '', 10);
             if (Number.isFinite(storedMax)) maxIndex = Math.max(storedMax, currentIndex);
             restoreTab(state.lddTab, Number.isFinite(state.lddScrollY) ? state.lddScrollY : 0);
@@ -448,6 +490,9 @@
         nestedScroll = {};
         currentIndex = 0;
         maxIndex = 0;
+        tabHistoryPath = [];
+        historyExpanded = false;
+        rememberTabHistoryEntry(0, 'tab-trang-chu');
         sessionStorage.setItem(STORAGE_MAX_INDEX, '0');
         activatePanelDirect('tab-trang-chu');
         history.replaceState({ lddNav: true, lddTab: 'tab-trang-chu', lddIndex: 0, lddScrollY: 0 }, '', window.location.href);
@@ -509,16 +554,138 @@
         }), '', window.location.href);
     }
 
+    function readTabHistoryPath() {
+        try {
+            const raw = JSON.parse(sessionStorage.getItem(TAB_HISTORY_PATH_KEY) || '[]');
+            if (!Array.isArray(raw)) return [];
+            const byIndex = new Map();
+            raw.forEach(function (entry) {
+                if (!entry || !Number.isInteger(entry.index) || entry.index < 0 || !validTab(entry.tab)) return;
+                byIndex.set(entry.index, { index: entry.index, tab: entry.tab });
+            });
+            return Array.from(byIndex.values()).sort(function (a, b) { return a.index - b.index; }).slice(-60);
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function persistTabHistoryPath() {
+        try {
+            sessionStorage.setItem(TAB_HISTORY_PATH_KEY, JSON.stringify(tabHistoryPath.slice(-60)));
+        } catch (_) {}
+    }
+
+    function rememberTabHistoryEntry(index, tabId) {
+        if (!Number.isInteger(index) || index < 0 || !validTab(tabId)) return;
+        const existing = tabHistoryPath.findIndex(function (entry) { return entry.index === index; });
+        const entry = { index: index, tab: tabId };
+        if (existing >= 0) tabHistoryPath[existing] = entry;
+        else tabHistoryPath.push(entry);
+        tabHistoryPath.sort(function (a, b) { return a.index - b.index; });
+        if (tabHistoryPath.length > 60) tabHistoryPath = tabHistoryPath.slice(-60);
+        persistTabHistoryPath();
+    }
+
+    function renderHistoryBreadcrumbs() {
+        const list = document.getElementById('ldd-tab-history-list');
+        if (!list) return;
+
+        const entries = tabHistoryPath.slice().sort(function (a, b) { return a.index - b.index; });
+        const currentTab = getActiveTabId();
+        if (!entries.some(function (entry) { return entry.index === currentIndex; }) && validTab(currentTab)) {
+            entries.push({ index: currentIndex, tab: currentTab });
+            entries.sort(function (a, b) { return a.index - b.index; });
+        }
+
+        // The home icon is the permanent root shortcut, so do not repeat it as a text crumb.
+        const steps = entries.filter(function (entry) {
+            return !(entry.index === 0 && entry.tab === 'tab-trang-chu');
+        });
+        const previous = steps.filter(function (entry) { return entry.index < currentIndex; });
+        const collapsed = historyExpanded ? [] : previous.slice(0, Math.max(0, previous.length - 2));
+        const collapsedIndexes = new Set(collapsed.map(function (entry) { return entry.index; }));
+        list.replaceChildren();
+
+        if (collapsed.length) {
+            const moreLi = document.createElement('li');
+            moreLi.className = 'ldd-tab-history-item';
+            const shell = document.createElement('span');
+            const inner = document.createElement('span');
+            inner.className = 'ldd-tab-history-inner';
+            inner.innerHTML = '<span class="ldd-tab-history-sep" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3.8 2 6.8 5l-3 3"/></svg></span>';
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'ldd-tab-history-more';
+            more.setAttribute('data-history-more', '');
+            more.setAttribute('aria-expanded', 'false');
+            more.setAttribute('aria-label', 'Hiện ' + collapsed.length + ' bước lịch sử đã thu gọn');
+            more.title = 'Hiện ' + collapsed.length + ' bước lịch sử đã thu gọn';
+            more.textContent = '…';
+            inner.appendChild(more);
+            shell.appendChild(inner);
+            moreLi.appendChild(shell);
+            list.appendChild(moreLi);
+        }
+
+        steps.forEach(function (entry) {
+            const item = document.createElement('li');
+            const isCurrent = entry.index === currentIndex;
+            const isFuture = entry.index > currentIndex;
+            const isCollapsed = collapsedIndexes.has(entry.index);
+            const isShut = isFuture || isCollapsed;
+            item.className = 'ldd-tab-history-item' + (isShut ? ' is-shut' : '') + (isCurrent ? ' is-current' : '');
+            item.inert = isShut;
+            item.setAttribute('aria-hidden', String(isShut));
+
+            const shell = document.createElement('span');
+            const inner = document.createElement('span');
+            inner.className = 'ldd-tab-history-inner';
+            inner.innerHTML = '<span class="ldd-tab-history-sep" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M3.8 2 6.8 5l-3-3"/></svg></span>';
+
+            if (isCurrent) {
+                const current = document.createElement('span');
+                current.className = 'ldd-tab-current';
+                current.setAttribute('aria-current', 'page');
+                current.textContent = TAB_LABELS[entry.tab] || 'LDD English';
+                inner.appendChild(current);
+            } else {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'ldd-tab-history-link';
+                button.dataset.historyIndex = String(entry.index);
+                button.textContent = TAB_LABELS[entry.tab] || 'LDD English';
+                button.setAttribute('aria-label', 'Chuyển về tab ' + button.textContent);
+                button.title = button.textContent;
+                inner.appendChild(button);
+            }
+
+            shell.appendChild(inner);
+            item.appendChild(shell);
+            list.appendChild(item);
+        });
+
+        const home = document.getElementById('ldd-tab-home');
+        if (home) {
+            const isHome = currentTab === 'tab-trang-chu';
+            home.classList.toggle('is-active', isHome);
+            if (isHome) home.setAttribute('aria-current', 'page');
+            else home.removeAttribute('aria-current');
+        }
+    }
+
     function updateControls() {
         const back = document.getElementById('ldd-tab-back');
         const forward = document.getElementById('ldd-tab-forward');
-        const home = document.getElementById('ldd-tab-home');
-        const current = document.getElementById('ldd-tab-current');
         const active = getActiveTabId();
-        if (back) { back.disabled = currentIndex <= 0; back.setAttribute('aria-disabled', back.disabled ? 'true' : 'false'); }
-        if (forward) { forward.disabled = currentIndex >= maxIndex; forward.setAttribute('aria-disabled', forward.disabled ? 'true' : 'false'); }
-        if (home) home.classList.toggle('is-active', active === 'tab-trang-chu');
-        if (current) current.textContent = TAB_LABELS[active] || 'LDD English';
+        if (back) {
+            back.disabled = currentIndex <= 0;
+            back.setAttribute('aria-disabled', back.disabled ? 'true' : 'false');
+        }
+        if (forward) {
+            forward.disabled = currentIndex >= maxIndex;
+            forward.setAttribute('aria-disabled', forward.disabled ? 'true' : 'false');
+        }
+        renderHistoryBreadcrumbs();
     }
 
     function getActiveTabId() {
