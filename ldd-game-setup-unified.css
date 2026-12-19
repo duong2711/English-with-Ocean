@@ -13,7 +13,7 @@ html.ldd-game-setup:not(.ldd-game-live) body {
 
 /* Same outer canvas for the setup and room-waiting views. */
 html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-shell,
-html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > .vocab-race-shell,
 html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-shell,
 html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-setup-shell {
   box-sizing: border-box;
@@ -22,6 +22,77 @@ html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-s
   background: var(--ldd-setup-surface) !important;
   color: var(--ldd-setup-ink) !important;
   box-shadow: 0 14px 34px rgba(35, 49, 81, .09) !important;
+}
+
+/* Vocab Race uses an inner shell just like Word Cloud.
+   The outer panel is only a viewport/layout host; the shell owns the visible frame. */
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ldd-setup-ink) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > .vocab-race-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(100%, 1320px);
+  max-width: 1320px;
+  min-width: 0;
+  max-height: 100%;
+  margin: auto;
+  padding: clamp(14px, 2vw, 21px) !important;
+  border: 1px solid var(--ldd-setup-line) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, var(--ldd-setup-surface), var(--ldd-setup-card)) !important;
+  color: var(--ldd-setup-ink) !important;
+  box-shadow: 0 14px 34px rgba(35, 49, 81, .09) !important;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > .vocab-race-shell > * {
+  width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+/* Fullscreen gameplay keeps the original panel as the viewport formatting context. */
+body .vocab-race-panel.is-race-fullscreen > .vocab-race-shell,
+body .vocab-race-panel.is-race-fullscreen-fallback > .vocab-race-shell {
+  display: contents !important;
+}
+
+/* Identical status/header spacing to the Word Cloud shell. */
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head {
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px !important;
+  padding: 0 0 14px !important;
+  border-bottom: 1px solid var(--ldd-setup-line) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-status {
+  width: 100%;
+  min-width: 0;
+  margin: 2px 0 14px !important;
+  box-sizing: border-box;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Small screens keep the frame while reducing its padding. */
+@media (max-width: 760px) {
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > .vocab-race-shell {
+    width: 100%;
+    max-width: none;
+    padding: 12px !important;
+    border-radius: 15px !important;
+  }
 }
 
 /* Vocab Race intentionally inherits the exact same shell tokens as Word Cloud.
@@ -457,13 +528,11 @@ html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-room-to
     background: var(--ldd-setup-surface) !important;
     color: var(--ldd-setup-ink) !important;
   }
-  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen) {
-    /* Same compact viewport treatment as the Word Cloud shell. */
-    background: var(--ldd-setup-surface) !important;
-    color: var(--ldd-setup-ink) !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > .vocab-race-shell {
+    width: min(100%, 1320px);
+    max-height: 100%;
+    padding: 10px 12px !important;
+    border-radius: 22px !important;
   }
   html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) {
     border: 0 !important;
@@ -507,17 +576,16 @@ html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-room-to
   }
 
   html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) {
+    width: 100%;
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+    align-items: center;
+  }
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > .vocab-race-shell {
     width: min(100%, 1320px);
     max-width: 1320px;
-    margin-left: auto;
-    margin-right: auto;
-    align-items: stretch;
-  }
-  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > * {
-    width: min(100%, 1320px);
-    margin-left: auto;
-    margin-right: auto;
-    flex: 0 0 auto;
+    margin: auto;
   }
   html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-setup-shell {
     width: min(100%, 1320px);
