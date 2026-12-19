@@ -404,3 +404,64 @@ html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-room-to
     box-shadow: none !important;
   }
 }
+
+
+/* Desktop/tablet: center the preparation content vertically. Mobile stays top-aligned
+   so the form can scroll naturally and never competes with the on-screen keyboard. */
+@media (min-width: 761px) {
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing),
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel:not(.is-loto-playing) {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100svh - var(--ldd-game-header-offset, 86px) - 56px);
+    padding: clamp(24px, 4vh, 48px) clamp(24px, 3.5vw, 56px) !important;
+    box-sizing: border-box;
+  }
+
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-shell {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(100%, 1320px);
+    min-height: 0 !important;
+    height: auto !important;
+    margin: auto;
+  }
+
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-shell {
+    width: min(100%, 1320px);
+    min-height: 0 !important;
+    height: auto !important;
+    margin: auto;
+  }
+
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel > * {
+    width: min(100%, 1320px);
+    margin-left: auto;
+    margin-right: auto;
+    flex: 0 0 auto;
+  }
+
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .grammar-panel-header,
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > #loto-game-panel {
+    width: min(100%, 1320px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Compact desktop and landscape tablets use the fixed setup layer from game-fit.css.
+   Center its content in the visible area beneath the site header. */
+@media (min-width: 761px) and (max-width: 900px), (min-width: 761px) and (max-height: 820px) {
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing),
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel:not(.is-loto-playing) {
+    min-height: calc(100svh - var(--ldd-game-header-offset, 0px)) !important;
+    overflow-y: auto;
+  }
+}

@@ -30,7 +30,7 @@ test('the shared preparation layer loads after Vocab Race visual layers', () => 
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
   assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-setup-unified1'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v1'));
-  assert.ok(index.includes('game-setup-ui=20261220-v1'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-setup-unified2'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v2'));
+  assert.ok(index.includes('game-setup-ui=20261220-v2'));
 });
