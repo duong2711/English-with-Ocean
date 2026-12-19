@@ -24,7 +24,7 @@ test('Avatar Decorations and Nameplates are separate shop categories and equipme
   for (const category of ['avatar_decoration', 'nameplate']) {
     assert.ok(shop.includes("data-category=\"" + category + "\""));
     assert.ok(shop.includes("applyEquipped"));
-    assert.ok(shop.includes("equippedItem('" + category + "')"));
+    assert.ok(shop.includes("activeItem('" + category + "')"));
   }
   assert.match(shop, /slot_key\]\s*===\s*item\.item_id/);
 });
