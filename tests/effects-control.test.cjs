@@ -66,8 +66,13 @@ test('turning effects off hides locally rendered equipped cosmetics without chan
   assert.match(css, /ldd-background-skin-host #tab-trang-chu \.ldd-study-next/);
   const hiddenCosmetics = css.slice(css.indexOf('/* Hide equipped avatar art'), css.indexOf('/* Shop avatar rendering hides'));
   for (const learningElement of ['.ldd-study-week', '.ldd-study-next', '.ldd-study-companion', '.ldd-companion-ring', '.ldd-companion-message']) {
-    assert.doesNotMatch(hiddenCosmetics, new RegExp(learningElement.replace(/[.*+?^${}()|[\]\\]/g, '\\  assert.match(css, /ldd-shop-name-frame-/);
-  assert.match(css, /ldd-background-skin-host #tab-trang-chu \.ldd-study-next/);
+    assert.equal(hiddenCosmetics.includes(learningElement), false, learningElement + ' must not be hidden with cosmetics');
+  }
+  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-study-week {\\n  display:block!important;'));
+  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-study-next {\\n  display:grid!important;'));
+  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-study-companion {\\n  display:flex!important;'));
+  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-companion-ring,'));
+  assert.ok(css.includes('html.ldd-effects-disabled .ldd-shop-avatar-decoration-host {\\n  border:0!important;'));
   // The toggle is local display-only; it never calls the shop RPC or clears equipment.')));
   }
   assert.match(css, /#tab-trang-chu \.ldd-study-week[\\s\\S]*?display:block!important/);
