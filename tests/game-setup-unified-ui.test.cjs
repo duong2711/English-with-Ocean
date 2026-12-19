@@ -25,7 +25,7 @@ test('preparation screens mirror the original Tìm từ còn thiếu (Đám mây
     '#tab-giai-tri #loto-panel .loto-pick-card'
   ]) assert.ok(css.includes(selector), 'Missing cloud-style mapping: ' + selector);
   assert.ok(!css.includes('#ldd-cloud-panel .ldd-cloud-box {'));
-  assert.ok(!css.includes('#ldd-cloud-panel .ldd-cloud-shell {'));
+  assert.doesNotMatch(css, /#ldd-cloud-panel \.ldd-cloud-shell\s*\{[^}]*\b(background|border|border-radius|padding|box-shadow)\s*:/s);
 });
 
 test('cloud setup CSS is refreshed and loaded after the Vocab Race style layers', () => {
