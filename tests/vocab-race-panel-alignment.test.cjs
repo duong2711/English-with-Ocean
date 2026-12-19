@@ -20,10 +20,14 @@ test('Vocab Race v8 cannot reintroduce the legacy 1120px max width', () => {
   assert.doesNotMatch(v8, /width:min\(100%,\s*1120px\)!important/);
 });
 
-test('Vocab Race base and layered stylesheets are refreshed through their loaders', () => {
+test('Vocab Race base and layered stylesheets are refreshed through every loader', () => {
   const raceLoader = read('ldd-vocab-race.js');
   const uiLoader = read('ldd-ui-upgrade.js');
+  const sharedCss = read('ldd-ui-upgrade.css');
+  const index = read('index.html');
   assert.match(raceLoader, /ldd-vocab-race-v8\.css\?v=20261220-fullwidth1/);
+  assert.match(sharedCss, /ldd-vocab-race-v8\.css\?v=20261220-fullwidth1/);
   assert.match(uiLoader, /ldd-vocab-race\.css\?v=4-dk1-panel-align/);
   assert.match(uiLoader, /ldd-vocab-race\.js\?v=20261220-panel-align1/);
+  assert.match(index, /ldd-ui-upgrade\.css\?v=20261220-vocab-race-panel-align1/);
 });
