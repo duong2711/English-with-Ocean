@@ -352,8 +352,8 @@ test('diligence points shop provides live category-aware search', () => {
   assert.match(shopCss, /#tab-cua-hang #ldd-shop-search/);
   assert.ok(shopCss.includes('#inside #tab-cua-hang #ldd-shop-search {'));
   assert.ok(shopCss.includes('border:1px solid var(--border-strong,var(--border))!important;'));
-  assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {\\n  position:absolute;'));
-  assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {\\n  position:absolute;'));
+  assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {' + String.fromCharCode(10) + '  position:absolute;'));
+  assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {' + String.fromCharCode(10) + '  position:absolute;'));
   assert.ok(index.includes('ldd-shop.css?v=20261219-search-single-border1'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
 });
