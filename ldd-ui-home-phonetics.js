@@ -17,8 +17,8 @@
     });
 
     function ensureTabHistoryAssets() {
-        ensureStyle('ldd-tab-history-style', 'ldd-tab-history.css?v=3');
-        ensureScript('ldd-tab-history-script', 'ldd-tab-history.js?v=7');
+        ensureStyle('ldd-tab-history-style', 'ldd-tab-history.css?v=4');
+        ensureScript('ldd-tab-history-script', 'ldd-tab-history.js?v=8');
     }
 
     function ensureTodayAssets() {
