@@ -350,9 +350,10 @@ test('diligence points shop provides live category-aware search', () => {
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-search\s*\{[^}]*border:0;/s);
   assert.doesNotMatch(shopCss, /#tab-cua-hang \.ldd-shop-search:focus-within\s*\{[^}]*border-color:/s);
   assert.match(shopCss, /#tab-cua-hang #ldd-shop-search/);
-  assert.match(shopCss, /#inside #tab-cua-hang #ldd-shop-search\\s*\\{[^}]*border:\\s*1px solid var\\(--border-strong,\\s*var\\(--border\\)\\) !important;/s);
-  assert.match(shopCss, /#tab-cua-hang \\.ldd-shop-search-icon\\s*\\{[^}]*position:absolute;/s);
-  assert.match(shopCss, /#tab-cua-hang \\.ldd-shop-search-clear\\s*\\{[^}]*position:absolute;/s);
+  assert.ok(shopCss.includes('#inside #tab-cua-hang #ldd-shop-search {'));
+  assert.ok(shopCss.includes('border:1px solid var(--border-strong,var(--border))!important;'));
+  assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {\\n  position:absolute;'));
+  assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {\\n  position:absolute;'));
   assert.ok(index.includes('ldd-shop.css?v=20261219-search-single-border1'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
 });
