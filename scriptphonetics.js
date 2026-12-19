@@ -9876,27 +9876,18 @@ function toggleCompletion(symbolElement) {
         function isLotoMultiPlaying() {
             return !!(lotoState && lotoState.status === 'playing' && lotoMyRole() && lotoHumanIds(lotoState).length >= 2);
         }
-        function isLotoSoloPlaying() {
-            return !!(lotoState && lotoState.status === 'playing' && lotoMyRole() && lotoHumanIds(lotoState).length === 1);
-        }
         function lotoExitRpc() {
-            // Chơi đơn: hủy phiên chưa hoàn tất; nhiều người: chỉ rời vị trí của mình.
+            // Trả về [tên RPC, tham số] cho thao tác rời phòng phù hợp với trạng thái hiện tại.
             if (!lotoState || !currentUserId) return null;
             if (isLotoMultiPlaying()) return ['loto_leave_play', { p_user_id: currentUserId }];
-            if (isLotoSoloPlaying()) return ['loto_abandon_solo', { p_user_id: currentUserId }];
             if (lotoState.status === 'lobby' && lotoMyRole()) return ['loto_release_role', { p_role: lotoMyRole(), p_user_id: currentUserId }];
             return null;
         }
         async function exitLotoGame() {
             const call = lotoExitRpc();
-            if (!call) { hidePanel(); return; }
-            // Keep the panel registered as active until the RPC completes; pagehide
-            // can still send the keepalive fallback if the browser closes mid-request.
-            try { await sb.rpc(call[0], call[1]); } catch (e) {
-                console.warn('[Loto] Không thể hủy/rời phiên:', e && e.message || e);
-            } finally {
-                hidePanel();
-            }
+            hidePanel();
+            if (!call) return;
+            try { await sb.rpc(call[0], call[1]); } catch (_) {}
         }
         lotoFolderCard.addEventListener('click', showPanel);
         lotoBackBtn.addEventListener('click', () => {
