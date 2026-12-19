@@ -159,3 +159,42 @@ body #site-header #header-tabs-nav.ldd-lx-nav {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* ---- Account / đăng nhập: nền sáng → chữ tối, nền tối → chữ sáng ----
+   Nút Google luôn có nền trắng nên chữ luôn phải tối, kể cả trong giao diện tối. */
+body #auth-container #google-login-btn:not(#_):not(#__),
+body #auth-container #google-login-btn:not(#_):not(#__) span {
+  background-color: #ffffff;
+  color: #1f2937 !important;
+  -webkit-text-fill-color: #1f2937 !important;
+}
+body #auth-container #google-login-btn:not(#_):not(#__) { background-image: none !important; }
+
+/* Giao diện sáng (mặc định, pink-dream, sky-paradise, nature-forest) */
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #auth-container #login-email::placeholder,
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #auth-container #login-password::placeholder {
+  color: #4b5565 !important;
+  -webkit-text-fill-color: #4b5565 !important;
+  opacity: 1;
+}
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #auth-container #oauth-divider:not(#_),
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #auth-container > p:not(#_) {
+  color: #3f4a5c !important;
+}
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #auth-status:not(#_) {
+  color: #1f2937 !important;
+}
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #auth-status .login-zalo-inline-link:not(#_),
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #about-me-open-btn:not(#_) {
+  color: #1d3fbf !important;
+}
+body[data-ldd-web-skin="pink-dream"] #auth-status .login-zalo-inline-link:not(#_),
+body[data-ldd-web-skin="pink-dream"] #about-me-open-btn:not(#_) { color: #a8164f !important; }
+body[data-ldd-web-skin="sky-paradise"] #auth-status .login-zalo-inline-link:not(#_),
+body[data-ldd-web-skin="sky-paradise"] #about-me-open-btn:not(#_) { color: #0a4f9e !important; }
+body[data-ldd-web-skin="nature-forest"] #auth-status .login-zalo-inline-link:not(#_),
+body[data-ldd-web-skin="nature-forest"] #about-me-open-btn:not(#_) { color: #1f6a35 !important; }
+body[data-ldd-web-skin="sky-paradise"] #profile-account-email-display:not(#_),
+body[data-ldd-web-skin="sky-paradise"] #ldd-home-live-panel .ldd-home-live-note:not(#_) { color: #2a4560 !important; }
+body[data-ldd-web-skin="sky-paradise"] #ldd-tab-current:not(#_) { color: #2a4560 !important; }

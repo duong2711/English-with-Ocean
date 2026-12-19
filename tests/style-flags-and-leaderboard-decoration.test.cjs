@@ -19,3 +19,10 @@ test('profile leaderboard shows avatar decorations for all ten rows', () => {
   assert.match(shop, /rows\.slice\(0, 5\)/);
   assert.match(read('ldd-shop.css'), /#profile-modal \.leaderboard-row > \.ldd-shop-avatar-decoration-host/);
 });
+
+test('login form keeps readable text: Google button always dark-on-white, light skins use dark helper text', () => {
+  const css = read('ldd-contrast-fixes.css');
+  assert.match(css, /#google-login-btn:not\(#_\):not\(#__\) span/);
+  assert.match(css, /#4b5565/);
+  assert.match(read('index.html'), /ldd-contrast-fixes\.css\?v=20261219-account-contrast1/);
+});
