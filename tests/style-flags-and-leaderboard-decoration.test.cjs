@@ -23,6 +23,11 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   assert.match(gameFit, /#tab-giai-tri #loto-panel\.is-loto-playing/);
   assert.match(gameFit, /Non-native gameplay overlays use the same measured header offset at every size/);
   assert.match(gameFit, /VISIBLE EXIT ROW FOR EVERY GAME/);
+
+  assert.match(gameFit, /HEADER OFFSET OVERRIDE — HIGHEST PRIORITY/);
+  assert.match(gameFit, /html\\.ldd-game-setup body #tab-giai-tri #loto-panel\\[style\\*="display: block"\\]/);
+  assert.match(gameFit, /#tab-giai-tri #loto-panel > \.grammar-panel-header > #loto-back-btn/);
+  assert.match(gameFit, /top:var\\(--ldd-game-header-offset,86px\\)!important/);
   for (const selector of [
     '#shooter-panel .shooter-head > #shooter-back',
     '#vocab-race-panel .vocab-race-panel-head > #vocab-race-back-btn',
