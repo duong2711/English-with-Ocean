@@ -100,7 +100,32 @@
         root.style.setProperty('--ldd-game-visual-height', visualHeight + 'px');
         root.style.setProperty('--ldd-game-visual-top', visualTop + 'px');
         root.style.setProperty('--ldd-game-visual-width', visualWidth + 'px');
+        var wasOpen = root.classList.contains('ldd-game-keyboard-open');
         root.classList.toggle('ldd-game-keyboard-open', keyboardOpen);
+        if (focusedGame && (keyboardOpen || wasOpen !== keyboardOpen)) scheduleReveal();
+    }
+
+    // A focused field must stay inside the visible area once the on-screen
+    // keyboard has shrunk it: scroll the nearest scrollable game region.
+    var revealTimer = 0;
+    function revealFocusedField() {
+        var active = document.activeElement;
+        if (!active || !active.matches || !visibleGameFor(active) ||
+            !active.matches('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]'))
+            return;
+        var vv = window.visualViewport;
+        var top = vv ? vv.offsetTop : 0;
+        var bottom = top + (vv ? vv.height : window.innerHeight);
+        var rect = active.getBoundingClientRect();
+        if (rect.top < top + 6 || rect.bottom > bottom - 6) {
+            try { active.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) { /* old browser */ }
+        }
+    }
+    function scheduleReveal() {
+        window.clearTimeout(revealTimer);
+        revealTimer = window.setTimeout(function () {
+            window.requestAnimationFrame(revealFocusedField);
+        }, 120);
     }
 
     function sync() {

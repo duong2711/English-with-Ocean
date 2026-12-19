@@ -64,6 +64,16 @@ test('the shooter keeps the answer field and exit control visible when the nativ
 });
 
 test('the updated visual viewport assets are cache-busted from the page and loader', () => {
-  assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-visual-viewport1/);
-  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-game-visual-viewport1/);
+  assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer2/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-game-layer2/);
+});
+
+test('compact game screens are one opaque visible-viewport layer above header/footer, independent of JS flags', () => {
+  const css = read('ldd-game-fit.css');
+  assert.match(css, /:root:root:root:root body #vocab-race-panel:not\(:fullscreen\)/);
+  assert.match(css, /height:var\(--ldd-game-visual-height,100dvh\)!important;\s*min-height:0!important;\s*max-height:var\(--ldd-game-visual-height,100dvh\)!important/);
+  assert.match(css, /z-index:2147483001!important;\s*\}\s*\}/);
+  assert.match(css, /Opaque: the page hero/);
+  const flags = read('ldd-style-flags.js');
+  assert.match(flags, /function revealFocusedField/);
 });

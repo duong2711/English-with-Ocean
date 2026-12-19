@@ -434,6 +434,36 @@ html body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
  overflow-x:hidden!important;
  overflow-y:auto!important;
  overscroll-behavior:contain!important;
+ /* Opaque: the page hero ("Khám phá giải trí") must never show through the game. */
+ background:var(--ldd-dk-raised,#f4f6f8)!important;
+}
+
+/* ===== COMPACT VIEWPORTS: ONE LAYER THAT NEVER DEPENDS ON JS TIMING =====
+   On phones, tablets and short windows every game screen (setup, lobby and
+   match) is a single full-visible-viewport layer ABOVE the site header,
+   footer and floating tools. It is sized from the visual viewport, so the
+   on-screen keyboard shrinks the game instead of covering its inputs.
+   Because it covers the header instead of trying to sit below a measured one,
+   a late/stale header measurement can no longer cut the top of the game. */
+@media (max-width:900px),(max-height:820px) {
+ :root:root:root:root body #shooter-panel:not(.is-shooter-kbd-short):not(:fullscreen),
+ :root:root:root:root body #vocab-race-panel:not(:fullscreen),
+ :root:root:root:root body #tab-giai-tri #loto-panel,
+ :root:root:root:root body #ldd-cloud-panel:not([hidden]) {
+  position:fixed!important;
+  top:var(--ldd-game-visual-top,0px)!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:0!important;
+  width:var(--ldd-game-visual-width,100vw)!important;
+  max-width:none!important;
+  height:var(--ldd-game-visual-height,100dvh)!important;
+  min-height:0!important;
+  max-height:var(--ldd-game-visual-height,100dvh)!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  z-index:2147483001!important;
+ }
 }
 
 /* Lô tô's role-selection header was being laid underneath the fixed nav.
