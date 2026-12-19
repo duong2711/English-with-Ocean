@@ -309,7 +309,6 @@
       const blanks = blanksIn(cue?.text);
       if (!String(cue?.text || '').trim() || !blanks.length) return true;
       if (!String(cue?.translation_vi || '').trim()) return true;
-      if (!blanks.every(isShortAutoClozePhrase)) return true;
       const focus = Array.isArray(cue.translation_focus) ? cue.translation_focus : [];
       if (focus.length !== blanks.length || !focus.every(word => String(word || '').trim())) return true;
       return alignedVietnameseFocusSpans(cue) === null;
@@ -1979,8 +1978,8 @@
     // saved answer progress to the original database segment index.
     cues.forEach((cue, idx) => {
       const item = $el('li', 'ldd-film-caption-item ldd-film-caption-exercise');
-      // Keep every source dialogue line visible. Cues without cloze gaps are
-      // display-only and never enter gradedIndices or pause playback.
+      // Keep every source dialogue line visible. A legacy cue without a cloze
+      // still pauses at its end and exposes the manual "Câu sau" control.
       const heading = $el('div', 'ldd-film-caption-line-heading');
       const previous = button('← Câu trước', 'ldd-film-caption-previous');
       const previousIndex = idx - 1;
@@ -2461,9 +2460,8 @@
     state.setAttribute('aria-live', 'polite');
     panel.append(progressRow, list);
 
-    // Keep all controls locked ahead of the earliest unanswered cue.
-    // Keep every subtitle exercise accessible while the film advances between answer gates.
-    // The resume control appears only after a learner pauses by selecting Gợi ý.
+    // Keep every subtitle exercise accessible. Each timed dialogue cue pauses
+    // at its own end; blank-free legacy cues use the same explicit next control.
     updateRowStates = () => {
       items.forEach((row, idx) => {
         row.item.classList.remove('is-locked');
@@ -2710,7 +2708,7 @@
       }
     };
     // Start at the beginning and keep every dialogue row in sync with the film.
-    // Only the first unfinished cue with cloze blanks can pause playback.
+    // Playback pauses at every cue, whether it has already been answered or not.
     updateRowStates();
     if (items.length) {
       showCue(0);
@@ -2744,7 +2742,7 @@
       lastObservedPlaybackTime = t;
 
       if (waitingForNext || waitingForAnswer) {
-        // Keep the video paused after a hint until the learner resumes it explicitly.
+        // Keep the video paused after a hint or completed/blank-free cue until the learner resumes explicitly.
         if (adapter.isPlaying?.()) {
           try { adapter.pause(); } catch (_) {}
         }
@@ -4036,7 +4034,7 @@
         const invalid = converted.findIndex(cue => {
           const blanks = blanksIn(cue?.text);
           const focus = Array.isArray(cue?.translation_focus) ? cue.translation_focus : [];
-          return !blanks.length || !blanks.every(isShortAutoClozePhrase) ||
+          return !blanks.length ||
             focus.length !== blanks.length || alignedVietnameseFocusSpans(cue) === null;
         });
         if (invalid >= 0)
@@ -4062,7 +4060,7 @@
         const remainingNoCloze = converted.filter(cue => !blanksIn(cue?.text).length).length;
         notice.textContent = '✓ Đã thêm/căn ô trống cho ' + addedClozes +
           ' đoạn trước đây chưa có. Còn ' + remainingNoCloze +
-          ' đoạn chưa có ô trống. Mỗi đáp án tối đa 2 từ; timestamp và thứ tự đoạn được giữ nguyên; chỉ nghĩa Việt khớp chính xác được in đậm.';
+          ' đoạn chưa có ô trống. Ô mới tạo tối đa 2 từ; timestamp và thứ tự đoạn được giữ nguyên; chỉ nghĩa Việt khớp chính xác được in đậm.';
       } catch (error) {
         notice.textContent = 'Không thể tạo/lưu ô trống: ' + (error.message || 'Lỗi kết nối') +
           ' Không có thay đổi từng phần nào được ghi vào cơ sở dữ liệu.';
