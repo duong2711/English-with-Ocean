@@ -822,23 +822,34 @@ html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing.is-shooter-kbd-
 }
 
 
-/* The Entertainment controller sets this class from the real visible game panels.
-   This is the primary rule; the html state flags below remain a fallback. */
+/* While a child game is open, remove the entire Games hub box from layout.
+   The child panel remains in the DOM/layout; only the parent heading and card grid
+   disappear, so no title, border or background can show behind the game. */
 #tab-giai-tri.ldd-ent-game-open .ldd-entertainment-hero,
-#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-back {
+#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) {
+  display: contents !important;
+}
+#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > .ldd-ent-panel-heading,
+#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > #entertainment-games-grid {
   display: none !important;
 }
 
-/* CSS fallback based on the actual nested panel state. :has() is scoped to the
-   Entertainment tab/container only; it does not scan the page body. */
-#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #loto-panel[style*="display: block"]) .ldd-entertainment-hero,
-#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #shooter-panel[style*="display: block"]) .ldd-entertainment-hero,
-#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero,
-#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #ldd-cloud-panel:not([hidden])) .ldd-entertainment-hero,
-#ldd-ent-games-panel:not([hidden]):has(#loto-panel[style*="display: block"]) > .ldd-ent-panel-heading #ldd-ent-games-back,
-#ldd-ent-games-panel:not([hidden]):has(#shooter-panel[style*="display: block"]) > .ldd-ent-panel-heading #ldd-ent-games-back,
-#ldd-ent-games-panel:not([hidden]):has(#vocab-race-panel[style*="display: block"]) > .ldd-ent-panel-heading #ldd-ent-games-back,
-#ldd-ent-games-panel:not([hidden]):has(#ldd-cloud-panel:not([hidden])) > .ldd-ent-panel-heading #ldd-ent-games-back {
+/* CSS fallback from the actual visible child panel. :has() is scoped to the
+   Games view and covers all four panels even before the observer runs. */
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) > #loto-panel[style*="display: block"]) .ldd-entertainment-hero,
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) > #shooter-panel[style*="display: block"]) .ldd-entertainment-hero,
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) > #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero,
+#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) > #ldd-cloud-panel:not([hidden])) .ldd-entertainment-hero,
+#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"]),
+#ldd-ent-games-panel:not([hidden]):has(> #shooter-panel[style*="display: block"]),
+#ldd-ent-games-panel:not([hidden]):has(> #vocab-race-panel[style*="display: block"]),
+#ldd-ent-games-panel:not([hidden]):has(> #ldd-cloud-panel:not([hidden])) {
+  display: contents !important;
+}
+#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"]) > :is(.ldd-ent-panel-heading, #entertainment-games-grid),
+#ldd-ent-games-panel:not([hidden]):has(> #shooter-panel[style*="display: block"]) > :is(.ldd-ent-panel-heading, #entertainment-games-grid),
+#ldd-ent-games-panel:not([hidden]):has(> #vocab-race-panel[style*="display: block"]) > :is(.ldd-ent-panel-heading, #entertainment-games-grid),
+#ldd-ent-games-panel:not([hidden]):has(> #ldd-cloud-panel:not([hidden])) > :is(.ldd-ent-panel-heading, #entertainment-games-grid) {
   display: none !important;
 }
 
