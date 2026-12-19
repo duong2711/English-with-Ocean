@@ -9,6 +9,7 @@
     var root = document.documentElement;
     var GAME_LIVE = [
         '#shooter-panel.is-shooter-mobile-playing',
+        '#shooter-panel.is-shooter-fullscreen-fallback',
         '#ldd-cloud-panel.is-cloud-playing',
         '#tab-giai-tri #loto-panel.is-loto-playing',
         '#vocab-race-panel.is-race-fullscreen'
