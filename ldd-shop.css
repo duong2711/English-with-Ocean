@@ -1453,16 +1453,8 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   text-shadow:0 1px 3px rgba(0,0,0,.72),0 0 8px rgba(0,0,0,.28)!important;
 }
 
-/* Dark skins: invert only the text tone; retain the same 35% black tint. */
-body[data-ldd-web-skin="cyber-night"] #site-header.ldd-shop-nameplate-host #account-trigger .account-name,
-body[data-ldd-web-skin="cyber-night"] #site-header.ldd-shop-nameplate-host #account-trigger .account-caret,
-body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #account-trigger .account-name,
-body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #account-trigger .account-caret,
-body[data-ldd-web-skin="cyber-night"] .account-menu-identity.ldd-shop-nameplate-host .account-name,
-body[data-ldd-web-skin="galaxy-explorer"] .account-menu-identity.ldd-shop-nameplate-host .account-name {
-  color:#000!important;
-  text-shadow:0 1px 2px rgba(255,255,255,.28)!important;
-}
+/* Keep the white foreground from the base Nameplate rule on all skins.
+   The image-backed nameplate uses the same dark contrast tint everywhere. */
 .account-menu-identity.ldd-shop-nameplate-host .account-avatar {
   box-shadow:0 1px 5px rgba(0,0,0,.24);
 }
