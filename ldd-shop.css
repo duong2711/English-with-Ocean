@@ -119,19 +119,6 @@
   outline-offset:3px;
   border-radius:4px;
 }
-#tab-cua-hang .ldd-shop-promise {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  padding:11px 14px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  background:var(--surface-2);
-  color:var(--text-muted);
-  font-size:.72rem;
-  line-height:1.5;
-}
-#tab-cua-hang .ldd-shop-promise strong { color:var(--text); }
 #tab-cua-hang .ldd-shop-preview-notice {
   display:flex;
   align-items:center;
@@ -287,10 +274,6 @@
   background:color-mix(in srgb,currentColor 12%,transparent);
   font-size:.61rem;
   text-align:center;
-}
-#tab-cua-hang .ldd-shop-sort {
-  color:var(--text-muted);
-  font-size:.68rem;
 }
 #tab-cua-hang .ldd-shop-section-head {
   display:flex;
@@ -1047,15 +1030,13 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
 }
 #tab-cua-hang .ldd-shop-card-title,
 #tab-cua-hang .ldd-shop-section-title,
-#tab-cua-hang .ldd-shop-title,
-#tab-cua-hang .ldd-shop-promise strong {
+#tab-cua-hang .ldd-shop-title {
   color: var(--ldd-color-text, var(--text)) !important;
 }
 #tab-cua-hang .ldd-shop-card-description,
 #tab-cua-hang .ldd-shop-section-sub,
 #tab-cua-hang .ldd-shop-description,
-#tab-cua-hang .ldd-shop-balance-label,
-#tab-cua-hang .ldd-shop-sort {
+#tab-cua-hang .ldd-shop-balance-label {
   color: var(--ldd-color-text-secondary, var(--text-muted)) !important;
 }
 #tab-cua-hang .ldd-shop-btn:not(.primary):not(.equipped) {
@@ -2051,6 +2032,35 @@ body.ldd-background-skin-host {
 }
 
 
+/* Background Skin settings: stacked on phones, paired from tablet width. */
+#tab-cua-hang .ldd-shop-background-settings {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  align-items:stretch;
+  min-width:0;
+}
+#tab-cua-hang .ldd-shop-background-settings > * {
+  min-width:0;
+}
+@media (min-width:768px) {
+  #tab-cua-hang .ldd-shop-background-settings {
+    grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr);
+    grid-template-areas:"note opacity";
+  }
+  #tab-cua-hang .ldd-shop-background-compat-note {
+    grid-area:note;
+    height:100%;
+    box-sizing:border-box;
+  }
+  #tab-cua-hang .ldd-shop-background-opacity {
+    grid-area:opacity;
+    align-content:start;
+    height:100%;
+    box-sizing:border-box;
+  }
+}
+
 /* Background Skin readability guidance and home daily-task card backdrop. */
 #tab-cua-hang .ldd-shop-background-compat-note {
   display:block;
@@ -2406,3 +2416,5 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   color:var(--text-muted)!important;
   box-shadow:none!important;
 }
+
+/* background-settings paired layout contract: left compatibility note, right opacity control. */
