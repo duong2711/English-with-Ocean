@@ -45,7 +45,7 @@ function boot(){
  const view=document.createElement('section');view.id='ldd-cloud-panel';view.className='ldd-cloud-panel';view.hidden=true;
  view.innerHTML=`
  <div class="ldd-cloud-shell">
- <div class="ldd-cloud-head"><button type="button" id="ldd-cloud-back" class="ldd-cloud-secondary">← Trò chơi</button>
+ <div class="ldd-cloud-head"><button type="button" id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại</button>
  <div><h3>☁️ TÌM TỪ CÒN THIẾU</h3><p>Chọn 1 trong 5 từ lớn nhỏ lộn xộn. Sai lần 2 sẽ mất lượt vòng đó.</p></div></div>
  <p id="ldd-cloud-notice" class="ldd-cloud-notice" role="status" aria-live="polite"></p>
  <button type="button" id="ldd-cloud-retry" class="ldd-cloud-secondary ldd-cloud-retry" hidden>↻ Thử tải lại</button>
