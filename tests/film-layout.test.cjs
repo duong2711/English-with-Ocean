@@ -596,7 +596,7 @@ test('learner transcript keeps every dialogue cue visible and pauses on every ti
   assert.ok(standalone.includes('if (idx !== -1 && blanksIn(segments[idx]?.text).length > 0) questionAt(idx);'));
 });
 test('teacher auto-cloze distributes short blanks only across substantial dialogue segments', () => {
-  assert.ok(js.includes('async function ensureClozeAndViFocus(segments, onProgress = () => {})'));
+  assert.ok(js.includes('async function ensureClozeAndViFocus(segments, onProgress = () => {}, options = {})'));
   assert.ok(js.includes('const AUTO_CLOZE_MIN_WORDS = 1;'));
   assert.ok(js.includes('const AUTO_CLOZE_MAX_WORDS = 2;'));
   assert.ok(js.includes('const AUTO_CLOZE_MAX_CHARS = 28;'));
