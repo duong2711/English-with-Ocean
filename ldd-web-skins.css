@@ -1023,6 +1023,9 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(.vocab-race-finish>p,.voca
   body[data-ldd-web-skin] #inside :is(.vocab-race-entry-card,.vocab-race-lobby,.vocab-race-finish,.shooter-shell,.ldd-cloud-shell){
     border-radius:16px!important;
   }
+  body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel > .vocab-race-shell{
+    border-radius:16px!important;
+  }
   body[data-ldd-web-skin] #inside :is(.vocab-race-primary,.vocab-race-secondary,.shooter-primary,.shooter-back,.shooter-ghost,.ldd-cloud-primary,.ldd-cloud-secondary){
     min-height:44px!important;
   }
