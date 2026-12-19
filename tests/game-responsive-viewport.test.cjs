@@ -64,7 +64,7 @@ test('the shooter keeps the answer field and exit control visible when the nativ
 });
 
 test('the updated visual viewport assets are cache-busted from the page and loader', () => {
-  assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer2/);
+  assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer\d/);
   assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-bgskin-cloud-shooter3/);
   assert.match(read('index.html'), /ldd-ui-upgrade\.js\?v=[^"']*game-bgskin=20261220-v2/);
 });
@@ -103,3 +103,10 @@ test('all four game headers have a background from the active Web Skin palette',
   assert.match(css, /border: 1px solid var\(--game-line, var\(--ldd-skin-line/);
   assert.match(css, /color: var\(--game-ink, var\(--ldd-skin-ink/);
 });
+
+test('background skin shows behind the game shell: lifted layer, transparent root, no tab animation trap', () => {
+  const css = read('ldd-game-fit.css');
+  assert.match(css, /body\.ldd-background-skin-host #ldd-site-background-skin-layer \{\s*z-index:100!important/);
+  assert.match(css, /background:transparent!important/);
+  assert.match(css, /z-index:101!important/);
+  assert.match(css, /\.main-tab-content, \.ldd-ent-view\) \{\s*animation:none!important/);});

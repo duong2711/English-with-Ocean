@@ -876,7 +876,7 @@ html.ldd-game-live #ldd-ent-games-back {
   display: contents !important;
 }
 
-/* ================================================================
+/* =========================================================
    BACKGROUND SKIN SUPPORT — WORD CLOUD + SHOOTER
    The body owns the animated Background Skin layer. The two game panels
    and their shells must remain translucent whenever those games are open,
@@ -938,3 +938,53 @@ html body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head p,
 html body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header p {
   color: var(--game-muted, var(--ldd-skin-muted, currentColor)) !important;
 }
+=======
+/* ===== BACKGROUND SKIN BEHIND THE GAME SHELL =====
+   The game shell (cards, tracks, buttons) keeps its own look. Only the
+   backdrop behind it follows the equipped Background Skin: the site-wide skin
+   layer is lifted above the page content (and the hero text under it) but
+   stays below the game, and the game's own root backdrop becomes transparent.
+   Both halves depend on the same html flag, so if the flag is missing the
+   game keeps its opaque backdrop instead of showing the page through it. */
+:root:root:root:is(.ldd-game-setup, .ldd-game-live) body.ldd-background-skin-host #ldd-site-background-skin-layer {
+  z-index:100!important;
+}
+:root:root:root:root:is(.ldd-game-setup, .ldd-game-live) body.ldd-background-skin-host :is(
+  #shooter-panel, #vocab-race-panel, #ldd-cloud-panel, #tab-giai-tri #loto-panel) {
+  background:transparent!important;
+}
+:root:root:root:root:is(.ldd-game-setup) body.ldd-background-skin-host :is(
+  #shooter-panel:not(.is-shooter-mobile-playing),
+  #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+  #ldd-cloud-panel:not(.is-cloud-playing),
+  #tab-giai-tri #loto-panel:not(.is-loto-playing)) {
+  z-index:101!important;
+}
+@media (max-width:900px),(max-height:820px) {
+  :root:root:root:is(.ldd-game-setup, .ldd-game-live) body.ldd-background-skin-host #ldd-site-background-skin-layer {
+    z-index:2147483000!important;
+  }
+  :root:root:root:root:is(.ldd-game-setup) body.ldd-background-skin-host :is(
+    #shooter-panel:not(.is-shooter-mobile-playing),
+    #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+    #ldd-cloud-panel:not(.is-cloud-playing),
+    #tab-giai-tri #loto-panel:not(.is-loto-playing)) {
+    z-index:2147483001!important;
+  }
+}
+/* The tab-enter animation turns the whole tab into a stacking context, which
+   would trap the game below the lifted background layer. */
+:root:root:root:is(.ldd-game-setup, .ldd-game-live) body.ldd-background-skin-host :is(.main-tab-content, .ldd-ent-view) {
+  animation:none!important;
+}
+
+/* Light skins: setup labels/notices that were styled for a dark panel. */
+:root:root body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) :is(#shooter-panel, #ldd-cloud-panel) :is(.shooter-info, .ldd-game-grammar-field, .ldd-game-grammar-preview) {
+  color:#1f2a44!important;
+}
+:root:root body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #ldd-cloud-panel .ldd-cloud-notice {
+  color:#31415e!important;
+}
+:root:root body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #ldd-cloud-panel .ldd-cloud-notice[data-type="error"] { color:#b42318!important; }
+:root:root body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #ldd-cloud-panel .ldd-cloud-notice[data-type="success"] { color:#0f6b45!important; }
+:root:root body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"]) #vocab-race-panel .vocab-race-status.is-neutral { color:#46536b!important; }
