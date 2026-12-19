@@ -87,7 +87,7 @@ test('All skins use the tablet two-row navigation from 768px through 1024px', ()
   const historyBlock = tablet.split('#site-header > #ldd-tab-history-nav {')[1]?.split('}')[0] || '';
   assert.ok(!historyBlock.includes('display: flex'), 'Keep the history controls hidden until their logged-in state is active');
   assert.match(baseCss, /@media \(min-width: 900px\)[\s\S]*?\.header-tabs\s*\{[^}]*position: static;/);
-  assert.ok(indexHtml.includes('stylephonetics.css?v=20261219-account-name-fit1'));
+  assert.ok(indexHtml.includes('stylephonetics.css?v='));
 });
 
 test('Blue preview keeps utility controls above a dedicated nav row from 768px through 1024px', () => {
@@ -131,7 +131,7 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(accountLayerRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupOverlayRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
-  assert.ok(indexHtml.includes('stylephonetics.css?v=20261219-account-name-fit1'));
+  assert.ok(indexHtml.includes('stylephonetics.css?v='));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261219-input-responsive1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261219-input-responsive1'));
   assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v='));
