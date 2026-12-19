@@ -116,6 +116,13 @@ test('Blue preview keeps utility controls above a dedicated nav row from 768px t
   assert.ok(!blueCss.includes('@media (min-width: 900px) and (max-width: 1099px)'));
 });
 
+test('Quick lookup opens its input after first paint and pauses decoration while typing', () => {
+  assert.match(quickLookupJs, /window\.requestAnimationFrame\(function \(\) \{[\s\S]*?if \(!overlay\.hidden\) input\.focus\(\)/);
+  assert.match(quickLookupCss, /backdrop-filter: blur\(2px\)/);
+  assert.match(quickLookupCss, /\.ldd-quick-lookup-dialog:focus-within \.ldd-quick-bird-body/);
+  assert.match(quickLookupCss, /animation-play-state: paused !important/);
+});
+
 test('Account dropdown and quick lookup dialog stay above all navigation layers', () => {
   const accountLayerRule = baseCss.split('html body #account-menu.account-menu {')[1]?.split('}')[0] || '';
   const lookupOverlayRule = lookupCss.split('body > .ldd-quick-lookup-overlay {')[1]?.split('}')[0] || '';
@@ -125,9 +132,9 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(lookupOverlayRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261219-account-name-fit1'));
-  assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-cross-browser-overlay2'));
-  assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261216-cross-browser-account-frame1'));
-  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
+  assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261219-input-responsive1'));
+  assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261219-input-responsive1'));
+  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261219-quick-lookup-input-smooth1'));
 });
 
 test('Account menu is portaled to body so no header stacking context can cover it', () => {
