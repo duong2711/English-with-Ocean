@@ -65,7 +65,7 @@ test('the shooter keeps the answer field and exit control visible when the nativ
 
 test('the updated visual viewport assets are cache-busted from the page and loader', () => {
   assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer2/);
-  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-game-layer3/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-game-layer6/);
 });
 
 test('compact game screens are one opaque visible-viewport layer above header/footer, independent of JS flags', () => {
