@@ -118,9 +118,9 @@ test('Blue preview keeps utility controls above a dedicated nav row from 768px t
 
 test('Quick lookup opens its input after first paint and pauses decoration while typing', () => {
   assert.match(quickLookupJs, /window\.requestAnimationFrame\(function \(\) \{[\s\S]*?if \(!overlay\.hidden\) input\.focus\(\)/);
-  assert.match(quickLookupCss, /backdrop-filter: blur\(2px\)/);
-  assert.match(quickLookupCss, /\.ldd-quick-lookup-dialog:focus-within \.ldd-quick-bird-body/);
-  assert.match(quickLookupCss, /animation-play-state: paused !important/);
+  assert.match(lookupCss, /backdrop-filter: blur\(2px\)/);
+  assert.match(lookupCss, /\.ldd-quick-lookup-dialog:focus-within \.ldd-quick-bird-body/);
+  assert.match(lookupCss, /animation-play-state: paused !important/);
 });
 
 test('Account dropdown and quick lookup dialog stay above all navigation layers', () => {
