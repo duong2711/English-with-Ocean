@@ -14,12 +14,14 @@
         '#tab-giai-tri #loto-panel.is-loto-playing',
         '#vocab-race-panel.is-race-fullscreen'
     ].join(',');
-    var GAME_SETUP = [
-        '#shooter-panel[style*="display: block"]:not(.is-shooter-kbd-short)',
-        '#vocab-race-panel[style*="display: block"]',
-        '#tab-giai-tri #loto-panel[style*="display: block"]',
-        '#ldd-cloud-panel:not([hidden])'
-    ].join(',');
+    // Determine setup visibility from computed layout instead of matching
+    // brittle inline-style strings such as [style*="display: block"].
+    var GAME_SETUP_PANELS = [
+        '#shooter-panel:not(.is-shooter-kbd-short)',
+        '#vocab-race-panel',
+        '#tab-giai-tri #loto-panel',
+        '#ldd-cloud-panel'
+    ];
     var ENT_MODAL = 'dialog.ldd-comic-overlay[open], dialog.ldd-ent-upload-dialog[open]';
     var EXAM_NO_LOOKUP = '#tab-kiem-tra.active #ldd-school-exams-panel:not([hidden]) #ldd-mlh7-text';
 
@@ -28,10 +30,34 @@
         if (root.classList.contains(name) !== on) root.classList.toggle(name, on);
     }
 
+    function isActuallyVisible(el) {
+        if (!el || !el.isConnected) return false;
+        var style = window.getComputedStyle(el);
+        return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+    }
+
+    // Keep fixed game overlays below the actual visible navigation, including
+    // the extra mobile tab row and responsive header-height changes.
+    function updateGameHeaderOffset() {
+        var header = document.getElementById('site-header');
+        var offset = 0;
+        if (header && isActuallyVisible(header)) {
+            var rect = header.getBoundingClientRect();
+            offset = Math.max(0, Math.ceil(rect.bottom));
+        }
+        var value = offset + 'px';
+        if (root.style.getPropertyValue('--ldd-game-header-offset') !== value) {
+            root.style.setProperty('--ldd-game-header-offset', value);
+        }
+    }
+
     function sync() {
         queued = false;
         set('ldd-game-live', !!document.querySelector(GAME_LIVE));
-        set('ldd-game-setup', !!document.querySelector(GAME_SETUP));
+        set('ldd-game-setup', GAME_SETUP_PANELS.some(function (selector) {
+            return isActuallyVisible(document.querySelector(selector));
+        }));
+        updateGameHeaderOffset();
         set('ldd-ent-modal-open', !!document.querySelector(ENT_MODAL));
         set('ldd-exam-lookup-off', !!document.querySelector(EXAM_NO_LOOKUP));
     }
@@ -43,9 +69,10 @@
     }
 
     // Phần tử theo dõi: chỉ quan sát thuộc tính của chính nó, không quan sát cả cây.
-    var WATCH = ['shooter-panel', 'ldd-cloud-panel', 'loto-panel', 'vocab-race-panel', 'tab-kiem-tra'];
+    var WATCH = ['shooter-panel', 'ldd-cloud-panel', 'loto-panel', 'vocab-race-panel', 'tab-kiem-tra', 'tab-giai-tri', 'site-header'];
     var watched = {};
     var attrObserver = new MutationObserver(queue);
+    var headerResizeObserver = null;
     function attach() {
         var missing = 0;
         WATCH.forEach(function (id) {
@@ -70,6 +97,11 @@
     function boot() {
         var missing = attach();
         watchExamTab();
+        var header = document.getElementById('site-header');
+        if (header && !headerResizeObserver && typeof ResizeObserver !== 'undefined') {
+            headerResizeObserver = new ResizeObserver(queue);
+            headerResizeObserver.observe(header);
+        }
         queue();
         if (missing && tries++ < 120) setTimeout(boot, 500);
     }
@@ -87,6 +119,8 @@
     document.addEventListener('close', queue, true);
     document.addEventListener('cancel', queue, true);
     document.addEventListener('click', function () { window.setTimeout(queue, 60); }, true);
+    window.addEventListener('resize', queue, { passive: true });
+    window.addEventListener('orientationchange', queue, { passive: true });
 
     window.LDDStyleFlags = { sync: sync };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
