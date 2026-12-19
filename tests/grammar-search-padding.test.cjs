@@ -14,6 +14,13 @@ test('grammar search input has a left inset without changing its wrapper layout'
   assert.match(css, /body #tab-ngu-phap #grammar-search-input\s*\{[^}]*box-sizing:\s*border-box\s*!important/s);
 });
 
+test('grammar search input stays constrained inside its bar at every viewport', () => {
+  assert.match(css, /body #tab-ngu-phap \.grammar-header > \.grammar-search-bar\s*\{[^}]*display:\s*flex\s*!important/s);
+  assert.match(css, /body #tab-ngu-phap \.grammar-header > \.grammar-search-bar\s*\{[^}]*width:\s*100%\s*!important/s);
+  assert.match(css, /body #tab-ngu-phap \.grammar-search-bar > #grammar-search-input\s*\{[^}]*min-width:\s*0\s*!important/s);
+  assert.match(css, /body #tab-ngu-phap \.grammar-search-bar > #grammar-search-input\s*\{[^}]*flex:\s*1 1 0\s*!important/s);
+});
+
 test('grammar search CSS cache is refreshed through the UI loader', () => {
   assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261214-[a-z0-9-]+/);
 });
