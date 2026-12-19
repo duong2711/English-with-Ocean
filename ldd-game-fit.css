@@ -520,7 +520,10 @@ html.ldd-game-setup body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
 }
 
 /* Smaller vocabulary mini-games remain inset inside their learning panels too. */
+#kid-sub-flashcard,
+#kid-sub-crossword,
 #kid-sub-game,
+#thcs-sub-flashcard,
 #thcs-sub-game {
   box-sizing: border-box;
   padding-left: clamp(12px, 2vw, 22px);
