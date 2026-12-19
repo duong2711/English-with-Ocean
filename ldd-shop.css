@@ -2497,3 +2497,46 @@ body[data-ldd-web-skin="galaxy-explorer"] #site-header #account-trigger:not([cla
   color:#fff!important;
   text-shadow:0 1px 3px rgba(0,0,0,.78),0 0 8px rgba(0,0,0,.36)!important;
 }
+
+
+/* All account frames follow the actual contrast fill, not a fixed text color.
+   Normal light fill is white -> dark text; normal dark fill is black -> white.
+   Nameplate-backed header surfaces invert the tint, so their text inverts too. */
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"])
+#site-header #account-trigger[class*="ldd-shop-name-frame-"] .account-name,
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"])
+#site-header #account-trigger[class*="ldd-shop-name-frame-"] .account-caret,
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"])
+#account-menu .account-menu-identity[class*="ldd-shop-name-frame-"]:not(.ldd-shop-nameplate-host) .account-name {
+  color:#111!important;
+  text-shadow:none!important;
+}
+body[data-ldd-web-skin="cyber-night"] #site-header #account-trigger[class*="ldd-shop-name-frame-"] .account-name,
+body[data-ldd-web-skin="cyber-night"] #site-header #account-trigger[class*="ldd-shop-name-frame-"] .account-caret,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header #account-trigger[class*="ldd-shop-name-frame-"] .account-name,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header #account-trigger[class*="ldd-shop-name-frame-"] .account-caret,
+body[data-ldd-web-skin="cyber-night"] #account-menu .account-menu-identity[class*="ldd-shop-name-frame-"]:not(.ldd-shop-nameplate-host) .account-name,
+body[data-ldd-web-skin="galaxy-explorer"] #account-menu .account-menu-identity[class*="ldd-shop-name-frame-"]:not(.ldd-shop-nameplate-host) .account-name {
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.78)!important;
+}
+
+/* A Nameplate adds its own 35% black overlay on the header / dropdown.
+   Keep white text on that darker surface in light skins. */
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"])
+#site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] .account-name,
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"])
+#site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] .account-caret,
+#account-menu .account-menu-identity.ldd-shop-nameplate-host[class*="ldd-shop-name-frame-"] .account-name {
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.78)!important;
+}
+
+/* On dark skins, the Nameplate header swaps to a light 35% tint: use dark text. */
+body[data-ldd-web-skin="cyber-night"] #site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] .account-name,
+body[data-ldd-web-skin="cyber-night"] #site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] .account-caret,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] .account-name,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header.ldd-shop-nameplate-host #account-trigger[class*="ldd-shop-name-frame-"] .account-caret {
+  color:#111!important;
+  text-shadow:0 1px 2px rgba(255,255,255,.55)!important;
+}
