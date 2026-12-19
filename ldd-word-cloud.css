@@ -5,7 +5,7 @@
 #ldd-cloud-card strong,#ldd-cloud-card small{display:block}
 #ldd-cloud-card small{font-size:12px;opacity:.87;margin-top:3px}
 #ldd-cloud-panel[hidden],#ldd-cloud-panel [hidden]{display:none!important}
-.ldd-cloud-panel{max-width:1200px;margin:10px auto 36px;font-family:inherit;color:#f8fbff}
+.ldd-cloud-panel{width:100%;max-width:none;min-width:0;margin:10px 0 36px;box-sizing:border-box;font-family:inherit;color:#f8fbff}
 .ldd-cloud-panel *{box-sizing:border-box}
 .ldd-cloud-shell{background:linear-gradient(142deg,#0b1536,#1d244f 63%,#102e49);border:1px solid #4e6ea1;border-radius:22px;padding:21px;box-shadow:0 20px 50px rgba(17,33,67,.22)}
 .ldd-cloud-head{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:14px}

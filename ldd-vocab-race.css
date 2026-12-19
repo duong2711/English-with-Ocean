@@ -9,7 +9,7 @@
 .vocab-race-folder-card strong{font-size:.84rem}
 .vocab-race-folder-card small{margin-top:3px;color:var(--text-muted);font-size:.65rem}
 
-.vocab-race-panel{width:min(100%,1180px);margin:0 auto;padding-bottom:30px}
+.vocab-race-panel{width:100%;max-width:none;min-width:0;margin:0;padding-bottom:30px;box-sizing:border-box}
 .vocab-race-panel-head{align-items:flex-start}
 .vocab-race-panel-head>div{min-width:0}
 .vocab-race-panel-head h3{margin:0}

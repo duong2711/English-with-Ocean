@@ -4,7 +4,7 @@
 #shooter-folder-card .shooter-folder-emoji{font-size:2.4rem;filter:drop-shadow(0 0 12px #fb8d4c)}
 #shooter-folder-card strong,#shooter-folder-card small{display:block;text-align:left}
 #shooter-folder-card small{margin-top:4px;font-size:12px;opacity:.83}
-#shooter-panel{box-sizing:border-box;max-width:1170px;margin:12px auto 40px;font-family:inherit}
+#shooter-panel{box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:12px 0 40px;font-family:inherit}
 #shooter-panel *{box-sizing:border-box}
 .shooter-shell{background:linear-gradient(135deg,#091329,#1a1b48 60%,#281b50);color:#f4f6ff;border:1px solid rgba(125,132,255,.38);box-shadow:0 22px 48px rgba(15,12,49,.23);border-radius:22px;padding:20px;position:relative}
 .shooter-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -88,7 +88,7 @@
 #shooter-panel:fullscreen .shooter-shell,#shooter-panel.is-shooter-fullscreen-fallback .shooter-shell{min-height:calc(100dvh - 20px)}
 #shooter-panel:fullscreen .shooter-stage,#shooter-panel.is-shooter-fullscreen-fallback .shooter-stage{height:max(360px,calc(100dvh - 340px))}
 #shooter-panel.is-shooter-fullscreen-fallback{position:fixed;z-index:999999;inset:0}
-@media(max-width:690px){#shooter-panel{margin:10px 0;padding:0}.shooter-shell{padding:12px;border-radius:16px}.shooter-entry{grid-template-columns:1fr}.shooter-roster,.shooter-scoreboard{grid-template-columns:repeat(2,minmax(0,1fr))}.shooter-head .shooter-full{margin-left:0}.shooter-stage{height:380px}.shooter-word{padding:7px;min-width:70px}.shooter-word small{font-size:9px}.shooter-box{padding:16px}.shooter-hud{grid-template-columns:1fr auto}.shooter-room-code{font-size:25px}}
+@media(max-width:690px){#shooter-panel{width:100%;max-width:none;min-width:0;margin:10px 0;padding:0}.shooter-shell{padding:12px;border-radius:16px}.shooter-entry{grid-template-columns:1fr}.shooter-roster,.shooter-scoreboard{grid-template-columns:repeat(2,minmax(0,1fr))}.shooter-head .shooter-full{margin-left:0}.shooter-stage{height:380px}.shooter-word{padding:7px;min-width:70px}.shooter-word small{font-size:9px}.shooter-box{padding:16px}.shooter-hud{grid-template-columns:1fr auto}.shooter-room-code{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.shooter-explode,.shooter-laser{animation-duration:.05s}}
 
 /* Explicitly honor hidden states even when the component has an authored display rule. */
