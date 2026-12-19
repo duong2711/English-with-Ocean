@@ -32,7 +32,7 @@ test('the shared preparation layer loads after Vocab Race visual layers', () => 
   assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
   assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-race-shell5'));
   assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4'));
-  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1&ent-game-shell=20261220-v1&race-shell=20261220-v2&game-open-chrome=20261220-v1&cloud-back=20261220-v2&game-shell-match=20261220-v2&game-chrome-hide=20261220-v3&race-inner-shell=20261220-v1&game-parent-view=20261220-v1'));
+  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1&ent-game-shell=20261220-v1&race-shell=20261220-v2&game-open-chrome=20261220-v1&cloud-back=20261220-v2&game-shell-match=20261220-v2&game-chrome-hide=20261220-v3&race-inner-shell=20261220-v1&game-parent-view=20261220-v1&game-prep-hide=20261220-v1'));
 });
 
 test('desktop centering only targets the currently visible game panel', () => {
@@ -78,6 +78,9 @@ test('the Entertainment hero and parent Back button follow actual visible game p
   assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) {'));
   assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > .ldd-ent-panel-heading'));
   assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > #entertainment-games-grid'));
+  assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-panel > .ldd-ent-panel-heading'));
+  assert.ok(fit.includes('Definitive preparation-window cleanup'));
+  assert.ok(fit.includes('prep-parent-hide=20261220-v1'));
   assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"])'));
   assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"]) > :is(.ldd-ent-panel-heading, #entertainment-games-grid)'));
   assert.ok(fit.includes('display: contents !important;'));
