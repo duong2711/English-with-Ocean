@@ -30,9 +30,9 @@ test('the shared preparation layer loads after Vocab Race visual layers', () => 
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
   assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-race-shell4'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v6&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v3'));
-  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1&ent-game-shell=20261220-v1&race-shell=20261220-v2&game-open-chrome=20261220-v1&cloud-back=20261220-v2&game-shell-match=20261220-v2&game-chrome-hide=20261220-v3'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-race-shell5'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4'));
+  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1&ent-game-shell=20261220-v1&race-shell=20261220-v2&game-open-chrome=20261220-v1&cloud-back=20261220-v2&game-shell-match=20261220-v2&game-chrome-hide=20261220-v3&race-inner-shell=20261220-v1&game-parent-view=20261220-v1'));
 });
 
 test('desktop centering only targets the currently visible game panel', () => {
@@ -70,11 +70,15 @@ test('the Entertainment hero and parent Back button follow actual visible game p
   const fit = read('ldd-game-fit.css');
   assert.ok(entertainment.includes("const GAME_PANEL_SELECTOR = '#loto-panel, #shooter-panel, #vocab-race-panel, #ldd-cloud-panel'"));
   assert.ok(entertainment.includes("tab.classList.toggle('ldd-ent-game-open', hasOpenGame)"));
+  assert.ok(entertainment.includes("games.classList.toggle('ldd-ent-game-open', hasOpenGame)"));
   assert.ok(entertainment.includes("subtree: true"));
   assert.ok(entertainment.includes("attributeFilter: ['style', 'hidden', 'class']"));
   assert.ok(entertainment.includes("record.target === games || record.target.matches(GAME_PANEL_SELECTOR)"));
   assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open .ldd-entertainment-hero'));
-  assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-back'));
+  assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) {'));
+  assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > .ldd-ent-panel-heading'));
+  assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > #entertainment-games-grid'));
+  assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"])'));
 });
 
 test('all game-specific back controls use the unified Back label outside active play', () => {
@@ -86,18 +90,23 @@ test('all game-specific back controls use the unified Back label outside active 
   assert.match(index, /id="loto-back-btn">← Quay lại/);
 });
   
-test('Vocab Race uses the Word Cloud shell and hides parent navigation while games are open', () => {
+test('Vocab Race wraps its setup content in the same shell as Word Cloud', () => {
   const setup = read('ldd-game-setup-unified.css');
   const motion = read('ldd-vocab-race-v10-motion.css');
-  const fit = read('ldd-game-fit.css');
+  const skins = read('ldd-web-skins.css');
+  const race = read('ldd-vocab-race-v5.js');
   const cloud = read('ldd-word-cloud-game.js');
-  assert.ok(setup.includes('#vocab-race-panel,'));
+  assert.ok(setup.includes('#vocab-race-panel > .vocab-race-shell,'));
   assert.ok(setup.includes('#ldd-cloud-panel .ldd-cloud-shell,'));
   assert.ok(setup.includes('border-radius: 22px !important;'));
-  assert.ok(setup.includes('background: var(--ldd-setup-surface) !important;'));
-  assert.doesNotMatch(setup, /Vocab Race uses the same skin-backed gradient shell/);
+  assert.ok(setup.includes('background: linear-gradient(145deg, var(--ldd-setup-surface), var(--ldd-setup-card)) !important;'));
+  assert.ok(setup.includes('display: contents !important;'));
+  assert.ok(setup.includes('width: min(100%, 1320px);'));
+  assert.doesNotMatch(setup, /#vocab-race-panel \{\s*color: var\(--game-ink/);
   assert.ok(motion.includes('var(--game-panel-soft, #1d244f) 63%'));
-  assert.ok(fit.includes('#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero'));
-  assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(#ldd-cloud-panel:not([hidden])) > .ldd-ent-panel-heading #ldd-ent-games-back'));
+  assert.ok(setup.includes('#vocab-race-panel > .vocab-race-shell'));
+  assert.ok(setup.includes('border-radius: 22px !important;'));
+  assert.ok(race.includes('<div class="vocab-race-shell">'));
+  assert.ok(skins.includes('#vocab-race-panel > .vocab-race-shell'));
   assert.match(cloud, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
 });
