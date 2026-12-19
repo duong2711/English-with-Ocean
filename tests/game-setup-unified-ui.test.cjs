@@ -8,37 +8,39 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('all four game preparation screens share the same UI layer without touching live gameplay', () => {
+test('preparation screens mirror the original Tìm từ còn thiếu (Đám mây) visual language', () => {
   const css = read('ldd-game-setup-unified.css');
-  assert.ok(css.includes('html.ldd-game-setup:not(.ldd-game-live)'));
+  const cloud = read('ldd-word-cloud.css');
+  assert.ok(cloud.includes('linear-gradient(142deg,#0b1536,#1d244f 63%,#102e49)'));
+  assert.ok(css.includes('linear-gradient(142deg,#0b1536,#1d244f 63%,#102e49)'));
+  assert.ok(css.includes('rgba(255,255,255,.055)'));
+  assert.ok(css.includes('rgba(141,163,225,.32)'));
+  assert.ok(css.includes('linear-gradient(110deg,#28c1e4,#8170fa)'));
   for (const selector of [
+    '#shooter-panel .shooter-shell',
+    '#vocab-race-panel',
+    '#tab-giai-tri #loto-panel',
     '#shooter-panel .shooter-box',
     '#vocab-race-panel .vocab-race-entry-card',
-    '#ldd-cloud-panel .ldd-cloud-box',
     '#tab-giai-tri #loto-panel .loto-pick-card'
-  ]) assert.ok(css.includes(selector), 'Missing shared setup card: ' + selector);
-  assert.ok(css.includes('--ldd-setup-surface'));
-  assert.ok(css.includes('--ldd-setup-line'));
-  assert.ok(css.includes('--ldd-setup-accent'));
-  assert.ok(css.includes('@media (max-width: 760px)'));
-  assert.ok(css.includes('@media (max-width: 600px)'));
-  assert.ok(css.includes('Compact setup is still the same design system'));
+  ]) assert.ok(css.includes(selector), 'Missing cloud-style mapping: ' + selector);
+  assert.ok(!css.includes('#ldd-cloud-panel .ldd-cloud-box {'));
+  assert.ok(!css.includes('#ldd-cloud-panel .ldd-cloud-shell {'));
 });
 
-test('the shared preparation layer loads after Vocab Race visual layers', () => {
+test('cloud setup CSS is refreshed and loaded after the Vocab Race style layers', () => {
   const bootstrap = read('ldd-vocab-race.js');
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
-  assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-setup-unified3'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v3'));
-  assert.ok(index.includes('game-setup-ui=20261220-v3'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-cloud-reference1'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-cloud-reference1'));
+  assert.ok(index.includes('game-setup-ui=20261220-cloud-reference1'));
 });
 
-test('desktop centering only targets the currently visible game panel', () => {
+test('desktop setup remains vertically centered and mobile setup remains single-column', () => {
   const css = read('ldd-game-setup-unified.css');
-  assert.ok(css.includes('#shooter-panel[style*="display: block"]'));
-  assert.ok(css.includes('#vocab-race-panel[style*="display: block"]'));
-  assert.ok(css.includes('#tab-giai-tri #loto-panel[style*="display: block"]'));
-  assert.ok(css.includes('#ldd-cloud-panel:not([hidden]):not(.is-cloud-playing)'));
+  assert.ok(css.includes('justify-content: center;'));
+  assert.ok(css.includes('min-height: calc(100svh - var(--ldd-game-header-offset, 86px) - 56px)'));
+  assert.ok(css.includes('@media (max-width: 720px)'));
+  assert.ok(css.includes('grid-template-columns: minmax(0,1fr) !important;'));
 });
