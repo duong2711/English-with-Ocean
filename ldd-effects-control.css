@@ -84,19 +84,17 @@ html.ldd-effects-disabled :is(
   will-change:auto!important;
 }
 
-/* Hide equipped animated avatars, avatar decorations, nameplates, frames,
-   backgrounds and companions on this device only. Catalogue previews inside
-   the reward shop are deliberately left visible. */
+/* Hide equipped avatar art, avatar decorations, nameplates, frames and the
+   decorative page background on this device only. The daily streak card,
+   today's task card, owl companion and its progress ring are not cosmetics
+   to suppress; they remain part of the learning interface. Shop previews
+   inside the reward shop are deliberately left visible. */
 html.ldd-effects-disabled #ldd-site-background-skin-layer,
 html.ldd-effects-disabled .ldd-shop-avatar-overlay,
 html.ldd-effects-disabled .ldd-shop-avatar-decoration-overlay,
 html.ldd-effects-disabled .ldd-shop-board-avatar-overlay,
 html.ldd-effects-disabled .ldd-shop-nameplate-bg,
-html.ldd-effects-disabled .ldd-shop-board-nameplate-bg,
-html.ldd-effects-disabled .ldd-study-companion,
-html.ldd-effects-disabled .ldd-companion-ring,
-html.ldd-effects-disabled .ldd-companion-message,
-html.ldd-effects-disabled .ldd-companion-count {
+html.ldd-effects-disabled .ldd-shop-board-nameplate-bg {
   display:none!important;
   visibility:hidden!important;
 }
@@ -106,6 +104,40 @@ html.ldd-effects-disabled .ldd-companion-count {
 html.ldd-effects-disabled .ldd-shop-avatar-host > img:not(.ldd-shop-avatar-overlay),
 html.ldd-effects-disabled .ldd-shop-board-avatar-host > img:not(.ldd-shop-board-avatar-overlay) {
   visibility:visible!important;
+}
+
+/* These are learning content, not shop effects. Keep them present when the
+   effects preference is off; only their decorative movement is stopped by
+   the global motion rule above. */
+html.ldd-effects-disabled #tab-trang-chu .ldd-study-week {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+html.ldd-effects-disabled #tab-trang-chu .ldd-study-next {
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+html.ldd-effects-disabled #tab-trang-chu .ldd-study-companion {
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+html.ldd-effects-disabled #tab-trang-chu .ldd-companion-ring,
+html.ldd-effects-disabled #tab-trang-chu .ldd-companion-message {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+
+/* Remove the decoration wrapper's visual treatment as well as its artwork,
+   so the original account/profile avatar is shown without a leftover frame. */
+html.ldd-effects-disabled .ldd-shop-avatar-decoration-host {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
 }
 
 /* Reset equipped name frames on the account controls without changing their
