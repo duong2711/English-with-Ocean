@@ -127,6 +127,8 @@ html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-s
   margin-bottom: 14px !important;
   padding: 0 0 14px !important;
   border-bottom: 1px solid var(--game-line, var(--ldd-setup-line, #dce3ef)) !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-setup-shell > #loto-game-panel {
   padding: 0 !important;
