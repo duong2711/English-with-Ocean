@@ -820,3 +820,13 @@ html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing.is-shooter-kbd-
   overflow: hidden !important;
   z-index: 2147483001 !important;
 }
+
+
+/* Hide the Entertainment hero and parent return control while a game is open.
+   Each game keeps its own visible "Quay lại" action inside its panel. */
+html.ldd-game-setup #tab-giai-tri .ldd-entertainment-hero,
+html.ldd-game-live #tab-giai-tri .ldd-entertainment-hero,
+html.ldd-game-setup #ldd-ent-games-back,
+html.ldd-game-live #ldd-ent-games-back {
+  display: none !important;
+}
