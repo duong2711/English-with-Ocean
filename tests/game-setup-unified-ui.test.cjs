@@ -68,6 +68,7 @@ test('Loto preparation header and game content share one skin-backed shell', () 
 test('the Entertainment hero and parent Back button follow actual visible game panels', () => {
   const entertainment = read('ldd-entertainment.js');
   const fit = read('ldd-game-fit.css');
+  const loader = read('ldd-ui-upgrade.js');
   assert.ok(entertainment.includes("const GAME_PANEL_SELECTOR = '#loto-panel, #shooter-panel, #vocab-race-panel, #ldd-cloud-panel'"));
   assert.ok(entertainment.includes("tab.classList.toggle('ldd-ent-game-open', hasOpenGame)"));
   assert.ok(entertainment.includes("games.classList.toggle('ldd-ent-game-open', hasOpenGame)"));
@@ -80,7 +81,7 @@ test('the Entertainment hero and parent Back button follow actual visible game p
   assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > #entertainment-games-grid'));
   assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-panel > .ldd-ent-panel-heading'));
   assert.ok(fit.includes('Definitive preparation-window cleanup'));
-  assert.ok(fit.includes('prep-parent-hide=20261220-v1'));
+  assert.ok(loader.includes('prep-parent-hide=20261220-v1'));
   assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"])'));
   assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"]) > :is(.ldd-ent-panel-heading, #entertainment-games-grid)'));
   assert.ok(fit.includes('display: contents !important;'));
