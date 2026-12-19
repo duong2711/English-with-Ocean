@@ -175,17 +175,18 @@ test('caption-practice controls remain usable on tablets and phones inside bound
   assert.doesNotMatch(js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {')), /openLesson\(/);
 });
 
-test('film passes all-correct dialogue cues and pauses at the first unfinished cue', () => {
+test('film pauses at every timed dialogue cue and gates incomplete cloze answers', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const requireAnswersToContinue = lesson\.require_answers_to_continue !== false;/);
   assert.match(exercise, /const sessionHintPassed = new Set\(\);/);
   assert.match(exercise, /const refreshGateIndex = \(\) => \{/);
   assert.match(exercise, /!isComplete\(idx\) && !sessionHintPassed\.has\(idx\)/);
-  assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
-  assert.match(exercise, /waitingForAnswer = true;/);
+  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
+  assert.match(exercise, /waitingForAnswer = blankCount > 0 && !alreadyComplete/);
+  assert.match(exercise, /waitingForNext = !waitingForAnswer/);
   assert.match(exercise, /if \(hintAdvance && !isComplete\(idx\)\) sessionHintPassed\.add\(idx\)/);
   assert.match(exercise, /waitingForAnswer && stoppedCueIndex === idx && isComplete\(idx\)/);
-  assert.ok(exercise.includes('Phim tự phát qua toàn bộ lời thoại'));
+  assert.ok(exercise.includes('Video sẽ tạm dừng ở cuối từng câu thoại'));
   assert.match(exercise, /const resetAllSessionHints = \(\) => \{/);
   assert.match(exercise, /t < lastObservedPlaybackTime - 1/);
   assert.match(exercise, /resetSessionHintCue\(idx\)/);
@@ -204,13 +205,13 @@ test('all caption controls remain available while playback pauses on unfinished 
   assert.doesNotMatch(exercise, /row\.item\.classList\.toggle\('is-locked', locked\)/);
   assert.match(js, /isPlaying: \(\) => !!player && player\.getPlayerState\(\) === window\.YT\.PlayerState\.PLAYING/);
 });
-test('correct answers are revealed in the transcript and only unfinished cues gate playback', () => {
+test('correct answers remain revealed while every dialogue cue gets its own stop', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const answers = new Map\(\(saved \|\| \[\]\)\.filter\(item => item\.status === 'correct'\)/);
   assert.ok(exercise.includes('answer_word: correctWord'));
   assert.match(exercise, /updateFullscreenCaption\(idx\)/);
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
-  assert.match(exercise, /activateCue\(spokenIndex\)/);
+  assert.match(exercise, /activateCue\(activePlaybackCue\)/);
   assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = async idx => {'));
   assert.doesNotMatch(show, /scrollIntoView\(|window\.scrollTo\(|document\.scrollTop/);
@@ -220,7 +221,7 @@ test('the current spoken dialogue stays highlighted and visible throughout playb
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.ok(exercise.includes('const activateCue = (idx, forceScroll = false) =>'));
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
-  assert.match(exercise, /activateCue\(spokenIndex\);/);
+  assert.match(exercise, /activateCue\(activePlaybackCue\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(exercise.includes('if (changed || forceScroll)'));
@@ -287,7 +288,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
   assert.match(exercise, /playCue = async idx => \{/);
@@ -369,7 +370,7 @@ test('YouTube hides native navigation and attempts autoplay, with a one-tap fall
   assert.match(player, /if \(wantsPlay\) \{\s*player\.playVideo\(\);/);
   assert.match(player, /play:\s*\(\) => \{\s*wantsPlay = true;\s*if \(player\) \{ loading\.show\('Đang tải video…', 'Đang tiếp tục phát'\); player\.playVideo\(\); \}\s*else start\(\);\s*\},/);
   const timer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
-  assert.match(timer, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
+  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
   assert.ok(timer.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
   assert.match(timer, /if \(waitingForNext \|\| waitingForAnswer\)/);
   assert.ok(watch.includes("if (hasScript) {"));
@@ -432,9 +433,9 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261219-normalize1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261219-every-cue-pause-cloze2/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261213-teacher-vietnamese-inline-edit1-dk1/);
-  assert.match(page, /ldd-ui-upgrade\.js\?v=20261217-film-cloze-cache3/);
+  assert.match(page, /ldd-ui-upgrade\.js\?v=20261219-film-every-cue-pause2/);
 });
 
 
@@ -451,13 +452,13 @@ test('season playlists keep their ordered clips together without breaking standa
   assert.match(css, /\.ldd-film-next\s*\{[^}]*min-height:44px;/s);
 });
 
-test('replaying a film subtitle keeps its timestamps and gates only unfinished cues', () => {
+test('replaying a film subtitle keeps exact timestamps and pauses at its cue end', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   assert.match(exercise, /const replayEndOf = idx => \{/);
   const playbackTimer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
-  assert.match(playbackTimer, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
-  assert.match(exercise, /activateCue\(spokenIndex\)/);
+  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
+  assert.match(exercise, /activateCue\(activePlaybackCue\)/);
   assert.match(exercise, /if \(waitingForNext \|\| waitingForAnswer\)/);
 });
 test('resuming after a hint continues from the exact paused video time', () => {
@@ -535,7 +536,7 @@ test('hint fills the blank and reveals Câu sau only after the answer is returne
   assert.match(hintBranch, /check\.hidden = true;\s*hint\.hidden = true;/);
   assert.match(hintBranch, /Đáp án gợi ý đã được điền vào ô/);
   assert.match(exercise, /const next = button\('Câu sau →'/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
   assert.match(exercise, /input\.classList\.remove\('done', 'hint-revealed'\);/);
   assert.match(exercise, /input\.readOnly = false;/);
   assert.match(css, /\.ldd-film-caption-input\.hint-revealed/);
@@ -577,7 +578,7 @@ test('hint RPC returns an answer to the live hint click but keeps hint progress 
   assert.ok(revealMigration.includes('answer_word = v_expected'));
   assert.ok(revealMigration.includes('set status = v_status, score_change = v_delta'));
 });
-test('learner transcript keeps every dialogue cue visible and gates only cloze cues', () => {
+test('learner transcript keeps every dialogue cue visible and pauses on every timed cue', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const gradedIndices = cues\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
   assert.match(exercise, /let gateIndex = gradedIndices\.find\(idx => !isComplete\(idx\)\) \?\? -1;/);
@@ -585,7 +586,10 @@ test('learner transcript keeps every dialogue cue visible and gates only cloze c
   assert.doesNotMatch(exercise, /item\.hidden = !teacherPreview && !cueHasBlank/);
   assert.match(exercise, /const previousIndex = idx - 1;/);
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
-  assert.match(exercise, /if \(!teacherPreview && gateIndex >= 0 && reachedReplayEnd\(gateIndex, t\)\)/);
+  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
+  assert.match(exercise, /if \(spokenIndex >= 0\) currentPlaybackCueIndex = spokenIndex/);
+  assert.match(exercise, /waitingForAnswer = blankCount > 0 && !alreadyComplete/);
+  assert.match(exercise, /waitingForNext = !waitingForAnswer/);
   assert.match(exercise, /if \(items\.length\) \{\s*showCue\(0\);\s*playbackIndex = 0;/);
   assert.doesNotMatch(exercise, /!gradedIndices\.includes\(idx\)/);
   const standalone = js.slice(js.indexOf('async function openLesson('));
@@ -593,16 +597,16 @@ test('learner transcript keeps every dialogue cue visible and gates only cloze c
 });
 test('teacher auto-cloze distributes short blanks only across substantial dialogue segments', () => {
   assert.ok(js.includes('async function ensureClozeAndViFocus(segments, onProgress = () => {})'));
-  assert.ok(js.includes('const AUTO_CLOZE_MIN_WORDS = 4;'));
+  assert.ok(js.includes('const AUTO_CLOZE_MIN_WORDS = 1;'));
   assert.ok(js.includes('const AUTO_CLOZE_MAX_WORDS = 2;'));
   assert.ok(js.includes('const AUTO_CLOZE_MAX_CHARS = 28;'));
   assert.ok(js.includes('if (!isAutoClozeEligibleCue(cue))'));
   assert.ok(js.includes('!isShortAutoClozePhrase(englishPhrase)'));
-  assert.ok(js.includes('Ưu tiên MỘT từ; chỉ dùng cụm cố định tối đa 2 từ'));
-  assert.ok(js.includes('không chọn cả mệnh đề, cả câu, cụm dài hoặc ghép nhiều câu'));
+  assert.ok(js.includes('Ưu tiên một từ; chỉ dùng cụm cố định tối đa 2 từ'));
+  assert.ok(js.includes('Với MỖI cue thoại, kể cả câu rất ngắn'));
   assert.ok(js.includes('cue.translation_focus = [vietnamesePhrase];'));
   assert.ok(js.includes('await fillMissingViFocus(next);'));
-  assert.ok(js.includes("button('Tạo ô trống ngắn theo từng đoạn + in đậm nghĩa Việt'"));
+  assert.ok(js.includes("button('Đục lỗ từng câu · căn đậm nghĩa Việt'"));
   assert.ok(js.includes('.update({ segments: converted })'));
   assert.ok(js.includes('withTranslations = await ensureClozeAndViFocus(withTranslations);'));
   assert.ok(js.includes('Không có dữ liệu nào được lưu.'));
@@ -610,11 +614,11 @@ test('teacher auto-cloze distributes short blanks only across substantial dialog
 
 test('automatic cloze length rules exempt short segments and reject long phrase blanks', () => {
   const helperStart = js.indexOf('  const AUTO_CLOZE_MIN_WORDS =');
-  const helperEnd = js.indexOf('  // Add at most one short', helperStart);
+  const helperEnd = js.indexOf('  // Add one short', helperStart);
   assert.ok(helperStart >= 0 && helperEnd > helperStart);
   const helpers = new Function(js.slice(helperStart, helperEnd) +
     '\nreturn { isAutoClozeEligibleCue, isShortAutoClozePhrase };')();
-  assert.equal(helpers.isAutoClozeEligibleCue({text:'Oh, no.'}), false);
+  assert.equal(helpers.isAutoClozeEligibleCue({text:'Oh, no.'}), true);
   assert.equal(helpers.isAutoClozeEligibleCue({text:'I really want to go home.'}), true);
   assert.equal(helpers.isShortAutoClozePhrase('look after'), true);
   assert.equal(helpers.isShortAutoClozePhrase('get out of here'), false);
@@ -978,7 +982,7 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
   assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
   assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
   assert.match(js, /\.select\('segments,draft_segments,require_answers_to_continue,show_translation'\)/);
