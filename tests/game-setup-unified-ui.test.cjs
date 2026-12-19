@@ -97,7 +97,7 @@ test('Vocab Race uses the Word Cloud shell and hides parent navigation while gam
   assert.ok(setup.includes('background: var(--ldd-setup-surface) !important;'));
   assert.doesNotMatch(setup, /Vocab Race uses the same skin-backed gradient shell/);
   assert.ok(motion.includes('var(--game-panel-soft, #1d244f) 63%'));
-  assert.ok(fit.includes('#tab-giai-trai:has(#ldd-ent-games-panel:not([hidden]) #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero'));
+  assert.ok(fit.includes('#tab-giai-tri:has(#ldd-ent-games-panel:not([hidden]) #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero'));
   assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(#ldd-cloud-panel:not([hidden])) > .ldd-ent-panel-heading #ldd-ent-games-back'));
   assert.match(cloud, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
 });
