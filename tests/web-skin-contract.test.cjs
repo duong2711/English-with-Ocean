@@ -343,7 +343,16 @@ test('diligence points shop provides live category-aware search', () => {
   assert.match(shop, /function normaliseShopSearchText\(value\)/);
   assert.match(shop, /const searchQuery = normaliseShopSearchText\(state\.searchQuery\)/);
   assert.match(shop, /item\.name, item\.description, item\.item_id, item\.category/);
-  assert.match(shop, /totalItems \+ ' kết quả tìm kiếm'/);
+  assert.match(shop, /const itemsBeforeSearch = items\.length/);
+  assert.match(shop, /searchInput\.placeholder = 'Tìm trong '/);
+  assert.match(shop, /itemsBeforeSearch\.toLocaleString\('vi-VN'\)/);
+  assert.doesNotMatch(shop, /ldd-shop-sort|ldd-shop-count|ldd-shop-promise/);
+  assert.ok(shop.includes('<div class="ldd-shop-background-settings">'));
+  assert.ok(shop.includes('class="ldd-shop-background-opacity"'));
+  assert.ok(shop.includes('class="ldd-shop-background-compat-note"'));
+  assert.doesNotMatch(shopCss, /ldd-shop-promise|ldd-shop-sort/);
+  assert.match(shopCss, /@media \(min-width:768px\)[\s\S]*?grid-template-areas:"note opacity"/);
+  assert.match(shopCss, /grid-template-columns:minmax\(0,1\.25fr\) minmax\(280px,\.85fr\)/);
   assert.match(shop, /Không tìm thấy vật phẩm/);
   assert.match(shop, /state\.page = 1/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-search:focus-within/);
@@ -354,8 +363,8 @@ test('diligence points shop provides live category-aware search', () => {
   assert.ok(shopCss.includes('border:1px solid var(--border-strong,var(--border))!important;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {' + String.fromCharCode(10) + '  position:absolute;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {' + String.fromCharCode(10) + '  position:absolute;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261219-search-single-border1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261219-settings-search-count-layout1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261219-settings-search-count-layout1'));
 });
 
 test('shop button text color is selected for the actual accent background', () => {
@@ -364,8 +373,8 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261219-search-single-border1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261219-settings-search-count-layout1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261219-settings-search-count-layout1'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
     'Shop admin must be able to open the URL editor for each animated avatar');
