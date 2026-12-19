@@ -33,7 +33,9 @@ test('the game starts immediately without a client-side preparation countdown', 
 
 test('word cloud assets are cache-busted through the current page loader', () => {
   assert.match(index, /ldd-ui-upgrade\.js\?v=20261219-film-every-cue-pause2/);
-  assert.ok(loader.includes("ldd-word-cloud-game.js?v=20261220-back-label1"));
+  assert.ok(loader.includes("ldd-word-cloud-game.js?v=20261220-back-label2"));
+  assert.match(game, /room&&room\.status==='playing'\?'🚪 Thoát':'← Quay lại'/);
+  assert.match(game, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
   assert.match(loader, /ldd-word-cloud\.css\?v=20261219-exit-row-retry/);
 });
 
