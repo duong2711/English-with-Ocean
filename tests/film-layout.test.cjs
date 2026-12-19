@@ -182,7 +182,8 @@ test('film pauses at every timed dialogue cue and gates incomplete cloze answers
   assert.match(exercise, /const refreshGateIndex = \(\) => \{/);
   assert.match(exercise, /!isComplete\(idx\) && !sessionHintPassed\.has\(idx\)/);
   assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
-  assert.match(exercise, /waitingForAnswer = true;/);
+  assert.match(exercise, /waitingForAnswer = blankCount > 0 && !alreadyComplete/);
+  assert.match(exercise, /waitingForNext = !waitingForAnswer/);
   assert.match(exercise, /if \(hintAdvance && !isComplete\(idx\)\) sessionHintPassed\.add\(idx\)/);
   assert.match(exercise, /waitingForAnswer && stoppedCueIndex === idx && isComplete\(idx\)/);
   assert.ok(exercise.includes('Video sẽ tạm dừng ở cuối từng câu thoại'));
