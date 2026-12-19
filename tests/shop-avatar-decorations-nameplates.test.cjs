@@ -88,10 +88,16 @@ test('Equipped Avatar Decorations and Nameplates also render on every diligence 
   assert.match(shop, /function applyLeaderboardAvatarDecoration\(avatar, item\)/);
   assert.match(shop, /function applyLeaderboardNameplate\(row, item\)/);
   assert.match(shop, /applyLeaderboardAvatarDecoration\(avatar, look\.avatar_decoration\)/);
+  assert.match(shop, /frame\.classList\.add\('ldd-shop-leaderboard-avatar-decoration-host'\)/);
+  assert.match(shop, /frame\.dataset\.decorationItemId = String\(item\.item_id \|\| ''\)/);
   assert.match(shop, /applyLeaderboardNameplate\(row, look\.nameplate\)/);
   assert.match(shop, /entry\.slot_key === 'avatar_decoration'[\s\S]*?result\[userId\]\.avatar_decoration/);
   assert.match(shop, /entry\.slot_key === 'nameplate'[\s\S]*?result\[userId\]\.nameplate/);
   assert.match(shopCss, /\.ldd-home-rank-profile > \.ldd-shop-avatar-decoration-host/);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host\.ldd-shop-leaderboard-avatar-decoration-host\s*\{[^}]*z-index:4!important;[^}]*overflow:visible!important;/s);
+  assert.match(shopCss, /\.ldd-shop-avatar-decoration-host\.ldd-shop-leaderboard-avatar-decoration-host >\s*\.ldd-shop-avatar-decoration-overlay\s*\{[^}]*z-index:5!important;[^}]*visibility:visible!important;/s);
+  assert.match(shopCss, /#tab-trang-chu \.ldd-home-rank-profile >\s*\.ldd-shop-avatar-decoration-host\.ldd-shop-leaderboard-avatar-decoration-host\s*\{[^}]*width:30px!important;[^}]*height:30px!important;/s);
+  assert.match(shopCss, /#profile-modal \.leaderboard-row >\s*\.ldd-shop-avatar-decoration-host\.ldd-shop-leaderboard-avatar-decoration-host/);
   assert.match(shop, /row\.insertBefore\(nextBackground, row\.firstChild\)/);
   assert.match(shop, /row\.classList\.add\('ldd-shop-board-nameplate-active'\)/);
   assert.match(shopCss, /\.ldd-home-rank-row\.ldd-home-rank-list-row > \.ldd-shop-board-nameplate-bg/);
