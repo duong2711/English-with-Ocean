@@ -120,23 +120,34 @@ function stopLive(){
  if(channel&&sb){sb.removeChannel(channel);channel=null;}
 }
 // Thoát trò chơi (nút Thoát, chuyển tab, panel bị ẩn).
-// Chơi đơn: giữ phòng + tiến độ trên máy chủ để vào lại chơi tiếp.
-// Nhiều người đang chơi: rời phòng; máy chủ tiếp tục (còn ≥2 người) hoặc kết thúc ván.
+// Chơi đơn: xóa phiên chưa hoàn tất; nhiều người: giữ nguyên luật rời phòng hiện tại.
 function isMultiPlaying(){return !!(room&&me&&room.status==='playing'&&Number(room.capacity)>1);}
-function exitGame(keepHidden){
- const r=room,leaving=isMultiPlaying();
- let done=Promise.resolve();
- if(leaving){
-  done=Promise.resolve(client().rpc('ldd_shooter_leave_play',{p_room:r.id})).then(()=>{},()=>{});
+function isSoloPlaying(){return !!(room&&me&&room.status==='playing'&&Number(room.capacity)===1&&String(room.host_user_id)===String(me.id));}
+async function exitGame(keepHidden){
+ const r=room;
+ if(isMultiPlaying()){
+  try{await client().rpc('ldd_shooter_leave_play',{p_room:r.id});}catch(_){}
+  resetRoom();
+ }else if(isSoloPlaying()){
+  try{
+   const {error}=await client().rpc('ldd_shooter_abandon_solo',{p_room:r.id});
+   if(error)console.warn('[Word cloud] Không thể hủy phiên chơi đơn:',error.message||error);
+  }catch(e){console.warn('[Word cloud] Không thể hủy phiên chơi đơn:',e&&e.message||e);}
   resetRoom();
  }
  closePanel(!!keepHidden);
- return done;
 }
 function registerExit(n){
  if(window.LDDGameExit){
-  window.LDDGameExit.register({id:'cloud',panelId:'ldd-cloud-panel',active:isMultiPlaying,exit:()=>exitGame(false),
-   unload:()=>{if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});}});
+  window.LDDGameExit.register({id:'cloud',panelId:'ldd-cloud-panel',
+   active:()=>!!(room&&room.status==='playing'),exit:()=>exitGame(false),
+   unload:()=>{
+    if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});
+    else if(isSoloPlaying()){
+     window.LDDGameExit.beaconRpc('ldd_shooter_abandon_solo',{p_room:room.id});
+     try{localStorage.removeItem(storeKey());}catch(_){}
+    }
+   }});
  }else if(n<60)setTimeout(()=>registerExit(n+1),250);
 }
 function closePanel(keepHidden){
