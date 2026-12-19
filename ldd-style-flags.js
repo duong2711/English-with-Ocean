@@ -27,7 +27,8 @@
 
     function watchExamTab() {
         var tab = document.getElementById('tab-kiem-tra');
-        if (!tab || tab.dataset.lddNonGameFlags) return;
+        if (!tab) return false;
+        if (tab.dataset.lddNonGameFlags) return true;
         tab.dataset.lddNonGameFlags = '1';
         new MutationObserver(queue).observe(tab, {
             childList: true,
@@ -35,11 +36,13 @@
             attributes: true,
             attributeFilter: ['class', 'hidden']
         });
+        return true;
     }
 
     function watchEntertainmentTab() {
         var tab = document.getElementById('tab-giai-tri');
-        if (!tab || tab.dataset.lddNonGameFlags) return;
+        if (!tab) return false;
+        if (tab.dataset.lddNonGameFlags) return true;
         tab.dataset.lddNonGameFlags = '1';
         new MutationObserver(queue).observe(tab, {
             childList: true,
@@ -47,12 +50,14 @@
             attributes: true,
             attributeFilter: ['open']
         });
+        return true;
     }
 
+    var tries = 0;
     function boot() {
-        watchExamTab();
-        watchEntertainmentTab();
+        var ready = watchExamTab() && watchEntertainmentTab();
         queue();
+        if (!ready && tries++ < 120) window.setTimeout(boot, 500);
     }
 
     if (typeof HTMLDialogElement !== 'undefined') {
