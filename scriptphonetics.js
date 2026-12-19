@@ -9889,9 +9889,14 @@ function toggleCompletion(symbolElement) {
         }
         async function exitLotoGame() {
             const call = lotoExitRpc();
-            hidePanel();
-            if (!call) return;
-            try { await sb.rpc(call[0], call[1]); } catch (_) {}
+            if (!call) { hidePanel(); return; }
+            // Keep the panel registered as active until the RPC completes; pagehide
+            // can still send the keepalive fallback if the browser closes mid-request.
+            try { await sb.rpc(call[0], call[1]); } catch (e) {
+                console.warn('[Loto] Không thể hủy/rời phiên:', e && e.message || e);
+            } finally {
+                hidePanel();
+            }
         }
         lotoFolderCard.addEventListener('click', showPanel);
         lotoBackBtn.addEventListener('click', () => {
