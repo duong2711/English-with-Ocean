@@ -10146,3 +10146,40 @@ html body #account-menu.account-menu {
     line-height: 1.2;
     white-space: nowrap;
 }
+
+
+/* ABOUT ME IMAGE VIEWER — all profile/content images open above the About Me modal. */
+.about-linkbio-page :is(.about-linkbio-cover,.about-linkbio-avatar,.about-linkbio-gallery-item) {
+    cursor: zoom-in;
+}
+.about-linkbio-page img[data-about-lightbox-index]:focus-visible {
+    outline: 3px solid var(--primary,#647fe7);
+    outline-offset: 4px;
+}
+.about-gallery-lightbox {
+    z-index: 12000 !important;
+    isolation: isolate;
+}
+.about-gallery-lightbox.is-open {
+    display: flex !important;
+    visibility: visible !important;
+    pointer-events: auto;
+}
+.about-gallery-lightbox-dialog img {
+    width: auto;
+    max-width: min(1100px, calc(100vw - 56px));
+    max-height: none;
+    height: auto;
+    object-fit: contain;
+}
+@media (max-width: 699px) {
+    .about-gallery-lightbox {
+        z-index: 12000 !important;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+    .about-gallery-lightbox-dialog img {
+        width: 100%;
+        max-width: 100%;
+    }
+}
