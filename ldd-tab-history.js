@@ -302,8 +302,8 @@
 
             const main = event.target.closest('.main-tab-btn[data-main-target]');
             if (main) {
-                navigationPath = [];
-                nestedScroll = {};
+                // Keep the current nested path until pushTabState snapshots it into
+                // the outgoing browser-history entry. The new parent starts empty there.
                 schedulePositionSave();
                 return;
             }
