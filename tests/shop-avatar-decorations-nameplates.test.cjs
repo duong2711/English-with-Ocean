@@ -194,9 +194,10 @@ test('equipping purchased cosmetics plays lightweight one-shot feedback without 
   const equipStart = shop.indexOf('async function equip(');
   const previewStart = shop.indexOf('function previewSkin(');
   const pageSyncStart = shop.indexOf('function applyEquipped(');
-  assert.ok(equipStart >= 0 && previewStart > equipStart && pageSyncStart >= 0);
+  const pageSyncEnd = shop.indexOf('// Hiệu ứng xác nhận trang bị:', pageSyncStart);
+  assert.ok(equipStart >= 0 && previewStart > equipStart && pageSyncStart >= 0 && pageSyncEnd > pageSyncStart);
   assert.match(shop.slice(equipStart, previewStart), /playEquipFeedback\(item\)/);
-  assert.doesNotMatch(shop.slice(pageSyncStart, shop.indexOf('function applyCompanion(', pageSyncStart)), /playEquipFeedback/);
+  assert.doesNotMatch(shop.slice(pageSyncStart, pageSyncEnd), /playEquipFeedback/);
 });
 
 
