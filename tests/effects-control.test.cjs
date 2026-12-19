@@ -80,7 +80,7 @@ test('turning effects off hides locally rendered equipped cosmetics without chan
   assert.ok(css.includes('.ldd-shop-avatar-decoration-host'));
 
   // The toggle is local display-only; it never calls the shop RPC or clears equipment.
-  assert.doesNotMatch(control, /student_shop_equipped|rpc\\(|\\.rpc\\(/i);
+  assert.doesNotMatch(control, /student_shop_equipped|rpc\(|\.rpc\(/i);
 });
 
 test('turning effects off suppresses transitions, animations, tab and hover movement', () => {
