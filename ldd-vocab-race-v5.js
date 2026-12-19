@@ -427,33 +427,18 @@
         return !!(r && r.questions && r.questions[0] && r.questions[0].play_mode === 'solo');
     }
 
-    function isSoloPlaying() {
-        return !!(room && me && room.status === 'playing' && isSoloRoom(room) && String(room.host_user_id) === String(me.id));
-    }
-
     function isMultiPlaying() {
         return !!(room && me && room.status === 'playing' && !isSoloRoom(room) && myPlayer());
     }
 
-    // Chơi đơn: xóa phiên chưa hoàn tất; nhiều người vẫn áp dụng quy tắc rời phòng cũ.
+    // Thoát trò chơi: nhiều người → rời phòng (còn ≥2 người thì ván tiếp tục, còn ≤1 thì kết thúc).
+    // Chơi đơn → chỉ đóng giao diện, tiến độ vẫn nằm trên máy chủ để mở lại là thấy.
     async function exitGame(reason) {
         const panel = $('vocab-race-panel');
         const open = panel && panel.style.display !== 'none';
         if (isMultiPlaying()) {
             const id = room.id;
             try { await raceSb.rpc('vocab_race_leave_play', { p_room:id }); } catch (_) {}
-            if (room && String(room.id) === String(id)) leaveLocalRoom();
-            closePanel();
-            return;
-        }
-        if (isSoloPlaying()) {
-            const id = room.id;
-            try {
-                const { error } = await raceSb.rpc('vocab_race_abandon_solo', { p_room:id });
-                if (error) console.warn('[Vocabulary race] Không thể hủy phiên chơi đơn:', error.message || error);
-            } catch (e) {
-                console.warn('[Vocabulary race] Không thể hủy phiên chơi đơn:', e && e.message || e);
-            }
             if (room && String(room.id) === String(id)) leaveLocalRoom();
             closePanel();
             return;
@@ -470,7 +455,6 @@
                 exit:reason => exitGame(reason),
                 unload:() => {
                     if (isMultiPlaying()) window.LDDGameExit.beaconRpc('vocab_race_leave_play', { p_room:room.id });
-                    else if (isSoloPlaying()) window.LDDGameExit.beaconRpc('vocab_race_abandon_solo', { p_room:room.id });
                 }
             });
             return;
