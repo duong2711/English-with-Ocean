@@ -22,6 +22,17 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   assert.match(gameFit, /bottom:0!important;[\s\S]*height:auto!important/);
   assert.match(gameFit, /#tab-giai-tri #loto-panel\.is-loto-playing/);
   assert.match(gameFit, /Non-native gameplay overlays use the same measured header offset at every size/);
+  assert.match(gameFit, /VISIBLE EXIT ROW FOR EVERY GAME/);
+  for (const selector of [
+    '#shooter-panel .shooter-head > #shooter-back',
+    '#vocab-race-panel .vocab-race-panel-head > #vocab-race-back-btn',
+    '#tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn',
+    '#ldd-cloud-panel .ldd-cloud-head > #ldd-cloud-back'
+  ]) assert.ok(gameFit.includes(selector), 'Missing always-visible game exit control: ' + selector);
+  const cloudGame = read('ldd-word-cloud-game.js');
+  assert.match(cloudGame, /withTimeout/);
+  assert.match(cloudGame, /Đã xác thực tài khoản\. Đang tải danh sách chủ đề/);
+  assert.match(cloudGame, /ldd-cloud-retry/);
   const finalAlignment = gameFit.slice(gameFit.indexOf('FINAL GAME VIEWPORT ALIGNMENT'));
   assert.equal(finalAlignment.slice(0, finalAlignment.indexOf('/* Running games')).includes('[style*='), false);
 
