@@ -1,0 +1,406 @@
+/* LDD English — shared preparation UI for the four entertainment games.
+   Visual-only layer: applied before a match starts; gameplay/layout logic is untouched. */
+
+html.ldd-game-setup:not(.ldd-game-live) body {
+  --ldd-setup-surface: var(--game-panel, var(--ldd-dk-raised, #f5f7fb));
+  --ldd-setup-card: var(--game-panel-soft, var(--ldd-dk-surface, #ffffff));
+  --ldd-setup-line: var(--game-line, var(--ldd-dk-line, #dce3ef));
+  --ldd-setup-ink: var(--game-ink, var(--ldd-dk-ink, #1f2a44));
+  --ldd-setup-muted: var(--game-muted, var(--ldd-dk-muted, #68758c));
+  --ldd-setup-accent: var(--game-accent, #5b6de8);
+  --ldd-setup-radius: 18px;
+}
+
+/* Same outer canvas for the setup and room-waiting views. */
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-shell,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-shell,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel {
+  box-sizing: border-box;
+  border: 1px solid var(--ldd-setup-line) !important;
+  border-radius: 22px !important;
+  background: var(--ldd-setup-surface) !important;
+  color: var(--ldd-setup-ink) !important;
+  box-shadow: 0 14px 34px rgba(35, 49, 81, .09) !important;
+}
+
+/* Matching top bars, titles and back controls. */
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-head,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-head,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .grammar-panel-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 18px !important;
+  padding: 0 0 14px !important;
+  border-bottom: 1px solid var(--ldd-setup-line) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-head h3,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head h3,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-head h3,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .grammar-panel-header h3 {
+  margin: 0 !important;
+  color: var(--ldd-setup-ink) !important;
+  font-size: clamp(18px, 1.7vw, 23px) !important;
+  font-weight: 850 !important;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-head p,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head p,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-head p {
+  margin: 4px 0 0 !important;
+  color: var(--ldd-setup-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-back,
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-ghost,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-secondary,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-secondary,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .grammar-back-btn,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-btn-secondary {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--ldd-setup-line) !important;
+  border-radius: 12px !important;
+  background: var(--ldd-setup-card) !important;
+  color: var(--ldd-setup-ink) !important;
+  box-shadow: none !important;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+/* Create / join cards and Loto's two player-role cards share one surface. */
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-box,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry-card,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-box,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 100%;
+  padding: clamp(16px, 2vw, 22px) !important;
+  border: 1px solid var(--ldd-setup-line) !important;
+  border-radius: var(--ldd-setup-radius) !important;
+  background: var(--ldd-setup-card) !important;
+  color: var(--ldd-setup-ink) !important;
+  box-shadow: 0 8px 22px rgba(35, 49, 81, .075) !important;
+  text-align: left;
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry-card::after {
+  display: none !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-box h4,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry-card h4,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-box h4,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-label {
+  margin: 0 !important;
+  color: var(--ldd-setup-ink) !important;
+  font-size: 16px !important;
+  font-weight: 850 !important;
+  line-height: 1.35;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-box p,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry-card p,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-box p {
+  min-height: 0 !important;
+  margin: 0 !important;
+  color: var(--ldd-setup-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry-icon {
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 0 2px !important;
+  border-radius: 13px !important;
+  font-size: 22px !important;
+  box-shadow: none !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-setup-screen {
+  padding: clamp(12px, 1.8vw, 20px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-setup-intro {
+  max-width: 780px;
+  margin: 0 auto 16px !important;
+  color: var(--ldd-setup-muted) !important;
+  font-size: 13px;
+  line-height: 1.6;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px !important;
+  width: min(100%, 860px);
+  margin: 0 auto 14px !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-card {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-status {
+  min-height: 20px;
+  margin: 0;
+  color: var(--ldd-setup-muted) !important;
+  font-size: 13px;
+  line-height: 1.45;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-card.taken {
+  border-color: var(--ldd-dk-ok-line, #8ac9a8) !important;
+  background: var(--ldd-dk-ok, #effaf3) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-admin-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 6px !important;
+  padding: 10px 14px;
+  border: 1px solid var(--ldd-setup-line);
+  border-radius: 12px;
+  background: var(--ldd-setup-card);
+  color: var(--ldd-setup-ink) !important;
+  font-size: 13px;
+  font-weight: 750;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel #loto-admin-status {
+  margin: 3px auto 10px;
+  color: var(--ldd-setup-muted);
+  font-size: 12px;
+  text-align: center;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel #loto-start-box {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* Identical form labels and input controls. */
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-field,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-topic-field,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-topic-field,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel #loto-start-box label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-width: 0;
+  margin: 0 0 10px !important;
+  color: var(--ldd-setup-ink) !important;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-field select,
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-field input,
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-code,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-topic-field select,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-code-row input,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-topic-field select,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-code-line input,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel #loto-start-box input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px !important;
+  border: 1px solid var(--ldd-setup-line) !important;
+  border-radius: 12px !important;
+  background: var(--ldd-setup-surface) !important;
+  color: var(--ldd-setup-ink) !important;
+  box-shadow: inset 0 1px 2px rgba(35, 49, 81, .045) !important;
+  font: inherit;
+  font-size: 15px;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-code,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-code-row input,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-code-line input {
+  flex: 1 1 170px;
+  letter-spacing: .12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-code-row,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-code-row,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-code-line {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-code-row button,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-code-row button,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-code-line button {
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+
+/* Shared primary / secondary action scale. */
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-primary,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-primary,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-primary,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-btn,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid var(--ldd-setup-accent) !important;
+  border-radius: 12px !important;
+  background: var(--ldd-setup-accent) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--ldd-setup-accent) 20%, transparent) !important;
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1.25;
+  cursor: pointer;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel #shooter-create,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel #vocab-race-create-btn,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel #ldd-cloud-create {
+  width: 100%;
+  margin-top: auto;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-btn,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-btn-secondary {
+  width: 100%;
+  max-width: 250px;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-primary:hover:not(:disabled),
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-primary:hover:not(:disabled),
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-primary:hover:not(:disabled),
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel button:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel button:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel button:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel button:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel input:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel input:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel input:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel input:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel select:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel select:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel select:focus-visible,
+html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--ldd-setup-accent) 24%, transparent) !important;
+  outline-offset: 1px;
+  border-color: var(--ldd-setup-accent) !important;
+}
+
+/* Lobby / waiting room uses the same card language as create and join. */
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-room,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-lobby,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-lobby {
+  box-sizing: border-box;
+  margin-top: 14px;
+  padding: clamp(14px, 1.8vw, 20px) !important;
+  border: 1px solid var(--ldd-setup-line) !important;
+  border-radius: 18px !important;
+  background: var(--ldd-setup-card) !important;
+  color: var(--ldd-setup-ink) !important;
+  box-shadow: 0 8px 22px rgba(35, 49, 81, .07) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-room-code,
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-room-code,
+html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-room-top strong {
+  display: inline-block;
+  padding: 8px 13px;
+  border: 1px solid var(--ldd-setup-line);
+  border-radius: 12px;
+  background: var(--ldd-setup-surface);
+  color: var(--ldd-setup-ink) !important;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+/* Keep all setup columns readable and the join controls reachable on phones. */
+@media (max-width: 760px) {
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-entry,
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry,
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-box,
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-entry-card,
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-box,
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-pick-card {
+    padding: 14px !important;
+    gap: 9px;
+  }
+}
+
+@media (max-width: 600px) {
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-code-row,
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-code-row,
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-code-line {
+    flex-wrap: wrap;
+  }
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-code-row input,
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-code-row input,
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-code-line input,
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-code-row button,
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-code-row button,
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-code-line button {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel .shooter-primary,
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-primary,
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-primary,
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+/* Compact setup is still the same design system, but keeps the viewport-fit shell. */
+@media (max-width: 900px), (max-height: 820px) {
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel:not(.is-shooter-mobile-playing) .shooter-shell,
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel:not(.is-cloud-playing) .ldd-cloud-shell {
+    padding: 10px 12px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html.ldd-game-setup:not(.ldd-game-live) body #shooter-panel:not(.is-shooter-mobile-playing),
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen),
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel:not(.is-loto-playing),
+  html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel:not(.is-cloud-playing) {
+    background: var(--ldd-setup-surface) !important;
+    color: var(--ldd-setup-ink) !important;
+  }
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen),
+  html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel:not(.is-loto-playing) {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}

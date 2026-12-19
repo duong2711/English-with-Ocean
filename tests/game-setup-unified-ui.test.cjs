@@ -1,0 +1,36 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('all four game preparation screens share the same UI layer without touching live gameplay', () => {
+  const css = read('ldd-game-setup-unified.css');
+  assert.ok(css.includes('html.ldd-game-setup:not(.ldd-game-live)'));
+  for (const selector of [
+    '#shooter-panel .shooter-box',
+    '#vocab-race-panel .vocab-race-entry-card',
+    '#ldd-cloud-panel .ldd-cloud-box',
+    '#tab-giai-tri #loto-panel .loto-pick-card'
+  ]) assert.ok(css.includes(selector), 'Missing shared setup card: ' + selector);
+  assert.ok(css.includes('--ldd-setup-surface'));
+  assert.ok(css.includes('--ldd-setup-line'));
+  assert.ok(css.includes('--ldd-setup-accent'));
+  assert.ok(css.includes('@media (max-width: 760px)'));
+  assert.ok(css.includes('@media (max-width: 600px)'));
+  assert.ok(css.includes('Compact setup is still the same design system'));
+});
+
+test('the shared preparation layer loads after Vocab Race visual layers', () => {
+  const bootstrap = read('ldd-vocab-race.js');
+  const loader = read('ldd-ui-upgrade.js');
+  const index = read('index.html');
+  assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-setup-unified1'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v1'));
+  assert.ok(index.includes('game-setup-ui=20261220-v1'));
+});
