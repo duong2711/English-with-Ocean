@@ -1042,3 +1042,16 @@ test('teacher can edit Vietnamese dialogue inline together with English and time
   assert.match(exercise, /Đã lưu ngay vào script đang xuất bản; lời thoại tiếng Anh, tiếng Việt và timestamp đã được cập nhật/);
   assert.match(css, /\.ldd-film-inline-translation/);
 });
+
+
+test('film player and all dialogue controls remain touch-friendly from compact phones to landscape fullscreen', () => {
+  assert.match(css, /\.ldd-film-screen\s*\{[\s\S]*?aspect-ratio:16 \/ 9/);
+  assert.match(css, /\.ldd-film-screen > iframe[\s\S]*?width:100% !important[\s\S]*?height:100% !important/);
+  assert.match(css, /\.ldd-film-caption-play-controls > button\s*\{[\s\S]*?min-height:44px/);
+  assert.match(css, /@media \(max-width:760px\)[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css, /@media \(max-width:420px\)[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.ldd-film-caption-play-controls > button:nth-child\(3\)\s*\{\s*grid-column:1 \/ -1/);
+  assert.match(css, /\.ldd-film-fullscreen-toggle\s*\{[\s\S]*?min-height:44px/);
+  assert.match(css, /@media \(max-width:900px\) and \(orientation:landscape\) and \(max-height:500px\)/);
+  assert.match(css, /max-height:calc\(100dvh - 170px\)/);
+});
