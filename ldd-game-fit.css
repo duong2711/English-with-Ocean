@@ -861,3 +861,17 @@ html.ldd-game-setup #ldd-ent-games-back,
 html.ldd-game-live #ldd-ent-games-back {
   display: none !important;
 }
+
+/* Definitive preparation-window cleanup.
+   The game-open class is set as soon as a child panel (including its setup screen)
+   becomes visible. Hide the Entertainment hero and the entire parent game heading
+   before a match starts, not only after entering live gameplay. */
+#tab-giai-tri.ldd-ent-game-open > .ldd-entertainment-hero,
+#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-panel > .ldd-ent-panel-heading,
+#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-panel > #entertainment-games-grid {
+  display: none !important;
+  visibility: hidden !important;
+}
+#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-panel {
+  display: contents !important;
+}
