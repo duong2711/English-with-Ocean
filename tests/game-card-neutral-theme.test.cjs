@@ -49,7 +49,7 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
   assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-fullbleed1'));
-  assert.match(index, /ldd-ui-upgrade\.js\?v=/);
+  assert.ok(index.includes('ldd-ui-upgrade.js?v=20261219-film-every-cue-pause2'));
 });
 
 
@@ -68,10 +68,10 @@ test('game card icon spans are empty in static and dynamically created cards', (
   assert.ok(cloudGame.includes('<span class="ldd-cloud-icon" aria-hidden="true"></span>'));
   assert.ok(shooterGame.includes('<span class="shooter-folder-emoji" aria-hidden="true"></span>'));
   assert.ok(raceGame.includes('<span class="vocab-race-card-icon" aria-hidden="true"></span>'));
-  assert.ok(loader.includes('ldd-word-cloud-game.js?v=20261215-feedback1'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261215-perf1'));
-  assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261214-iconless1'));
-  assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261215-perf1'));
+  assert.ok(loader.includes('ldd-word-cloud-game.js?v=20261219-solo-abandon1'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1'));
+  assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261219-solo-abandon1'));
+  assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261219-solo-abandon1'));
 });
 
 

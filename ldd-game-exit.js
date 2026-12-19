@@ -3,8 +3,8 @@
    - Chuyển sang tab khác của web (hoặc panel bị ẩn)  -> exit('tab')
    - Đóng web / tải lại / rời trang                    -> unload()  (fetch keepalive)
    - Đăng xuất                                         -> unload()  (gửi trước khi hủy phiên)
-   Chơi đơn: exit/unload không đổi gì trên máy chủ, tiến độ được giữ.
-   Chơi nhiều người: gọi RPC rời phòng, máy chủ tự quyết định tiếp tục hay kết thúc ván. */
+   Chơi đơn: exit/unload hủy phiên chưa hoàn tất; lần mở sau trở về màn chuẩn bị.
+   Chơi nhiều người: giữ nguyên RPC rời phòng và quy tắc tiếp tục/kết thúc ván. */
 (function () {
     'use strict';
     if (window.LDDGameExit) return;
@@ -82,7 +82,7 @@
         if (nav && nav.getAttribute('data-main-target') !== 'tab-giai-tri') exitAll('tab');
     }, true);
 
-    // Chuyển tab bằng cách khác (không qua click): panel game bị ẩn khi đang chơi nhiều người.
+    // Chuyển tab bằng cách khác (không qua click): panel game đang hoạt động bị ẩn.
     setInterval(function () {
         if (document.hidden) return;
         games.forEach(def => {
@@ -94,5 +94,5 @@
         });
     }, 1000);
 
-    window.LDDGameExit = { version: '1.0', register, beaconRpc, exitAll, unloadAll };
+    window.LDDGameExit = { version: '1.1', register, beaconRpc, exitAll, unloadAll };
 })();

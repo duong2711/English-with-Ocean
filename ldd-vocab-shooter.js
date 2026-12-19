@@ -267,23 +267,34 @@
    }catch(e){info(errText(e),'error');render();}
  }
  // Thoát trò chơi (nút Thoát, chuyển tab, panel bị ẩn).
- // Chơi đơn: giữ nguyên phòng + tiến độ trên máy chủ để vào lại chơi tiếp.
- // Nhiều người đang chơi: rời phòng; máy chủ tiếp tục (còn ≥2 người) hoặc kết thúc ván.
+ // Chơi đơn: xóa phiên chưa hoàn tất; nhiều người: giữ nguyên luật rời phòng hiện tại.
  function isMultiPlaying(){return !!(room && me && room.status==='playing' && Number(room.capacity)>1);}
- function exitGame(){
-   const r=room,leaving=isMultiPlaying();
-   let done=Promise.resolve();
-   if(leaving){
-     done=Promise.resolve(sb.rpc('ldd_shooter_leave_play',{p_room:r.id})).then(()=>{},()=>{});
+ function isSoloPlaying(){return !!(room && me && room.status==='playing' && Number(room.capacity)===1 && String(room.host_user_id)===String(me.id));}
+ async function exitGame(){
+   const r=room;
+   if(isMultiPlaying()){
+     try{await sb.rpc('ldd_shooter_leave_play',{p_room:r.id});}catch(_){}
+     newGame();
+   }else if(isSoloPlaying()){
+     try{
+       const {error}=await sb.rpc('ldd_shooter_abandon_solo',{p_room:r.id});
+       if(error)console.warn('[Shooter] Không thể hủy phiên chơi đơn:',error.message||error);
+     }catch(e){console.warn('[Shooter] Không thể hủy phiên chơi đơn:',e&&e.message||e);}
      newGame();
    }
    closePanel(false);
-   return done;
  }
  function registerExit(n){
    if(window.LDDGameExit){
-     window.LDDGameExit.register({id:'shooter',panelId:'shooter-panel',active:isMultiPlaying,exit:exitGame,
-       unload:()=>{if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});}});
+     window.LDDGameExit.register({id:'shooter',panelId:'shooter-panel',
+       active:()=>!!(room && room.status==='playing'),exit:exitGame,
+       unload:()=>{
+         if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});
+         else if(isSoloPlaying()){
+           window.LDDGameExit.beaconRpc('ldd_shooter_abandon_solo',{p_room:room.id});
+           try{localStorage.removeItem('ldd-shooter-room-'+me.id);}catch(_){}
+         }
+       }});
    }else if(n<60)setTimeout(()=>registerExit(n+1),250);
  }
  function closePanel(keepGridHidden){

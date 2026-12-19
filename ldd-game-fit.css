@@ -112,17 +112,22 @@
 /* A running match is a fixed full-screen layer. The tab-enter animation keeps a
    transform on its tab (fill-mode: both) which would trap that layer below the
    site header/footer, so switch it off while a match is on screen. */
-body:has(#shooter-panel.is-shooter-mobile-playing,
-         #ldd-cloud-panel.is-cloud-playing,
-         #tab-giai-tri #loto-panel.is-loto-playing,
-         #vocab-race-panel.is-race-fullscreen) .main-tab-content,
-body:has(#shooter-panel.is-shooter-mobile-playing,
-         #ldd-cloud-panel.is-cloud-playing,
-         #tab-giai-tri #loto-panel.is-loto-playing,
-         #vocab-race-panel.is-race-fullscreen) .ldd-ent-view {
+/* A fixed game panel must escape every animated/filtered page ancestor.
+   #inside can also keep the app-wake transform, which would otherwise become
+   the containing block and crop the top of the supposedly viewport-sized game. */
+html.ldd-game-live #inside,
+html.ldd-game-setup #inside,
+html.ldd-game-live .main-tab-content,
+html.ldd-game-setup .main-tab-content,
+html.ldd-game-live .ldd-ent-view,
+html.ldd-game-setup .ldd-ent-view {
   animation: none !important;
   transform: none !important;
   filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  perspective: none !important;
+  contain: none !important;
   will-change: auto !important;
 }
 
@@ -132,10 +137,7 @@ body:has(#shooter-panel.is-shooter-mobile-playing,
    trọn một màn hình, gọn lại để không phải kéo lên kéo xuống.
    ===================================================================== */
 @media (max-width:900px),(max-height:820px){
- body:has(#shooter-panel[style*="display: block"]:not(.is-shooter-kbd-short),
-          #vocab-race-panel[style*="display: block"],
-          #tab-giai-tri #loto-panel[style*="display: block"],
-          #ldd-cloud-panel:not([hidden])) :is(.main-tab-content,.ldd-ent-view){
+ html.ldd-game-setup :is(.main-tab-content,.ldd-ent-view){
   animation:none!important;transform:none!important;filter:none!important;will-change:auto!important;
  }
  #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
@@ -218,7 +220,7 @@ body:has(#shooter-panel.is-shooter-mobile-playing,
  /* ---------- Lô tô ---------- */
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .grammar-panel-header{margin:0!important;padding:8px 12px!important;gap:10px;flex:none}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .grammar-panel-header h3{font-size:clamp(15px,3dvh,20px);margin:0}
- #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-game-panel{padding:0!important;margin:0!important;min-width:0;width:100%;box-sizing:border-box}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-game-panel{padding:8px 12px!important;margin:0!important}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-roster-line{font-size:11px;padding:5px 8px;margin:0 0 6px}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-screen{padding:10px 12px!important;gap:8px!important;margin:0!important}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-intro{display:none}
@@ -274,3 +276,516 @@ html body #shooter-panel.is-shooter-mobile-playing:not(.is-shooter-sequential) .
 
 /* Đua xe: khi đang đua, nút thoát trò chơi là "Thoát"; ẩn nút thoát toàn màn hình để khỏi nhầm */
 html body .vocab-race-panel.is-race-playing .vocab-race-fullscreen-btn{display:none!important}
+
+
+/* Setup/lobby panels stay below the fixed site navigation.
+   The previous inset:0 placed them behind #site-header on short desktop
+   viewports (e.g. 1890x810), clipping the game title and first row. */
+@media (max-width:900px),(max-height:820px) {
+ html.ldd-game-setup #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+ html.ldd-game-setup #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+ html.ldd-game-setup #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing),
+ html.ldd-game-setup #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+  top:var(--ldd-game-header-offset,86px)!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  height:auto!important;
+  min-height:0!important;
+  padding-top:0!important;
+ }
+}
+
+
+/* ===== FINAL GAME VIEWPORT ALIGNMENT =====
+   Apply directly to visible setup/fallback panels. Do not depend on the
+   html.ldd-game-setup flag: panels can be shown dynamically before that flag
+   has observed the tab switch. The offset is measured from #site-header. */
+@media (max-width:900px),(max-height:820px) {
+ #shooter-panel:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+ #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+ #tab-giai-tri #loto-panel:not(.is-loto-playing),
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+  top:var(--ldd-game-header-offset,86px)!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding-top:0!important;
+ }
+
+ /* Running games using a fixed fallback layer also start below navigation. */
+ #shooter-panel.is-shooter-mobile-playing:not(.is-shooter-kbd-short),
+ #shooter-panel.is-shooter-fullscreen-fallback,
+ #vocab-race-panel.is-race-fullscreen-fallback,
+ #tab-giai-tri #loto-panel.is-loto-playing,
+ #ldd-cloud-panel.is-cloud-playing {
+  top:var(--ldd-game-header-offset,86px)!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+ }
+
+ /* Native Fullscreen API already removes the site chrome from the viewport. */
+ #vocab-race-panel:fullscreen,
+ #shooter-panel:fullscreen {
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+ }
+}
+
+
+/* Non-native gameplay overlays use the same measured header offset at every size. */
+#shooter-panel.is-shooter-mobile-playing:not(.is-shooter-kbd-short),
+#shooter-panel.is-shooter-fullscreen-fallback,
+#vocab-race-panel.is-race-fullscreen-fallback,
+#tab-giai-tri #loto-panel.is-loto-playing,
+#ldd-cloud-panel.is-cloud-playing {
+ top:var(--ldd-game-header-offset,86px)!important;
+ right:0!important;bottom:0!important;left:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+}
+
+
+/* ===== VISIBLE EXIT ROW FOR EVERY GAME =====
+   Keep the back/exit control in a dedicated, high-priority header row.
+   When the game is displayed as a viewport layer, the row sticks to the
+   panel's top edge; the panel itself already begins below the site nav. */
+html body #shooter-panel .shooter-head,
+html body #vocab-race-panel .vocab-race-panel-head,
+html body #tab-giai-tri #loto-panel > .grammar-panel-header,
+html body #ldd-cloud-panel .ldd-cloud-head {
+ display:flex!important;
+ align-items:center!important;
+ flex-wrap:wrap!important;
+ gap:8px!important;
+ min-height:40px!important;
+ flex:0 0 auto!important;
+ visibility:visible!important;
+ overflow:visible!important;
+ z-index:2147483002!important;
+}
+html body #shooter-panel .shooter-head > #shooter-back,
+html body #vocab-race-panel .vocab-race-panel-head > #vocab-race-back-btn,
+html body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn,
+html body #ldd-cloud-panel .ldd-cloud-head > #ldd-cloud-back {
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex:0 0 auto!important;
+ min-height:36px!important;
+ max-width:100%!important;
+ white-space:nowrap!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ position:relative!important;
+ z-index:2147483003!important;
+}
+html.ldd-game-live #shooter-panel .shooter-head,
+html.ldd-game-live #vocab-race-panel .vocab-race-panel-head,
+html.ldd-game-live #tab-giai-tri #loto-panel > .grammar-panel-header,
+html.ldd-game-live #ldd-cloud-panel .ldd-cloud-head {
+ position:sticky!important;
+ top:0!important;
+}
+@media (max-width:900px),(max-height:820px) {
+ html.ldd-game-setup #shooter-panel .shooter-head,
+ html.ldd-game-setup #vocab-race-panel .vocab-race-panel-head,
+ html.ldd-game-setup #tab-giai-tri #loto-panel > .grammar-panel-header,
+ html.ldd-game-setup #ldd-cloud-panel .ldd-cloud-head {
+  position:sticky!important;
+  top:0!important;
+ }
+}
+
+
+/* ===== HEADER OFFSET OVERRIDE — HIGHEST PRIORITY =====
+   The earlier setup overlay uses inset:0 in a more-specific selector.
+   Explicitly override that exact cascade so the panel starts below #site-header.
+   These rules intentionally cover every viewport size, not only short screens. */
+html.ldd-game-setup body #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+html body #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+html.ldd-game-setup body #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+html body #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+html.ldd-game-setup body #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing),
+html body #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing),
+html.ldd-game-setup body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing),
+html body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+ position:fixed!important;
+ top:var(--ldd-game-header-offset,86px)!important;
+ right:0!important;
+ bottom:0!important;
+ left:0!important;
+ width:100vw!important;
+ max-width:none!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+}
+
+/* Lô tô's role-selection header was being laid underneath the fixed nav.
+   Keep the actual header row in normal flex flow, visible and above the roster. */
+html body #tab-giai-tri #loto-panel > .grammar-panel-header {
+ display:flex!important;
+ position:sticky!important;
+ top:0!important;
+ z-index:2147483004!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ gap:10px!important;
+ min-height:48px!important;
+ height:auto!important;
+ width:100%!important;
+ margin:0 0 8px!important;
+ padding:8px 12px!important;
+ overflow:visible!important;
+ visibility:visible!important;
+ opacity:1!important;
+ transform:none!important;
+ clip-path:none!important;
+ background:var(--ldd-dk-raised,#f4f6f8)!important;
+}
+html body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn {
+ display:inline-flex!important;
+ position:relative!important;
+ z-index:2147483005!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-height:40px!important;
+ height:auto!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:8px 13px!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ white-space:nowrap!important;
+}
+html body #tab-giai-tri #loto-panel > .grammar-panel-header > h3 {
+ display:block!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+ margin:0!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+
+
+/* ===== GAME FRAME SAFETY + SHARED SIDE GUTTER =====
+   Keep the site footer out of setup/play viewports. Fixed game panels already
+   occupy the viewport; the footer must never sit above their controls.
+   Use the same safe-area-aware gutter for every full-screen game surface. */
+:root {
+  --ldd-game-inline-gutter: clamp(12px, 2vw, 24px);
+}
+html.ldd-game-live #site-footer,
+html.ldd-game-setup #site-footer {
+  display: none !important;
+}
+
+/* Active / fallback game layers: preserve a clear gap from both screen edges. */
+html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing,
+html.ldd-game-live body #shooter-panel.is-shooter-fullscreen-fallback,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen-fallback,
+html.ldd-game-live body #tab-giai-tri #loto-panel.is-loto-playing,
+html.ldd-game-live body #ldd-cloud-panel.is-cloud-playing {
+  box-sizing: border-box !important;
+  padding-left: max(var(--ldd-game-inline-gutter), env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(var(--ldd-game-inline-gutter), env(safe-area-inset-right, 0px)) !important;
+}
+
+/* Setup, room creation and lobby layers use the same horizontal frame. */
+html.ldd-game-setup body #shooter-panel:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+html.ldd-game-setup body #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+html.ldd-game-setup body #tab-giai-tri #loto-panel:not(.is-loto-playing),
+html.ldd-game-setup body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+  box-sizing: border-box !important;
+  padding-left: max(var(--ldd-game-inline-gutter), env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(var(--ldd-game-inline-gutter), env(safe-area-inset-right, 0px)) !important;
+}
+
+/* Smaller vocabulary mini-games remain inset inside their learning panels too. */
+#kid-sub-flashcard,
+#kid-sub-crossword,
+#kid-sub-game,
+#thcs-sub-flashcard,
+#thcs-sub-game {
+  box-sizing: border-box;
+  padding-left: clamp(12px, 2vw, 22px);
+  padding-right: clamp(12px, 2vw, 22px);
+}
+
+
+/* =====================================================================
+   UNIFIED RESPONSIVE GAME VIEWPORT — keyboard-aware and chrome-safe
+   The game receives only the actually visible viewport. Site navigation and
+   footer are hidden while a game overlay is active; each game keeps its own
+   in-game title/exit row. Setup screens scroll internally when the keyboard
+   reduces the available height.
+   ===================================================================== */
+:root {
+  --ldd-game-visual-height: 100dvh;
+  --ldd-game-visual-top: 0px;
+  --ldd-game-visual-width: 100vw;
+}
+
+/* Never let the page header/footer cover an active match. The internal game
+   header remains visible and contains the always-available exit control. */
+html.ldd-game-live #site-header,
+html.ldd-game-live #site-footer {
+  display: none !important;
+}
+html.ldd-game-live body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+/* All four active games share the same measured visible viewport. This also
+   overrides old 100dvh/inset rules that ignored the native keyboard area. */
+html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing,
+html.ldd-game-live body #shooter-panel.is-shooter-fullscreen-fallback,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen-fallback,
+html.ldd-game-live body #tab-giai-tri #loto-panel.is-loto-playing,
+html.ldd-game-live body #ldd-cloud-panel.is-cloud-playing {
+  position: fixed !important;
+  top: var(--ldd-game-visual-top, 0px) !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 0 !important;
+  width: var(--ldd-game-visual-width, 100vw) !important;
+  max-width: none !important;
+  height: var(--ldd-game-visual-height, 100dvh) !important;
+  min-height: 0 !important;
+  max-height: var(--ldd-game-visual-height, 100dvh) !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+}
+
+/* Safe-area padding is inside the viewport box, never added outside it. */
+html.ldd-game-live body #tab-giai-tri #loto-panel.is-loto-playing,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen-fallback,
+html.ldd-game-live body #ldd-cloud-panel.is-cloud-playing {
+  padding-top: max(6px, env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Keep the in-game heading and exit button in one predictable row. Titles may
+   shrink/wrap, but the button never sits on top of the title or content. */
+html.ldd-game-live body #shooter-panel .shooter-head,
+html.ldd-game-live body #vocab-race-panel .vocab-race-panel-head,
+html.ldd-game-live body #tab-giai-tri #loto-panel > .grammar-panel-header,
+html.ldd-game-live body #ldd-cloud-panel .ldd-cloud-head {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  gap: 8px !important;
+  margin: 0 0 6px !important;
+}
+html.ldd-game-live body #shooter-panel .shooter-head h3,
+html.ldd-game-live body #vocab-race-panel .vocab-race-panel-head h3,
+html.ldd-game-live body #tab-giai-tri #loto-panel > .grammar-panel-header h3,
+html.ldd-game-live body #ldd-cloud-panel .ldd-cloud-head h3 {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+html.ldd-game-live body #shooter-panel #shooter-back,
+html.ldd-game-live body #vocab-race-panel #vocab-race-back-btn,
+html.ldd-game-live body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn,
+html.ldd-game-live body #ldd-cloud-panel #ldd-cloud-back {
+  flex: 0 0 auto !important;
+  min-width: 72px !important;
+  min-height: 38px !important;
+  white-space: nowrap !important;
+}
+
+/* The game setup/lobby is a separate scroll region below the site chrome.
+   A focused field stays visible when the on-screen keyboard is open. */
+@media (max-width: 900px), (max-height: 820px) {
+  html.ldd-game-setup #site-header {
+    display: none !important;
+  }
+  html.ldd-game-setup body {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  html.ldd-game-setup body #shooter-panel:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+  html.ldd-game-setup body #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+  html.ldd-game-setup body #tab-giai-tri #loto-panel:not(.is-loto-playing),
+  html.ldd-game-setup body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+    position: fixed !important;
+    top: var(--ldd-game-visual-top, 0px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 0 !important;
+    width: var(--ldd-game-visual-width, 100vw) !important;
+    height: var(--ldd-game-visual-height, 100dvh) !important;
+    min-height: 0 !important;
+    max-height: var(--ldd-game-visual-height, 100dvh) !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
+    padding-right: max(var(--ldd-game-inline-gutter, 12px), env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+    padding-left: max(var(--ldd-game-inline-gutter, 12px), env(safe-area-inset-left, 0px)) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-padding-block: 20px !important;
+  }
+
+  html.ldd-game-setup body #shooter-panel:not(.is-shooter-mobile-playing) .shooter-shell,
+  html.ldd-game-setup body #ldd-cloud-panel:not(.is-cloud-playing) .ldd-cloud-shell {
+    min-height: 100% !important;
+    height: auto !important;
+  }
+
+  html.ldd-game-setup body #shooter-panel .shooter-head,
+  html.ldd-game-setup body #vocab-race-panel .vocab-race-panel-head,
+  html.ldd-game-setup body #tab-giai-tri #loto-panel > .grammar-panel-header,
+  html.ldd-game-setup body #ldd-cloud-panel .ldd-cloud-head {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10 !important;
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+  }
+
+  html.ldd-game-setup body #shooter-panel input,
+  html.ldd-game-setup body #shooter-panel select,
+  html.ldd-game-setup body #vocab-race-panel input,
+  html.ldd-game-setup body #vocab-race-panel select,
+  html.ldd-game-setup body #tab-giai-tri #loto-panel input,
+  html.ldd-game-setup body #tab-giai-tri #loto-panel select,
+  html.ldd-game-setup body #ldd-cloud-panel input,
+  html.ldd-game-setup body #ldd-cloud-panel select {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-size: 16px !important;
+    scroll-margin-block: 20px !important;
+  }
+}
+
+/* Small screens: rows wrap instead of allowing action buttons to collide. */
+@media (max-width: 600px) {
+  html.ldd-game-setup body #shooter-panel .shooter-code-row,
+  html.ldd-game-setup body #shooter-panel .shooter-room-buttons,
+  html.ldd-game-setup body #vocab-race-panel .vocab-race-code-row,
+  html.ldd-game-setup body #vocab-race-panel .vocab-race-room-actions,
+  html.ldd-game-setup body #ldd-cloud-panel .ldd-cloud-code-line,
+  html.ldd-game-setup body #ldd-cloud-panel .ldd-cloud-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  html.ldd-game-setup body #shooter-panel .shooter-code-row > *,
+  html.ldd-game-setup body #vocab-race-panel .vocab-race-code-row > *,
+  html.ldd-game-setup body #ldd-cloud-panel .ldd-cloud-code-line > * {
+    flex: 1 1 145px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  html.ldd-game-setup body #shooter-panel button,
+  html.ldd-game-setup body #vocab-race-panel button,
+  html.ldd-game-setup body #tab-giai-tri #loto-panel button,
+  html.ldd-game-setup body #ldd-cloud-panel button {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  html.ldd-game-setup body #shooter-panel .shooter-entry,
+  html.ldd-game-setup body #vocab-race-panel .vocab-race-entry,
+  html.ldd-game-setup body #ldd-cloud-panel .ldd-cloud-entry {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-width: 0 !important;
+  }
+  html.ldd-game-setup body #tab-giai-tri #loto-panel .loto-pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Native keyboard visible: keep the shooter input and exit row on-screen.
+   Remove secondary HUD rows first, then let the playfield use the remaining
+   height. Unlike the old "relative panel" fallback, the match stays anchored
+   to the visible viewport and never sits under the keyboard. */
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing,
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-fullscreen-fallback {
+  position: fixed !important;
+  top: var(--ldd-game-visual-top, 0px) !important;
+  height: var(--ldd-game-visual-height, 100dvh) !important;
+  max-height: var(--ldd-game-visual-height, 100dvh) !important;
+  overflow: hidden !important;
+}
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing .shooter-hud,
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing .shooter-track,
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing .shooter-scoreboard {
+  display: none !important;
+}
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing #shooter-game,
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing .shooter-shell {
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing .shooter-stage {
+  flex: 1 1 0 !important;
+  min-height: 58px !important;
+  height: auto !important;
+}
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing .shooter-controls {
+  flex: 0 0 auto !important;
+  margin: 4px 0 0 !important;
+  padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
+}
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing #shooter-answer {
+  min-height: 42px !important;
+  height: 42px !important;
+  font-size: 16px !important;
+}
+html.ldd-game-live.ldd-game-keyboard-open body #shooter-panel.is-shooter-mobile-playing .shooter-feedback {
+  min-height: 14px !important;
+  margin-top: 2px !important;
+  font-size: 11px !important;
+}
+
+/* If an older client class says "keyboard-short", do not switch back into
+   normal page flow while a live match is running. */
+html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing.is-shooter-kbd-short {
+  position: fixed !important;
+  top: var(--ldd-game-visual-top, 0px) !important;
+  left: 0 !important;
+  right: auto !important;
+  width: var(--ldd-game-visual-width, 100vw) !important;
+  height: var(--ldd-game-visual-height, 100dvh) !important;
+  max-height: var(--ldd-game-visual-height, 100dvh) !important;
+  overflow: hidden !important;
+  z-index: 2147483001 !important;
+}

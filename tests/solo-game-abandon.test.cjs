@@ -1,0 +1,55 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const loto = read('scriptphonetics.js');
+const shooter = read('ldd-vocab-shooter.js');
+const cloud = read('ldd-word-cloud-game.js');
+const race = read('ldd-vocab-race-v5.js');
+const migration = read('ldd_games_solo_abandon_20261219.sql');
+const loader = read('ldd-ui-upgrade.js');
+const raceLoader = read('ldd-vocab-race.js');
+const index = read('index.html');
+
+test('all four games route solo exits to their dedicated abandon RPC', () => {
+  assert.match(loto, /\['loto_abandon_solo',\s*\{\s*p_user_id:\s*currentUserId\s*\}\]/);
+  assert.match(shooter, /rpc\('ldd_shooter_abandon_solo'/);
+  assert.match(cloud, /rpc\('ldd_shooter_abandon_solo'/);
+  assert.match(race, /rpc\('vocab_race_abandon_solo'/);
+});
+
+test('solo exit controls clear local room state so the next open shows setup', () => {
+  assert.match(shooter, /else if\(isSoloPlaying\(\)\)[\s\S]*?newGame\(\)/);
+  assert.match(cloud, /else if\(isSoloPlaying\(\)\)[\s\S]*?resetRoom\(\)/);
+  assert.match(race, /if \(isSoloPlaying\(\)\)[\s\S]*?leaveLocalRoom\(\)/);
+  assert.match(loto, /isLotoSoloPlaying[\s\S]*?loto_abandon_solo/);
+});
+
+test('database deletion is restricted to the caller own active solo room', () => {
+  assert.match(migration, /v_room\.capacity <> 1/);
+  assert.match(migration, /v_room\.host_user_id IS DISTINCT FROM v_uid/);
+  assert.match(migration, /v_players <> 1 OR v_mine <> 1/);
+  assert.match(migration, /coalesce\(v_room\.questions -> 0 ->> 'play_mode', ''\) <> 'solo'/);
+  assert.match(migration, /DELETE FROM public\.ldd_shooter_rooms WHERE id = p_room/);
+  assert.match(migration, /DELETE FROM public\.vocab_race_rooms WHERE id = p_room/);
+});
+
+test('shared Loto is reset only when one real account is participating', () => {
+  assert.match(migration, /IF v_humans <> 1 THEN[\s\S]*?RETURN v_row;/);
+  assert.match(migration, /DELETE FROM public\.game_presence WHERE game_type = 'loto' AND room_key = '1'/);
+  assert.match(migration, /status = 'lobby'[\s\S]*?winner = NULL, win_reason = NULL/);
+});
+
+test('the abandoned sessions also clear stale race presence and use refreshed script URLs', () => {
+  assert.match(migration, /DELETE FROM public\.game_presence WHERE game_type = 'race' AND room_key = p_room::text/);
+  assert.ok(loader.includes('ldd-word-cloud-game.js?v=20261219-solo-abandon1'));
+  assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261219-solo-abandon1'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1'));
+  assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261219-solo-abandon1'));
+  assert.ok(index.includes('scriptphonetics.js?v=20261219-solo-abandon2'));
+});

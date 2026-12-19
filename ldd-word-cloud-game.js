@@ -25,6 +25,13 @@ function client(){
   sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}
  return sb;
 }
+function withTimeout(task,ms,message){
+ let timer=0;
+ return Promise.race([
+  Promise.resolve().then(task),
+  new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(new Error(message)),ms);})
+ ]).finally(()=>{if(timer)window.clearTimeout(timer);});
+}
 async function identity(){
  const {data,error}=await client().auth.getSession();if(error)throw error;
  const u=data&&data.session&&data.session.user;if(!u)throw Error('Hãy đăng nhập trước khi tham gia.');
@@ -41,6 +48,7 @@ function boot(){
  <div class="ldd-cloud-head"><button type="button" id="ldd-cloud-back" class="ldd-cloud-secondary">← Trò chơi</button>
  <div><h3>☁️ TÌM TỪ CÒN THIẾU</h3><p>Chọn 1 trong 5 từ lớn nhỏ lộn xộn. Sai lần 2 sẽ mất lượt vòng đó.</p></div></div>
  <p id="ldd-cloud-notice" class="ldd-cloud-notice" role="status" aria-live="polite"></p>
+ <button type="button" id="ldd-cloud-retry" class="ldd-cloud-secondary ldd-cloud-retry" hidden>↻ Thử tải lại</button>
  <div id="ldd-cloud-entry" class="ldd-cloud-entry">
    <div class="ldd-cloud-box"><h4>🎮 Tạo phòng</h4><p>30 lượt · Chơi một mình hoặc 2–4 người. Mỗi vòng sai 2 lần sẽ mất lượt.</p>
      <label class="ldd-cloud-topic-field">Số người chơi<select id="ldd-cloud-players"><option value="4">👥 Chơi nhiều người (2–4)</option><option value="1">👤 Chơi một mình</option></select></label>
@@ -86,6 +94,7 @@ function boot(){
   if(isMultiPlaying()&&!window.confirm('Thoát trò chơi? Bạn sẽ rời phòng; nếu trong phòng chỉ còn 1 người thì ván kết thúc.'))return;
   exitGame(false);
  });
+ $('ldd-cloud-retry').addEventListener('click',openPanel);
  $('ldd-cloud-create').addEventListener('click',createRoom);
  $('ldd-cloud-join').addEventListener('click',joinRoom);
  $('ldd-cloud-code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6);});
@@ -111,23 +120,34 @@ function stopLive(){
  if(channel&&sb){sb.removeChannel(channel);channel=null;}
 }
 // Thoát trò chơi (nút Thoát, chuyển tab, panel bị ẩn).
-// Chơi đơn: giữ phòng + tiến độ trên máy chủ để vào lại chơi tiếp.
-// Nhiều người đang chơi: rời phòng; máy chủ tiếp tục (còn ≥2 người) hoặc kết thúc ván.
+// Chơi đơn: xóa phiên chưa hoàn tất; nhiều người: giữ nguyên luật rời phòng hiện tại.
 function isMultiPlaying(){return !!(room&&me&&room.status==='playing'&&Number(room.capacity)>1);}
-function exitGame(keepHidden){
- const r=room,leaving=isMultiPlaying();
- let done=Promise.resolve();
- if(leaving){
-  done=Promise.resolve(client().rpc('ldd_shooter_leave_play',{p_room:r.id})).then(()=>{},()=>{});
+function isSoloPlaying(){return !!(room&&me&&room.status==='playing'&&Number(room.capacity)===1&&String(room.host_user_id)===String(me.id));}
+async function exitGame(keepHidden){
+ const r=room;
+ if(isMultiPlaying()){
+  try{await client().rpc('ldd_shooter_leave_play',{p_room:r.id});}catch(_){}
+  resetRoom();
+ }else if(isSoloPlaying()){
+  try{
+   const {error}=await client().rpc('ldd_shooter_abandon_solo',{p_room:r.id});
+   if(error)console.warn('[Word cloud] Không thể hủy phiên chơi đơn:',error.message||error);
+  }catch(e){console.warn('[Word cloud] Không thể hủy phiên chơi đơn:',e&&e.message||e);}
   resetRoom();
  }
  closePanel(!!keepHidden);
- return done;
 }
 function registerExit(n){
  if(window.LDDGameExit){
-  window.LDDGameExit.register({id:'cloud',panelId:'ldd-cloud-panel',active:isMultiPlaying,exit:()=>exitGame(false),
-   unload:()=>{if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});}});
+  window.LDDGameExit.register({id:'cloud',panelId:'ldd-cloud-panel',
+   active:()=>!!(room&&room.status==='playing'),exit:()=>exitGame(false),
+   unload:()=>{
+    if(isMultiPlaying())window.LDDGameExit.beaconRpc('ldd_shooter_leave_play',{p_room:room.id});
+    else if(isSoloPlaying()){
+     window.LDDGameExit.beaconRpc('ldd_shooter_abandon_solo',{p_room:room.id});
+     try{localStorage.removeItem(storeKey());}catch(_){}
+    }
+   }});
  }else if(n<60)setTimeout(()=>registerExit(n+1),250);
 }
 function closePanel(keepHidden){
@@ -135,20 +155,44 @@ function closePanel(keepHidden){
  if(!keepHidden)$('entertainment-games-grid').style.display='';
 }
 async function openPanel(){
- if(opened)return;opened=true;$('entertainment-games-grid').style.display='none';$('ldd-cloud-panel').hidden=false;
- render();notify('Đang kiểm tra tài khoản…');
+ if(opened)return;
+ opened=true;
+ $('entertainment-games-grid').style.display='none';
+ $('ldd-cloud-panel').hidden=false;
+ const retry=$('ldd-cloud-retry');
+ if(retry)retry.hidden=true;
+ render();
+ notify('Đang kiểm tra tài khoản…','info');
  try{
-  await identity();await loadTopics();
+  await withTimeout(identity,10000,'Hệ thống xác thực không phản hồi sau 10 giây. Bạn có thể thử lại.');
+  notify('Đã xác thực tài khoản. Đang tải danh sách chủ đề…','info');
+  await withTimeout(loadTopics,15000,'Tải danh sách chủ đề quá lâu. Hãy thử tải lại.');
   if(!room){
+   notify('Đang kiểm tra phòng đã lưu…','info');
    const old=localStorage.getItem(storeKey());
-   if(old&&/^[A-F0-9]{6}$/.test(old)){try{await attachCode(old);}catch(_){localStorage.removeItem(storeKey());}}
+   if(old&&/^[A-F0-9]{6}$/.test(old)){
+    try{await withTimeout(()=>attachCode(old),10000,'Không thể khôi phục phòng đã lưu. Hãy thử tải lại.');}
+    catch(_){localStorage.removeItem(storeKey());}
+   }
   }
   if(room&&room.status==='finished')resetRoom();
-  if(room)await resume();else{render();notify('Chọn nội dung để tạo phòng hoặc nhập mã tham gia.');}
- }catch(e){notify(translateErr(e),'error');}
+  if(room){
+   notify('Đã tìm thấy phòng. Đang đồng bộ dữ liệu…','info');
+   await withTimeout(resume,12000,'Đồng bộ phòng quá lâu. Hãy thử tải lại.');
+  }else{
+   render();
+   notify('Sẵn sàng. Chọn nội dung để tạo phòng hoặc nhập mã tham gia.','success');
+  }
+ }catch(e){
+  opened=false;
+  stopLive();
+  notify('Không thể mở trò chơi: '+translateErr(e),'error');
+  if(retry)retry.hidden=false;
+ }
 }
 async function loadTopics(){
  const select=$('ldd-cloud-topic');if(select.dataset.loaded==='1')return;
+ if(!window.LDDCloudBank||typeof window.LDDCloudBank.topics!=='function')throw Error('Danh sách chủ đề chưa sẵn sàng. Hãy tải lại trang rồi thử lại.');
  const list=await window.LDDCloudBank.topics(),all=window.LDDCloudBank.vocabulary(list);
  select.replaceChildren();
  const top=document.createElement('option');top.value='__mixed';top.textContent='🌎 Tổng hợp các chủ đề ('+all.length+' từ)';select.appendChild(top);

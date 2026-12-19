@@ -1,0 +1,69 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('shared game viewport tracks keyboard-resized visual viewport', () => {
+  const flags = read('ldd-style-flags.js');
+  assert.match(flags, /window\.visualViewport/);
+  assert.match(flags, /--ldd-game-visual-height/);
+  assert.match(flags, /--ldd-game-visual-top/);
+  assert.match(flags, /ldd-game-keyboard-open/);
+  assert.match(flags, /addEventListener\('focusin'/);
+  assert.match(flags, /addEventListener\('focusout'/);
+  assert.match(flags, /visualViewport\.addEventListener\('resize'/);
+  assert.match(flags, /visualViewport\.addEventListener\('scroll'/);
+  assert.match(flags, /compactSetup/);
+});
+
+test('all four active games use the same visible viewport and stay above the site chrome', () => {
+  const css = read('ldd-game-fit.css');
+  for (const selector of [
+    '#shooter-panel.is-shooter-mobile-playing',
+    '#shooter-panel.is-shooter-fullscreen-fallback',
+    '#vocab-race-panel.is-race-fullscreen',
+    '#vocab-race-panel.is-race-fullscreen-fallback',
+    '#tab-giai-tri #loto-panel.is-loto-playing',
+    '#ldd-cloud-panel.is-cloud-playing'
+  ]) {
+    assert.ok(css.includes(selector), 'Missing live viewport selector: ' + selector);
+  }
+  assert.match(css, /html\.ldd-game-live #site-header/);
+  assert.match(css, /html\.ldd-game-live #site-footer/);
+  assert.match(css, /height:var\(--ldd-game-visual-height, 100dvh\)!important/);
+  assert.match(css, /top:var\(--ldd-game-visual-top, 0px\)!important/);
+});
+
+test('compact setup panels scroll inside the visible viewport and preserve form usability', () => {
+  const css = read('ldd-game-fit.css');
+  for (const selector of [
+    '#shooter-panel:not(.is-shooter-mobile-playing)',
+    '#vocab-race-panel:not(.is-race-fullscreen)',
+    '#tab-giai-tri #loto-panel:not(.is-loto-playing)',
+    '#ldd-cloud-panel:not([hidden]):not(.is-cloud-playing)'
+  ]) {
+    assert.ok(css.includes(selector), 'Missing setup selector: ' + selector);
+  }
+  assert.match(css, /overflow-y:\s*auto\s*!important/);
+  assert.match(css, /-webkit-overflow-scrolling:\s*touch\s*!important/);
+  assert.match(css, /font-size:\s*16px\s*!important/);
+  assert.match(css, /scroll-margin-block:\s*20px\s*!important/);
+});
+
+test('the shooter keeps the answer field and exit control visible when the native keyboard opens', () => {
+  const css = read('ldd-game-fit.css');
+  assert.match(css, /ldd-game-keyboard-open body #shooter-panel\.is-shooter-mobile-playing \.shooter-scoreboard/);
+  assert.match(css, /ldd-game-keyboard-open body #shooter-panel\.is-shooter-mobile-playing #shooter-answer/);
+  assert.match(css, /min-height:42px!important/);
+  assert.match(css, /height:42px!important/);
+});
+
+test('the updated visual viewport assets are cache-busted from the page and loader', () => {
+  assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-visual-viewport1/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-game-visual-viewport1/);
+});

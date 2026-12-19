@@ -665,7 +665,7 @@ html.ldd-ent-modal-open body { overflow: hidden; }
 #tab-giai-tri .ldd-comic-word-reward-note.is-error { border-color: var(--ldd-dk-line,#f4b4b9); background: var(--ldd-dk-bad,#fff1f2); color: var(--ldd-dk-bad-ink,#a12635); }
 
 /* Lô tô — colorful host controls, player cards and bingo board */
-#tab-giai-tri #loto-panel {
+#tab-giai-tri :is(#loto-panel, #loto-game-panel) {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -772,7 +772,7 @@ html.ldd-ent-modal-open body { overflow: hidden; }
 #tab-giai-tri .loto-end-screen .loto-action-btn { min-width: 170px; }
 
 @media (max-width: 600px) {
-    #tab-giai-tri #loto-panel { padding: 10px; border-radius: 17px; }
+    #tab-giai-tri :is(#loto-panel, #loto-game-panel) { padding: 10px; border-radius: 17px; }
     #tab-giai-tri .loto-admin-zone { padding: 12px; border-radius: 15px; }
     #tab-giai-tri .loto-player-block { padding: 10px; border-radius: 14px; }
     #tab-giai-tri .loto-cell { border-radius: 8px; font-size: .95rem; }
