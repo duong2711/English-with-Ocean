@@ -405,3 +405,81 @@ html.ldd-game-live #ldd-cloud-panel .ldd-cloud-head {
   top:0!important;
  }
 }
+
+
+/* ===== HEADER OFFSET OVERRIDE — HIGHEST PRIORITY =====
+   The earlier setup overlay uses inset:0 in a more-specific selector.
+   Explicitly override that exact cascade so the panel starts below #site-header.
+   These rules intentionally cover every viewport size, not only short screens. */
+html.ldd-game-setup body #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+html body #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+html.ldd-game-setup body #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+html body #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+html.ldd-game-setup body #tab-giai-trai #loto-panel[style*="display: block"]:not(.is-loto-playing),
+html body #tab-giai-trai #loto-panel[style*="display: block"]:not(.is-loto-playing),
+html.ldd-game-setup body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing),
+html body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+ position:fixed!important;
+ top:var(--ldd-game-header-offset,86px)!important;
+ right:0!important;
+ bottom:0!important;
+ left:0!important;
+ width:100vw!important;
+ max-width:none!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ margin:0!important;
+ box-sizing:border-box!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+}
+
+/* Lô tô's role-selection header was being laid underneath the fixed nav.
+   Keep the actual header row in normal flex flow, visible and above the roster. */
+html body #tab-giai-trai #loto-panel > .grammar-panel-header {
+ display:flex!important;
+ position:sticky!important;
+ top:0!important;
+ z-index:2147483004!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ gap:10px!important;
+ min-height:48px!important;
+ height:auto!important;
+ width:100%!important;
+ margin:0 0 8px!important;
+ padding:8px 12px!important;
+ overflow:visible!important;
+ visibility:visible!important;
+ opacity:1!important;
+ transform:none!important;
+ clip-path:none!important;
+ background:var(--ldd-dk-raised,#f4f6f8)!important;
+}
+html body #tab-giai-trai #loto-panel > .grammar-panel-header > #loto-back-btn {
+ display:inline-flex!important;
+ position:relative!important;
+ z-index:2147483005!important;
+ flex:0 0 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-height:40px!important;
+ height:auto!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:8px 13px!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ white-space:nowrap!important;
+}
+html body #tab-giai-trai #loto-panel > .grammar-panel-header > h3 {
+ display:block!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+ margin:0!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
