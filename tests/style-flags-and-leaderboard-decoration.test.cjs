@@ -30,8 +30,11 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   assert.match(gameFit, /#vocab-race-panel\.is-race-fullscreen/);
   assert.match(gameFit, /#tab-giai-tri #loto-panel\.is-loto-playing/);
   assert.match(gameFit, /#ldd-cloud-panel\.is-cloud-playing/);
+  assert.match(gameFit, /#kid-sub-flashcard/);
+  assert.match(gameFit, /#kid-sub-crossword/);
   assert.match(gameFit, /#kid-sub-game/);
   assert.match(gameFit, /#thcs-sub-game/);
+  assert.match(gameFit, /#thcs-sub-flashcard/);
 
   assert.ok(gameFit.includes('HEADER OFFSET OVERRIDE — HIGHEST PRIORITY'));
   assert.ok(gameFit.includes('html.ldd-game-setup body #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing)'));
