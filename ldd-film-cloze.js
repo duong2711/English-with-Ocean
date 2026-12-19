@@ -2658,7 +2658,13 @@
       const supportsPlayingState = typeof adapter.isPlaying === 'function';
       let retried = false;
       const startedAt = Date.now();
-      const firstPlay = adapter.play();
+      // A learner may resume with the native player controls. When the
+      // playback clock observes that, the provider is already PLAYING (or
+      // BUFFERING); sending playVideo()/play() again can interrupt that start.
+      // Only issue a new play command when the adapter is actually paused.
+      const alreadyStarting = adapter.isPlaying?.() === true ||
+        adapter.isBuffering?.() === true;
+      const firstPlay = alreadyStarting ? null : adapter.play();
       if (firstPlay && typeof firstPlay.then === 'function') await firstPlay;
       if (!supportsPlayingState) return true;
 
@@ -2737,7 +2743,8 @@
       const canAdvance = waitingForNext && stoppedCueIndex === idx;
       if (seq !== generation || idx < 0 || idx >= items.length || !canAdvance) return;
       const commandId = ++playbackCommandId;
-      const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
+      // Resume the existing player at its current timestamp. Do not seek,
+      // reload its source, or wait before sending play from the Space key event.
       replayStartTime = Number(adapter.getTime?.());
       if (!Number.isFinite(replayStartTime)) replayStartTime = 0;
       currentPlaybackCueIndex = -1;
@@ -2749,7 +2756,6 @@
       updateRowStates();
       state.textContent = 'Đang tiếp tục phim từ vị trí vừa dừng…';
       try {
-        if (isYouTube) await waitForPlayer(180);
         if (seq !== generation || commandId !== playbackCommandId) return;
         seekingForPlayback = false;
         updateRowStates();
@@ -2772,6 +2778,7 @@
         }
       }
     };
+
     // Start at the beginning and keep every dialogue row in sync with the film.
     // Playback pauses at every cue, whether it has already been answered or not.
     updateRowStates();
