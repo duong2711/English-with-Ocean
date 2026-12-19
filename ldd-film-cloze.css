@@ -1442,3 +1442,197 @@
 
 /* The resume control is visible only while the film is paused for a hint. */
 #tab-giai-tri .ldd-film-caption-play-controls>button[hidden]{display:none!important}
+
+
+/* Final mobile player/control sizing: keep native video controls inside the
+   16:9 frame and give every transcript action a reliable touch target. */
+#tab-giai-tri .ldd-film-screen {
+  position:relative;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  height:auto;
+  aspect-ratio:16 / 9;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+#tab-giai-tri .ldd-film-screen > iframe,
+#tab-giai-tri .ldd-film-screen > video,
+#tab-giai-tri .ldd-film-screen > .ldd-film-video {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  min-width:0;
+  max-width:100% !important;
+  max-height:100% !important;
+  margin:0;
+  border:0;
+}
+#tab-giai-tri .ldd-film-caption-panel,
+#tab-giai-tri .ldd-film-caption-exercise,
+#tab-giai-tri .ldd-film-caption-line-heading,
+#tab-giai-tri .ldd-film-caption-play-controls {
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+#tab-giai-tri .ldd-film-caption-line-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 10px;
+}
+#tab-giai-tri .ldd-film-caption-play-controls {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  flex:0 1 min(100%,420px);
+  width:min(100%,420px);
+  min-width:0;
+  gap:7px;
+  align-items:stretch;
+}
+#tab-giai-tri .ldd-film-caption-play-controls > button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  margin:0;
+  padding:8px clamp(5px,1vw,10px);
+  font-size:clamp(10px,1.1vw,12px);
+  line-height:1.25;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-sizing:border-box;
+}
+#tab-giai-tri .ldd-film-caption-play-controls > button[hidden] {
+  display:none !important;
+}
+#tab-giai-tri .ldd-film-caption-progress-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+}
+#tab-giai-tri .ldd-film-caption-progress-row > * {
+  min-width:0;
+  max-width:100%;
+}
+#tab-giai-tri .ldd-film-fullscreen-toggle {
+  min-width:44px;
+  min-height:44px;
+  max-width:100%;
+  white-space:normal;
+  line-height:1.2;
+  box-sizing:border-box;
+}
+
+@media (max-width:760px) {
+  #tab-giai-tri .ldd-film-screen {
+    border-radius:10px;
+  }
+  #tab-giai-tri .ldd-film-caption-panel {
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    padding:10px;
+  }
+  #tab-giai-tri .ldd-film-caption-line-heading {
+    align-items:flex-start;
+    gap:7px;
+  }
+  #tab-giai-tri .ldd-film-caption-number {
+    flex:0 0 100%;
+    white-space:nowrap;
+  }
+  #tab-giai-tri .ldd-film-caption-play-controls {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    flex:1 1 100%;
+    width:100%;
+    max-width:100%;
+    gap:6px;
+  }
+  #tab-giai-tri .ldd-film-caption-play-controls > button {
+    min-height:44px;
+    padding:8px 5px;
+    font-size:clamp(10px,2.8vw,12px);
+  }
+  #tab-giai-tri .ldd-film-caption-progress-row {
+    gap:6px;
+  }
+  #tab-giai-tri .ldd-film-fullscreen-toggle {
+    min-height:44px;
+    padding:7px 8px;
+    font-size:11px;
+  }
+}
+
+/* On compact phones, keep the two frequently used replay actions side by side.
+   The Continue action spans the full row only when it becomes available. */
+@media (max-width:420px) {
+  #tab-giai-tri .ldd-film-caption-play-controls {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  #tab-giai-tri .ldd-film-caption-play-controls > button:nth-child(3) {
+    grid-column:1 / -1;
+  }
+  #tab-giai-tri .ldd-film-caption-play-controls > button {
+    min-height:44px;
+    padding:8px 7px;
+    font-size:clamp(11px,3vw,12px);
+  }
+  #tab-giai-tri .ldd-film-caption-progress-row {
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:5px;
+  }
+  #tab-giai-tri .ldd-film-caption-progress {
+    font-size:11px;
+  }
+  #tab-giai-tri .ldd-film-fullscreen-toggle {
+    min-width:44px;
+    min-height:44px;
+    padding:6px;
+    font-size:10.5px;
+  }
+}
+
+/* Short landscape phones: constrain the fullscreen video by viewport height
+   so the transcript and its buttons remain reachable below it. */
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px) {
+  .ldd-film-stage.is-focus-fullscreen,
+  .ldd-film-stage:fullscreen {
+    width:100%;
+    height:100dvh;
+    max-height:100dvh;
+    min-height:0;
+    overflow:hidden;
+    grid-template-rows:auto minmax(0,1fr);
+  }
+  .ldd-film-stage.is-focus-fullscreen > .ldd-film-screen,
+  .ldd-film-stage:fullscreen > .ldd-film-screen {
+    width:auto !important;
+    max-width:100% !important;
+    height:auto !important;
+    max-height:calc(100dvh - 170px) !important;
+    aspect-ratio:16 / 9 !important;
+    justify-self:center;
+  }
+  .ldd-film-stage.is-focus-fullscreen > .ldd-film-caption-panel,
+  .ldd-film-stage:fullscreen > .ldd-film-caption-panel {
+    width:100% !important;
+    min-height:0 !important;
+    height:100% !important;
+    max-height:none !important;
+    overflow:hidden !important;
+  }
+}
