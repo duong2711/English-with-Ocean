@@ -76,7 +76,7 @@ html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-btn
 
 /* Lô tô setup is one shell: the heading and game content share the same width.
    Its surface follows the active web skin. */
-html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel:not(.is-loto-playing) {
+html.ldd-game-setup:not(.ldd-game-live) body #inside #tab-giai-tri #loto-panel:not(.is-loto-playing) {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;

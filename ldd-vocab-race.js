@@ -9,7 +9,7 @@
         ['ldd-vocab-race-v8-style', 'ldd-vocab-race-v8.css?v=20261220-game-width-v2'],
         ['ldd-vocab-race-v9-style', 'ldd-vocab-race-v9.css?v=20260919-21-dk1-fit1'],
         ['ldd-vocab-race-v10-motion-style', 'ldd-vocab-race-v10-motion.css?v=20261125-inner-ui1-dk1-end1'],
-        ['ldd-game-setup-unified-style', 'ldd-game-setup-unified.css?v=20261220-loto-shell1']
+        ['ldd-game-setup-unified-style', 'ldd-game-setup-unified.css?v=20261220-loto-shell2']
     ];
 
     styles.forEach(function (item) {

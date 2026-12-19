@@ -30,9 +30,9 @@ test('the shared preparation layer loads after Vocab Race visual layers', () => 
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
   assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-loto-shell1'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v3&loto-shell=20261220-v1'));
-  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-loto-shell2'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1'));
+  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1'));
 });
 
 test('desktop centering only targets the currently visible game panel', () => {
@@ -48,7 +48,14 @@ test('Loto preparation header and game content share one skin-backed shell', () 
   const css = read('ldd-game-setup-unified.css');
   const fit = read('ldd-game-fit.css');
   assert.ok(index.includes('<div class="loto-setup-shell" id="loto-setup-shell">'));
-  assert.ok(index.includes('<div id="loto-panel" style="display:none;">\\n        <div class="loto-setup-shell" id="loto-setup-shell">\\n        <div class="grammar-panel-header">'));
+  const panelStart = index.indexOf('<div id="loto-panel" style="display:none;">');
+  const shellStart = index.indexOf('<div class="loto-setup-shell" id="loto-setup-shell">', panelStart);
+  const headerStart = index.indexOf('<div class="grammar-panel-header">', shellStart);
+  const contentStart = index.indexOf('<div id="loto-game-panel">', headerStart);
+  const tableStart = index.indexOf('<div class="loto-table-screen"', contentStart);
+  assert.ok(panelStart >= 0 && shellStart > panelStart && headerStart > shellStart);
+  assert.ok(contentStart > headerStart && tableStart > contentStart);
+  assert.ok(index.indexOf('</div>', tableStart) > tableStart);
   assert.ok(css.includes('var(--game-panel,var(--ldd-setup-surface,#f5f7fb))'));
   assert.ok(css.includes('var(--game-panel-soft,var(--ldd-setup-card,#ffffff))'));
   assert.ok(css.includes('.loto-setup-shell > .grammar-panel-header'));
