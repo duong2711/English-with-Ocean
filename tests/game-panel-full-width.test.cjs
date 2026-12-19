@@ -41,7 +41,7 @@ test('all changed game stylesheets are cache-busted through each loader path', (
   assert.match(loader, /ldd-entertainment\.css\?v=[^"'\s]*game-panels=20261220-v2/);
   assert.match(loader, /ldd-vocab-shooter\.css\?v=[^"'\s]*panel-width=20261220-v2/);
   assert.match(loader, /ldd-vocab-race\.css\?v=20261220-game-width-v2/);
-  assert.match(loader, /ldd-vocab-race\.js\?v=20261220-game-width-v2/);
+  assert.match(loader, /ldd-vocab-race\.js\?v=20261219-solo-abandon1&panel-width=20261220-v2/);
   assert.match(loader, /ldd-word-cloud\.css\?v=[^"'\s]*panel-width=20261220-v2/);
   assert.match(raceLoader, /ldd-vocab-race-v8\.css\?v=20261220-game-width-v2/);
   assert.match(sharedCss, /ldd-vocab-race-v8\.css\?v=20261220-game-width-v2/);
