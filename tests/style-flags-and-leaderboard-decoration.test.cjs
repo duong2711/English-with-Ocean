@@ -18,9 +18,10 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   for (const state of ['ldd-game-live', 'ldd-game-setup']) {
     assert.match(gameFit, new RegExp('html\\.' + state + ' #inside'));
   }
-  assert.match(gameFit, /top:var\\(--ldd-game-header-offset,86px\\)!important/);
+  assert.match(gameFit, /top:var\(--ldd-game-header-offset,86px\)!important/);
   assert.match(gameFit, /bottom:0!important;[\s\S]*height:auto!important/);
   assert.match(gameFit, /#tab-giai-tri #loto-panel\.is-loto-playing/);
+  assert.match(gameFit, /Non-native gameplay overlays use the same measured header offset at every size/);
   assert.match(read('index.html'), /ldd-style-flags\.js/);
 });
 
