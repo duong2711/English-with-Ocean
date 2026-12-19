@@ -128,7 +128,7 @@
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1');
-        ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3-dk1');
+        ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=4-dk1-panel-align');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1&panel-align=20261220-v1');
         ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
         ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261217-fit11-exit1');
