@@ -363,8 +363,23 @@ test('diligence points shop provides live category-aware search', () => {
   assert.ok(shopCss.includes('border:1px solid var(--border-strong,var(--border))!important;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {' + String.fromCharCode(10) + '  position:absolute;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {' + String.fromCharCode(10) + '  position:absolute;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261219-settings-search-count-layout1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261219-settings-search-count-layout1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261219-search-input-responsive1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261219-search-input-responsive1'));
+});
+
+test('Shop search typing stays responsive by deferring card rendering and caching catalog text', () => {
+  const inputStart = shop.indexOf("tab.addEventListener('input'");
+  const inputEnd = shop.indexOf("tab.addEventListener('change'", inputStart);
+  const inputHandler = shop.slice(inputStart, inputEnd);
+  assert.ok(inputStart >= 0 && inputEnd > inputStart);
+  assert.match(inputHandler, /scheduleSearchRender\(\)/);
+  assert.doesNotMatch(inputHandler, /render\(\)/);
+  assert.match(shop, /function scheduleSearchRender\(\)/);
+  assert.match(shop, /}, 110\)/);
+  assert.match(shop, /function cancelScheduledSearchRender\(\)/);
+  assert.match(shop, /const shopSearchTextCache = new WeakMap\(\)/);
+  assert.match(shop, /function getShopSearchText\(item\)/);
+  assert.match(shop, /items\.filter\(item => getShopSearchText\(item\)\.includes\(searchQuery\)\)/);
 });
 
 test('shop button text color is selected for the actual accent background', () => {
@@ -373,8 +388,8 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261219-settings-search-count-layout1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261219-settings-search-count-layout1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261219-search-input-responsive1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261219-search-input-responsive1'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
     'Shop admin must be able to open the URL editor for each animated avatar');
