@@ -33,7 +33,7 @@ test('the game starts immediately without a client-side preparation countdown', 
 
 test('word cloud assets are cache-busted through the current page loader', () => {
   assert.match(index, /ldd-ui-upgrade\.js\?v=20261219-film-every-cue-pause2/);
-  assert.ok(loader.includes("ldd-word-cloud-game.js?v=20261219-auth-timeout-progress-retry"));
+  assert.ok(loader.includes("ldd-word-cloud-game.js?v=20261219-solo-abandon1"));
   assert.match(loader, /ldd-word-cloud\.css\?v=20261219-exit-row-retry/);
 });
 
