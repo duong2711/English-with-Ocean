@@ -895,7 +895,7 @@
       const equipped = Array.isArray(equippedRows) ? equippedRows : [];
       const itemIds = Array.from(new Set(equipped
         .map(row => String(row.item_id || '').trim())
-        .filter(id => /^[a-z0-9][a-z0-9-]{1,63}$/i.test(id))));
+        .filter(id => /^[a-z0-9][a-z0-9-]{1,95}$/i.test(id))));
       if (!itemIds.length) return {};
 
       const catalogRows = await api(
