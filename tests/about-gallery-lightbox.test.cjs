@@ -28,3 +28,11 @@ test('the viewer supports keyboard opening for standalone images', () => {
   assert.match(init, /aboutPage\.addEventListener\('keydown'/);
   assert.match(init, /event\.key !== 'Enter' && event\.key !== ' '/);
 });
+
+test('opening the About Me lightbox clears stale inline display styles', () => {
+  assert.match(init, /galleryLightbox\.style\.removeProperty\('display'\)/);
+  const logoutReset = fs.readFileSync(path.join(root, 'ldd-logout-reset.js'), 'utf8');
+  assert.match(logoutReset, /aboutGallery\.classList\.remove\('is-open'\)/);
+  assert.match(logoutReset, /aboutGallery\.style\.removeProperty\('display'\)/);
+  assert.doesNotMatch(logoutReset, /'word-lookup-popup','about-gallery-lightbox'/);
+});
