@@ -36,12 +36,15 @@
         return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
     }
 
-    // Keep fixed game overlays below the actual visible navigation, including
-    // the extra mobile tab row and responsive header-height changes.
+    // Keep fixed game overlays below the real site navigation only when that
+    // navigation is actually present. On game overlays the site chrome is hidden.
     function updateGameHeaderOffset() {
-        var header = document.getElementById('site-header');
+        var compactSetup = root.classList.contains('ldd-game-setup') &&
+            window.matchMedia && window.matchMedia('(max-width:900px), (max-height:820px)').matches;
         var offset = 0;
-        if (header && isActuallyVisible(header)) {
+        var header = document.getElementById('site-header');
+        if (!root.classList.contains('ldd-game-live') && !compactSetup &&
+            header && isActuallyVisible(header)) {
             var rect = header.getBoundingClientRect();
             offset = Math.max(0, Math.ceil(rect.bottom));
         }
@@ -51,6 +54,55 @@
         }
     }
 
+    // One viewport contract for every game. visualViewport reports the visible
+    // area after the mobile OS keyboard and browser chrome have taken their space.
+    var expandedViewportHeight = Math.max(
+        window.innerHeight || 0,
+        window.visualViewport && window.visualViewport.height || 0
+    );
+
+    function visibleGameFor(element) {
+        if (!element || !element.closest) return null;
+        var panel = element.closest(
+            '#shooter-panel, #vocab-race-panel, #tab-giai-tri #loto-panel, #ldd-cloud-panel'
+        );
+        return panel && isActuallyVisible(panel) ? panel : null;
+    }
+
+    function updateGameVisualViewport() {
+        var vv = window.visualViewport;
+        var visualHeight = Math.max(1, Math.round(
+            vv && vv.height || window.innerHeight || document.documentElement.clientHeight || 1
+        ));
+        var visualTop = Math.max(0, Math.round(vv && vv.offsetTop || 0));
+        var visualWidth = Math.max(1, Math.round(
+            vv && vv.width || window.innerWidth || document.documentElement.clientWidth || 1
+        ));
+        var active = document.activeElement;
+        var editable = !!(active && (
+            active.matches && active.matches(
+                'input:not([type="hidden"]):not([readonly]):not([disabled]), textarea:not([readonly]):not([disabled]), select:not([disabled]), [contenteditable="true"]'
+            )
+        ));
+        var focusedGame = editable && visibleGameFor(active);
+        var shrinkThreshold = Math.max(110, Math.round(expandedViewportHeight * 0.18));
+        var keyboardOpen = !!focusedGame && visualHeight < expandedViewportHeight - shrinkThreshold;
+
+        // Keep the largest unobstructed height seen in this orientation. This
+        // avoids losing the baseline when focusout fires just before the OS
+        // keyboard has finished animating away.
+        if (!keyboardOpen && !focusedGame) {
+            expandedViewportHeight = Math.max(expandedViewportHeight, visualHeight);
+        } else if (visualHeight > expandedViewportHeight - shrinkThreshold) {
+            expandedViewportHeight = Math.max(expandedViewportHeight, visualHeight);
+        }
+
+        root.style.setProperty('--ldd-game-visual-height', visualHeight + 'px');
+        root.style.setProperty('--ldd-game-visual-top', visualTop + 'px');
+        root.style.setProperty('--ldd-game-visual-width', visualWidth + 'px');
+        root.classList.toggle('ldd-game-keyboard-open', keyboardOpen);
+    }
+
     function sync() {
         queued = false;
         set('ldd-game-live', !!document.querySelector(GAME_LIVE));
@@ -58,6 +110,7 @@
             return isActuallyVisible(document.querySelector(selector));
         }));
         updateGameHeaderOffset();
+        updateGameVisualViewport();
         set('ldd-ent-modal-open', !!document.querySelector(ENT_MODAL));
         set('ldd-exam-lookup-off', !!document.querySelector(EXAM_NO_LOOKUP));
     }
@@ -120,7 +173,19 @@
     document.addEventListener('cancel', queue, true);
     document.addEventListener('click', function () { window.setTimeout(queue, 60); }, true);
     window.addEventListener('resize', queue, { passive: true });
-    window.addEventListener('orientationchange', queue, { passive: true });
+    window.addEventListener('orientationchange', function () {
+        expandedViewportHeight = Math.max(
+            window.innerHeight || 0,
+            window.visualViewport && window.visualViewport.height || 0
+        );
+        queue();
+    }, { passive: true });
+    document.addEventListener('focusin', queue, true);
+    document.addEventListener('focusout', queue, true);
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', queue, { passive: true });
+        window.visualViewport.addEventListener('scroll', queue, { passive: true });
+    }
 
     window.LDDStyleFlags = { sync: sync };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
