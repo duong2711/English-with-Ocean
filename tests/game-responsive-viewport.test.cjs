@@ -77,3 +77,24 @@ test('compact game screens are one opaque visible-viewport layer above header/fo
   const flags = read('ldd-style-flags.js');
   assert.match(flags, /function revealFocusedField/);
 });
+
+test('equipped Background Skin remains visible behind Word Cloud and Shooter', () => {
+  const css = read('ldd-game-fit.css');
+  assert.match(css, /body\\.ldd-background-skin-host #shooter-panel/);
+  assert.match(css, /body\\.ldd-background-skin-host #ldd-cloud-panel/);
+  assert.match(css, /background:\s*transparent\s*!important/);
+  assert.match(css, /color-mix\\(in srgb, var\\(--game-panel\\) 84%, transparent\\)/);
+  assert.match(css, /#shooter-panel:fullscreen/);
+});
+
+test('all four game headers have a background from the active Web Skin palette', () => {
+  const css = read('ldd-game-fit.css');
+  for (const selector of [
+    '#shooter-panel .shooter-head',
+    '#vocab-race-panel .vocab-race-panel-head',
+    '#ldd-cloud-panel .ldd-cloud-head',
+    '#loto-panel > .loto-setup-shell > .grammar-panel-header'
+  ]) assert.ok(css.includes(selector), 'Missing themed game header: ' + selector);
+  assert.match(css, /background: linear-gradient\\(135deg, var\\(--game-panel\\), var\\(--game-panel-soft\\)\\) !important/);
+  assert.match(css, /border: 1px solid var\\(--game-line\\) !important/);
+});
