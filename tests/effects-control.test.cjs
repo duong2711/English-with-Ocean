@@ -16,7 +16,7 @@ const loader = read('ldd-ui-upgrade.js');
 
 test('effects preference appears in the account menu before logout', () => {
   const menuStart = html.indexOf('<div id="account-menu"');
-  const menuEnd = html.indexOf('</div>', menuStart);
+  const menuEnd = html.indexOf('<!-- ===== ABOUT ME', menuStart);
   const menu = html.slice(menuStart, menuEnd);
   const toggle = menu.indexOf('id="ldd-effects-toggle"');
   const logout = menu.indexOf('id="logout-btn"');
