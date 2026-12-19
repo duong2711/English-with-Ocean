@@ -10,6 +10,13 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   }
 });
 
+test('non-game dialogs and exam screens retain their visibility flags', () => {
+  const flags = read('ldd-style-flags.js');
+  assert.match(flags, /ldd-ent-modal-open/);
+  assert.match(flags, /ldd-exam-lookup-off/);
+  assert.doesNotMatch(flags, /GAME_LIVE|GAME_SETUP|ldd-game-/);
+});
+
 test('profile leaderboard shows avatar decorations for all ten rows', () => {
   const shop = read('ldd-shop.js');
   assert.match(shop, /rows\.slice\(0, 10\)/);
