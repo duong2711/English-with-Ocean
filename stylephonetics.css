@@ -10157,7 +10157,7 @@ html body #account-menu.account-menu {
     outline-offset: 4px;
 }
 .about-gallery-lightbox {
-    z-index: 12000 !important;
+    z-index: 2147483647 !important;
     isolation: isolate;
 }
 .about-gallery-lightbox.is-open {
@@ -10174,7 +10174,7 @@ html body #account-menu.account-menu {
 }
 @media (max-width: 699px) {
     .about-gallery-lightbox {
-        z-index: 12000 !important;
+        z-index: 2147483647 !important;
         padding-left: 10px;
         padding-right: 10px;
     }
