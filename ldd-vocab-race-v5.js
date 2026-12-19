@@ -193,6 +193,7 @@
         panel.className = 'vocab-race-panel';
         panel.style.display = 'none';
         panel.innerHTML = `
+            <div class="vocab-race-shell">
             <div class="grammar-panel-header vocab-race-panel-head">
                 <button type="button" class="grammar-back-btn" id="vocab-race-back-btn">← Quay lại</button>
                 <div class="vocab-race-head-copy"><h3>🏎️ Đua xe từ vựng</h3><p>Đổi làn để chọn đáp án, né chướng ngại vật và bấm <b>LAO LÊN ĂN TỪ</b>.</p></div>
@@ -229,7 +230,8 @@
                     </div>
                 </div>
             </div>
-            <div id="vocab-race-finish" class="vocab-race-finish" style="display:none"><div class="vocab-race-trophy">🏆</div><h3>Kết thúc 20 lượt</h3><p>Hạng 1 nhận <b>+20 điểm chăm chỉ</b>.</p><div id="vocab-race-ranking" class="vocab-race-ranking"></div><p id="vocab-race-autoreturn" class="vocab-race-autoreturn" aria-live="polite"></p><div class="vocab-race-finish-actions"><button type="button" id="vocab-race-replay-btn" class="vocab-race-primary">Chơi lại cùng phòng</button><button type="button" id="vocab-race-finish-leave" class="vocab-race-secondary">Rời phòng</button></div></div>`;
+            <div id="vocab-race-finish" class="vocab-race-finish" style="display:none"><div class="vocab-race-trophy">🏆</div><h3>Kết thúc 20 lượt</h3><p>Hạng 1 nhận <b>+20 điểm chăm chỉ</b>.</p><div id="vocab-race-ranking" class="vocab-race-ranking"></div><p id="vocab-race-autoreturn" class="vocab-race-autoreturn" aria-live="polite"></p><div class="vocab-race-finish-actions"><button type="button" id="vocab-race-replay-btn" class="vocab-race-primary">Chơi lại cùng phòng</button><button type="button" id="vocab-race-finish-leave" class="vocab-race-secondary">Rời phòng</button></div></div>
+            </div>`;
         grid.insertAdjacentElement('afterend', panel);
         if (window.LDDGameGrammar) window.LDDGameGrammar.mount('race', 'vocab-race-topic-select');
     }
