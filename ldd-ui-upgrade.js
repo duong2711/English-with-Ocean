@@ -134,7 +134,7 @@
         ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-game-visual-viewport1');
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1');
-        ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&loto-align=20261220-v1');
+        ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261213-teacher-vietnamese-inline-edit1-dk1');
         ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
