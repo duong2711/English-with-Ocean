@@ -70,20 +70,34 @@ test('the Entertainment hero and parent Back button follow actual visible game p
   const fit = read('ldd-game-fit.css');
   assert.ok(entertainment.includes("const GAME_PANEL_SELECTOR = '#loto-panel, #shooter-panel, #vocab-race-panel, #ldd-cloud-panel'"));
   assert.ok(entertainment.includes("tab.classList.toggle('ldd-ent-game-open', hasOpenGame)"));
-  assert.ok(entertainment.includes("gameChromeObserver.observe(games, { childList: true })"));
+  assert.ok(entertainment.includes("subtree: true"));
+  assert.ok(entertainment.includes("attributeFilter: ['style', 'hidden', 'class']"));
+  assert.ok(entertainment.includes("record.target === games || record.target.matches(GAME_PANEL_SELECTOR)"));
   assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open .ldd-entertainment-hero'));
   assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-back'));
 });
 
+test('all game-specific back controls use the unified Back label outside active play', () => {
+  const race = read('ldd-vocab-race-v5.js');
+  const shooter = read('ldd-vocab-shooter.js');
+  const index = read('index.html');
+  assert.match(race, /id="vocab-race-back-btn">← Quay lại/);
+  assert.match(shooter, /id="shooter-back" class="shooter-back">← Quay lại/);
+  assert.match(index, /id="loto-back-btn">← Quay lại/);
+});
+  
 test('Vocab Race uses the Word Cloud shell and hides parent navigation while games are open', () => {
   const setup = read('ldd-game-setup-unified.css');
   const motion = read('ldd-vocab-race-v10-motion.css');
   const fit = read('ldd-game-fit.css');
   const cloud = read('ldd-word-cloud-game.js');
-  assert.ok(setup.includes('background: linear-gradient(142deg, var(--game-panel, #0b1536), var(--game-panel-soft, #1d244f) 63%, var(--game-panel, #102e49))'));
-  assert.ok(setup.includes('#vocab-race-panel[style*="display: block"]'));
+  assert.ok(setup.includes('#vocab-race-panel,'));
+  assert.ok(setup.includes('#ldd-cloud-panel .ldd-cloud-shell,'));
+  assert.ok(setup.includes('border-radius: 22px !important;'));
+  assert.ok(setup.includes('background: var(--ldd-setup-surface) !important;'));
+  assert.doesNotMatch(setup, /Vocab Race uses the same skin-backed gradient shell/);
   assert.ok(motion.includes('var(--game-panel-soft, #1d244f) 63%'));
-  assert.ok(fit.includes('html.ldd-game-setup #tab-giai-tri .ldd-entertainment-hero'));
-  assert.ok(fit.includes('html.ldd-game-live #ldd-ent-games-back'));
+  assert.ok(fit.includes('#tab-giai-trai:has(#ldd-ent-games-panel:not([hidden]) #vocab-race-panel[style*="display: block"]) .ldd-entertainment-hero'));
+  assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(#ldd-cloud-panel:not([hidden])) > .ldd-ent-panel-heading #ldd-ent-games-back'));
   assert.match(cloud, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
 });
