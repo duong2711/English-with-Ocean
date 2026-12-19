@@ -301,7 +301,7 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
   assert.ok(html.includes('ldd-shop.css?v=20261219-all-account-frames-contrast1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261219-leaderboard-avatar-decoration-layer1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261219-shop-all-items-local-preview1'));
 });
 
 test('Saving avatar adjustments reapplies equipped avatars and refreshes both leaderboard views', () => {
@@ -314,7 +314,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(save, /ldd:shop-cosmetics-changed/);
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
-  assert.ok(html.includes('ldd-shop.js?v=20261219-leaderboard-avatar-decoration-layer1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261219-shop-all-items-local-preview1'));
   assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
 });
 
@@ -345,7 +345,7 @@ test('Shop avatar sample, editor preview and equipped avatars share one centered
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-avatar-art\s*\{[\s\S]*?position:relative/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-image-editor-preview\s*\{[\s\S]*?position:relative/);
   assert.ok(html.includes('ldd-shop.css?v=20261219-all-account-frames-contrast1'));
-  assert.ok(html.includes('ldd-shop.js?v=20261219-leaderboard-avatar-decoration-layer1'));
+  assert.ok(html.includes('ldd-shop.js?v=20261219-shop-all-items-local-preview1'));
 });
 
 
