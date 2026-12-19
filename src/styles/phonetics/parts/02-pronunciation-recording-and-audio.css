@@ -1,0 +1,850 @@
+/* =====================================================
+   KHU VỰC HƯỚNG DẪN / VIDEO / GHI ÂM
+   ===================================================== */
+#guide-display {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+}
+#guide-display::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+}
+
+/* [MỚI] SỬA LỖI: trên desktop (≥900px) #guide-display có chiều cao CỐ ĐỊNH +
+   overflow-y:auto để có thể cuộn khi nội dung dài. Nhưng khi 1 flex container có
+   overflow khác "visible", trình duyệt đổi kích thước tối thiểu mặc định của các
+   item con từ "auto" (theo nội dung) thành "0" — kết hợp với flex-shrink mặc định
+   là 1, hễ danh sách ghi âm bên dưới dài ra vượt quá chiều cao khung là TOÀN BỘ
+   các phần tử (kể cả video) bị co nhỏ lại cho vừa, thay vì chỉ phần danh sách
+   ghi âm được cuộn. Khai báo flex-shrink:0 cho các phần tử con để chúng luôn giữ
+   nguyên kích thước gốc; phần bị tràn sẽ được cuộn nhờ overflow-y:auto đã có sẵn.
+*/
+#guide-display > * {
+    flex-shrink: 0;
+}
+
+/* --- VIDEO TO HƠN --- */
+#video-custom-controls {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+#video-custom-controls button {
+    flex: 1;
+    padding: 11px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.02em;
+}
+#video-play-btn {
+    background: linear-gradient(135deg, var(--success), var(--success-dark));
+    box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+}
+#video-play-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(16,185,129,0.4);
+}
+#video-pause-btn {
+    background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+    box-shadow: 0 2px 8px rgba(239,68,68,0.3);
+}
+#video-pause-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(239,68,68,0.4);
+}
+#video-custom-controls button:disabled {
+    background: var(--border);
+    color: var(--text-light);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Video: chiếm toàn bộ chiều ngang, tỉ lệ 16:9 */
+#vimeo-player-container {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #1e2a45, #2d3f6b);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(30,42,69,0.18);
+    /* Không giới hạn max-width — để đầy container */
+}
+#vimeo-player-container.video-hidden { display: none; }
+#iframe-target        { width: 100%; height: 100%; }
+#iframe-target iframe { width: 100%; height: 100%; border: none; display: block; }
+
+#video-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: rgba(255,255,255,0.45);
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+    font-size: 0.9rem;
+}
+#video-placeholder::before {
+    content: '▶';
+    font-size: 3rem;
+    opacity: 0.25;
+    display: block;
+}
+
+#guide-text-container { width: 100%; }
+#guide-text {
+    font-size: 0.92rem;
+    color: var(--text);
+    text-align: left;
+    line-height: 1.7;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--primary);
+}
+
+/* =====================================================
+   KHU VỰC BÌNH LUẬN / GHI ÂM
+   ===================================================== */
+#comments-section {
+    width: 100%;
+    border-top: 1.5px solid var(--border);
+    padding-top: 12px;
+}
+#comment-toggle-header {
+    cursor: pointer;
+    user-select: none;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    padding: 8px 12px;
+    text-align: left;
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    transition: background 0.2s;
+}
+#comment-toggle-header:hover { background: var(--ldd-dk-tint,#dde7ff); }
+.toggle-arrow { display: inline-block; transition: transform 0.2s; margin-right: 6px; }
+#comment-content-wrapper.collapsed { display: none; }
+#comment-toggle-header.collapsed .toggle-arrow { transform: rotate(-90deg); }
+
+#new-comment-form { display: flex; flex-direction: column; gap: 9px; padding: 10px 4px 4px; }
+
+#record-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+#record-controls button {
+    flex: 1;
+    padding: 9px 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--ldd-dk-on-accent,#fff);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 2px 6px var(--primary-glow);
+}
+#record-controls button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--primary-glow);
+}
+#record-controls button:disabled {
+    background: var(--border);
+    color: var(--text-light);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+#record-status     { font-size: 0.84rem; color: var(--danger); font-weight: 500; min-height: 1.2em; }
+#recording-preview { width: 100%; display: none; border-radius: var(--radius-sm); }
+
+/* [MỚI] Khung nhúng SoundCloud + nút mở link ngoài dự phòng — dùng cho "audio mẫu" trong Nói */
+.soundcloud-embed-wrap { width: 100%; border-radius: var(--radius-sm); overflow: hidden; margin-top: 4px; }
+.soundcloud-embed-wrap iframe { display: block; border: 0; }
+.audio-link-fallback {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+}
+.audio-link-fallback:hover { background: var(--ldd-dk-tint,#dde7ff); }
+
+#comments-list {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 0 2px;
+    scroll-behavior: smooth;
+}
+#comments-list::-webkit-scrollbar { width: 5px; }
+#comments-list::-webkit-scrollbar-track { background: var(--border); border-radius: 10px; }
+#comments-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; }
+
+.comment-item {
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s;
+}
+.comment-item:hover { border-color: var(--border-strong); }
+.comment-item-pending-grading:hover { border-color: var(--warning); }
+.comment-item-graded:hover { border-color: var(--success); }
+.comment-item-needs-redo:hover { border-color: var(--danger); }
+.comment-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.comment-header-row .comment-sender { margin-bottom: 0; }
+.comment-delete-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-light);
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    font-size: 0.8rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.comment-delete-btn:hover { background: var(--ldd-dk-bad,#fee2e2); border-color: #ef4444; }
+.comment-delete-btn:active { transform: scale(0.92); }
+.comment-delete-btn:disabled { opacity: 0.5; cursor: default; }
+.comment-sender    { font-size: 0.8rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+.comment-item p    { margin: 0 0 6px; color: var(--text); font-size: 0.86rem; white-space: pre-wrap; line-height: 1.5; }
+.comment-item audio { width: 100%; height: 30px; border-radius: 4px; }
+.comment-timestamp { font-size: 0.7rem; color: var(--text-light); margin-top: 5px; }
+
+/* [MỚI] Nhận xét/bình luận của giảng viên gắn với 1 ghi âm cụ thể — học viên nhìn vào ghi âm
+   của mình là thấy ngay giảng viên góp ý gì. */
+.phonam-feedback-text {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-weight: 500;
+}
+
+/* [MỚI] Nhãn trạng thái chấm bài trên mỗi ghi âm (chờ chấm / đã chấm) */
+.phonam-grade-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+.phonam-grade-tag-pending { background: var(--warning-light); color: var(--ldd-dk-warn-ink,#92650c); border: 1px solid var(--warning); }
+.phonam-grade-tag-done    { background: var(--success-light); color: var(--success-dark); border: 1px solid var(--success); }
+.phonam-grade-tag-needs-redo { background: var(--danger-light, #fee2e2); color: var(--danger-dark); border: 1px solid var(--danger); }
+
+/* [MỚI] Khung giảng viên chấm 1 ghi âm: ô nhận xét + 2 nút "Cần ghi âm lại" / "Đúng - Hoàn thành" */
+.phonam-review-box {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.phonam-feedback-input {
+    width: 100%;
+    resize: vertical;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--surface);
+}
+.phonam-review-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* [MỚI] Nút giảng viên bấm để đánh dấu ghi âm đã chấm ĐÚNG/hoàn thành */
+.phonam-mark-graded-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--success);
+    background: var(--success-light);
+    color: var(--success-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+}
+.phonam-mark-graded-btn:hover { background: var(--success); color: #fff; }
+.phonam-mark-graded-btn:active { transform: scale(0.96); }
+.phonam-mark-graded-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* [MỚI] Nút giảng viên bấm để yêu cầu học viên ghi âm lại (kèm bình luận bắt buộc) */
+.phonam-redo-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--danger);
+    background: var(--danger-light, #fee2e2);
+    color: var(--danger-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+}
+.phonam-redo-btn:hover { background: var(--danger); color: var(--ldd-dk-on-accent,#fff); }
+.phonam-redo-btn:active { transform: scale(0.96); }
+.phonam-redo-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* [MỚI] Nút "↺ Chấm lại" — nằm cạnh nhãn trạng thái, chỉ hiện khi ghi âm ĐÃ chấm xong. Giảng
+   viên bấm vào để hoàn tác lượt chấm trước đó (lỡ bấm nhầm Đúng/Sai) và đưa ghi âm về lại
+   "Chờ chấm" để chấm lại từ đầu. Cố tình để kiểu "mờ/nhạt" (viền đứt nét, chữ xám) như nút
+   "↺ Tự động" bên module bài kiểm tra, vì đây là thao tác phụ chứ không phải hành động chính. */
+.phonam-undo-grade-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px dashed var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.6;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+.phonam-undo-grade-btn:hover { background: var(--warning-light); border-color: var(--warning); color: var(--ldd-dk-warn-ink,#92650c); }
+.phonam-undo-grade-btn:active { transform: scale(0.94); }
+.phonam-undo-grade-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* [MỚI] Ghi âm chưa được chấm -> nền vàng; giảng viên yêu cầu ghi âm lại -> nền đỏ; đã chấm
+   đúng/hoàn thành -> nền xanh lá — học viên nhìn vào là biết ngay bài của mình đang ở đâu. */
+.comment-item-pending-grading { border-color: var(--warning); background: var(--warning-light); }
+.comment-item-graded { border-color: var(--success); background: var(--success-light); }
+.comment-item-needs-redo { border-color: var(--danger); background: var(--danger-light, #fee2e2); }
+
+/* [MỚI] Hiệu ứng nhấp nháy tạm thời khi điều hướng nhanh tới đúng ô ghi âm cần chấm */
+.phonam-comment-highlight {
+    animation: phonamHighlightPulse 1.4s ease-in-out 0s 2;
+}
+@keyframes phonamHighlightPulse {
+    0%   { box-shadow: 0 0 0 0 var(--primary-glow); border-color: var(--primary); }
+    50%  { box-shadow: 0 0 0 6px var(--primary-glow); border-color: var(--primary); }
+    100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); border-color: var(--border); }
+}
+
+/* [MỚI] Bảng thông báo "đang chờ chấm" — chỉ giảng viên nhìn thấy, đặt ngay đầu tab Phiên âm */
+.phonam-grading-panel {
+    margin-bottom: 14px;
+    border: 1px solid var(--warning);
+    background: var(--warning-light);
+    border-radius: var(--radius-sm, 10px);
+    overflow: hidden;
+}
+.phonam-grading-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+}
+.phonam-grading-panel-title { font-size: 0.86rem; font-weight: 700; color: var(--ldd-dk-warn-ink,#92650c); }
+.phonam-grading-toggle {
+    border: 1px solid var(--warning);
+    background: var(--surface);
+    color: var(--ldd-dk-warn-ink,#92650c);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.phonam-grading-toggle:hover { background: var(--warning); color: #fff; }
+.phonam-grading-list {
+    display: none;
+    flex-direction: column;
+    max-height: 260px;
+    overflow-y: auto;
+    border-top: 1px solid var(--warning);
+    background: var(--surface);
+}
+.phonam-grading-list.expanded { display: flex; }
+.phonam-grading-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    color: var(--text);
+    transition: background 0.15s;
+}
+.phonam-grading-item:last-child { border-bottom: none; }
+.phonam-grading-item:hover { background: var(--primary-light); }
+.phonam-grading-item-symbol {
+    flex-shrink: 0;
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-light);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 0.8rem;
+}
+.phonam-grading-item-name { flex: 1; font-size: 0.82rem; font-weight: 600; }
+.phonam-grading-item-time { flex-shrink: 0; font-size: 0.7rem; color: var(--text-light); }
+
+/* =====================================================
+   TAB LỊCH HỌC
+   ===================================================== */
+#tab-lich-hoc h2 { text-align: left; margin-bottom: 14px; }
+
+#tab-lich-hoc > div:first-of-type {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+#tab-lich-hoc > div:first-of-type button {
+    flex: 1 1 130px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    letter-spacing: 0.02em;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+#tab-lich-hoc > div:first-of-type button:hover { transform: translateY(-1px); }
+
+.status-badge {
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-align: center;
+    letter-spacing: 0.03em;
+}
+.locked-msg   { background: var(--ldd-dk-bad,#fee2e2); color: var(--ldd-dk-bad-ink,#b91c1c); border: 1px solid #fca5a5; }
+.unlocked-msg { background: var(--success-light); color: var(--ldd-dk-ok-ink,#065f46); border: 1px solid #6ee7b7; }
+
+.schedule-wrapper {
+    height: 60vh;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    -webkit-overflow-scrolling: touch;
+    box-shadow: var(--shadow-xs);
+}
+.schedule-wrapper::-webkit-scrollbar { width: 6px; height: 6px; }
+.schedule-wrapper::-webkit-scrollbar-track { background: var(--border); }
+.schedule-wrapper::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; }
+
+.schedule-grid {
+    display: grid;
+    grid-template-columns: 54px repeat(7, minmax(36px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    min-width: 340px;
+}
+.schedule-grid.locked { pointer-events: none; opacity: 0.7; }
+
+.header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--ldd-dk-on-accent,#fff);
+    padding: 8px 4px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.78rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    letter-spacing: 0.03em;
+}
+.time-cell {
+    background: var(--surface-2);
+    padding: 3px 2px;
+    text-align: center;
+    font-size: 0.66rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    font-weight: 500;
+}
+.slot {
+    background: var(--surface);
+    min-height: 24px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background 0.1s;
+}
+.slot.available { background: linear-gradient(135deg, var(--success), var(--success-dark)) !important; }
+.slot:not(.available):hover { background: var(--primary-light) !important; }
+
+.schedule-block {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--ldd-dk-on-accent,#fff);
+    padding: 4px 5px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    overflow: hidden;
+    text-align: left;
+    word-break: break-word;
+    box-shadow: var(--shadow-xs);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    z-index: 5;
+}
+.schedule-block.empty-note {
+    background: linear-gradient(135deg, var(--success), var(--success-dark));
+    font-style: italic;
+    opacity: 0.9;
+}
+/* [MỚI] Học viên xem lịch (không ở chế độ chỉnh sửa): ô ghi chú của chính mình -> xanh lá */
+.schedule-block.own-note {
+    background: linear-gradient(135deg, var(--success), var(--success-dark));
+    font-style: normal;
+    opacity: 1;
+}
+/* [MỚI] Ô ghi chú thuộc về học viên khác -> xám, không nổi bật bằng ô của chính mình */
+.schedule-block.other-note {
+    background: linear-gradient(135deg, #9ca3af, #6b7280);
+    color: #fff;
+    font-style: normal;
+    opacity: 0.9;
+}
+.schedule-block:hover { filter: brightness(1.06); }
+
+/* [MỚI] Hàng gộp thể hiện 1 khoảng khung giờ TRỐNG liên tiếp (không có ghi chú nào ở bất kỳ
+   ngày nào) — chỉ hiện bên học viên, giúp bảng lịch gọn và dễ nhìn hơn. Bấm vào để mở chi tiết. */
+.row-collapse-summary {
+    background: var(--surface-2);
+    border: 1.5px dashed var(--border-strong);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    z-index: 4;
+    user-select: none;
+    transition: background 0.1s, color 0.1s;
+}
+.row-collapse-summary:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+/* Ô giờ đầu tiên của 1 nhóm khung giờ trống đã được mở ra xem -> bấm lại để thu gọn.
+   [CẬP NHẬT] Style rõ ràng như 1 nút bấm (nền màu, chữ đậm, thêm nhãn "▲ Thu gọn"
+   bên dưới giờ) để học viên dễ nhận ra và bấm thu gọn lại, thay vì chỉ gạch chân mờ. */
+.time-cell.row-collapse-toggle {
+    cursor: pointer;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+    border-radius: 4px;
+    flex-direction: column;
+    gap: 1px;
+    transition: background 0.1s, color 0.1s;
+}
+.time-cell.row-collapse-toggle::after {
+    content: '▲ Thu gọn';
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+}
+.time-cell.row-collapse-toggle:hover { background: var(--primary); color: var(--ldd-dk-on-accent,#fff); }
+
+/* =====================================================
+   TAB FOLDER
+   ===================================================== */
+.folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+.folder-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    padding: 26px 14px;
+    text-align: center;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
+    color: var(--text);
+    position: relative;
+    overflow: hidden;
+}
+.folder-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transform: scaleX(0);
+    transition: transform 0.25s;
+    transform-origin: left;
+}
+.folder-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.folder-card:hover::after { transform: scaleX(1); }
+
+/* [MỚI] Badge số lượng bài kiểm tra chưa làm — hiện trên tab "Kiểm tra" và thẻ
+   "Bài kiểm tra riêng" khi giảng viên vừa giao bài mới cho học viên */
+.tab-badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: var(--ldd-dk-on-accent,#fff);
+    font-size: 0.68rem;
+    font-weight: 800;
+    line-height: 1;
+    vertical-align: middle;
+}
+.tab-badge-count-corner {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin-left: 0;
+}
+/* [MỚI] Badge "chấm tròn" (không số) — dùng cho tab CHA khi 1 trong các mục CON của nó đang
+   có badge số, để báo "có gì đó cần chú ý bên trong" mà không lặp lại đúng con số ở tab cha. */
+.tab-badge-dot {
+    min-width: 9px;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+}
+
+/* =====================================================
+   TABLET (≥ 600px)
+   ===================================================== */
+@media (min-width: 600px) {
+    :root { --header-h: 62px; --tabbar-h: 44px; --total-top: calc(var(--header-h) + var(--tabbar-h) + var(--banner-h)); }
+    html { font-size: 15px; }
+    body { padding: calc(var(--total-top) + 14px) 22px calc(var(--footer-h) + 18px); }
+
+    .logo-text { display: flex; }
+
+    .ipa-section {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: 8px;
+    }
+    .ipa-symbol     { min-height: 72px; padding: 9px 7px; }
+    .ipa-symbol .symbol  { font-size: 1.5rem; }
+    .ipa-symbol .example { font-size: 0.76rem; }
+
+    .schedule-grid { grid-template-columns: 60px repeat(7, minmax(50px, 1fr)); }
+    .slot { min-height: 26px; }
+    .time-cell { font-size: 0.7rem; }
+}
+
+/* =====================================================
+   LAPTOP / PC (≥ 900px) — 2 cột tab phiên âm
+   ===================================================== */
+@media (min-width: 900px) {
+    :root { --header-h: 64px; --tabbar-h: 0px; --total-top: calc(var(--header-h) + var(--banner-h)); }
+    html { font-size: 15.5px; }
+
+    /* Desktop: footer nằm sau nội dung thay vì ghim lên viewport.
+       Tránh footer che ô nhập/nút ở laptop có chiều cao màn hình thấp. */
+    body { padding: calc(var(--total-top) + 18px) 30px 0; }
+    #site-footer {
+        position: static;
+        width: auto;
+        margin: auto -30px 0;
+        flex-shrink: 0;
+    }
+
+    /* Trên desktop: đưa tabs trở lại trong header (inline) */
+    .header-tabs {
+        position: static;
+        height: auto;
+        flex: 1;
+        border-bottom: none;
+        box-shadow: none;
+        justify-content: center;
+        padding: 0 4px;
+        gap: 4px;
+        overflow-x: visible;
+    }
+
+    .header-tab-btn { padding: 8px 16px; font-size: 0.82rem; }
+
+    /* Tab phiên âm: 2 cột — IPA bên trái, guide bên phải */
+    #tab-phien-am.active {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        grid-template-areas: "chart-area guide-area";
+        align-items: start;
+        gap: 20px;
+        height: calc(100vh - var(--header-h) - var(--footer-h) - var(--banner-h) - 36px);
+    }
+    .ipa-chart     { grid-area: chart-area; overflow-y: auto; height: 100%; }
+    #guide-display { grid-area: guide-area; overflow-y: auto; height: 100%; padding: 20px; }
+
+    /* Video: trên desktop chiếm toàn bộ chiều ngang của guide-area */
+    #vimeo-player-container {
+        width: 100%;
+        /* aspect-ratio giữ nguyên 16/9 → tự cao theo */
+    }
+
+    /* Ẩn tab IPA trên desktop */
+    .tab-controls           { display: none; }
+    .ipa-tabs-container     { display: block; overflow-x: visible; }
+    .ipa-tab-content        { min-width: auto; flex-shrink: 1; }
+    .ipa-tab-content h2,
+    .ipa-tab-content h3 {
+        display: block;
+        text-align: left;
+        margin: 10px 0 7px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .ipa-section {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+        padding: 12px;
+    }
+    .ipa-symbol     { min-height: 82px; padding: 10px 7px; }
+    .ipa-symbol .symbol  { font-size: 1.75rem; }
+    .ipa-symbol .example { font-size: 0.8rem; }
+
+    .schedule-grid { grid-template-columns: 70px repeat(7, minmax(60px, 1fr)); }
+    .slot       { min-height: 28px; }
+    .time-cell  { font-size: 0.73rem; padding: 4px; }
+    .header     { font-size: 0.84rem; padding: 10px 6px; }
+
+    #comments-list { max-height: 300px; }
+
+    /* Scrollbar IPA */
+    .ipa-chart::-webkit-scrollbar,
+    #guide-display::-webkit-scrollbar { width: 5px; }
+    .ipa-chart::-webkit-scrollbar-track,
+    #guide-display::-webkit-scrollbar-track { background: var(--border); }
+    .ipa-chart::-webkit-scrollbar-thumb,
+    #guide-display::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 10px; }
+}
+
+/* =====================================================
+   PC RỘNG (≥ 1280px)
+   ===================================================== */
+@media (min-width: 1280px) {
+    body { padding-left: 52px; padding-right: 52px; }
+    #site-footer { margin-left: -52px; margin-right: -52px; }
+    h1 { font-size: 1.65rem; margin-bottom: 20px; }
+
+    /* Video rất to trên màn hình rộng */
+    #vimeo-player-container { border-radius: var(--radius); }
+
+    .ipa-section {
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 13px;
+        padding: 16px;
+    }
+    .ipa-symbol     { min-height: 92px; padding: 12px 8px; }
+    .ipa-symbol .symbol  { font-size: 2.05rem; }
+    .ipa-symbol .example { font-size: 0.85rem; }
+
+    #guide-display { padding: 24px; gap: 16px; }
+    #guide-text    { font-size: 1rem; }
+
+    .schedule-grid { grid-template-columns: 76px repeat(7, minmax(72px, 1fr)); }
+    .slot { min-height: 30px; }
+
+    #comments-list { max-height: 380px; }
+
+    .folder-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; }
+}
+
+/* =====================================================
+   REDUCED MOTION
+   ===================================================== */
+@media (prefers-reduced-motion: reduce) {
+    /* Không áp dụng cho các phần tử của game "Hứng từ" (.kid-game-block,
+       .hell-eyes-decor, .hell-eye) vì animation ở đây LÀ cơ chế chơi game
+       (ô chữ rơi xuống), không phải hiệu ứng trang trí đơn thuần. Nếu ép
+       animation-duration về 0.01ms, ô chữ sẽ "rơi" xong ngay lập tức và biến
+       mất khỏi vùng nhìn thấy trước khi người chơi kịp thấy — khiến màn hình
+       chơi trông như trống trơn, chỉ còn nền màu. */
+    body:not(.ldd-force-motion) *:not(.kid-game-block):not(.hell-eyes-decor):not(.hell-eye),
+    body:not(.ldd-force-motion) *:not(.kid-game-block):not(.hell-eyes-decor):not(.hell-eye)::before,
+    body:not(.ldd-force-motion) *:not(.kid-game-block):not(.hell-eyes-decor):not(.hell-eye)::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* =====================================================
+   TAB NGỮ PHÁP
+   ===================================================== */
+

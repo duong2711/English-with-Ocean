@@ -1,0 +1,2291 @@
+/* =====================================================
+   LỒNG TIẾNG (tab Giải trí)
+   ===================================================== */
+.dub-video-wrapper { margin-bottom: 16px; }
+
+/* Panel ẩn/hiện bằng CLASS thay vì inline style từ JS — trước đây JS set trực tiếp
+   phần tử.style.display khiến quy tắc display:grid trong media query bên dưới luôn bị
+   inline style đè mất (inline style luôn thắng bất kể độ đặc hiệu của stylesheet),
+   khiến khung video không bao giờ được co lại theo cột mà tràn hết chiều ngang. */
+#dub-panel { display: none; }
+#dub-panel.dub-panel-open { display: block; }
+
+/* #dub-detail-view (khung chi tiết 1 câu chuyện) CŨNG phải ẩn/hiện bằng class vì cùng
+   lý do trên — JS bật/tắt bằng classList, KHÔNG dùng .style.display, để quy tắc
+   display:grid bên dưới không bị inline style đè mất. */
+#dub-detail-view { display: none; }
+#dub-detail-view.dub-detail-open { display: block; }
+
+/* ---- Bố cục 2 cột cho tablet/laptop/PC: video bên phải, phần luyện tập bên trái ---- */
+@media (min-width: 900px) {
+    #dub-detail-view.dub-detail-open {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+        grid-template-areas:
+            "header header"
+            "admin  admin"
+            "left   right";
+        column-gap: 26px;
+        row-gap: 4px;
+        align-items: start;
+    }
+    #dub-detail-view > .grammar-panel-header { grid-area: header; }
+    #dub-detail-view > .dub-admin-bar { grid-area: admin; }
+    #dub-detail-view > .dub-video-wrapper {
+        grid-area: right;
+        position: sticky;
+        top: 16px;
+        margin-bottom: 0;
+    }
+    #dub-detail-view > #dub-left-col { grid-area: left; min-width: 0; }
+}
+
+/* ---- Trạng thái tự động: "video đọc thoại gốc" rồi "ghi âm tự canh giờ" ---- */
+.dub-phase-box {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+}
+.dub-phase-label { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.dub-phase-track {
+    height: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+.dub-phase-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transition: width 0.1s linear;
+}
+.dub-phase-fill.rec { background: linear-gradient(90deg, var(--danger), var(--danger-dark)); }
+.dub-phase-countdown {
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+.dub-auto-hint { font-size: 0.74rem; color: var(--text-light); text-align: center; margin: 0 0 14px; line-height: 1.5; }
+
+.dub-empty-msg,
+.dub-start-screen {
+    text-align: center;
+    padding: 22px 16px;
+    background: var(--surface-2);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+.dub-start-screen p { margin-bottom: 14px; line-height: 1.6; }
+.dub-resume-info {
+    background: var(--primary-light);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    text-align: left;
+}
+.dub-resume-info p { margin: 0 0 10px; line-height: 1.5; font-size: 0.86rem; }
+.dub-resume-info p:last-child { margin-bottom: 0; }
+
+/* --- Khung quản trị giảng viên --- */
+.dub-admin-bar {
+    background: var(--primary-light);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 18px;
+}
+.dub-admin-title { font-size: 0.92rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 12px; }
+.dub-field { margin-bottom: 16px; }
+.dub-field:last-child { margin-bottom: 0; }
+.dub-admin-inline-row { display: flex; gap: 8px; }
+.dub-admin-import-textarea {
+    width: 100%;
+    min-height: 130px;
+    resize: vertical;
+    font-family: 'Courier New', monospace;
+    font-size: 0.76rem;
+    line-height: 1.6;
+    white-space: pre;
+}
+.dub-admin-progress-track {
+    height: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+.dub-admin-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transition: width 0.2s ease;
+}
+.dub-admin-status {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    min-height: 14px;
+}
+.dub-admin-row {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    margin-bottom: 8px;
+}
+.dub-admin-row-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.dub-admin-row-time {
+    width: 84px;
+    flex-shrink: 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    font-size: 0.82rem;
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    background: var(--surface);
+    color: var(--text);
+}
+.dub-admin-row-time:focus { outline: none; border-color: var(--primary); }
+.dub-admin-row-text {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    font-size: 0.84rem;
+    background: var(--surface);
+    color: var(--text);
+}
+.dub-admin-row-text:focus { outline: none; border-color: var(--primary); }
+.dub-admin-row-translation {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    font-size: 0.8rem;
+    font-style: italic;
+    background: var(--surface);
+    color: var(--text-muted);
+}
+.dub-admin-row-translation:focus { outline: none; border-color: var(--primary); }
+.dub-admin-row-getcur,
+.dub-admin-row-del {
+    flex-shrink: 0;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 7px 9px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+}
+.dub-admin-row-getcur:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+.dub-admin-row-del:hover { border-color: var(--danger); color: var(--danger-dark); background: var(--ldd-dk-bad,#fef2f2); }
+
+/* --- Trạng thái tally (đang phát / sẵn sàng / đang ghi) --- */
+.dub-tally-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.dub-tally-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--text-light);
+    flex-shrink: 0;
+}
+.dub-tally-dot.standby { background: var(--warning); }
+.dub-tally-dot.rec { background: var(--danger); animation: dubPulse 1.1s ease-in-out infinite; }
+.dub-tally-dot.done { background: var(--success); }
+@keyframes dubPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.45); }
+    50%      { box-shadow: 0 0 0 7px rgba(239,68,68,0); }
+}
+
+.dub-progress-track {
+    height: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+.dub-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transition: width 0.25s ease;
+}
+
+.dub-cue-line {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+}
+.dub-cue-idx {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-light);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+.dub-cue-text { font-size: 1.08rem; font-weight: 600; color: var(--text); line-height: 1.5; }
+.dub-cue-translation { margin-top: 8px; font-size: 0.88rem; font-style: italic; color: var(--text-muted); line-height: 1.5; }
+
+.dub-replay-btn {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.dub-replay-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-light); }
+.dub-replay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.dub-review-box {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+}
+.dub-review-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
+.dub-review-box audio { width: 100%; margin-bottom: 12px; }
+.dub-review-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.dub-review-hint { font-size: 0.74rem; color: var(--text-light); margin: 10px 0 0; }
+
+.dub-preview-offer, .dub-preview-playing {
+    background: var(--surface-2);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 14px;
+    text-align: center;
+}
+.dub-preview-offer p, .dub-preview-playing p { font-size: 0.86rem; color: var(--text-muted); margin: 0 0 12px; line-height: 1.55; }
+
+.dub-record-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+.dub-record-btn:hover { transform: translateY(-2px); }
+.dub-record-core { width: 13px; height: 13px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.dub-record-btn.idle {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--ldd-dk-on-accent,#fff);
+    box-shadow: 0 3px 12px var(--primary-glow);
+}
+.dub-record-btn.recording {
+    background: linear-gradient(135deg, var(--danger), var(--danger-dark));
+    color: var(--ldd-dk-on-accent,#fff);
+    box-shadow: 0 3px 14px rgba(239,68,68,0.35);
+}
+.dub-record-btn.recording .dub-record-core { border-radius: 3px; }
+
+.dub-rec-list {
+    list-style: none;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+.dub-rec-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 0.8rem;
+}
+.dub-rec-list .dub-rec-time { font-family: 'Courier New', monospace; color: var(--primary-dark); font-weight: 700; flex-shrink: 0; }
+.dub-rec-list .dub-rec-text { flex: 1; min-width: 0; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dub-rec-list .dub-rec-translation { flex-basis: 100%; font-style: italic; font-size: 0.76rem; color: var(--text-light); }
+.dub-rec-list audio { height: 30px; width: 130px; flex-shrink: 0; }
+.dub-rec-redo-btn {
+    flex-shrink: 0;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    padding: 5px 8px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+}
+.dub-rec-redo-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+/* --- Màn hình kết thúc --- */
+.dub-finish-screen { text-align: center; }
+.dub-finish-screen h4 { font-size: 1.05rem; font-weight: 800; color: var(--text); margin-bottom: 16px; }
+.dub-finish-choice { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
+.dub-finish-note { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; text-align: left; margin: 14px 0; }
+.dub-save-options { text-align: left; }
+
+.dub-export-option {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    background: var(--surface);
+}
+.dub-export-option h5 { font-size: 0.92rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.dub-export-option p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 12px; }
+
+.dub-tag {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+.dub-tag-stable { background: var(--success-light); color: var(--success-dark); }
+.dub-tag-exp { background: var(--warning-light); color: var(--ldd-dk-warn-ink,#92400e); }
+
+.dub-export-status { font-size: 0.78rem; color: var(--text-muted); margin-top: 10px; min-height: 16px; text-align: center; }
+
+@media (min-width: 600px) {
+    .dub-admin-row-text { font-size: 0.86rem; }
+}
+
+/* =====================================================================
+   PODCAST — HỌC TỪ VỰNG BẰNG DICTATION QUA PODCAST (mục Từ vựng)
+   ===================================================================== */
+
+.pod-audio-box {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+}
+.pod-audio-box audio { width: 100%; display: block; margin-bottom: 10px; }
+.pod-audio-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pod-audio-hint { font-size: 0.78rem; color: var(--text-muted); }
+
+.pod-stage-switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.pod-stage-btn {
+    flex: 1;
+    padding: 10px 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.5;
+    transition: all 0.2s;
+}
+.pod-stage-btn small { font-weight: 500; font-size: 0.72rem; }
+.pod-stage-btn.active {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+}
+.pod-stage-btn.pod-stage-locked { opacity: 0.6; cursor: not-allowed; }
+
+.pod-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.pod-progress-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+}
+.pod-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transition: width 0.3s;
+}
+.pod-progress-text { font-size: 0.76rem; color: var(--text-muted); flex-shrink: 0; white-space: nowrap; }
+
+.pod-segment-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.pod-segment-idx { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+
+.pod-segment-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-bottom: 14px;
+}
+.pod-sentence {
+    font-size: 1.05rem;
+    line-height: 2.1;
+    color: var(--text);
+    margin-bottom: 16px;
+}
+
+/* [MỚI] Mỗi "đoạn script" hiển thị cho học viên có thể gồm nhiều dòng gốc (do giảng viên nhập
+   riêng từng dòng); mỗi dòng xuống hàng riêng và có kí hiệu 🇻🇳 ở cuối để xổ xuống đúng bản dịch
+   tiếng Việt của dòng đó, thay cho 1 nút "Xem bản dịch" chung cho cả đoạn như trước. */
+.pod-script-line { margin-bottom: 6px; }
+.pod-script-line:last-child { margin-bottom: 0; }
+.pod-line-text { }
+/* [MỚI] Tên người nói (tuỳ chọn) đứng trước mỗi câu — chỉ để hiển thị, không phải chỗ trống. */
+.pod-line-speaker { font-weight: 800; color: var(--primary-dark); }
+.pod-line-vi-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-left: 4px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-2);
+    font-size: 0.9rem;
+    line-height: 1;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: all 0.15s;
+}
+.pod-line-vi-toggle:hover { border-color: var(--primary); background: var(--primary-light); }
+.pod-line-vi-toggle.is-active { background: var(--primary); border-color: var(--primary-dark); }
+.pod-line-vi {
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin: 6px 0 10px;
+    line-height: 1.6;
+}
+
+/* Ô trống (Giai đoạn 1: span chờ đặt từ; Giai đoạn 2: input tự gõ) */
+.pod-blank {
+    display: inline-block;
+    min-width: 46px;
+    padding: 1px 8px;
+    margin: 0 2px;
+    border-radius: 8px;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-light);
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+}
+.pod-blank-filled { border-style: solid; color: var(--text); background: var(--primary-light); border-color: var(--primary); }
+.pod-blank-correct { border-style: solid; background: var(--success-light); border-color: var(--success); color: var(--success-dark); cursor: default; }
+.pod-blank-wrong { border-style: solid; background: var(--ldd-dk-bad,#fee2e2); border-color: var(--danger); color: var(--danger-dark); animation: podShake 0.3s; }
+.pod-blank-input {
+    width: 70px;
+    padding: 2px 6px;
+    margin: 0 2px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-2);
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text);
+}
+.pod-blank-input:focus { outline: none; border-color: var(--primary); background: var(--primary-light); }
+.pod-blank-input.pod-blank-wrong { border-color: var(--danger); background: var(--ldd-dk-bad,#fee2e2); }
+@keyframes podShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+}
+
+.pod-wordbox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 14px;
+    background: var(--surface-2);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border-strong);
+    min-height: 44px;
+}
+.pod-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.pod-chip:hover { border-color: var(--primary); background: var(--primary-light); }
+.pod-chip-selected { background: var(--primary); border-color: var(--primary-dark); color: var(--ldd-dk-on-accent,#fff); }
+.pod-wordbox-empty { font-size: 0.82rem; color: var(--text-light); font-style: italic; }
+
+.pod-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+
+.pod-feedback { font-size: 0.86rem; font-weight: 600; min-height: 20px; }
+.pod-feedback.is-correct { color: var(--success-dark); }
+.pod-feedback.is-wrong { color: var(--danger-dark); }
+
+.pod-quiz-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+}
+.pod-quiz-box h4 { font-size: 0.9rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 10px; }
+.pod-quiz-question { font-size: 0.94rem; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+.pod-quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.pod-quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+.pod-quiz-opt:disabled { cursor: default; }
+.pod-quiz-opt.is-correct { border-color: var(--success); background: var(--success-light); color: var(--success-dark); }
+.pod-quiz-opt.is-wrong { border-color: var(--danger); background: var(--ldd-dk-bad,#fee2e2); color: var(--danger-dark); }
+.pod-quiz-feedback { font-size: 0.84rem; font-weight: 600; margin-top: 6px; }
+.pod-quiz-feedback.is-correct { color: var(--success-dark); }
+.pod-quiz-feedback.is-wrong { color: var(--danger-dark); }
+
+/* Khung soạn đoạn (giảng viên) */
+.pod-admin-segment {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    background: var(--surface-2);
+}
+.pod-admin-segment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    color: var(--text);
+}
+.pod-admin-seg-en, .pod-admin-seg-vi { min-height: 70px; margin-bottom: 8px; }
+.pod-admin-seg-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.pod-admin-seg-meta label { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+.pod-admin-seg-start { width: 90px; flex: none; }
+.pod-admin-seg-speaker { width: 140px; flex: none; }
+.pod-admin-quiz { margin-top: 8px; }
+.pod-admin-quiz summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 8px; }
+.pod-admin-quiz-opt-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pod-admin-quiz-opt-row input[type="text"] { flex: 1; }
+
+/* =====================================================================
+   BÀI KIỂM TRA RIÊNG (CUSTOM TEST MODULE)
+   ===================================================================== */
+
+#ctest-panel { margin-top: 18px; }
+
+.ctest-loading-msg, .ctest-empty-msg {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    padding: 18px 4px;
+}
+
+/* ---- Danh sách bài kiểm tra ---- */
+.ctest-list-container { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+
+.ctest-test-row {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-xs);
+}
+
+.ctest-test-row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    cursor: pointer;
+}
+
+.ctest-test-title { font-weight: 800; color: var(--text); font-size: 1rem; }
+.ctest-test-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+
+.ctest-test-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ctest-status-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+.ctest-status-not-started { background: var(--border); color: var(--text-muted); }
+.ctest-status-in-progress { background: var(--warning-light); color: var(--ldd-dk-warn-ink,#92400e); }
+.ctest-status-submitted   { background: var(--success-light); color: var(--success-dark); }
+.ctest-status-draft       { background: var(--primary-light); color: var(--primary-dark); }
+/* [MỚI] Huy hiệu điểm số có thể bấm vào để giảng viên xem & chấm lại bài đã nộp */
+.ctest-status-badge-clickable {
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+    transition: filter 0.15s, transform 0.15s;
+}
+.ctest-status-badge-clickable:hover { filter: brightness(0.95); transform: translateY(-1px); }
+
+.ctest-student-status-list {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.ctest-student-status-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.84rem;
+    flex-wrap: wrap;
+}
+.ctest-student-email { color: var(--text); font-weight: 600; }
+.ctest-retry-btn {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    cursor: pointer;
+}
+.ctest-retry-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+
+/* ---- Khung soạn bài (giảng viên) ---- */
+.ctest-editor-field { margin-bottom: 16px; }
+.ctest-editor-field .news-quiz-edit-label { display: block; margin-bottom: 6px; }
+.ctest-duration-input { max-width: 180px; }
+
+.ctest-save-status { font-size: 0.8rem; color: var(--text-muted); margin-right: 12px; }
+.ctest-editor-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+/* ---- Trình soạn thảo văn bản đơn giản (đậm / gạch chân / nghiêng) ---- */
+.ctest-rich-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    overflow: hidden;
+}
+.ctest-rich-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+}
+.ctest-rich-btn {
+    width: 28px;
+    height: 26px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1;
+}
+.ctest-rich-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+.ctest-rich-hint { font-size: 0.72rem; color: var(--text-muted); margin-left: 6px; }
+.ctest-rich-editable {
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    outline: none;
+    color: var(--text);
+}
+.ctest-rich-editable:empty:before {
+    content: attr(data-placeholder);
+    color: var(--text-light);
+}
+.ctest-rich-editable.ctest-rich-small { min-height: 22px; padding: 7px 10px; font-size: 0.88rem; }
+
+/* ---- Phần (section) trong khung soạn bài ---- */
+.ctest-section-card {
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 16px;
+    background: var(--surface-2);
+}
+.ctest-section-header-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+.ctest-section-title-input {
+    flex: 1;
+    min-width: 160px;
+    font-weight: 800;
+    font-size: 0.98rem;
+}
+.ctest-section-remove-btn, .ctest-qcard-remove-btn, .ctest-row-remove-btn {
+    border: 1px solid var(--danger);
+    color: var(--danger-dark);
+    background: var(--ldd-dk-surface,#fff);
+    border-radius: 8px;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+.ctest-section-remove-btn:hover, .ctest-qcard-remove-btn:hover, .ctest-row-remove-btn:hover { background: var(--ldd-dk-bad,#fee2e2); }
+
+/* [MỚI] Nút "▲ / ▼" đảo thứ tự — dùng chung style nhẹ nhàng hơn nút xoá (không phải
+   thao tác nguy hiểm), cho cả cấp "phần lớn" và cấp "từng câu hỏi". */
+.ctest-section-move-up-btn, .ctest-section-move-down-btn,
+.ctest-qcard-move-up-btn, .ctest-qcard-move-down-btn {
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+    line-height: 1;
+}
+.ctest-section-move-up-btn:hover, .ctest-section-move-down-btn:hover,
+.ctest-qcard-move-up-btn:hover, .ctest-qcard-move-down-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-color: var(--primary);
+}
+
+.ctest-question-list, .ctest-subq-list { display: flex; flex-direction: column; gap: 12px; }
+.ctest-subq-list { margin-top: 10px; padding: 10px; border-left: 3px solid var(--primary-light); background: var(--surface); border-radius: 8px; }
+
+.ctest-add-question-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+.ctest-add-question-row .ctest-type-btn {
+    font-size: 0.76rem;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--border-strong);
+    background: var(--surface);
+    cursor: pointer;
+    color: var(--text-muted);
+}
+.ctest-add-question-row .ctest-type-btn:hover { background: var(--primary-light); color: var(--primary-dark); border-style: solid; }
+
+.ctest-qcard {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    padding: 12px;
+}
+.ctest-qcard-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.ctest-qcard-type-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-right: auto;
+}
+
+.ctest-image-field { margin-top: 8px; }
+.ctest-image-field input { width: 100%; }
+.ctest-image-preview { max-width: 220px; max-height: 140px; border-radius: 8px; margin-top: 6px; display: block; }
+.ctest-image-scale-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.ctest-image-scale-label { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
+.ctest-image-scale-slider { flex: 1; min-width: 0; }
+.ctest-image-scale-value { font-size: 0.8rem; color: var(--text-muted); min-width: 52px; text-align: right; }
+.ctest-image-scale-reset {
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.ctest-image-scale-reset:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+.ctest-option-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.ctest-option-row .ctest-rich-wrap { flex: 1; }
+.ctest-add-option-btn, .ctest-add-row-btn {
+    margin-top: 4px;
+    font-size: 0.78rem;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--border-strong);
+    background: var(--surface);
+    cursor: pointer;
+    color: var(--text-muted);
+}
+.ctest-add-option-btn:hover, .ctest-add-row-btn:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+.ctest-match-cols-editor { display: flex; gap: 14px; flex-wrap: wrap; }
+.ctest-match-col-editor { flex: 1; min-width: 220px; }
+.ctest-match-col-editor h5 { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
+.ctest-match-item-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.ctest-match-item-row input { flex: 1; }
+.ctest-match-pair-select { margin-top: 10px; }
+.ctest-match-pair-row { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; margin-bottom: 4px; }
+.ctest-match-pair-row select { flex: 1; }
+
+/* ---- Ô trống trong câu điền khuyết / chọn từ trong khung ---- */
+.ctest-blank-render { display: inline; line-height: 2.1; }
+.ctest-blank-preview {
+    display: inline-block;
+    background: var(--warning-light);
+    color: var(--ldd-dk-warn-ink,#92400e);
+    padding: 1px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    margin: 0 2px;
+}
+.ctest-blank-input, .ctest-blank-select {
+    display: inline-block;
+    min-width: 90px;
+    border: none;
+    border-bottom: 2px solid var(--primary);
+    background: var(--primary-light);
+    padding: 2px 6px;
+    margin: 0 3px;
+    font-size: 0.95rem;
+    text-align: center;
+    border-radius: 4px;
+}
+.ctest-blank-input:focus, .ctest-blank-select:focus { outline: none; background: var(--ldd-dk-surface,#fff); }
+.ctest-blank-result {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 6px;
+    margin: 0 2px;
+    font-weight: 700;
+}
+.ctest-blank-result.ctest-ok { background: var(--success-light); color: var(--success-dark); }
+.ctest-blank-result.ctest-wrong { background: var(--ldd-dk-bad,#fee2e2); color: var(--danger-dark); }
+
+.ctest-wordbank-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    margin-bottom: 12px;
+}
+.ctest-wordbank-word {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 0.86rem;
+}
+
+/* ---- Khu vực học viên làm bài ---- */
+.ctest-take-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 10px;
+}
+.ctest-take-timer {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    padding: 6px 14px;
+    border-radius: 20px;
+    /* [MOI] Chi rieng dong ho (khong dinh ca tieu de/nut Quay lai) duoc
+       ghim co dinh tren man hinh khi cuon, de hoc vien luon thay duoc
+       thoi gian con lai du dang cuon o cau nao. Dung position:fixed
+       (khong phai sticky) vi khung cha .ctest-take-header rat thap,
+       neu dung sticky thi dong ho se het dinh ngay sau vai chuc px
+       dau tien cuon qua. */
+    position: fixed;
+    top: calc(var(--total-top) + 10px);
+    right: 14px;
+    z-index: 500;
+    box-shadow: 0 3px 12px rgba(30,42,69,0.18);
+}
+.ctest-take-timer.ctest-timer-low { color: var(--danger-dark); background: var(--ldd-dk-bad,#fee2e2); animation: ctestPulse 1s infinite; }
+@keyframes ctestPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+.ctest-take-notes {
+    background: var(--warning-light);
+    color: var(--ldd-dk-warn-ink,#92400e);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+}
+
+.ctest-violation-banner {
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+    background: var(--ldd-dk-bad,#fee2e2);
+    color: var(--danger-dark);
+    border: 1px solid var(--danger);
+}
+
+.ctest-take-section { margin-bottom: 26px; }
+.ctest-take-section-title { font-size: 1.05rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+.ctest-take-instructions {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border-left: 3px solid var(--primary);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+/* Đoạn văn đọc hiểu (reading passage) dùng chung khung với .ctest-take-instructions
+   nhưng cần chữ to, rõ, dễ đọc — không nhỏ/mờ như một dòng hướng dẫn ngắn. */
+.ctest-take-passage {
+    font-size: 1rem;
+    color: var(--text);
+    line-height: 1.7;
+    padding: 14px 16px;
+}
+
+.ctest-take-qblock {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    padding: 14px;
+    margin-bottom: 14px;
+}
+.ctest-take-qnum { font-weight: 800; color: var(--primary-dark); margin-right: 4px; }
+.ctest-take-qprompt { margin-bottom: 10px; line-height: 1.6; }
+.ctest-take-image { max-width: 100%; max-height: 260px; border-radius: 10px; margin: 8px 0; display: block; }
+
+.ctest-take-options { display: flex; flex-direction: column; gap: 8px; }
+.ctest-take-option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+.ctest-take-option-label:hover { background: var(--primary-light); }
+.ctest-take-option-label input { margin-top: 3px; }
+
+/* [MỚI] Dạng "Trắc nghiệm nhiều đáp án đúng" (checkbox) trong Bài kiểm tra riêng */
+.ctest-multi-editor-hint {
+    font-size: 0.82rem;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+}
+.ctest-multi-take-hint {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin: -4px 0 10px;
+}
+
+.ctest-reorder-strip, .ctest-reorder-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px;
+    border-radius: 8px;
+}
+.ctest-reorder-strip { border: 2px solid var(--primary); background: var(--primary-light); margin-bottom: 10px; }
+.ctest-reorder-pool { border: 2px dashed var(--border-strong); background: var(--surface-2); }
+.ctest-reorder-chip {
+    background: var(--ldd-dk-surface,#fff);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+    user-select: none;
+}
+.ctest-reorder-chip:hover { border-color: var(--primary); }
+
+.ctest-match-take-wrap { display: flex; gap: 18px; flex-wrap: wrap; }
+.ctest-match-take-col { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 8px; }
+.ctest-match-take-item {
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    background: var(--ldd-dk-surface,#fff);
+    font-weight: 600;
+    user-select: none;
+    position: relative;
+}
+.ctest-match-take-item.ctest-match-selected { border-color: var(--primary); background: var(--primary-light); }
+.ctest-match-take-item.ctest-match-paired { border-color: var(--success); }
+.ctest-match-badge {
+    display: inline-block;
+    min-width: 20px;
+    text-align: center;
+    background: var(--success);
+    color: var(--ldd-dk-on-accent,#fff);
+    border-radius: 50%;
+    font-size: 0.7rem;
+    padding: 1px 5px;
+    margin-right: 6px;
+}
+
+.ctest-submit-btn { width: 100%; margin-top: 10px; font-size: 1rem; padding: 12px; }
+
+/* Chống bôi đen/copy trong lúc làm bài */
+.ctest-no-select, .ctest-no-select * {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* ---- Trang kết quả ---- */
+.ctest-result-score {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 10px 0 20px;
+}
+.ctest-result-item-wrong { color: var(--danger-dark); font-weight: 700; }
+.ctest-result-correct-tag { color: var(--success-dark); font-weight: 700; margin-left: 6px; }
+
+/* [MỚI] Giảng viên xem & CHẤM LẠI bài đã nộp ============================================ */
+.ctest-teacher-grading-banner {
+    background: var(--warning-light);
+    color: var(--ldd-dk-warn-ink,#92400e);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.5;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    border: 1px solid var(--ldd-dk-line,#f5d59a);
+}
+.ctest-q-excluded { opacity: 0.55; }
+
+.ctest-override-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+}
+.ctest-override-state { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); margin-right: 4px; }
+.ctest-override-btns { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.ctest-ov-btn {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.ctest-ov-btn:hover { background: var(--surface-2); }
+.ctest-ov-btn.ctest-ov-active-correct { background: var(--success-light); border-color: var(--success); color: var(--success-dark); }
+.ctest-ov-btn.ctest-ov-active-wrong { background: var(--ldd-dk-bad,#fee2e2); border-color: var(--danger); color: var(--danger-dark); }
+.ctest-ov-btn.ctest-ov-active-exclude { background: var(--border); border-color: var(--text-muted); color: var(--text); }
+.ctest-ov-btn.ctest-ov-reset { border-style: dashed; color: var(--text-muted); }
+
+/* Bản gọn (icon) dùng ngay bên trong 1 chỗ trống / 1 cặp nối từ */
+.ctest-override-compact { display: inline-flex; margin: 0 0 0 6px; padding: 0; border: none; vertical-align: middle; }
+.ctest-override-compact .ctest-override-btns { gap: 2px; }
+.ctest-override-compact .ctest-ov-btn { padding: 1px 6px; font-size: 0.76rem; border-radius: 10px; }
+
+.ctest-blank-wrap { display: inline-flex; align-items: center; }
+.ctest-blank-result.ctest-excluded { background: var(--border); color: var(--text-muted); text-decoration: line-through; }
+
+.ctest-match-result-row { margin-bottom: 6px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+@media (max-width: 700px) {
+    .ctest-match-cols-editor, .ctest-match-take-wrap { flex-direction: column; }
+    .ctest-test-row-main { flex-direction: column; align-items: flex-start; }
+}
+
+/* ===================================================================
+   ===== IELTS LISTENING TEST (tab "Kiểm tra" > "🎧 IELTS Listening Test") =====
+   =================================================================== */
+
+/* ---- Khung soạn bài (giảng viên) ---- */
+.ilt-summary-bar {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0 16px;
+}
+.ilt-summary-bar .ilt-count-ok { color: var(--success-dark); font-weight: 700; }
+.ilt-summary-bar .ilt-count-warn { color: var(--ldd-dk-warn-ink,#92400e); }
+
+.ilt-part-editor {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    background: var(--surface);
+}
+.ilt-part-editor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.ilt-part-editor-header h4 { margin: 0; font-size: 1.05rem; color: var(--primary-dark); letter-spacing: 0.03em; }
+.ilt-part-count-badge {
+    font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: var(--border); color: var(--text-muted); white-space: nowrap;
+}
+.ilt-part-count-badge.ilt-count-ok { background: var(--success-light); color: var(--success-dark); }
+.ilt-part-count-badge.ilt-count-warn { background: var(--warning-light); color: var(--ldd-dk-warn-ink,#92400e); }
+.ilt-part-intro-editor { margin-bottom: 10px; }
+
+.ilt-sections-list { display: flex; flex-direction: column; gap: 14px; }
+.ilt-section-editor {
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--bg);
+}
+.ilt-section-header-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.ilt-section-heading-input { flex: 1; min-width: 180px; }
+.ilt-section-instruction-editor { margin-bottom: 10px; }
+.ilt-add-section-btn { margin-top: 10px; }
+
+.ilt-blocks-list { display: flex; flex-direction: column; gap: 10px; }
+.ilt-add-block-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+.ilt-block {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+}
+.ilt-block-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; background: var(--primary-light); font-size: 0.8rem; font-weight: 700; color: var(--primary-dark);
+}
+.ilt-block-actions { display: flex; gap: 4px; }
+.ilt-block-move-btn, .ilt-block-remove-btn {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer;
+    font-size: 0.78rem; padding: 2px 7px;
+}
+.ilt-block-move-btn:hover, .ilt-block-remove-btn:hover { background: var(--primary-light); }
+.ilt-block-body { padding: 10px; }
+.ilt-block-count-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+.ilt-image-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ilt-image-row .news-edit-input { flex: 1; min-width: 180px; }
+.ilt-upload-btn { cursor: pointer; white-space: nowrap; }
+.ilt-upload-status { font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px; }
+.ilt-image-caption-input { margin-top: 8px; }
+
+.ilt-table-block-body { display: flex; flex-direction: column; gap: 8px; }
+.ilt-table-toolbar { margin-bottom: 2px; }
+.ilt-table-editor-wrap { overflow-x: auto; }
+.ilt-table-editor { border-collapse: collapse; width: 100%; }
+.ilt-table-editor td { border: 1px solid var(--border-strong); padding: 0; min-width: 110px; position: relative; }
+.ilt-table-cell { padding: 6px 8px; min-height: 20px; outline: none; font-size: 0.88rem; padding-right: 22px; }
+.ilt-table-cell:focus { background: var(--primary-light); }
+.ilt-table-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.ilt-merge-btn { background: var(--primary-light); color: var(--primary-dark); font-weight: 700; }
+/* Ô đang được giữ Ctrl/Cmd để chọn ghép */
+.ilt-table-editor td.ilt-cell-selected { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--primary-light); }
+/* Ô đã ghép (colspan/rowspan > 1) */
+.ilt-table-editor td.ilt-cell-merged { background: var(--ldd-dk-warn,#fffbea); }
+.ilt-unmerge-btn {
+    position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; line-height: 16px;
+    padding: 0; border: none; border-radius: 4px; background: rgba(0,0,0,0.08); cursor: pointer; font-size: 11px;
+}
+.ilt-unmerge-btn:hover { background: rgba(0,0,0,0.18); }
+
+.ilt-audio-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ilt-audio-row .news-edit-input { flex: 1; min-width: 220px; }
+.ilt-audio-preview { width: 100%; margin-top: 8px; }
+
+/* ---- Khung hiển thị khi làm bài / xem thử / xem kết quả (mô phỏng đề IELTS thật) ---- */
+.ilt-render-root {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    line-height: 1.95;
+}
+.ilt-render-part { margin-bottom: 28px; }
+.ilt-render-part:last-child { margin-bottom: 0; }
+.ilt-render-part-title {
+    font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em;
+    color: var(--primary-dark); text-transform: uppercase;
+    border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 10px;
+}
+.ilt-render-part-intro { margin-bottom: 12px; color: var(--text); }
+.ilt-render-section { margin-bottom: 18px; }
+.ilt-render-section:last-child { margin-bottom: 0; }
+.ilt-render-section-heading { font-weight: 700; margin: 10px 0 4px; color: var(--text); }
+.ilt-render-section-instruction { font-style: italic; color: var(--text-muted); margin-bottom: 8px; font-size: 0.92rem; }
+
+.ilt-view-paragraph { margin-bottom: 10px; }
+.ilt-view-framed {
+    border: 1.5px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--bg);
+    margin-bottom: 12px;
+}
+
+.ilt-num-badge { display: inline-block; min-width: 16px; font-weight: 800; color: var(--primary-dark); }
+.ilt-blank { display: inline-flex; align-items: center; gap: 2px; margin: 0 2px; }
+.ilt-blank-input {
+    border: none; border-bottom: 1.5px solid var(--text-muted); background: transparent;
+    padding: 1px 4px; min-width: 110px; font-size: 0.95em; font-family: inherit; color: var(--text);
+}
+.ilt-blank-input:focus { border-bottom-color: var(--primary); outline: none; }
+.ilt-blank-input:disabled { color: var(--text-light); }
+.ilt-blank-input.is-correct { border-bottom-color: #2fb56d; color: #2fb56d; }
+.ilt-blank-input.is-wrong { border-bottom-color: #ff5d5d; color: #ff5d5d; }
+.ilt-blank-result { padding: 1px 4px; border-radius: 4px; }
+.ilt-blank-result.ilt-ok { background: var(--success-light); color: var(--success-dark); font-weight: 600; }
+.ilt-blank-result.ilt-wrong { background: var(--ldd-dk-bad,#fee2e2); color: var(--danger-dark); }
+
+.ilt-view-table-wrap { overflow-x: auto; margin: 10px 0; }
+.ilt-view-table { border-collapse: collapse; width: 100%; }
+.ilt-view-table td { border: 1px solid var(--border-strong); padding: 8px 10px; vertical-align: top; }
+
+.ilt-view-image-wrap { margin: 12px 0; text-align: center; }
+.ilt-view-image { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+.ilt-view-image-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+.ilt-view-mcq {
+    display: block; margin-bottom: 14px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+}
+.ilt-mcq-head { display: flex; gap: 2px; font-weight: 600; margin-bottom: 8px; }
+.ilt-mcq-options { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
+.ilt-mcq-option { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; font-size: 0.94rem; }
+.ilt-mcq-option input { margin-top: 3px; }
+.ilt-mcq-option.ilt-ok { color: var(--success-dark); font-weight: 700; }
+.ilt-mcq-option.ilt-wrong { color: var(--danger-dark); text-decoration: line-through; }
+.ilt-mcq-image { max-width: 260px; display: block; margin: 6px 0 8px 22px; border-radius: 8px; }
+
+.ilt-take-audio { position: sticky; top: 4px; z-index: 3; width: 100%; margin-bottom: 12px; }
+.ilt-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; font-weight: 400; }
+
+/* Script thoại (transcript) — chỉ hiện ở màn hình kết quả sau khi nộp bài */
+.ilt-part-transcript {
+    margin-top: 14px; padding: 10px 14px; border: 1px dashed var(--border-strong);
+    border-radius: 10px; background: var(--surface);
+}
+.ilt-part-transcript > summary { cursor: pointer; font-weight: 700; color: var(--primary-dark); }
+.ilt-part-transcript-body { margin-top: 10px; line-height: 1.6; white-space: pre-wrap; }
+.ilt-part-transcript-label { display: block; margin-top: 14px; }
+.ilt-part-transcript-editor { margin-bottom: 4px; }
+
+/* Band điểm quy đổi thang 9.0 IELTS, hiện cùng điểm số ở màn hình kết quả */
+.ilt-band-score { margin-top: 6px; font-size: 1rem; }
+.ilt-band-score b { color: var(--primary-dark); font-size: 1.15rem; }
+
+@media (max-width: 700px) {
+    .ilt-part-editor-header { flex-wrap: wrap; }
+    .ilt-mcq-image { margin-left: 0; max-width: 100%; }
+}
+
+/* ---- Điều hướng PART 1-4 (mỗi Part 1 "trang" riêng khi làm bài thật / xem thử) ---- */
+.ilt-part-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.ilt-part-nav-btn {
+    padding: 8px 18px; border-radius: 999px; border: 1.5px solid var(--border-strong);
+    background: var(--surface); color: var(--text-muted); font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; letter-spacing: 0.02em;
+}
+.ilt-part-nav-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+.ilt-part-nav-btn.active { background: var(--primary); border-color: var(--primary); color: var(--ldd-dk-on-accent,#fff); }
+
+/* ---- Bố cục khi làm bài thật: nội dung bài bên trái + Bảng câu trả lời cố định bên phải ---- */
+.ilt-take-layout { display: flex; align-items: flex-start; gap: 20px; }
+.ilt-take-main { flex: 1; min-width: 0; }
+
+.ilt-answer-sheet {
+    width: 232px; flex-shrink: 0;
+    position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 14px;
+}
+.ilt-answer-sheet-title {
+    font-weight: 800; color: var(--primary-dark); margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.ilt-answer-sheet-close { display: none; border: none; background: none; font-size: 1rem; cursor: pointer; color: var(--text-muted); }
+.ilt-answer-sheet-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+.ilt-answer-sheet-item {
+    border: 1.5px solid var(--border-strong); background: var(--surface); border-radius: 7px;
+    padding: 7px 0; font-weight: 700; font-size: 0.8rem; cursor: pointer; color: var(--text-muted);
+}
+.ilt-answer-sheet-item:hover { border-color: var(--primary); color: var(--primary-dark); }
+.ilt-answer-sheet-item.is-answered { background: var(--success-light); border-color: var(--success); color: var(--success-dark); }
+.ilt-answer-sheet-legend { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; color: var(--text-muted); }
+.ilt-legend-item { display: flex; align-items: center; gap: 6px; }
+.ilt-legend-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; border: 1.5px solid var(--border-strong); }
+.ilt-legend-dot.ilt-legend-answered { background: var(--success-light); border-color: var(--success); }
+.ilt-legend-dot.ilt-legend-unanswered { background: var(--surface); }
+
+.ilt-answer-sheet-toggle {
+    display: none; position: fixed; right: 16px; bottom: 16px; z-index: 500;
+    border: none; border-radius: 999px; padding: 12px 20px; background: var(--primary); color: var(--ldd-dk-on-accent,#fff);
+    font-weight: 700; font-size: 0.88rem; box-shadow: 0 8px 20px rgba(0,0,0,.25); cursor: pointer;
+}
+
+/* Nhấp nháy nhẹ khi bấm từ Bảng câu trả lời để nhảy tới đúng câu hỏi */
+.ilt-jump-flash { animation: iltJumpFlash 1.2s ease; border-radius: 4px; }
+@keyframes iltJumpFlash { 0% { background: var(--ldd-dk-warn,#fff59d); } 100% { background: transparent; } }
+
+/* Bôi đen (highlight) văn bản trong lúc làm bài — bấm lại vào chỗ đã bôi đen để xoá */
+mark.ilt-highlight { background: #fff59d; padding: 0 1px; border-radius: 2px; cursor: pointer; }
+
+@media (max-width: 900px) {
+    .ilt-take-layout { flex-direction: column; }
+    .ilt-answer-sheet {
+        position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto;
+        max-height: 62vh; border-radius: 16px 16px 0 0; z-index: 600;
+        box-shadow: 0 -8px 24px rgba(0,0,0,.25);
+        transform: translateY(105%); transition: transform 0.25s ease;
+    }
+    .ilt-answer-sheet.is-open { transform: translateY(0); }
+    .ilt-answer-sheet-close { display: inline-block; }
+    .ilt-answer-sheet-toggle { display: inline-flex; align-items: center; gap: 6px; }
+}
+
+/* ---- Hộp thoại "sẵn sàng làm bài chưa" ---- */
+.ilt-ready-modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 9999;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.ilt-ready-modal-box {
+    background: var(--ldd-dk-surface,#fff); border-radius: 18px; padding: 28px 26px; max-width: 460px; width: 100%;
+    box-shadow: 0 16px 48px rgba(0,0,0,.35);
+}
+.ilt-ready-modal-box h3 { margin: 0 0 10px; color: var(--primary-dark); }
+.ilt-ready-modal-box p { margin: 0 0 14px; color: var(--text); font-size: 0.92rem; line-height: 1.6; }
+.ilt-ready-modal-rules { margin: 0 0 20px; padding-left: 20px; font-size: 0.86rem; line-height: 1.65; color: var(--text-muted); }
+.ilt-ready-modal-rules li { margin-bottom: 6px; }
+.ilt-ready-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ===================================================================
+   ===== IELTS READING TEST (tab "Kiểm tra" > "📖 IELTS Reading Test") =====
+   =================================================================== */
+
+/* ---- Khung soạn bài (giảng viên) ---- */
+.irt-summary-bar {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 10px 0 16px;
+}
+.irt-summary-bar .irt-count-ok { color: var(--success-dark); font-weight: 700; }
+.irt-summary-bar .irt-count-warn { color: var(--ldd-dk-warn-ink,#92400e); }
+
+.irt-part-editor {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    background: var(--surface);
+}
+.irt-part-editor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.irt-part-editor-header h4 { margin: 0; font-size: 1.05rem; color: var(--primary-dark); letter-spacing: 0.03em; }
+.irt-part-count-badge {
+    font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: var(--border); color: var(--text-muted); white-space: nowrap;
+}
+.irt-part-count-badge.irt-count-ok { background: var(--success-light); color: var(--success-dark); }
+.irt-part-count-badge.irt-count-warn { background: var(--warning-light); color: var(--ldd-dk-warn-ink,#92400e); }
+.irt-part-intro-editor { margin-bottom: 10px; }
+
+.irt-sections-list { display: flex; flex-direction: column; gap: 14px; }
+.irt-section-editor {
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--bg);
+}
+.irt-section-header-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.irt-section-heading-input { flex: 1; min-width: 180px; }
+.irt-section-instruction-editor { margin-bottom: 10px; }
+.irt-add-section-btn { margin-top: 10px; }
+
+.irt-blocks-list { display: flex; flex-direction: column; gap: 10px; }
+.irt-add-block-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+.irt-block {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+}
+.irt-block-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; background: var(--primary-light); font-size: 0.8rem; font-weight: 700; color: var(--primary-dark);
+}
+.irt-block-actions { display: flex; gap: 4px; }
+.irt-block-move-btn, .irt-block-remove-btn {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer;
+    font-size: 0.78rem; padding: 2px 7px;
+}
+.irt-block-move-btn:hover, .irt-block-remove-btn:hover { background: var(--primary-light); }
+.irt-block-body { padding: 10px; }
+.irt-block-count-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+.irt-image-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.irt-image-row .news-edit-input { flex: 1; min-width: 180px; }
+.irt-upload-btn { cursor: pointer; white-space: nowrap; }
+.irt-upload-status { font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 4px; }
+.irt-image-caption-input { margin-top: 8px; }
+
+.irt-table-block-body { display: flex; flex-direction: column; gap: 8px; }
+.irt-table-toolbar { margin-bottom: 2px; }
+.irt-table-editor-wrap { overflow-x: auto; }
+.irt-table-editor { border-collapse: collapse; width: 100%; }
+.irt-table-editor td { border: 1px solid var(--border-strong); padding: 0; min-width: 110px; position: relative; }
+.irt-table-cell { padding: 6px 8px; min-height: 20px; outline: none; font-size: 0.88rem; padding-right: 22px; }
+.irt-table-cell:focus { background: var(--primary-light); }
+.irt-table-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.irt-merge-btn { background: var(--primary-light); color: var(--primary-dark); font-weight: 700; }
+/* Ô đang được giữ Ctrl/Cmd để chọn ghép */
+.irt-table-editor td.irt-cell-selected { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--primary-light); }
+/* Ô đã ghép (colspan/rowspan > 1) */
+.irt-table-editor td.irt-cell-merged { background: var(--ldd-dk-warn,#fffbea); }
+.irt-unmerge-btn {
+    position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; line-height: 16px;
+    padding: 0; border: none; border-radius: 4px; background: rgba(0,0,0,0.08); cursor: pointer; font-size: 11px;
+}
+.irt-unmerge-btn:hover { background: rgba(0,0,0,0.18); }
+
+
+/* ---- Khung hiển thị khi làm bài / xem thử / xem kết quả (mô phỏng đề IELTS thật) ---- */
+.irt-render-root {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    line-height: 1.95;
+}
+.irt-render-part { margin-bottom: 28px; }
+.irt-render-part:last-child { margin-bottom: 0; }
+.irt-render-part-title {
+    font-weight: 800; font-size: 1.05rem; letter-spacing: 0.04em;
+    color: var(--primary-dark); text-transform: uppercase;
+    border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 10px;
+}
+.irt-render-part-intro { margin-bottom: 12px; color: var(--text); }
+.irt-render-section { margin-bottom: 18px; }
+.irt-render-section:last-child { margin-bottom: 0; }
+.irt-render-section-heading { font-weight: 700; margin: 10px 0 4px; color: var(--text); }
+.irt-render-section-instruction { font-style: italic; color: var(--text-muted); margin-bottom: 8px; font-size: 0.92rem; }
+
+.irt-view-paragraph { margin-bottom: 10px; }
+.irt-view-framed {
+    border: 1.5px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--bg);
+    margin-bottom: 12px;
+}
+
+.irt-num-badge { display: inline-block; min-width: 16px; font-weight: 800; color: var(--primary-dark); }
+.irt-blank { display: inline-flex; align-items: center; gap: 2px; margin: 0 2px; }
+.irt-blank-input {
+    border: none; border-bottom: 1.5px solid var(--text-muted); background: transparent;
+    padding: 1px 4px; min-width: 110px; font-size: 0.95em; font-family: inherit; color: var(--text);
+}
+.irt-blank-input:focus { border-bottom-color: var(--primary); outline: none; }
+.irt-blank-input:disabled { color: var(--text-light); }
+.irt-blank-input.is-correct { border-bottom-color: #2fb56d; color: #2fb56d; }
+.irt-blank-input.is-wrong { border-bottom-color: #ff5d5d; color: #ff5d5d; }
+.irt-blank-result { padding: 1px 4px; border-radius: 4px; }
+.irt-blank-result.irt-ok { background: var(--success-light); color: var(--success-dark); font-weight: 600; }
+.irt-blank-result.irt-wrong { background: var(--ldd-dk-bad,#fee2e2); color: var(--danger-dark); }
+
+.irt-view-table-wrap { overflow-x: auto; margin: 10px 0; }
+.irt-view-table { border-collapse: collapse; width: 100%; }
+.irt-view-table td { border: 1px solid var(--border-strong); padding: 8px 10px; vertical-align: top; }
+
+.irt-view-image-wrap { margin: 12px 0; text-align: center; }
+.irt-view-image { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+.irt-view-image-caption { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+.irt-view-mcq {
+    display: block; margin-bottom: 14px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+}
+.irt-mcq-head { display: flex; gap: 2px; font-weight: 600; margin-bottom: 8px; }
+.irt-mcq-options { display: flex; flex-direction: column; gap: 6px; padding-left: 22px; }
+.irt-mcq-option { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; font-size: 0.94rem; }
+.irt-mcq-option input { margin-top: 3px; }
+.irt-mcq-option.irt-ok { color: var(--success-dark); font-weight: 700; }
+.irt-mcq-option.irt-wrong { color: var(--danger-dark); text-decoration: line-through; }
+.irt-mcq-image { max-width: 260px; display: block; margin: 6px 0 8px 22px; border-radius: 8px; }
+
+/* ---- Trắc nghiệm NHIỀU đáp án (ô vuông ✔️) — "Choose TWO/THREE letters" ---- */
+.irt-mcq-multi-badges { display: inline-flex; align-items: center; }
+.irt-mcq-multi-num { display: inline-block; }
+.irt-mcq-multi-hint { font-style: italic; color: var(--text-muted); font-size: 0.85rem; margin: -4px 0 8px; }
+/* Checkbox mặc định của trình duyệt vốn đã là ô vuông (khác ô tròn của trắc nghiệm 1 đáp án) — chỉ chỉnh cỡ cho dễ bấm trên di động. */
+.irt-view-mcq-multi .irt-mcq-option input[type="checkbox"] { width: 16px; height: 16px; flex-shrink: 0; }
+
+.irt-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; font-weight: 400; }
+
+
+/* Band điểm quy đổi thang 9.0 IELTS, hiện cùng điểm số ở màn hình kết quả */
+.irt-band-score { margin-top: 6px; font-size: 1rem; }
+.irt-band-score b { color: var(--primary-dark); font-size: 1.15rem; }
+
+@media (max-width: 700px) {
+    .irt-part-editor-header { flex-wrap: wrap; }
+    .irt-mcq-image { margin-left: 0; max-width: 100%; }
+}
+
+/* ---- Điều hướng PASSAGE 1-3 (mỗi Passage 1 "trang" riêng khi làm bài thật / xem thử) ---- */
+.irt-part-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.irt-part-nav-btn {
+    padding: 8px 18px; border-radius: 999px; border: 1.5px solid var(--border-strong);
+    background: var(--surface); color: var(--text-muted); font-weight: 700; font-size: 0.88rem;
+    cursor: pointer; letter-spacing: 0.02em;
+}
+.irt-part-nav-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+.irt-part-nav-btn.active { background: var(--primary); border-color: var(--primary); color: var(--ldd-dk-on-accent,#fff); }
+
+/* ---- Bố cục khi làm bài thật: nội dung bài bên trái + Bảng câu trả lời cố định bên phải ---- */
+.irt-take-layout { display: flex; align-items: flex-start; gap: 20px; }
+.irt-take-main { flex: 1; min-width: 0; }
+
+.irt-answer-sheet {
+    width: 232px; flex-shrink: 0;
+    position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 14px;
+}
+.irt-answer-sheet-title {
+    font-weight: 800; color: var(--primary-dark); margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.irt-answer-sheet-title-text { display: flex; align-items: center; gap: 7px; }
+.irt-answer-sheet-close { display: none; border: none; background: none; font-size: 1rem; cursor: pointer; color: var(--text-muted); }
+
+/* ---- [MỚI] Nút bật/tắt "chế độ tập trung" (focus mode) — nằm ngay trong
+   tiêu đề Bảng câu trả lời, cạnh nút Nộp bài (nằm chung .irt-answer-sheet) ---- */
+.irt-focus-toggle-btn {
+    border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text-muted);
+    border-radius: 7px; width: 26px; height: 26px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; line-height: 1; cursor: pointer;
+}
+.irt-focus-toggle-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+.irt-focus-toggle-btn.is-active { background: var(--primary); border-color: var(--primary); color: var(--ldd-dk-on-accent,#fff); }
+
+/* Đồng hồ đếm giờ được gộp vào trong Bảng câu trả lời (thay vì neo fixed trên
+   header như trước) — dùng lại class .ctest-take-timer (đổi màu khi sắp hết giờ...)
+   nhưng ghi đè phần định vị "fixed" vì giờ nó nằm cố định bên trong sidebar rồi. */
+#irt-take-timer.irt-take-timer-inline {
+    position: static; top: auto; right: auto; z-index: auto;
+    display: inline-block; width: 100%; text-align: center;
+    margin: 0 0 10px; box-shadow: none;
+}
+.irt-answer-sheet-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+.irt-answer-sheet-item {
+    border: 1.5px solid var(--border-strong); background: var(--surface); border-radius: 7px;
+    padding: 7px 0; font-weight: 700; font-size: 0.8rem; cursor: pointer; color: var(--text-muted);
+}
+.irt-answer-sheet-item:hover { border-color: var(--primary); color: var(--primary-dark); }
+.irt-answer-sheet-item.is-answered { background: var(--success-light); border-color: var(--success); color: var(--success-dark); }
+.irt-answer-sheet-legend { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; color: var(--text-muted); }
+.irt-legend-item { display: flex; align-items: center; gap: 6px; }
+.irt-legend-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; border: 1.5px solid var(--border-strong); }
+.irt-legend-dot.irt-legend-answered { background: var(--success-light); border-color: var(--success); }
+.irt-legend-dot.irt-legend-unanswered { background: var(--surface); }
+
+.irt-answer-sheet-toggle {
+    display: none; position: fixed; right: 16px; bottom: 16px; z-index: 500;
+    border: none; border-radius: 999px; padding: 12px 20px; background: var(--primary); color: var(--ldd-dk-on-accent,#fff);
+    font-weight: 700; font-size: 0.88rem; box-shadow: 0 8px 20px rgba(0,0,0,.25); cursor: pointer;
+}
+/* [FIX] O che do tap trung (focus mode), .irt-take-layout phong to z-index:3000
+   phu kin man hinh -> nut nay (z-index:500 cu) bi de khuat phia duoi, khien hoc
+   vien KHONG MO duoc Bang cau tra loi / KHONG THAY duoc nut Nop bai. Nang rieng
+   z-index cua nut nay len tren layout do, va ne vung an toan (home indicator) tren
+   iPhone bang env(safe-area-inset-bottom). */
+#irt-take-view.irt-focus-active .irt-answer-sheet-toggle {
+    z-index: 3500;
+    bottom: max(16px, env(safe-area-inset-bottom, 16px));
+}
+/* An nut bam mo di trong luc Bang cau tra loi dang mo san (tranh de len nut Nop bai ben trong). */
+.irt-answer-sheet-toggle.is-hidden { display: none !important; }
+
+/* [MỚI] Nút "Nộp bài" giờ nằm chung trong .irt-answer-sheet (thay vì tách riêng
+   bên khối nội dung bài đọc) — dùng lại .ctest-submit-btn (width:100%...), chỉ
+   thêm khoảng cách với phần trên (legend). */
+.irt-answer-sheet-submit-btn { margin-top: 14px; flex-shrink: 0; }
+
+/* Nhấp nháy nhẹ khi bấm từ Bảng câu trả lời để nhảy tới đúng câu hỏi */
+.irt-jump-flash { animation: irtJumpFlash 1.2s ease; border-radius: 4px; }
+@keyframes irtJumpFlash { 0% { background: var(--ldd-dk-warn,#fff59d); } 100% { background: transparent; } }
+
+/* Bôi đen (highlight) văn bản trong lúc làm bài đọc — bấm lại vào chỗ đã bôi đen để xoá.
+   Được lưu xuống CSDL cho tới khi nộp bài, không mất khi tải lại trang. */
+mark.irt-highlight { background: #fff59d; padding: 0 1px; border-radius: 2px; cursor: pointer; }
+
+
+@media (max-width: 900px) {
+    .irt-take-layout { flex-direction: column; }
+    .irt-answer-sheet {
+        position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto;
+        max-height: 62vh; border-radius: 16px 16px 0 0; z-index: 600;
+        box-shadow: 0 -8px 24px rgba(0,0,0,.25);
+        transform: translateY(105%); transition: transform 0.25s ease;
+    }
+    .irt-answer-sheet.is-open { transform: translateY(0); }
+    .irt-answer-sheet-close { display: inline-block; }
+    .irt-answer-sheet-toggle { display: inline-flex; align-items: center; gap: 6px; }
+}
+
+/* =====================================================================
+   [MỚI] CHẾ ĐỘ TẬP TRUNG (FOCUS MODE) khi làm bài đọc IELTS thật
+   Mặc định BẬT ngay khi vào làm bài (gắn class "irt-focus-active" lên
+   #irt-take-view bằng JS — hàm iltSetFocusMode). Khi bật: ẩn phần khung
+   ứng dụng (header "← Quay lại" + tiêu đề bài) và .irt-take-layout (gồm
+   irt-render-root bên trong .irt-take-main + .irt-answer-sheet) được
+   phóng to chiếm trọn 100% chiều rộng/chiều cao màn hình, đè lên trên mọi
+   thứ khác. Học viên bấm nút ⛶ trong Bảng câu trả lời để thoát ra lại
+   giao diện bình thường bất cứ lúc nào.
+   ===================================================================== */
+#irt-take-view.irt-focus-active .ctest-take-header { display: none; }
+#irt-take-view.irt-focus-active .irt-take-layout {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh; /* [FIX] dvh chinh xac hon 100vh tren di dong (tru thanh dia chi trinh
+                        duyet an/hien khi cuon), giup giao dien nam von ven dung trong 100%
+                        chieu cao man hinh that thay vi bi tran/hut mot khoang. */
+    max-width: 100vw;
+    margin: 0;
+    background: var(--bg);
+    padding: 12px 14px;
+    box-sizing: border-box;
+    align-items: stretch; /* thêm dòng này */
+}
+/* [MỚI] .irt-take-main không tự cuộn nữa (bỏ overflow-y:auto) — nó chỉ còn là
+   1 khung flex-column co giãn vừa đúng phần còn lại của màn hình. Thanh cuộn
+   thật sự giờ nằm ở TỪNG CỘT bên trong (.irt-render-passage-col và
+   .irt-render-questions-col — xem khối "Bố cục Passage / Câu hỏi" bên dưới),
+   mỗi cột tự cuộn riêng, độc lập với nhau.
+   Dưới tablet (điện thoại): 2 cột đó xếp thành đúng "2 khung trên/dưới", mỗi
+   khung có thanh cuộn của chính nó, tất cả gói gọn trong 100dvh — không cuộn
+   cả trang nữa. */
+#irt-take-view.irt-focus-active .irt-take-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+#irt-take-view.irt-focus-active #irt-violation-banner,
+#irt-take-view.irt-focus-active .irt-part-nav {
+    flex-shrink: 0;
+}
+#irt-take-view.irt-focus-active #irt-take-body,
+#irt-take-view.irt-focus-active .irt-render-root,
+#irt-take-view.irt-focus-active .irt-render-part {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+#irt-take-view.irt-focus-active .irt-render-split {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+/* Dưới tablet (điện thoại, <768px): khung passage ở TRÊN (~40% chiều cao) +
+   khung câu hỏi ở DƯỚI (~60%, phần còn lại) — mỗi khung cuộn riêng bằng
+   overflow-y:auto của chính nó, có viền phân cách rõ ràng giữa 2 khung. */
+#irt-take-view.irt-focus-active .irt-render-passage-col {
+    flex: 0 1 40%;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-bottom: 2px solid var(--border-strong);
+    padding-bottom: 14px;
+    margin-bottom: 12px;
+}
+#irt-take-view.irt-focus-active .irt-render-questions-col {
+    flex: 1 1 60%;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 56px; /* chừa chỗ cho nút nổi "📝 Đáp án" ở góc dưới, khỏi che câu cuối */
+}
+/* Từ tablet trở lên (>=768px): quay lại bố cục trái (passage) / phải (câu hỏi)
+   như .irt-render-split gốc, nhưng đổi từ "sticky + cuộn cả .irt-take-main"
+   sang mỗi cột tự cuộn trong đúng chiều cao cố định (khớp với .irt-take-main
+   không còn cuộn nữa ở trên) — dùng viền dọc để phân tách 2 khung thay cho
+   viền ngang lúc xếp chồng trên di động. */
+@media (min-width: 768px) {
+    #irt-take-view.irt-focus-active .irt-render-split { align-items: stretch; }
+    #irt-take-view.irt-focus-active .irt-render-passage-col,
+    #irt-take-view.irt-focus-active .irt-render-questions-col {
+        flex: 1 1 50%;
+        position: static;
+        max-height: none;
+    }
+    #irt-take-view.irt-focus-active .irt-render-passage-col {
+        border-bottom: none;
+        border-right: 2px solid var(--border-strong);
+        padding-bottom: 0;
+        padding-right: 18px;
+        margin-bottom: 0;
+    }
+}
+/* Từ tablet trở lên: sidebar Bảng câu trả lời cũng cao trọn 100% (thay vì
+   sticky/max-height như chế độ bình thường) để "gộp lại" với nội dung bài
+   đọc thành một khối duy nhất chiếm hết màn hình. Dưới tablet vẫn giữ
+   nguyên kiểu "bottom sheet" trượt lên (đã có sẵn ở @media 900px phía trên)
+   để không phá vỡ thao tác chạm quen thuộc trên điện thoại. Từ mốc này trở
+   lên nút "📝 Đáp án" nổi cũng không cần thiết nữa (sidebar luôn hiện sẵn)
+   nên không cần chừa padding-bottom cho .irt-render-questions-col.
+   */
+@media (min-width: 901px) {
+    #irt-take-view.irt-focus-active .irt-answer-sheet {
+        position: static;
+        top: auto;
+        height: 100%;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+    }
+    #irt-take-view.irt-focus-active .irt-answer-sheet-grid { overflow-y: auto; }
+    #irt-take-view.irt-focus-active .irt-render-questions-col { padding-bottom: 0; }
+}
+/* Khoá cuộn nền trang khi đang ở chế độ tập trung để tránh 2 thanh cuộn chồng nhau. */
+body.irt-focus-body-lock { overflow: hidden; }
+
+/* ---- Hộp thoại "sẵn sàng làm bài chưa" ---- */
+.irt-ready-modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,.6); z-index: 9999;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.irt-ready-modal-box {
+    background: var(--ldd-dk-surface,#fff); border-radius: 18px; padding: 28px 26px; max-width: 460px; width: 100%;
+    box-shadow: 0 16px 48px rgba(0,0,0,.35);
+}
+.irt-ready-modal-box h3 { margin: 0 0 10px; color: var(--primary-dark); }
+.irt-ready-modal-box p { margin: 0 0 14px; color: var(--text); font-size: 0.92rem; line-height: 1.6; }
+.irt-ready-modal-rules { margin: 0 0 20px; padding-left: 20px; font-size: 0.86rem; line-height: 1.65; color: var(--text-muted); }
+.irt-ready-modal-rules li { margin-bottom: 6px; }
+.irt-ready-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ---- Đoạn văn đọc (passage) — hiện phía trên các câu hỏi của mỗi Passage ---- */
+.irt-render-passage {
+    margin-bottom: 18px; padding: 14px 16px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+}
+.irt-render-passage-image { max-width: 100%; border-radius: 8px; margin-bottom: 10px; display: block; }
+.irt-render-passage-text { line-height: 1.85; color: var(--text); }
+
+/* [MỚI] .irt-render-part giờ được JS bật/tắt bằng display:flex (thay vì
+   block trước đây) để dùng chung được với bố cục 2 khung cuộn riêng ở chế độ
+   tập trung (focus mode) bên dưới — vẫn xếp dọc y hệt như block cũ (tiêu đề
+   trên, nội dung dưới), không đổi gì về mặt hiển thị ở các chế độ khác. */
+.irt-render-part { display: flex; flex-direction: column; }
+.irt-render-part-title { flex-shrink: 0; }
+
+/* ---- Bố cục Passage / Câu hỏi khi làm bài (mô phỏng màn hình thi IELTS thật) ----
+   - Từ tablet trở lên (>=768px): chia đôi trái/phải — passage bên trái (cuộn riêng,
+     dính lại khi cuộn trang) và câu hỏi bên phải, để học viên vừa đọc vừa trả lời
+     mà không mất chỗ đang đọc.
+   - Dưới tablet (điện thoại, <768px): xếp trên/dưới — passage ở trên, câu hỏi ở dưới,
+     cuộn tự nhiên theo trang như bình thường. */
+.irt-render-split { display: flex; flex-direction: column; gap: 18px; }
+.irt-render-passage-col { min-width: 0; }
+.irt-render-questions-col { min-width: 0; }
+
+@media (min-width: 768px) {
+    .irt-render-split { flex-direction: row; align-items: flex-start; gap: 24px; }
+    .irt-render-passage-col,
+    .irt-render-questions-col { flex: 1 1 50%; }
+    .irt-render-passage-col {
+        position: sticky; top: 12px;
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+    }
+    .irt-render-passage-col .irt-render-passage { margin-bottom: 0; }
+}
+
+/* ---- Khung soạn đoạn văn (passage) trong trình soạn bài ---- */
+.irt-passage-editor-wrap { margin-bottom: 14px; }
+.irt-passage-editor-wrap > label { display: block; margin-bottom: 6px; }
+.irt-passage-image-field { margin-top: 10px; }
+
+/* ---- Khối: Nối / Ghép (Matching) — dùng cho Matching Heading/Feature/
+   Information/Ending. Có 1 "ngân hàng đáp án" dùng chung + danh sách câu hỏi,
+   mỗi câu chọn 1 mục trong ngân hàng qua dropdown. ---- */
+.irt-matching-bank-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 14px; }
+.irt-matching-bank-row { display: flex; gap: 8px; align-items: center; }
+.irt-matching-bank-key { width: 56px; flex-shrink: 0; text-align: center; font-weight: 700; }
+.irt-matching-bank-text { flex: 1; }
+.irt-matching-questions-list { display: flex; flex-direction: column; gap: 8px; }
+.irt-matching-question-row { display: flex; gap: 8px; align-items: center; }
+.irt-matching-question-prompt { flex: 1; }
+.irt-matching-question-correct { width: 90px; flex-shrink: 0; }
+.irt-matching-add-row-bar { display: flex; gap: 10px; margin-top: 8px; }
+
+.irt-view-matching { margin-bottom: 16px; }
+.irt-view-matching-bank {
+    border: 1px dashed var(--border-strong); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 12px; background: var(--surface);
+}
+.irt-view-matching-bank-title { font-weight: 700; margin-bottom: 6px; color: var(--primary-dark); }
+.irt-view-matching-bank-item { margin-bottom: 3px; font-size: 0.92rem; }
+.irt-view-matching-bank-item b { margin-right: 6px; }
+.irt-view-matching-question {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+}
+.irt-view-matching-question select {
+    padding: 4px 8px; border: 1.5px solid var(--border-strong); border-radius: 6px;
+    font-family: inherit; font-size: 0.9rem; background: var(--surface);
+}
+.irt-view-matching-question select.is-correct { border-color: #2fb56d; color: #2fb56d; }
+.irt-view-matching-question select.is-wrong { border-color: #ff5d5d; color: #ff5d5d; }
+.irt-view-matching-answer-key { font-size: 0.85rem; color: var(--success-dark); font-weight: 700; }
+
+/* ---- Nút điền nhanh True/False/Not Given trong khối trắc nghiệm ---- */
+.irt-mcq-preset-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+
+
+/* ===================================================================
+   ===== LUYỆN NGHE — GIAI ĐOẠN 1 — NGHE LV1 (tab "Luyện kỹ năng" > "Nghe") =====
+   =================================================================== */
+.ln-quiz-card { max-width: 560px; margin: 0 auto; background: var(--surface-2,#f7f7f9); border-radius: 18px; padding: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+
+.ln-play-row { display: flex; justify-content: center; margin-bottom: 14px; }
+
+.ln-answer-input { display: block; width: 100%; max-width: 320px; margin: 14px auto 0; padding: 10px 14px; border: 2px solid var(--border,#e2e2e6); border-radius: 10px; font-size: 16px; text-align: center; font-family: inherit; }
+.ln-answer-input:focus { outline: none; border-color: var(--accent,#6d5bff); }
+.ln-answer-input.is-wrong { border-color: #ff5d5d; animation: thcsShakeInput .35s; }
+.ln-answer-input:disabled { opacity: .7; }
+
+.ln-chip-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+.ln-chip { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border,#e2e2e6); background: var(--surface,#fff); cursor: pointer; font-size: 14.5px; font-weight: 600; transition: .15s; }
+.ln-chip:hover { border-color: var(--accent,#6d5bff); }
+.ln-chip.is-picked { opacity: .35; cursor: default; pointer-events: none; }
+
+.ln-answer-slots { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 6px; }
+.ln-slot { min-width: 64px; padding: 9px 12px; border-radius: 10px; border: 2px dashed var(--border,#e2e2e6); text-align: center; font-size: 14px; opacity: .6; }
+.ln-slot.is-filled { border-style: solid; border-color: var(--accent,#6d5bff); opacity: 1; font-weight: 700; color: var(--accent,var(--ldd-dk-accent-ink,#6d5bff)); }
+
+.ln-display-box { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; background: var(--surface,#fff); border: 1px solid var(--border,#e2e2e6); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+.ln-display-chip { padding: 6px 12px; border-radius: 8px; background: var(--surface-2,#f7f7f9); font-size: 13.5px; font-weight: 600; }
+.ln-ask-line { text-align: center; font-size: 15px; margin-bottom: 6px; }
+
+.ln-tick-list { display: flex; flex-direction: column; gap: 8px; max-width: 360px; margin: 0 auto; }
+.ln-tick-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border,#e2e2e6); border-radius: 10px; background: var(--surface,#fff); cursor: pointer; font-size: 14.5px; text-align: left; width: 100%; font-family: inherit; }
+.ln-tick-box { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--border,#c9c9d6); flex: 0 0 auto; position: relative; }
+.ln-tick-item.is-ticked { border-color: var(--accent,#6d5bff); background: var(--surface-2,#f7f7f9); }
+.ln-tick-item.is-ticked .ln-tick-box { background: var(--accent,#6d5bff); border-color: var(--accent,#6d5bff); }
+.ln-tick-item.is-ticked .ln-tick-box::after { content: "✓"; position: absolute; inset: 0; color: #fff; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+
+/* [MỚI] Dòng gợi ý (nghĩa tiếng Việt + phiên âm IPA) bên dưới ô nhập đáp án ở các câu nghe điền từ */
+.ln-hint { text-align: center; font-size: 13.5px; opacity: .7; margin: 10px 0 0; }
+/* [MỚI] Chú thích nghĩa tiếng Việt kế bên 1 từ tiếng Anh đang hiển thị (chip / danh sách tick) */
+.ln-word-vi { font-weight: 400; opacity: .6; font-size: 12.5px; }
+
+.ln-result-box { max-width: 480px; margin: 24px auto; text-align: center; background: var(--surface-2,#f7f7f9); border-radius: 18px; padding: 28px 22px; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+.ln-result-emoji { font-size: 44px; margin-bottom: 10px; }
+
+/* ===================================================================
+   ===== NGHE LV2 (nghe hiểu 1 câu — ngân hàng câu do giảng viên soạn) =====
+   =================================================================== */
+
+/* ----- Khung soạn câu hỏi (giảng viên) ----- */
+.ln2-admin-box {
+    max-width: 620px;
+    margin: 0 auto 20px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+}
+.ln2-admin-type-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.ln2-type-tab {
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ln2-type-tab.active { border-color: var(--primary); color: var(--primary-dark); background: var(--primary-light); }
+.ln2-admin-type-tabs.is-locked { opacity: .55; pointer-events: none; }
+
+.ln2-admin-form { display: flex; flex-direction: column; gap: 12px; }
+.ln2-field { display: flex; flex-direction: column; gap: 5px; }
+.ln2-field label { font-size: 0.78rem; font-weight: 700; color: var(--primary-dark); }
+.ln2-field .news-edit-input { width: 100%; }
+
+.ln2-mc-edit-options { display: flex; flex-direction: column; gap: 8px; }
+.ln2-mc-remove-btn {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ln2-mc-remove-btn:hover { border-color: var(--danger); background: var(--danger); color: var(--ldd-dk-on-accent,#fff); }
+.ln2-mc-add-btn {
+    margin-top: 10px;
+    align-self: flex-start;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    cursor: pointer;
+}
+.ln2-mc-add-btn:hover { filter: brightness(0.97); }
+.ln2-mc-question {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    margin: 4px 0 14px;
+}
+
+.ln2-admin-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+}
+.ln2-admin-status { font-size: 0.8rem; color: var(--success-dark); flex: 1; min-width: 120px; }
+.ln2-admin-status.is-error { color: var(--danger-dark); }
+
+/* ----- Danh sách câu hỏi đã soạn (giảng viên) ----- */
+.ln2-item-list { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.ln2-item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.ln2-item-type-badge {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border-radius: 999px;
+    padding: 4px 10px;
+    white-space: nowrap;
+}
+.ln2-item-audio-badge {
+    flex: 0 0 auto;
+    font-size: 0.8rem;
+}
+.ln2-item-preview {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.85rem;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ln2-item-actions { flex: 0 0 auto; display: flex; gap: 6px; }
+.ln2-item-edit-btn, .ln2-item-delete-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ln2-item-edit-btn:hover { border-color: var(--primary); }
+.ln2-item-delete-btn:hover { border-color: var(--danger); background: var(--danger); filter: none; }
+.ln2-item-delete-btn:hover { color: #fff; }
+
+/* ----- Câu hỏi trắc nghiệm (học viên làm bài) ----- */
+.ln2-mc-grid { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 0 auto; }
+.ln2-mc-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    text-align: left;
+    transition: .15s;
+}
+.ln2-mc-option:hover { border-color: var(--primary); }
+.ln2-mc-letter {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+.ln2-mc-text { flex: 1; }
+.ln2-mc-option.is-disabled { cursor: default; pointer-events: none; }
+.ln2-mc-option.is-correct { border-color: var(--success); background: var(--success-light); }
+.ln2-mc-option.is-correct .ln2-mc-letter { background: var(--success); border-color: var(--success); color: var(--ldd-dk-on-accent,#fff); }
+.ln2-mc-option.is-wrong { border-color: var(--danger); background: var(--ldd-dk-bad,#fee2e2); }
+.ln2-mc-option.is-wrong .ln2-mc-letter { background: var(--danger); border-color: var(--danger); color: var(--ldd-dk-on-accent,#fff); }
+.ln2-mc-option.is-selected-draft { border-color: var(--primary); background: var(--primary-light); }
+/* ===================================================================
+   ===== NGHE LV3 (nghe hiểu 1 đoạn hội thoại — nhiều dạng câu hỏi/đoạn) =====
+   =================================================================== */
+
+/* ----- Khung soạn từng câu hỏi con trong 1 đoạn hội thoại (giảng viên) ----- */
+.ln3-subq-list { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+.ln3-subq-card {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.ln3-subq-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ln3-subq-num { font-size: 0.78rem; font-weight: 700; color: var(--primary-dark); flex: 0 0 auto; }
+.ln3-subq-type-select {
+    flex: 1;
+    min-width: 140px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+}
+.ln3-subq-remove-btn {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.ln3-subq-remove-btn:hover { border-color: var(--danger); background: var(--danger); color: var(--ldd-dk-on-accent,#fff); }
+.ln3-subq-prompt {
+    width: 100%;
+    min-height: 44px;
+    resize: vertical;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-family: inherit;
+    font-size: 0.85rem;
+}
+.ln3-subq-answer-hint { font-size: 0.72rem; color: var(--text-muted); }
+
+/* ----- Danh sách đoạn hội thoại đã soạn (giảng viên) ----- */
+.ln3-item-subcount-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    border-radius: 999px;
+    padding: 2px 9px;
+    flex: 0 0 auto;
+}
+
+/* ----- Làm bài (học viên) ----- */
+.ln3-dialogue-title { font-size: 0.95rem; font-weight: 700; color: var(--text); text-align: center; margin: 0 0 10px; }
+.ln3-take-subq { border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 14px; }
+.ln3-take-subq:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+.ln3-take-subq-prompt { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+.ln3-take-subq-prompt .ln3-take-subq-num { color: var(--primary-dark); margin-right: 6px; }
+.ln3-take-essay-input {
+    width: 100%;
+    min-height: 70px;
+    resize: vertical;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-family: inherit;
+    font-size: 0.88rem;
+}
+.ln3-take-essay-input.is-wrong { border-color: var(--danger); }
+.ln3-take-feedback-line { font-size: 0.82rem; margin-top: 8px; padding: 6px 10px; border-radius: 8px; }
+.ln3-take-feedback-line.is-correct { color: var(--success-dark); background: var(--success-light); }
+.ln3-take-feedback-line.is-wrong { color: var(--danger-dark); background: var(--ldd-dk-bad,#fee2e2); }
+

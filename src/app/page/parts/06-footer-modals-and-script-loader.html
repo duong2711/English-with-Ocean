@@ -1,0 +1,212 @@
+    <!-- ===== FOOTER ===== -->
+    <footer id="site-footer">
+        <p class="footer-copy">© 2026 LDD English · Web tự học</p>
+        <button type="button" class="footer-link footer-about-btn" id="about-me-open-btn">About me</button>
+    </footer>
+
+    <div id="about-gallery-lightbox" class="about-gallery-lightbox" aria-hidden="true">
+        <div class="about-gallery-lightbox-backdrop" data-gallery-close></div>
+        <div class="about-gallery-lightbox-dialog" role="dialog" aria-modal="true" aria-label="Ảnh giới thiệu phóng to">
+            <button type="button" class="about-gallery-lightbox-close" id="about-gallery-lightbox-close" aria-label="Đóng ảnh">✕</button>
+            <button type="button" class="about-gallery-lightbox-nav prev" id="about-gallery-prev" aria-label="Ảnh trước">‹</button>
+            <img id="about-gallery-lightbox-image" src="" alt="">
+            <button type="button" class="about-gallery-lightbox-nav next" id="about-gallery-next" aria-label="Ảnh tiếp theo">›</button>
+        </div>
+    </div>
+
+        <!-- ===== POPUP TRA NHANH 1 TỪ (hiện khi học viên chạm vào từ lúc luyện dịch) ===== -->
+    <div id="word-lookup-popup" class="word-lookup-popup" style="display:none;">
+        <div class="word-lookup-inner">
+            <button type="button" id="word-lookup-close" class="word-lookup-close" aria-label="Đóng">✕</button>
+            <div class="word-lookup-header-row">
+                <div class="word-lookup-word" id="word-lookup-word"></div>
+                <button type="button" id="word-lookup-speak-btn" class="word-lookup-speak-btn" aria-label="Nghe phát âm" title="Nghe phát âm">🔊</button>
+            </div>
+            <div class="word-lookup-phonetic" id="word-lookup-phonetic"></div>
+            <div class="word-lookup-body" id="word-lookup-body"></div>
+            <!-- [SỬA] Hiện ở MỌI hộp thoại tra từ (không giới hạn khu vực nữa) — bắt buộc đọc
+                 đúng phát âm mới đóng được hộp thoại (mặc định ẩn, JS tự bật). -->
+            <div class="word-lookup-pronounce-row" id="word-lookup-pronounce-row">
+                <button type="button" id="word-lookup-mic-btn" class="kf-mic-btn">
+                    <span class="kf-mic-icon">🎤</span><span class="kf-mic-label">Đọc to từ này</span>
+                </button>
+                <div class="word-lookup-pronounce-status" id="word-lookup-pronounce-status"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- [MỚI] Overlay làm bài kiểm tra từ vựng hàng tuần — ĐẶT Ở NGOÀI mọi ".main-tab-content"
+         (giống word-lookup-popup ở trên) để luôn hiện được bất kể học viên đang đứng ở tab nào
+         khi bấm "Làm bài kiểm tra" (trước đây bị lồng trong tab "Từ vựng" nên bấm ở tab "Kiểm
+         tra" sẽ bị tab cha che mất, JS chạy đúng nhưng không thấy gì). -->
+    <div id="vocab-weekly-test-overlay" class="vocab-weekly-overlay" style="display:none;">
+        <div class="vocab-weekly-modal">
+            <div class="vocab-weekly-modal-header">
+                <span id="vocab-weekly-progress">Câu 1/20</span>
+                <button type="button" id="vocab-weekly-close-btn" class="vocab-weekly-close-btn" title="Thoát">✕</button>
+            </div>
+            <div id="vocab-weekly-question-nav" hidden></div>
+            <div id="vocab-weekly-question-body" class="vocab-weekly-question-body"></div>
+        </div>
+    </div>
+
+    <!-- ===== HỘP THOẠI "HOÀN THÀNH CHỦ ĐỀ" (Cho bé) — hiện khi học viên xong hết cả 2 đợt 25 từ ===== -->
+    <div id="kid-topic-complete-modal" class="kid-complete-modal" style="display:none;">
+        <div class="kid-complete-modal-box">
+            <div class="kid-complete-emoji">🏆</div>
+            <h3>Hoàn thành chủ đề!</h3>
+            <p id="kid-complete-desc"></p>
+            <button type="button" id="kid-complete-close-btn" class="kid-btn kid-btn-primary">Tuyệt vời!</button>
+        </div>
+    </div>
+
+    <!-- ===== KHUNG NHẮC TIẾN ĐỘ (Cho bé) — hiện GIỮA MÀN HÌNH khi chủ đề còn phần/từ vựng
+         chưa hoàn thành; học viên phải bấm dấu ✕ mới đóng được (không tự động ẩn) ===== -->
+    <div id="kid-stage-hint-modal" class="kid-hint-modal" style="display:none;">
+        <div class="kid-hint-modal-box">
+            <button type="button" id="kid-stage-hint-close" class="kid-hint-close" aria-label="Đóng">✕</button>
+            <div class="kid-hint-emoji">📌</div>
+            <p id="kid-stage-hint-text"></p>
+        </div>
+    </div>
+
+    <!-- ===== KHUNG TOAST THÔNG BÁO NHỎ (vd: "Đã thêm từ vào từ vựng của bạn") ===== -->
+    <div id="app-toast-container" class="app-toast-container"></div>
+
+    <!-- ===== MODAL HỒ SƠ CÁ NHÂN ===== -->
+    <div id="profile-modal" class="profile-modal-overlay" style="display:none;">
+        <div class="profile-modal-box">
+            <button type="button" id="profile-modal-close" class="profile-modal-close" aria-label="Đóng">✕</button>
+            <h3>Hồ sơ của bạn</h3>
+
+            <div class="profile-avatar-section">
+                <div class="profile-avatar-preview">
+                    <img id="profile-avatar-img" src="" alt="Ảnh đại diện" style="display:none;">
+                    <span id="profile-avatar-fallback">?</span>
+                </div>
+                <input type="file" id="profile-avatar-input" accept="image/*" hidden>
+                <button type="button" id="profile-avatar-change-btn" class="profile-btn-secondary">Đổi ảnh đại diện</button>
+                <p class="profile-hint">Ảnh dưới 15MB. Có thể cắt/căn chỉnh sau khi chọn.</p>
+            </div>
+
+            <div class="profile-field">
+                <label for="profile-display-name-input">Tên hiển thị</label>
+                <input type="text" id="profile-display-name-input" maxlength="40" placeholder="Nhập tên hiển thị">
+            </div>
+
+            <div class="profile-field">
+                <label>Tài khoản đăng nhập</label>
+                <div id="profile-account-email-display" class="profile-readonly"></div>
+            </div>
+
+            <div class="profile-enrollment" id="profile-enrollment-section">
+                <h4>⏳ Thời gian đồng hành cùng web</h4>
+                <div id="profile-enrollment-content" class="profile-enrollment-content">
+                    <p class="profile-ach-loading">Đang tải...</p>
+                </div>
+            </div>
+
+            <div class="profile-achievements" id="profile-achievements-section">
+                <h4>Thành tựu</h4>
+                <div id="profile-achievements-list" class="profile-achievements-list">
+                    <p class="profile-ach-loading">Đang tải...</p>
+                </div>
+            </div>
+
+            <div class="profile-leaderboard" id="profile-leaderboard-section">
+                <h4>🔥 Bảng xếp hạng học viên chăm chỉ</h4>
+                <div id="profile-leaderboard-list" class="profile-leaderboard-list">
+                    <p class="profile-ach-loading">Đang tải...</p>
+                </div>
+            </div>
+
+            <div class="profile-modal-actions">
+                <span id="profile-save-status" class="profile-save-status"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL CẮT ẢNH ĐẠI DIỆN ===== -->
+    <div id="avatar-crop-modal" class="profile-modal-overlay" style="display:none;">
+        <div class="profile-modal-box avatar-crop-box">
+            <h3>Cắt ảnh đại diện</h3>
+            <div id="avatar-crop-viewport" class="avatar-crop-viewport">
+                <canvas id="avatar-crop-canvas" width="280" height="280"></canvas>
+            </div>
+            <input type="range" id="avatar-crop-zoom" class="avatar-crop-zoom" min="1" max="3" step="0.01" value="1">
+            <p class="profile-hint">Kéo ảnh để di chuyển, dùng thanh trượt để phóng to.</p>
+            <div class="profile-modal-actions">
+                <button type="button" id="avatar-crop-cancel" class="profile-btn-secondary">Hủy</button>
+                <button type="button" id="avatar-crop-confirm" class="profile-btn-primary">Dùng ảnh này</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="topics-data.js" defer></script>
+    <script src="grade1-data.js?v=20261027-primary-vocab1" defer></script>
+    <script src="grade2-data.js?v=20261027-primary-vocab1" defer></script>
+    <script src="grade3-data.js?v=20261027-primary-vocab1" defer></script>
+    <script src="grade4-data.js?v=20261027-primary-vocab1" defer></script>
+    <script src="grade5-data.js?v=20261027-primary-vocab1" defer></script>
+    <script src="grade6-data.js?v=20260920-localimg2" defer></script>
+    <script src="grade7-data.js?v=20260920-localimg2" defer></script>
+    <script src="grade8-data.js?v=20260920-localimg2" defer></script>
+    <script src="grade9-data.js?v=20260920-localimg2" defer></script>
+    <script src="grade10-data.js?v=20260920-localimg2" defer></script>
+    <script src="grade11-data.js?v=20260920-localimg2" defer></script>
+    <script src="grade12-data.js?v=20260920-localimg2" defer></script>
+    <script id="ldd-egress-guard-script" src="ldd-egress-guard.js?v=20261025-shooter-no-cache1-cloud1" defer></script>
+    <script src="ldd-exam-navigation.js?v=20261025-1" defer></script>
+    <script src="ldd-dictionary-speed.js?v=20261101-1" defer></script>
+    <script src="ldd-thcs-writing-api.js?v=20261109-1" defer></script>
+    <link rel="stylesheet" href="ldd-test-skills.css?v=1-dk1">
+    <script src="ldd-test-skills.js?v=1" defer></script>
+    <script src="ldd-news-content.js?v=20261122-news-content-clean3" defer></script>
+    <script src="ldd-exam-matching.js?v=20261211-exam-shared-ui2" defer></script>
+    <script src="scriptphonetics.js?v=20261216-cross-browser-account-menu2-fit4-exit1" defer></script>
+    <script src="ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync2" defer></script>
+    <script src="ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2" defer></script>
+    <link rel="stylesheet" href="ldd-whisper-annotations.css?v=20261128-2-dk1">
+    <link id="ldd-text-actions-style" rel="stylesheet" href="ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1">
+    <script id="ldd-test-annotations-script" src="ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1" defer></script>
+    <script id="ldd-text-actions-script" src="ldd-text-actions.js?v=20261212-fullscreen-film-selection1" defer></script>
+    <script src="ldd-whisper-admin.js?v=20261128-report-admin1" defer></script>
+    <script src="ldd-custom-test-video-limit.js?v=20261116-hv3-look1-u8-2plays" defer></script>
+    <script id="ldd-exam-word-lookup-script" src="ldd-exam-word-lookup.js?v=20261212-exam-visuals-guard5-dk1" defer></script>
+    <script id="ldd-game-exit-script" src="ldd-game-exit.js?v=20261217-exit1" defer></script>
+    <script id="ldd-game-lifecycle-script" src="ldd-game-lifecycle.js?v=20261201-auth-defer3-dk1-exit1" defer></script>
+    <script src="ldd-device-approval-admin.js?v=20260924-revoke-delete1-dk1" defer></script>
+    <script src="ldd-teacher-accounts.js?v=20261204-student-account-manage1-dk1" defer></script>
+    <!-- Nạp trực tiếp bộ gán học viên, không phụ thuộc loader nạp động của UI. -->
+    <script id="ldd-student-grade-script" src="ldd-student-grade.js?v=20261124-zalo-teacher-1" defer></script>
+    <script src="ldd-ui-upgrade.js?v=20261217-film-cloze-cache3&headings=20261218-v1&surface=20261218-v1&hero=20261218-v6" defer></script>
+    <script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8" defer></script>
+    <script id="ldd-companions-script" src="ldd-companions.js?v=20261218-companions3" defer></script>
+    <script id="ldd-reward-shop-script" src="ldd-shop.js?v=20261218-equip-feedback-clear2" defer></script>
+    <script src="ldd-listening-curriculum.js?v=20261001-thcs-unit1" defer></script>
+    <script src="ldd-thcs-listening-bank.js?v=20261109-all-thcs-tf-short-long" defer></script>
+    <script src="ldd-skill-roadmap.js?v=20261109-thcs-format-v2" defer></script>
+    <script src="ldd-thcs-writing-data.js?v=20261109-1" defer></script>
+    <script src="ldd-thpt-writing-data.js?v=20261109-1" defer></script>
+    <script src="ldd-thcs-writing.js?v=20261125-remove-roadmap-entry1" defer></script>
+    <script src="ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1" defer></script>
+    <script src="ldd-facebook-cloud.js?v=20261127-b2-cloud1" defer></script>
+    <script src="ldd-facebook-smart-comment.js?v=20261127-b2-cloud1-dk1" defer></script>
+    <script src="ldd-facebook-lead-finder.js?v=20261127-b3-queue1-dk1" defer></script>
+    <script src="ldd-selective-vfx.js?v=20261129-2" defer></script>
+    <script src="ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6" defer></script>
+    <script src="ldd-logout-reset.js?v=20261206-clean-logout2" defer></script>
+    <link id="ldd-skin-universal-css" rel="stylesheet" href="ldd-skin-universal.css?v=20261218-dashboard-sections-v1">
+    <link id="ldd-lucian-ui-pilot-css" rel="stylesheet" href="ldd-lucian-ui-pilot.css?v=20261213-pilot1">
+    <link id="ldd-lucian-ui-system-css" rel="stylesheet" href="ldd-lucian-ui-system.css?v=20261213-full-system1">
+    <link id="ldd-lucian-home-css" rel="stylesheet" href="ldd-lucian-home.css?v=1">
+    <script src="ldd-lucian-home.js?v=1" defer></script>
+    <link id="ldd-lucian-login-css" rel="stylesheet" href="ldd-lucian-login.css?v=1-dk1">
+    <script src="ldd-lucian-login.js?v=2" defer></script>
+    <link rel="stylesheet" href="ldd-owl-friend.css?v=20261214-home-only2-dk1-comp2">
+    <script src="ldd-owl-friend.js?v=20261214-home-only2-comp1" defer></script>
+    <link id="ldd-lucian-menu-css" rel="stylesheet" href="ldd-lucian-menu.css?v=20261218-pill-offset-parent1">
+    <link rel="stylesheet" href="ldd-contrast-fixes.css?v=20261216-home-leaderboard-unframed1">
+    <script src="ldd-lucian-menu.js?v=20261218-pill-offset-parent1" defer></script>
+</body>
+</html>
