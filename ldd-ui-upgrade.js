@@ -465,11 +465,20 @@
         const galleryClose = document.getElementById('about-gallery-lightbox-close');
         const galleryPrev = document.getElementById('about-gallery-prev');
         const galleryNext = document.getElementById('about-gallery-next');
-        const galleryButtons = Array.from(document.querySelectorAll('[data-about-gallery-index]'));
-        const galleryItems = galleryButtons.map(function (btn) {
-            const img = btn.querySelector('img');
-            return img ? { src: img.src, alt: img.alt || 'Ảnh giới thiệu' } : null;
-        }).filter(Boolean);
+        const aboutPage = modal && modal.querySelector('.about-linkbio-page');
+        // Make every content image in About Me zoomable; keep the website button logo
+        // as a navigation control instead of turning it into an image-preview trigger.
+        const galleryImages = Array.from(aboutPage ? aboutPage.querySelectorAll('img') : [])
+            .filter(function (img) { return !img.closest('.about-linkbio-main-logo'); });
+        const galleryItems = galleryImages.map(function (img, index) {
+            img.dataset.aboutLightboxIndex = String(index);
+            if (!img.closest('button, a')) {
+                img.setAttribute('role', 'button');
+                img.setAttribute('tabindex', '0');
+                img.setAttribute('aria-label', 'Phóng to ' + (img.alt || 'ảnh giới thiệu'));
+            }
+            return { src: img.currentSrc || img.src, alt: img.alt || 'Ảnh giới thiệu' };
+        }).filter(function (item) { return !!item.src; });
         let galleryIndex = 0;
         if (!modal || !openBtn || !closeBtn) return;
 
@@ -523,11 +532,32 @@
         modal.querySelectorAll('[data-about-close]').forEach(function (el) {
             el.addEventListener('click', closeModal);
         });
-        galleryButtons.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                openGallery(parseInt(btn.dataset.aboutGalleryIndex || '0', 10));
+        if (aboutPage) {
+            // Delegate from the About Me page so the cover, avatar and gallery
+            // thumbnails all open the same full-screen image viewer.
+            aboutPage.addEventListener('click', function (event) {
+                const galleryButton = event.target.closest('.about-linkbio-gallery-button[data-about-gallery-index]');
+                const image = event.target.closest('img[data-about-lightbox-index]');
+                const trigger = galleryButton || image;
+                if (!trigger || !aboutPage.contains(trigger)) return;
+
+                const targetImage = trigger.matches('img')
+                    ? trigger
+                    : trigger.querySelector('img[data-about-lightbox-index]');
+                if (!targetImage) return;
+
+                event.preventDefault();
+                openGallery(parseInt(targetImage.dataset.aboutLightboxIndex || '0', 10));
             });
-        });
+
+            aboutPage.addEventListener('keydown', function (event) {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                const image = event.target.closest('img[data-about-lightbox-index]');
+                if (!image || image.closest('button, a')) return;
+                event.preventDefault();
+                openGallery(parseInt(image.dataset.aboutLightboxIndex || '0', 10));
+            });
+        }
         if (galleryClose) galleryClose.addEventListener('click', closeGallery);
         if (galleryLightbox) {
             galleryLightbox.querySelectorAll('[data-gallery-close]').forEach(function (el) {
