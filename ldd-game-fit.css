@@ -295,3 +295,48 @@ html body .vocab-race-panel.is-race-playing .vocab-race-fullscreen-btn{display:n
   padding-top:0!important;
  }
 }
+
+
+/* ===== FINAL GAME VIEWPORT ALIGNMENT =====
+   Apply directly to visible setup/fallback panels. Do not depend on the
+   html.ldd-game-setup flag: panels can be shown dynamically before that flag
+   has observed the tab switch. The offset is measured from #site-header. */
+@media (max-width:900px),(max-height:820px) {
+ #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+ #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing),
+ #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+  top:var(--ldd-game-header-offset,86px)!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding-top:0!important;
+ }
+
+ /* Running games using a fixed fallback layer also start below navigation. */
+ #shooter-panel.is-shooter-mobile-playing:not(.is-shooter-kbd-short),
+ #shooter-panel.is-shooter-fullscreen-fallback,
+ #vocab-race-panel.is-race-fullscreen-fallback,
+ #tab-giai-tri #loto-panel.is-loto-playing,
+ #ldd-cloud-panel.is-cloud-playing {
+  top:var(--ldd-game-header-offset,86px)!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+ }
+
+ /* Native Fullscreen API already removes the site chrome from the viewport. */
+ #vocab-race-panel:fullscreen,
+ #shooter-panel:fullscreen {
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+ }
+}
