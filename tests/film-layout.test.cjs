@@ -183,7 +183,7 @@ test('film pauses at every dialogue end without gating playback on cloze complet
   assert.match(exercise, /stoppedCueIndex = blockedIndex;\s*waitingForNext = true;/);
   assert.match(exercise, /Nhấn Phát hoặc Space để sang hội thoại tiếp theo/);
   assert.match(exercise, /const canAdvance = waitingForNext && stoppedCueIndex === idx/);
-  assert.match(exercise, /Math\.abs\(timeDelta\) > 0\.9/);
+  assert.match(exercise, /const seekThreshold = waitingForNext \? 0\.15 : 0\.9;/);
   assert.match(exercise, /if \(waitingForNext\) \{[\s\S]*?playNextCue\(stoppedCueIndex\)/);
   assert.match(exercise, /event\.code !== 'Space'/);
   assert.match(exercise, /const resetAllSessionHints = \(\) => \{/);
