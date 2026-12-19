@@ -49,7 +49,7 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
   assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-fullbleed1'));
-  assert.match(index, /ldd-ui-upgrade\\.js\\?v=/);
+  assert.match(index, /ldd-ui-upgrade\.js\?v=/);
 });
 
 
