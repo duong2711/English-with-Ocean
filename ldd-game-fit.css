@@ -352,3 +352,56 @@ html body .vocab-race-panel.is-race-playing .vocab-race-fullscreen-btn{display:n
  right:0!important;bottom:0!important;left:0!important;
  height:auto!important;min-height:0!important;max-height:none!important;
 }
+
+
+/* ===== VISIBLE EXIT ROW FOR EVERY GAME =====
+   Keep the back/exit control in a dedicated, high-priority header row.
+   When the game is displayed as a viewport layer, the row sticks to the
+   panel's top edge; the panel itself already begins below the site nav. */
+html body #shooter-panel .shooter-head,
+html body #vocab-race-panel .vocab-race-panel-head,
+html body #tab-giai-tri #loto-panel > .grammar-panel-header,
+html body #ldd-cloud-panel .ldd-cloud-head {
+ display:flex!important;
+ align-items:center!important;
+ flex-wrap:wrap!important;
+ gap:8px!important;
+ min-height:40px!important;
+ flex:0 0 auto!important;
+ visibility:visible!important;
+ overflow:visible!important;
+ z-index:2147483002!important;
+}
+html body #shooter-panel .shooter-head > #shooter-back,
+html body #vocab-race-panel .vocab-race-panel-head > #vocab-race-back-btn,
+html body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn,
+html body #ldd-cloud-panel .ldd-cloud-head > #ldd-cloud-back {
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ flex:0 0 auto!important;
+ min-height:36px!important;
+ max-width:100%!important;
+ white-space:nowrap!important;
+ visibility:visible!important;
+ opacity:1!important;
+ pointer-events:auto!important;
+ position:relative!important;
+ z-index:2147483003!important;
+}
+html.ldd-game-live #shooter-panel .shooter-head,
+html.ldd-game-live #vocab-race-panel .vocab-race-panel-head,
+html.ldd-game-live #tab-giai-tri #loto-panel > .grammar-panel-header,
+html.ldd-game-live #ldd-cloud-panel .ldd-cloud-head {
+ position:sticky!important;
+ top:0!important;
+}
+@media (max-width:900px),(max-height:820px) {
+ html.ldd-game-setup #shooter-panel .shooter-head,
+ html.ldd-game-setup #vocab-race-panel .vocab-race-panel-head,
+ html.ldd-game-setup #tab-giai-tri #loto-panel > .grammar-panel-header,
+ html.ldd-game-setup #ldd-cloud-panel .ldd-cloud-head {
+  position:sticky!important;
+  top:0!important;
+ }
+}
