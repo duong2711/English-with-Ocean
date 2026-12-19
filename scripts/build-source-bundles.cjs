@@ -7,6 +7,19 @@ const ROOT = path.resolve(__dirname, '..');
 
 const BUNDLES = [
   {
+    name: 'Main HTML page',
+    output: 'index.html',
+    parts: [
+      'src/app/page/parts/00-document-shell-navigation-account.html',
+      'src/app/page/parts/01-core-tabs-and-entertainment.html',
+      'src/app/page/parts/02-skill-lab.html',
+      'src/app/page/parts/03-learning-paths.html',
+      'src/app/page/parts/04-upper-secondary-pages.html',
+      'src/app/page/parts/05-lower-secondary-pages.html',
+      'src/app/page/parts/06-footer-modals-and-script-loader.html',
+    ]
+  },
+  {
     name: 'Main application runtime',
     output: 'scriptphonetics.js',
     parts: [

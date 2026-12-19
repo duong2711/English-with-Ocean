@@ -6,7 +6,7 @@
 Browser
   |
   v
-index.html
+index.html (GitHub Pages entrypoint)
   |
   +--> CSS bundles and feature stylesheets
   |
@@ -22,12 +22,13 @@ Supabase
   +--> Edge Functions
 ```
 
-`index.html` là entrypoint. Các script và stylesheet được nạp qua đường dẫn cụ thể trong HTML. Thứ tự này có thể ảnh hưởng đến biến global, hàm callback, event listener và phần khởi tạo; không tự ý sắp xếp lại theo alphabet.
+`index.html` là entrypoint thực tế. Các script và stylesheet được nạp qua đường dẫn cụ thể trong HTML. Thứ tự này có thể ảnh hưởng đến biến global, hàm callback, event listener và phần khởi tạo; không tự ý sắp xếp lại theo alphabet.
 
 ## 2. Nhóm chức năng frontend
 
 | Nhóm | Các file thường liên quan |
 |---|---|
+| HTML shell and navigation | `src/app/page/parts/` |
 | Main runtime / phonetics | `scriptphonetics.js`, `stylephonetics.css`, `ldd-local-pronunciation.js`, `ldd-pronunciation-fix.js` |
 | Auth / account / device | `ldd-account-boundary.js`, `ldd-auth-session-guard.js`, `ldd-account-ui-guard.js`, `ldd-device-approval-admin.js`, `ldd-teacher-accounts.js`, `ldd-logout-reset.js` |
 | Home / dashboard / progress | `ldd-lucian-home.js`, `ldd-home-blue-preview.js`, `ldd-ui-today.js`, `ldd-fast-progress.js`, `ldd-leaderboard-identity-sync.js` |

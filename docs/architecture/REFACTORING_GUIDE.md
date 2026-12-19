@@ -24,17 +24,19 @@ Làm source code dễ tìm, dễ đọc và dễ bàn giao mà không làm thay 
 
 ## Source fragments và browser bundle
 
-`scriptphonetics.js` là runtime lớn dùng chung scope khởi tạo. Các file trong `src/app/phonetics/parts/` là **ordered source fragments**, không phải ES modules, không được nạp riêng bằng thẻ script.
+`index.html`, `scriptphonetics.js` và `stylephonetics.css` là các file production được website tải trực tiếp. Source of truth của những file đã tách nằm trong `src/`.
 
-Các file trong `src/styles/phonetics/parts/` là đoạn CSS theo đúng thứ tự cascade gốc.
+- `src/app/page/parts/`: HTML fragments, ghép nguyên văn theo thứ tự.
+- `src/app/phonetics/parts/`: JavaScript fragments, vẫn chạy trong cùng scope gốc; không phải ES modules.
+- `src/styles/phonetics/parts/`: CSS fragments, giữ thứ tự cascade.
 
-Chỉ `scripts/build-source-bundles.cjs` quyết định thứ tự ghép:
+Thứ tự được khai báo trong `scripts/build-source-bundles.cjs`. Không nạp fragments độc lập từ HTML.
 
 ```bash
-# Sửa fragment trong src/
+# Sửa fragments trong src/
 node scripts/build-source-bundles.cjs --write
 
-# Kiểm tra bundle giống hệt source
+# Kiểm tra ba bundle giống hệt source
 node scripts/build-source-bundles.cjs --check
 
 # Chạy asset check và regression tests
@@ -42,7 +44,7 @@ node scripts/ldd-site-health-check.cjs --local
 node --test tests/*.test.cjs
 ```
 
-Không thêm wrapper, import, export hoặc biến mới giữa các fragment nếu mục tiêu là giữ output nguyên trạng. Kiến trúc ES module thực sự cần một đợt refactor riêng cho scope, dependencies, global exposure và thứ tự khởi tạo.
+Không thêm wrapper, import, export hoặc markup thừa giữa các fragments nếu mục tiêu là giữ output nguyên trạng. Kiến trúc component/ES module thực sự cần một đợt refactor riêng và kiểm thử dependency, DOM lifecycle, global exposure và thứ tự khởi tạo.
 
 ## Điều kiện hoàn tất
 

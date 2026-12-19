@@ -28,11 +28,12 @@ GitHub Actions còn chạy browser smoke bằng Playwright trên Chromium, Firef
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `index.html` | HTML entrypoint và cấu trúc ứng dụng chính |
+| `index.html` | HTML entrypoint được GitHub Pages phục vụ |
+| `src/app/page/parts/` | Các phần HTML nguồn theo thứ tự, dùng để tạo lại `index.html` |
 | `ldd-*.js`, `ldd-*.css` | Các module frontend theo tính năng; thứ tự nạp nằm trong entrypoint |
 | `scriptphonetics.js` | Bundle JavaScript runtime lớn hiện đang được website nạp |
-| `stylephonetics.css` | Bundle CSS toàn cục hiện đang được website nạp |
 | `src/app/phonetics/parts/` | Source fragments dùng để tạo lại `scriptphonetics.js` |
+| `stylephonetics.css` | Bundle CSS toàn cục hiện đang được website nạp |
 | `src/styles/phonetics/parts/` | Source fragments dùng để tạo lại `stylephonetics.css` |
 | `topics-data.js`, `grade*-data.js`, các file `*-data.js` | Dữ liệu học tập theo chủ đề hoặc khối lớp |
 | `assets/`, `background-skins/` | Hình ảnh, audio/media và tài nguyên giao diện |
@@ -44,17 +45,18 @@ GitHub Actions còn chạy browser smoke bằng Playwright trên Chromium, Firef
 
 Xem [Repository Guide](docs/architecture/REPOSITORY_GUIDE.md) để hiểu nhóm chức năng và luồng chạy.
 
-## Quy tắc chỉnh sửa bundle lớn
+## Quy tắc chỉnh sửa các bundle lớn
 
-Không sửa trực tiếp `scriptphonetics.js` hoặc `stylephonetics.css` nếu thay đổi thuộc các phần đã được tách nguồn.
+Không sửa trực tiếp `index.html`, `scriptphonetics.js` hoặc `stylephonetics.css` nếu thay đổi thuộc các phần đã được tách nguồn.
 
+- Sửa HTML trong `src/app/page/parts/`.
 - Sửa JavaScript trong `src/app/phonetics/parts/`.
 - Sửa CSS trong `src/styles/phonetics/parts/`.
 - Giữ nguyên thứ tự các phần trong `scripts/build-source-bundles.cjs`.
-- Chạy `node scripts/build-source-bundles.cjs --write` để tái tạo bundle.
+- Chạy `node scripts/build-source-bundles.cjs --write` để tái tạo ba bundle production.
 - Chạy `node scripts/build-source-bundles.cjs --check` để xác nhận bundle khớp chính xác với source.
 
-Bundle ở thư mục gốc vẫn giữ nguyên tên và vị trí để website không phải đổi URL. Không tự ý thay đổi thứ tự script hoặc stylesheet trong `index.html`.
+Các bundle ở thư mục gốc vẫn giữ nguyên tên và vị trí để website không phải đổi URL, thứ tự nạp hay cơ chế triển khai. HTML fragments không phải các trang HTML độc lập; JS fragments không phải các script độc lập; CSS fragments không được nạp riêng.
 
 ## Nguyên tắc refactor an toàn
 
