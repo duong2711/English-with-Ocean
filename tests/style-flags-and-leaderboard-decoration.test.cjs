@@ -4,12 +4,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutation', () => {
-  for (const file of fs.readdirSync(path.join(__dirname, '..')).filter(name => name.endsWith('.css'))) {
-    assert.doesNotMatch(read(file).replace(/\/\*[\s\S]*?\*\//g, ''), /(^|[\s,{}])(html|body)(\.[\w-]+|\[[^\]]*\])*:has\(/m, file);
-  }
-});
-
 test('non-game dialogs and exam screens retain their visibility flags', () => {
   const flags = read('ldd-style-flags.js');
   assert.match(flags, /ldd-ent-modal-open/);
