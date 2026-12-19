@@ -350,7 +350,10 @@ test('diligence points shop provides live category-aware search', () => {
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-search\s*\{[^}]*border:0;/s);
   assert.doesNotMatch(shopCss, /#tab-cua-hang \.ldd-shop-search:focus-within\s*\{[^}]*border-color:/s);
   assert.match(shopCss, /#tab-cua-hang #ldd-shop-search/);
-  assert.ok(index.includes('ldd-shop.css?v=20261218-search-no-border1'));
+  assert.match(shopCss, /#inside #tab-cua-hang #ldd-shop-search\\s*\\{[^}]*border:\\s*1px solid var\\(--border-strong,\\s*var\\(--border\\)\\) !important;/s);
+  assert.match(shopCss, /#tab-cua-hang \\.ldd-shop-search-icon\\s*\\{[^}]*position:absolute;/s);
+  assert.match(shopCss, /#tab-cua-hang \\.ldd-shop-search-clear\\s*\\{[^}]*position:absolute;/s);
+  assert.ok(index.includes('ldd-shop.css?v=20261219-search-single-border1'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
 });
 
@@ -360,7 +363,7 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261218-search-no-border1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261219-search-single-border1'));
   assert.ok(index.includes('ldd-shop.js?v=20261218-search-bar1'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
