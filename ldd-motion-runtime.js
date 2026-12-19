@@ -108,6 +108,7 @@
     let revealScanQueued = false;
 
     function isDisabled() {
+        if (document.documentElement.classList.contains('ldd-effects-disabled')) return true;
         if (new URLSearchParams(window.location.search).get('ldd-motion') === 'off') {
             return true;
         }
@@ -165,7 +166,7 @@
         pressBound.add(element);
 
         motionApi.press(element, function (target) {
-            if (target.disabled || target.getAttribute('aria-disabled') === 'true') {
+            if (isDisabled() || target.disabled || target.getAttribute('aria-disabled') === 'true') {
                 return;
             }
 
@@ -182,7 +183,7 @@
         hoverBound.add(element);
 
         motionApi.hover(element, function (target) {
-            if (target.matches(':disabled, [aria-disabled="true"]')) return;
+            if (isDisabled() || target.matches(':disabled, [aria-disabled="true"]')) return;
 
             hoverRun.set(target, (hoverRun.get(target) || 0) + 1);
             motionApi.animate(target, { scale: 1.012, y: -2 }, {
@@ -202,7 +203,7 @@
     }
 
     function bindReveal(element, isDynamic, knownRect) {
-        if (!isElement(element) || revealBound.has(element)) return;
+        if (isDisabled() || !isElement(element) || revealBound.has(element)) return;
 
         // knownRect: measured in one batch by scanTree so adding many cards
         // does not alternate style writes and layout reads (layout thrashing).
@@ -238,7 +239,7 @@
     }
 
     function animatePanel(element, fromClassChange, knownRect) {
-        if (!isElement(element) || !element.isConnected) return;
+        if (isDisabled() || !isElement(element) || !element.isConnected) return;
         const rect = knownRect || element.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
 
@@ -252,7 +253,7 @@
     }
 
     function scanTree(root, isDynamic) {
-        if (!isElement(root)) return;
+        if (isDisabled() || !isElement(root)) return;
 
         if (root.matches(BUTTON_SELECTOR)) bindPress(root);
         if (root.matches(HOVER_SELECTOR)) bindHover(root);
@@ -283,7 +284,7 @@
     }
 
     function animateSelectedState(target) {
-        if (!isElement(target) || !target.isConnected) return;
+        if (isDisabled() || !isElement(target) || !target.isConnected) return;
         const selected = target.matches(
             '.kid-flashcard.flipped, .ldd-exam-match-trigger[aria-selected="true"],' +
             '.ctest-take-option-label.is-selected, .ctest-take-option-label:has(input:checked),' +
@@ -312,6 +313,7 @@
     }
 
     function animateChangedPanels(records) {
+        if (isDisabled()) return;
         let shouldRescan = false;
         records.forEach(function (record) {
             if (record.type !== 'attributes') return;
@@ -427,6 +429,19 @@
             if (label) animateSelectedState(label);
         }, true);
     }
+
+    // If Motion was skipped because effects were off at initial page load,
+    // start it when the learner turns the preference back on. If it is already
+    // active, bind any controls that may have been added while it was disabled.
+    document.addEventListener('ldd:effects-preference-changed', function (event) {
+        if (!event.detail || event.detail.enabled !== true) return;
+        if (document.documentElement.dataset.lddMotionRuntime === 'ready' && document.body) {
+            document.body.querySelectorAll(BUTTON_SELECTOR).forEach(bindPress);
+            document.body.querySelectorAll(HOVER_SELECTOR).forEach(bindHover);
+        } else {
+            void start();
+        }
+    });
 
     function onReady(callback) {
         if (document.readyState === 'loading') {
