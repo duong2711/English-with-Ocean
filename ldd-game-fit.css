@@ -886,6 +886,7 @@ html.ldd-game-live #ldd-ent-games-back {
 html.ldd-game-setup:not(.ldd-game-live) body.ldd-background-skin-host #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
 html.ldd-game-setup:not(.ldd-game-live) body.ldd-background-skin-host #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing),
 html.ldd-game-live body.ldd-background-skin-host #shooter-panel.is-shooter-mobile-playing,
+html.ldd-game-live body.ldd-background-skin-host #shooter-panel:fullscreen,
 html.ldd-game-live body.ldd-background-skin-host #shooter-panel.is-shooter-fullscreen-fallback,
 html.ldd-game-live body.ldd-background-skin-host #ldd-cloud-panel.is-cloud-playing {
   background: transparent !important;
