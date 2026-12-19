@@ -483,3 +483,46 @@ html body #tab-giai-tri #loto-panel > .grammar-panel-header > h3 {
  visibility:visible!important;
  opacity:1!important;
 }
+
+
+/* ===== GAME FRAME SAFETY + SHARED SIDE GUTTER =====
+   Keep the site footer out of setup/play viewports. Fixed game panels already
+   occupy the viewport; the footer must never sit above their controls.
+   Use the same safe-area-aware gutter for every full-screen game surface. */
+:root {
+  --ldd-game-inline-gutter: clamp(12px, 2vw, 24px);
+}
+html.ldd-game-live #site-footer,
+html.ldd-game-setup #site-footer {
+  display: none !important;
+}
+
+/* Active / fallback game layers: preserve a clear gap from both screen edges. */
+html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing,
+html.ldd-game-live body #shooter-panel.is-shooter-fullscreen-fallback,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen,
+html.ldd-game-live body #vocab-race-panel.is-race-fullscreen-fallback,
+html.ldd-game-live body #tab-giai-tri #loto-panel.is-loto-playing,
+html.ldd-game-live body #ldd-cloud-panel.is-cloud-playing {
+  box-sizing: border-box !important;
+  padding-left: max(var(--ldd-game-inline-gutter), env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(var(--ldd-game-inline-gutter), env(safe-area-inset-right, 0px)) !important;
+}
+
+/* Setup, room creation and lobby layers use the same horizontal frame. */
+html.ldd-game-setup body #shooter-panel:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+html.ldd-game-setup body #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+html.ldd-game-setup body #tab-giai-tri #loto-panel:not(.is-loto-playing),
+html.ldd-game-setup body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+  box-sizing: border-box !important;
+  padding-left: max(var(--ldd-game-inline-gutter), env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(var(--ldd-game-inline-gutter), env(safe-area-inset-right, 0px)) !important;
+}
+
+/* Smaller vocabulary mini-games remain inset inside their learning panels too. */
+#kid-sub-game,
+#thcs-sub-game {
+  box-sizing: border-box;
+  padding-left: clamp(12px, 2vw, 22px);
+  padding-right: clamp(12px, 2vw, 22px);
+}
