@@ -47,7 +47,7 @@ test('shared Loto is reset only when one real account is participating', () => {
 
 test('the abandoned sessions also clear stale race presence and use refreshed script URLs', () => {
   assert.match(migration, /DELETE FROM public\.game_presence WHERE game_type = 'race' AND room_key = p_room::text/);
-  assert.ok(loader.includes('ldd-word-cloud-game.js?v=20261220-back-label1'));
+  assert.ok(loader.includes('ldd-word-cloud-game.js?v=20261220-back-label2'));
   assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261219-solo-abandon1'));
   assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1'));
   assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261219-solo-abandon1'));
