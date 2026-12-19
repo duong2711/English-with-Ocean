@@ -2513,9 +2513,8 @@
       items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields, feedback });
     });
 
-    // Every source dialogue line remains visible in the transcript. Only cues
-    // represented in gradedIndices can become playback gates; blank-free cues
-    // play straight through.
+    // Every source dialogue line remains visible. Each timed cue pauses at its
+    // end and can continue regardless of whether its cloze blanks are completed.
     const state = panel.querySelector('.ldd-film-caption-state');
     state.setAttribute('aria-live', 'polite');
     if (stage && stage.tabIndex < 0) stage.tabIndex = 0;
@@ -2782,7 +2781,7 @@
       replayStartTime = 0;
       endNotified = false;
       seekPendingUntil = Date.now() + 2800;
-      state.textContent = 'Video sẽ tạm dừng ở cuối từng câu thoại. Câu có ô trống cần điền đúng; câu đã hoàn thành hoặc chưa có ô trống sẽ có nút “Câu sau”.';
+      state.textContent = 'Video sẽ tạm dừng ở cuối từng hội thoại. Bạn có thể tua đến bất kỳ thời điểm nào; lời thoại sẽ tự đồng bộ. Nhấn Phát hoặc Space để tiếp tục.';
     } else {
       state.textContent = 'Video này chưa có lời thoại để hiển thị.';
     }
@@ -2795,7 +2794,8 @@
 
       const previousTime = lastObservedPlaybackTime;
       const timeDelta = Number.isFinite(previousTime) ? t - previousTime : 0;
-      const timelineSeekDetected = Number.isFinite(previousTime) && Math.abs(timeDelta) > 0.9;
+      const seekThreshold = waitingForNext ? 0.15 : 0.9;
+      const timelineSeekDetected = Number.isFinite(previousTime) && Math.abs(timeDelta) > seekThreshold;
       if (timelineSeekDetected) {
         if (timeDelta < -1) resetAllSessionHints();
         currentPlaybackCueIndex = -1;
