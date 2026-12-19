@@ -210,7 +210,7 @@ test('correct answers remain revealed while every dialogue cue gets its own stop
   assert.ok(exercise.includes('answer_word: correctWord'));
   assert.match(exercise, /updateFullscreenCaption\(idx\)/);
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
-  assert.match(exercise, /activateCue\(spokenIndex\)/);
+  assert.match(exercise, /activateCue\(activePlaybackCue\)/);
   assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   const show = exercise.slice(exercise.indexOf('showCue = idx => {'), exercise.indexOf('playCue = async idx => {'));
   assert.doesNotMatch(show, /scrollIntoView\(|window\.scrollTo\(|document\.scrollTop/);
@@ -220,7 +220,7 @@ test('the current spoken dialogue stays highlighted and visible throughout playb
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.ok(exercise.includes('const activateCue = (idx, forceScroll = false) =>'));
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
-  assert.match(exercise, /activateCue\(spokenIndex\);/);
+  assert.match(exercise, /activateCue\(activePlaybackCue\);/);
   assert.doesNotMatch(exercise, /manualScrollUntil/);
   assert.ok(exercise.includes('const scrollCueIntoView = (idx, force = false) =>'));
   assert.ok(exercise.includes('if (changed || forceScroll)'));
@@ -287,7 +287,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
   assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
   assert.match(exercise, /playCue = async idx => \{/);
@@ -457,7 +457,7 @@ test('replaying a film subtitle keeps exact timestamps and pauses at its cue end
   assert.match(exercise, /const replayEndOf = idx => \{/);
   const playbackTimer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
   assert.match(playbackTimer, /if \(!teacherPreview && activePlaybackCue >= 0 && reachedReplayEnd\(activePlaybackCue, t\)\)/);
-  assert.match(exercise, /activateCue\(spokenIndex\)/);
+  assert.match(exercise, /activateCue\(activePlaybackCue\)/);
   assert.match(exercise, /if \(waitingForNext \|\| waitingForAnswer\)/);
 });
 test('resuming after a hint continues from the exact paused video time', () => {
@@ -535,7 +535,7 @@ test('hint fills the blank and reveals Câu sau only after the answer is returne
   assert.match(hintBranch, /check\.hidden = true;\s*hint\.hidden = true;/);
   assert.match(hintBranch, /Đáp án gợi ý đã được điền vào ô/);
   assert.match(exercise, /const next = button\('Câu sau →'/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
   assert.match(exercise, /input\.classList\.remove\('done', 'hint-revealed'\);/);
   assert.match(exercise, /input\.readOnly = false;/);
   assert.match(css, /\.ldd-film-caption-input\.hint-revealed/);
@@ -981,7 +981,7 @@ test('teachers can save per-video card skipping and translation visibility setti
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
   assert.match(exercise, /hint\\.disabled = seekingForPlayback \\|\\| alreadyCorrect;/);
-  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?!row\.fields\.some\(\(\{ key \}\) => hintReveals\.has\(key\)\);/);
+  assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
   assert.match(js, /require_answers_to_continue: !allowSkipCards\.checked/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
   assert.match(js, /\.select\('segments,draft_segments,require_answers_to_continue,show_translation'\)/);
