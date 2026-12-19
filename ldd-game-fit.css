@@ -877,68 +877,64 @@ html.ldd-game-live #ldd-ent-games-back {
 }
 
 /* ================================================================
-   BACKGROUND SKIN SUPPORT — CLOUD + SHOOTER
-   The fixed game viewport must not paint an opaque page-sized surface over
-   #ldd-site-background-skin-layer. Keep the game shell translucent so the
-   equipped animated Background Skin can be seen behind the actual controls.
-   This is scoped to users who have an equipped Background Skin.
+   BACKGROUND SKIN SUPPORT — WORD CLOUD + SHOOTER
+   The body owns the animated Background Skin layer. The two game panels
+   and their shells must remain translucent whenever those games are open,
+   regardless of setup/lobby/live/fullscreen state or whether a Web Skin
+   is currently selected.
    ================================================================ */
-html.ldd-game-setup:not(.ldd-game-live) body.ldd-background-skin-host #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
-html.ldd-game-setup:not(.ldd-game-live) body.ldd-background-skin-host #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing),
-html.ldd-game-live body.ldd-background-skin-host #shooter-panel.is-shooter-mobile-playing,
-html.ldd-game-live body.ldd-background-skin-host #shooter-panel:fullscreen,
-html.ldd-game-live body.ldd-background-skin-host #shooter-panel.is-shooter-fullscreen-fallback,
-html.ldd-game-live body.ldd-background-skin-host #ldd-cloud-panel.is-cloud-playing {
+html body.ldd-background-skin-host #inside #shooter-panel:not([style*="display: none"]),
+html body.ldd-background-skin-host #inside #ldd-cloud-panel:not([hidden]) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
 }
 
-html body.ldd-background-skin-host[data-ldd-web-skin] #inside #shooter-panel .shooter-shell,
-html body.ldd-background-skin-host[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-shell {
+html body.ldd-background-skin-host #inside #shooter-panel:not([style*="display: none"]) > .shooter-shell,
+html body.ldd-background-skin-host #inside #ldd-cloud-panel:not([hidden]) > .ldd-cloud-shell {
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--game-panel) 84%, transparent),
-    color-mix(in srgb, var(--game-panel-soft) 80%, transparent)
+    color-mix(in srgb, var(--game-panel, rgba(10, 22, 48, .92)) 84%, transparent),
+    color-mix(in srgb, var(--game-panel-soft, rgba(20, 35, 65, .92)) 80%, transparent)
   ) !important;
-  border-color: var(--game-line) !important;
-  color: var(--game-ink) !important;
-  box-shadow: var(--game-shadow) !important;
+  background-color: transparent !important;
+  border-color: var(--game-line, var(--ldd-skin-line, rgba(160, 185, 230, .42))) !important;
+  color: var(--game-ink, var(--ldd-skin-ink, #f4f6ff)) !important;
+  box-shadow: var(--game-shadow, var(--ldd-skin-shadow, 0 20px 48px rgba(0, 0, 0, .24))) !important;
 }
 
 /* ================================================================
    THEMED GAME HEADERS — ALL FOUR GAMES
-   Use the active Web Skin's game palette in setup, lobby and gameplay.
-   Header remains a distinct, readable bar inside the game's shell.
+   Give every game's own header a visible bar using the active Web Skin
+   palette in setup, lobby and gameplay.
    ================================================================ */
 html body[data-ldd-web-skin] #inside #shooter-panel .shooter-head,
 html body[data-ldd-web-skin] #inside #vocab-race-panel .vocab-race-panel-head,
 html body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head,
-html body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header {
+html body[data-ldd-web-skin] #inside #tab-giai-trai #loto-panel > .loto-setup-shell > .grammar-panel-header {
   box-sizing: border-box !important;
-  background: linear-gradient(135deg, var(--game-panel), var(--game-panel-soft)) !important;
-  border: 1px solid var(--game-line) !important;
+  background: linear-gradient(
+    135deg,
+    var(--game-panel, var(--ldd-skin-surface, #fff)),
+    var(--game-panel-soft, var(--ldd-skin-surface-soft, #f3f6fa))
+  ) !important;
+  background-color: var(--game-panel, var(--ldd-skin-surface, #fff)) !important;
+  border: 1px solid var(--game-line, var(--ldd-skin-line, #dce3ef)) !important;
   border-radius: 13px !important;
   padding: 10px 12px !important;
-  color: var(--game-ink) !important;
+  color: var(--game-ink, var(--ldd-skin-ink, #243047)) !important;
 }
 
 html body[data-ldd-web-skin] #inside #shooter-panel .shooter-head h3,
 html body[data-ldd-web-skin] #inside #vocab-race-panel .vocab-race-panel-head h3,
 html body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head h3,
-html body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header h3 {
-  color: var(--game-ink) !important;
+html body[data-ldd-web-skin] #inside #tab-giai-trai #loto-panel > .loto-setup-shell > .grammar-panel-header h3 {
+  color: var(--game-ink, var(--ldd-skin-ink, #243047)) !important;
 }
 
 html body[data-ldd-web-skin] #inside #shooter-panel .shooter-head p,
 html body[data-ldd-web-skin] #inside #vocab-race-panel .vocab-race-panel-head p,
 html body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head p,
-html body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header p {
-  color: var(--game-muted) !important;
-}
-
-/* The Loto header also has a legacy high-specificity light-surface rule. */
-html body[data-ldd-web-skin] #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header {
-  background: linear-gradient(135deg, var(--game-panel), var(--game-panel-soft)) !important;
-  border: 1px solid var(--game-line) !important;
+html body[data-ldd-web-skin] #inside #tab-giai-trai #loto-panel > .loto-setup-shell > .grammar-panel-header p {
+  color: var(--game-muted, var(--ldd-skin-muted, currentColor)) !important;
 }
