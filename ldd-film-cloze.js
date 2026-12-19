@@ -1577,7 +1577,7 @@
 
   async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
-    // Playback advances through completed cues and gates at the first unanswered cloze.
+    // Learner playback pauses at every timestamped cue; incomplete clozes require an answer before advancing.
     const requireAnswersToContinue = lesson.require_answers_to_continue !== false;
     const showVietnameseTranslation = lesson.show_translation !== false;
     const canEditScript = teacherPreview &&
