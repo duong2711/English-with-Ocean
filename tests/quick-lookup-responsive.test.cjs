@@ -15,6 +15,7 @@ const quickLookupJs = fs.readFileSync(path.join(root, 'ldd-quick-lookup.js'), 'u
 const appJs = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const menuCss = fs.readFileSync(path.join(root, 'ldd-lucian-menu.css'), 'utf8');
 const menuJs = fs.readFileSync(path.join(root, 'ldd-lucian-menu.js'), 'utf8');
+const accountNameFitJs = fs.readFileSync(path.join(root, 'ldd-account-name-fit.js'), 'utf8');
 const vocabJs = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.js'), 'utf8');
 const vocabCss = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
 
@@ -86,7 +87,7 @@ test('All skins use the tablet two-row navigation from 768px through 1024px', ()
   const historyBlock = tablet.split('#site-header > #ldd-tab-history-nav {')[1]?.split('}')[0] || '';
   assert.ok(!historyBlock.includes('display: flex'), 'Keep the history controls hidden until their logged-in state is active');
   assert.match(baseCss, /@media \(min-width: 900px\)[\s\S]*?\.header-tabs\s*\{[^}]*position: static;/);
-  assert.ok(indexHtml.includes('stylephonetics.css?v=20261218-tablet-nav-all-skins2'));
+  assert.ok(indexHtml.includes('stylephonetics.css?v=20261219-account-name-fit1'));
 });
 
 test('Blue preview keeps utility controls above a dedicated nav row from 768px through 1024px', () => {
@@ -123,7 +124,7 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(accountLayerRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupOverlayRule.includes('z-index: 2147483647 !important;'));
   assert.ok(lookupDialogRule.includes('z-index: 1 !important;'));
-  assert.ok(indexHtml.includes('stylephonetics.css?v=20261218-tablet-nav-all-skins2'));
+  assert.ok(indexHtml.includes('stylephonetics.css?v=20261219-account-name-fit1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261216-cross-browser-overlay2'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261216-cross-browser-account-frame1'));
   assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261217-film-cloze-cache3'));
@@ -157,6 +158,18 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('left', left \+ 'px', 'important'\)/);
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
   assert.match(mobileAccountPosition, /visibleBottom - top - 12/);
-  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261218-tablet-header-two-row1'));
+  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261219-account-name-fit1'));
   assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261218-pill-offset-parent1'));
+});
+
+
+test('Account trigger shows up to 20 characters and only then adds an ellipsis', () => {
+  assert.match(accountNameFitJs, /characters\.length > 20/);
+  assert.match(accountNameFitJs, /characters\.slice\(0, 20\)/);
+  assert.match(accountNameFitJs, /new MutationObserver\(renderName\)/);
+  assert.match(accountNameFitJs, /name\.classList\.add\('ldd-account-name-fit'\)/);
+  assert.match(baseCss, /#site-header #account-display-name\.ldd-account-name-fit::before/);
+  assert.match(baseCss, /max-width: min\(340px, calc\(100vw - 120px\)\)/);
+  assert.match(blueCss, /body\.ldd-blue-app-theme-active #site-header #account-display-name\.ldd-account-name-fit::before/);
+  assert.ok(indexHtml.includes('ldd-account-name-fit.js?v=20261219-character-limit2'));
 });
