@@ -194,6 +194,7 @@
     }
 
     var current = null;
+    var previewKey = null;
     function readCache() {
         try {
             var c = JSON.parse(localStorage.getItem(STORE) || 'null');
@@ -202,9 +203,13 @@
         return 'owl';
     }
 
-    function currentKey() {
+    function persistedKey() {
         if (current === null) current = readCache();
         return current;
+    }
+
+    function currentKey() {
+        return previewKey !== null ? previewKey : persistedKey();
     }
 
     // Thay mascot đang hiển thị mà không cần dựng lại cả trang chủ.
@@ -227,6 +232,7 @@
     function setCurrent(key, uid) {
         if (!META[key]) key = 'owl';
         var changed = key !== currentKey();
+        previewKey = null;
         current = key;
         try {
             if (key === 'owl' || !uid) localStorage.removeItem(STORE);
@@ -234,8 +240,22 @@
         } catch (_) {}
         if (changed) {
             swapDom();
-            document.dispatchEvent(new CustomEvent('ldd:companion-changed', { detail: { key: key } }));
+            document.dispatchEvent(new CustomEvent('ldd:companion-changed', { detail: { key: key, preview: false } }));
         }
+    }
+
+    // Temporary preview is scoped to this page's memory, never localStorage.
+    function previewCurrent(key) {
+        if (!META[key]) key = 'owl';
+        if (previewKey === key) return;
+        previewKey = key;
+        swapDom();
+    }
+
+    function clearPreview() {
+        if (previewKey === null) return;
+        previewKey = null;
+        swapDom();
     }
 
     window.LDDCompanions = {
@@ -244,6 +264,8 @@
         svg: svg,
         current: currentKey,
         setCurrent: setCurrent,
+        previewCurrent: previewCurrent,
+        clearPreview: clearPreview,
         swap: swapDom,
         keyForItem: function (itemId) {
             for (var k in META) if (META[k].item === itemId) return k;
