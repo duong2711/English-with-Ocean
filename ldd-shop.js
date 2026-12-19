@@ -1447,7 +1447,7 @@
           '</section>' +
           '<div class="ldd-shop-background-compat-note" role="note"><strong>⚠️ Lưu ý khi kết hợp giao diện:</strong> Nên dùng Background Skin tối với Web Skin tối và Background Skin sáng với Web Skin sáng. Kết hợp không tương thích có thể khiến chữ bị chìm hoặc khó đọc. Background Skin cũng thay đổi phần nền phía sau Cú ở trang chủ. <a href="https://github.com/duong2711/English-with-Ocean/blob/main/background-skins/SOURCES.md" target="_blank" rel="noopener noreferrer">Xem nguồn ảnh và giấy phép</a>.</div>' +
         '</div>' +
-        '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>'
+        '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>' +
           '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Quản lý cửa hàng</h2><p>Thêm avatar bằng link trực tiếp hoặc đổi giá ngay trên từng thẻ sản phẩm. Học viên không có quyền quản lý cửa hàng.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
           '<form id="ldd-shop-avatar-form" class="ldd-shop-admin-form">' +
             '<label class="ldd-shop-admin-field">Tên avatar<input id="ldd-shop-avatar-name" name="name" type="text" maxlength="48" placeholder="Ví dụ: Ocean Star" required></label>' +
