@@ -22,6 +22,9 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   assert.match(gameFit, /bottom:0!important;[\s\S]*height:auto!important/);
   assert.match(gameFit, /#tab-giai-tri #loto-panel\.is-loto-playing/);
   assert.match(gameFit, /Non-native gameplay overlays use the same measured header offset at every size/);
+  const finalAlignment = gameFit.slice(gameFit.indexOf('FINAL GAME VIEWPORT ALIGNMENT'));
+  assert.doesNotMatch(finalAlignment.slice(0, finalAlignment.indexOf('/* Running games')), /\\[style\\*=/);
+
   assert.match(read('index.html'), /ldd-style-flags\.js/);
 });
 
