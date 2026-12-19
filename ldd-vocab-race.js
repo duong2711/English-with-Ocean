@@ -9,7 +9,7 @@
         ['ldd-vocab-race-v8-style', 'ldd-vocab-race-v8.css?v=20261220-game-width-v2'],
         ['ldd-vocab-race-v9-style', 'ldd-vocab-race-v9.css?v=20260919-21-dk1-fit1'],
         ['ldd-vocab-race-v10-motion-style', 'ldd-vocab-race-v10-motion.css?v=20261220-cloud-shell2'],
-        ['ldd-game-setup-unified-style', 'ldd-game-setup-unified.css?v=20261220-race-shell4']
+        ['ldd-game-setup-unified-style', 'ldd-game-setup-unified.css?v=20261220-race-shell5']
     ];
 
     styles.forEach(function (item) {
@@ -24,7 +24,7 @@
     if (!document.getElementById('ldd-vocab-race-v5-script')) {
         const core = document.createElement('script');
         core.id = 'ldd-vocab-race-v5-script';
-        core.src = 'ldd-vocab-race-v5.js?v=20261219-solo-abandon1';
+        core.src = 'ldd-vocab-race-v5.js?v=20261220-inner-shell1';
         core.defer = true;
         document.body.appendChild(core);
     }
