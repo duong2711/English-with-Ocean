@@ -9876,10 +9876,14 @@ function toggleCompletion(symbolElement) {
         function isLotoMultiPlaying() {
             return !!(lotoState && lotoState.status === 'playing' && lotoMyRole() && lotoHumanIds(lotoState).length >= 2);
         }
+        function isLotoSoloPlaying() {
+            return !!(lotoState && lotoState.status === 'playing' && lotoMyRole() && lotoHumanIds(lotoState).length === 1);
+        }
         function lotoExitRpc() {
-            // Trả về [tên RPC, tham số] cho thao tác rời phòng phù hợp với trạng thái hiện tại.
+            // Chơi đơn: hủy phiên chưa hoàn tất; nhiều người: chỉ rời vị trí của mình.
             if (!lotoState || !currentUserId) return null;
             if (isLotoMultiPlaying()) return ['loto_leave_play', { p_user_id: currentUserId }];
+            if (isLotoSoloPlaying()) return ['loto_abandon_solo', { p_user_id: currentUserId }];
             if (lotoState.status === 'lobby' && lotoMyRole()) return ['loto_release_role', { p_role: lotoMyRole(), p_user_id: currentUserId }];
             return null;
         }
