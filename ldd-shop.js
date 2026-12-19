@@ -1439,14 +1439,15 @@
             '<button type="button" class="ldd-shop-balance-link" data-shop-action="view-profile-points">↗ Xem điểm chăm chỉ trong hồ sơ</button>' +
           '</div>' +
         '</section>' +
-        '<div class="ldd-shop-promise"><span>🔒</span><span><strong>Vật phẩm thuộc về bạn sau khi mua.</strong> Điểm đã dùng được ghi riêng, không làm thay đổi điểm học tập của bạn.</span></div>' +
-        '<section class="ldd-shop-background-opacity" id="ldd-shop-background-opacity" hidden aria-label="Điều chỉnh độ hiển thị Background Skin">' +
+        '<div class="ldd-shop-background-settings">' +
+          '<section class="ldd-shop-background-opacity" id="ldd-shop-background-opacity" hidden aria-label="Điều chỉnh độ hiển thị Background Skin">' +
           '<div class="ldd-shop-background-opacity-heading"><div><strong>Độ hiển thị Background Skin</strong><span>Điều chỉnh nền rõ hơn hoặc mờ hơn theo sở thích.</span></div><output id="ldd-shop-background-opacity-value" for="ldd-shop-background-opacity-input">80%</output></div>' +
           '<input id="ldd-shop-background-opacity-input" type="range" min="20" max="100" step="5" value="80" aria-label="Độ hiển thị Background Skin">' +
           '<div class="ldd-shop-background-opacity-scale"><span>Mờ hơn</span><button type="button" data-shop-background-opacity-reset>↺ Mặc định 80%</button><span>Rõ hơn</span></div>' +
-        '</section>' +
-        '<div class="ldd-shop-background-compat-note" role="note"><strong>⚠️ Lưu ý khi kết hợp giao diện:</strong> Nên dùng Background Skin tối với Web Skin tối và Background Skin sáng với Web Skin sáng. Kết hợp không tương thích có thể khiến chữ bị chìm hoặc khó đọc. Background Skin cũng thay đổi phần nền phía sau Cú ở trang chủ. <a href="https://github.com/duong2711/English-with-Ocean/blob/main/background-skins/SOURCES.md" target="_blank" rel="noopener noreferrer">Xem nguồn ảnh và giấy phép</a>.</div>' +
-        '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>' +
+          '</section>' +
+          '<div class="ldd-shop-background-compat-note" role="note"><strong>⚠️ Lưu ý khi kết hợp giao diện:</strong> Nên dùng Background Skin tối với Web Skin tối và Background Skin sáng với Web Skin sáng. Kết hợp không tương thích có thể khiến chữ bị chìm hoặc khó đọc. Background Skin cũng thay đổi phần nền phía sau Cú ở trang chủ. <a href="https://github.com/duong2711/English-with-Ocean/blob/main/background-skins/SOURCES.md" target="_blank" rel="noopener noreferrer">Xem nguồn ảnh và giấy phép</a>.</div>' +
+        '</div>' +
+        '<section class="ldd-shop-admin-panel" id="ldd-shop-admin-panel" hidden>'
           '<div class="ldd-shop-admin-heading"><div><span class="ldd-shop-admin-kicker">DÀNH CHO GIẢNG VIÊN</span><h2>Quản lý cửa hàng</h2><p>Thêm avatar bằng link trực tiếp hoặc đổi giá ngay trên từng thẻ sản phẩm. Học viên không có quyền quản lý cửa hàng.</p></div><span class="ldd-shop-admin-lock">🔐 Quản trị</span></div>' +
           '<form id="ldd-shop-avatar-form" class="ldd-shop-admin-form">' +
             '<label class="ldd-shop-admin-field">Tên avatar<input id="ldd-shop-avatar-name" name="name" type="text" maxlength="48" placeholder="Ví dụ: Ocean Star" required></label>' +
@@ -1475,7 +1476,7 @@
         '<div class="ldd-shop-search-row">' +
           '<div class="ldd-shop-search" role="search">' +
             '<span class="ldd-shop-search-icon" aria-hidden="true"></span>' +
-            '<input id="ldd-shop-search" type="search" value="' + escapeHtml(state.searchQuery || '') + '" placeholder="Tìm vật phẩm theo tên hoặc mô tả…" autocomplete="off" aria-label="Tìm vật phẩm trong cửa hàng">' +
+            '<input id="ldd-shop-search" type="search" value="' + escapeHtml(state.searchQuery || '') + '" placeholder="Đang tải danh sách vật phẩm…" autocomplete="off" aria-label="Tìm vật phẩm trong cửa hàng">' +
             '<button type="button" class="ldd-shop-search-clear" id="ldd-shop-search-clear" data-shop-clear-search aria-label="Xóa nội dung tìm kiếm"' + (state.searchQuery ? '' : ' hidden') + '>×</button>' +
           '</div>' +
         '</div>' +
@@ -1492,7 +1493,6 @@
             '<button type="button" class="ldd-shop-category" data-category="inventory" aria-pressed="false">🎒 Kho đồ</button>' +
             '<button type="button" class="ldd-shop-category" id="ldd-shop-hidden-category" data-category="hidden" aria-pressed="false" hidden>🙈 Đã ẩn</button>' +
           '</div>' +
-          '<span class="ldd-shop-sort" id="ldd-shop-count">Đang tải vật phẩm…</span>' +
         '</div>' +
         '<div class="ldd-shop-error" id="ldd-shop-error" hidden></div>' +
         '<div class="ldd-shop-grid" id="ldd-shop-grid"><div class="ldd-shop-loading">Đang tải cửa hàng…</div></div>' +
@@ -1962,6 +1962,7 @@
       items = items.filter(item => item.category === state.category);
     }
 
+    const itemsBeforeSearch = items.length;
     const searchQuery = normaliseShopSearchText(state.searchQuery);
     if (searchQuery) {
       items = items.filter(item => {
@@ -1976,16 +1977,17 @@
     const totalPages = Math.max(1, Math.ceil(totalItems / SHOP_PAGE_SIZE));
     state.page = Math.max(1, Math.min(totalPages, Number(state.page) || 1));
 
-    const count = $('ldd-shop-count');
-    if (count) {
-      const totalOwned = state.owned.size;
-      count.textContent = searchQuery
-        ? totalItems + ' kết quả tìm kiếm'
-        : (state.category === 'inventory'
-          ? totalOwned + ' vật phẩm trong kho'
-          : (state.category === 'hidden'
-            ? totalItems + ' vật phẩm đang ẩn'
-            : totalItems + ' vật phẩm đang mở bán'));
+    const searchInput = $('ldd-shop-search');
+    if (searchInput) {
+      const countLabel = state.category === 'inventory'
+        ? 'vật phẩm trong kho'
+        : (state.category === 'hidden'
+          ? 'vật phẩm đang ẩn'
+          : (state.category === 'all'
+            ? 'vật phẩm đang mở bán'
+            : 'vật phẩm trong danh mục này'));
+      searchInput.placeholder = 'Tìm trong ' +
+        itemsBeforeSearch.toLocaleString('vi-VN') + ' ' + countLabel;
     }
 
     const pagination = $('ldd-shop-pagination');
