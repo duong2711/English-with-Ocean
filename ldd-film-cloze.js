@@ -4198,7 +4198,6 @@
       });
       if (bad >= 0) throw Error('Câu ' + (bad + 1) + ' chưa căn đúng nghĩa Việt in đậm.');
       const noBlank = converted.map((cue, i) => blanksIn(cue?.text).length ? -1 : i + 1).filter(i => i > 0);
-      const noBlank = converted.map((cue, i) => blanksIn(cue?.text).length ? -1 : i + 1).filter(i => i > 0);
       const tooLong = converted.map((cue, index) => ({
         index: index + 1,
         words: cueWordCount(cue),
@@ -4319,7 +4318,7 @@
         return;
       }
       if (!window.confirm(
-        'Chuẩn hoá đúng 43 video Young Sheldon (vị trí 1–43)?\\n\\n' +
+        'Chuẩn hoá đúng 43 video Young Sheldon (vị trí 1–43)?\n\n' +
         'Hệ thống sẽ tải bản sao lưu trước khi ghi, giữ nguyên những đoạn học viên đã làm, ' +
         'gộp đoạn quá ngắn, chia đoạn dài theo câu thoại khi có thể, và tạo ô trống kèm nghĩa Việt chính xác.\\n\\n' +
         'Một số mốc thời gian khi chia câu dài được ước lượng theo số từ và cần nghe kiểm tra lại. ' +
