@@ -809,6 +809,33 @@
         if (!panel || !grid || panel.dataset.lddNewsSourceFilters === '1') return;
         panel.dataset.lddNewsSourceFilters = '1';
 
+        const sourceOrder = {
+            days: [
+                'Days in Levels · How LEGO began',
+                'Days in Levels · Why the Tower of Pisa leans',
+                'Days in Levels · The Great Train Robbery',
+                'Days in Levels · The first website goes public',
+                "Days in Levels · Hiroshima's message of peace",
+                'Days in Levels · The first Atlantic telegraph cable',
+                'Days in Levels · A submarine beneath the North Pole',
+                'Days in Levels · How World War I began',
+                "Days in Levels · Concorde's final chapter",
+                'Days in Levels · Machu Picchu reaches a wider world'
+            ],
+            news: [
+                "News in Levels · Australia's social media age rule",
+                'News in Levels · Narges Mohammadi and the call for rights',
+                'News in Levels · A G20 report needs careful checking',
+                'News in Levels · Salmon farming and the health of the sea',
+                'News in Levels · A Danish TV prank starts a debate',
+                "News in Levels · Taiwan's approach to recycling",
+                'News in Levels · The rise of virtual shopping in Korea',
+                'News in Levels · Europe debates tobacco and vape taxes',
+                'News in Levels · A factory incident reported in Serbia',
+                'News in Levels · An election story from eastern Germany'
+            ]
+        };
+
         const nav = document.createElement('div');
         nav.className = 'ldd-news-source-filters';
         nav.setAttribute('role', 'group');
@@ -829,18 +856,42 @@
             '@media(max-width:560px){.ldd-news-source-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ldd-news-source-filters button{padding:8px 6px;font-size:.7rem;white-space:normal}}';
         document.head.appendChild(style);
 
+        let sorting = false;
+
+        function details(card) {
+            const title = card.querySelector('.news-card-title');
+            const label = String(title ? title.textContent : '');
+            const source = label.startsWith('Days in Levels ·') ? 'days' :
+                label.startsWith('News in Levels ·') ? 'news' : 'other';
+            return { label: label, source: source };
+        }
+
         function applyFilter(source) {
             nav.dataset.activeSource = source;
             nav.querySelectorAll('button[data-source]').forEach(function (button) {
                 button.setAttribute('aria-pressed', button.dataset.source === source ? 'true' : 'false');
             });
-            grid.querySelectorAll('.news-card').forEach(function (card) {
-                const title = card.querySelector('.news-card-title');
-                const label = String(title ? title.textContent : '');
-                const cardSource = label.startsWith('Days in Levels ·') ? 'days' :
-                    label.startsWith('News in Levels ·') ? 'news' : 'other';
-                card.hidden = source !== 'all' && cardSource !== source;
+
+            const cards = Array.from(grid.querySelectorAll('.news-card'));
+            cards.forEach(function (card) {
+                card.hidden = source !== 'all' && details(card).source !== source;
             });
+
+            if (source === 'all') return;
+            const rank = new Map(sourceOrder[source].map(function (title, index) {
+                return [title, index];
+            }));
+            const filtered = cards.filter(function (card) { return details(card).source === source; });
+            const sorted = filtered.slice().sort(function (a, b) {
+                const aRank = rank.has(details(a).label) ? rank.get(details(a).label) : 999;
+                const bRank = rank.has(details(b).label) ? rank.get(details(b).label) : 999;
+                return aRank - bRank;
+            });
+            if (filtered.some(function (card, index) { return card !== sorted[index]; })) {
+                sorting = true;
+                sorted.forEach(function (card) { grid.appendChild(card); });
+                sorting = false;
+            }
         }
 
         nav.addEventListener('click', function (event) {
@@ -850,7 +901,7 @@
         });
 
         const observer = new MutationObserver(function () {
-            applyFilter(nav.dataset.activeSource || 'all');
+            if (!sorting) applyFilter(nav.dataset.activeSource || 'all');
         });
         observer.observe(grid, { childList: true, subtree: true });
         applyFilter('all');
