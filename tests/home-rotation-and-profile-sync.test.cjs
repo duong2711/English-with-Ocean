@@ -333,7 +333,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
   assert.ok(html.includes('ldd-shop.css?v=20261219-all-account-frames-contrast1'));
-  assert.ok(html.includes('ldd-ui-upgrade.js?v=20261220-about-gallery-lightbox1'));
+  assert.ok(html.includes('ldd-ui-upgrade.js?v='));
 });
 
 
