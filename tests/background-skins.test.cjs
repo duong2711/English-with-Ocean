@@ -81,7 +81,7 @@ test('New effects are inserted at 150 points and old IDs remain untouched', () =
 test('Background Skin previews and full-page backgrounds never depend on photo URLs', () => {
   assert.match(shop, /function backgroundEffectMarkup\(itemId, className\)/);
   assert.match(shop, /function createBackgroundEffectElement/);
-  assert.match(shop, /if \(item\.category === 'background_skin' && BACKGROUND_EFFECTS\[item\.item_id\]\)/);
+  assert.match(shop, /case 'background_skin':\s*return !!BACKGROUND_EFFECTS\[item\.item_id\]/);
   assert.doesNotMatch(shop, /if \(item\.category === 'background_skin' && item\.asset_url\)/);
 
   const applyStart = shop.indexOf('function applyBackgroundSkin(item)');
