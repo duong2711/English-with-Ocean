@@ -20,7 +20,7 @@ test('About Me content images open through the shared lightbox', () => {
 });
 
 test('About Me image viewer overlays the profile modal', () => {
-  assert.match(css, /\.about-gallery-lightbox\s*\{[^}]*z-index:\s*12000\s*!important/s);
+  assert.match(css, /\.about-gallery-lightbox\s*\{[^}]*z-index:\s*2147483647\s*!important/s);
   assert.match(css, /\.about-gallery-lightbox\.is-open\s*\{[^}]*display:\s*flex\s*!important/s);
 });
 
@@ -35,4 +35,12 @@ test('opening the About Me lightbox clears stale inline display styles', () => {
   assert.match(logoutReset, /aboutGallery\.classList\.remove\('is-open'\)/);
   assert.match(logoutReset, /aboutGallery\.style\.removeProperty\('display'\)/);
   assert.doesNotMatch(logoutReset, /'word-lookup-popup','about-gallery-lightbox'/);
+});
+
+test('opening the image viewer forces it to the top layer and closing cleans inline styles', () => {
+  assert.match(init, /galleryLightbox\.style\.setProperty\('display', 'flex', 'important'\)/);
+  assert.match(init, /galleryLightbox\.style\.setProperty\('z-index', '2147483647', 'important'\)/);
+  assert.match(init, /galleryLightbox\.style\.removeProperty\('z-index'\)/);
+  const logoutReset = fs.readFileSync(path.join(root, 'ldd-logout-reset.js'), 'utf8');
+  assert.match(logoutReset, /aboutGallery\.style\.removeProperty\('z-index'\)/);
 });
