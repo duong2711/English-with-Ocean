@@ -30,7 +30,15 @@ test('the shared preparation layer loads after Vocab Race visual layers', () => 
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
   assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-setup-unified2'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v2'));
-  assert.ok(index.includes('game-setup-ui=20261220-v2'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-setup-unified3'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v3'));
+  assert.ok(index.includes('game-setup-ui=20261220-v3'));
+});
+
+test('desktop centering only targets the currently visible game panel', () => {
+  const css = read('ldd-game-setup-unified.css');
+  assert.ok(css.includes('#shooter-panel[style*="display: block"]'));
+  assert.ok(css.includes('#vocab-race-panel[style*="display: block"]'));
+  assert.ok(css.includes('#tab-giai-tri #loto-panel[style*="display: block"]'));
+  assert.ok(css.includes('#ldd-cloud-panel:not([hidden]):not(.is-cloud-playing)'));
 });
