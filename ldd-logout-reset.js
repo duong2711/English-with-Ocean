@@ -54,6 +54,9 @@
       aboutGallery.classList.remove('is-open');
       aboutGallery.setAttribute('aria-hidden', 'true');
       aboutGallery.style.removeProperty('display');
+      aboutGallery.style.removeProperty('position');
+      aboutGallery.style.removeProperty('inset');
+      aboutGallery.style.removeProperty('z-index');
     }
     const banner = document.getElementById('impersonation-banner');
     if (banner) banner.style.display = 'none';
