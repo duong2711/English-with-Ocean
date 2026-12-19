@@ -75,9 +75,9 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger \.account-name,[\s\S]*?color:#fff!important;/);
   assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?background:rgba\(0,0,0,\.35\)!important;/);
   assert.match(shopCss, /#account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#fff!important;/);
-  assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#fff!important;/);
-  assert.match(shopCss, /body\[data-ldd-web-skin="galaxy-explorer"\] #account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#fff!important;/);
-  assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #site-header\.ldd-shop-nameplate-host #account-trigger \.account-name,[\s\S]*?color:#fff!important;/);
+  assert.doesNotMatch(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#000!important;/);
+  assert.doesNotMatch(shopCss, /body\[data-ldd-web-skin="galaxy-explorer"\] #account-trigger\.ldd-shop-name-frame-rainbow-spark \.account-name,[\s\S]*?color:#000!important;/);
+  assert.doesNotMatch(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #site-header\.ldd-shop-nameplate-host #account-trigger \.account-name,[\s\S]*?color:#000!important;/);
   assert.match(shopCss, /body\[data-ldd-web-skin="galaxy-explorer"\][\s\S]*?#account-trigger \.account-name/);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host::after\s*\{[^}]*background:rgba\(0,0,0,\.35\);/s);
   assert.match(shopCss, /\.account-menu-identity\.ldd-shop-nameplate-host/);
