@@ -3825,6 +3825,11 @@
     normalizeButton.hidden = true;
     const normalizeAllButton = button('Chuẩn hoá TẤT CẢ phim đã đăng', 'ldd-film-save ldd-film-normalize-all');
     normalizeAllButton.type = 'button';
+    const normalizeYoungSheldonButton = button(
+      'Chuẩn hoá 43 video Young Sheldon · chia đoạn + đục lỗ + nghĩa Việt',
+      'ldd-film-save ldd-film-normalize-young-sheldon'
+    );
+    normalizeYoungSheldonButton.type = 'button';
     const renameSave = button('Lưu tên', 'ldd-film-save ldd-film-rename-save');
     renameSave.type = 'button';
     renameSave.hidden = true;
@@ -4193,13 +4198,26 @@
       });
       if (bad >= 0) throw Error('Câu ' + (bad + 1) + ' chưa căn đúng nghĩa Việt in đậm.');
       const noBlank = converted.map((cue, i) => blanksIn(cue?.text).length ? -1 : i + 1).filter(i => i > 0);
+      const noBlank = converted.map((cue, i) => blanksIn(cue?.text).length ? -1 : i + 1).filter(i => i > 0);
+      const tooLong = converted.map((cue, index) => ({
+        index: index + 1,
+        words: cueWordCount(cue),
+        seconds: Number(cue?.end) - Number(cue?.start)
+      })).filter(cue => cue.words > 26 || cue.seconds > 12).map(cue => cue.index);
+      // The dedicated Young Sheldon batch is all-or-nothing per video:
+      // do not publish an episode if any cue still lacks a cloze or remains long.
+      if (options.requireComplete && noBlank.length)
+        throw Error('Còn ' + noBlank.length + ' đoạn chưa có ô trống (' +
+          noBlank.slice(0, 12).join(', ') + '). Video này chưa được lưu để tránh xuất bản bài chưa hoàn chỉnh.');
+      if (options.requireComplete && tooLong.length)
+        throw Error('Còn ' + tooLong.length + ' đoạn dài hơn 26 từ hoặc 12 giây (' +
+          tooLong.slice(0, 12).join(', ') + '). Video này chưa được lưu; cần chia lại theo câu thoại thực tế.');
       const { data: saved, error } = await client.from('movie_lessons')
         .update({ segments: converted })
         .eq('id', item.id).eq('video_url', item.video_url)
         .select('id').single();
       if (error || !saved) throw error || Error('Không lưu được.');
-      return { merged, split, overlaps: repairedOverlap.fixed, noBlank, keptForProgress, total: converted.length,
-        tooLong: filmNormalize.plan(converted, { minWords: 0, minSeconds: 0 }).tooLong.map(i => i + 1) };
+      return { merged, split, overlaps: repairedOverlap.fixed, noBlank, keptForProgress, total: converted.length, tooLong };
     };
     const downloadBackup = (rows) => {
       const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
@@ -4212,14 +4230,15 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     };
-    const runNormalize = async items => {
+    const runNormalize = async (items, options = {}) => {
       if (!filmNormalize) {
         notice.textContent = 'Thiếu mô-đun chuẩn hoá. Hãy tải lại trang (Ctrl+F5).';
         return;
       }
-      const splitLong = window.confirm('Chia luôn các đoạn thoại quá dài (trên 26 từ hoặc 12 giây) thành các câu ngắn?\n\n' +
-        'OK = chia theo từng câu; mốc thời gian của các đoạn mới được ƯỚC LƯỢNG theo số từ nên cần nghe kiểm tra lại.\n' +
-        'Huỷ = giữ nguyên các đoạn dài (chỉ sửa chồng thời gian, gộp câu ngắn, đục lỗ, in đậm nghĩa Việt).');
+      const splitLong = typeof options.splitLong === 'boolean' ? options.splitLong :
+        window.confirm('Chia luôn các đoạn thoại quá dài (trên 26 từ hoặc 12 giây) thành các câu ngắn?\n\n' +
+          'OK = chia theo từng câu; mốc thời gian của các đoạn mới được ƯỚC LƯỢNG theo số từ nên cần nghe kiểm tra lại.\n' +
+          'Huỷ = giữ nguyên các đoạn dài (chỉ sửa chồng thời gian, gộp câu ngắn, đục lỗ, in đậm nghĩa Việt).');
       normalizeButton.disabled = normalizeAllButton.disabled = true;
       save.disabled = true;
       try {
@@ -4252,7 +4271,7 @@
           try {
             const r = await normalizeFilm(data, data.segments, (done, total) => {
               notice.textContent = label + ': căn nghĩa Việt ' + done + '/' + total + '…';
-            }, { splitLong });
+            }, { splitLong, requireComplete: Boolean(options.requireComplete) });
             lines.push('✓ ' + (data.title || data.id) + ': ' + r.total + ' câu, gộp ' + r.merged + ' câu ngắn' +
               (r.overlaps ? ', sửa ' + r.overlaps + ' chỗ chồng thời gian' : '') +
               (r.split ? ', chia thêm ' + r.split + ' câu từ đoạn dài (mốc ước lượng, cần nghe kiểm tra)' : '') +
@@ -4285,6 +4304,28 @@
       if (!items.length) { notice.textContent = 'Chưa có phim nào đã đăng.'; return; }
       if (!window.confirm('Chuẩn hoá ' + items.length + ' phim? File sao lưu sẽ được tải về trước khi ghi.')) return;
       runNormalize(items);
+    });
+    normalizeYoungSheldonButton.addEventListener('click', () => {
+      const playlist = 'Young Sheldon – Season 1';
+      const items = editable.filter(item =>
+        item?.id && item?.video_url &&
+        String(item.playlist_name || '').trim() === playlist &&
+        Number(item.playlist_position) >= 1 &&
+        Number(item.playlist_position) <= 43
+      ).sort((a, b) => Number(a.playlist_position) - Number(b.playlist_position));
+      if (items.length !== 43) {
+        notice.textContent = 'Danh sách Young Sheldon cần có đúng 43 video ở vị trí 1–43; hiện tìm thấy ' +
+          items.length + '. Không có thay đổi nào được ghi.';
+        return;
+      }
+      if (!window.confirm(
+        'Chuẩn hoá đúng 43 video Young Sheldon (vị trí 1–43)?\\n\\n' +
+        'Hệ thống sẽ tải bản sao lưu trước khi ghi, giữ nguyên những đoạn học viên đã làm, ' +
+        'gộp đoạn quá ngắn, chia đoạn dài theo câu thoại khi có thể, và tạo ô trống kèm nghĩa Việt chính xác.\\n\\n' +
+        'Một số mốc thời gian khi chia câu dài được ước lượng theo số từ và cần nghe kiểm tra lại. ' +
+        'Video nào còn đoạn không thể căn chuẩn sẽ được bỏ qua, không lưu bản dở.'
+      )) return;
+      runNormalize(items, { splitLong: true, requireComplete: true });
     });
     saveStudySettings.addEventListener('click', async () => {
       const selectedId = Number(existing.value);
@@ -4983,7 +5024,7 @@
       $el('label', '', 'Thời lượng của video'), copiedDuration, importTimestamp,
       $el('label', '', 'Script tiếng Anh (SRT/VTT)'), upload, captions,
       $el('label', '', 'Bản dịch tiếng Việt (mỗi câu một dòng; bọc **nghĩa cần tô đậm** cho mỗi ô trống)'), translationUpload, translations,
-      normalizeButton, normalizeAllButton, autoClozeButton, alignViFocusButton,
+      normalizeButton, normalizeAllButton, normalizeYoungSheldonButton, autoClozeButton, alignViFocusButton,
       sample, description, preview, timingConfirmRow, verifiedRow, saveDraft, save, notice
     );
     scriptDetails.append(scriptSummary, scriptFields);
