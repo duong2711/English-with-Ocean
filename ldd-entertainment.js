@@ -286,11 +286,10 @@
         if (tab && home) addEntertainmentHero(tab, home);
         if (!tab || !home || !games || $('ldd-ent-movies-panel')) return;
 
-        // Hide the Entertainment hero and its parent-level Back button only
-        // while one of the actual game panels is visible. Watch the exact game
-        // nodes (not the whole page subtree) so every game module is covered.
+        // Hide Entertainment chrome while any real game panel is visible.
+        // Observe the nested game area too: some game modules create panels
+        // inside the card grid, others insert them beside it.
         const GAME_PANEL_SELECTOR = '#loto-panel, #shooter-panel, #vocab-race-panel, #ldd-cloud-panel';
-        const observedGamePanels = new WeakSet();
         function isGamePanelVisible(panel) {
             if (!panel || panel.hidden || !panel.isConnected) return false;
             const style = window.getComputedStyle(panel);
@@ -298,34 +297,33 @@
                 panel.getClientRects().length > 0;
         }
         function syncGameChrome() {
-            const hasOpenGame = !games.hidden &&
+            const gamesViewVisible = !games.hidden &&
+                window.getComputedStyle(games).display !== 'none';
+            const hasOpenGame = gamesViewVisible &&
                 Array.from(games.querySelectorAll(GAME_PANEL_SELECTOR)).some(isGamePanelVisible);
             tab.classList.toggle('ldd-ent-game-open', hasOpenGame);
         }
-        const gameChromeObserver = new MutationObserver(function () {
-            games.querySelectorAll(GAME_PANEL_SELECTOR).forEach(function (panel) {
-                if (observedGamePanels.has(panel)) return;
-                observedGamePanels.add(panel);
-                gameChromeObserver.observe(panel, {
-                    attributes: true,
-                    attributeFilter: ['style', 'hidden', 'class']
-                });
-            });
-            syncGameChrome();
-        });
-        function observeGamePanels() {
-            games.querySelectorAll(GAME_PANEL_SELECTOR).forEach(function (panel) {
-                if (observedGamePanels.has(panel)) return;
-                observedGamePanels.add(panel);
-                gameChromeObserver.observe(panel, {
-                    attributes: true,
-                    attributeFilter: ['style', 'hidden', 'class']
-                });
-            });
-            syncGameChrome();
+        function nodeContainsGamePanel(node) {
+            return !!(node && node.nodeType === 1 &&
+                (node.matches(GAME_PANEL_SELECTOR) || node.querySelector(GAME_PANEL_SELECTOR)));
         }
-        gameChromeObserver.observe(games, { childList: true });
-        observeGamePanels();
+        const gameChromeObserver = new MutationObserver(function (records) {
+            const relevant = records.some(function (record) {
+                if (record.type === 'attributes') {
+                    return record.target === games || record.target.matches(GAME_PANEL_SELECTOR);
+                }
+                return Array.from(record.addedNodes).some(nodeContainsGamePanel) ||
+                    Array.from(record.removedNodes).some(nodeContainsGamePanel);
+            });
+            if (relevant) syncGameChrome();
+        });
+        gameChromeObserver.observe(games, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['style', 'hidden', 'class']
+        });
+        syncGameChrome();
 
         const movies = section('ldd-ent-movies-panel', '🎬 Phim ảnh');
         const comics = section('ldd-ent-comics-panel', '📚 Truyện tranh');
@@ -384,6 +382,7 @@
             games.hidden = view !== 'games';
             movies.hidden = view !== 'movies';
             comics.hidden = view !== 'comics';
+            // Leaving the games view always restores the Entertainment header.
             syncGameChrome();
             if (view === 'comics') {
                 document.dispatchEvent(new Event('ldd:ent-comics-visible'));
