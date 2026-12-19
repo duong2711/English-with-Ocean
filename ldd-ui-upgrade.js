@@ -505,6 +505,7 @@
             if (!galleryLightbox) return;
             galleryLightbox.classList.remove('is-open');
             galleryLightbox.setAttribute('aria-hidden', 'true');
+            galleryLightbox.style.removeProperty('display');
             if (galleryImage) {
                 galleryImage.removeAttribute('src');
                 galleryImage.alt = '';
@@ -521,6 +522,10 @@
             if (!galleryLightbox || !galleryItems.length) return;
             galleryIndex = Math.max(0, Math.min(galleryItems.length - 1, Number(index) || 0));
             renderGalleryImage();
+
+            // Logout/reset code may previously have applied inline display:none.
+            // Remove that override before relying on the .is-open CSS state.
+            galleryLightbox.style.removeProperty('display');
             galleryLightbox.classList.add('is-open');
             galleryLightbox.setAttribute('aria-hidden', 'false');
             galleryLightbox.scrollTop = 0;
