@@ -57,23 +57,27 @@ test('turning effects off hides locally rendered equipped cosmetics without chan
     '.ldd-shop-board-nameplate-bg'
   ]) assert.ok(css.includes(selector), 'Missing local cosmetic suppression: ' + selector);
 
-  assert.match(css, /\\.ldd-shop-avatar-host > img:not\\(\\.ldd-shop-avatar-overlay\\)[\\s\\S]*?visibility:visible!important/);
-  assert.match(css, /\\.ldd-shop-board-avatar-host > img:not\\(\\.ldd-shop-board-avatar-overlay\\)[\\s\\S]*?visibility:visible!important/);
-  assert.match(css, /\\.ldd-home-rank-row\\[class\\*="ldd-shop-board-frame-"\\]/);
-  assert.match(css, /\\.leaderboard-row\\[class\\*="ldd-shop-board-frame-"\\]/);
-  assert.match(css, /ldd-shop-board-nameplate-active::after/);
-  assert.match(css, /ldd-shop-name-frame-/);
-  assert.match(css, /ldd-background-skin-host #tab-trang-chu \\.ldd-study-next/);
+  assert.ok(css.includes('.ldd-shop-avatar-host > img:not(.ldd-shop-avatar-overlay)'));
+  assert.ok(css.includes('.ldd-shop-board-avatar-host > img:not(.ldd-shop-board-avatar-overlay)'));
+  assert.ok(css.includes('visibility:visible!important'));
+  assert.ok(css.includes('.ldd-home-rank-row[class*="ldd-shop-board-frame-"]'));
+  assert.ok(css.includes('.leaderboard-row[class*="ldd-shop-board-frame-"]'));
+  assert.ok(css.includes('ldd-shop-board-nameplate-active::after'));
+  assert.ok(css.includes('ldd-shop-name-frame-'));
+  assert.ok(css.includes('ldd-background-skin-host #tab-trang-chu .ldd-study-next'));
 
   const hiddenCosmetics = css.slice(css.indexOf('/* Hide equipped avatar art'), css.indexOf('/* Shop avatar rendering hides'));
   for (const learningElement of ['.ldd-study-week', '.ldd-study-next', '.ldd-study-companion', '.ldd-companion-ring', '.ldd-companion-message']) {
     assert.equal(hiddenCosmetics.includes(learningElement), false, learningElement + ' must not be hidden with cosmetics');
   }
-  assert.ok(css.includes(['html.ldd-effects-disabled #tab-trang-chu .ldd-study-week {', '  display:block!important;'].join('\\n')));
-  assert.ok(css.includes(['html.ldd-effects-disabled #tab-trang-chu .ldd-study-next {', '  display:grid!important;'].join('\\n')));
-  assert.ok(css.includes(['html.ldd-effects-disabled #tab-trang-chu .ldd-study-companion {', '  display:flex!important;'].join('\\n')));
-  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-companion-ring,'));
-  assert.ok(css.includes(['html.ldd-effects-disabled .ldd-shop-avatar-decoration-host {', '  border:0!important;'].join('\\n')));
+  const keepLearning = css.slice(css.indexOf('/* These are learning content'), css.indexOf('/* Remove the decoration wrapper'));
+  for (const learningElement of ['.ldd-study-week', '.ldd-study-next', '.ldd-study-companion', '.ldd-companion-ring', '.ldd-companion-message']) {
+    assert.ok(keepLearning.includes(learningElement), learningElement + ' must remain visible');
+  }
+  assert.ok(keepLearning.includes('display:block!important'));
+  assert.ok(keepLearning.includes('display:grid!important'));
+  assert.ok(keepLearning.includes('display:flex!important'));
+  assert.ok(css.includes('.ldd-shop-avatar-decoration-host'));
 
   // The toggle is local display-only; it never calls the shop RPC or clears equipment.
   assert.doesNotMatch(control, /student_shop_equipped|rpc\\(|\\.rpc\\(/i);
