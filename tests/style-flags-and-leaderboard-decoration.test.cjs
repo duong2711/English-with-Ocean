@@ -15,6 +15,8 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   for (const state of ['ldd-game-live', 'ldd-game-setup']) {
     assert.match(gameFit, new RegExp('html\\.' + state + ' #inside'));
   }
+  assert.match(gameFit, /top:var\\(--total-top,86px\\)!important/);
+  assert.match(gameFit, /bottom:0!important;[\\s\\S]*height:auto!important/);
   assert.match(read('index.html'), /ldd-style-flags\.js/);
 });
 
