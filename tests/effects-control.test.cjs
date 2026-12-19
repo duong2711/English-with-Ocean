@@ -54,8 +54,7 @@ test('turning effects off hides locally rendered equipped cosmetics without chan
     '.ldd-shop-avatar-decoration-overlay',
     '.ldd-shop-board-avatar-overlay',
     '.ldd-shop-nameplate-bg',
-    '.ldd-shop-board-nameplate-bg',
-    '.ldd-study-companion'
+    '.ldd-shop-board-nameplate-bg'
   ]) assert.ok(css.includes(selector), 'Missing local cosmetic suppression: ' + selector);
 
   assert.match(css, /\.ldd-shop-avatar-host > img:not\(\.ldd-shop-avatar-overlay\)[\s\S]*?visibility:visible!important/);
@@ -65,6 +64,17 @@ test('turning effects off hides locally rendered equipped cosmetics without chan
   assert.match(css, /ldd-shop-board-nameplate-active::after/);
   assert.match(css, /ldd-shop-name-frame-/);
   assert.match(css, /ldd-background-skin-host #tab-trang-chu \.ldd-study-next/);
+  const hiddenCosmetics = css.slice(css.indexOf('/* Hide equipped avatar art'), css.indexOf('/* Shop avatar rendering hides'));
+  for (const learningElement of ['.ldd-study-week', '.ldd-study-next', '.ldd-study-companion', '.ldd-companion-ring', '.ldd-companion-message']) {
+    assert.doesNotMatch(hiddenCosmetics, new RegExp(learningElement.replace(/[.*+?^${}()|[\]\\]/g, '\\  assert.match(css, /ldd-shop-name-frame-/);
+  assert.match(css, /ldd-background-skin-host #tab-trang-chu \.ldd-study-next/);
+  // The toggle is local display-only; it never calls the shop RPC or clears equipment.')));
+  }
+  assert.match(css, /#tab-trang-chu \.ldd-study-week[\\s\\S]*?display:block!important/);
+  assert.match(css, /#tab-trang-chu \.ldd-study-next[\\s\\S]*?display:grid!important/);
+  assert.match(css, /#tab-trang-chu \.ldd-study-companion[\\s\\S]*?display:flex!important/);
+  assert.match(css, /#tab-trang-chu \.ldd-companion-ring[\\s\\S]*?display:block!important/);
+  assert.match(css, /\.ldd-shop-avatar-decoration-host[\\s\\S]*?box-shadow:none!important/);
   // The toggle is local display-only; it never calls the shop RPC or clears equipment.
   assert.doesNotMatch(control, /student_shop_equipped|rpc\(|\.rpc\(/i);
 });
