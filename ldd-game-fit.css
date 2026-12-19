@@ -302,9 +302,9 @@ html body .vocab-race-panel.is-race-playing .vocab-race-fullscreen-btn{display:n
    html.ldd-game-setup flag: panels can be shown dynamically before that flag
    has observed the tab switch. The offset is measured from #site-header. */
 @media (max-width:900px),(max-height:820px) {
- #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
- #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
- #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing),
+ #shooter-panel:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+ #vocab-race-panel:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+ #tab-giai-tri #loto-panel:not(.is-loto-playing),
  #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
   top:var(--ldd-game-header-offset,86px)!important;
   right:0!important;
