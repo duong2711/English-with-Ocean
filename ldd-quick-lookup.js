@@ -105,8 +105,15 @@
             overlay.hidden = false;
             document.body.classList.add('ldd-quick-lookup-open');
             trigger.setAttribute('aria-expanded', 'true');
-            input.focus();
-            if (invalid) showInvalidInput();
+            if (invalid) {
+                showInvalidInput();
+            } else {
+                // Let the overlay paint once before focusing its input, preventing
+                // modal entrance/layout work from delaying the first typed character.
+                window.requestAnimationFrame(function () {
+                    if (!overlay.hidden) input.focus();
+                });
+            }
         }
 
         function showInvalidInput() {
