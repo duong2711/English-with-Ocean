@@ -131,7 +131,7 @@
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1&panel-width=20261220-v2');
         ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
-        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-game-layer3&loto-shell=20261220-v1&game-back=20261220-v1');
+        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-game-layer4&loto-shell=20261220-v1&game-back=20261220-v2');
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry&panel-width=20261220-v2');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
@@ -161,7 +161,7 @@
         ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
         ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1');
         ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
-        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261205-entertainment-root-fix1&hero=20261218-v2');
+        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome1');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261206-ep2-transcript-gate1');
         ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261219-normalize2-split1');
         ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261219-every-cue-pause-cloze2-split2');

@@ -286,6 +286,47 @@
         if (tab && home) addEntertainmentHero(tab, home);
         if (!tab || !home || !games || $('ldd-ent-movies-panel')) return;
 
+        // Hide the Entertainment hero and its parent-level Back button only
+        // while one of the actual game panels is visible. Watch the exact game
+        // nodes (not the whole page subtree) so every game module is covered.
+        const GAME_PANEL_SELECTOR = '#loto-panel, #shooter-panel, #vocab-race-panel, #ldd-cloud-panel';
+        const observedGamePanels = new WeakSet();
+        function isGamePanelVisible(panel) {
+            if (!panel || panel.hidden || !panel.isConnected) return false;
+            const style = window.getComputedStyle(panel);
+            return style.display !== 'none' && style.visibility !== 'hidden' &&
+                panel.getClientRects().length > 0;
+        }
+        function syncGameChrome() {
+            const hasOpenGame = !games.hidden &&
+                Array.from(games.querySelectorAll(GAME_PANEL_SELECTOR)).some(isGamePanelVisible);
+            tab.classList.toggle('ldd-ent-game-open', hasOpenGame);
+        }
+        const gameChromeObserver = new MutationObserver(function () {
+            games.querySelectorAll(GAME_PANEL_SELECTOR).forEach(function (panel) {
+                if (observedGamePanels.has(panel)) return;
+                observedGamePanels.add(panel);
+                gameChromeObserver.observe(panel, {
+                    attributes: true,
+                    attributeFilter: ['style', 'hidden', 'class']
+                });
+            });
+            syncGameChrome();
+        });
+        function observeGamePanels() {
+            games.querySelectorAll(GAME_PANEL_SELECTOR).forEach(function (panel) {
+                if (observedGamePanels.has(panel)) return;
+                observedGamePanels.add(panel);
+                gameChromeObserver.observe(panel, {
+                    attributes: true,
+                    attributeFilter: ['style', 'hidden', 'class']
+                });
+            });
+            syncGameChrome();
+        }
+        gameChromeObserver.observe(games, { childList: true });
+        observeGamePanels();
+
         const movies = section('ldd-ent-movies-panel', '🎬 Phim ảnh');
         const comics = section('ldd-ent-comics-panel', '📚 Truyện tranh');
         games.insertAdjacentElement('afterend', movies);
@@ -343,6 +384,7 @@
             games.hidden = view !== 'games';
             movies.hidden = view !== 'movies';
             comics.hidden = view !== 'comics';
+            syncGameChrome();
             if (view === 'comics') {
                 document.dispatchEvent(new Event('ldd:ent-comics-visible'));
             }

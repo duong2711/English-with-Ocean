@@ -822,6 +822,13 @@ html.ldd-game-live body #shooter-panel.is-shooter-mobile-playing.is-shooter-kbd-
 }
 
 
+/* The Entertainment controller sets this class from the real visible game panels.
+   This is the primary rule; the html state flags below remain a fallback. */
+#tab-giai-tri.ldd-ent-game-open .ldd-entertainment-hero,
+#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-back {
+  display: none !important;
+}
+
 /* Hide the Entertainment hero and parent return control while a game is open.
    Each game keeps its own visible "Quay lại" action inside its panel. */
 html.ldd-game-setup #tab-giai-tri .ldd-entertainment-hero,
