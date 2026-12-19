@@ -35,7 +35,7 @@ test('all four active games use the same visible viewport and stay above the sit
   }
   assert.match(css, /html\.ldd-game-live #site-header/);
   assert.match(css, /html\.ldd-game-live #site-footer/);
-  assert.match(css, /height:var\(--ldd-game-visual-height, 100dvh\)!important/);
+  assert.match(css, /height:\s*var\(--ldd-game-visual-height, 100dvh\)\s*!important/);
   assert.match(css, /top:var\(--ldd-game-visual-top, 0px\)!important/);
 });
 
