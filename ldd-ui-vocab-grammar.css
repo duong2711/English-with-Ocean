@@ -858,3 +858,30 @@ body[data-ldd-web-skin] #inside #tab-ngu-phap.ldd-grammar-detail-open #grammar-d
 body.ldd-ui-v2 #tab-ngu-phap.ldd-grammar-detail-open #grammar-detail-panel {
     margin-top: 6px;
 }
+
+
+/* Grammar search layout guard: keep the input inside its visible wrapper on every viewport. */
+body #tab-ngu-phap .grammar-header > .grammar-search-bar {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+}
+body #tab-ngu-phap .grammar-search-bar > .grammar-search-icon {
+    flex: 0 0 auto;
+}
+body #tab-ngu-phap .grammar-search-bar > #grammar-search-input {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
+    flex: 0 0 auto;
+}
