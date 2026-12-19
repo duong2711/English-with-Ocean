@@ -94,9 +94,11 @@ html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel .loto-btn
 html.ldd-game-setup:not(.ldd-game-live) body #inside #tab-giai-tri #loto-panel:not(.is-loto-playing) {
   background: transparent !important;
   border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-setup-shell {
+  border-radius: 0 !important;
   display: flex;
   flex-direction: column;
   align-items: stretch;
