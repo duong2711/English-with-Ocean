@@ -14,19 +14,21 @@ test('movie exercise rows follow the same time-sorted cues used by playback', ()
   assert.match(shopMovie, /const sourceIndexAt = idx => displayEntries\[idx\]\?\.sourceIndex \?\? idx/);
 });
 
-test('playback tracks the active timestamped cue and pauses at the end of every cue', () => {
+
+test('playback tracks each timestamped cue and pauses without checking cloze completion', () => {
   assert.match(shopMovie, /let currentPlaybackCueIndex = -1/);
   assert.match(shopMovie, /if \(spokenIndex >= 0\) currentPlaybackCueIndex = spokenIndex/);
   assert.match(shopMovie, /reachedReplayEnd\(activePlaybackCue, t\)/);
   assert.match(shopMovie, /currentPlaybackCueIndex = -1;[\s\S]{0,220}stoppedCueIndex = blockedIndex/);
-  assert.match(shopMovie, /waitingForAnswer = blankCount > 0 && !alreadyComplete/);
-  assert.match(shopMovie, /waitingForNext = !waitingForAnswer/);
+  assert.match(shopMovie, /stoppedCueIndex = blockedIndex;\s*waitingForNext = true/);
+  assert.doesNotMatch(shopMovie, /waitingForAnswer|alreadyComplete/);
 });
 
-test('blank-free legacy cues and previously completed cues expose an explicit next action', () => {
-  assert.match(shopMovie, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext \|\|[\s\S]*?row\.fields\.length === 0 \|\|[\s\S]*?isComplete\(idx\)/);
-  assert.match(shopMovie, /Câu này chưa có ô trống; video tạm dừng tại đây/);
-  assert.match(shopMovie, /đã hoàn thành trước đó\. Video đang dừng; bấm “Câu sau”/);
+
+test('every timed dialogue exposes the next action even when its cloze is unanswered', () => {
+  assert.match(shopMovie, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
+  assert.match(shopMovie, /Nhấn Phát hoặc Space để sang hội thoại tiếp theo/);
+  assert.match(shopMovie, /const canAdvance = waitingForNext && stoppedCueIndex === idx/);
 });
 
 test('auto cloze processing includes short dialogue and refuses a partially repaired cue list', () => {
