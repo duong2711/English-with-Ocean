@@ -795,6 +795,7 @@
         if (panel) addNewsHero(panel);
 
         const grid = document.getElementById('news-cards-grid');
+        if (panel && grid) installNewsSourceFilters(panel, grid);
         if (grid) {
             const decorate = function () { decorateNewsCards(grid); };
             new MutationObserver(decorate).observe(grid, { childList: true, subtree: true });
@@ -802,6 +803,57 @@
         }
 
         enhanceArticleMeta();
+    }
+
+    function installNewsSourceFilters(panel, grid) {
+        if (!panel || !grid || panel.dataset.lddNewsSourceFilters === '1') return;
+        panel.dataset.lddNewsSourceFilters = '1';
+
+        const nav = document.createElement('div');
+        nav.className = 'ldd-news-source-filters';
+        nav.setAttribute('role', 'group');
+        nav.setAttribute('aria-label', 'Lọc nguồn bài đọc');
+        nav.innerHTML =
+            '<button type="button" data-source="all" aria-pressed="true">Tất cả</button>' +
+            '<button type="button" data-source="days" aria-pressed="false">Days in Levels</button>' +
+            '<button type="button" data-source="news" aria-pressed="false">News in Levels</button>';
+        grid.parentNode.insertBefore(nav, grid);
+
+        const style = document.createElement('style');
+        style.id = 'ldd-news-source-filters-style';
+        style.textContent =
+            '.ldd-news-source-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}' +
+            '.ldd-news-source-filters button{appearance:none;border:1px solid var(--border);border-radius:999px;padding:8px 14px;background:var(--surface);color:var(--text);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}' +
+            '.ldd-news-source-filters button[aria-pressed="true"]{background:var(--primary-light);border-color:var(--primary);color:var(--text)}' +
+            '.ldd-news-source-filters button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}' +
+            '@media(max-width:560px){.ldd-news-source-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ldd-news-source-filters button{padding:8px 6px;font-size:.7rem;white-space:normal}}';
+        document.head.appendChild(style);
+
+        function applyFilter(source) {
+            nav.dataset.activeSource = source;
+            nav.querySelectorAll('button[data-source]').forEach(function (button) {
+                button.setAttribute('aria-pressed', button.dataset.source === source ? 'true' : 'false');
+            });
+            grid.querySelectorAll('.news-card').forEach(function (card) {
+                const title = card.querySelector('.news-card-title');
+                const label = String(title ? title.textContent : '');
+                const cardSource = label.startsWith('Days in Levels ·') ? 'days' :
+                    label.startsWith('News in Levels ·') ? 'news' : 'other';
+                card.hidden = source !== 'all' && cardSource !== source;
+            });
+        }
+
+        nav.addEventListener('click', function (event) {
+            const button = event.target.closest('button[data-source]');
+            if (!button) return;
+            applyFilter(button.dataset.source);
+        });
+
+        const observer = new MutationObserver(function () {
+            applyFilter(nav.dataset.activeSource || 'all');
+        });
+        observer.observe(grid, { childList: true, subtree: true });
+        applyFilter('all');
     }
 
     function addNewsHero(panel) {
