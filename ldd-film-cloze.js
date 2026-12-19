@@ -3806,6 +3806,17 @@
         .map(n => String(n).padStart(2, '0')).join(':') + ',' + String(ms % 1000).padStart(3, '0');
     };
     const notice = $el('p', 'ldd-film-feedback');
+    const cueWordCount = cue => {
+      const words = String(cue?.text || '').replace(/\{([^{}]+)\}/g, '$1')
+        .match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu) || [];
+      return words.length;
+    };
+    const cueQualityIssues = (segments, maxWords = 40, maxSeconds = 18) =>
+      segments.map((cue, index) => ({
+        index: index + 1,
+        words: cueWordCount(cue),
+        seconds: Number(cue?.end) - Number(cue?.start)
+      })).filter(item => item.words > maxWords || item.seconds > maxSeconds);
     const noticePreview = () => {
       const s = parseSubtitles(captions.value, true);
       const t = translations.value.trim() ? translations.value.replace(/\r/g, '').split(/\n/).map(x => x.trim()) : [];
@@ -3814,10 +3825,19 @@
       const dropped = (captions.value.match(/-->/g) || []).length - s.length;
       const notes = valid ? [...valid.errors, ...valid.warnings] :
         ['Không thể chạy bộ kiểm tra thời gian.'];
+      const longCues = cueQualityIssues(s, 28, 12);
       if (dropped > 0) notes.unshift(dropped + ' đoạn phụ đề có lỗi định dạng.');
+      if (longCues.length) {
+        const sample = longCues.slice(0, 8).map(item =>
+          'câu ' + item.index + ' (' + item.words + ' từ, ' +
+          (Number.isFinite(item.seconds) ? item.seconds.toFixed(1) : '?') + ' giây)'
+        ).join(', ');
+        notes.push(longCues.length + ' đoạn dài cần rà soát/tách theo timestamp thật: ' + sample +
+          (longCues.length > 8 ? '…' : '') + '. Không nên tự chia thời gian theo tỷ lệ.');
+      }
       preview.textContent = s.length + ' câu tiếng Anh, ' +
         (translations.value.trim() ? t.length : 0) + ' dòng dịch.' +
-        (notes.length ? '\n⚠ ' + notes.join('\n⚠ ') : ' · Thời gian hợp lệ về cấu trúc.');
+        (notes.length ? '\n⚠ ' + notes.join('\n⚠ ') : ' · Thời gian và độ dài phù hợp.');
       preview.style.whiteSpace = 'pre-wrap';
       timingConfirmRow.style.display = valid?.warnings.length ? 'block' : 'none';
       timingConfirm.checked = false;
@@ -4688,6 +4708,16 @@
         if (userError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
           throw Error('Chỉ giáo viên được thêm video và script.');
         withTranslations = await ensureClozeAndViFocus(withTranslations);
+        const overlongCues = cueQualityIssues(withTranslations, 40, 18);
+        if (overlongCues.length) {
+          const examples = overlongCues.slice(0, 8).map(item =>
+            'câu ' + item.index + ' (' + item.words + ' từ, ' + item.seconds.toFixed(1) + ' giây)'
+          ).join(', ');
+          throw Error('Có ' + overlongCues.length +
+            ' đoạn thoại quá dài cần tách theo timestamp âm thanh/phụ đề gốc trước khi xuất bản: ' +
+            examples + (overlongCues.length > 8 ? '…' : '') +
+            '. Hệ thống không tự bịa mốc kết thúc.');
+        }
         const savedResult = existing.value
           ? await client.from('movie_lessons').update({
               title: title.value.trim(),
