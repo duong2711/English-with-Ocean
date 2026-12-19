@@ -2477,6 +2477,17 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   max-height:none!important;
 }
 
+/* Light-skin default account button (no purchased frame):
+   its fill is white, so its label and caret must be dark. The extra selector
+   weight intentionally beats the generic white Nameplate foreground above. */
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"])
+#site-header.ldd-shop-nameplate-host #account-trigger:not([class*="ldd-shop-name-frame-"]) .account-name,
+body:not([data-ldd-web-skin="cyber-night"]):not([data-ldd-web-skin="galaxy-explorer"])
+#site-header.ldd-shop-nameplate-host #account-trigger:not([class*="ldd-shop-name-frame-"]) .account-caret {
+  color:#111!important;
+  text-shadow:none!important;
+}
+
 /* Dark-skin default account button (no purchased frame):
    keep the name readable even when the blue-home preview stylesheet is active. */
 body[data-ldd-web-skin="cyber-night"] #site-header #account-trigger:not([class*="ldd-shop-name-frame-"]) .account-name,
