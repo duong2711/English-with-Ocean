@@ -2476,3 +2476,13 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   max-width:none!important;
   max-height:none!important;
 }
+
+/* Dark-skin default account button (no purchased frame):
+   keep the name readable even when the blue-home preview stylesheet is active. */
+body[data-ldd-web-skin="cyber-night"] #site-header #account-trigger:not([class*="ldd-shop-name-frame-"]) .account-name,
+body[data-ldd-web-skin="cyber-night"] #site-header #account-trigger:not([class*="ldd-shop-name-frame-"]) .account-caret,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header #account-trigger:not([class*="ldd-shop-name-frame-"]) .account-name,
+body[data-ldd-web-skin="galaxy-explorer"] #site-header #account-trigger:not([class*="ldd-shop-name-frame-"]) .account-caret {
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.78),0 0 8px rgba(0,0,0,.36)!important;
+}
