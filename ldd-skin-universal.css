@@ -247,7 +247,7 @@ body[data-ldd-web-skin] #inside :is(
 ) {
   color: #fff !important;
 }
-body[data-ldd-web-skin] #inside :is(.ldd-shop-card, .ldd-shop-toolbar, .ldd-shop-category, .ldd-shop-sort) {
+body[data-ldd-web-skin] #inside :is(.ldd-shop-card, .ldd-shop-toolbar, .ldd-shop-category) {
   color: var(--ldd-skin-ink) !important;
 }
 body[data-ldd-web-skin] #inside :is(.ldd-shop-section-title, .ldd-shop-card-title, .ldd-shop-admin-heading) {
