@@ -823,7 +823,7 @@
                 'Days in Levels · Machu Picchu reaches a wider world'
             ],
             news: [
-                "News in Levels · Australia's social media age rule",
+                "News in Levels · Australia reviews its under-16 social media rule",
                 'News in Levels · Narges Mohammadi and the call for rights',
                 'News in Levels · A G20 report needs careful checking',
                 'News in Levels · Salmon farming and the health of the sea',
