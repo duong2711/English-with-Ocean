@@ -49,8 +49,8 @@ test('compact setup panels scroll inside the visible viewport and preserve form 
   ]) {
     assert.ok(css.includes(selector), 'Missing setup selector: ' + selector);
   }
-  assert.match(css, /overflow-y:auto!important/);
-  assert.match(css, /-webkit-overflow-scrolling:touch!important/);
+  assert.match(css, /overflow-y:\\s*auto\\s*!important/);
+  assert.match(css, /-webkit-overflow-scrolling:\\s*touch\\s*!important/);
   assert.match(css, /font-size:16px!important/);
   assert.match(css, /scroll-margin-block:20px!important/);
 });
