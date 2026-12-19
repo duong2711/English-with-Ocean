@@ -360,3 +360,54 @@ html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-lobby
     overflow-y: auto;
   }
 }
+
+
+/* Active skins: make the other setup cards and shells use the same skin tokens
+   as the cloud shell, cards, labels and controls. */
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-shell,
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel,
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel {
+  background:linear-gradient(145deg,var(--game-panel),var(--game-panel-soft))!important;
+  border:1px solid var(--game-line)!important;
+  color:var(--game-ink)!important;
+  box-shadow:var(--game-shadow)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-box,
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-entry-card,
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .loto-pick-card {
+  background:var(--game-panel-soft)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-ink)!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .loto-setup-screen {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-entry-card::after {
+  display:none!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-box h4,
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-entry-card h4,
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .loto-pick-label {
+  color:var(--game-ink)!important;
+}
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-box p,
+body[data-ldd-web-skin] #inside #shooter-panel .shooter-field,
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-entry-card p,
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-topic-field,
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .loto-setup-intro,
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .loto-pick-status {
+  color:var(--game-muted)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .loto-admin-toggle {
+  background:var(--game-panel-soft)!important;
+  border-color:var(--game-line)!important;
+  color:var(--game-muted)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-code-row button {
+  background:linear-gradient(110deg,var(--game-accent),var(--game-accent-strong))!important;
+  border-color:var(--game-accent)!important;
+  color:var(--ldd-dk-on-accent,#fff)!important;
+}

@@ -32,9 +32,9 @@ test('cloud setup CSS is refreshed and loaded after the Vocab Race style layers'
   const bootstrap = read('ldd-vocab-race.js');
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-cloud-reference1'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-cloud-reference1'));
-  assert.ok(index.includes('game-setup-ui=20261220-cloud-reference1'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-cloud-reference2'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-cloud-reference2'));
+  assert.ok(index.includes('game-setup-ui=20261220-cloud-reference2'));
 });
 
 test('desktop setup remains vertically centered and mobile setup remains single-column', () => {
@@ -43,4 +43,13 @@ test('desktop setup remains vertically centered and mobile setup remains single-
   assert.ok(css.includes('min-height: calc(100svh - var(--ldd-game-header-offset, 86px) - 56px)'));
   assert.ok(css.includes('@media (max-width: 720px)'));
   assert.ok(css.includes('grid-template-columns: minmax(0,1fr) !important;'));
+});
+
+test('active skins use the cloud panel and card surface tokens for other game setups', () => {
+  const css = read('ldd-game-setup-unified.css');
+  assert.ok(css.includes('body[data-ldd-web-skin] #inside #shooter-panel .shooter-shell'));
+  assert.ok(css.includes('body[data-ldd-web-skin] #inside #tab-giai-tri #vocab-race-panel .vocab-race-entry-card'));
+  assert.ok(css.includes('body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel .loto-pick-card'));
+  assert.ok(css.includes('background:var(--game-panel-soft)!important;'));
+  assert.ok(css.includes('color:var(--game-muted)!important;'));
 });
