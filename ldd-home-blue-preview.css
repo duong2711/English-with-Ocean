@@ -2327,3 +2327,34 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-week { padding-bottom:1
     white-space: nowrap !important;
   }
 }
+
+
+/* Match account-trigger sizing in the blue home preview header. */
+body.ldd-blue-app-theme-active #site-header #account-trigger {
+  box-sizing: border-box !important;
+  width: max-content !important;
+  max-width: min(340px, calc(100vw - 120px)) !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
+}
+body.ldd-blue-app-theme-active #site-header #account-display-name.ldd-account-name-fit {
+  display: block !important;
+  width: max-content !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  font-size: 0 !important;
+  line-height: 1.2 !important;
+}
+body.ldd-blue-app-theme-active #site-header #account-display-name.ldd-account-name-fit::before {
+  content: attr(data-ldd-visible-name);
+  display: block;
+  color: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
