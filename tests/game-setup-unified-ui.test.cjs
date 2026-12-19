@@ -79,6 +79,8 @@ test('the Entertainment hero and parent Back button follow actual visible game p
   assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > .ldd-ent-panel-heading'));
   assert.ok(fit.includes('#ldd-ent-games-panel.ldd-ent-game-open:not([hidden]) > #entertainment-games-grid'));
   assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"])'));
+  assert.ok(fit.includes('#ldd-ent-games-panel:not([hidden]):has(> #loto-panel[style*="display: block"]) > :is(.ldd-ent-panel-heading, #entertainment-games-grid)'));
+  assert.ok(fit.includes('display: contents !important;'));
 });
 
 test('all game-specific back controls use the unified Back label outside active play', () => {
@@ -96,6 +98,7 @@ test('Vocab Race wraps its setup content in the same shell as Word Cloud', () =>
   const skins = read('ldd-web-skins.css');
   const race = read('ldd-vocab-race-v5.js');
   const cloud = read('ldd-word-cloud-game.js');
+  const index = read('index.html');
   assert.ok(setup.includes('#vocab-race-panel > .vocab-race-shell,'));
   assert.ok(setup.includes('#ldd-cloud-panel .ldd-cloud-shell,'));
   assert.ok(setup.includes('border-radius: 22px !important;'));
@@ -106,7 +109,9 @@ test('Vocab Race wraps its setup content in the same shell as Word Cloud', () =>
   assert.ok(motion.includes('var(--game-panel-soft, #1d244f) 63%'));
   assert.ok(setup.includes('#vocab-race-panel > .vocab-race-shell'));
   assert.ok(setup.includes('border-radius: 22px !important;'));
+  assert.ok(setup.includes('#vocab-race-panel > .vocab-race-shell > *'));
   assert.ok(race.includes('<div class="vocab-race-shell">'));
   assert.ok(skins.includes('#vocab-race-panel > .vocab-race-shell'));
+  assert.ok(index.includes('ldd-web-skins.css?v=20261203-accent-foreground1-dk1&loto-frame=20261220-v2&race-shell=20261220-v1'));
   assert.match(cloud, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
 });
