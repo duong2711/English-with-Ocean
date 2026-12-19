@@ -4238,7 +4238,7 @@
         window.confirm('Chia luôn các đoạn thoại quá dài (trên 26 từ hoặc 12 giây) thành các câu ngắn?\n\n' +
           'OK = chia theo từng câu; mốc thời gian của các đoạn mới được ƯỚC LƯỢNG theo số từ nên cần nghe kiểm tra lại.\n' +
           'Huỷ = giữ nguyên các đoạn dài (chỉ sửa chồng thời gian, gộp câu ngắn, đục lỗ, in đậm nghĩa Việt).');
-      normalizeButton.disabled = normalizeAllButton.disabled = true;
+      normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = true;
       save.disabled = true;
       try {
         const { data: auth, error: authError } = await client.auth.getUser();
@@ -4289,7 +4289,7 @@
         notice.textContent = 'Không thể chuẩn hoá: ' + (error.message || 'Lỗi kết nối') +
           ' Không có thay đổi nào được ghi.';
       } finally {
-        normalizeButton.disabled = normalizeAllButton.disabled = false;
+        normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = false;
         save.disabled = false;
       }
     };
@@ -4320,7 +4320,7 @@
       if (!window.confirm(
         'Chuẩn hoá đúng 43 video Young Sheldon (vị trí 1–43)?\n\n' +
         'Hệ thống sẽ tải bản sao lưu trước khi ghi, giữ nguyên những đoạn học viên đã làm, ' +
-        'gộp đoạn quá ngắn, chia đoạn dài theo câu thoại khi có thể, và tạo ô trống kèm nghĩa Việt chính xác.\\n\\n' +
+        'gộp đoạn quá ngắn, chia đoạn dài theo câu thoại khi có thể, và tạo ô trống kèm nghĩa Việt chính xác.\n\n' +
         'Một số mốc thời gian khi chia câu dài được ước lượng theo số từ và cần nghe kiểm tra lại. ' +
         'Video nào còn đoạn không thể căn chuẩn sẽ được bỏ qua, không lưu bản dở.'
       )) return;
