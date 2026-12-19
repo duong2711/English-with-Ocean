@@ -30,9 +30,9 @@ test('the shared preparation layer loads after Vocab Race visual layers', () => 
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
   assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-loto-shell2'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1'));
-  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-race-shell1'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v4&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v1'));
+  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1&ent-game-shell=20261220-v1'));
 });
 
 test('desktop centering only targets the currently visible game panel', () => {
@@ -62,4 +62,18 @@ test('Loto preparation header and game content share one skin-backed shell', () 
   assert.ok(css.includes('.loto-setup-shell > #loto-game-panel'));
   assert.ok(fit.includes('#loto-panel.is-loto-playing > .loto-setup-shell{display:contents!important}'));
   assert.ok(fit.includes('#loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn'));
+});
+
+
+test('Vocab Race uses the Word Cloud shell and hides parent navigation while games are open', () => {
+  const setup = read('ldd-game-setup-unified.css');
+  const motion = read('ldd-vocab-race-v10-motion.css');
+  const fit = read('ldd-game-fit.css');
+  const cloud = read('ldd-word-cloud-game.js');
+  assert.ok(setup.includes('background: linear-gradient(145deg, var(--ldd-setup-surface), var(--ldd-setup-card))'));
+  assert.ok(setup.includes('#vocab-race-panel[style*="display: block"]'));
+  assert.ok(motion.includes('var(--game-panel-soft, var(--ldd-dk-raised,#fff8fd))'));
+  assert.ok(fit.includes('html.ldd-game-setup #tab-giai-tri .ldd-entertainment-hero'));
+  assert.ok(fit.includes('html.ldd-game-live #ldd-ent-games-back'));
+  assert.match(cloud, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
 });
