@@ -911,7 +911,7 @@ html body.ldd-background-skin-host #inside #ldd-cloud-panel:not([hidden]) > .ldd
 html body[data-ldd-web-skin] #inside #shooter-panel .shooter-head,
 html body[data-ldd-web-skin] #inside #vocab-race-panel .vocab-race-panel-head,
 html body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head,
-html body[data-ldd-web-skin] #inside #tab-giai-trai #loto-panel > .loto-setup-shell > .grammar-panel-header {
+html body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header {
   box-sizing: border-box !important;
   background: linear-gradient(
     135deg,
@@ -928,13 +928,13 @@ html body[data-ldd-web-skin] #inside #tab-giai-trai #loto-panel > .loto-setup-sh
 html body[data-ldd-web-skin] #inside #shooter-panel .shooter-head h3,
 html body[data-ldd-web-skin] #inside #vocab-race-panel .vocab-race-panel-head h3,
 html body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head h3,
-html body[data-ldd-web-skin] #inside #tab-giai-trai #loto-panel > .loto-setup-shell > .grammar-panel-header h3 {
+html body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header h3 {
   color: var(--game-ink, var(--ldd-skin-ink, #243047)) !important;
 }
 
 html body[data-ldd-web-skin] #inside #shooter-panel .shooter-head p,
 html body[data-ldd-web-skin] #inside #vocab-race-panel .vocab-race-panel-head p,
 html body[data-ldd-web-skin] #inside #ldd-cloud-panel .ldd-cloud-head p,
-html body[data-ldd-web-skin] #inside #tab-giai-trai #loto-panel > .loto-setup-shell > .grammar-panel-header p {
+html body[data-ldd-web-skin] #inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header p {
   color: var(--game-muted, var(--ldd-skin-muted, currentColor)) !important;
 }
