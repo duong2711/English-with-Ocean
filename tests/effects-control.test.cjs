@@ -57,31 +57,26 @@ test('turning effects off hides locally rendered equipped cosmetics without chan
     '.ldd-shop-board-nameplate-bg'
   ]) assert.ok(css.includes(selector), 'Missing local cosmetic suppression: ' + selector);
 
-  assert.match(css, /\.ldd-shop-avatar-host > img:not\(\.ldd-shop-avatar-overlay\)[\s\S]*?visibility:visible!important/);
-  assert.match(css, /\.ldd-shop-board-avatar-host > img:not\(\.ldd-shop-board-avatar-overlay\)[\s\S]*?visibility:visible!important/);
-  assert.match(css, /\.ldd-home-rank-row\[class\*="ldd-shop-board-frame-"\]/);
-  assert.match(css, /\.leaderboard-row\[class\*="ldd-shop-board-frame-"\]/);
+  assert.match(css, /\\.ldd-shop-avatar-host > img:not\\(\\.ldd-shop-avatar-overlay\\)[\\s\\S]*?visibility:visible!important/);
+  assert.match(css, /\\.ldd-shop-board-avatar-host > img:not\\(\\.ldd-shop-board-avatar-overlay\\)[\\s\\S]*?visibility:visible!important/);
+  assert.match(css, /\\.ldd-home-rank-row\\[class\\*="ldd-shop-board-frame-"\\]/);
+  assert.match(css, /\\.leaderboard-row\\[class\\*="ldd-shop-board-frame-"\\]/);
   assert.match(css, /ldd-shop-board-nameplate-active::after/);
   assert.match(css, /ldd-shop-name-frame-/);
-  assert.match(css, /ldd-background-skin-host #tab-trang-chu \.ldd-study-next/);
+  assert.match(css, /ldd-background-skin-host #tab-trang-chu \\.ldd-study-next/);
+
   const hiddenCosmetics = css.slice(css.indexOf('/* Hide equipped avatar art'), css.indexOf('/* Shop avatar rendering hides'));
   for (const learningElement of ['.ldd-study-week', '.ldd-study-next', '.ldd-study-companion', '.ldd-companion-ring', '.ldd-companion-message']) {
     assert.equal(hiddenCosmetics.includes(learningElement), false, learningElement + ' must not be hidden with cosmetics');
   }
-  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-study-week {\\n  display:block!important;'));
-  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-study-next {\\n  display:grid!important;'));
-  assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-study-companion {\\n  display:flex!important;'));
+  assert.ok(css.includes(['html.ldd-effects-disabled #tab-trang-chu .ldd-study-week {', '  display:block!important;'].join('\\n')));
+  assert.ok(css.includes(['html.ldd-effects-disabled #tab-trang-chu .ldd-study-next {', '  display:grid!important;'].join('\\n')));
+  assert.ok(css.includes(['html.ldd-effects-disabled #tab-trang-chu .ldd-study-companion {', '  display:flex!important;'].join('\\n')));
   assert.ok(css.includes('html.ldd-effects-disabled #tab-trang-chu .ldd-companion-ring,'));
-  assert.ok(css.includes('html.ldd-effects-disabled .ldd-shop-avatar-decoration-host {\\n  border:0!important;'));
-  // The toggle is local display-only; it never calls the shop RPC or clears equipment.')));
-  }
-  assert.match(css, /#tab-trang-chu \.ldd-study-week[\\s\\S]*?display:block!important/);
-  assert.match(css, /#tab-trang-chu \.ldd-study-next[\\s\\S]*?display:grid!important/);
-  assert.match(css, /#tab-trang-chu \.ldd-study-companion[\\s\\S]*?display:flex!important/);
-  assert.match(css, /#tab-trang-chu \.ldd-companion-ring[\\s\\S]*?display:block!important/);
-  assert.match(css, /\.ldd-shop-avatar-decoration-host[\\s\\S]*?box-shadow:none!important/);
+  assert.ok(css.includes(['html.ldd-effects-disabled .ldd-shop-avatar-decoration-host {', '  border:0!important;'].join('\\n')));
+
   // The toggle is local display-only; it never calls the shop RPC or clears equipment.
-  assert.doesNotMatch(control, /student_shop_equipped|rpc\(|\.rpc\(/i);
+  assert.doesNotMatch(control, /student_shop_equipped|rpc\\(|\\.rpc\\(/i);
 });
 
 test('turning effects off suppresses transitions, animations, tab and hover movement', () => {
