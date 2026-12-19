@@ -276,3 +276,22 @@ html body #shooter-panel.is-shooter-mobile-playing:not(.is-shooter-sequential) .
 
 /* Đua xe: khi đang đua, nút thoát trò chơi là "Thoát"; ẩn nút thoát toàn màn hình để khỏi nhầm */
 html body .vocab-race-panel.is-race-playing .vocab-race-fullscreen-btn{display:none!important}
+
+
+/* Setup/lobby panels stay below the fixed site navigation.
+   The previous inset:0 placed them behind #site-header on short desktop
+   viewports (e.g. 1890x810), clipping the game title and first row. */
+@media (max-width:900px),(max-height:820px) {
+ html.ldd-game-setup #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),
+ html.ldd-game-setup #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback),
+ html.ldd-game-setup #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing),
+ html.ldd-game-setup #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
+  top:var(--total-top,86px)!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  height:auto!important;
+  min-height:0!important;
+  padding-top:0!important;
+ }
+}
