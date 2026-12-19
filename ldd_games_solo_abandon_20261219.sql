@@ -87,6 +87,8 @@ BEGIN
     RAISE EXCEPTION 'solo_room_membership_changed';
   END IF;
 
+  -- Presence rows are not FK-linked to rooms; clear them explicitly as well.
+  DELETE FROM public.game_presence WHERE game_type = 'race' AND room_key = p_room::text;
   -- Players, lane claims and obstacle waves cascade with the solo room.
   DELETE FROM public.vocab_race_rooms WHERE id = p_room;
   RETURN true;
@@ -141,6 +143,9 @@ BEGIN
     -- Protect every shared game with more than one real participant.
     RETURN v_row;
   END IF;
+
+  -- Loto uses the shared room key "1"; remove only its now-abandoned presence.
+  DELETE FROM public.game_presence WHERE game_type = 'loto' AND room_key = '1';
 
   UPDATE public.loto_game
      SET status = 'lobby',
