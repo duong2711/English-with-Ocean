@@ -112,7 +112,8 @@
     return { translation_vi, ...(found.length ? { translation_focus: found } : {}) };
   }
   function encodeViFocus(cue) {
-    const raw = String(cue?.translation_vi || '');
+    // One editor line per cue: a stored translation may contain line breaks.
+    const raw = String(cue?.translation_vi || '').replace(/\s*[\r\n]+\s*/g, ' ').trim();
     const spans = alignedVietnameseFocusSpans(cue, raw);
     if (!spans || !spans.length) return raw;
     let annotated = raw;
@@ -4094,24 +4095,46 @@
       }
       return last;
     };
-    const normalizeFilm = async (item, original, note) => {
+    const normalizeFilm = async (item, original, note, options = {}) => {
+      // Step 0: caption sources let a cue run into the next one. Fixing the end
+      // time never changes the number of cues, so saved answers stay valid.
+      const repairedOverlap = filmNormalize.repairOverlaps(original);
+      original = repairedOverlap.segments;
       let working = original.map(cue => ({ ...cue }));
       let merged = 0;
+      let split = 0;
       let keptForProgress = false;
       const first = filmNormalize.plan(original);
-      if (first.merges.length) {
-        const firstMergeAt = first.merges[0][0];
-        const lastDone = await lastProgressIndex(Number(item.id), firstMergeAt, original.length);
-        let plan = first;
-        if (lastDone >= firstMergeAt) {
-          keptForProgress = true;
-          const head = original.slice(0, lastDone + 1).map(cue => ({ ...cue }));
-          plan = filmNormalize.plan(original.slice(lastDone + 1));
-          plan = { ...plan, segments: head.concat(plan.segments) };
+      const longPlan = options.splitLong ? filmNormalize.splitLong(original) : { splits: [], unsplit: [] };
+      const changeAt = [first.merges.length ? first.merges[0][0] : Infinity,
+        longPlan.splits.length ? longPlan.splits[0][0] : Infinity].reduce((x, y) => Math.min(x, y));
+      if (Number.isFinite(changeAt)) {
+        // Merging/splitting shifts segment indices; keep everything up to the
+        // last cue a learner has answered exactly as it is.
+        const lastDone = await lastProgressIndex(Number(item.id), changeAt, original.length);
+        const head = lastDone >= changeAt ? original.slice(0, lastDone + 1).map(cue => ({ ...cue })) : [];
+        keptForProgress = lastDone >= changeAt;
+        const tailSource = original.slice(head.length);
+        let tail = filmNormalize.plan(tailSource).segments;
+        if (options.splitLong) {
+          const result = filmNormalize.splitLong(tail);
+          tail = result.segments;
+          split = result.splits.reduce((n, [, pieces]) => n + pieces - 1, 0);
         }
-        working = plan.segments;
-        merged = original.length - working.length;
+        working = head.concat(tail);
+        merged = Math.max(0, original.length - head.length - filmNormalize.plan(tailSource).segments.length);
       }
+      // A piece cut out of a longer cue must keep its blank AND its bold
+      // Vietnamese phrase together; otherwise drop the blank so it is re-made.
+      working = working.map(cue => {
+        const count = blanksIn(cue?.text).length;
+        if (!count) return cue;
+        const focus = Array.isArray(cue?.translation_focus) ? cue.translation_focus : [];
+        if (focus.length === count && alignedVietnameseFocusSpans(cue) !== null) return cue;
+        const clean = { ...cue, text: String(cue.text || '').replace(/\{([^{}]*)\}/g, '$1') };
+        delete clean.translation_focus;
+        return clean;
+      });
       const timing = filmTiming?.check(working);
       if (!timing?.ok) throw Error((timing?.errors || ['Timestamp không hợp lệ.']).join(' '));
       const converted = await ensureClozeAndViFocus(working, note);
@@ -4128,7 +4151,7 @@
         .eq('id', item.id).eq('video_url', item.video_url)
         .select('id').single();
       if (error || !saved) throw error || Error('Không lưu được.');
-      return { merged, noBlank, keptForProgress, total: converted.length,
+      return { merged, split, overlaps: repairedOverlap.fixed, noBlank, keptForProgress, total: converted.length,
         tooLong: filmNormalize.plan(converted, { minWords: 0, minSeconds: 0 }).tooLong.map(i => i + 1) };
     };
     const downloadBackup = (rows) => {
@@ -4147,6 +4170,9 @@
         notice.textContent = 'Thiếu mô-đun chuẩn hoá. Hãy tải lại trang (Ctrl+F5).';
         return;
       }
+      const splitLong = window.confirm('Chia luôn các đoạn thoại quá dài (trên 26 từ hoặc 12 giây) thành các câu ngắn?\n\n' +
+        'OK = chia theo từng câu; mốc thời gian của các đoạn mới được ƯỚC LƯỢNG theo số từ nên cần nghe kiểm tra lại.\n' +
+        'Huỷ = giữ nguyên các đoạn dài (chỉ sửa chồng thời gian, gộp câu ngắn, đục lỗ, in đậm nghĩa Việt).');
       normalizeButton.disabled = normalizeAllButton.disabled = true;
       save.disabled = true;
       try {
@@ -4179,8 +4205,10 @@
           try {
             const r = await normalizeFilm(data, data.segments, (done, total) => {
               notice.textContent = label + ': căn nghĩa Việt ' + done + '/' + total + '…';
-            });
+            }, { splitLong });
             lines.push('✓ ' + (data.title || data.id) + ': ' + r.total + ' câu, gộp ' + r.merged + ' câu ngắn' +
+              (r.overlaps ? ', sửa ' + r.overlaps + ' chỗ chồng thời gian' : '') +
+              (r.split ? ', chia thêm ' + r.split + ' câu từ đoạn dài (mốc ước lượng, cần nghe kiểm tra)' : '') +
               (r.keptForProgress ? ' (phần học viên đã làm được giữ nguyên)' : '') +
               (r.noBlank.length ? '; chưa có ô trống ở câu ' + r.noBlank.slice(0, 12).join(', ') : '; mọi câu đều có ô trống') +
               (r.tooLong.length ? '; câu quá dài cần chia tay: ' + r.tooLong.slice(0, 12).join(', ') : ''));

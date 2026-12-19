@@ -64,3 +64,38 @@ test('analyze counts short, long and blank-free cues', () => {
   assert.equal(s.noBlank, 1);
   assert.equal(s.noFocus, 0);
 });
+
+test('repairOverlaps clamps the previous end without changing the cue count', () => {
+  const N = require('../ldd-film-normalize.js');
+  const r = N.repairOverlaps([
+    { start: 0, end: 5, text: 'a' }, { start: 3, end: 8, text: 'b' }, { start: 3.1, end: 7, text: 'c' }
+  ]);
+  assert.equal(r.segments.length, 3);
+  assert.equal(r.fixed, 2);
+  assert.deepEqual(r.segments.map(c => [c.start, c.end]), [[0, 3], [3, 8], [8, 8.5]]);
+  const filmTiming = require('../ldd-film-timing.js');
+  assert.ok(filmTiming.check(r.segments).ok);
+});
+
+test('splitLong cuts only at matching sentence boundaries and keeps blanks with their bold phrase', () => {
+  const N = require('../ldd-film-normalize.js');
+  const cue = {
+    start: 10, end: 40,
+    text: 'Hello there my friend. I {went} to the store yesterday and bought milk. Then I came home. Mr. Smith called me at noon, and we talked for a long time about nothing.',
+    translation_vi: 'Xin chào bạn tôi. Tôi đã đi đến cửa hàng hôm qua và mua sữa. Rồi tôi về nhà. Ông Smith gọi tôi lúc trưa, và chúng tôi nói rất lâu.',
+    translation_focus: ['đã đi']
+  };
+  const r = N.splitLong([cue]);
+  assert.ok(r.segments.length >= 2);
+  assert.equal(r.segments[0].start, 10);
+  assert.equal(r.segments[r.segments.length - 1].end, 40);
+  r.segments.forEach((c, i) => {
+    if (i) assert.equal(c.start, r.segments[i - 1].end);
+    assert.equal(N.blankCount(c.text), (c.translation_focus || []).length);
+  });
+  assert.ok(r.segments.some(c => c.text.includes('Mr. Smith')) && !r.segments.some(c => /Mr\.$/.test(c.text)));
+  // Vietnamese with a different sentence count is never guessed.
+  const bad = N.splitLong([{ ...cue, translation_vi: 'Xin chào bạn tôi và mọi thứ khác.' }]);
+  assert.equal(bad.segments.length, 1);
+  assert.deepEqual(bad.unsplit, [0]);
+});
