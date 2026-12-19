@@ -844,10 +844,9 @@
             loadingPlayer = new window.YT.Player(host, {
               videoId: parsed.videoId,
               width: '100%', height: '100%',
-              // Only the video is visible after play; the guided replay and
-              // transcript controls belong to LDD, not YouTube's timeline.
+              // Keep YouTube's native timeline available for free learner seeking.
               playerVars: {
-                playsinline:1, autoplay:1, controls:0, fs:0, disablekb:1,
+                playsinline:1, autoplay:1, controls:1, fs:0, disablekb:0,
                 iv_load_policy:3, rel:0, cc_load_policy:0, origin:location.origin
               },
               events: {
@@ -1658,8 +1657,7 @@
 
   async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
-    // Learner playback pauses at every timestamped cue; incomplete clozes require an answer before advancing.
-    const requireAnswersToContinue = lesson.require_answers_to_continue !== false;
+    // Learners can review freely; cloze grading is independent of playback.
     const showVietnameseTranslation = lesson.show_translation !== false;
     const canEditScript = teacherPreview &&
       Number.isInteger(Number(lesson.id)) && Number(lesson.id) > 0;
@@ -1706,19 +1704,9 @@
       const sourceIndex = sourceIndexAt(idx);
       return blanks.length > 0 && blanks.every((_, j) => answers.has(keyOf(sourceIndex, j)));
     };
-    // A cue is complete only when every blank has a saved correct answer.
-    // A hint can be passed for this viewing session, but never becomes completion.
-    const sessionHintPassed = new Set();
-    let gateIndex = gradedIndices.find(idx => !isComplete(idx)) ?? -1;
-    const refreshGateIndex = () => {
-      gateIndex = gradedIndices.find(idx =>
-        !isComplete(idx) && !sessionHintPassed.has(idx)) ?? -1;
-      return gateIndex;
-    };
+    // Correct cloze answers are saved and scored, but never gate dialogue playback.
     let playbackIndex = -1;
-    let waitingForAnswer = false;
-    let heardGate = false;
-    // Listening is no longer a prerequisite for using a cloze check or hint.
+    // Listening is not a prerequisite for checking or using a hint.
     const heardCueIndices = new Set();
     let waitingForNext = false;
     let stoppedCueIndex = -1;
@@ -2303,9 +2291,7 @@
           playbackIndex = -1;
           stoppedCueIndex = idx;
           waitingForNext = true;
-          waitingForAnswer = false;
-          heardGate = false;
-          inlineEditor.scriptField.value = String(cues[idx]?.text || '');
+              inlineEditor.scriptField.value = String(cues[idx]?.text || '');
           inlineEditor.translationField.value = encodeViFocus(cues[idx] || {});
           inlineEditor.startField.value = formatEditableTime(Number(cues[idx]?.start));
           inlineEditor.endField.value = formatEditableTime(Number(cues[idx]?.end));
@@ -2427,9 +2413,7 @@
             playbackIndex = -1;
             stoppedCueIndex = idx;
             waitingForNext = true;
-            waitingForAnswer = false;
-            heardGate = false;
-            state.textContent = 'Video đã tạm dừng. Đang lấy đáp án gợi ý…';
+                    state.textContent = 'Video đã tạm dừng. Đang lấy đáp án gợi ý…';
             updateRowStates();
           }
           feedback.textContent = askHint ? 'Đang lưu lượt dùng gợi ý…' : 'Đang kiểm tra…';
@@ -2486,7 +2470,6 @@
               answer_word: correctWord
             });
             hinted.delete(field.key);
-            refreshGateIndex();
             hintReveals.delete(field.key);
             field.input.value = correctWord;
             field.input.disabled = true;
@@ -2503,12 +2486,8 @@
             document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
             updateFullscreenCaption(idx);
             updateRowStates();
-            if ((waitingForAnswer || waitingForNext) &&
-                stoppedCueIndex === idx && isComplete(idx)) {
-              state.textContent = 'Đã điền đúng toàn bộ ô trống của câu này. Phim tự phát tiếp…';
-              void playNextCue(idx);
-            } else if (waitingForAnswer && stoppedCueIndex === idx) {
-              state.textContent = 'Hãy điền đúng tất cả ô trống của câu này để phim tự phát tiếp.';
+            if (waitingForNext && stoppedCueIndex === idx) {
+              state.textContent = 'Đáp án đã được lưu. Nhấn Phát hoặc Space để xem hội thoại tiếp theo.';
             }
           } catch (err) {
             if (seq === generation) feedback.textContent = 'Chưa lưu được: ' + (err.message || 'Lỗi kết nối');
@@ -2539,6 +2518,31 @@
     // play straight through.
     const state = panel.querySelector('.ldd-film-caption-state');
     state.setAttribute('aria-live', 'polite');
+    if (stage && stage.tabIndex < 0) stage.tabIndex = 0;
+    const onVideoSpacebar = event => {
+      if ((event.code !== 'Space' && event.key !== ' ') || event.repeat ||
+          event.altKey || event.ctrlKey || event.metaKey || !stage?.contains(event.target)) return;
+      const target = event.target;
+      if (target?.isContentEditable ||
+          target?.closest?.('input,textarea,select,button,a,[role="button"]')) return;
+      event.preventDefault();
+      if (waitingForNext && stoppedCueIndex >= 0) {
+        void playNextCue(stoppedCueIndex);
+      } else if (adapter.isPlaying?.()) {
+        adapter.pause();
+        state.textContent = 'Video đã tạm dừng. Nhấn Space hoặc Phát để tiếp tục.';
+      } else {
+        const started = adapter.play();
+        if (started && typeof started.catch === 'function') started.catch(() => {});
+        state.textContent = 'Đang phát video…';
+      }
+    };
+    stage?.addEventListener('keydown', onVideoSpacebar);
+    const previousCleanup = cleanup;
+    cleanup = () => {
+      stage?.removeEventListener('keydown', onVideoSpacebar);
+      previousCleanup?.();
+    };
     panel.append(progressRow, list);
 
     // Keep every subtitle exercise accessible. Each timed dialogue cue pauses
@@ -2549,12 +2553,7 @@
         row.item.classList.toggle('is-next', idx === stoppedCueIndex && waitingForNext);
         row.seek.disabled = seekingForPlayback;
         row.previous.disabled = idx === 0 || seekingForPlayback;
-        // Keep the confirmation button hidden until the hint answer is actually
-        // returned and displayed inside at least one blank in this dialogue.
-        row.next.hidden = idx !== stoppedCueIndex || !waitingForNext ||
-          !(row.fields.length === 0 ||
-            isComplete(idx) ||
-            row.fields.some(({ key }) => hintReveals.has(key)));
+        row.next.hidden = idx !== stoppedCueIndex || !waitingForNext;
         row.next.disabled = row.next.hidden || seekingForPlayback;
         row.fields.forEach(({ input, key, check, hint }) => {
           const alreadyCorrect = answers.has(key);
@@ -2590,8 +2589,6 @@
           }
         }
       });
-      sessionHintPassed.delete(idx);
-      refreshGateIndex();
       if (hadReveal && row) {
         row.feedback.textContent = row.fields.some(({ key }) => hinted.has(key))
           ? 'Bạn đã xem gợi ý trước đó. Ô vẫn để trống; hãy nhập đáp án và kiểm tra, hoặc xem gợi ý lại.'
@@ -2621,10 +2618,7 @@
           }
         });
       });
-      const hadSessionPasses = sessionHintPassed.size > 0;
       hintReveals.clear();
-      sessionHintPassed.clear();
-      refreshGateIndex();
       revealedRows.forEach(idx => {
         const row = items[idx];
         row.feedback.textContent = row.fields.some(({ key }) => hinted.has(key))
@@ -2632,7 +2626,7 @@
           : '';
       });
       if (activeIndex >= 0) updateFullscreenCaption(activeIndex);
-      if (hadSessionPasses || revealedRows.length) updateRowStates();
+      if (revealedRows.length) updateRowStates();
     };
 
     // Replay exactly within the original cue timestamps; no lead-in or tail padding.
@@ -2697,8 +2691,6 @@
       playbackIndex = idx;
       stoppedCueIndex = -1;
       waitingForNext = false;
-      waitingForAnswer = false;
-      heardGate = false;
       seekingForPlayback = true;
       seekPendingUntil = Date.now() + 5000;
       updateRowStates();
@@ -2741,15 +2733,10 @@
       }
     };
 
-    // Resume the film from the exact live timestamp where Gợi ý paused it.
+    // Continue from the exact position where the previous dialogue stopped.
     playNextCue = async idx => {
-      const hintAdvance = waitingForNext && stoppedCueIndex === idx;
-      const answerAdvance = waitingForAnswer && stoppedCueIndex === idx && isComplete(idx);
-      if (seq !== generation || idx < 0 || idx >= items.length ||
-          (!hintAdvance && !answerAdvance)) return;
-      // A hint permits moving past this cue only for the current viewing session.
-      if (hintAdvance && !isComplete(idx)) sessionHintPassed.add(idx);
-      refreshGateIndex();
+      const canAdvance = waitingForNext && stoppedCueIndex === idx;
+      if (seq !== generation || idx < 0 || idx >= items.length || !canAdvance) return;
       const commandId = ++playbackCommandId;
       const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
       replayStartTime = Number(adapter.getTime?.());
@@ -2759,8 +2746,6 @@
       playbackIndex = -1;
       stoppedCueIndex = -1;
       waitingForNext = false;
-      waitingForAnswer = false;
-      heardGate = false;
       seekingForPlayback = true;
       updateRowStates();
       state.textContent = 'Đang tiếp tục phim từ vị trí vừa dừng…';
@@ -2776,7 +2761,7 @@
           updateRowStates();
           return;
         }
-        state.textContent = 'Phim đang tiếp tục. Video sẽ tự dừng ở câu chưa được điền đúng toàn bộ.';
+        state.textContent = 'Video đang phát hội thoại tiếp theo và sẽ dừng ở cuối hội thoại đó.';
       } catch (_) {
         if (commandId !== playbackCommandId) return;
         state.textContent = 'Không tiếp tục phát được video. Hãy thử lại.';
@@ -2808,24 +2793,28 @@
       if (!Number.isFinite(t)) return;
       if (seekingForPlayback) return;
 
-      // A backward seek means the learner is reviewing the film. Clear temporary
-      // hint reveals/passes so those blanks must be filled on the replay.
-      if (Number.isFinite(lastObservedPlaybackTime) && t < lastObservedPlaybackTime - 1) {
-        resetAllSessionHints();
-        waitingForNext = false;
-        waitingForAnswer = false;
-        stoppedCueIndex = -1;
+      const previousTime = lastObservedPlaybackTime;
+      const timeDelta = Number.isFinite(previousTime) ? t - previousTime : 0;
+      const timelineSeekDetected = Number.isFinite(previousTime) && Math.abs(timeDelta) > 0.9;
+      if (timelineSeekDetected) {
+        if (timeDelta < -1) resetAllSessionHints();
         currentPlaybackCueIndex = -1;
-        updateRowStates();
-      } else if (Number.isFinite(lastObservedPlaybackTime) && t > lastObservedPlaybackTime + 1.2) {
-        currentPlaybackCueIndex = -1;
+        playbackIndex = -1;
+        endNotified = false;
+        if (waitingForNext) {
+          waitingForNext = false;
+          stoppedCueIndex = -1;
+          state.textContent = 'Đã tua đến ' + padTime(t) + '. Hội thoại đã được đồng bộ; nhấn Phát hoặc Space để xem tiếp.';
+          updateRowStates();
+        }
       }
       lastObservedPlaybackTime = t;
 
-      if (waitingForNext || waitingForAnswer) {
-        // Keep the video paused after a hint or completed/blank-free cue until the learner resumes explicitly.
+      if (waitingForNext) {
+        // Pressing the native Play button at a stop advances to the next cue.
         if (adapter.isPlaying?.()) {
-          try { adapter.pause(); } catch (_) {}
+          void playNextCue(stoppedCueIndex);
+          return;
         }
         activateCue(stoppedCueIndex);
         return;
@@ -2855,26 +2844,15 @@
       if (!teacherPreview && activePlaybackCue >= 0 &&
           reachedReplayEnd(activePlaybackCue, t)) {
         const blockedIndex = activePlaybackCue;
-        const blankCount = blanksIn(cues[blockedIndex]?.text).length;
-        const alreadyComplete = blankCount > 0 && isComplete(blockedIndex);
         try { adapter.pause(); } catch (_) {}
         playbackIndex = -1;
         currentPlaybackCueIndex = -1;
         stoppedCueIndex = blockedIndex;
-        waitingForAnswer = blankCount > 0 && !alreadyComplete;
-        waitingForNext = !waitingForAnswer;
+        waitingForNext = true;
         endNotified = false;
         activateCue(blockedIndex, true);
-        if (waitingForAnswer) {
-          state.textContent = 'Đã phát xong câu ' + (blockedIndex + 1) +
-            '. Hãy điền đúng tất cả ô trống để video tự phát tiếp.';
-        } else if (blankCount > 0) {
-          state.textContent = 'Câu ' + (blockedIndex + 1) +
-            ' đã hoàn thành trước đó. Video đang dừng; bấm “Câu sau” để tiếp tục.';
-        } else {
-          state.textContent = 'Đã phát xong câu ' + (blockedIndex + 1) +
-            '. Câu này chưa có ô trống; video tạm dừng tại đây. Bấm “Câu sau” để tiếp tục.';
-        }
+        state.textContent = 'Đã phát xong hội thoại ' + (blockedIndex + 1) +
+          '. Nhấn Phát hoặc Space để sang hội thoại tiếp theo; bạn có thể điền từ sau.';
         updateRowStates();
         return;
       }
@@ -3118,7 +3096,7 @@
           showPlaybackError('Không kết nối được trình phát video. Hãy thử lại sau.');
         }, { once:true });
         iframe.src = parsed.provider === 'youtube'
-          ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(parsed.videoId) + '?rel=0&cc_load_policy=0&controls=0&fs=0&disablekb=1&iv_load_policy=3&playsinline=1'
+          ? 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(parsed.videoId) + '?rel=0&cc_load_policy=0&controls=1&fs=0&disablekb=0&iv_load_policy=3&playsinline=1'
           : 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(parsed.url) + '&show_text=false';
         screen.append(iframe);
         playerCleanup = () => { loading.destroy(); iframe.removeAttribute('src'); };
@@ -3592,12 +3570,6 @@
     const editable = lessons || [];
     const studySettings = $el('section', 'ldd-film-study-settings');
     const studySettingsTitle = $el('strong', 'ldd-film-study-settings-title', 'Thiết lập thẻ học cho học sinh');
-    const allowSkipCards = $el('input');
-    allowSkipCards.type = 'checkbox';
-    allowSkipCards.checked = false;
-    allowSkipCards.setAttribute('aria-label', 'Không bắt buộc hoàn thành ô trống để chuyển câu');
-    const allowSkipLabel = $el('label', 'ldd-film-study-setting');
-    allowSkipLabel.append(allowSkipCards, document.createTextNode(' Không bắt buộc hoàn thành ô trống để chuyển sang câu tiếp theo.'));
     const showVietnamese = $el('input');
     showVietnamese.type = 'checkbox';
     showVietnamese.checked = true;
@@ -3610,13 +3582,12 @@
     studySettingsStatus.setAttribute('role', 'status');
     studySettingsStatus.setAttribute('aria-live', 'polite');
     studySettingsStatus.textContent = 'Thiết lập sẽ được lưu cùng video khi tạo mới.';
-    studySettings.append(studySettingsTitle, allowSkipLabel, showVietnameseLabel, saveStudySettings, studySettingsStatus);
+    studySettings.append(studySettingsTitle, showVietnameseLabel, saveStudySettings, studySettingsStatus);
     const markStudySettingsChanged = () => {
       studySettingsStatus.textContent = existing.value
         ? 'Có thay đổi chưa lưu. Nhấn “Lưu thiết lập thẻ” để áp dụng cho học sinh.'
         : 'Thiết lập sẽ được lưu cùng video khi tạo mới.';
     };
-    allowSkipCards.addEventListener('change', markStudySettingsChanged);
     showVietnamese.addEventListener('change', markStudySettingsChanged);
     let playlistCatalog = Array.isArray(savedPlaylists) ? savedPlaylists.slice() : [];
     const playlistRows = Array.isArray(playlistVideoRows) ? playlistVideoRows : [];
@@ -3940,7 +3911,6 @@
       verifiedCheckbox.checked = false;
       verifiedRow.style.display = 'block';
       pendingAudioReview = false;
-      allowSkipCards.checked = false;
       showVietnamese.checked = true;
       saveStudySettings.hidden = !selected;
       saveStudySettings.disabled = !selected;
@@ -3985,17 +3955,15 @@
       notice.textContent = 'Đang tải mốc thời gian gốc…';
       try {
         const { data, error } = await client.from('movie_lessons')
-          .select('segments,draft_segments,require_answers_to_continue,show_translation').eq('id', Number(selectedId)).single();
+          .select('segments,draft_segments,show_translation').eq('id', Number(selectedId)).single();
         if (error) throw error;
         if (existing.value !== selectedId) return;
         const publishedCues = Array.isArray(data?.segments) ? data.segments : [];
         const savedCues = Array.isArray(data?.draft_segments) ? data.draft_segments : [];
-        allowSkipCards.checked = data?.require_answers_to_continue === false;
         showVietnamese.checked = data?.show_translation !== false;
         saveStudySettings.disabled = false;
         studySettingsStatus.textContent = 'Thiết lập đã tải. Có thể lưu riêng mà không thay đổi bài làm hoặc điểm.';
         if (selected) {
-          selected.require_answers_to_continue = data?.require_answers_to_continue !== false;
           selected.show_translation = data?.show_translation !== false;
         }
         pendingAudioReview = savedCues.length > 0;
@@ -4332,14 +4300,10 @@
         if (authError || String(auth?.user?.email || '').toLowerCase() !== TEACHER)
           throw Error('Chỉ giáo viên được thay đổi thiết lập thẻ.');
         const { data, error } = await client.from('movie_lessons')
-          .update({
-            require_answers_to_continue: !allowSkipCards.checked,
-            show_translation: showVietnamese.checked
-          })
+          .update({ show_translation: showVietnamese.checked })
           .eq('id', selectedId)
-          .select('id,require_answers_to_continue,show_translation').single();
+          .select('id,show_translation').single();
         if (error || !data) throw error || Error('Không tìm thấy video để lưu thiết lập.');
-        selected.require_answers_to_continue = data.require_answers_to_continue;
         selected.show_translation = data.show_translation;
         studySettingsStatus.textContent = '✓ Đã lưu. Học sinh sẽ nhận thiết lập này khi mở video; giáo viên cần mở lại video để xem trước cấu hình mới.';
       } catch (error) {
@@ -4971,7 +4935,6 @@
               video_url: info.url,
               provider: info.provider,
               segments: withTranslations,
-              require_answers_to_continue: !allowSkipCards.checked,
               show_translation: showVietnamese.checked,
               playlist_name: playlistTarget.name,
               playlist_position: playlistTarget.position
@@ -4983,7 +4946,6 @@
               provider: info.provider,
               thumbnail_url: null,
               segments: withTranslations,
-              require_answers_to_continue: !allowSkipCards.checked,
               show_translation: showVietnamese.checked,
               created_by: auth.user.id,
               playlist_name: playlistTarget.name,
