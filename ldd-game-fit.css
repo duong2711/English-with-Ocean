@@ -112,14 +112,8 @@
 /* A running match is a fixed full-screen layer. The tab-enter animation keeps a
    transform on its tab (fill-mode: both) which would trap that layer below the
    site header/footer, so switch it off while a match is on screen. */
-body:has(#shooter-panel.is-shooter-mobile-playing,
-         #ldd-cloud-panel.is-cloud-playing,
-         #tab-giai-tri #loto-panel.is-loto-playing,
-         #vocab-race-panel.is-race-fullscreen) .main-tab-content,
-body:has(#shooter-panel.is-shooter-mobile-playing,
-         #ldd-cloud-panel.is-cloud-playing,
-         #tab-giai-tri #loto-panel.is-loto-playing,
-         #vocab-race-panel.is-race-fullscreen) .ldd-ent-view {
+html.ldd-game-live .main-tab-content,
+html.ldd-game-live .ldd-ent-view {
   animation: none !important;
   transform: none !important;
   filter: none !important;
@@ -132,10 +126,7 @@ body:has(#shooter-panel.is-shooter-mobile-playing,
    trọn một màn hình, gọn lại để không phải kéo lên kéo xuống.
    ===================================================================== */
 @media (max-width:900px),(max-height:820px){
- body:has(#shooter-panel[style*="display: block"]:not(.is-shooter-kbd-short),
-          #vocab-race-panel[style*="display: block"],
-          #tab-giai-tri #loto-panel[style*="display: block"],
-          #ldd-cloud-panel:not([hidden])) :is(.main-tab-content,.ldd-ent-view){
+ html.ldd-game-setup :is(.main-tab-content,.ldd-ent-view){
   animation:none!important;transform:none!important;filter:none!important;will-change:auto!important;
  }
  #shooter-panel[style*="display: block"]:not(.is-shooter-mobile-playing):not(.is-shooter-kbd-short),

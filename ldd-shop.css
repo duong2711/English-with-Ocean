@@ -2418,3 +2418,23 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
 }
 
 /* background-settings paired layout contract: left compatibility note, right opacity control. */
+
+/* Avatar Decorations on the shared profile leaderboard (bảng xếp hạng chăm chỉ trong Hồ sơ). */
+#profile-modal .leaderboard-row > .ldd-shop-avatar-decoration-host {
+  width:28px!important;
+  height:28px!important;
+  flex:0 0 28px!important;
+}
+#profile-modal .leaderboard-row > .ldd-shop-avatar-decoration-host > .leaderboard-avatar {
+  position:relative!important;
+  z-index:1!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  clip-path:circle(50%)!important;
+  flex:0 0 28px!important;
+}
+#profile-modal .leaderboard-row > .ldd-shop-avatar-decoration-host > .ldd-shop-avatar-decoration-overlay {
+  width:134%!important;
+  height:134%!important;
+}
+#profile-modal .leaderboard-row { overflow:visible; }

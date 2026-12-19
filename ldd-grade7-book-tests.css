@@ -105,8 +105,7 @@
 
 /* An active workbook test is lookup-free. The global search/dictionary is
    hidden only while this exam screen is visible; other tabs are unaffected. */
-body:has(#tab-kiem-tra.active #ldd-school-exams-panel:not([hidden]) #ldd-mlh7-text)
-:is(#ldd-quick-lookup-trigger,#word-lookup-popup){display:none!important}
+html.ldd-exam-lookup-off :is(#ldd-quick-lookup-trigger,#word-lookup-popup){display:none!important}
 
 /* Original Mai Lan Hương scan is the canonical wording of Units 3–12.
    Keep a visible PDF fallback because some mobile browsers lack inline PDF. */

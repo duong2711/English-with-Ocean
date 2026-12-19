@@ -131,14 +131,14 @@
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3-dk1');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1');
         ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
-        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261217-fit11-exit1');
+        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261217-fit12-flags1');
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261215-feedback1-end1');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1');
-        ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2');
+        ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261213-teacher-vietnamese-inline-edit1-dk1');
         ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
-        ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1');
+        ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
 
         ensureStylesheet('ldd-colorful-cards-style', 'ldd-colorful-cards.css?v=20261214-game-covers-fullbleed1');
 

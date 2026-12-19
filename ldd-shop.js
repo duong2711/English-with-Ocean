@@ -803,7 +803,8 @@
 
   function applyLeaderboardLooks(host, rows) {
     if (!host) return Promise.resolve({});
-    const list = Array.isArray(rows) ? rows.slice(0, 5) : [];
+    const wide = !!(host.closest && host.closest('#profile-modal'));
+    const list = Array.isArray(rows) ? (wide ? rows.slice(0, 10) : rows.slice(0, 5)) : [];
     const signature = list.map(row => String(row && row.user_id || '')).join('|');
     host.dataset.lddShopLooksSignature = signature;
     return getLeaderboardCosmetics(list).then(function (looks) {
@@ -870,7 +871,7 @@
   }
 
   async function getLeaderboardCosmetics(rows) {
-    const ids = Array.from(new Set((Array.isArray(rows) ? rows : []).slice(0, 5)
+    const ids = Array.from(new Set((Array.isArray(rows) ? rows : []).slice(0, 10)
       .map(row => String(row && row.user_id || '').trim())
       .filter(id => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))));
     if (!ids.length || !readSession()) return {};

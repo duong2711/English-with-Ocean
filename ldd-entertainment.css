@@ -385,7 +385,7 @@
     box-shadow: 0 24px 100px #0007; overflow: hidden;
 }
 #tab-giai-tri .ldd-comic-overlay::backdrop { background: #101828d9; backdrop-filter: blur(6px); }
-body:has(.ldd-comic-overlay[open]) { overflow: hidden; }
+html.ldd-ent-modal-open body { overflow: hidden; }
 #tab-giai-tri .ldd-comic-overlay-close {
     position: absolute; z-index: 2; top: 10px; right: 10px;
     width: 42px; height: 42px; display: grid; place-items: center;
@@ -507,7 +507,7 @@ body:has(.ldd-comic-overlay[open]) { overflow: hidden; }
 .ldd-ent-upload-close:hover { background: var(--ldd-dk-tint,#e9effb); }
 .ldd-ent-upload-close:focus-visible { outline: 3px solid #6b95ed; outline-offset: 2px; }
 .ldd-ent-upload-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--ldd-dk-surface,#fff); }
-body:has(.ldd-ent-upload-dialog[open]) { overflow: hidden; }
+html.ldd-ent-modal-open body { overflow: hidden; }
 @media (max-width: 600px) {
   .ldd-ent-upload-dialog {
     border-radius: 12px;

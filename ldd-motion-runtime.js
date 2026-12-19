@@ -201,10 +201,12 @@
         });
     }
 
-    function bindReveal(element, isDynamic) {
+    function bindReveal(element, isDynamic, knownRect) {
         if (!isElement(element) || revealBound.has(element)) return;
 
-        const rect = element.getBoundingClientRect();
+        // knownRect: measured in one batch by scanTree so adding many cards
+        // does not alternate style writes and layout reads (layout thrashing).
+        const rect = knownRect || element.getBoundingClientRect();
         // Don't hide content already visible, or elements inside a hidden tab.
         // Hidden elements are checked again after a navigation/tab click.
         if (rect.width <= 0 || rect.height <= 0) return;
@@ -235,9 +237,9 @@
         }, { margin: '0px 0px -6% 0px' });
     }
 
-    function animatePanel(element, fromClassChange) {
+    function animatePanel(element, fromClassChange, knownRect) {
         if (!isElement(element) || !element.isConnected) return;
-        const rect = element.getBoundingClientRect();
+        const rect = knownRect || element.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
 
         // Opacity-only: preserve card flips, scroll position, matching hitboxes,
@@ -254,17 +256,29 @@
 
         if (root.matches(BUTTON_SELECTOR)) bindPress(root);
         if (root.matches(HOVER_SELECTOR)) bindHover(root);
-        if (root.matches(REVEAL_SELECTOR)) bindReveal(root, !!isDynamic);
 
         root.querySelectorAll(BUTTON_SELECTOR).forEach(bindPress);
         root.querySelectorAll(HOVER_SELECTOR).forEach(bindHover);
-        root.querySelectorAll(REVEAL_SELECTOR).forEach(function (element) {
-            bindReveal(element, !!isDynamic);
+        // Read every rectangle first (one layout pass), then write.
+        const reveals = [];
+        if (root.matches(REVEAL_SELECTOR)) reveals.push(root);
+        root.querySelectorAll(REVEAL_SELECTOR).forEach(function (element) { reveals.push(element); });
+        const panels = [];
+        if (root.matches(panelSelector)) panels.push(root);
+        root.querySelectorAll(panelSelector).forEach(function (panel) { panels.push(panel); });
+
+        const revealRects = reveals.map(function (element) {
+            return revealBound.has(element) ? null : element.getBoundingClientRect();
+        });
+        const panelRects = panels.map(function (panel) {
+            return panel.isConnected ? panel.getBoundingClientRect() : null;
         });
 
-        if (root.matches(panelSelector)) animatePanel(root, false);
-        root.querySelectorAll(panelSelector).forEach(function (panel) {
-            animatePanel(panel, false);
+        reveals.forEach(function (element, index) {
+            if (revealRects[index]) bindReveal(element, !!isDynamic, revealRects[index]);
+        });
+        panels.forEach(function (panel, index) {
+            if (panelRects[index]) animatePanel(panel, false, panelRects[index]);
         });
     }
 
