@@ -2382,6 +2382,10 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   box-shadow:0 0 0 3px var(--primary-glow)!important;
   outline:0!important;
 }
+#tab-cua-hang .ldd-shop-search-clear:hover {
+  background:var(--primary-light)!important;
+  color:var(--primary-dark)!important;
+}
 #tab-cua-hang .ldd-shop-search-clear {
   position:absolute;
   z-index:2;
@@ -2393,6 +2397,8 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   flex:none;
   width:27px;
   height:27px;
+  min-width:27px!important;
+  min-height:27px!important;
   padding:0;
   border:0!important;
   border-radius:50%;
