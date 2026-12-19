@@ -42,10 +42,19 @@
     }
     ['profile-modal','avatar-crop-modal','create-student-account-modal',
      'vocab-weekly-test-overlay','kid-topic-complete-modal','kid-stage-hint-modal',
-     'word-lookup-popup','about-gallery-lightbox'].forEach(id => {
+     'word-lookup-popup'].forEach(id => {
       const node = document.getElementById(id);
       if (node) node.style.display = 'none';
     });
+
+    // The About Me image viewer is controlled by its open/closed class.
+    // Do not leave an inline display:none that can survive the next login.
+    const aboutGallery = document.getElementById('about-gallery-lightbox');
+    if (aboutGallery) {
+      aboutGallery.classList.remove('is-open');
+      aboutGallery.setAttribute('aria-hidden', 'true');
+      aboutGallery.style.removeProperty('display');
+    }
     const banner = document.getElementById('impersonation-banner');
     if (banner) banner.style.display = 'none';
     document.querySelectorAll('audio,video').forEach(media => {
