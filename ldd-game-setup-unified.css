@@ -26,7 +26,17 @@ html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel > .loto-s
 
 /* Vocab Race uses the same skin-backed gradient shell as Word Cloud. */
 html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel {
-  background: linear-gradient(145deg, var(--ldd-setup-surface), var(--ldd-setup-card)) !important;
+  color: var(--game-ink, #f8fbff) !important;
+  background: linear-gradient(142deg, var(--game-panel, #0b1536), var(--game-panel-soft, #1d244f) 63%, var(--game-panel, #102e49)) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head {
+  border-bottom-color: var(--game-line, #4e6ea1) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head h3 {
+  color: var(--game-ink, #fff) !important;
+}
+html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel .vocab-race-panel-head p {
+  color: var(--game-muted, #c0d0ee) !important;
 }
 
 /* Matching top bars, titles and back controls. */
@@ -455,7 +465,13 @@ html.ldd-game-setup:not(.ldd-game-live) body #ldd-cloud-panel .ldd-cloud-room-to
     background: var(--ldd-setup-surface) !important;
     color: var(--ldd-setup-ink) !important;
   }
-  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen),
+  html.ldd-game-setup:not(.ldd-game-live) body #vocab-race-panel:not(.is-race-fullscreen) {
+    background: linear-gradient(142deg, var(--game-panel, #0b1536), var(--game-panel-soft, #1d244f) 63%, var(--game-panel, #102e49)) !important;
+    color: var(--game-ink, #f8fbff) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
   html.ldd-game-setup:not(.ldd-game-live) body #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) {
     border: 0 !important;
     border-radius: 0 !important;
