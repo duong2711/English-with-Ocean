@@ -38,12 +38,12 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
 
   assert.ok(gameFit.includes('HEADER OFFSET OVERRIDE — HIGHEST PRIORITY'));
   assert.ok(gameFit.includes('html.ldd-game-setup body #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing)'));
-  assert.ok(gameFit.includes('#tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn'));
+  assert.ok(gameFit.includes('#tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn'));
   assert.ok(gameFit.includes('top:var(--ldd-game-header-offset,86px)!important'));
   for (const selector of [
     '#shooter-panel .shooter-head > #shooter-back',
     '#vocab-race-panel .vocab-race-panel-head > #vocab-race-back-btn',
-    '#tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn',
+    '#tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn',
     '#ldd-cloud-panel .ldd-cloud-head > #ldd-cloud-back'
   ]) assert.ok(gameFit.includes(selector), 'Missing always-visible game exit control: ' + selector);
   const cloudGame = read('ldd-word-cloud-game.js');

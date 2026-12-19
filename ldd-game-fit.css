@@ -64,8 +64,9 @@
  background:var(--ldd-dk-raised,#f4f6f8)!important;
  display:flex!important;flex-direction:column;overflow:hidden;overscroll-behavior:contain;
 }
-#tab-giai-tri #loto-panel.is-loto-playing > .grammar-panel-header{flex:none;margin:0 0 4px;padding:0;min-height:0}
-#tab-giai-tri #loto-panel.is-loto-playing > .grammar-panel-header h3{font-size:clamp(.9rem,2.2dvh,1.15rem);margin:0}
+#tab-giai-tri #loto-panel.is-loto-playing > .loto-setup-shell{display:contents!important}
+#tab-giai-tri #loto-panel.is-loto-playing > .loto-setup-shell > .grammar-panel-header{flex:none;margin:0 0 4px;padding:0;min-height:0}
+#tab-giai-tri #loto-panel.is-loto-playing > .loto-setup-shell > .grammar-panel-header h3{font-size:clamp(.9rem,2.2dvh,1.15rem);margin:0}
 #tab-giai-tri #loto-panel.is-loto-playing #loto-game-panel{
  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;
  padding:0!important;border:0!important;box-shadow:none!important;background:none!important;overflow:hidden;
@@ -218,9 +219,9 @@ html.ldd-game-setup .ldd-ent-view {
  #vocab-race-panel[style*="display: block"]:not(.is-race-fullscreen):not(.is-race-fullscreen-fallback) .vocab-race-hint{margin:2px 0;font-size:12px}
 
  /* ---------- Lô tô ---------- */
- #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .grammar-panel-header{margin:0!important;padding:8px 12px!important;gap:10px;flex:none}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-shell > .grammar-panel-header{margin:0 0 10px!important;padding:0 0 10px!important;gap:10px;flex:none}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .grammar-panel-header h3{font-size:clamp(15px,3dvh,20px);margin:0}
- #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-game-panel{padding:8px 12px!important;margin:0!important}
+ #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-game-panel{width:100%!important;padding:0!important;margin:0!important;box-sizing:border-box}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) #loto-roster-line{font-size:11px;padding:5px 8px;margin:0 0 6px}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-screen{padding:10px 12px!important;gap:8px!important;margin:0!important}
  #tab-giai-tri #loto-panel[style*="display: block"]:not(.is-loto-playing) .loto-setup-intro{display:none}
@@ -360,7 +361,7 @@ html body .vocab-race-panel.is-race-playing .vocab-race-fullscreen-btn{display:n
    panel's top edge; the panel itself already begins below the site nav. */
 html body #shooter-panel .shooter-head,
 html body #vocab-race-panel .vocab-race-panel-head,
-html body #tab-giai-tri #loto-panel > .grammar-panel-header,
+html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header,
 html body #ldd-cloud-panel .ldd-cloud-head {
  display:flex!important;
  align-items:center!important;
@@ -374,7 +375,7 @@ html body #ldd-cloud-panel .ldd-cloud-head {
 }
 html body #shooter-panel .shooter-head > #shooter-back,
 html body #vocab-race-panel .vocab-race-panel-head > #vocab-race-back-btn,
-html body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn,
+html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn,
 html body #ldd-cloud-panel .ldd-cloud-head > #ldd-cloud-back {
  display:inline-flex!important;
  align-items:center!important;
@@ -391,7 +392,7 @@ html body #ldd-cloud-panel .ldd-cloud-head > #ldd-cloud-back {
 }
 html.ldd-game-live #shooter-panel .shooter-head,
 html.ldd-game-live #vocab-race-panel .vocab-race-panel-head,
-html.ldd-game-live #tab-giai-tri #loto-panel > .grammar-panel-header,
+html.ldd-game-live #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header,
 html.ldd-game-live #ldd-cloud-panel .ldd-cloud-head {
  position:sticky!important;
  top:0!important;
@@ -399,7 +400,7 @@ html.ldd-game-live #ldd-cloud-panel .ldd-cloud-head {
 @media (max-width:900px),(max-height:820px) {
  html.ldd-game-setup #shooter-panel .shooter-head,
  html.ldd-game-setup #vocab-race-panel .vocab-race-panel-head,
- html.ldd-game-setup #tab-giai-tri #loto-panel > .grammar-panel-header,
+ html.ldd-game-setup #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header,
  html.ldd-game-setup #ldd-cloud-panel .ldd-cloud-head {
   position:sticky!important;
   top:0!important;
@@ -468,7 +469,7 @@ html body #ldd-cloud-panel:not([hidden]):not(.is-cloud-playing) {
 
 /* Lô tô's role-selection header was being laid underneath the fixed nav.
    Keep the actual header row in normal flex flow, visible and above the roster. */
-html body #tab-giai-tri #loto-panel > .grammar-panel-header {
+html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header {
  display:flex!important;
  position:sticky!important;
  top:0!important;
@@ -488,7 +489,7 @@ html body #tab-giai-tri #loto-panel > .grammar-panel-header {
  clip-path:none!important;
  background:var(--ldd-dk-raised,#f4f6f8)!important;
 }
-html body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn {
+html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn {
  display:inline-flex!important;
  position:relative!important;
  z-index:2147483005!important;
@@ -505,7 +506,7 @@ html body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn {
  pointer-events:auto!important;
  white-space:nowrap!important;
 }
-html body #tab-giai-tri #loto-panel > .grammar-panel-header > h3 {
+html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header > h3 {
  display:block!important;
  flex:1 1 auto!important;
  min-width:0!important;
@@ -622,7 +623,7 @@ html.ldd-game-live body #ldd-cloud-panel.is-cloud-playing {
    shrink/wrap, but the button never sits on top of the title or content. */
 html.ldd-game-live body #shooter-panel .shooter-head,
 html.ldd-game-live body #vocab-race-panel .vocab-race-panel-head,
-html.ldd-game-live body #tab-giai-tri #loto-panel > .grammar-panel-header,
+html.ldd-game-live body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header,
 html.ldd-game-live body #ldd-cloud-panel .ldd-cloud-head {
   display: flex !important;
   flex: 0 0 auto !important;
@@ -635,7 +636,7 @@ html.ldd-game-live body #ldd-cloud-panel .ldd-cloud-head {
 }
 html.ldd-game-live body #shooter-panel .shooter-head h3,
 html.ldd-game-live body #vocab-race-panel .vocab-race-panel-head h3,
-html.ldd-game-live body #tab-giai-tri #loto-panel > .grammar-panel-header h3,
+html.ldd-game-live body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header h3,
 html.ldd-game-live body #ldd-cloud-panel .ldd-cloud-head h3 {
   flex: 1 1 auto !important;
   min-width: 0 !important;
@@ -643,7 +644,7 @@ html.ldd-game-live body #ldd-cloud-panel .ldd-cloud-head h3 {
 }
 html.ldd-game-live body #shooter-panel #shooter-back,
 html.ldd-game-live body #vocab-race-panel #vocab-race-back-btn,
-html.ldd-game-live body #tab-giai-tri #loto-panel > .grammar-panel-header > #loto-back-btn,
+html.ldd-game-live body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn,
 html.ldd-game-live body #ldd-cloud-panel #ldd-cloud-back {
   flex: 0 0 auto !important;
   min-width: 72px !important;
@@ -697,7 +698,7 @@ html.ldd-game-live body #ldd-cloud-panel #ldd-cloud-back {
 
   html.ldd-game-setup body #shooter-panel .shooter-head,
   html.ldd-game-setup body #vocab-race-panel .vocab-race-panel-head,
-  html.ldd-game-setup body #tab-giai-tri #loto-panel > .grammar-panel-header,
+  html.ldd-game-setup body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header,
   html.ldd-game-setup body #ldd-cloud-panel .ldd-cloud-head {
     position: sticky !important;
     top: 0 !important;

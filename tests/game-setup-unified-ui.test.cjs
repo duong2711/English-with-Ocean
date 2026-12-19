@@ -30,9 +30,9 @@ test('the shared preparation layer loads after Vocab Race visual layers', () => 
   const loader = read('ldd-ui-upgrade.js');
   const index = read('index.html');
   assert.ok(bootstrap.includes('ldd-game-setup-unified-style'));
-  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-setup-unified3'));
-  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v3'));
-  assert.ok(index.includes('game-setup-ui=20261220-v3'));
+  assert.ok(bootstrap.includes('ldd-game-setup-unified.css?v=20261220-loto-shell1'));
+  assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v3&loto-shell=20261220-v1'));
+  assert.ok(index.includes('game-setup-ui=20261220-v3&loto-shell=20261220-v1'));
 });
 
 test('desktop centering only targets the currently visible game panel', () => {
@@ -41,4 +41,18 @@ test('desktop centering only targets the currently visible game panel', () => {
   assert.ok(css.includes('#vocab-race-panel[style*="display: block"]'));
   assert.ok(css.includes('#tab-giai-tri #loto-panel[style*="display: block"]'));
   assert.ok(css.includes('#ldd-cloud-panel:not([hidden]):not(.is-cloud-playing)'));
+});
+
+test('Loto preparation header and game content share one skin-backed shell', () => {
+  const index = read('index.html');
+  const css = read('ldd-game-setup-unified.css');
+  const fit = read('ldd-game-fit.css');
+  assert.ok(index.includes('<div class="loto-setup-shell" id="loto-setup-shell">'));
+  assert.ok(index.includes('<div id="loto-panel" style="display:none;">\\n        <div class="loto-setup-shell" id="loto-setup-shell">\\n        <div class="grammar-panel-header">'));
+  assert.ok(css.includes('var(--game-panel,var(--ldd-setup-surface,#f5f7fb))'));
+  assert.ok(css.includes('var(--game-panel-soft,var(--ldd-setup-card,#ffffff))'));
+  assert.ok(css.includes('.loto-setup-shell > .grammar-panel-header'));
+  assert.ok(css.includes('.loto-setup-shell > #loto-game-panel'));
+  assert.ok(fit.includes('#loto-panel.is-loto-playing > .loto-setup-shell{display:contents!important}'));
+  assert.ok(fit.includes('#loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn'));
 });
