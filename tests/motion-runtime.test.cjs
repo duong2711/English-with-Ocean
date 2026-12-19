@@ -31,7 +31,7 @@ test('Motion runtime does not alter layout geometry or app event behaviour', () 
 });
 
 test('existing UI loader installs Motion without replacing current modules', () => {
-  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261214-vocab-list-performance1['"]\)/);
+  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261220-effects-preference1['"]\)/);
   assert.match(loader, /if \(!motionPilotOff\)/);
 });
 
@@ -132,4 +132,15 @@ test('large personal vocabulary lists are not individually animated or hover-bou
   assert.ok(reveal && hover, 'find Motion target selectors');
   assert.doesNotMatch(reveal[1], /\.myvocab-item/);
   assert.doesNotMatch(hover[1], /\.myvocab-item/);
+});
+
+test('Motion runtime respects the account-level effects preference and can restart when re-enabled', () => {
+  assert.match(runtime, /classList\.contains\('ldd-effects-disabled'\)/);
+  assert.match(runtime, /if \(isDisabled\(\)\) return/);
+  assert.match(runtime, /ldd:effects-preference-changed/);
+  assert.match(runtime, /event\.detail\.enabled !== true/);
+  assert.match(runtime, /document\.body\.querySelectorAll\(BUTTON_SELECTOR\)\.forEach\(bindPress\)/);
+  assert.match(runtime, /document\.body\.querySelectorAll\(HOVER_SELECTOR\)\.forEach\(bindHover\)/);
+  assert.match(runtime, /isDisabled\(\) \|\| target\.disabled/);
+  assert.match(runtime, /isDisabled\(\) \|\| target\.matches/);
 });
