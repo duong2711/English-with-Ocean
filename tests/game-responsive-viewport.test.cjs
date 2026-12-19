@@ -65,8 +65,8 @@ test('the shooter keeps the answer field and exit control visible when the nativ
 
 test('the updated visual viewport assets are cache-busted from the page and loader', () => {
   assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer2/);
-  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-bgskin-cloud-shooter2/);
-  assert.match(read('index.html'), /ldd-ui-upgrade\.js\?v=[^"']*game-bgskin=20261220-v1/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-bgskin-cloud-shooter3/);
+  assert.match(read('index.html'), /ldd-ui-upgrade\.js\?v=[^"']*game-bgskin=20261220-v2/);
 });
 
 test('compact game screens are one opaque visible-viewport layer above header/footer, independent of JS flags', () => {
@@ -98,6 +98,7 @@ test('all four game headers have a background from the active Web Skin palette',
     '#ldd-cloud-panel .ldd-cloud-head',
     '#loto-panel > .loto-setup-shell > .grammar-panel-header'
   ]) assert.ok(css.includes(selector), 'Missing themed game header: ' + selector);
+  assert.ok(css.includes('#inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header'));
   assert.match(css, /background: linear-gradient\(\s*135deg,\s*var\(--game-panel, var\(--ldd-skin-surface/);
   assert.match(css, /border: 1px solid var\(--game-line, var\(--ldd-skin-line/);
   assert.match(css, /color: var\(--game-ink, var\(--ldd-skin-ink/);
