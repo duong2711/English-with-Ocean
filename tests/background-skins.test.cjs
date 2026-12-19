@@ -154,7 +154,7 @@ test('Background Skin canvas rendering is capped for lower CPU and GPU load', ()
 });
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261219-leaderboard-avatar-decoration-layer1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261219-rainbow-nameplate-white-text1'));
   assert.ok(index.includes('ldd-shop.js?v=20261219-leaderboard-avatar-decoration-layer1'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
