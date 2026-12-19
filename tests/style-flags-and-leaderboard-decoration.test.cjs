@@ -10,6 +10,11 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   }
   const flags = read('ldd-style-flags.js');
   for (const name of ['ldd-game-live', 'ldd-game-setup', 'ldd-ent-modal-open', 'ldd-exam-lookup-off']) assert.ok(flags.includes(name), name);
+  assert.match(flags, /#shooter-panel\.is-shooter-fullscreen-fallback/);
+  const gameFit = read('ldd-game-fit.css');
+  for (const state of ['ldd-game-live', 'ldd-game-setup']) {
+    assert.match(gameFit, new RegExp('html\\.' + state + ' #inside'));
+  }
   assert.match(read('index.html'), /ldd-style-flags\.js/);
 });
 
