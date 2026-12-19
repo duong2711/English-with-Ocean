@@ -9,6 +9,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
+const companions = fs.readFileSync(path.join(root, 'ldd-companions.js'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const migration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261215082331_shop_avatar_decorations_nameplates.sql'),
@@ -176,6 +177,33 @@ test('Account trigger uses neutral light/dark colors when no account frame is eq
   assert.match(shopCss, /body\[data-ldd-web-skin="cyber-night"\] #account-trigger:not\(\[class\*="ldd-shop-name-frame-"\]\) \.account-name,[\s\S]*?color:#fff!important;/);
 });
 
+test('Every shop item type can be previewed locally without changing server equipment', () => {
+  for (const category of ['web_skin', 'background_skin', 'companion', 'animated_avatar', 'avatar_decoration', 'name_frame', 'nameplate']) {
+    assert.ok(shop.includes("case '" + category + "'"), 'Preview missing for ' + category);
+  }
+  assert.match(shop, /function canPreviewItem\(item\)/);
+  assert.match(shop, /function activeItem\(slot\)/);
+  assert.match(shop, /const isPreviewing = state\.previewItemId === item\.item_id/);
+  assert.match(shop, /data-shop-action="preview"/);
+  const previewStart = shop.indexOf('function previewSkin(');
+  const previewEnd = shop.indexOf('function exitPreview(', previewStart);
+  assert.ok(previewStart >= 0 && previewEnd > previewStart);
+  const previewCode = shop.slice(previewStart, previewEnd);
+  assert.match(previewCode, /state\.previewItemId = item\.item_id/);
+  assert.doesNotMatch(previewCode, /shop_equip_item|shop_unequip_item|ldd:shop-cosmetics-changed|student_shop_equipped/);
+});
+
+test('Companion preview is memory-only and does not overwrite the saved selection', () => {
+  assert.match(companions, /var previewKey = null/);
+  assert.match(companions, /function previewCurrent\(key\)/);
+  assert.match(companions, /function clearPreview\(\)/);
+  const start = companions.indexOf('function previewCurrent(');
+  const end = companions.indexOf('function clearPreview(', start);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(companions.slice(start, end), /localStorage|setItem|removeItem/);
+  assert.match(shop, /api\.previewCurrent\(key \|\| 'owl'\)/);
+});
+
 test('Administrator can add and update the two new cosmetic asset types via guarded RPCs', () => {
   assert.match(shop, /function addCustomCosmetic\(event\)/);
   assert.match(shop, /shop_admin_add_cosmetic/);
@@ -208,7 +236,7 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
   assert.ok(index.includes('ldd-shop.css?v=20261219-all-account-frames-contrast1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261219-leaderboard-avatar-decoration-layer1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261219-shop-all-items-local-preview1'));
 });
 
 
