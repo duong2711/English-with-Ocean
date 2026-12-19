@@ -131,8 +131,8 @@
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=3-dk1');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1');
         ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
-        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261219-fit17-no-inline-display');
-        ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261215-feedback1-end1');
+        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261219-fit18-exit-row-sticky');
+        ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261213-teacher-vietnamese-inline-edit1-dk1');
@@ -156,7 +156,7 @@
         ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
         ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
         ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
-        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261215-feedback1-end1-fit1-exit1');
+        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261219-auth-timeout-progress-retry');
         ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261215-perf1-end1-fit1');
         ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261214-iconless1-end1-fit1-exit1');
         ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1');
