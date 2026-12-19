@@ -65,6 +65,16 @@ test('Loto preparation header and game content share one skin-backed shell', () 
 });
 
 
+test('the Entertainment hero and parent Back button follow actual visible game panels', () => {
+  const entertainment = read('ldd-entertainment.js');
+  const fit = read('ldd-game-fit.css');
+  assert.ok(entertainment.includes("const GAME_PANEL_SELECTOR = '#loto-panel, #shooter-panel, #vocab-race-panel, #ldd-cloud-panel'"));
+  assert.ok(entertainment.includes("tab.classList.toggle('ldd-ent-game-open', hasOpenGame)"));
+  assert.ok(entertainment.includes("gameChromeObserver.observe(games, { childList: true })"));
+  assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open .ldd-entertainment-hero'));
+  assert.ok(fit.includes('#tab-giai-tri.ldd-ent-game-open #ldd-ent-games-back'));
+});
+
 test('Vocab Race uses the Word Cloud shell and hides parent navigation while games are open', () => {
   const setup = read('ldd-game-setup-unified.css');
   const motion = read('ldd-vocab-race-v10-motion.css');
