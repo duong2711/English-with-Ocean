@@ -52,7 +52,6 @@
     let savedPosition = null;
     let replayingPosition = false;
     let navigationPath = [];
-    let historyExpanded = false;
     let nestedScroll = {};
     let saveTimer = null;
     const isPageReload = (function () {
@@ -88,21 +87,15 @@
     }
 
     function createHistoryControls(header) {
-        const nav = document.createElement('nav');
+        const nav = document.createElement('div');
         nav.id = 'ldd-tab-history-nav';
         nav.className = 'ldd-tab-history-nav';
-        nav.setAttribute('aria-label', 'Đường dẫn phân cấp hiện tại');
+        nav.setAttribute('aria-label', 'Điều hướng học tập');
         nav.innerHTML =
-            '<button type="button" id="ldd-tab-back" class="ldd-tab-history-btn" aria-label="Quay lại tab trước" title="Quay lại tab trước" disabled>' +
-                '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5 5.5 8l5 4.5"/></svg>' +
-            '</button>' +
-            '<button type="button" id="ldd-tab-home" class="ldd-tab-history-btn ldd-tab-home-btn" aria-label="Trang chủ" title="Trang chủ">' +
-                '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7 8 2.5 13.5 7v6.5H9.8V10H6.2v3.5H2.5z"/></svg>' +
-            '</button>' +
-            '<ol id="ldd-tab-history-list" class="ldd-tab-history-list" aria-label="Tab mẹ và các mục con hiện tại"></ol>' +
-            '<button type="button" id="ldd-tab-forward" class="ldd-tab-history-btn" aria-label="Đi tới tab tiếp theo" title="Đi tới tab tiếp theo" disabled>' +
-                '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.5 3.5 5 4.5-5 4.5"/></svg>' +
-            '</button>';
+            '<button type="button" id="ldd-tab-back" class="ldd-tab-history-btn" aria-label="Quay lại" title="Quay lại"><span aria-hidden="true">←</span></button>' +
+            '<button type="button" id="ldd-tab-home" class="ldd-tab-history-btn ldd-tab-home-btn" aria-label="Trang chủ" title="Trang chủ"><span aria-hidden="true">⌂</span></button>' +
+            '<button type="button" id="ldd-tab-forward" class="ldd-tab-history-btn" aria-label="Đi tới" title="Đi tới"><span aria-hidden="true">→</span></button>' +
+            '<span id="ldd-tab-current" class="ldd-tab-current" aria-live="polite"></span>';
 
         const logo = header.querySelector('.header-logo');
         if (logo && logo.nextSibling) header.insertBefore(nav, logo.nextSibling);
@@ -111,38 +104,16 @@
 
         document.getElementById('ldd-tab-back').addEventListener('click', function () {
             if (currentIndex <= 0) return;
-            historyExpanded = false;
             rememberCurrentScroll();
             history.back();
         });
         document.getElementById('ldd-tab-forward').addEventListener('click', function () {
             if (currentIndex >= maxIndex) return;
-            historyExpanded = false;
             rememberCurrentScroll();
             history.forward();
         });
         document.getElementById('ldd-tab-home').addEventListener('click', function () {
-            historyExpanded = false;
             goToTab('tab-trang-chu');
-        });
-
-        const historyList = document.getElementById('ldd-tab-history-list');
-        historyList.addEventListener('click', function (event) {
-            const more = event.target.closest('[data-history-more]');
-            if (more) {
-                historyExpanded = true;
-                renderHistoryBreadcrumbs();
-                const firstStep = historyList.querySelector('[data-breadcrumb-level]');
-                if (firstStep) firstStep.focus({ preventScroll: true });
-                return;
-            }
-
-            const step = event.target.closest('[data-breadcrumb-level]');
-            if (!step) return;
-            const level = Number(step.dataset.breadcrumbLevel);
-            if (!Number.isInteger(level) || level < -1 || level >= navigationPath.length) return;
-            historyExpanded = false;
-            restoreBreadcrumbLevel(level);
         });
     }
 
@@ -150,8 +121,6 @@
         const activeTab = getActiveTabId() || (validTab('tab-trang-chu') ? 'tab-trang-chu' : 'tab-phien-am');
         const state = history.state;
         const resumeTab = savedPosition && validTab(savedPosition.tab) ? savedPosition.tab : null;
-        historyExpanded = false;
-
         if (state && state.lddNav === true && validTab(state.lddTab)) {
             currentIndex = Number.isFinite(state.lddIndex) ? state.lddIndex : 0;
             navigationPath = [];
@@ -164,18 +133,9 @@
         } else {
             currentIndex = 0;
             maxIndex = 0;
-            navigationPath = [];
-            nestedScroll = {};
             sessionStorage.setItem(STORAGE_MAX_INDEX, '0');
             const target = resumeTab || activeTab;
-            history.replaceState({
-                lddNav: true,
-                lddTab: target,
-                lddIndex: 0,
-                lddScrollY: window.scrollY || 0,
-                lddPath: [],
-                lddNestedScroll: {}
-            }, '', window.location.href);
+            history.replaceState({ lddNav: true, lddTab: target, lddIndex: 0, lddScrollY: window.scrollY || 0 }, '', window.location.href);
             if (target !== activeTab) restoreTab(target, 0);
         }
     }
@@ -209,26 +169,11 @@
     }
 
     function pushTabState(target, oldScrollY) {
-        const previousPath = navigationPath.slice();
-        replaceCurrentState({
-            lddScrollY: Number.isFinite(oldScrollY) ? oldScrollY : (window.scrollY || 0),
-            lddPath: previousPath,
-            lddNestedScroll: Object.assign({}, nestedScroll)
-        });
-
         navigationPath = [];
         nestedScroll = {};
-        historyExpanded = false;
-
+        replaceCurrentState({ lddScrollY: Number.isFinite(oldScrollY) ? oldScrollY : (window.scrollY || 0) });
         const nextIndex = currentIndex + 1;
-        history.pushState({
-            lddNav: true,
-            lddTab: target,
-            lddIndex: nextIndex,
-            lddScrollY: 0,
-            lddPath: [],
-            lddNestedScroll: {}
-        }, '', window.location.href);
+        history.pushState({ lddNav: true, lddTab: target, lddIndex: nextIndex, lddScrollY: 0 }, '', window.location.href);
         currentIndex = nextIndex;
         maxIndex = nextIndex;
         sessionStorage.setItem(STORAGE_MAX_INDEX, String(maxIndex));
@@ -243,14 +188,9 @@
             currentIndex = Number.isFinite(state.lddIndex) ? state.lddIndex : 0;
             const storedMax = parseInt(sessionStorage.getItem(STORAGE_MAX_INDEX) || '', 10);
             if (Number.isFinite(storedMax)) maxIndex = Math.max(storedMax, currentIndex);
-            historyExpanded = false;
-            restoreSavedPosition({
-                tab: state.lddTab,
-                path: Array.isArray(state.lddPath) ? state.lddPath : [],
-                scrollY: Number.isFinite(state.lddScrollY) ? state.lddScrollY : 0,
-                nestedScroll: state.lddNestedScroll || {}
-            });
+            restoreTab(state.lddTab, Number.isFinite(state.lddScrollY) ? state.lddScrollY : 0);
             updateControls();
+            schedulePositionSave();
         });
     }
 
@@ -302,8 +242,8 @@
 
             const main = event.target.closest('.main-tab-btn[data-main-target]');
             if (main) {
-                // Keep the current nested path until pushTabState snapshots it into
-                // the outgoing browser-history entry. The new parent starts empty there.
+                navigationPath = [];
+                nestedScroll = {};
                 schedulePositionSave();
                 return;
             }
@@ -311,9 +251,7 @@
             const back = event.target.closest(BACK_TARGET_SELECTOR);
             if (back && root.contains(back)) {
                 navigationPath.pop();
-                historyExpanded = false;
                 schedulePositionSave();
-                requestAnimationFrame(updateControls);
                 return;
             }
 
@@ -335,9 +273,7 @@
                 navigationPath.push(step);
                 navigationPath = navigationPath.slice(-8);
             }
-            historyExpanded = false;
             schedulePositionSave();
-            requestAnimationFrame(updateControls);
         }, true);
 
         // Capture scrolling in independent panels, not just the page scrollbar.
@@ -410,7 +346,6 @@
                 nestedScroll = Object.assign({}, position.nestedScroll || {});
                 replayingPosition = false;
                 rememberCurrentScroll();
-                updateControls();
             }, 900);
         }
         function next() {
@@ -513,10 +448,9 @@
         nestedScroll = {};
         currentIndex = 0;
         maxIndex = 0;
-        historyExpanded = false;
         sessionStorage.setItem(STORAGE_MAX_INDEX, '0');
         activatePanelDirect('tab-trang-chu');
-        history.replaceState({ lddNav: true, lddTab: 'tab-trang-chu', lddIndex: 0, lddScrollY: 0, lddPath: [], lddNestedScroll: {} }, '', window.location.href);
+        history.replaceState({ lddNav: true, lddTab: 'tab-trang-chu', lddIndex: 0, lddScrollY: 0 }, '', window.location.href);
         window.scrollTo({ top: 0, left: 0, behavior: options.smooth ? 'smooth' : 'auto' });
         requestAnimationFrame(function () {
             restoringHistory = false;
@@ -563,12 +497,7 @@
     function rememberCurrentScroll() {
         const state = history.state;
         if (!state || state.lddNav !== true) return;
-        replaceCurrentState({
-            lddTab: getActiveTabId() || state.lddTab,
-            lddScrollY: window.scrollY || 0,
-            lddPath: navigationPath.slice(),
-            lddNestedScroll: Object.assign({}, nestedScroll)
-        });
+        replaceCurrentState({ lddTab: getActiveTabId() || state.lddTab, lddScrollY: window.scrollY || 0 });
         saveCurrentPosition();
     }
 
@@ -580,124 +509,16 @@
         }), '', window.location.href);
     }
 
-    function restoreBreadcrumbLevel(level) {
-        const tab = getActiveTabId();
-        if (!validTab(tab)) return;
-        const targetPath = level < 0 ? [] : navigationPath.slice(0, level + 1);
-        historyExpanded = false;
-        restoreSavedPosition({
-            tab: tab,
-            path: targetPath,
-            scrollY: 0,
-            nestedScroll: {}
-        });
-    }
-
-    function renderHistoryBreadcrumbs() {
-        const list = document.getElementById('ldd-tab-history-list');
-        if (!list) return;
-
-        const activeTab = getActiveTabId();
-        const rootLabel = TAB_LABELS[activeTab] || 'LDD English';
-        const path = navigationPath.slice(0, 8);
-        const hiddenCount = historyExpanded ? 0 : Math.max(0, path.length - 2);
-        const hiddenLevels = new Set(
-            path.slice(0, hiddenCount).map(function (_, index) { return index; })
-        );
-        list.replaceChildren();
-
-        function addSeparator() {
-            const separator = document.createElement('span');
-            separator.className = 'ldd-tab-history-sep';
-            separator.setAttribute('aria-hidden', 'true');
-            separator.innerHTML = '<svg viewBox="0 0 10 10"><path d="M3.8 2 6.8 5l-3-3"/></svg>';
-            return separator;
-        }
-
-        function addCrumb(label, level, isCurrent) {
-            const item = document.createElement('li');
-            item.className = 'ldd-tab-history-item' + (isCurrent ? ' is-current' : '');
-            const shell = document.createElement('span');
-            const inner = document.createElement('span');
-            inner.className = 'ldd-tab-history-inner';
-
-            if (level !== 'root') inner.appendChild(addSeparator());
-
-            if (isCurrent) {
-                const current = document.createElement('span');
-                current.className = 'ldd-tab-current';
-                current.setAttribute('aria-current', 'page');
-                current.textContent = label;
-                current.title = label;
-                inner.appendChild(current);
-            } else {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'ldd-tab-history-link';
-                button.dataset.breadcrumbLevel = String(level === 'root' ? -1 : level);
-                button.textContent = label;
-                button.setAttribute('aria-label', 'Quay về ' + label);
-                button.title = label;
-                inner.appendChild(button);
-            }
-
-            shell.appendChild(inner);
-            item.appendChild(shell);
-            list.appendChild(item);
-        }
-
-        addCrumb(rootLabel, 'root', path.length === 0);
-
-        if (hiddenCount > 0) {
-            const moreItem = document.createElement('li');
-            moreItem.className = 'ldd-tab-history-item';
-            const shell = document.createElement('span');
-            const inner = document.createElement('span');
-            inner.className = 'ldd-tab-history-inner';
-            inner.appendChild(addSeparator());
-
-            const more = document.createElement('button');
-            more.type = 'button';
-            more.className = 'ldd-tab-history-more';
-            more.setAttribute('data-history-more', '');
-            more.setAttribute('aria-expanded', 'false');
-            more.setAttribute('aria-label', 'Hiện ' + hiddenCount + ' cấp điều hướng đã thu gọn');
-            more.title = 'Hiện ' + hiddenCount + ' cấp điều hướng đã thu gọn';
-            more.textContent = '…';
-            inner.appendChild(more);
-
-            shell.appendChild(inner);
-            moreItem.appendChild(shell);
-            list.appendChild(moreItem);
-        }
-
-        path.forEach(function (step, index) {
-            if (hiddenLevels.has(index)) return;
-            const label = String(step.label || '').trim() || 'Mục con';
-            addCrumb(label, index, index === path.length - 1);
-        });
-
-        const home = document.getElementById('ldd-tab-home');
-        if (home) {
-            const isHome = activeTab === 'tab-trang-chu';
-            home.classList.toggle('is-active', isHome);
-            if (isHome) home.setAttribute('aria-current', 'page');
-            else home.removeAttribute('aria-current');
-        }
-    }
-
     function updateControls() {
         const back = document.getElementById('ldd-tab-back');
         const forward = document.getElementById('ldd-tab-forward');
-        if (back) {
-            back.disabled = currentIndex <= 0;
-            back.setAttribute('aria-disabled', back.disabled ? 'true' : 'false');
-        }
-        if (forward) {
-            forward.disabled = currentIndex >= maxIndex;
-            forward.setAttribute('aria-disabled', forward.disabled ? 'true' : 'false');
-        }
-        renderHistoryBreadcrumbs();
+        const home = document.getElementById('ldd-tab-home');
+        const current = document.getElementById('ldd-tab-current');
+        const active = getActiveTabId();
+        if (back) { back.disabled = currentIndex <= 0; back.setAttribute('aria-disabled', back.disabled ? 'true' : 'false'); }
+        if (forward) { forward.disabled = currentIndex >= maxIndex; forward.setAttribute('aria-disabled', forward.disabled ? 'true' : 'false'); }
+        if (home) home.classList.toggle('is-active', active === 'tab-trang-chu');
+        if (current) current.textContent = TAB_LABELS[active] || 'LDD English';
     }
 
     function getActiveTabId() {
