@@ -112,11 +112,22 @@
 /* A running match is a fixed full-screen layer. The tab-enter animation keeps a
    transform on its tab (fill-mode: both) which would trap that layer below the
    site header/footer, so switch it off while a match is on screen. */
+/* A fixed game panel must escape every animated/filtered page ancestor.
+   #inside can also keep the app-wake transform, which would otherwise become
+   the containing block and crop the top of the supposedly viewport-sized game. */
+html.ldd-game-live #inside,
+html.ldd-game-setup #inside,
 html.ldd-game-live .main-tab-content,
-html.ldd-game-live .ldd-ent-view {
+html.ldd-game-setup .main-tab-content,
+html.ldd-game-live .ldd-ent-view,
+html.ldd-game-setup .ldd-ent-view {
   animation: none !important;
   transform: none !important;
   filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  perspective: none !important;
+  contain: none !important;
   will-change: auto !important;
 }
 
