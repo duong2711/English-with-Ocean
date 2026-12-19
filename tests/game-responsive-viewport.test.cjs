@@ -65,7 +65,7 @@ test('the shooter keeps the answer field and exit control visible when the nativ
 
 test('the updated visual viewport assets are cache-busted from the page and loader', () => {
   assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer2/);
-  assert.match(read('ldd-ui-upgrade.js'), /game-layer9-background-skin1/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-bgskin-cloud-shooter2/);
 });
 
 test('compact game screens are one opaque visible-viewport layer above header/footer, independent of JS flags', () => {
@@ -78,13 +78,15 @@ test('compact game screens are one opaque visible-viewport layer above header/fo
   assert.match(flags, /function revealFocusedField/);
 });
 
-test('equipped Background Skin remains visible behind Word Cloud and Shooter', () => {
+test('equipped Background Skin remains visible behind Word Cloud and Shooter in every game state', () => {
   const css = read('ldd-game-fit.css');
-  assert.ok(css.includes('body.ldd-background-skin-host #shooter-panel'));
-  assert.ok(css.includes('body.ldd-background-skin-host #ldd-cloud-panel'));
+  assert.ok(css.includes('html body.ldd-background-skin-host #inside #shooter-panel:not([style*="display: none"])'));
+  assert.ok(css.includes('html body.ldd-background-skin-host #inside #ldd-cloud-panel:not([hidden])'));
+  assert.ok(css.includes('#shooter-panel:not([style*="display: none"]) > .shooter-shell'));
+  assert.ok(css.includes('#ldd-cloud-panel:not([hidden]) > .ldd-cloud-shell'));
   assert.match(css, /background:\s*transparent\s*!important/);
-  assert.ok(css.includes('color-mix(in srgb, var(--game-panel) 84%, transparent)'));
-  assert.match(css, /#shooter-panel:fullscreen/);
+  assert.match(css, /color-mix\(in srgb, var\(--game-panel, rgba\(10, 22, 48, \.92\)\) 84%, transparent\)/);
+  assert.match(css, /background-color:\s*transparent\s*!important/);
 });
 
 test('all four game headers have a background from the active Web Skin palette', () => {
@@ -95,6 +97,7 @@ test('all four game headers have a background from the active Web Skin palette',
     '#ldd-cloud-panel .ldd-cloud-head',
     '#loto-panel > .loto-setup-shell > .grammar-panel-header'
   ]) assert.ok(css.includes(selector), 'Missing themed game header: ' + selector);
-  assert.ok(css.includes('background: linear-gradient(135deg, var(--game-panel), var(--game-panel-soft)) !important;'));
-  assert.ok(css.includes('border: 1px solid var(--game-line) !important;'));
+  assert.match(css, /background: linear-gradient\(\s*135deg,\s*var\(--game-panel, var\(--ldd-skin-surface/);
+  assert.match(css, /border: 1px solid var\(--game-line, var\(--ldd-skin-line/);
+  assert.match(css, /color: var\(--game-ink, var\(--ldd-skin-ink/);
 });
