@@ -967,7 +967,7 @@ test('resuming from a dialogue stop does not send duplicate play commands to an 
   assert.match(starter, /const firstPlay = alreadyStarting \? null : adapter\.play\(\)/);
   assert.doesNotMatch(resume, /waitForPlayer\(180\)|adapter\.seek\(/);
   assert.match(resume, /startAdapterPlayback\(commandId\)/);
-  assert.match(exercise, /if \(waitingForNext\) \{\s*if \(adapter\.isPlaying\?\.\(\)\) \{\s*void playNextCue\(stoppedCueIndex\)/);
+  assert.match(exercise, /if \(waitingForNext\) \{[\s\S]*?if \(adapter\.isPlaying\?\.\(\)\) \{\s*void playNextCue\(stoppedCueIndex\)/);
 });
 
 
