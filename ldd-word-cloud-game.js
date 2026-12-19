@@ -378,7 +378,7 @@ function render(){
  $('ldd-cloud-finished').hidden=!room||room.status!=='finished';
  if(room&&room.status==='finished')startAutoReturn();else stopAutoReturn();
  $('ldd-cloud-panel').classList.toggle('is-cloud-playing',!!room&&room.status==='playing');
- const backBtn=$('ldd-cloud-back');if(backBtn)backBtn.textContent=room&&room.status==='playing'?'🚪 Thoát':'← Trò chơi';
+ const backBtn=$('ldd-cloud-back');if(backBtn)backBtn.textContent=room&&room.status==='playing'?'🚪 Thoát':'← Quay lại';
  if(!room)return;
  if(room.status==='lobby')renderLobby();
  if(room.status==='playing')renderPlaying();
