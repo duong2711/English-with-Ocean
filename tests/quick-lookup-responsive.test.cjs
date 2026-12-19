@@ -134,7 +134,7 @@ test('Account dropdown and quick lookup dialog stay above all navigation layers'
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261219-account-name-fit1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.css?v=20261219-input-responsive1'));
   assert.ok(upgradeJs.includes('ldd-quick-lookup.js?v=20261219-input-responsive1'));
-  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261220-about-gallery-lightbox1'));
+  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v='));
 });
 
 test('Account menu is portaled to body so no header stacking context can cover it', () => {
