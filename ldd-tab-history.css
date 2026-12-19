@@ -279,3 +279,23 @@
         scroll-behavior: auto !important;
     }
 }
+
+
+/* Hierarchical breadcrumb: parent tab is the root, followed by its nested destinations. */
+.ldd-tab-history-item.is-current .ldd-tab-current {
+    color: var(--text);
+    font-weight: 750;
+}
+.ldd-tab-history-item:not(.is-current) .ldd-tab-history-link {
+    max-width: 104px;
+}
+@media (max-width: 767px) {
+    .ldd-tab-history-item:not(.is-current) .ldd-tab-history-link {
+        max-width: 70px;
+    }
+}
+@media (max-width: 390px) {
+    .ldd-tab-history-item:not(.is-current) .ldd-tab-history-link {
+        max-width: 54px;
+    }
+}
