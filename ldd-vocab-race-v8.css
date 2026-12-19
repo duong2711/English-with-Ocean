@@ -28,7 +28,10 @@
 
 /* ===== Tổng thể ===== */
 body .vocab-race-panel{
-    width:min(100%,1120px)!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
 }
 body .vocab-race-panel-head{
     padding-bottom:10px!important;
