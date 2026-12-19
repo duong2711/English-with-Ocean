@@ -49,10 +49,10 @@ test('compact setup panels scroll inside the visible viewport and preserve form 
   ]) {
     assert.ok(css.includes(selector), 'Missing setup selector: ' + selector);
   }
-  assert.match(css, /overflow-y:\\s*auto\\s*!important/);
-  assert.match(css, /-webkit-overflow-scrolling:\\s*touch\\s*!important/);
-  assert.match(css, /font-size:16px!important/);
-  assert.match(css, /scroll-margin-block:20px!important/);
+  assert.match(css, /overflow-y:\s*auto\s*!important/);
+  assert.match(css, /-webkit-overflow-scrolling:\s*touch\s*!important/);
+  assert.match(css, /font-size:\s*16px\s*!important/);
+  assert.match(css, /scroll-margin-block:\s*20px\s*!important/);
 });
 
 test('the shooter keeps the answer field and exit control visible when the native keyboard opens', () => {
