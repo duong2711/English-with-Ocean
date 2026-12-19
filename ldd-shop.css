@@ -2438,3 +2438,68 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   height:134%!important;
 }
 #profile-modal .leaderboard-row { overflow:visible; }
+
+
+/* Leaderboard avatar decorations must paint above both the avatar image and
+   the row-level nameplate tint. Keep the avatar clipping viewport unchanged. */
+.ldd-shop-avatar-decoration-host.ldd-shop-leaderboard-avatar-decoration-host {
+  position:relative!important;
+  z-index:4!important;
+  display:inline-flex!important;
+  overflow:visible!important;
+  isolation:isolate!important;
+}
+.ldd-shop-avatar-decoration-host.ldd-shop-leaderboard-avatar-decoration-host >
+.ldd-shop-avatar-decoration-overlay {
+  z-index:5!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#tab-trang-chu .ldd-home-rank-profile {
+  position:relative!important;
+  overflow:visible!important;
+}
+#tab-trang-chu .ldd-home-rank-profile >
+.ldd-shop-avatar-decoration-host.ldd-shop-leaderboard-avatar-decoration-host {
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  flex:0 0 30px!important;
+}
+#tab-trang-chu .ldd-home-rank-profile >
+.ldd-shop-avatar-decoration-host.ldd-shop-leaderboard-avatar-decoration-host >
+.ldd-shop-avatar-decoration-overlay {
+  width:134%!important;
+  height:134%!important;
+  max-width:none!important;
+  max-height:none!important;
+}
+#tab-trang-chu .ldd-home-rank-profile >
+.ldd-shop-avatar-decoration-host.ldd-shop-leaderboard-avatar-decoration-host >
+.ldd-home-rank-avatar {
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  flex:0 0 30px!important;
+  overflow:hidden!important;
+  border-radius:50%!important;
+  clip-path:circle(50%)!important;
+}
+#profile-modal .leaderboard-row >
+.ldd-shop-avatar-decoration-host.ldd-shop-leaderboard-avatar-decoration-host {
+  width:28px!important;
+  height:28px!important;
+  min-width:28px!important;
+  min-height:28px!important;
+  flex:0 0 28px!important;
+}
+#profile-modal .leaderboard-row >
+.ldd-shop-avatar-decoration-host.ldd-shop-leaderboard-avatar-decoration-host >
+.ldd-shop-avatar-decoration-overlay {
+  width:134%!important;
+  height:134%!important;
+  max-width:none!important;
+  max-height:none!important;
+}
