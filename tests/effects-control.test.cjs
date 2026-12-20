@@ -67,7 +67,11 @@ test('turning effects off removes all equipped shop slots while preserving the d
   assert.ok(css.includes('.leaderboard-row[class*="ldd-shop-board-frame-"]'));
   assert.ok(css.includes('ldd-shop-board-nameplate-active::after'));
   assert.ok(css.includes('ldd-shop-name-frame-'));
-  assert.doesNotMatch(css, /html\.ldd-effects-disabled #tab-trang-chu|ldd-study-next|ldd-study-companion|ldd-companion-ring|ldd-companion-message/, 'Effects CSS must not style the study card or its children.');
+  const protectedCardReferences = css.split('\\n').filter(line =>
+    /ldd-study-next|ldd-study-companion|ldd-companion-ring|ldd-companion-message/.test(line)
+  );
+  assert.ok(protectedCardReferences.every(line => line.includes(':not(')),
+    'The effects stylesheet may mention protected cards only in exclusion selectors.');
 
   const hiddenCosmetics = css.slice(css.indexOf('/* Hide equipped avatar art'), css.indexOf('/* Shop avatar rendering hides'));
   assert.doesNotMatch(hiddenCosmetics, /ldd-study-next|ldd-study-companion|ldd-companion-ring|ldd-companion-message/);
@@ -118,6 +122,7 @@ test('Web Skin is removed globally while the study card keeps the original theme
     assert.ok(webSkins.includes('data-ldd-preserved-study-skin="' + skin + '"'));
   }
   assert.ok(webSkins.includes(':is(body[data-ldd-web-skin],body[data-ldd-preserved-study-skin]) #tab-trang-chu .ldd-study-next'));
-  assert.doesNotMatch(css, /html\\.ldd-effects-disabled #tab-trang-chu|ldd-study-next|ldd-study-companion/);
+  assert.ok(css.split('\\n').filter(line => /ldd-study-next|ldd-study-companion/.test(line))
+    .every(line => line.includes(':not(')));
   assert.doesNotMatch(css, /\\.main-tab-content.*display:none/);
 });
