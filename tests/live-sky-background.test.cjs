@@ -132,5 +132,5 @@ test('sky painter accepts the numeric timestamp used by the animation loop', () 
   const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
   assert.match(source, /function getMoonPhase\(dateOrTimestamp\)/);
   assert.match(source, /new Date\(dateOrTimestamp == null \? Date\.now\(\) : dateOrTimestamp\)\.getTime\(\)/);
-  assert.match(source, /drawSky\(record\.context, now\)/);
+  assert.match(source, /safelyPaintSkyRecord\(record, now\)/);
 });
