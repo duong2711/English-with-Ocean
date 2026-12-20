@@ -922,7 +922,8 @@ body.ldd-blue-app-theme-active #inside :is(.is-done,.completed,.grammar-folder-d
     background: linear-gradient(180deg,rgba(189,225,255,.12),rgba(196,228,255,.34));
     clip-path: polygon(0 70%,9% 35%,18% 67%,28% 25%,38% 73%,48% 42%,58% 77%,67% 25%,78% 68%,88% 32%,100% 68%,100% 100%,0 100%);
   }
-  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next > * {
+  /* Keep the live-sky canvas host outside the foreground stacking rule. */
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-study-next > *:not(.ldd-live-sky-scene):not(.ldd-live-sky-crop-open) {
     position: relative;
     z-index: 1;
   }
