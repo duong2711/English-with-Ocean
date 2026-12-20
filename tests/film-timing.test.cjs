@@ -48,6 +48,10 @@ test('overlapping timestamps pass validation and are counted without being rewri
   assert.deepEqual(display.errors, []);
   assert.deepEqual(overlapping.map(cue => [cue.start, cue.end]), before);
 
+  const nested = [segment(0, 10), segment(2, 3), segment(4, 5)];
+  assert.equal(timing.check(nested).ok, true);
+  assert.equal(timing.checkForDisplay(nested).overlapCount, 2);
+
   const reversed = timing.checkForDisplay([segment(12, 14), segment(2, 5)]);
   assert.equal(reversed.ok, false);
 });
