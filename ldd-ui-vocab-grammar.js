@@ -112,20 +112,6 @@
         if (tab.dataset.lddVocabNavGuard === '1') return;
         tab.dataset.lddVocabNavGuard = '1';
 
-        // The five first-level vocabulary panels use one consistent destination:
-        // the folder hub. Intercept legacy back handlers so they cannot reopen an
-        // intermediate school/category screen.
-        tab.addEventListener('click', function (event) {
-            const hubButton = event.target.closest(
-                '#myvocab-back-btn, #kid-back-btn, #thcs-back-btn, #news-back-btn, #podcast-back-btn'
-            );
-            if (!hubButton) return;
-
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            resetVocabularyViews({ showGrid: true });
-        }, true);
-
         // Capture chạy TRƯỚC các handler cũ trong scriptphonetics.js.
         // Mỗi lần mở một folder cấp 1: đóng sạch toàn bộ sibling view trước,
         // sau đó handler gốc chỉ cần hiện panel đích như trước.
@@ -400,6 +386,11 @@
         const grid = document.getElementById('thcs-grade-grid');
         const trigger = document.getElementById('thcs-folder-card');
         const back = document.getElementById('thcs-back-btn');
+        const conjCard = document.getElementById('conj-folder-card');
+        const conjBack = document.getElementById('conj-back-btn');
+        const originalConjBackText = conjBack ? conjBack.textContent : '';
+        let conjOpenedFromCategories = false;
+        let openingConjFromCategories = false;
         if (!panel || !grid || !trigger || !back) return;
 
         // The THCS heading can receive global flex styles, so mirror the panel's
@@ -457,7 +448,12 @@
             ['Collocations', 'Lượng từ', 'Liên từ', 'Giới từ', 'Trạng từ mức độ'].forEach(function (name) {
                 buttons.appendChild(category(name === 'Collocations' ? 'Collocation' : name, ...categoryArt[name], function () {
                     if (name === 'Liên từ') {
-                        window.LDDVocabNavigation.openFolder('conj-folder-card');
+                        // Preserve the origin so the Conjunction header can return here.
+                        conjOpenedFromCategories = true;
+                        openingConjFromCategories = true;
+                        if (conjBack) conjBack.textContent = 'Các mục từ vựng';
+                        try { window.LDDVocabNavigation.openFolder('conj-folder-card'); }
+                        finally { openingConjFromCategories = false; }
                     } else showLesson(name);
                 }));
             });
@@ -501,6 +497,23 @@
         }
         trigger.addEventListener('click', home);
         back.addEventListener('click', function () { grid.style.display = ''; clear(); });
+
+        // Directly opening Conjunction from the root folder list keeps its native
+        // back-to-root behavior. Only the school-category entry uses a custom return.
+        if (conjCard) conjCard.addEventListener('click', function () {
+            if (openingConjFromCategories) return;
+            conjOpenedFromCategories = false;
+            if (conjBack) conjBack.textContent = originalConjBackText;
+        }, true);
+
+        if (conjBack) conjBack.addEventListener('click', function (event) {
+            if (!conjOpenedFromCategories) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            conjOpenedFromCategories = false;
+            conjBack.textContent = originalConjBackText;
+            trigger.click();
+        }, true);
 
         home();
     }
