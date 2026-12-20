@@ -65,7 +65,7 @@ test('Nameplates render on the full site header above the desktop navigation sur
   const desktopNavRule = shopCss.match(/@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{([^}]*)\}/);
   assert.ok(desktopNavRule, 'Desktop Nameplate must define a nav foreground layer');
   assert.match(desktopNavRule[1], /z-index:3!important;/);
-  assert.match(desktopNavRule[1], /background:transparent!important;/);
+  assert.match(desktopNavRule[1], /background:var\(--surface\)!important;/);
   assert.doesNotMatch(desktopNavRule[1], /position|top|right|bottom|left|transform|margin|padding|width|height\s*:/,
     'The Nameplate layer must not change navigation position or geometry');
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?#account-menu \.account-menu-identity\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*background:transparent!important;/);
