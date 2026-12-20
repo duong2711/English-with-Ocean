@@ -9,8 +9,8 @@ function corsHeaders(request: Request): Record<string, string> {
   const requested = request.headers.get("origin") || PROJECT_ORIGIN;
   return {
     "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(requested) ? requested : PROJECT_ORIGIN,
-    "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "authorization, apikey, content-type, range, if-range, x-client-info, x-ldd-action, x-ldd-lesson-id, x-ldd-video-url",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-ldd-action, x-ldd-lesson-id, x-ldd-video-url",
     "Access-Control-Expose-Headers": "content-type, content-length, content-range, accept-ranges, etag, last-modified",
     "Access-Control-Max-Age": "3600",
     "Vary": "Origin",
@@ -337,116 +337,16 @@ async function uploadCapturedFrame(
 }
 
 
-async function proxySecretKey(): Promise<CryptoKey> {
-  const secret = getEnv("SUPABASE_SERVICE_ROLE_KEY");
-  if (!secret) throw new Error("Thumbnail proxy signing secret is not configured.");
-  return await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign", "verify"],
-  );
-}
-
-async function signProxyLesson(lessonId: number, expires: number): Promise<string> {
-  const key = await proxySecretKey();
-  const payload = new TextEncoder().encode(lessonId + "." + expires);
-  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, payload));
-  return Array.from(signature).map((value) => value.toString(16).padStart(2, "0")).join("");
-}
-
-async function mintVideoProxyUrl(request: Request, client: any, body: any): Promise<Response> {
-  const lesson = await getLesson(client, Number(body?.lesson_id), String(body?.video_url || ""));
-  if (lesson.provider !== "mp4") throw new Error("Chỉ video MP4 mới cần proxy cắt frame.");
-  const url = new URL(lesson.video_url);
-  if (url.hostname.toLowerCase() !== "cdn.lddenglish.page" || !/\.mp4$/i.test(url.pathname))
-    throw new Error("Video MP4 phải được lưu qua CDN LDD English.");
-  const expires = Math.floor(Date.now() / 1000) + 5 * 60;
-  const signature = await signProxyLesson(lesson.id, expires);
-  const projectUrl = Deno.env.get("SUPABASE_URL") || "";
-  const proxy = new URL(projectUrl.replace(/\/+$/, "") + "/functions/v1/movie-thumbnail-service");
-  proxy.searchParams.set("proxy", String(lesson.id));
-  proxy.searchParams.set("expires", String(expires));
-  proxy.searchParams.set("sig", signature);
-  return json(request, { ok: true, proxy_url: proxy.href, expires_at: expires });
-}
-
-async function proxyVideoRange(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  const lessonId = Number(url.searchParams.get("proxy") || 0);
-  const expires = Number(url.searchParams.get("expires") || 0);
-  const signature = String(url.searchParams.get("sig") || "");
-  if (!Number.isSafeInteger(lessonId) || lessonId <= 0 ||
-      !Number.isSafeInteger(expires) || expires < Math.floor(Date.now() / 1000) ||
-      expires > Math.floor(Date.now() / 1000) + 6 * 60 || !/^[a-f0-9]{64}$/i.test(signature)) {
-    return json(request, { error: "Video proxy token is invalid or expired." }, 403);
-  }
-
-  const key = await proxySecretKey();
-  const payload = new TextEncoder().encode(lessonId + "." + expires);
-  const signatureBytes = new Uint8Array(signature.match(/.{2}/g)!.map((part) => parseInt(part, 16)));
-  const valid = await crypto.subtle.verify("HMAC", key, signatureBytes, payload);
-  if (!valid) return json(request, { error: "Video proxy signature is invalid." }, 403);
-
-  const projectUrl = Deno.env.get("SUPABASE_URL") || "";
-  const serviceRoleKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
-  if (!projectUrl || !serviceRoleKey) throw new Error("Supabase proxy configuration is incomplete.");
-  const admin = createClient(projectUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: lesson, error } = await admin.from("movie_lessons")
-    .select("video_url,provider")
-    .eq("id", lessonId)
-    .single();
-  if (error || !lesson) return json(request, { error: "Video not found." }, 404);
-  if (lesson.provider !== "mp4") return json(request, { error: "Only MP4 videos can use the frame proxy." }, 403);
-
-  let videoUrl: URL;
-  try { videoUrl = new URL(lesson.video_url); }
-  catch { return json(request, { error: "Stored video URL is invalid." }, 422); }
-  if (videoUrl.protocol !== "https:" || videoUrl.hostname.toLowerCase() !== "cdn.lddenglish.page" ||
-      !/\.mp4$/i.test(videoUrl.pathname)) {
-    return json(request, { error: "Video proxy only accepts LDD English CDN MP4 objects." }, 403);
-  }
-
-  const upstreamHeaders = new Headers({ Accept: "video/mp4,*/*;q=0.8" });
-  const range = request.headers.get("range");
-  const ifRange = request.headers.get("if-range");
-  if (range) upstreamHeaders.set("Range", range);
-  if (ifRange) upstreamHeaders.set("If-Range", ifRange);
-
-  const upstream = await fetch(videoUrl.href, {
-    method: request.method,
-    headers: upstreamHeaders,
-    redirect: "error",
-    signal: AbortSignal.timeout(25000),
-  });
-  if (![200, 206, 416].includes(upstream.status)) {
-    return json(request, { error: "CDN could not stream the video range (" + upstream.status + ")." }, 502);
-  }
-
-  const headers = new Headers(corsHeaders(request));
-  for (const name of ["content-type", "content-length", "content-range", "accept-ranges", "etag", "last-modified"]) {
-    const value = upstream.headers.get(name);
-    if (value) headers.set(name, value);
-  }
-  headers.set("Cache-Control", "private, max-age=60");
-  return new Response(request.method === "HEAD" ? null : upstream.body, {
-    status: upstream.status,
-    headers,
-  });
-}
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
   if (request.method === "GET" || request.method === "HEAD") {
-    try { return await proxyVideoRange(request); }
-    catch (error) {
-      return json(request, { error: String((error as Error)?.message || error || "Video proxy error") }, 502);
-    }
+    return json(request, {
+      ok: false,
+      error: "Video streaming through Supabase is disabled. Load the MP4 directly from the LDD R2/CDN URL.",
+    }, 410);
   }
-  if (request.method !== "POST") return json(request, { error: "GET, HEAD or POST required" }, 405);
+  if (request.method !== "POST") return json(request, { error: "POST required" }, 405);
 
   try {
     const client = await getTeacherAndClient(request);
@@ -464,7 +364,10 @@ Deno.serve(async (request: Request) => {
     const body = await request.json().catch(() => ({}));
     const bodyAction = String(body?.action || action || "");
     if (bodyAction === "mint-video-proxy") {
-      return await mintVideoProxyUrl(request, client, body);
+      return json(request, {
+        ok: false,
+        error: "Video proxy has been permanently disabled. Load the MP4 directly from the LDD R2/CDN URL.",
+      }, 410);
     }
     if (bodyAction === "from-url") {
       const lesson = await getLesson(client, Number(body?.lesson_id), String(body?.video_url || ""));

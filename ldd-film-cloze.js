@@ -514,20 +514,6 @@
     } catch (_) { return null; }
   }
 
-  async function createMovieVideoProxyUrl(lesson) {
-    if (!client || !lesson?.id || !lesson?.video_url) throw Error('Thiếu thông tin video.');
-    const { data, error } = await client.functions.invoke('movie-thumbnail-service', {
-      body: {
-        action: 'mint-video-proxy',
-        lesson_id: Number(lesson.id),
-        video_url: lesson.video_url
-      }
-    });
-    if (error || !data?.ok || !data?.proxy_url)
-      throw Error(data?.error || error?.message || 'Không tạo được đường dẫn cắt thumbnail an toàn.');
-    return data.proxy_url;
-  }
-
   function waitForVideoEvent(video, eventName, timeoutMs = 12000) {
     return new Promise((resolve, reject) => {
       let done = false;
@@ -541,7 +527,7 @@
         else resolve();
       };
       const onReady = () => finish();
-      const onError = () => finish(Error('CDN không cho phép đọc video để tạo ảnh. Hãy kiểm tra CORS của B2.'));
+      const onError = () => finish(Error('Không đọc được video trực tiếp từ R2/CDN. Hãy bật CORS cho lddenglish.page và www.lddenglish.page trên bucket/domain đang phục vụ video.'));
       const timer = setTimeout(() => finish(Error('Hết thời gian chờ video để cắt thumbnail.')), timeoutMs);
       video.addEventListener(eventName, onReady, { once: true });
       video.addEventListener('error', onError, { once: true });
@@ -550,7 +536,17 @@
   }
 
   async function captureBestMp4Frame(lesson) {
-    const proxyUrl = await createMovieVideoProxyUrl(lesson);
+    let videoUrl;
+    try {
+      videoUrl = new URL(String(lesson?.video_url || '').trim());
+    } catch (_) {
+      throw Error('Link MP4 không hợp lệ.');
+    }
+    if (videoUrl.protocol !== 'https:' ||
+        !/(^|\.)lddenglish\.page$/i.test(videoUrl.hostname) ||
+        !/\.mp4$/i.test(videoUrl.pathname)) {
+      throw Error('Thumbnail MP4 chỉ được đọc trực tiếp từ URL HTTPS thuộc CDN/R2 của LDD English.');
+    }
     const video = document.createElement('video');
     video.crossOrigin = 'anonymous';
     video.preload = 'metadata';
@@ -562,7 +558,7 @@
 
     try {
       const metadataReady = waitForVideoEvent(video, 'loadedmetadata', 20000);
-      video.src = proxyUrl;
+      video.src = videoUrl.href;
       video.load();
       await metadataReady;
 
@@ -625,7 +621,7 @@
       return blob;
     } catch (error) {
       if (error?.name === 'SecurityError') {
-        throw Error('Không thể đọc frame từ proxy video của LDD. Hãy thử lại hoặc kiểm tra kết nối.');
+        throw Error('Không thể đọc frame trực tiếp từ R2/CDN. Hãy kiểm tra CORS của bucket/domain video.');
       }
       throw error;
     } finally {
