@@ -24,7 +24,7 @@ test('Avatar Decorations and Nameplates are separate shop categories and equipme
   for (const category of ['avatar_decoration', 'nameplate']) {
     assert.ok(shop.includes("data-category=\"" + category + "\""));
     assert.ok(shop.includes("applyEquipped"));
-    assert.ok(shop.includes("activeItem('" + category + "')"));
+    assert.ok(shop.includes("visibleItem('" + category + "')"));
   }
   assert.match(shop, /slot_key\]\s*===\s*item\.item_id/);
 });
@@ -236,7 +236,7 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
   assert.ok(index.includes('ldd-shop.css?v=20261219-all-account-frames-contrast1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261220-theme-colors-all-background-effects1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle1'));
 });
 
 
@@ -257,7 +257,7 @@ test('equipping purchased cosmetics plays lightweight one-shot feedback without 
   const equipStart = shop.indexOf('async function equip(');
   const previewStart = shop.indexOf('function previewSkin(');
   const pageSyncStart = shop.indexOf('function applyEquipped(');
-  const pageSyncEnd = shop.indexOf('// Hiệu ứng xác nhận trang bị:', pageSyncStart);
+  const pageSyncEnd = shop.indexOf('async function syncEquippedItemsForEffects', pageSyncStart);
   assert.ok(equipStart >= 0 && previewStart > equipStart && pageSyncStart >= 0 && pageSyncEnd > pageSyncStart);
   assert.match(shop.slice(equipStart, previewStart), /playEquipFeedback\(item\)/);
   assert.doesNotMatch(shop.slice(pageSyncStart, pageSyncEnd), /playEquipFeedback/);
