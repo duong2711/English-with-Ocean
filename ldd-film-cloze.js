@@ -3837,6 +3837,11 @@
       'ldd-film-save ldd-film-normalize-young-sheldon'
     );
     normalizeYoungSheldonButton.type = 'button';
+    const redialogueButton = button(
+      'Làm lại hội thoại: Fresh Off the Boat + Young Sheldon (bỏ xuống dòng, ≥2 câu/≥15 từ, ô trống + nghĩa Việt in đậm)',
+      'ldd-film-save ldd-film-redialogue'
+    );
+    redialogueButton.type = 'button';
     const renameSave = button('Lưu tên', 'ldd-film-save ldd-film-rename-save');
     renameSave.type = 'button';
     renameSave.hidden = true;
@@ -4163,6 +4168,25 @@
       let merged = 0;
       let split = 0;
       let keptForProgress = false;
+      if (options.redialogue) {
+        // "Làm lại hội thoại": no line breaks (speaker change = " /- "), every cue has
+        // >= 2 sentences or >= 15 words, none too long. Collapsing line breaks keeps
+        // indices; regrouping starts after the last cue a learner has answered.
+        const first = filmNormalize.rebalance(original);
+        let head = [];
+        if (Number.isFinite(first.firstChange)) {
+          const lastDone = await lastProgressIndex(Number(item.id), first.firstChange, original.length);
+          if (lastDone >= first.firstChange) {
+            head = filmNormalize.collapseLines(original.slice(0, lastDone + 1)).segments;
+            keptForProgress = true;
+          }
+        }
+        const tailSource = original.slice(head.length);
+        const tailPlan = filmNormalize.rebalance(tailSource);
+        working = head.concat(tailPlan.segments);
+        merged = Math.max(0, tailSource.length - tailPlan.after + tailPlan.splitPieces);
+        split = tailPlan.splitPieces;
+      } else {
       const first = filmNormalize.plan(original);
       const longPlan = options.splitLong ? filmNormalize.splitLong(original) : { splits: [], unsplit: [] };
       const changeAt = [first.merges.length ? first.merges[0][0] : Infinity,
@@ -4183,6 +4207,7 @@
         working = head.concat(tail);
         merged = Math.max(0, original.length - head.length - filmNormalize.plan(tailSource).segments.length);
       }
+      }
       // A piece cut out of a longer cue must keep its blank AND its bold
       // Vietnamese phrase together; otherwise drop the blank so it is re-made.
       working = working.map(cue => {
@@ -4196,7 +4221,11 @@
       });
       const timing = filmTiming?.check(working);
       if (!timing?.ok) throw Error((timing?.errors || ['Timestamp không hợp lệ.']).join(' '));
-      const converted = await ensureClozeAndViFocus(working, note, { lenient: true });
+      let converted = await ensureClozeAndViFocus(working, note, { lenient: true });
+      // Extra passes only touch cues that still have no blank.
+      for (let pass = 0; options.redialogue && pass < 2 &&
+        converted.some(cue => !blanksIn(cue?.text).length); pass++)
+        converted = await ensureClozeAndViFocus(converted, note, { lenient: true });
       const bad = converted.findIndex(cue => {
         const count = blanksIn(cue?.text).length;
         if (!count) return false;
@@ -4209,7 +4238,7 @@
         index: index + 1,
         words: cueWordCount(cue),
         seconds: Number(cue?.end) - Number(cue?.start)
-      })).filter(cue => cue.words > 26 || cue.seconds > 12).map(cue => cue.index);
+      })).filter(cue => options.redialogue ? (cue.words > 34 || cue.seconds > 15) : (cue.words > 26 || cue.seconds > 12)).map(cue => cue.index);
       // The dedicated Young Sheldon batch is all-or-nothing per video:
       // do not publish an episode if any cue still lacks a cloze or remains long.
       if (options.requireComplete && noBlank.length)
@@ -4223,7 +4252,11 @@
         .eq('id', item.id).eq('video_url', item.video_url)
         .select('id').single();
       if (error || !saved) throw error || Error('Không lưu được.');
-      return { merged, split, overlaps: repairedOverlap.fixed, noBlank, keptForProgress, total: converted.length, tooLong };
+      const shortCues = options.redialogue
+        ? converted.map((cue, i) => filmNormalize.satisfies(cue?.text, filmNormalize.REDIALOGUE) ? 0 : i + 1).filter(Boolean)
+        : [];
+      const lineBreaks = converted.filter(cue => /[\r\n]/.test(String(cue?.text || '') + String(cue?.translation_vi || ''))).length;
+      return { merged, split, overlaps: repairedOverlap.fixed, noBlank, keptForProgress, total: converted.length, tooLong, shortCues, lineBreaks };
     };
     const downloadBackup = (rows) => {
       const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
@@ -4245,7 +4278,7 @@
         window.confirm('Chia luôn các đoạn thoại quá dài (trên 26 từ hoặc 12 giây) thành các câu ngắn?\n\n' +
           'OK = chia theo từng câu; mốc thời gian của các đoạn mới được ƯỚC LƯỢNG theo số từ nên cần nghe kiểm tra lại.\n' +
           'Huỷ = giữ nguyên các đoạn dài (chỉ sửa chồng thời gian, gộp câu ngắn, đục lỗ, in đậm nghĩa Việt).');
-      normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = true;
+      normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = redialogueButton.disabled = true;
       save.disabled = true;
       try {
         const { data: auth, error: authError } = await client.auth.getUser();
@@ -4277,13 +4310,15 @@
           try {
             const r = await normalizeFilm(data, data.segments, (done, total) => {
               notice.textContent = label + ': căn nghĩa Việt ' + done + '/' + total + '…';
-            }, { splitLong, requireComplete: Boolean(options.requireComplete) });
+            }, { splitLong, requireComplete: Boolean(options.requireComplete), redialogue: Boolean(options.redialogue) });
             lines.push('✓ ' + (data.title || data.id) + ': ' + r.total + ' câu, gộp ' + r.merged + ' câu ngắn' +
               (r.overlaps ? ', sửa ' + r.overlaps + ' chỗ chồng thời gian' : '') +
               (r.split ? ', chia thêm ' + r.split + ' câu từ đoạn dài (mốc ước lượng, cần nghe kiểm tra)' : '') +
               (r.keptForProgress ? ' (phần học viên đã làm được giữ nguyên)' : '') +
               (r.noBlank.length ? '; còn ' + r.noBlank.length + ' câu chưa có ô trống (AI không chọn được cặp Anh–Việt khớp): ' + r.noBlank.slice(0, 12).join(', ') + (r.noBlank.length > 12 ? '…' : '') : '; mọi câu đều có ô trống') +
-              (r.tooLong.length ? '; câu quá dài cần chia tay: ' + r.tooLong.slice(0, 12).join(', ') : ''));
+              (r.tooLong.length ? '; câu quá dài cần chia tay: ' + r.tooLong.slice(0, 12).join(', ') : '') +
+              (r.shortCues && r.shortCues.length ? '; câu còn ngắn (<2 câu và <15 từ, do khoảng lặng quá xa để gộp): ' + r.shortCues.slice(0, 12).join(', ') : '') +
+              (r.lineBreaks ? '; còn ' + r.lineBreaks + ' câu có xuống dòng' : ''));
           } catch (error) {
             lines.push('✗ ' + (data.title || data.id) + ': ' + (error.message || 'Lỗi') + ' (không thay đổi gì)');
           }
@@ -4296,7 +4331,7 @@
         notice.textContent = 'Không thể chuẩn hoá: ' + (error.message || 'Lỗi kết nối') +
           ' Không có thay đổi nào được ghi.';
       } finally {
-        normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = false;
+        normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = redialogueButton.disabled = false;
         save.disabled = false;
       }
     };
@@ -4332,6 +4367,28 @@
         'Video nào còn đoạn không thể căn chuẩn sẽ được bỏ qua, không lưu bản dở.'
       )) return;
       runNormalize(items, { splitLong: true, requireComplete: true });
+    });
+    redialogueButton.addEventListener('click', () => {
+      const series = item => {
+        const row = playlistRows.find(r => Number(r?.id) === Number(item?.id));
+        const label = [playlistNameOf(item), row?.playlist_name, item?.title, row?.title].map(v => String(v || '')).join(' ');
+        if (/fresh\s*off\s*(?:the\s*)?boat/i.test(label)) return 'Fresh Off the Boat';
+        if (/young\s*sheldon/i.test(label)) return 'Young Sheldon';
+        return '';
+      };
+      const items = editable.filter(item => item?.id && item?.video_url && series(item));
+      const fresh = items.filter(item => series(item) === 'Fresh Off the Boat').length;
+      const sheldon = items.length - fresh;
+      if (!items.length) { notice.textContent = 'Không tìm thấy video Fresh Off the Boat hoặc Young Sheldon đã đăng.'; return; }
+      if (!window.confirm(
+        'Làm lại hội thoại cho ' + fresh + ' video Fresh Off the Boat và ' + sheldon + ' video Young Sheldon?\n\n' +
+        '• Xuống dòng → "/- " (đổi nhân vật nói)\n' +
+        '• Mỗi đoạn có ít nhất 2 câu hoặc 15 từ, không quá dài (chia/gộp theo câu thoại)\n' +
+        '• Mỗi đoạn có ô trống + nghĩa Việt in đậm\n\n' +
+        'File sao lưu được tải về trước khi ghi. Phần học viên đã làm được giữ nguyên. ' +
+        'Mốc thời gian của các đoạn được chia ra là ƯỚC LƯỢNG. Việc này có thể mất vài chục phút, đừng đóng tab.'
+      )) return;
+      runNormalize(items, { splitLong: true, redialogue: true });
     });
     saveStudySettings.addEventListener('click', async () => {
       const selectedId = Number(existing.value);
@@ -5030,7 +5087,7 @@
       $el('label', '', 'Thời lượng của video'), copiedDuration, importTimestamp,
       $el('label', '', 'Script tiếng Anh (SRT/VTT)'), upload, captions,
       $el('label', '', 'Bản dịch tiếng Việt (mỗi câu một dòng; bọc **nghĩa cần tô đậm** cho mỗi ô trống)'), translationUpload, translations,
-      normalizeButton, normalizeAllButton, normalizeYoungSheldonButton, autoClozeButton, alignViFocusButton,
+      normalizeButton, normalizeAllButton, normalizeYoungSheldonButton, redialogueButton, autoClozeButton, alignViFocusButton,
       sample, description, preview, timingConfirmRow, verifiedRow, saveDraft, save, notice
     );
     scriptDetails.append(scriptSummary, scriptFields);

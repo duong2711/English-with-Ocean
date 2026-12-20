@@ -99,3 +99,60 @@ test('splitLong cuts only at matching sentence boundaries and keeps blanks with 
   assert.equal(bad.segments.length, 1);
   assert.deepEqual(bad.unsplit, [0]);
 });
+
+test('redialogue: line breaks become "/- " speaker markers, no newline survives', () => {
+  const r = N.collapseLines([
+    cue(0, 3, '- Hi Sheldon.\n- Hello, Missy.', '- Chào Sheldon.\n- Chào Missy.'),
+    cue(3, 6, 'I went to the\nstore and bought milk.', 'Tôi đi\nmua sữa.')
+  ]);
+  assert.equal(r.segments[0].text, 'Hi Sheldon. /- Hello, Missy.');
+  assert.equal(r.segments[0].translation_vi, 'Chào Sheldon. /- Chào Missy.');
+  assert.equal(r.segments[1].text, 'I went to the store and bought milk.');
+  assert.equal(r.segments[1].translation_vi, 'Tôi đi mua sữa.');
+  assert.ok(r.segments.every(c => !/[\r\n]/.test(c.text + c.translation_vi)));
+});
+
+test('redialogue: every cue has >=2 sentences or >=15 words and none is huge', () => {
+  const segs = [];
+  const lines = ['Yes.', 'No way.', 'What are you doing over there today?', 'I am building a very large rocket.',
+    'It will fly.', 'Really?', 'Of course it will.', 'Okay then.', 'Good.', 'Fine.'];
+  lines.forEach((t, i) => segs.push(cue(i * 2, i * 2 + 1.5, t, 'Việt ' + i + '.')));
+  const r = N.rebalance(segs);
+  assert.ok(r.segments.length < segs.length);
+  r.segments.forEach(c => {
+    assert.ok(N.satisfies(c.text, N.REDIALOGUE), c.text);
+    assert.ok(N.countWords(c.text) <= 34);
+  });
+  assert.equal(r.short.length, 0);
+  assert.equal(r.segments[0].start, 0);
+  assert.ok(Number.isFinite(r.firstChange));
+});
+
+test('redialogue: marks speaker changes when cues are merged and splits long cues at sentences', () => {
+  const r = N.rebalance([
+    cue(0, 2, '- Are you ready?', '- Sẵn sàng chưa?'),
+    cue(2.2, 4, '- Almost. Give me a minute to finish.', '- Gần xong. Chờ tôi một phút.')
+  ]);
+  assert.equal(r.segments.length, 1);
+  assert.equal(r.segments[0].text, 'Are you ready? /- Almost. Give me a minute to finish.');
+  const long = N.rebalance([cue(0, 20,
+    'One two three four five six seven eight. Nine ten eleven twelve thirteen fourteen fifteen. /- Sixteen seventeen eighteen nineteen twenty twenty one. Twenty two twenty three twenty four twenty five twenty six.',
+    'Một hai ba bốn năm sáu bảy tám. Chín mười mười một mười hai mười ba mười bốn. /- Mười sáu mười bảy mười tám. Mười chín hai mươi hai mốt hai hai.')]);
+  assert.equal(long.segments.length, 2);
+  assert.ok(long.segments[0].end <= long.segments[1].start + 1e-9);
+  long.segments.forEach(c => assert.ok(N.satisfies(c.text, N.REDIALOGUE)));
+});
+
+test('redialogue: an isolated short cue far away is reported, not merged across silence', () => {
+  const r = N.rebalance([cue(0, 3, 'This is a perfectly fine sentence with enough words in it to really stand alone.'), cue(40, 41, 'Bye.')]);
+  assert.equal(r.segments.length, 2);
+  assert.deepEqual(r.short, [1]);
+});
+
+test('teacher editor wires the redialogue button for Fresh Off the Boat + Young Sheldon', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'ldd-film-cloze.js'), 'utf8');
+  assert.match(src, /ldd-film-redialogue/);
+  assert.match(src, /redialogue: true/);
+  assert.match(src, /filmNormalize\.rebalance\(/);
+  assert.match(src, /young\\s\*sheldon/i);
+});
