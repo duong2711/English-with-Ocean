@@ -24,7 +24,6 @@
     let refreshQueued = null;
     let latestState = null;
     let currentPodcastId = null;
-    let streakFlameSequence = 0;
 
     // Home entertainment recommendations are read from the existing published
     // film catalog, comic catalog and game tiles. No recommendation data is invented.
@@ -523,43 +522,6 @@
         return days;
     }
 
-    /*
-     * Lucian UX/UI Prompt #379 · MIT License (c) 2026 Seokwoooo
-     * Rolling day-streak number: every digit is a 0-9 column that springs to its value.
-     */
-    function renderStreakRoller(element, value) {
-        if (!element) return;
-        const text = String(Math.max(0, Math.floor(Number(value) || 0)));
-        const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        element.setAttribute('role', 'img');
-        element.setAttribute('aria-label', text + ' ngày liên tiếp');
-        element.textContent = '';
-        const columns = [];
-        text.split('').forEach(ch => {
-            const windowEl = document.createElement('span');
-            windowEl.className = 'ldd-379-digit';
-            windowEl.setAttribute('aria-hidden', 'true');
-            const column = document.createElement('span');
-            column.className = 'ldd-379-col';
-            for (let d = 0; d < 10; d++) {
-                const cell = document.createElement('i');
-                cell.textContent = String(d);
-                column.appendChild(cell);
-            }
-            windowEl.appendChild(column);
-            element.appendChild(windowEl);
-            columns.push([column, Number(ch)]);
-        });
-        const settle = () => columns.forEach(pair => { pair[0].style.transform = 'translateY(-' + (pair[1] * 10) + '%)'; });
-        if (reduced) {
-            columns.forEach(pair => { pair[0].style.transition = 'none'; });
-            settle();
-        } else {
-            // Start at 0 and roll up to the real value once the section is in the page.
-            window.requestAnimationFrame(() => window.requestAnimationFrame(settle));
-        }
-    }
-
     function buildStudyWeek(days) {
         const section = document.createElement('section');
         section.className = 'ldd-study-week';
@@ -571,31 +533,18 @@
                     '<p class="ldd-study-streak-hint">Hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA mỗi ngày.</p>' +
                 '</div>' +
                 '<div class="ldd-study-streak-head">' +
-                    '<span class="ldd-study-streak-value">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
-                    '<span class="ldd-study-streak-flame" aria-hidden="true">' +
-                    '  <svg viewBox="0 0 120 144" focusable="false">' +
-                    '    <defs></defs><g class="ldd-study-streak-sparks"></g>' +
-                    '    <path class="ldd-study-streak-fire-outer"/>' +
-                    '    <path class="ldd-study-streak-fire-mid"/>' +
-                    '    <path class="ldd-study-streak-fire-core"/>' +
-                    '  </svg>' +
-                    '</span>' +
-                    '</span>' +
                     '<span class="ldd-study-streak-label">day streak!</span>' +
-                    '<span class="ldd-study-streak-badge" aria-hidden="true">Full week!</span>' +
                 '</div>' +
             '</div>';
 
-        renderStreakRoller(section.querySelector('.ldd-study-streak-number'), days.streakCount || 0);
-        section.classList.toggle('is-week', Array.from(days || []).filter(day => day && day.active).length >= 7);
-        mountStudyStreakFlame(section, days);
+        section.querySelector('.ldd-study-streak-number').textContent = String(days.streakCount || 0);
         const strip = section.querySelector('.ldd-study-days');
         days.forEach((day, index) => {
             const cell = document.createElement('span');
-            cell.className = (day.active ? 'has-activity ' : '') + (index === 6 ? 'is-today' : '');
+            cell.className = day.active ? 'has-activity' : '';
             cell.innerHTML = '<b aria-hidden="true"></b><small></small>';
-            cell.querySelector('b').textContent = day.active ? '✓' : '·'; // glyph hidden by CSS; #379 draws its own check
+            cell.querySelector('b').textContent = day.active ? '✓' : '·';
             cell.querySelector('small').textContent = index === 6 ? 'Nay' : day.label;
             cell.setAttribute('aria-label', day.key + (day.active ? ' có luyện tập' : ' chưa ghi nhận'));
             cell.setAttribute('role', 'listitem');
@@ -603,176 +552,6 @@
         });
         return section;
     }
-
-    window.LDDStudyWeek = { build: buildStudyWeek };
-
-    /*
-     * Lucian UX/UI Prompt #379 · MIT License (c) 2026 Seokwoooo
-     * https://lucianlabs.dev/uxui-prompt/#379
-     * Port the original three independently swaying flame layers and spark
-     * particles into the existing LDD streak header. The live LDD streak data,
-     * seven-day activity row and surrounding layout remain authoritative.
-     */
-    function mountStudyStreakFlame(section, days) {
-        const flame = section.querySelector('.ldd-study-streak-flame');
-        const svg = flame && flame.querySelector('svg');
-        if (!flame || !svg) return;
-
-        const dayRows = Array.from(days || []);
-        const completedDays = Math.min(7, dayRows.filter(day => day && day.active).length);
-        const todayActive = !!(dayRows.length && dayRows[dayRows.length - 1].active);
-        const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-        // Match Lucian #379: each completed day in the seven-day strip adds one size step.
-        const scale = 0.8 + completedDays * 0.05;
-        flame.style.transform = 'scale(' + scale.toFixed(2) + ')';
-        // #379 glow: brighter and wider as more days of the week are complete.
-        flame.style.setProperty('--ldd-379-glow-o', (0.4 + completedDays * 0.09).toFixed(2));
-        flame.style.setProperty('--ldd-379-glow-s', (0.8 + completedDays * 0.06).toFixed(2));
-
-        const defs = svg.querySelector('defs');
-        const sparksGroup = svg.querySelector('.ldd-study-streak-sparks');
-        if (!defs || !sparksGroup) return;
-
-        const uid = 'ldd379' + (++streakFlameSequence);
-        defs.innerHTML =
-            '<linearGradient id="' + uid + 'o" x1="0" y1="1" x2="0" y2="0">' +
-                '<stop offset="0" stop-color="#FF7A1A"/><stop offset=".55" stop-color="#F5462A"/><stop offset="1" stop-color="#D9262B"/>' +
-            '</linearGradient>' +
-            '<linearGradient id="' + uid + 'm" x1="0" y1="1" x2="0" y2="0">' +
-                '<stop offset="0" stop-color="#FFC24A"/><stop offset="1" stop-color="#FF8A1F"/>' +
-            '</linearGradient>' +
-            '<linearGradient id="' + uid + 'c" x1="0" y1="1" x2="0" y2="0">' +
-                '<stop offset="0" stop-color="#FFFBEA"/><stop offset="1" stop-color="#FFE27A"/>' +
-            '</linearGradient>';
-
-        const layers = [
-            { element: svg.querySelector('.ldd-study-streak-fire-outer'), gradient: 'o', width: 40, height: 126, phase: 0, sway: 1 },
-            { element: svg.querySelector('.ldd-study-streak-fire-mid'), gradient: 'm', width: 28, height: 88, phase: 1.7, sway: 0.8 },
-            { element: svg.querySelector('.ldd-study-streak-fire-core'), gradient: 'c', width: 15, height: 48, phase: 3.1, sway: 0.55 }
-        ];
-        if (layers.some(layer => !layer.element)) return;
-        layers.forEach(layer => layer.element.setAttribute('fill', 'url(#' + uid + layer.gradient + ')'));
-
-        // Original #379 outline profile and motion equations.
-        const profile = [[0.05, 0.6], [0.19, 0.96], [0.37, 1], [0.55, 0.8], [0.71, 0.52], [0.85, 0.26]];
-        const centerX = 60;
-        const baseY = 138;
-        let flare = todayActive && !reducedMotion ? 1 : 0;
-
-        function outline(layer, time) {
-            const width = layer.width * (1 + flare * 0.08);
-            const height = layer.height * (1 + flare * 0.2);
-            const sway = fraction => (
-                Math.sin(time * 1.7 + layer.phase) * 0.6 +
-                Math.sin(time * 2.9 + layer.phase * 2) * 0.4
-            ) * height * 0.13 * layer.sway * Math.pow(fraction, 1.5);
-
-            const right = [];
-            const left = [];
-            profile.forEach(point => {
-                const fraction = point[0];
-                const y = baseY - fraction * height;
-                const x = point[1] * width;
-                const offset = sway(fraction);
-                right.push([
-                    centerX + x + offset + Math.sin(time * 6.1 + fraction * 7 + layer.phase) * width * 0.07 * fraction,
-                    y
-                ]);
-                left.unshift([
-                    centerX - x + offset - Math.sin(time * 5.3 + fraction * 6 + layer.phase + 2) * width * 0.07 * fraction,
-                    y
-                ]);
-            });
-
-            const tip = [
-                centerX + sway(1) + Math.sin(time * 4.3 + layer.phase) * width * 0.12,
-                baseY - height * (1 + Math.sin(time * 5.2 + layer.phase) * 0.035)
-            ];
-            const points = [[centerX, baseY]].concat(right, [tip, tip], left);
-            const count = points.length;
-            let path = 'M' + points[0][0].toFixed(1) + ' ' + points[0][1].toFixed(1);
-
-            for (let i = 0; i < count; i++) {
-                const previous = points[(i - 1 + count) % count];
-                const current = points[i];
-                const next = points[(i + 1) % count];
-                const after = points[(i + 2) % count];
-                path += ' C' +
-                    (current[0] + (next[0] - previous[0]) / 6).toFixed(1) + ' ' +
-                    (current[1] + (next[1] - previous[1]) / 6).toFixed(1) + ' ' +
-                    (next[0] - (after[0] - current[0]) / 6).toFixed(1) + ' ' +
-                    (next[1] - (after[1] - current[1]) / 6).toFixed(1) + ' ' +
-                    next[0].toFixed(1) + ' ' + next[1].toFixed(1);
-            }
-            layer.element.setAttribute('d', path + 'Z');
-        }
-
-        // Seven original particle emitters; more become active as the streak grows.
-        const particles = [];
-        for (let i = 0; i < 7; i++) {
-            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            sparksGroup.appendChild(circle);
-            particles.push({ element: circle, startedAt: -1 });
-        }
-
-        function sparks(now) {
-            particles.forEach((particle, index) => {
-                const active = index < 2 + Math.round(completedDays * 0.7 + flare * 3);
-                if (particle.startedAt < 0 || now - particle.startedAt > particle.duration) {
-                    if (!active) {
-                        particle.element.setAttribute('r', 0);
-                        particle.startedAt = -1;
-                        return;
-                    }
-                    particle.startedAt = now + Math.random() * 600;
-                    particle.duration = 900 + Math.random() * 700;
-                    particle.x = centerX + (Math.random() - 0.5) * 30;
-                    particle.dx = (Math.random() - 0.5) * 30;
-                    particle.radius = 1 + Math.random() * 1.6;
-                }
-
-                const progress = (now - particle.startedAt) / particle.duration;
-                if (progress < 0) {
-                    particle.element.setAttribute('r', 0);
-                    return;
-                }
-                particle.element.setAttribute('cx', (particle.x + particle.dx * progress + Math.sin(progress * 9 + index) * 3).toFixed(1));
-                particle.element.setAttribute('cy', (baseY - 70 - progress * 80).toFixed(1));
-                particle.element.setAttribute('r', (particle.radius * (1 - progress)).toFixed(2));
-                particle.element.setAttribute('opacity', (1 - progress).toFixed(2));
-            });
-        }
-
-        let visible = typeof window.IntersectionObserver !== 'function';
-        let observer = null;
-        if (!reducedMotion && typeof window.IntersectionObserver === 'function') {
-            observer = new window.IntersectionObserver(entries => {
-                visible = !!(entries[0] && entries[0].isIntersecting);
-            });
-            observer.observe(flame);
-        }
-
-        // Draw a valid flame immediately; the animation loop only runs while it is mounted.
-        layers.forEach(layer => outline(layer, 0));
-        if (reducedMotion) return;
-
-        function frame(now) {
-            if (!flame.isConnected) {
-                if (observer) observer.disconnect();
-                return;
-            }
-            if (visible && !document.hidden) {
-                const time = now / 1000;
-                flare = Math.max(0, flare - 0.02);
-                layers.forEach(layer => outline(layer, time));
-                sparks(now);
-            }
-            window.requestAnimationFrame(frame);
-        }
-        window.requestAnimationFrame(frame);
-    }
-
     // Daily plan is isolated by learner and day. Keep finished items in the
     // denominator even when the pending-task list no longer contains them.
     let dailyPlanMemory = null;
