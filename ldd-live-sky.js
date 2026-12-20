@@ -41,7 +41,7 @@
         return {
             x: clamp(source.x, 0, 100),
             y: clamp(source.y, 0, 100),
-            zoom: clamp(source.zoom, 0.85, 1.7)
+            zoom: clamp(source.zoom, 1, 1.7)
         };
     }
 
@@ -497,7 +497,7 @@
                 '<p class="ldd-live-sky-editor-help">Kéo trực tiếp trong khung xem trước để chọn phần cảnh muốn hiển thị. Tinh chỉnh thêm bằng các thanh trượt bên dưới.</p>' +
                 '<div class="ldd-live-sky-preview" aria-label="Xem trước vùng crop"></div>' +
                 '<div class="ldd-live-sky-controls">' +
-                    '<label>Thu phóng <output data-zoom-value></output><input type="range" min="0.85" max="1.7" step="0.01" data-crop="zoom"></label>' +
+                    '<label>Thu phóng <output data-zoom-value></output><input type="range" min="1" max="1.7" step="0.01" data-crop="zoom"></label>' +
                     '<label>Ngang <output data-x-value></output><input type="range" min="0" max="100" step="1" data-crop="x"></label>' +
                     '<label>Dọc <output data-y-value></output><input type="range" min="0" max="100" step="1" data-crop="y"></label>' +
                 '</div>' +
