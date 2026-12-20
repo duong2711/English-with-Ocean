@@ -2090,9 +2090,9 @@ body.ldd-background-skin-host {
   width:100%;
   height:100%;
 }
-body.ldd-background-skin-host #tab-trang-chu .ldd-study-next,
-body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next,
-body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next {
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next:not(.ldd-live-sky-active),
+body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next:not(.ldd-live-sky-active),
+body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next:not(.ldd-live-sky-active) {
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
@@ -2101,8 +2101,10 @@ body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next {
   color:#fff!important;
   box-shadow:0 12px 30px rgba(5,12,30,.24),inset 0 1px 0 rgba(255,255,255,.10)!important;
 }
-body.ldd-background-skin-host #tab-trang-chu .ldd-study-next > *,
-body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next > * {
+/* A live-sky card owns its child stacking contexts. In particular,
+   .ldd-live-sky-scene must stay absolute at z-index 0 behind the content. */
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next:not(.ldd-live-sky-active) > *,
+body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next:not(.ldd-live-sky-active) > * {
   position:relative;
   z-index:1;
 }
