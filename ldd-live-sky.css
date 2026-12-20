@@ -229,3 +229,23 @@ body[data-ldd-preserved-background-skin] #tab-trang-chu :is(.ldd-study-next, .ld
 }
 
 
+
+/* Theme pseudo-elements have stronger selectors than the base task-card rule.
+   Explicitly neutralize them on each host theme so they cannot cover the sky. */
+body.ldd-blue-app-theme-active #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::before,
+body.ldd-blue-app-theme-active #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::after,
+body[data-ldd-web-skin] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::before,
+body[data-ldd-web-skin] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::after,
+body[data-ldd-preserved-study-skin] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::before,
+body[data-ldd-preserved-study-skin] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::after,
+body.ldd-background-skin-host #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::before,
+body.ldd-background-skin-host #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::after,
+body[data-ldd-preserved-background-skin] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::before,
+body[data-ldd-preserved-background-skin] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::after {
+  content: none !important;
+  display: none !important;
+}
+#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active > *:not(.ldd-live-sky-scene):not(.ldd-live-sky-crop-open) {
+  position: relative !important;
+  z-index: 2 !important;
+}
