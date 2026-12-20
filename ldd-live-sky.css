@@ -202,3 +202,10 @@
 @media (prefers-reduced-motion: reduce) {
   #tab-trang-chu .ldd-live-sky-scene { transition: none !important; }
 }
+
+/* The sky layer must win against every account web-skin hero gradient. */
+:is(body[data-ldd-web-skin], body[data-ldd-preserved-study-skin]) #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active,
+body.ldd-ui-v2 #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active {
+  background: transparent !important;
+  background-image: none !important;
+}
