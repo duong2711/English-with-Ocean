@@ -33,6 +33,11 @@ test('production smoke covers HEAD, byte Range, If-Range request, explicit prefl
   assert.ok(smoke.includes("listContains(preflight.headers, 'access-control-allow-headers', 'If-Range')"));
   assert.ok(smoke.includes("result.range.status, 206"));
   assert.ok(smoke.includes("result.ifRange.status, 206"));
+  assert.ok(smoke.includes('async function videoCanvasProbe(url)'));
+  assert.ok(smoke.includes("video.crossOrigin = 'anonymous'"));
+  assert.ok(smoke.includes('videoCanvasProbe(targetUrl)'));
+  assert.ok(smoke.includes('context.getImageData(0, 0, 1, 1)'));
+  assert.ok(smoke.includes('result.videoCanvas.canvasRead'));
   assert.doesNotMatch(smoke, /item\.method === 'OPTIONS'/);
 });
 
