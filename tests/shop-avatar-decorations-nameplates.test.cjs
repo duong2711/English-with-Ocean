@@ -60,7 +60,7 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.ok(nameplateHosts.includes("$('site-header')"));
   assert.doesNotMatch(nameplateHosts, /account-trigger/);
   assert.match(nameplateFunction, /legacyAccountTrigger/);
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*right:0!important;[^}]*z-index:1!important;[^}]*width:auto!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*right:0!important;[^}]*z-index:2!important;[^}]*width:auto!important;[^}]*height:100%!important;[^}]*object-position:right center!important;/s);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:3!important;/);
   const desktopNavRule = shopCss.match(/@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{([^}]*)\}/);
   assert.ok(desktopNavRule, 'Desktop Nameplate must define a nav foreground layer');
