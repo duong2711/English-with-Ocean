@@ -79,7 +79,7 @@ test('library and recommendation cards both receive status updates; no-progress 
 });
 
 test('film cloze script and stylesheet cache versions are refreshed through the UI loader', () => {
-  assert.match(loader, /ldd-film-cloze\.css\?v=20261220-dialogue-auto-focus1/);
-  assert.match(loader, /ldd-film-cloze\.js\?v=20261220-dialogue-auto-focus1/);
+  assert.match(loader, /ldd-film-cloze\.css\?v=20261220-dialogue-no-focus1/);
+  assert.match(loader, /ldd-film-cloze\.js\?v=20261220-dialogue-no-focus1/);
   assert.match(html, /film-progress=20261220-v1/);
 });
