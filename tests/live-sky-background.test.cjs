@@ -33,6 +33,7 @@ test('LDD live sky calculates sunrise and sunset for Ho Chi Minh City time', () 
     Promise,
     console,
     localStorage: { getItem: () => null },
+    atob: (value) => Buffer.from(value, 'base64').toString('binary'),
     URLSearchParams,
     requestAnimationFrame: () => 1,
     cancelAnimationFrame: () => {}
@@ -77,7 +78,8 @@ test('teacher crop control recognizes authenticated sessions in either browser s
   const windowStub = {
     addEventListener: (name, fn) => { listeners[name] = fn; },
     localStorage: storage(null),
-    sessionStorage: storage(JSON.stringify({ access_token: teacherJwt }))
+    sessionStorage: storage(JSON.stringify({ access_token: teacherJwt })),
+    atob: (value) => Buffer.from(value, 'base64').toString('binary')
   };
   const documentStub = {
     readyState: 'loading',
