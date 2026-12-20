@@ -2737,13 +2737,6 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     font-size: 29px !important;
     line-height: .95 !important;
   }
-  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after,
-  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after {
-    width: .68em !important;
-    height: .68em !important;
-    margin-left: .04em !important;
-    vertical-align: -.05em !important;
-  }
   #tab-trang-chu .ldd-today-shell .ldd-study-streak-label,
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-label {
     width: 100% !important;
@@ -2843,13 +2836,6 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     font-size: 30px !important;
     line-height: .95 !important;
     white-space: nowrap !important;
-  }
-  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after,
-  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after {
-    width: .68em !important;
-    height: .68em !important;
-    margin-left: .04em !important;
-    vertical-align: -.05em !important;
   }
   #tab-trang-chu .ldd-today-shell .ldd-study-streak-label,
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-label {
@@ -2970,13 +2956,6 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell :is(
     font-size:30px!important;
     line-height:.95!important;
     white-space:nowrap!important;
-  }
-  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after,
-  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number::after {
-    width:.68em!important;
-    height:.68em!important;
-    margin-left:.04em!important;
-    vertical-align:-.05em!important;
   }
   #tab-trang-chu .ldd-today-shell .ldd-study-streak-label,
   body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-label {
