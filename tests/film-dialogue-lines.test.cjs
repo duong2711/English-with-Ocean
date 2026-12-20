@@ -32,61 +32,9 @@ test('merged transcript lines render as separate display blocks without creating
   assert.ok(css.includes('.ldd-film-dialogue-line + .ldd-film-dialogue-line {'));
 });
 
-
-function getDialogueFocusHelpers() {
-  const start = js.indexOf('  function dialogueFocusPartsOf(source) {');
-  const end = js.indexOf('  function appendDialogueLines(container, source, renderLine) {', start);
-  assert.ok(start >= 0 && end > start, 'dialogue focus helpers are present');
-  return new Function('filmNormalize',
-    js.slice(start, end) + '\nreturn { dialogueFocusPartsOf, dialogueFocusTimeline };'
-  )(filmNormalize);
-}
-
-test('focus segmentation preserves the exact source text while separating sentences and speaker turns', () => {
-  const { dialogueFocusPartsOf } = getDialogueFocusHelpers();
-  const source = 'He said {come} here. /- She answered, "Not now!" Then she left.';
-  const parts = dialogueFocusPartsOf(source);
-  assert.equal(parts.map(part => part.text).join(''), source);
-  assert.deepEqual(parts.filter(part => part.focusable).map(part => part.text), [
-    'He said {come} here.',
-    'She answered, "Not now!"',
-    'Then she left.'
-  ]);
-  assert.ok(parts.some(part => !part.focusable && part.text.includes('/-')),
-    'speaker marker remains visible between focusable parts');
-});
-
-test('focus timeline estimates each inner segment within its parent cue and ends exactly at cue end', () => {
-  const { dialogueFocusTimeline } = getDialogueFocusHelpers();
-  const source = [
-    { text: 'Yes.' },
-    { text: 'I need to talk to you about something important.' },
-    { text: 'Really?' }
-  ];
-  const timeline = dialogueFocusTimeline(source, 12, 21);
-  assert.equal(timeline.length, 3);
-  assert.equal(timeline[0].startTime, 12);
-  assert.equal(timeline[2].endTime, 21);
-  assert.ok(timeline.every((part, index) =>
-    part.endTime > part.startTime &&
-    (index === 0 || part.startTime === timeline[index - 1].endTime)
-  ));
-  assert.ok(timeline[1].endTime - timeline[1].startTime >
-    timeline[0].endTime - timeline[0].startTime,
-    'longer dialogue receives more of the parent cue duration');
-  assert.deepEqual(timeline.map(part => part.text), source.map(part => part.text));
-});
-
-test('automatic dialogue focus follows video time and exposes an accessible focus toggle', () => {
-  assert.match(js, /activateDialogueFocus\(activePlaybackCue, t\)/);
-  assert.match(js, /heading\.append\(numberGroup, playControls\);/);
-  assert.match(js, /focusParts: dialogueFocusRender\.parts, focusBar: dialogueFocusRender\.bar, focusTimeline/);
-  assert.match(js, /focusToggle\.hidden = !items\.some\(row => row\.focusTimeline\?\.length > 1\)/);
-  assert.match(js, /row\.focusCount\.textContent = \(nextPart \+ 1\) \+ ' \/ ' \+ timeline\.length/);
-  assert.match(js, /aria-pressed', 'true'/);
-  assert.match(js, /focusToggle\.textContent = focusModeEnabled \? 'Tắt focus' : 'Bật focus'/);
-  assert.match(css, /ldd-film-caption-practice-list\.is-focus-mode[\s\S]*?filter:blur\(1px\)/);
-  assert.match(css, /ldd-film-dialogue-focus-bar/);
-  assert.match(css, /ldd-film-caption-focus-toggle\[hidden\]\{display:none!important\}/);
-  assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?ldd-film-dialogue-focus-unit/);
+test('film dialogue transcript keeps the original plain line rendering without focus mode', () => {
+  assert.doesNotMatch(js, /dialogueFocusPartsOf|dialogueFocusTimeline|activateDialogueFocus|focusToggle/);
+  assert.doesNotMatch(css, /ldd-film-dialogue-focus|ldd-film-caption-focus-toggle|is-focus-mode/);
+  assert.match(js, /function appendDialogueLines\(container, source, renderLine\)/);
+  assert.match(js, /appendDialogueLines\(sentence, cue\.text/);
 });
