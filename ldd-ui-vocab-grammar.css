@@ -27,6 +27,9 @@ body.ldd-ui-v2 #tab-tu-vung.ldd-vocab-page {
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
 }
+.ldd-vocab-hero[hidden] {
+    display: none !important;
+}
 .ldd-vocab-hero::after {
     content: 'Aa';
     position: absolute;
