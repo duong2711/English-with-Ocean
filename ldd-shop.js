@@ -17,6 +17,11 @@
   const SHOP_CATALOG_BATCH_SIZE = 1000;
   const SHOP_PAGE_SIZE = 36;
   const BACKGROUND_OPACITY_STORAGE_PREFIX = 'ldd-shop-background-opacity:';
+  const EFFECTS_EQUIPMENT_STORAGE_PREFIX = 'ldd-effects-equipped:v1:';
+  const EFFECTS_EQUIPMENT_SLOT_ORDER = Object.freeze([
+    'web_skin', 'background_skin', 'animated_avatar', 'avatar_decoration',
+    'name_frame', 'nameplate', 'companion'
+  ]);
 
   const state = {
     catalog: [],
@@ -41,6 +46,8 @@
   };
 
   let searchRenderTimer = null;
+  let effectsEquipmentQueue = Promise.resolve();
+  const effectsEquipmentMemory = Object.create(null);
   const shopSearchTextCache = new WeakMap();
   let leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
 
@@ -831,6 +838,7 @@
       await ensureCompanionEquipped(session);
       applyEquipped();
       render();
+      queueEffectsEquipmentSync(!effectsAreDisabled(), false);
     } catch (error) {
       renderError(error && error.message ? error.message : 'Không tải được cửa hàng.');
     } finally {
@@ -1127,7 +1135,7 @@
     const panel = $('ldd-shop-background-opacity');
     if (!panel) return;
     const backgroundItem = activeItem('background_skin');
-    const available = !!(state.loadedUser && !isImpersonating() && backgroundItem &&
+    const available = !!(!effectsAreDisabled() && state.loadedUser && !isImpersonating() && backgroundItem &&
       backgroundItem.category === 'background_skin');
     panel.hidden = !available;
     if (!available) return;
@@ -1188,20 +1196,187 @@
     }
   }
 
-  function applyEquipped() {
-    const skin = activeItem('web_skin');
-    const activeSkin = skin && skin.web_skin_key || null;
-    if (activeSkin && skinNames[activeSkin]) document.body.setAttribute('data-ldd-web-skin', activeSkin);
-    else document.body.removeAttribute('data-ldd-web-skin');
+  function effectsAreDisabled() {
+    return !!(document.documentElement &&
+      document.documentElement.classList.contains('ldd-effects-disabled'));
+  }
 
-    applyAvatar(activeItem('animated_avatar'));
-    applyAvatarDecoration(activeItem('avatar_decoration'));
-    applyNameFrame(activeItem('name_frame'));
-    applyNameplate(activeItem('nameplate'));
-    applyBackgroundSkin(activeItem('background_skin'));
+  function readEffectsEquipmentSnapshot(userId) {
+    if (!userId) return {};
+    let parsed = null;
+    try {
+      const raw = window.localStorage.getItem(EFFECTS_EQUIPMENT_STORAGE_PREFIX + userId);
+      if (raw) parsed = JSON.parse(raw);
+    } catch (_) {
+      parsed = effectsEquipmentMemory[userId] || null;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      parsed = effectsEquipmentMemory[userId] || {};
+    }
+    const snapshot = {};
+    EFFECTS_EQUIPMENT_SLOT_ORDER.forEach(function (slot) {
+      const itemId = String(parsed[slot] || '').trim();
+      if (/^[a-z0-9][a-z0-9-]{1,95}$/i.test(itemId)) snapshot[slot] = itemId;
+    });
+    return snapshot;
+  }
+
+  function writeEffectsEquipmentSnapshot(userId, snapshot) {
+    if (!userId) return;
+    const safe = {};
+    EFFECTS_EQUIPMENT_SLOT_ORDER.forEach(function (slot) {
+      const itemId = String(snapshot && snapshot[slot] || '').trim();
+      if (/^[a-z0-9][a-z0-9-]{1,95}$/i.test(itemId)) safe[slot] = itemId;
+    });
+    effectsEquipmentMemory[userId] = safe;
+    try {
+      const key = EFFECTS_EQUIPMENT_STORAGE_PREFIX + userId;
+      if (Object.keys(safe).length) window.localStorage.setItem(key, JSON.stringify(safe));
+      else window.localStorage.removeItem(key);
+    } catch (_) {}
+  }
+
+  function getPreservedStudySkinKey() {
+    const live = state.equipped.web_skin ? currentItem(state.equipped.web_skin) : null;
+    const snapshot = readEffectsEquipmentSnapshot(state.loadedUser);
+    const saved = snapshot.web_skin ? currentItem(snapshot.web_skin) : null;
+    const skin = live || saved;
+    const key = skin && skin.web_skin_key;
+    return key && skinNames[key] ? key : null;
+  }
+
+  function applyEquipped() {
+    const disabled = effectsAreDisabled();
+    const visibleItem = function (slot) {
+      return disabled ? null : activeItem(slot);
+    };
+    const skin = visibleItem('web_skin');
+    const activeSkin = skin && skin.web_skin_key || null;
+
+    if (disabled) {
+      const preservedStudySkin = getPreservedStudySkinKey();
+      if (preservedStudySkin) {
+        document.body.setAttribute('data-ldd-preserved-study-skin', preservedStudySkin);
+      } else {
+        document.body.removeAttribute('data-ldd-preserved-study-skin');
+      }
+      document.body.removeAttribute('data-ldd-web-skin');
+    } else {
+      document.body.removeAttribute('data-ldd-preserved-study-skin');
+      if (activeSkin && skinNames[activeSkin]) document.body.setAttribute('data-ldd-web-skin', activeSkin);
+      else document.body.removeAttribute('data-ldd-web-skin');
+    }
+
+    applyAvatar(visibleItem('animated_avatar'));
+    applyAvatarDecoration(visibleItem('avatar_decoration'));
+    applyNameFrame(visibleItem('name_frame'));
+    applyNameplate(visibleItem('nameplate'));
+    applyBackgroundSkin(visibleItem('background_skin'));
     applyBackgroundOpacity();
-    applyCompanion(activeItem('companion'));
+    applyCompanion(visibleItem('companion'));
     updateBackgroundOpacityControl();
+  }
+
+  async function syncEquippedItemsForEffects(enabled, announce) {
+    const session = readSession();
+    const userId = session && session.user && session.user.id || null;
+    if (!userId || !state.loadedUser || userId !== state.loadedUser || isImpersonating()) return;
+
+    state.previewItemId = null;
+    const saved = readEffectsEquipmentSnapshot(userId);
+
+    if (!enabled) {
+      const snapshot = Object.assign({}, saved);
+      EFFECTS_EQUIPMENT_SLOT_ORDER.forEach(function (slot) {
+        const itemId = String(state.equipped[slot] || '').trim();
+        if (itemId) snapshot[slot] = itemId;
+      });
+      if (Object.keys(snapshot).length) writeEffectsEquipmentSnapshot(userId, snapshot);
+
+      const failures = [];
+      for (const slot of EFFECTS_EQUIPMENT_SLOT_ORDER) {
+        const itemId = state.equipped[slot];
+        if (!itemId) continue;
+        try {
+          await api('/rest/v1/rpc/shop_unequip_item', {
+            method: 'POST',
+            body: JSON.stringify({ p_slot_key: slot })
+          });
+          delete state.equipped[slot];
+        } catch (error) {
+          failures.push({ slot: slot, error: error });
+        }
+      }
+
+      leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+      applyEquipped();
+      document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
+      render();
+      if (announce && failures.length) {
+        notify('Một số vật phẩm chưa tháo được. Hãy thử bật rồi tắt hiệu ứng lại để đồng bộ: ' +
+          failures.map(function (entry) { return entry.slot; }).join(', ') + '.');
+      } else if (announce && Object.keys(snapshot).length) {
+        notify('Đã tháo toàn bộ trang bị trong Cửa hàng chăm chỉ. Bộ đồ cũ đã được lưu để mặc lại.');
+      }
+      return;
+    }
+
+    if (!Object.keys(saved).length) {
+      applyEquipped();
+      return;
+    }
+
+    const remaining = {};
+    const restoredItems = [];
+    const failures = [];
+    for (const slot of EFFECTS_EQUIPMENT_SLOT_ORDER) {
+      const itemId = saved[slot];
+      if (!itemId) continue;
+      const item = currentItem(itemId);
+      if (!item || item.slot_key !== slot) {
+        remaining[slot] = itemId;
+        failures.push(slot);
+        continue;
+      }
+      try {
+        await api('/rest/v1/rpc/shop_equip_item', {
+          method: 'POST',
+          body: JSON.stringify({ p_item_id: itemId })
+        });
+        state.equipped[slot] = itemId;
+        restoredItems.push(item);
+      } catch (_) {
+        remaining[slot] = itemId;
+        failures.push(slot);
+      }
+    }
+
+    writeEffectsEquipmentSnapshot(userId, remaining);
+    leaderboardLooksCache = { key: '', fetchedAt: 0, promise: null };
+    applyEquipped();
+    playEquipFeedbackSequence(restoredItems);
+    document.dispatchEvent(new CustomEvent('ldd:shop-cosmetics-changed'));
+    render();
+    if (announce && failures.length) {
+      notify('Đã mặc lại một phần trang bị. Các ô chưa khôi phục được: ' + failures.join(', ') + '.');
+    } else if (announce && restoredItems.length) {
+      notify('Đã mặc lại toàn bộ trang bị trong Cửa hàng chăm chỉ.');
+    }
+  }
+
+  function queueEffectsEquipmentSync(enabled, announce) {
+    effectsEquipmentQueue = effectsEquipmentQueue.catch(function () {}).then(function () {
+      return syncEquippedItemsForEffects(enabled, announce);
+    });
+    return effectsEquipmentQueue;
+  }
+
+  function playEquipFeedbackSequence(items) {
+    (Array.isArray(items) ? items : []).forEach(function (item, index) {
+      window.setTimeout(function () {
+        if (!effectsAreDisabled()) playEquipFeedback(item);
+      }, index * 160);
+    });
   }
 
   // Hiệu ứng xác nhận trang bị: chạy một lần sau khi RPC thành công,
@@ -2611,6 +2786,10 @@
   }
 
   async function equip(itemId, button) {
+    if (effectsAreDisabled()) {
+      notify('Hãy bật hiệu ứng giao diện trước khi trang bị vật phẩm. Bộ đồ đã lưu sẽ được mặc lại khi bật hiệu ứng.');
+      return;
+    }
     if (isImpersonating()) {
       notify('Không thể trang bị vật phẩm trong chế độ giảng viên xem như học viên.');
       return;
@@ -2667,6 +2846,10 @@
   }
 
   function previewSkin(itemId) {
+    if (effectsAreDisabled()) {
+      notify('Hãy bật hiệu ứng giao diện để xem thử vật phẩm.');
+      return;
+    }
     const item = currentItem(itemId);
     if (!item || !canPreviewItem(item) || !state.loadedUser || isImpersonating()) return;
     if (state.previewItemId === item.item_id) {
@@ -2808,6 +2991,19 @@
     installShopTabIsolation();
     installBackgroundThemeObserver();
     installBackgroundPerformanceBudget();
+    document.addEventListener('ldd:effects-preference-changed', function (event) {
+      const detail = event && event.detail || {};
+      const enabled = detail.enabled === true;
+      applyEquipped();
+      if (detail.persist === true) {
+        queueEffectsEquipmentSync(enabled, true);
+      } else if (enabled) {
+        const equippedItems = EFFECTS_EQUIPMENT_SLOT_ORDER
+          .map(function (slot) { return currentItem(state.equipped[slot]); })
+          .filter(Boolean);
+        playEquipFeedbackSequence(equippedItems);
+      }
+    });
     const shopTab = $(TAB_ID);
     const exitPreviewButton = $('ldd-shop-exit-preview');
     const avatarForm = $('ldd-shop-avatar-form');
