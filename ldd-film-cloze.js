@@ -2496,7 +2496,7 @@
                 items[idx].focusBar = refreshedDialogue.bar;
                 items[idx].focusTimeline = dialogueFocusTimeline(refreshedDialogue.parts, updatedCue.start, updatedCue.end);
                 items[idx].activeFocusPartIndex = -1;
-                items[idx].focusCount.hidden = items[idx].focusTimeline.length < 2;
+                items[idx].focusCount.hidden = true;
                 focusToggle.hidden = !items.some(row => row.focusTimeline?.length > 1);
                 if (activeIndex === idx) activateDialogueFocus(idx, updatedCue.start);
               }
@@ -2622,7 +2622,7 @@
       };
       renderVietnameseTranslation(cue);
       const focusTimeline = dialogueFocusTimeline(dialogueFocusRender.parts, cue.start, cue.end);
-      focusCount.hidden = focusTimeline.length < 2;
+      focusCount.hidden = true;
 
       fields.push(...inputs);
       if (fields.length && fields.every(field => answers.has(field.key))) {
@@ -2984,6 +2984,16 @@
     const activateDialogueFocus = (idx, time) => {
       const row = items[idx];
       if (!row) return;
+      if (activeFocusCueIndex >= 0 && activeFocusCueIndex !== idx) {
+        const previousRow = items[activeFocusCueIndex];
+        if (previousRow) {
+          previousRow.focusCount.hidden = true;
+          previousRow.focusParts?.forEach(part => {
+            part.element.classList.remove('is-active');
+            part.element.removeAttribute('aria-current');
+          });
+        }
+      }
       const timeline = row.focusTimeline || [];
       if (timeline.length < 2) {
         row.focusCount.hidden = true;
@@ -3008,7 +3018,12 @@
       const activePart = row.focusParts[nextPart];
       if (focusModeEnabled && activePart) {
         placeDialogueFocusBar(row.item.querySelector('.ldd-film-caption-sentence'), row.focusBar, activePart.element);
-        scrollFocusPartIntoView(activePart.element);
+        const expectedPart = nextPart;
+        requestAnimationFrame(() => {
+          if (seq !== generation || activeFocusCueIndex !== idx ||
+              row.activeFocusPartIndex !== expectedPart) return;
+          scrollFocusPartIntoView(activePart.element);
+        });
       }
     };
 
