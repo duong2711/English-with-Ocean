@@ -8,6 +8,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const lookupCss = fs.readFileSync(path.join(root, 'ldd-quick-lookup.css'), 'utf8');
 const baseCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
+const historyCss = fs.readFileSync(path.join(root, 'ldd-tab-history.css'), 'utf8');
+const homePhoneticsJs = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
 const blueCss = fs.readFileSync(path.join(root, 'ldd-home-blue-preview.css'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const upgradeJs = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
@@ -67,6 +69,17 @@ test('Vocabulary hero uses the same full icon-free card layout as pronunciation 
   assert.doesNotMatch(vocabCss, /#tab-tu-vung \.ldd-vocab-hero::after \{\s*content: none/);
   assert.doesNotMatch(vocabCss, /#tab-tu-vung \.ldd-vocab-hero-kicker \{\s*display: none/);
   assert.match(vocabCss, /@media \(max-width: 760px\)[\s\S]*?\.ldd-vocab-hero\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
+});
+
+test('Tab history navigation keeps a solid themed surface at every viewport size', () => {
+  assert.match(
+    historyCss,
+    /#site-header > #ldd-tab-history-nav\\s*\\{[\\s\\S]*?background-color:\\s*var\\(--surface-2,\\s*var\\(--surface,\\s*#f8f9ff\\)\\)\\s*!important;[\\s\\S]*?background-image:\\s*none\\s*!important;/
+  );
+  assert.match(
+    homePhoneticsJs,
+    /ensureStyle\\('ldd-tab-history-style', 'ldd-tab-history\\.css\\?v=20261220-solid-history-nav1'\\)/
+  );
 });
 
 test('All skins use the tablet two-row navigation from 768px through 1024px', () => {
