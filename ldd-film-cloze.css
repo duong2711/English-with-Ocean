@@ -1636,3 +1636,26 @@
     overflow:hidden !important;
   }
 }
+
+/* Movie cloze status: cards with no saved/active progress keep the original
+   appearance. Started lessons are amber; fully completed lessons are green. */
+#tab-giai-tri .ldd-ent-media-card[data-film-progress="in-progress"],
+#tab-giai-tri .ldd-film-rec-card[data-film-progress="in-progress"] {
+  border-color:var(--ldd-color-warning-border,var(--border-strong,#d7aa45))!important;
+  background:var(--ldd-color-warning-bg,var(--warning-light,#fff4cf))!important;
+}
+#tab-giai-tri .ldd-ent-media-card[data-film-progress="complete"],
+#tab-giai-tri .ldd-film-rec-card[data-film-progress="complete"] {
+  border-color:var(--ldd-color-success-border,var(--success,#36a46c))!important;
+  background:var(--ldd-color-success-bg,var(--success-light,#e4f8eb))!important;
+}
+#tab-giai-tri .ldd-film-completion-mark[data-state="in-progress"] {
+  border:1px solid var(--ldd-color-warning-border,var(--border-strong,#d7aa45));
+  background:var(--ldd-color-warning-bg,var(--warning-light,#fff4cf))!important;
+  color:var(--ldd-color-warning-text,#855b08)!important;
+}
+#tab-giai-tri .ldd-film-completion-mark[data-state="complete"] {
+  border:1px solid var(--ldd-color-success-border,var(--success,#36a46c));
+  background:var(--ldd-color-success-bg,var(--success-light,#e4f8eb))!important;
+  color:var(--ldd-color-success-text,var(--success-dark,#16734a))!important;
+}
