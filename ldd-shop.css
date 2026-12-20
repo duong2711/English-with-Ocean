@@ -1398,34 +1398,21 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   z-index:3!important;
 }
 
-/* Nameplate layering on desktop:
-   1) the nav pseudo-element paints the solid theme surface;
-   2) the Nameplate artwork sits above that surface;
-   3) tab controls and the sliding active pill remain above the artwork.
-   Keep the nav itself out of a stacking context so these layers can interleave. */
-@media(min-width:900px) {
+/* Keep the existing responsive geometry of #header-tabs-nav untouched.
+   On wide desktop, its normal opaque surface paints first, the Nameplate image
+   (z-index:2) overlays that surface, and only the tab controls/pill paint above it.
+   Do not set position/top/height/padding here: responsive breakpoints own those. */
+@media(min-width:1025px) {
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
-    position:relative!important;
-    z-index:auto!important;
-    background:transparent!important;
-    background-color:transparent!important;
-    background-image:none!important;
-  }
-  #site-header.ldd-shop-nameplate-host > #header-tabs-nav::before {
-    content:""!important;
-    position:absolute!important;
-    inset:0!important;
-    z-index:0!important;
-    border-radius:inherit!important;
     background:var(--surface)!important;
-    pointer-events:none!important;
+    background-color:var(--surface)!important;
+    background-image:none!important;
   }
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav.ldd-lx-nav > .ldd-lx-pill {
     z-index:1!important;
   }
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav > .header-tab-btn,
-  #site-header.ldd-shop-nameplate-host > #header-tabs-nav > .header-tab-dropdown > .header-tab-btn {
-    position:relative!important;
+  #site-header.ldd-shop-nameplate-host > #header-tabs-nav > .header-tab-dropdown {
     z-index:3!important;
   }
 }
