@@ -1248,6 +1248,11 @@
     return key && skinNames[key] ? key : null;
   }
 
+  function getPreservedBackgroundSkinId() {
+    const item = preservedEquippedItem('background_skin');
+    return item && item.item_id ? String(item.item_id) : null;
+  }
+
   function applyEquipped() {
     const disabled = effectsAreDisabled();
     const visibleItem = function (slot) {
@@ -1264,8 +1269,15 @@
         document.body.removeAttribute('data-ldd-preserved-study-skin');
       }
       document.body.removeAttribute('data-ldd-web-skin');
+      const preservedBackgroundSkin = getPreservedBackgroundSkinId();
+      if (preservedBackgroundSkin) {
+        document.body.setAttribute('data-ldd-preserved-background-skin', preservedBackgroundSkin);
+      } else {
+        document.body.removeAttribute('data-ldd-preserved-background-skin');
+      }
     } else {
       document.body.removeAttribute('data-ldd-preserved-study-skin');
+      document.body.removeAttribute('data-ldd-preserved-background-skin');
       if (activeSkin && skinNames[activeSkin]) document.body.setAttribute('data-ldd-web-skin', activeSkin);
       else document.body.removeAttribute('data-ldd-web-skin');
     }
@@ -1276,10 +1288,12 @@
     applyNameplate(visibleItem('nameplate'));
     applyBackgroundSkin(visibleItem('background_skin'));
     applyBackgroundOpacity();
-    // The companion slot is removed from the shop equipment table while effects
-    // are off, but the study-next card is explicitly exempt from this toggle.
-    const companionItem = disabled ? preservedEquippedItem('companion') : visibleItem('companion');
-    applyCompanion(companionItem);
+    // Do not alter or re-render the daily-task companion while effects are off.
+    // Its own browser-local choice remains responsible for the visible mascot.
+    if (!disabled) {
+      const companionItem = visibleItem('companion') || preservedEquippedItem('companion');
+      applyCompanion(companionItem);
+    }
     updateBackgroundOpacityControl();
   }
 
