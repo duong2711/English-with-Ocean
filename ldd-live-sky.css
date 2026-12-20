@@ -3,11 +3,13 @@
   position: relative !important;
   isolation: isolate;
   overflow: hidden !important;
-  background: transparent !important;
-  background-image: none !important;
 }
-#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::before,
-#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::after {
+/* Keep the original theme visible until a complete canvas frame is painted. */
+#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active:not(.ldd-live-sky-painted) > .ldd-live-sky-scene {
+  visibility: hidden !important;
+}
+#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-painted::before,
+#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-painted::after {
   content: none !important;
   display: none !important;
 }
@@ -203,9 +205,15 @@
   #tab-trang-chu .ldd-live-sky-scene { transition: none !important; }
 }
 
-/* The sky layer must win against every account web-skin hero gradient. */
-:is(body[data-ldd-web-skin], body[data-ldd-preserved-study-skin]) #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active,
-body.ldd-ui-v2 #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active {
+/* Only replace the existing hero fill after a complete sky frame is ready.
+   These selectors outrank the home theme, web skins and background-skin host. */
+:is(body[data-ldd-web-skin], body[data-ldd-preserved-study-skin]) #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
+body.ldd-ui-v2 #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
+body.ldd-blue-app-theme-active #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
+body.ldd-background-skin-host #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
+body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
+body[data-ldd-preserved-background-skin] #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted {
   background: transparent !important;
   background-image: none !important;
 }
+
