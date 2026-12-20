@@ -16,11 +16,30 @@
     box-shadow: var(--shadow-xs);
 }
 
-/* Keep the wrapper opaque in every responsive header layout.
-   The ID selector also wins over generic header-child resets. */
+/* Opaque, theme-aware surfaces. This dynamically loaded stylesheet is intentionally
+   as specific as the primary header stylesheet so responsive rules cannot clear it. */
 #site-header > #ldd-tab-history-nav {
+    background: var(--surface-2, var(--surface, #f8f9ff)) !important;
     background-color: var(--surface-2, var(--surface, #f8f9ff)) !important;
+    background: color-mix(in srgb, var(--surface-2, var(--surface, #f8f9ff)) 78%, var(--primary, #4f46e5) 22%) !important;
     background-image: none !important;
+    border: 1px solid var(--border-strong, var(--border, #d8deec)) !important;
+    box-shadow: 0 2px 8px rgba(30, 42, 69, .12) !important;
+    opacity: 1 !important;
+}
+
+#site-header > #ldd-tab-history-nav .ldd-tab-history-btn {
+    background: var(--surface, #ffffff) !important;
+    background-color: var(--surface, #ffffff) !important;
+    background-image: none !important;
+    border: 1px solid var(--border, #e2e8f8) !important;
+    box-shadow: 0 1px 3px rgba(30, 42, 69, .08) !important;
+}
+
+#site-header > #ldd-tab-history-nav .ldd-tab-history-btn:disabled {
+    opacity: .72 !important;
+    color: var(--text-muted, #64748b) !important;
+    cursor: not-allowed !important;
 }
 
 .ldd-tab-history-nav.is-visible {
