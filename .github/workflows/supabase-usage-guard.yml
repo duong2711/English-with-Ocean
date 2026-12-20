@@ -1,0 +1,94 @@
+name: Supabase Usage Guard
+
+on:
+  schedule:
+    - cron: '17 1 * * *' # 08:17 Asia/Ho_Chi_Minh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: supabase-usage-guard
+  cancel-in-progress: false
+
+jobs:
+  usage-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TZ: Asia/Ho_Chi_Minh
+      SUPABASE_ORG_SLUG: ihqicmyimbahnipcwmem
+      SUPABASE_BILLING_CYCLE_DAY: '7'
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Read Supabase usage meters
+        id: usage
+        run: node scripts/supabase-usage-guard.mjs
+
+      - name: Open or update usage alert
+        if: steps.usage.outputs.status == 'alert' || steps.usage.outputs.status == 'error'
+        uses: actions/github-script@v7
+        env:
+          USAGE_REPORT: ${{ steps.usage.outputs.report }}
+          USAGE_STATUS: ${{ steps.usage.outputs.status }}
+        with:
+          script: |
+            const title = '[Supabase Usage Guard] Attention required';
+            const body = [
+              'The daily Supabase usage guard detected an over-budget meter or could not read usage.',
+              '',
+              'Status: ' + process.env.USAGE_STATUS,
+              '',
+              '```text',
+              process.env.USAGE_REPORT || 'No report was produced.',
+              '```',
+              '',
+              'This issue is maintained by the scheduled usage guard. Do not close it until the meter is back within budget and the monitor succeeds.'
+            ].join('\n');
+            const { owner, repo } = context.repo;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner, repo, state: 'open', per_page: 100
+            });
+            const existing = issues.find(issue => issue.title === title);
+            if (existing) {
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ owner, repo, title, body });
+            }
+
+      - name: Close resolved usage alert
+        if: steps.usage.outputs.status == 'ok'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '[Supabase Usage Guard] Attention required';
+            const { owner, repo } = context.repo;
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner, repo, state: 'open', per_page: 100
+            });
+            const existing = issues.find(issue => issue.title === title);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: existing.number,
+                body: 'The latest scheduled Usage Meter check is back within the configured safety budgets.'
+              });
+              await github.rest.issues.update({
+                owner, repo, issue_number: existing.number, state: 'closed'
+              });
+            }
+
+      - name: Fail the run when attention is required
+        if: steps.usage.outputs.status != 'ok'
+        run: |
+          echo "::error::Supabase usage is over the safety budget or the monitor could not read Usage Meter data."
+          exit 1
