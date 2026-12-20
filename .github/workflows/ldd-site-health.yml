@@ -13,6 +13,7 @@ on:
       - "tests/**/*.cjs"
       - "scripts/ldd-site-health-check.cjs"
       - "scripts/ldd-browser-smoke.cjs"
+      - "scripts/film-r2-cors-smoke.cjs"
       - ".github/workflows/ldd-site-health.yml"
   pull_request:
     paths:
@@ -25,6 +26,7 @@ on:
       - "tests/**/*.cjs"
       - "scripts/ldd-site-health-check.cjs"
       - "scripts/ldd-browser-smoke.cjs"
+      - "scripts/film-r2-cors-smoke.cjs"
       - ".github/workflows/ldd-site-health.yml"
   schedule:
     - cron: "17 */6 * * *"
@@ -96,6 +98,10 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.65.2
       - name: Install Chromium Firefox and WebKit dependencies
         run: npx playwright install --with-deps chromium firefox webkit
+      - name: Check production R2 CORS and byte-range playback
+        env:
+          LDD_R2_SMOKE_URL: https://r2test.lddenglish.page/Fresh%20off%20boat%20ep%201%20s1.mp4
+        run: node scripts/film-r2-cors-smoke.cjs
       - name: Run responsive browser smoke
         env:
           LDD_BROWSER_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'https://lddenglish.page/' || 'http://127.0.0.1:4173/' }}
