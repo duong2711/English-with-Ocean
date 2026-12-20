@@ -3499,7 +3499,7 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
   width:25px!important;
   height:30px!important;
   margin:0!important;
-  transform:translateX(-50%)!important;
+  transform:translateX(-50%);
   transform-origin:50% 100%!important;
   filter:drop-shadow(0 2px 4px rgba(226,91,38,.25))!important;
   pointer-events:none!important;
