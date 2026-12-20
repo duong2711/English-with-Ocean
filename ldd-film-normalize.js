@@ -307,6 +307,9 @@
       groups.push(group);
     });
     const segmentsOut = merged;
+    const mergeGroups = groups.filter(group => group.length > 1);
+    const changes = [];
+    if (mergeGroups.length) changes.push(mergeGroups[0][0]);
     const short = [], tooLong = [];
     segmentsOut.forEach((cue, index) => {
       if (!satisfies(cue.text, opt)) short.push(index);
