@@ -10,6 +10,7 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
 const control = read('ldd-effects-control.js');
+const shop = read('ldd-shop.js');
 const css = read('ldd-effects-control.css');
 const runtime = read('ldd-motion-runtime.js');
 const loader = read('ldd-ui-upgrade.js');
@@ -47,7 +48,7 @@ test('the effects stylesheet is loaded after the main UI styles', () => {
   assert.doesNotThrow(() => new vm.Script(loader, { filename: 'ldd-ui-upgrade.js' }));
 });
 
-test('turning effects off hides locally rendered equipped cosmetics without changing shop state', () => {
+test('turning effects off removes all equipped shop slots while preserving the dashboard study card', () => {
   for (const selector of [
     '#ldd-site-background-skin-layer',
     '.ldd-shop-avatar-overlay',
@@ -79,17 +80,30 @@ test('turning effects off hides locally rendered equipped cosmetics without chan
   assert.ok(keepLearning.includes('display:flex!important'));
   assert.ok(css.includes('.ldd-shop-avatar-decoration-host'));
 
-  // The toggle is local display-only; it never calls the shop RPC or clears equipment.
+  // The control only emits a local preference event; the shop runtime owns the RPCs.
   assert.doesNotMatch(control, /student_shop_equipped|rpc\(|\.rpc\(/i);
+  assert.match(control, /detail: \{ enabled: effectsEnabled, persist: !!persist \}/);
+  assert.match(shop, /EFFECTS_EQUIPMENT_STORAGE_PREFIX = 'ldd-effects-equipped:v1:'/);
+  assert.match(shop, /EFFECTS_EQUIPMENT_SLOT_ORDER = Object\.freeze\(\[/);
+  assert.match(shop, /shop_unequip_item/);
+  assert.match(shop, /shop_equip_item/);
+  for (const slot of ['web_skin','background_skin','animated_avatar','avatar_decoration','name_frame','nameplate','companion']) {
+    assert.ok(shop.includes("'" + slot + "'"), 'Missing effects equipment slot: ' + slot);
+  }
+  assert.ok(css.includes(':not(#tab-trang-chu .ldd-study-next *):hover'));
+  assert.ok(css.includes('data-ldd-preserved-study-skin="pink-dream"'));
+  assert.ok(css.includes('data-ldd-preserved-study-skin="galaxy-explorer"'));
 });
 
-test('turning effects off suppresses transitions, animations, tab and hover movement', () => {
-  assert.match(css, /html\.ldd-effects-disabled \*,[\s\S]*?animation:none!important;[\s\S]*?transition:none!important/);
+test('turning effects off suppresses motion outside the dashboard study-task variants', () => {
+  assert.match(css, /html\.ldd-effects-disabled \*[^,]*:not\(#tab-trang-chu \.ldd-study-next\)[\s\S]*?animation:none!important;[\s\S]*?transition:none!important/);
   assert.match(css, /scroll-behavior:auto!important/);
   assert.match(css, /:hover/);
   assert.match(css, /:active/);
   assert.match(css, /transform:none!important/);
   assert.match(css, /scale:1!important/);
+  assert.ok(css.includes(':not(#tab-trang-chu .ldd-study-next *)'));
+  assert.ok(css.includes('.ldd-study-next-with-companion'));
   assert.match(runtime, /classList\.contains\('ldd-effects-disabled'\)/);
   assert.match(runtime, /ldd:effects-preference-changed/);
   assert.match(runtime, /event\.detail\.enabled !== true/);
@@ -97,8 +111,13 @@ test('turning effects off suppresses transitions, animations, tab and hover move
   assert.match(loader, /ldd-motion-runtime\.js\?v=20261220-effects-preference1/);
 });
 
-test('Web Skin palette remains untouched while the local effects preference is off', () => {
-  assert.doesNotMatch(control, /removeAttribute\(['"]data-ldd-web-skin/);
-  assert.doesNotMatch(css, /data-ldd-web-skin.*display:none/);
+test('Web Skin is removed globally while the two dashboard study-task variants retain their palette', () => {
+  assert.match(shop, /body\.removeAttribute\('data-ldd-web-skin'\)/);
+  assert.match(shop, /data-ldd-preserved-study-skin/);
+  for (const skin of ['pink-dream','cyber-night','sky-paradise','nature-forest','galaxy-explorer']) {
+    assert.ok(css.includes('data-ldd-preserved-study-skin="' + skin + '"'),
+      'The study-task card must retain its ' + skin + ' palette while effects are off');
+  }
+  assert.ok(css.includes(':not(#tab-trang-chu .ldd-study-next)'));
   assert.doesNotMatch(css, /\.main-tab-content.*display:none/);
 });
