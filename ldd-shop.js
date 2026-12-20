@@ -53,6 +53,44 @@
   };
 
 
+  function parseBackgroundThemeColor(value) {
+    const color = String(value || '').trim();
+    let match = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    let r, g, b;
+    if (match) {
+      const hex = match[1].length === 3
+        ? match[1].split('').map(function (part) { return part + part; }).join('')
+        : match[1];
+      r = parseInt(hex.slice(0, 2), 16) / 255;
+      g = parseInt(hex.slice(2, 4), 16) / 255;
+      b = parseInt(hex.slice(4, 6), 16) / 255;
+    } else {
+      match = color.match(/^rgba?\(\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/i);
+      if (!match) return { h: 210, s: 72, l: 56 };
+      r = Math.max(0, Math.min(255, Number(match[1]))) / 255;
+      g = Math.max(0, Math.min(255, Number(match[2]))) / 255;
+      b = Math.max(0, Math.min(255, Number(match[3]))) / 255;
+    }
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const delta = max - min;
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+    if (delta) {
+      s = delta / (1 - Math.abs(2 * l - 1));
+      if (max === r) h = 60 * (((g - b) / delta) % 6);
+      else if (max === g) h = 60 * ((b - r) / delta + 2);
+      else h = 60 * ((r - g) / delta + 4);
+    }
+    return {
+      h: Math.round((h + 360) % 360),
+      s: Math.round(s * 100),
+      l: Math.round(l * 100)
+    };
+  }
+
   function getThemeBackgroundPalette() {
     const body = document.body;
     const style = body && window.getComputedStyle ? window.getComputedStyle(body) : null;
@@ -70,21 +108,99 @@
     const page = read(['--ldd-color-page', '--bg'], bodyBackground);
     const surface = read(['--ldd-color-surface-subtle', '--surface-2'], page);
     const raised = read(['--ldd-color-surface', '--surface'], surface);
-    const accent = read(['--ldd-color-accent-bg', '--primary'], raised);
+    const accent = read(['--ldd-color-accent-bg', '--primary'], '#4f75d8');
+    const accentStrong = read(['--primary-dark', '--ldd-color-accent'], accent);
+    const support = read(['--success', '--primary-dark'], accentStrong);
+    const primaryHsl = parseBackgroundThemeColor(accent);
+    const supportHsl = parseBackgroundThemeColor(support);
+    const isDark = !!(style && String(style.colorScheme || '').toLowerCase() === 'dark');
     return {
       background: [page, surface],
-      wash: [page, surface, accent, raised]
+      wash: [page, surface, accent, raised],
+      accent: accent,
+      accentStrong: accentStrong,
+      support: support,
+      vibrant: [accent, accentStrong, support],
+      primaryHsl: primaryHsl,
+      supportHsl: supportHsl,
+      isDark: isDark
     };
+  }
+
+  function setThemeHueRange(attributes, prefix, palette, options) {
+    const settings = options || {};
+    const first = palette.primaryHsl;
+    const second = palette.supportHsl;
+    attributes[prefix + '-hue-start'] = String(first.h);
+    attributes[prefix + '-hue-end'] = String(second.h);
+    if (settings.saturation) {
+      attributes[prefix + '-saturation-start'] = String(Math.max(58, Math.min(96, first.s)));
+      attributes[prefix + '-saturation-end'] = String(Math.max(64, Math.min(100, second.s)));
+    }
+    if (settings.lightness) {
+      attributes[prefix + '-lightness-start'] = settings.lightness[0];
+      attributes[prefix + '-lightness-end'] = settings.lightness[1];
+    }
   }
 
   function getBackgroundEffectAttributes(effect) {
     const attributes = Object.assign({}, effect && effect.attributes || {});
     const palette = getThemeBackgroundPalette();
-    // All Beautiful Backgrounds inherit bg-colors from the shared base component.
+    // The base canvas follows the page/surface pair of the active Web Skin.
     attributes['bg-colors'] = palette.background.join(',');
-    // Gradient Slats paints its own wash, so its visible colors must follow the active Web Skin too.
-    if (effect && effect.tag === 'bb-gradient-slats') {
-      attributes['wash-colors'] = palette.wash.join(',');
+
+    // Replace the original fixed artwork colors with the active theme accents.
+    // Geometry, speed, particle counts and all other animation settings remain intact.
+    if (effect) {
+      switch (effect.tag) {
+        case 'bb-star-trail':
+        case 'bb-neon-rails':
+          attributes['particle-colors'] = palette.vibrant.join(',');
+          break;
+        case 'bb-ambient-ribbon':
+          setThemeHueRange(attributes, 'ribbon', palette, {
+            saturation: true,
+            lightness: palette.isDark ? ['58', '74'] : ['48', '64']
+          });
+          break;
+        case 'bb-contour-flow':
+        case 'bb-liquid-lines':
+          attributes['line-colors'] = [palette.accentStrong, palette.accent, palette.support].join(',');
+          break;
+        case 'bb-drifting-orbs':
+          attributes['orb-colors'] = [palette.accentStrong, palette.accent, palette.support, palette.accent].join(',');
+          break;
+        case 'bb-light-shafts':
+          attributes['shaft-colors'] = [palette.accentStrong, palette.accent, palette.support].join(',');
+          break;
+        case 'bb-silk-waves':
+          attributes['silk-color'] = palette.accent;
+          break;
+        case 'bb-digital-glitch':
+        case 'bb-digital-rain':
+          setThemeHueRange(attributes, 'font-color', palette, {
+            saturation: true,
+            lightness: palette.isDark ? ['58', '76'] : ['38', '56']
+          });
+          break;
+        case 'bb-fluid-morph':
+          attributes.colors = [palette.accentStrong, palette.accent, palette.support, palette.accent, palette.accentStrong].join(',');
+          break;
+        case 'bb-glow-swirl':
+          attributes['swirl-colors'] = [palette.accent, palette.accentStrong, palette.support].join(',');
+          break;
+        case 'bb-gradient-slats':
+          // This component paints its own wash instead of inheriting bg-colors.
+          attributes['wash-colors'] = [palette.background[0], palette.background[1], palette.accent, palette.accentStrong].join(',');
+          break;
+        case 'bb-hexagon-wave':
+          setThemeHueRange(attributes, 'hex', palette, { saturation: true });
+          attributes['base-lightness'] = palette.isDark ? '18' : '78';
+          break;
+        case 'bb-smoke-ring':
+          attributes['ring-colors'] = palette.vibrant.join(',');
+          break;
+      }
     }
     return attributes;
   }
