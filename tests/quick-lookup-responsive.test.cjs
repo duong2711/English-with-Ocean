@@ -74,12 +74,13 @@ test('Main header navigation preserves breakpoint geometry while Nameplates over
   assert.doesNotMatch(baseCss, /\.header-tabs\s*\{[^}]*min-height:\s*40px;/);
   const desktopNavRule = shopCss.match(/@media\(min-width:1025px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{([^}]*)\}/);
   assert.ok(desktopNavRule, 'Nameplate overlay rule should only apply where nav shares the desktop header row');
-  assert.match(desktopNavRule[1], /background:var\(--surface\)!important;/);
+  assert.match(desktopNavRule[1], /background:transparent!important;/);
+  assert.match(desktopNavRule[1], /background-color:transparent!important;/);
   assert.doesNotMatch(desktopNavRule[1], /position|top|left|right|bottom|height|padding|margin\s*:/,
     'Nameplate CSS must not change navigation position or geometry');
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown\s*\{[^}]*z-index:3!important;/);
-  assert.ok(indexHtml.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1&nameplate-overlay3'));
+  assert.ok(indexHtml.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1&nameplate-transparent4'));
   assert.ok(indexHtml.includes('main-tabs-layout-restore1'));
 });
 
