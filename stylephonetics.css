@@ -4335,7 +4335,7 @@ h3.news-editable:focus,
 /* Mobile-first: định nghĩa xếp trên, bảng ô chữ xếp dưới, luôn căn giữa và co vừa màn hình
    (< 768px) để học viên thấy trọn vẹn 20x9 ô mà không cần cuộn ngang. Từ 1024px (laptop) trở
    lên chuyển sang 1 hàng: định nghĩa bên trái, bảng ô chữ bên phải. */
-.kid-ws-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:960px;margin:0 auto;}
+.kid-ws-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:100%;margin:0 auto;box-sizing:border-box;}
 .kid-ws-clues{margin:0;padding:0;list-style:none;font-size:14px;line-height:1.7;width:100%;max-width:640px;}
 .kid-ws-clues li{position:relative;padding:8px 12px 8px 34px;margin-bottom:6px;background:var(--surface-2,#f8f9ff);border:1.5px solid var(--border,#e2e8f8);border-radius:10px;transition:background .2s ease,border-color .2s ease,color .2s ease;}
 .kid-ws-clues li::before{content:"?";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-weight:700;width:18px;height:18px;line-height:18px;border-radius:50%;background:var(--accent,#6d5bff);color:#fff;font-size:11px;text-align:center;}
@@ -4356,7 +4356,9 @@ h3.news-editable:focus,
     border-radius:999px;
     padding:6px 16px;
     animation:kidWsHintShake 1.6s ease-in-out infinite;
-    white-space:nowrap;
+    max-width:100%;
+    white-space:normal;
+    text-align:center;
 }
 @keyframes kidWsHintShake{
     0%,20%,100%{transform:translateX(0);}
@@ -4367,6 +4369,8 @@ h3.news-editable:focus,
 .kid-ws-grid-scroll{
     width:100%;
     max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
     overflow:auto;
     -webkit-overflow-scrolling:touch;
     /* [SỬA LỖI] KHÔNG dùng display:flex ở đây: khi nội dung bên trong tràn ra ngoài,
@@ -4424,11 +4428,12 @@ h3.news-editable:focus,
     .kid-ws-table{ --ws-cell:42px; }
 }
 @media (min-width:1024px){
-    .kid-ws-wrap{flex-direction:row;align-items:flex-start;justify-content:center;gap:32px;max-width:1180px;}
-    .kid-ws-clues{order:1;flex:0 0 260px;max-width:260px;}
-    .kid-ws-grid-col{order:2;flex:1 1 auto;max-width:900px;}
+    /* Keep the two-column layout inside the vocabulary tab instead of letting
+       the fixed-width word-search board stretch the page beyond its parent. */
+    .kid-ws-wrap{flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:clamp(12px,2vw,24px);width:100%;max-width:100%;box-sizing:border-box;}
+    .kid-ws-clues{order:1;flex:0 1 260px;min-width:0;max-width:260px;}
+    .kid-ws-grid-col{order:2;flex:1 1 0;min-width:0;width:auto;max-width:none;}
     .kid-ws-table{ --ws-cell:44px; }
-    .kid-ws-scroll-hint{display:none;} /* Màn hình lớn thường đã đủ chỗ, không cần nhắc kéo nữa */
 }
 
 /* ===== Cho bé — Câu chuyện: điền từ khóa (thay cho bản dịch cả đoạn) ===== */
