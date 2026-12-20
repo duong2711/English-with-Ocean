@@ -19,16 +19,20 @@ test('site health CI runs the live R2 CORS and byte-range browser smoke after in
   assert.match(workflow, /r2test\.lddenglish\.page\/Fresh%20off%20boat%20ep%201%20s1\.mp4/);
 });
 
-test('production smoke covers HEAD, byte Range, If-Range preflight and both allowed site origins', () => {
+test('production smoke covers HEAD, byte Range, If-Range request, explicit preflight and both allowed site origins', () => {
   assert.ok(smoke.includes("'https://lddenglish.page'"));
   assert.ok(smoke.includes("'https://www.lddenglish.page'"));
   assert.ok(smoke.includes("runRequest('HEAD')"));
   assert.ok(smoke.includes("{ Range: 'bytes=0-1' }"));
   assert.ok(smoke.includes("'If-Range': ifRangeHeader"));
-  assert.ok(smoke.includes("item.method === 'OPTIONS'"));
-  assert.ok(smoke.includes("'access-control-allow-origin'"));
-  assert.ok(smoke.includes("'access-control-allow-headers'"));
+  assert.ok(smoke.includes("async function readPreflight(origin)"));
+  assert.ok(smoke.includes("method: 'OPTIONS'"));
+  assert.ok(smoke.includes("'Access-Control-Request-Method': 'GET'"));
+  assert.ok(smoke.includes("'Access-Control-Request-Headers': 'if-range'"));
+  assert.ok(smoke.includes("ifRangeNet.requestHeaders['if-range']"));
+  assert.ok(smoke.includes("listContains(preflight.headers, 'access-control-allow-headers', 'If-Range')"));
   assert.ok(smoke.includes("result.range.status, 206"));
   assert.ok(smoke.includes("result.ifRange.status, 206"));
+  assert.doesNotMatch(smoke, /item\.method === 'OPTIONS'/);
 });
 
