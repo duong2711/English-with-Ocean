@@ -1,17 +1,21 @@
 /* LDD live day/night background — shared crop on both study cards. */
 #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active {
   position: relative !important;
-  isolation: isolate;
+  isolation: isolate !important;
   overflow: hidden !important;
+  background: var(--ldd-live-sky-background,linear-gradient(180deg,#07152e 0%,#14294a 40%,#283e63 72%,#53627c 100%)) !important;
+  background-color: #14294a !important;
+  color: #fff !important;
 }
-/* Keep the original theme visible until a complete canvas frame is painted. */
-#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active:not(.ldd-live-sky-painted) > .ldd-live-sky-scene {
-  visibility: hidden !important;
-}
-#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-painted::before,
-#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-painted::after {
+/* A theme's old sun/mountain pseudo-art must not cover the live sky layer. */
+#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::before,
+#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion).ldd-live-sky-active::after {
   content: none !important;
   display: none !important;
+}
+/* The scene itself always has a CSS sky, even while the canvas is blank. */
+#tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) .ldd-live-sky-scene {
+  background: var(--ldd-live-sky-background,linear-gradient(180deg,#07152e 0%,#14294a 40%,#283e63 72%,#53627c 100%));
 }
 #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) .ldd-live-sky-scene {
   position: absolute;
@@ -205,15 +209,23 @@
   #tab-trang-chu .ldd-live-sky-scene { transition: none !important; }
 }
 
-/* Only replace the existing hero fill after a complete sky frame is ready.
-   These selectors outrank the home theme, web skins and background-skin host. */
-:is(body[data-ldd-web-skin], body[data-ldd-preserved-study-skin]) #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
-body.ldd-ui-v2 #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
-body.ldd-blue-app-theme-active #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
-body.ldd-background-skin-host #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
-body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted,
-body[data-ldd-preserved-background-skin] #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-painted {
-  background: transparent !important;
-  background-image: none !important;
+/* Keep sky gradients and foreground text above all account theme layers. */
+:is(body[data-ldd-web-skin], body[data-ldd-preserved-study-skin]) #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active,
+body.ldd-ui-v2 #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active,
+body.ldd-blue-app-theme-active #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active,
+body.ldd-background-skin-host #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active,
+body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active,
+body[data-ldd-preserved-background-skin] #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active {
+  background: var(--ldd-live-sky-background,linear-gradient(180deg,#07152e 0%,#14294a 40%,#283e63 72%,#53627c 100%)) !important;
+  background-color: #14294a !important;
+  color: #fff !important;
 }
+:is(body[data-ldd-web-skin], body[data-ldd-preserved-study-skin]) #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active :is(.ldd-study-next-copy,small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count),
+body.ldd-ui-v2 #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active :is(.ldd-study-next-copy,small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count),
+body.ldd-blue-app-theme-active #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active :is(.ldd-study-next-copy,small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count),
+body.ldd-background-skin-host #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active :is(.ldd-study-next-copy,small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count),
+body[data-ldd-preserved-background-skin] #tab-trang-chu :is(.ldd-study-next, .ldd-study-next-with-companion).ldd-live-sky-active :is(.ldd-study-next-copy,small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count) {
+  color: #fff !important;
+}
+
 
