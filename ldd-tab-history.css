@@ -16,6 +16,13 @@
     box-shadow: var(--shadow-xs);
 }
 
+/* Keep the wrapper opaque in every responsive header layout.
+   The ID selector also wins over generic header-child resets. */
+#site-header > #ldd-tab-history-nav {
+    background-color: var(--surface-2, var(--surface, #f8f9ff)) !important;
+    background-image: none !important;
+}
+
 .ldd-tab-history-nav.is-visible {
     display: flex;
 }
