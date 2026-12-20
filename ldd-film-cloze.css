@@ -1687,6 +1687,7 @@
   color:var(--text,#29425e);font:inherit;font-size:11.5px;font-weight:750;
   white-space:nowrap;cursor:pointer;
 }
+#tab-giai-tri .ldd-film-caption-focus-toggle[hidden]{display:none!important}
 #tab-giai-tri .ldd-film-caption-focus-toggle:hover{
   border-color:var(--accent,#0c8a78);background:var(--surface-2,#eaf3f8);
 }
