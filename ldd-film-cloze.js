@@ -4533,6 +4533,27 @@
         delete clean.translation_focus;
         return clean;
       });
+
+      // Fresh Off the Boat scripts have an uploaded Whisper source reference.
+      // Reject a save if any cue boundary is not present in that source (with
+      // the known end-padding tolerance); never trim overlaps or invent times.
+      if (options.redialogue && /fresh\s+off\s+the\s+boat/i.test(item.title || '')) {
+        const { data: sourceReference, error: sourceReferenceError } = await client
+          .from('movie_lesson_source_cues')
+          .select('source_cues')
+          .eq('lesson_id', Number(item.id))
+          .maybeSingle();
+        if (sourceReferenceError)
+          throw Error('Không kiểm tra được timestamp Whisper gốc: ' + sourceReferenceError.message);
+        if (sourceReference?.source_cues) {
+          const sourceCheck = filmNormalize.checkSourceBoundaries(working, sourceReference.source_cues);
+          if (!sourceCheck.ok) {
+            throw Error('Script còn ' + sourceCheck.invalidStarts.length + ' mốc bắt đầu và ' +
+              sourceCheck.invalidEnds.length + ' mốc kết thúc không thuộc ranh giới Whisper gốc. ' +
+              'Đã huỷ lưu để không phát hành đoạn bị tự tách hoặc timestamp tự tạo.');
+          }
+        }
+      }
       const timing = filmTiming?.check(working);
       if (!timing?.ok) throw Error((timing?.errors || ['Timestamp không hợp lệ.']).join(' '));
       let converted = await ensureClozeAndViFocus(working, note, { lenient: true });

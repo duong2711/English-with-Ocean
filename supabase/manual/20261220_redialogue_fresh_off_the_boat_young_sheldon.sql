@@ -4,7 +4,8 @@
 --
 -- Việc script làm (không dùng AI):
 --   1. Sao lưu script cũ vào bảng movie_lessons_backup_20261220.
---   2. KHÔNG sửa timestamp: giữ nguyên mốc thời gian gốc (khi gộp chỉ lấy mốc đầu–cuối của các câu gốc).
+--   2. KHÔNG sửa timestamp: khi gộp chỉ lấy start nhỏ nhất và end lớn nhất từ các cue đang gộp.
+--      Không tách cue, không nội suy theo số từ, không sửa overlap và không tự thêm/bớt 700ms đệm.
 --   3. Thay mọi xuống dòng bằng "/- " (đổi người nói) trong câu thoại + bản dịch.
 --   4. Gộp đoạn ngắn để mỗi đoạn có >= 2 câu HOẶC >= 15 từ (đoạn dài giữ nguyên, không chia).
 --   5. Giữ ô trống {từ} + nghĩa Việt in đậm (translation_focus) khi còn hợp lệ.
@@ -207,7 +208,7 @@ begin
 end $$;
 
 -- Main: returns {"segments": [...], "short": n, "too_long": n, "no_blank": n}
-create or replace function public.ldd_rd_rebalance(segs jsonb, p_repair boolean default false) returns jsonb
+create or replace function public.ldd_rd_rebalance(segs jsonb) returns jsonb
 language plpgsql immutable as $$
 declare
   n int := jsonb_array_length(segs);
@@ -228,24 +229,13 @@ declare
   out jsonb := '[]'::jsonb;
   p jsonb;
   short_n int := 0; long_n int := 0; blank_n int := 0;
-  pe numeric; cs numeric; ce numeric; ps numeric;
   fcount int; bc int; okfocus boolean; ph text;
   starts_ int[] := '{}';
   ends_ int[] := '{}';
 begin
-  -- 0) repair overlaps (timing only)
+  -- 0) Copy source cue objects as-is. Do not repair, clip, or normalise overlap.
   for i in 0 .. n - 1 loop
     cues := cues || (segs -> i);
-  end loop;
-  for i in 2 .. (case when p_repair then n else 1 end) loop
-    pe := (cues[i - 1] ->> 'end')::numeric; cs := (cues[i] ->> 'start')::numeric; ce := (cues[i] ->> 'end')::numeric;
-    ps := (cues[i - 1] ->> 'start')::numeric;
-    if cs >= pe - 0.15 then continue; end if;
-    if cs >= ps + 0.3 then
-      cues[i - 1] := cues[i - 1] || jsonb_build_object('end', cs);
-    else
-      cues[i] := cues[i] || jsonb_build_object('start', pe, 'end', greatest(ce, pe + 0.5));
-    end if;
   end loop;
   -- 1) collapse line breaks
   for i in 1 .. n loop
@@ -397,6 +387,8 @@ end $$;
 
 -- Dọn hàm tạm
 drop function if exists public.ldd_rd_rebalance(jsonb, boolean, boolean);
+drop function if exists public.ldd_rd_rebalance(jsonb, boolean);
+drop function if exists public.ldd_rd_rebalance(jsonb);
 drop function if exists public.ldd_rd_merge(jsonb, jsonb, boolean);
 drop function if exists public.ldd_rd_focus(jsonb);
 drop function if exists public.ldd_rd_collapse(text, text);
