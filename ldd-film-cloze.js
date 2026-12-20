@@ -4524,6 +4524,7 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     };
+    const repairedSegments = segs => filmNormalize.repairOverlaps(segs).segments;
     const runNormalize = async (items, options = {}) => {
       if (!filmNormalize) {
         notice.textContent = 'Thiếu mô-đun chuẩn hoá. Hãy tải lại trang (Ctrl+F5).';
@@ -4551,7 +4552,29 @@
           }
           loaded.push(data);
         }
-        if (!loaded.length) throw Error('Không có phim nào xử lý được. ' + skipped.join('; '));
+        // Films that are already finished are not touched and never sent to the AI:
+        // same cues after re-balancing, no overlaps, every cue has a valid blank + bold phrase.
+        const finished = [];
+        if (options.redialogue) {
+          for (let i = loaded.length - 1; i >= 0; i--) {
+            const segs = loaded[i].segments;
+            const plan = filmNormalize.rebalance(repairedSegments(segs));
+            const same = plan.collapsed === 0 && plan.segments.length === segs.length &&
+              !Number.isFinite(plan.firstChange) && filmNormalize.repairOverlaps(segs).fixed === 0;
+            const complete = segs.every(cue => {
+              const count = blanksIn(cue?.text).length;
+              const focus = Array.isArray(cue?.translation_focus) ? cue.translation_focus : [];
+              return count > 0 && focus.length === count && alignedVietnameseFocusSpans(cue) !== null;
+            });
+            if (same && complete) { finished.unshift(loaded[i]); loaded.splice(i, 1); }
+          }
+        }
+        if (!loaded.length) {
+          const doneLines = finished.map(m => '✓ ' + (m.title || m.id) + ': đã xong từ trước, bỏ qua (không gọi AI)');
+          notice.style.whiteSpace = 'pre-wrap';
+          notice.textContent = 'Tất cả phim đã xong, không cần xử lý thêm.\n' + doneLines.concat(skipped.map(l => '– Bỏ qua ' + l)).join('\n');
+          return;
+        }
         downloadBackup(loaded.map(m => ({ id: m.id, title: m.title, video_url: m.video_url, segments: m.segments })));
         const lines = [];
         let index = 0;
@@ -4584,6 +4607,7 @@
             lines.push('✗ ' + (data.title || data.id) + ': ' + (error.message || 'Lỗi') + ' (không thay đổi gì)');
           }
         }
+        finished.forEach(m => lines.push('✓ ' + (m.title || m.id) + ': đã xong từ trước, bỏ qua (không gọi AI)'));
         skipped.forEach(line => lines.push('– Bỏ qua ' + line));
         notice.textContent = 'Xong. File sao lưu script cũ đã được tải về máy.\n' + lines.join('\n');
         notice.style.whiteSpace = 'pre-wrap';
