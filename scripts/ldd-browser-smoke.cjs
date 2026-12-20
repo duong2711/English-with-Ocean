@@ -17,7 +17,13 @@ const OUTPUT_DIR = path.resolve(
 );
 
 const VIEWPORTS = [
+  { name: 'mobile-320', width: 320, height: 740 },
   { name: 'mobile-360', width: 360, height: 800 },
+  { name: 'mobile-390', width: 390, height: 844 },
+  { name: 'mobile-414', width: 414, height: 896 },
+  { name: 'mobile-600', width: 600, height: 900 },
+  { name: 'mobile-670', width: 670, height: 900 },
+  { name: 'compact-desktop-671', width: 671, height: 900 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'tablet-899', width: 899, height: 1024 },
   { name: 'tablet-900', width: 900, height: 1024 },
@@ -25,6 +31,117 @@ const VIEWPORTS = [
   { name: 'tablet-1199', width: 1199, height: 900 },
   { name: 'desktop-1440', width: 1440, height: 900 }
 ];
+
+
+async function measureStudyStreakLayout(page, viewportWidth) {
+  return page.evaluate((width) => {
+    let home = document.getElementById('tab-trang-chu');
+    let createdHome = false;
+    if (!home) {
+      home = document.createElement('div');
+      home.id = 'tab-trang-chu';
+      document.body.appendChild(home);
+      createdHome = true;
+    }
+    const oldDisplay = home.style.getPropertyValue('display');
+    const oldDisplayPriority = home.style.getPropertyPriority('display');
+    const oldVisibility = home.style.getPropertyValue('visibility');
+    const oldVisibilityPriority = home.style.getPropertyPriority('visibility');
+    home.style.setProperty('display', 'block', 'important');
+    home.style.setProperty('visibility', 'visible', 'important');
+
+    const containerWidth = Math.max(240, Math.min(width - 32, 1100));
+    const host = document.createElement('div');
+    host.className = 'ldd-today-shell';
+    host.style.cssText = [
+      'position:fixed',
+      'left:0',
+      'top:0',
+      'z-index:-1',
+      'visibility:hidden',
+      'pointer-events:none',
+      'box-sizing:border-box',
+      'padding:0',
+      'margin:0',
+      'width:' + containerWidth + 'px',
+      'max-width:' + containerWidth + 'px',
+      'container-name:ldd-today',
+      'container-type:inline-size'
+    ].join(';');
+
+    const week = document.createElement('section');
+    week.className = 'ldd-study-week';
+    const layout = document.createElement('div');
+    layout.className = 'ldd-study-week-layout';
+    const activity = document.createElement('div');
+    activity.className = 'ldd-study-week-activity';
+    const days = document.createElement('div');
+    days.className = 'ldd-study-days';
+    for (let i = 0; i < 7; i++) {
+      const cell = document.createElement('span');
+      cell.innerHTML = '<b aria-hidden="true">✓</b><small>' + ['T2','T3','T4','T5','T6','T7','Nay'][i] + '</small>';
+      days.appendChild(cell);
+    }
+    const hint = document.createElement('p');
+    hint.className = 'ldd-study-streak-hint';
+    hint.textContent = 'Hoàn thành ít nhất một hoạt động mỗi ngày.';
+    activity.append(days, hint);
+
+    const head = document.createElement('div');
+    head.className = 'ldd-study-streak-head';
+    const value = document.createElement('span');
+    value.className = 'ldd-study-streak-value';
+    const number = document.createElement('strong');
+    number.className = 'ldd-study-streak-number';
+    number.textContent = '9999';
+    const flame = document.createElement('span');
+    flame.className = 'ldd-study-streak-flame';
+    flame.setAttribute('aria-hidden', 'true');
+    flame.style.transform = 'scale(1.15)';
+    flame.innerHTML = '<svg viewBox="0 0 120 144"><path d="M60 138 C30 120 18 80 60 8 C96 60 104 116 60 138Z" fill="#f46b27"/></svg>';
+    value.append(number, flame);
+    const label = document.createElement('span');
+    label.className = 'ldd-study-streak-label';
+    label.textContent = 'day streak!';
+    head.append(value,label);
+    layout.append(activity,head);
+    week.append(layout);
+    host.append(week);
+    home.append(host);
+
+    const rect = element => {
+      const r = element.getBoundingClientRect();
+      return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height };
+    };
+    const h = rect(head), v = rect(value), n = rect(number), f = rect(flame), l = rect(label);
+    const overlapX = Math.min(n.right,f.right) - Math.max(n.left,f.left);
+    const overlapY = Math.min(n.bottom,f.bottom) - Math.max(n.top,f.top);
+    const intersects = overlapX > 0.5 && overlapY > 0.5;
+    const result = {
+      containerWidth,
+      headWidth: Math.round(h.width * 100) / 100,
+      valueWidth: Math.round(v.width * 100) / 100,
+      numberRight: Math.round(n.right * 100) / 100,
+      flameLeft: Math.round(f.left * 100) / 100,
+      numberFlameGap: Math.round((f.left - n.right) * 100) / 100,
+      numberFlameOverlap: intersects,
+      verticalCenterDelta: Math.round(Math.abs((n.top+n.height/2)-(f.top+f.height/2)) * 100) / 100,
+      valueInsideHead: v.left >= h.left - 1 && v.right <= h.right + 1,
+      captionBelowValue: l.top >= v.bottom - 1,
+      captionOverlapsValue: Math.min(l.bottom,v.bottom) > Math.max(l.top,v.top) + .5,
+      numberHeight: Math.round(n.height * 100) / 100,
+      flameHeight: Math.round(f.height * 100) / 100
+    };
+
+    host.remove();
+    if (oldDisplay) home.style.setProperty('display',oldDisplay,oldDisplayPriority);
+    else home.style.removeProperty('display');
+    if (oldVisibility) home.style.setProperty('visibility',oldVisibility,oldVisibilityPriority);
+    else home.style.removeProperty('visibility');
+    if (createdHome) home.remove();
+    return result;
+  }, viewportWidth);
+}
 
 function summarizeList(values, max = 8) {
   return values.slice(0, max).map(value => String(value));
@@ -224,6 +341,7 @@ async function main() {
           }
         }
 
+        const studyStreakLayout = await measureStudyStreakLayout(page, viewport.width);
         metrics = await page.evaluate(() => {
           const root = document.documentElement;
           const header = document.getElementById('site-header');
@@ -309,6 +427,7 @@ async function main() {
           };
         });
 
+        metrics.studyStreakLayout = studyStreakLayout;
         if (metrics && mobileOverlayChecks) metrics.mobileOverlayChecks = mobileOverlayChecks;
         brokenImages.push(...metrics.localBrokenImages);
       } catch (error) {
@@ -353,6 +472,20 @@ async function main() {
           JSON.stringify(metrics.navigationPillAlignment));
       }
       if (metrics && !metrics.loginFormPresent) failures.push(viewport.name + ': expected login form is missing from the public page.');
+      if (metrics && metrics.studyStreakLayout) {
+        const streak = metrics.studyStreakLayout;
+        if (streak.numberFlameOverlap || streak.numberFlameGap < 2) {
+          failures.push(viewport.name + ': streak count overlaps the flame or has insufficient gap — ' + JSON.stringify(streak));
+        }
+        if (streak.verticalCenterDelta > 10) {
+          failures.push(viewport.name + ': streak count and flame are vertically misaligned — ' + JSON.stringify(streak));
+        }
+        if (!streak.valueInsideHead || !streak.captionBelowValue || streak.captionOverlapsValue) {
+          failures.push(viewport.name + ': streak count/flame/caption do not fit their layout — ' + JSON.stringify(streak));
+        }
+      } else {
+        failures.push(viewport.name + ': streak responsive geometry probe did not run.');
+      }
       if (metrics && metrics.horizontalOverflow > 8) {
         failures.push(viewport.name + ': horizontal page overflow is ' +
           metrics.horizontalOverflow + 'px. Offenders: ' + JSON.stringify(metrics.overflowElements));
@@ -391,6 +524,7 @@ async function main() {
     viewports: results.map(result => ({
       name: result.viewport.name,
       horizontalOverflow: result.metrics?.horizontalOverflow ?? null,
+      streakLayout: result.metrics?.studyStreakLayout ?? null,
       pageErrors: result.pageErrors.length,
       failedAssets: result.failedAssets.length,
       brokenImages: result.metrics?.localBrokenImages.length ?? 0,
