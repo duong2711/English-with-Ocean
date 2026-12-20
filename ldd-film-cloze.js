@@ -4524,7 +4524,6 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     };
-    const repairedSegments = segs => filmNormalize.repairOverlaps(segs).segments;
     const runNormalize = async (items, options = {}) => {
       if (!filmNormalize) {
         notice.textContent = 'Thiếu mô-đun chuẩn hoá. Hãy tải lại trang (Ctrl+F5).';
@@ -4558,9 +4557,9 @@
         if (options.redialogue) {
           for (let i = loaded.length - 1; i >= 0; i--) {
             const segs = loaded[i].segments;
-            const plan = filmNormalize.rebalance(repairedSegments(segs));
+            const plan = filmNormalize.rebalance(segs);
             const same = plan.collapsed === 0 && plan.segments.length === segs.length &&
-              !Number.isFinite(plan.firstChange) && filmNormalize.repairOverlaps(segs).fixed === 0;
+              !Number.isFinite(plan.firstChange);
             const complete = segs.every(cue => {
               const count = blanksIn(cue?.text).length;
               const focus = Array.isArray(cue?.translation_focus) ? cue.translation_focus : [];
