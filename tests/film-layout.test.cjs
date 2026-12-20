@@ -442,8 +442,8 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261220-shared-cue-actions-autoscroll1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-shared-cue-actions-autoscroll1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261220-cue-actions-all-blanks1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-cue-actions-all-blanks1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=/);
 });
 
@@ -493,9 +493,22 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.equal(exercise.split("const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');").length - 1, 1);
   assert.ok(exercise.includes('fields.push(...inputs)'));
   assert.ok(exercise.includes('actionRow.append(actionTarget, check, hint)'));
-  assert.ok(exercise.includes('const targets = fields.filter(field =>'));
   assert.ok(exercise.includes("check.addEventListener('click', () => void checkFilledFields())"));
-  assert.ok(exercise.includes('p_hint: askHint'));
+  assert.ok(exercise.includes('const hintAllPendingFields = async () => {'));
+  assert.ok(exercise.includes("hint.addEventListener('click', () => void hintAllPendingFields())"));
+  const checkStart = exercise.indexOf('const checkFilledFields = async () => {');
+  const hintStart = exercise.indexOf('const hintAllPendingFields = async () => {');
+  const actionListeners = exercise.indexOf('fields.forEach(field => {', hintStart);
+  assert.ok(checkStart >= 0 && hintStart > checkStart && actionListeners > hintStart);
+  const checkBatch = exercise.slice(checkStart, hintStart);
+  const hintBatch = exercise.slice(hintStart, actionListeners);
+  assert.match(checkBatch, /const pending = fields.filter\(field =>[\s\S]*?const targets = pending.filter\(field =>/);
+  assert.match(checkBatch, /const missing = pending.length - targets.length/);
+  assert.match(checkBatch, /for \(const field of targets\)[\s\S]*?await submitField\(field, false\)/);
+  assert.match(hintBatch, /const targets = fields.filter\(field =>[\s\S]*?for \(const field of targets\)/);
+  assert.match(hintBatch, /await submitField\(field, true\)/);
+  assert.match(hintBatch, /batchHintBusy = true/);
+  assert.match(exercise, /p_hint: askHint/);
   assert.ok(exercise.includes("if (data && ['hint_new', 'hint_known'].includes(data.status)) {"));
   assert.ok(exercise.includes("const hintedWord = String(data.word || '').trim();"));
   assert.ok(exercise.includes('hintReveals.set(field.key, hintedWord);'));
