@@ -292,7 +292,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /const previousIndex = idx - 1;/);
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(number, playControls\);/);
-  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback \}\);/);
+  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback, syncActionRow \}\);/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
@@ -489,8 +489,8 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.ok(exercise.includes("return answer?.answer_word || (answer ? blanksIn(cue.text)[blankIndex - 1] : '') ||"));
   assert.ok(exercise.includes("hintReveals.get(key) || '_____';"));
   assert.ok(exercise.includes("const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');"));
-  assert.equal((exercise.match(/button\\('Kiểm tra', 'ldd-film-check ldd-film-caption-check'\\)/g) || []).length, 1);
-  assert.equal((exercise.match(/button\\('Gợi ý', 'ldd-film-hint ldd-film-caption-hint'\\)/g) || []).length, 1);
+  assert.equal(exercise.split("const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');").length - 1, 1);
+  assert.equal(exercise.split("const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');").length - 1, 1);
   assert.ok(exercise.includes('fields.push(...inputs)'));
   assert.ok(exercise.includes('actionRow.append(actionTarget, check, hint)'));
   assert.ok(exercise.includes('const targets = fields.filter(field =>'));
@@ -551,7 +551,7 @@ test('hint fills a blank without gating the next dialogue', () => {
   assert.match(hintBranch, /field\.input\.value = hintedWord;/);
   assert.match(hintBranch, /field\.input\.readOnly = true;/);
   assert.match(hintBranch, /field\.input\.classList\.add\('hint-revealed'\);/);
-  assert.match(hintBranch, /check\.hidden = true;\s*hint\.hidden = true;/);
+  assert.match(hintBranch, /hintReveals\.set\(field\.key, hintedWord\);[\s\S]*?selectedField = null;/);
   assert.match(hintBranch, /Đáp án gợi ý đã được điền vào ô/);
   assert.match(exercise, /const next = button\('Câu sau →'/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
@@ -568,7 +568,7 @@ test('saved correct cloze answers retain their keyword while hint-only answers r
   assert.match(exercise, /input\.value = savedAnswer\s*\? savedCorrectWord\s*:\s*hinted\.has\(key\) \? ''/);
   assert.match(exercise, /input\.classList\.toggle\('done', !!savedAnswer\)/);
   assert.match(exercise, /input\.disabled = !!savedAnswer;/);
-  assert.match(exercise, /check\.hidden = true;\s*hint\.hidden = true;/);
+  assert.match(exercise, /check\.hidden = hint\.hidden = !visible;/);
   assert.match(exercise, /field\.input\.value = correctWord;\s*field\.input\.disabled = true;\s*field\.input\.classList\.add\('done'\);/);
   assert.match(exercise, /const alreadyCorrect = answers\.has\(key\);/);
   assert.match(exercise, /input\.disabled = seekingForPlayback \|\| alreadyCorrect;/);
@@ -1022,7 +1022,7 @@ test('teachers can save per-video translation visibility without a playback answ
   assert.match(exercise, /translation\.hidden = !viText \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /fullscreenVietnamese\.hidden = !vietnamese \|\| !showVietnameseTranslation;/);
   assert.match(exercise, /input\.disabled = seekingForPlayback/);
-  assert.match(exercise, /hint\.disabled = seekingForPlayback \|\| alreadyCorrect/);
+  assert.match(exercise, /check\.disabled = hint\.disabled =/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(js, /show_translation: showVietnamese\.checked/);
   assert.match(js, /\.select\('segments,draft_segments,show_translation'\)/);
