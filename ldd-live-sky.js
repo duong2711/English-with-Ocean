@@ -153,10 +153,15 @@
         };
     }
 
-    function getMoonPhase(date) {
+    function getMoonPhase(dateOrTimestamp) {
         const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14);
         const synodicMonth = 29.530588853 * DAY_MS;
-        return ((date.getTime() - knownNewMoon) / synodicMonth % 1 + 1) % 1;
+        // drawSky uses numeric Date.now() timestamps; accept those as well as Date objects.
+        const timestamp = dateOrTimestamp instanceof Date
+            ? dateOrTimestamp.getTime()
+            : new Date(dateOrTimestamp == null ? Date.now() : dateOrTimestamp).getTime();
+        if (!Number.isFinite(timestamp)) return 0;
+        return ((timestamp - knownNewMoon) / synodicMonth % 1 + 1) % 1;
     }
 
     const PALETTES = {
