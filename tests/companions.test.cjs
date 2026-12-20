@@ -30,3 +30,18 @@ test('every companion reuses the owl class vocabulary so progress and friend eff
   const friend = read('ldd-owl-friend.js');
   for (const action of ['tail', 'ears', 'puff', 'leap', 'howl']) assert.match(friend, new RegExp(action + ': function'));
 });
+
+
+test('daily task card uses its inline progress message instead of a floating owl speech bubble', () => {
+  const friend = read('ldd-owl-friend.js');
+  const start = friend.indexOf('function say(owl, text)');
+  const end = friend.indexOf('\n    function move(', start);
+  assert.ok(start >= 0 && end > start, 'speech bubble function is present');
+  const say = friend.slice(start, end);
+  assert.match(say, /owl\.closest\('\.ldd-study-next-with-companion'\)/);
+  assert.match(say, /hideBubble\(\);\s*return;/);
+  const today = read('ldd-ui-today.js');
+  assert.match(today, /className = 'ldd-study-next ldd-study-next-with-companion'/);
+  assert.match(today, /class="ldd-companion-message"/);
+  assert.match(read('index.html'), /ldd-owl-friend\.js\?v=20261221-task-card-no-bubble1/);
+});
