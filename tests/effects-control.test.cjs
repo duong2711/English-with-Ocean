@@ -122,7 +122,7 @@ test('Web Skin is removed globally while the study card keeps the original theme
     assert.ok(webSkins.includes('data-ldd-preserved-study-skin="' + skin + '"'));
   }
   assert.ok(webSkins.includes(':is(body[data-ldd-web-skin],body[data-ldd-preserved-study-skin]) #tab-trang-chu .ldd-study-next'));
-  assert.ok(css.split('\\n').filter(line => /ldd-study-next|ldd-study-companion/.test(line))
+  assert.ok(css.split(String.fromCharCode(10)).filter(line => /ldd-study-next|ldd-study-companion/.test(line))
     .every(line => line.includes(':not(')));
   assert.ok(!css.includes('.main-tab-content.*display:none'));
 });
