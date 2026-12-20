@@ -534,19 +534,6 @@
                 '</div>' +
                 '<div class="ldd-study-streak-head">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
-                    '<span class="ldd-study-streak-flame" aria-hidden="true">' +
-                        '<svg viewBox="0 0 64 76" focusable="false">' +
-                            '<defs>' +
-                                '<linearGradient id="ldd-streak-fire-outer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56d"/><stop offset=".48" stop-color="#ff8738"/><stop offset="1" stop-color="#e84935"/></linearGradient>' +
-                                '<linearGradient id="ldd-streak-fire-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe18b"/><stop offset="1" stop-color="#ff9b35"/></linearGradient>' +
-                                '<linearGradient id="ldd-streak-fire-core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8cf"/><stop offset="1" stop-color="#ffd35d"/></linearGradient>' +
-                            '</defs>' +
-                            '<path class="ldd-streak-fire-outer" d="M32 73C18 73 7 63 7 49c0-13 8-23 18-37-1 14 4 22 8 27 6-9 8-19 5-32 13 15 19 29 19 43 0 13-10 23-25 23Z" fill="url(#ldd-streak-fire-outer)"/>' +
-                            '<path class="ldd-streak-fire-mid" d="M32 69c-10 0-18-7-18-17 0-9 7-17 13-27 0 9 4 15 8 19 5-8 6-13 4-22 8 10 12 19 12 29 0 10-8 18-19 18Z" fill="url(#ldd-streak-fire-mid)"/>' +
-                            '<path class="ldd-streak-fire-core" d="M32 65c-6 0-10-5-10-10 0-7 7-12 10-20 2 7 9 11 9 20 0 6-4 10-9 10Z" fill="url(#ldd-streak-fire-core)"/>' +
-                            '<g class="ldd-streak-fire-sparks" fill="#ffd48a"><circle cx="10" cy="27" r="2"/><circle cx="52" cy="18" r="1.8"/><circle cx="55" cy="37" r="1.4"/></g>' +
-                        '</svg>' +
-                    '</span>' +
                     '<span class="ldd-study-streak-label">day streak!</span>' +
                 '</div>' +
             '</div>';
