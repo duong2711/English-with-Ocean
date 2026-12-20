@@ -392,6 +392,29 @@
         let conjOpenedFromCategories = false;
         let openingConjFromCategories = false;
         if (!panel || !grid || !trigger || !back) return;
+
+        // The THCS heading can receive global flex styles, so mirror the panel's
+        // visibility on the heading itself instead of relying only on inheritance.
+        const syncPanelHeaderVisibility = function () {
+            const panelHeader = panel.querySelector(':scope > .grammar-panel-header');
+            if (!panelHeader) return;
+
+            const isHidden = panel.hidden ||
+                panel.style.display === 'none' ||
+                window.getComputedStyle(panel).display === 'none';
+            panelHeader.hidden = isHidden;
+            panelHeader.setAttribute('aria-hidden', isHidden ? 'true' : 'false');
+        };
+        syncPanelHeaderVisibility();
+
+        if (panel.dataset.lddPanelHeaderVisibilityObserver !== '1') {
+            panel.dataset.lddPanelHeaderVisibilityObserver = '1';
+            new MutationObserver(syncPanelHeaderVisibility).observe(panel, {
+                attributes: true,
+                attributeFilter: ['style', 'class', 'hidden']
+            });
+        }
+
         const title = panel.querySelector('h3');
         if (title) title.textContent = 'Tiểu học / THCS / THPT';
         const area = document.createElement('div');
