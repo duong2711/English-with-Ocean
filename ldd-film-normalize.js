@@ -323,8 +323,100 @@
     };
   }
 
+
+  // Original Whisper cue-boundary guard. It validates every published cue
+  // against the uploaded source windows, allowing the known 700 ms end pad.
+  // It does not require non-overlapping cues and never rewrites timestamps.
+  const SOURCE_BOUNDARY_DEFAULTS = {
+    startLeadSeconds: 0.75,
+    startLateSeconds: 0.10,
+    endToleranceSeconds: 0.75
+  };
+
+  function sourceBoundaryMatch(value, sourceCues, field, options) {
+    const time = Number(value);
+    if (!Number.isFinite(time)) return false;
+    return sourceCues.some(source => {
+      const boundary = Number(source?.[field]);
+      if (!Number.isFinite(boundary)) return false;
+      const delta = time - boundary;
+      if (field === 'start') {
+        return delta >= -options.startLeadSeconds - 1e-6 &&
+          delta <= options.startLateSeconds + 1e-6;
+      }
+      return Math.abs(delta) <= options.endToleranceSeconds + 1e-6;
+    });
+  }
+
+  function checkSourceBoundaries(segments, sourceCues, options = {}) {
+    const opt = { ...SOURCE_BOUNDARY_DEFAULTS, ...options };
+    const list = Array.isArray(segments) ? segments : [];
+    const source = Array.isArray(sourceCues) ? sourceCues : [];
+    if (!source.length) return {
+      ok: false, checked: list.length, invalidStarts: [], invalidEnds: [],
+      error: 'Không có cue timestamp gốc để đối chiếu.'
+    };
+    const invalidStarts = [], invalidEnds = [];
+    list.forEach((cue, index) => {
+      if (!sourceBoundaryMatch(cue?.start, source, 'start', opt))
+        invalidStarts.push({ index, value: cue?.start });
+      if (!sourceBoundaryMatch(cue?.end, source, 'end', opt))
+        invalidEnds.push({ index, value: cue?.end });
+    });
+    return {
+      ok: invalidStarts.length === 0 && invalidEnds.length === 0,
+      checked: list.length, invalidStarts, invalidEnds
+    };
+  }
+
+  // Repair an already-split script by merging consecutive cues until every
+  // remaining start/end belongs to an original source cue boundary. Existing
+  // end padding and overlaps are retained verbatim; no timestamp is generated.
+  function reconcileSourceBoundaries(segments, sourceCues, options = {}) {
+    const opt = { ...SOURCE_BOUNDARY_DEFAULTS, ...options };
+    const list = Array.isArray(segments) ? segments : [];
+    const source = Array.isArray(sourceCues) ? sourceCues : [];
+    if (!list.length || !source.length) {
+      const check = checkSourceBoundaries(list, source, opt);
+      return { segments: list.map(cue => ({ ...cue })), groups: [], merges: [],
+        before: list.length, after: list.length, check };
+    }
+    const items = list.map(cue => collapseCue(cue));
+    const groups = [];
+    let from = 0;
+    for (let i = 1; i < items.length; i++) {
+      const previous = items[i - 1].cue;
+      const next = items[i].cue;
+      const isOriginalBoundary =
+        sourceBoundaryMatch(previous?.end, source, 'end', opt) &&
+        sourceBoundaryMatch(next?.start, source, 'start', opt);
+      if (isOriginalBoundary) {
+        groups.push([from, i]);
+        from = i;
+      }
+    }
+    if (items.length) groups.push([from, items.length]);
+    const merged = [], mergedGroups = [];
+    for (const [a, b] of groups) {
+      let cue = items[a].cue;
+      const indexes = [a];
+      for (let i = a + 1; i < b; i++) {
+        cue = joinPair(cue, items[i].cue, items[i].dash);
+        indexes.push(i);
+      }
+      merged.push(cue);
+      if (indexes.length > 1) mergedGroups.push(indexes);
+    }
+    const check = checkSourceBoundaries(merged, source, opt);
+    return {
+      segments: merged, groups, merges: mergedGroups,
+      before: list.length, after: merged.length, check
+    };
+  }
+
   return {
     DEFAULTS, REDIALOGUE, plan, analyze, countWords, blankCount, sentencesOf,
-    unitsOf, sentenceCount, satisfies, collapseCue, collapseLines, rebalance
+    unitsOf, sentenceCount, satisfies, collapseCue, collapseLines, rebalance,
+    SOURCE_BOUNDARY_DEFAULTS, checkSourceBoundaries, reconcileSourceBoundaries
   };
 });

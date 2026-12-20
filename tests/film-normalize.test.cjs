@@ -153,3 +153,39 @@ test('teacher editor wires the redialogue button for Fresh Off the Boat + Young 
   assert.match(src, /cue\?\.start !== working\[index\]\?\.start/);
   assert.match(src, /young\\s\*sheldon/i);
 });
+
+
+test('source-boundary reconciliation merges invented splits and preserves 700ms padding plus intentional overlap', () => {
+  const source = [
+    { start: 0, end: 2, text: 'Original cue one.' },
+    { start: 2, end: 3, text: 'Original cue two.' }
+  ];
+  const current = [
+    cue(0, 1, 'Hello {there}.', 'Xin chào.', ['Xin chào']),
+    cue(1, 2.7, 'How are you {today}?', 'Hôm nay thế nào?', ['Hôm nay']),
+    cue(2, 3.7, 'Welcome {back}.', 'Chào mừng trở lại.', ['Trở lại'])
+  ];
+  assert.equal(N.checkSourceBoundaries(current, source).ok, false);
+  const plan = N.reconcileSourceBoundaries(current, source);
+  assert.equal(plan.segments.length, 2);
+  assert.deepEqual(plan.segments.map(c => [c.start, c.end]), [[0, 2.7], [2, 3.7]]);
+  assert.equal(plan.segments[0].text, 'Hello {there}. How are you {today}?');
+  assert.deepEqual(plan.segments[0].translation_focus, ['Xin chào', 'Hôm nay']);
+  assert.equal(plan.check.ok, true);
+  assert.ok(plan.segments[1].start < plan.segments[0].end);
+});
+
+test('source-boundary checker rejects an inner split but never edits cue timestamps', () => {
+  const source = [{ start: 4, end: 9, text: 'One original timestamp window.' }];
+  const split = [cue(4, 6, 'First half.'), cue(6, 9.7, 'Second half.')];
+  const result = N.checkSourceBoundaries(split, source);
+  assert.equal(result.ok, false);
+  assert.deepEqual(split.map(c => [c.start, c.end]), [[4, 6], [6, 9.7]]);
+});
+
+test('Fresh Off the Boat publishing guard validates against the stored Whisper source cues', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'ldd-film-cloze.js'), 'utf8');
+  assert.match(src, /from\('movie_lesson_source_cues'\)/);
+  assert.match(src, /filmNormalize\.checkSourceBoundaries\(working, sourceReference\.source_cues\)/);
+  assert.match(src, /Đã huỷ lưu để không phát hành đoạn bị tự tách hoặc timestamp tự tạo/);
+});
