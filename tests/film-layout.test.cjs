@@ -497,11 +497,11 @@ test('using a hint pauses the film, reveals the answer in-session, and keeps the
   assert.ok(exercise.includes('const hintAllPendingFields = async () => {'));
   assert.ok(exercise.includes("hint.addEventListener('click', () => void hintAllPendingFields())"));
   const checkStart = exercise.indexOf('const checkFilledFields = async () => {');
-  const hintStart = exercise.indexOf('const hintAllPendingFields = async () => {');
-  const actionListeners = exercise.indexOf('fields.forEach(field => {', hintStart);
-  assert.ok(checkStart >= 0 && hintStart > checkStart && actionListeners > hintStart);
-  const checkBatch = exercise.slice(checkStart, hintStart);
-  const hintBatch = exercise.slice(hintStart, actionListeners);
+  const hintBatchStart = exercise.indexOf('const hintAllPendingFields = async () => {');
+  const actionListeners = exercise.indexOf('fields.forEach(field => {', hintBatchStart);
+  assert.ok(checkStart >= 0 && hintBatchStart > checkStart && actionListeners > hintBatchStart);
+  const checkBatch = exercise.slice(checkStart, hintBatchStart);
+  const hintBatch = exercise.slice(hintBatchStart, actionListeners);
   assert.match(checkBatch, /const pending = fields.filter\(field =>[\s\S]*?const targets = pending.filter\(field =>/);
   assert.match(checkBatch, /const missing = pending.length - targets.length/);
   assert.match(checkBatch, /for \(const field of targets\)[\s\S]*?await submitField\(field, false\)/);
