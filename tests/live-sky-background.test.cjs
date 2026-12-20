@@ -153,3 +153,11 @@ test('canvas uses alpha transparency so the CSS sky fallback remains visible bef
   assert.match(source, /canvas\.getContext\('2d'\)/);
   assert.doesNotMatch(source, /getContext\('2d',\s*\{\s*alpha:\s*false/);
 });
+
+
+test('theme pseudo-art cannot cover the live sky or task foreground', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.css'), 'utf8');
+  assert.match(css, /body\.ldd-blue-app-theme-active #tab-trang-chu :is\(\.ldd-study-next,\.ldd-study-next-with-companion\)\.ldd-live-sky-active::after/);
+  assert.match(css, /body\[data-ldd-web-skin\] #tab-trang-chu :is\(\.ldd-study-next,\.ldd-study-next-with-companion\)\.ldd-live-sky-active::before/);
+  assert.match(css, /z-index: 2 !important/);
+});
