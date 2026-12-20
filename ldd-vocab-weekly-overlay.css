@@ -1,0 +1,20 @@
+/* Weekly vocabulary test — global top layer.
+   This overlay is a direct child of body, so it is not trapped by a tab,
+   card or transformed content stacking context. Keep it above fixed header,
+   navigation, footer and ordinary dialogs while preserving its inline
+   display:none / display:flex open-close behavior. */
+html body #vocab-weekly-test-overlay.vocab-weekly-overlay {
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483647!important;
+  isolation:isolate!important;
+  box-sizing:border-box!important;
+}
+
+html body #vocab-weekly-test-overlay.vocab-weekly-overlay > .vocab-weekly-modal {
+  position:relative!important;
+  z-index:1!important;
+  max-height:min(88vh,calc(100dvh - 32px))!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+}
