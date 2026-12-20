@@ -432,13 +432,39 @@
         canvas.height = CANVAS_HEIGHT;
         canvas.className = 'ldd-live-sky-canvas';
         host.appendChild(canvas);
-        const context = canvas.getContext('2d', { alpha: false });
+        const context = canvas.getContext('2d');
         return { host: host, canvas: canvas, context: context, layoutSignature: '' };
     }
 
+    function applyFallbackPalette(record, now) {
+        const palette = getCurrentPalette(now, getSolarSnapshot(now));
+        const signature = [palette.top, palette.upper, palette.lower, palette.horizon].join('|');
+        if (record.fallbackPaletteSignature === signature) return;
+        record.fallbackPaletteSignature = signature;
+
+        const background = 'linear-gradient(180deg,' +
+            palette.top + ' 0%,' +
+            palette.upper + ' 40%,' +
+            palette.lower + ' 72%,' +
+            palette.horizon + ' 100%)';
+
+        // Keep a real sky surface behind the canvas. This is deliberately
+        // independent of canvas drawing so a GPU/context issue cannot turn
+        // the card white or hide its white foreground text.
+        if (record.host && record.host.style) {
+            record.host.style.background = background;
+        }
+        if (record.card && record.card.style && record.card.style.setProperty) {
+            record.card.style.setProperty('--ldd-live-sky-background', background);
+            record.card.style.setProperty('--ldd-live-sky-text', '#ffffff');
+        }
+    }
+
     function paintSkyRecord(record, now) {
+        const timestamp = Number.isFinite(now) ? now : Date.now();
+        applyFallbackPalette(record, timestamp);
         updateRecordLayout(record, record.config || crop);
-        drawSky(record.context, now || Date.now());
+        drawSky(record.context, timestamp);
         if (record.card) record.card.classList.add('ldd-live-sky-painted');
         record.paintErrorLogged = false;
     }
