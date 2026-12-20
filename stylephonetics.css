@@ -186,6 +186,7 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     top: calc(var(--banner-h) + var(--header-h));
     left: 0; right: 0;
     height: var(--tabbar-h);
+    min-height: 40px;
     background: var(--surface);
     border-bottom: 2px solid var(--border);
     box-shadow: 0 2px 8px rgba(30,42,69,0.06);
