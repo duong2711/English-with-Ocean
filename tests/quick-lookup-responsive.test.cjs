@@ -80,6 +80,10 @@ test('Tab history navigation keeps a solid themed surface at every viewport size
     homePhoneticsJs,
     /ensureStyle\('ldd-tab-history-style', 'ldd-tab-history\.css\?v=20261220-solid-history-nav1'\)/
   );
+  assert.match(
+    upgradeJs,
+    /ldd-ui-home-phonetics\\.js\\?v=20261220-streak-fire-lucian3&history-nav=20261220-solid-history-nav1/
+  );
 });
 
 test('All skins use the tablet two-row navigation from 768px through 1024px', () => {
