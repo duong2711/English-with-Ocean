@@ -32,7 +32,7 @@ test('recommended videos are below the lesson and form 3/2/1 grid by width', () 
 
 test('every film uses the same player and independent transcript layout', () => {
   const selectionStart = js.indexOf('const select = lesson => {');
-  const selection = js.slice(selectionStart, js.indexOf('      const openSelectedLesson = async', selectionStart));
+  const selection = js.slice(selectionStart, js.indexOf('const playlistGroups = new Map();', selectionStart));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.match(selection, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
   assert.doesNotMatch(selection, /openLesson\(/);
