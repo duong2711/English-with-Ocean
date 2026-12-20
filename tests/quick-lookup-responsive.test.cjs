@@ -8,9 +8,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const lookupCss = fs.readFileSync(path.join(root, 'ldd-quick-lookup.css'), 'utf8');
 const baseCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
-const historyCss = fs.readFileSync(path.join(root, 'ldd-tab-history.css'), 'utf8');
-const homePhoneticsJs = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
 const blueCss = fs.readFileSync(path.join(root, 'ldd-home-blue-preview.css'), 'utf8');
+const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const upgradeJs = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const quickLookupJs = fs.readFileSync(path.join(root, 'ldd-quick-lookup.js'), 'utf8');
@@ -71,17 +70,18 @@ test('Vocabulary hero uses the same full icon-free card layout as pronunciation 
   assert.match(vocabCss, /@media \(max-width: 760px\)[\s\S]*?\.ldd-vocab-hero\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
 });
 
-test('Tab history navigation keeps solid, theme-aware surfaces at every viewport size', () => {
-  assert.match(baseCss, /#site-header > #ldd-tab-history-nav\s*\{[\s\S]*?background:\s*var\(--surface-2,[\s\S]*?color-mix\(in srgb,[\s\S]*?\)\s*!important;/);
-  assert.match(baseCss, /#site-header > #ldd-tab-history-nav \.ldd-tab-history-btn\s*\{[\s\S]*?background:\s*var\(--surface,[\s\S]*?background-image:\s*none !important;/);
-  assert.match(baseCss, /#site-header > #ldd-tab-history-nav \.ldd-tab-history-btn:disabled\s*\{[\s\S]*?opacity:\s*\.72 !important;/);
+test('Main header navigation stays opaque and cannot collapse at desktop widths', () => {
+  assert.match(baseCss, /\.header-tabs\s*\{[^}]*min-height:\s*40px;/);
   assert.match(
-    historyCss,
-    /#site-header > #ldd-tab-history-nav\s*\{[\s\S]*?background-color:\s*var\(--surface-2,\s*var\(--surface,\s*#f8f9ff\)\)\s*!important;[\s\S]*?background-image:\s*none\s*!important;/
+    shopCss,
+    /@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{[^}]*background:var\(--surface\)!important;[^}]*background-color:var\(--surface\)!important;/
   );
-  assert.match(homePhoneticsJs, /ldd-tab-history\.css\?v=20261220-solid-history-nav2/);
-  assert.ok(upgradeJs.includes('ldd-ui-home-phonetics.js?v=20261220-streak-fire-lucian3&history-nav=20261220-solid-history-nav2'));
-  assert.ok(indexHtml.includes('stylephonetics.css?v=20261220-kid-ws-fit-tab1&history-nav=20261220-opaque2'));
+  assert.doesNotMatch(
+    shopCss,
+    /@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{[^}]*background:transparent!important;/
+  );
+  assert.ok(indexHtml.includes('ldd-shop.css?v=20261220-header-tabs-nav-solid1'));
+  assert.ok(indexHtml.includes('main-tabs-height=20261220-v1'));
 });
 
 test('All skins use the tablet two-row navigation from 768px through 1024px', () => {
