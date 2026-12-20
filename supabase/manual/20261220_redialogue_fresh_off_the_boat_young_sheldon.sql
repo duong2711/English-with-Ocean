@@ -172,190 +172,10 @@ begin
     'dash', coalesce((el -> 0 ->> 'd')::boolean, false));
 end $$;
 
--- Contiguous partition of weights into k groups minimising the largest group.
--- Returns the k+1 cut positions [0, c1, ..., n].
-create or replace function public.ldd_rd_partition(w int[], k int) returns int[]
-language plpgsql immutable as $$
-declare
-  n int := coalesce(array_length(w, 1), 0);
-  pre int[] := array[0];
-  best numeric[];
-  cut int[];
-  g int; i int; j int;
-  cost numeric;
-  w1 int := n + 1;
-  res int[] := '{}';
-begin
-  for i in 1 .. n loop pre := pre || (pre[i] + w[i]); end loop;
-  best := array_fill(1e12::numeric, array[(k + 1) * w1]);
-  cut := array_fill(0, array[(k + 1) * w1]);
-  best[0 * w1 + 0 + 1] := 0;
-  for g in 1 .. k loop
-    for i in g .. n loop
-      for j in g - 1 .. i - 1 loop
-        cost := greatest(best[(g - 1) * w1 + j + 1], pre[i + 1] - pre[j + 1]);
-        if cost < best[g * w1 + i + 1] then
-          best[g * w1 + i + 1] := cost;
-          cut[g * w1 + i + 1] := j;
-        end if;
-      end loop;
-    end loop;
-  end loop;
-  i := n;
-  res := array[n];
-  for g in reverse k .. 1 loop
-    j := cut[g * w1 + i + 1];
-    res := j || res;
-    i := j;
-  end loop;
-  return res;
-end $$;
-
 create or replace function public.ldd_rd_focus(c jsonb) returns jsonb
 language sql immutable as $$
   select case when jsonb_typeof(c -> 'translation_focus') = 'array' then c -> 'translation_focus' else '[]'::jsonb end;
 $$;
-
--- Align English and Vietnamese sentence units (Gale-Church style, by length) when
--- they were cut differently. Returns beads [{ea,eb,va,vb}] or null.
-create or replace function public.ldd_rd_align(en jsonb, vu jsonb) returns jsonb
-language plpgsql immutable as $$
-declare
-  n int := jsonb_array_length(en);
-  m int := jsonb_array_length(vu);
-  le numeric[] := array[0]; lv numeric[] := array[0];
-  i int; j int; di int; dj int; a numeric; b numeric; r numeric; c numeric; pen numeric; w1 int := m + 1;
-  cost numeric[]; bk int[];
-  beads jsonb := '[]'::jsonb;
-  inf constant numeric := 1e15;
-begin
-  if n < 2 or m < 2 then return null; end if;
-  for i in 0 .. n - 1 loop le := le || (le[i + 1] + length(en -> i ->> 't')); end loop;
-  for j in 0 .. m - 1 loop lv := lv || (lv[j + 1] + length(vu -> j ->> 't')); end loop;
-  r := lv[m + 1] / greatest(le[n + 1], 1);
-  cost := array_fill(inf, array[(n + 1) * w1]);
-  bk := array_fill(0, array[(n + 1) * w1]);
-  cost[1] := 0;
-  for i in 0 .. n loop
-    for j in 0 .. m loop
-      continue when cost[i * w1 + j + 1] >= inf;
-      for di in 1 .. 3 loop
-        for dj in 1 .. 3 loop
-          continue when i + di > n or j + dj > m;
-          continue when di > 1 and dj > 1 and not (di = 2 and dj = 2);
-          pen := case when di = 1 and dj = 1 then 0
-                      when di + dj = 3 then 3
-                      when di = 2 and dj = 2 then 5
-                      else 6 end;
-          a := le[i + di + 1] - le[i + 1];
-          b := lv[j + dj + 1] - lv[j + 1];
-          c := cost[i * w1 + j + 1] + pen + power(b - r * a, 2) / (a + 10);
-          if c < cost[(i + di) * w1 + j + dj + 1] then
-            cost[(i + di) * w1 + j + dj + 1] := c;
-            bk[(i + di) * w1 + j + dj + 1] := di * 10 + dj;
-          end if;
-        end loop;
-      end loop;
-    end loop;
-  end loop;
-  if cost[n * w1 + m + 1] >= inf then return null; end if;
-  i := n; j := m;
-  while i > 0 or j > 0 loop
-    di := bk[i * w1 + j + 1] / 10; dj := bk[i * w1 + j + 1] % 10;
-    beads := jsonb_build_array(jsonb_build_object('ea', i - di, 'eb', i, 'va', j - dj, 'vb', j)) || beads;
-    i := i - di; j := j - dj;
-  end loop;
-  return beads;
-end $$;
-
--- Split one over-long cue at sentence/speaker boundaries. Returns jsonb array of pieces or null.
-create or replace function public.ldd_rd_split_cue(c jsonb) returns jsonb
-language plpgsql immutable as $$
-declare
-  txt text := coalesce(c ->> 'text', '');
-  vi text := coalesce(c ->> 'translation_vi', '');
-  words int := public.ldd_rd_words(txt);
-  s numeric := (c ->> 'start')::numeric;
-  e numeric := (c ->> 'end')::numeric;
-  secs numeric := e - s;
-  en jsonb; vu jsonb; en2 jsonb; vu2 jsonb; beads jsonb; bd jsonb;
-  counts int[] := '{}';
-  i int; k int; wanted int; total int := 0; before int := 0;
-  cuts int[]; ok boolean;
-  focus jsonb := public.ldd_rd_focus(c);
-  used int := 0;
-  pieces jsonb := '[]'::jsonb;
-  piece jsonb;
-  pw int; pt text; bc int; g int; ps numeric; pe numeric;
-begin
-  if not (words > 30 or secs > 13) then return null; end if;
-  en := public.ldd_rd_units(txt);
-  vu := public.ldd_rd_units(vi);
-  if jsonb_array_length(en) < 2 or jsonb_array_length(vu) <> jsonb_array_length(en) then
-    en2 := public.ldd_rd_speaker_units(txt);
-    vu2 := public.ldd_rd_speaker_units(vi);
-    if jsonb_array_length(en2) >= 2 and jsonb_array_length(vu2) = jsonb_array_length(en2) then
-      en := en2; vu := vu2;
-    else
-      beads := public.ldd_rd_align(en, vu);
-      if beads is null or jsonb_array_length(beads) < 2 then return null; end if;
-      en2 := '[]'::jsonb; vu2 := '[]'::jsonb;
-      for bd in select x from jsonb_array_elements(beads) x loop
-        en2 := en2 || jsonb_build_array(jsonb_build_object(
-          't', public.ldd_rd_join_units(en, (bd ->> 'ea')::int, (bd ->> 'eb')::int),
-          'm', (en -> (bd ->> 'ea')::int ->> 'm')::boolean));
-        vu2 := vu2 || jsonb_build_array(jsonb_build_object(
-          't', public.ldd_rd_join_units(vu, (bd ->> 'va')::int, (bd ->> 'vb')::int),
-          'm', (en -> (bd ->> 'ea')::int ->> 'm')::boolean));
-      end loop;
-      en := en2; vu := vu2;
-    end if;
-  end if;
-  if jsonb_array_length(en) < 2 or jsonb_array_length(vu) <> jsonb_array_length(en) then return null; end if;
-  for i in 0 .. jsonb_array_length(en) - 1 loop
-    counts := counts || public.ldd_rd_words(en -> i ->> 't');
-    if counts[i + 1] = 0 then return null; end if;
-    total := total + counts[i + 1];
-  end loop;
-  wanted := greatest(2, ceil(words / 20.0)::int, ceil(secs / 8.0)::int);
-  cuts := null;
-  for k in reverse least(jsonb_array_length(en), wanted) .. 2 loop
-    cuts := public.ldd_rd_partition(counts, k);
-    ok := true;
-    for g in 1 .. k loop
-      pw := 0;
-      for i in cuts[g] + 1 .. cuts[g + 1] loop pw := pw + counts[i]; end loop;
-      if not (pw >= 15 or (cuts[g + 1] - cuts[g]) >= 2) then ok := false; end if;
-    end loop;
-    exit when ok;
-    cuts := null;
-  end loop;
-  if cuts is null then return null; end if;
-  k := array_length(cuts, 1) - 1;
-  for g in 1 .. k loop
-    pt := public.ldd_rd_join_units(en, cuts[g], cuts[g + 1]);
-    pw := 0;
-    for i in cuts[g] + 1 .. cuts[g + 1] loop pw := pw + counts[i]; end loop;
-    piece := c || jsonb_build_object('text', pt, 'translation_vi', public.ldd_rd_join_units(vu, cuts[g], cuts[g + 1]));
-    ps := case when g = 1 then s else round(s + (e - s) * before / total, 3) end;
-    before := before + pw;
-    pe := case when g = k then e else round(s + (e - s) * before / total, 3) end;
-    piece := piece || jsonb_build_object('start', ps, 'end', pe);
-    bc := public.ldd_rd_blanks(pt);
-    if bc > 0 then
-      piece := piece || jsonb_build_object('translation_focus',
-        (select coalesce(jsonb_agg(x), '[]'::jsonb) from (
-          select x from jsonb_array_elements(focus) with ordinality t(x, o)
-          where o > used and o <= used + bc order by o) q));
-      used := used + bc;
-    else
-      piece := piece - 'translation_focus';
-    end if;
-    pieces := pieces || jsonb_build_array(piece);
-  end loop;
-  if public.ldd_rd_blanks(txt) > 0 and used <> jsonb_array_length(focus) then return null; end if;
-  return pieces;
-end $$;
 
 -- Merge two cues (b follows a). dashb = b starts a new speaker.
 create or replace function public.ldd_rd_merge(a jsonb, b jsonb, dashb boolean) returns jsonb
@@ -387,7 +207,7 @@ begin
 end $$;
 
 -- Main: returns {"segments": [...], "short": n, "too_long": n, "no_blank": n}
-create or replace function public.ldd_rd_rebalance(segs jsonb, p_repair boolean default false, p_split boolean default false) returns jsonb
+create or replace function public.ldd_rd_rebalance(segs jsonb, p_repair boolean default false) returns jsonb
 language plpgsql immutable as $$
 declare
   n int := jsonb_array_length(segs);
@@ -406,7 +226,6 @@ declare
   merged jsonb[] := '{}';
   cur jsonb;
   out jsonb := '[]'::jsonb;
-  pieces jsonb;
   p jsonb;
   short_n int := 0; long_n int := 0; blank_n int := 0;
   pe numeric; cs numeric; ce numeric; ps numeric;
@@ -488,10 +307,8 @@ begin
     for k in starts_[g] + 1 .. ends_[g] loop
       cur := public.ldd_rd_merge(cur, cues[k], dash[k]);
     end loop;
-    -- 3) split over-long cues at sentence boundaries
-    pieces := case when p_split then public.ldd_rd_split_cue(cur) else null end;
-    if pieces is null then out := out || jsonb_build_array(cur);
-    else out := out || pieces; end if;
+    -- 3) Never split cues or invent timestamps; preserve the complete merged cue.
+    out := out || jsonb_build_array(cur);
   end loop;
   -- 4) keep blanks only when every blank still has a bold Vietnamese phrase that exists in the translation
   n := jsonb_array_length(out);
@@ -581,10 +398,7 @@ end $$;
 -- Dọn hàm tạm
 drop function if exists public.ldd_rd_rebalance(jsonb, boolean, boolean);
 drop function if exists public.ldd_rd_merge(jsonb, jsonb, boolean);
-drop function if exists public.ldd_rd_split_cue(jsonb);
-drop function if exists public.ldd_rd_align(jsonb, jsonb);
 drop function if exists public.ldd_rd_focus(jsonb);
-drop function if exists public.ldd_rd_partition(int[], int);
 drop function if exists public.ldd_rd_collapse(text, text);
 drop function if exists public.ldd_rd_join_lines(jsonb, boolean[]);
 drop function if exists public.ldd_rd_bounds(jsonb);
