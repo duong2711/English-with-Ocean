@@ -888,3 +888,9 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-input {
 body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
     flex: 0 0 auto;
 }
+
+
+/* Keep the THCS panel heading hidden whenever its parent panel is hidden. */
+#thcs-panel > .grammar-panel-header[hidden] {
+    display: none !important;
+}
