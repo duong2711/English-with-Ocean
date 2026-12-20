@@ -10213,3 +10213,21 @@ html body #account-menu.account-menu {
     color: var(--text-muted, #64748b) !important;
     cursor: not-allowed !important;
 }
+
+
+/* Ô chữ cho bé: danh sách gợi ý rộng bằng khung bảng tìm từ. */
+#kid-crossword-clues {
+    width:100%;
+    max-width:100%;
+    box-sizing:border-box;
+}
+
+@media (min-width:1024px) {
+    /* Hai cột gợi ý và bảng chia đều chiều rộng khả dụng. */
+    #kid-crossword-clues {
+        flex:1 1 0;
+        width:auto;
+        min-width:0;
+        max-width:none;
+    }
+}
