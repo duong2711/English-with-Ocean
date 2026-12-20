@@ -98,6 +98,27 @@ test('study card background and crop assets are wired into the page shell', () =
   const css = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.css'), 'utf8');
   assert.match(html, /id="ldd-live-sky-style"[^>]+ldd-live-sky\.css/);
   assert.match(html, /id="ldd-live-sky-script"[^>]+ldd-live-sky\.js/);
+  assert.match(css, /\.ldd-live-sky-painted/);
+  assert.match(css, /\.ldd-live-sky-active:not\(\.ldd-live-sky-painted\)[^}]*visibility: hidden !important/s);
   assert.match(css, /background: transparent !important/);
   assert.match(css, /\.ldd-live-sky-crop-open/);
+});
+
+
+test('first live sky frame is not blocked by the Supabase crop settings request', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
+  const init = source.match(/function initialize\(\) \{([\s\S]*?)\n    \}\n\n    function startLoop/);
+  assert.ok(init, 'initialize function is available');
+  assert.ok(init[1].indexOf('startLoop();') >= 0, 'animation starts');
+  assert.ok(init[1].indexOf('loadCropSettings().then') > init[1].indexOf('startLoop();'),
+    'Supabase crop configuration loads only after the animation starts');
+  assert.doesNotMatch(init[1], /await\s+loadCropSettings/);
+  assert.match(source, /safelyPaintSkyRecord\(record, Date\.now\(\)\)/,
+    'each new card paints before its old background is replaced');
+});
+
+test('live sky uses a landscape canvas suited to the wide study task card', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
+  assert.match(source, /CANVAS_WIDTH = 2200/);
+  assert.match(source, /CANVAS_HEIGHT = 1000/);
 });
