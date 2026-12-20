@@ -8676,7 +8676,7 @@
     <script id="ldd-student-grade-script" src="ldd-student-grade.js?v=20261124-zalo-teacher-1" defer></script>
     <script src="ldd-ui-upgrade.js?v=20261220-school-tile-context2&film-progress=20261220-v1&headings=20261218-v1&surface=20261218-v1&hero=20261218-v6&news-sources=20261219-v3&game-footer-gutter=20261219-v2&solo-abandon=20261219-v1&game-panel-width=20261220-v2&game-setup-ui=20261220-v3&loto-shell=20261220-v1&loto-shell2=20261220-v1&ent-game-shell=20261220-v1&race-shell=20261220-v2&game-open-chrome=20261220-v1&cloud-back=20261220-v2&game-shell-match=20261220-v2&game-chrome-hide=20261220-v3&race-inner-shell=20261220-v1&game-parent-view=20261220-v1&game-prep-hide=20261220-v1&game-bgskin=20261220-v2&effects-pref=20261220-v1&streak-fire=20261220-study-week-restore1&vocab-hero=20261220-v1&kid-flash-search=20261220-v1&live-sky=20261221-crop-fix2" defer></script>
     <!-- Nạp trực tiếp live sky để đảm bảo nền và công cụ crop không phụ thuộc loader động. -->
-    <link id="ldd-live-sky-style" rel="stylesheet" href="ldd-live-sky.css?v=20261221-crop-fix2">
+
     <script id="ldd-live-sky-script" src="ldd-live-sky.js?v=20261221-crop-fix4" defer></script>
     <script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8" defer></script>
     <script id="ldd-companions-script" src="ldd-companions.js?v=20261219-companion-local-preview1" defer></script>
@@ -8708,5 +8708,7 @@
     <link rel="stylesheet" href="ldd-effects-control.css?v=20261220-account-effects4">
     <link rel="stylesheet" href="ldd-vocab-weekly-overlay.css?v=20261220-topmost-layer1">
     <script src="ldd-lucian-menu.js?v=20261218-pill-offset-parent1" defer></script>
-</body>
+    <!-- Keep the live-sky stylesheet last so account skins cannot paint over the canvas. -->
+    <link id="ldd-live-sky-style" rel="stylesheet" href="ldd-live-sky.css?v=20261221-crop-fix3">
+    </body>
 </html>
