@@ -13,6 +13,7 @@ const mascotCss = fs.readFileSync(path.join(root, 'ldd-mascot-oci.css'), 'utf8')
 const profile = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const identitySync = fs.readFileSync(path.join(root, 'ldd-leaderboard-identity-sync.js'), 'utf8');
 const homeLoader = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
+const flameLoader = fs.readFileSync(path.join(root, 'ldd-streak-flame-loader.js'), 'utf8');
 const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
@@ -133,8 +134,8 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261220-streak-fire-elements2/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-elements2/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
 });
 
@@ -169,10 +170,10 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261215-today-shell-responsive1/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261220-streak-fire-elements2/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261215-leaderboard-list1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261220-streak-fire-elements2/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-elements2/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
@@ -180,6 +181,23 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
 });
 
 
+
+test('Study streak stylesheet updates the static link and keeps the original animated flame asset', () => {
+  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-streak-fire-elements2">'));
+  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-elements2')"));
+  assert.ok(homeLoader.includes("if (link.getAttribute('href') !== href) link.setAttribute('href', href);"));
+  assert.ok(homeLoader.includes("ldd-streak-flame-loader.js?v=20261204-transparent-flame1"));
+  assert.ok(flameLoader.includes("part-01.bin") && flameLoader.includes("part-02.bin") && flameLoader.includes("part-03.bin"));
+  for (const part of ['part-01.bin', 'part-02.bin', 'part-03.bin']) {
+    assert.ok(fs.existsSync(path.join(root, 'assets', 'streak-flame', part)), 'missing streak flame part: ' + part);
+  }
+  assert.ok(todayCss.includes('#tab-trang-chu .ldd-study-streak-number::after'));
+  assert.ok(todayCss.includes('background-image:var(--ldd-streak-flame-url, none)!important;'));
+  assert.ok(todayCss.includes('body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b'));
+  assert.ok(todayCss.includes('body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after'));
+  assert.ok(today.includes("cell.className = (day.active ? 'has-activity ' : '') + (index === 6 ? 'is-today' : '');"));
+  assert.equal(today.includes('ldd-study-streak-flame'), false);
+});
 
 test('Home discovery mobile cards use the current two-child DOM structure without vertical title wrapping', () => {
   assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-card,[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 34px !important/);
@@ -353,8 +371,8 @@ test('Today shell stays full-width and vertically stacked from tablet through mo
   assert.match(homeUiCss, /@media \(max-width:760px\)[\s\S]*?\.ldd-home-side:not\(\.ldd-today-shell\)\s*\{\s*display:grid;[\s\S]*?grid-template-columns:\s*repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(homeUiCss, /@media \(max-width:440px\)[\s\S]*?\.ldd-home-side:not\(\.ldd-today-shell\)\s*\{\s*grid-template-columns:\s*1fr;/);
   assert.match(todayCss, /#tab-trang-chu \.ldd-home-side\.ldd-today-shell,\s*body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-side\.ldd-today-shell\s*\{[\s\S]*?display:\s*flex\s*!important;[\s\S]*?flex-direction:\s*column\s*!important;[\s\S]*?grid-template-columns:\s*none\s*!important;/);
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261215-today-shell-responsive1/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261220-streak-fire-elements2/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.css\?v=20261215-today-shell-responsive1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261215-leaderboard-list1/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-elements2/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
 });
