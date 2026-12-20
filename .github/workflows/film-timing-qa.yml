@@ -10,6 +10,7 @@ on:
       - 'tests/film-dialogue-lines.test.cjs'
       - 'ldd-film-timing.js'
       - 'tests/film-timing.test.cjs'
+      - 'tests/film-normalize.test.cjs'
       - '.github/workflows/film-timing-qa.yml'
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - 'tests/film-layout.test.cjs'
       - 'ldd-film-timing.js'
       - 'tests/film-timing.test.cjs'
+      - 'tests/film-normalize.test.cjs'
       - '.github/workflows/film-timing-qa.yml'
 permissions:
   contents: read
@@ -32,4 +34,4 @@ jobs:
           node --check ldd-film-timing.js
           node --check ldd-film-cloze.js
       - name: Run film timing and responsive layout regression tests
-        run: node --test tests/film-timing.test.cjs tests/film-layout.test.cjs tests/film-dialogue-lines.test.cjs tests/fast-progress.test.cjs
+        run: node --test tests/film-timing.test.cjs tests/film-normalize.test.cjs tests/film-layout.test.cjs tests/film-dialogue-lines.test.cjs tests/fast-progress.test.cjs
