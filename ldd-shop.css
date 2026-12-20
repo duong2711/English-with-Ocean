@@ -2085,7 +2085,8 @@ body.ldd-background-skin-host {
   height:100%;
 }
 body.ldd-background-skin-host #tab-trang-chu .ldd-study-next,
-body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next {
+body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next,
+body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next {
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
@@ -2094,16 +2095,19 @@ body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next 
   color:#fff!important;
   box-shadow:0 12px 30px rgba(5,12,30,.24),inset 0 1px 0 rgba(255,255,255,.10)!important;
 }
-body.ldd-background-skin-host #tab-trang-chu .ldd-study-next > * {
+body.ldd-background-skin-host #tab-trang-chu .ldd-study-next > *,
+body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next > * {
   position:relative;
   z-index:1;
 }
 body.ldd-background-skin-host #tab-trang-chu .ldd-study-next :is(small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count),
-body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next :is(small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count) {
+body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next :is(small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count),
+body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next :is(small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count) {
   color:#fff!important;
 }
 body.ldd-background-skin-host #tab-trang-chu .ldd-study-next button,
-body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next button {
+body.ldd-background-skin-host[data-ldd-web-skin] #tab-trang-chu .ldd-study-next button,
+body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next button {
   background:rgba(255,255,255,.94)!important;
   border:1px solid rgba(255,255,255,.7)!important;
   color:#14243c!important;
