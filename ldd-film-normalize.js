@@ -271,8 +271,8 @@
   //    minSentences sentences OR minWords words and none is much longer than maxWords;
   // 3) cues that are still too long are split at sentence / speaker boundaries.
   const REDIALOGUE = {
-    minWords: 15, minSentences: 2, maxWords: 30, maxSeconds: 13, maxGapSeconds: 3,
-    maxGroup: 8, targetWords: 20, splitWords: 30, splitSeconds: 13, targetSeconds: 8
+    minWords: 15, minSentences: 2, maxWords: 30, maxSeconds: 13, hardWords: 40, hardSeconds: 16,
+    maxGapSeconds: 3, maxGroup: 8, targetWords: 20, splitWords: 30, splitSeconds: 13, targetSeconds: 8
   };
   const DASH_RE = /^[-\u2013\u2014]+\s*/;
   function endsSentence(line) {
@@ -369,11 +369,14 @@
           start = Math.min(start, Number(items[k].cue.start));
           end = Math.max(end, Number(items[k].cue.end));
         }
-        const over = words > opt.maxWords || end - start > opt.maxSeconds;
-        if (size > 1 && over) continue;
-        let cost = Math.pow(words - opt.targetWords, 2) / 10 + 6 * (size - 1) + gapPenalty;
+        const hardOver = words > opt.hardWords || end - start > opt.hardSeconds;
+        const softOver = words > opt.maxWords || end - start > opt.maxSeconds;
+        if (size > 1 && hardOver) continue;
+        // A group a little over the soft limit is acceptable: it is split again
+        // at sentence / speaker boundaries below whenever that is possible.
+        let cost = Math.pow(words - opt.targetWords, 2) / 10 + 6 * (size - 1) + gapPenalty + (softOver ? 20 : 0);
         if (!satisfies(text, opt)) cost += 500;
-        if (over) cost += 200;
+        if (hardOver) cost += 200;
         if (best[j] + cost < best[i]) { best[i] = best[j] + cost; from[i] = j; }
       }
     }
@@ -401,7 +404,7 @@
     const short = [], tooLong = [];
     segmentsOut.forEach((cue, index) => {
       if (!satisfies(cue.text, opt)) short.push(index);
-      if (countWords(cue.text) > opt.splitWords + 4 || duration(cue) > opt.splitSeconds + 2) tooLong.push(index);
+      if (countWords(cue.text) > opt.hardWords) tooLong.push(index);
     });
     return {
       segments: segmentsOut, merges: mergeGroups, groups, splits: splitResult.splits,

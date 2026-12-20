@@ -121,7 +121,7 @@ test('redialogue: every cue has >=2 sentences or >=15 words and none is huge', (
   assert.ok(r.segments.length < segs.length);
   r.segments.forEach(c => {
     assert.ok(N.satisfies(c.text, N.REDIALOGUE), c.text);
-    assert.ok(N.countWords(c.text) <= 34);
+    assert.ok(N.countWords(c.text) <= 40);
   });
   assert.equal(r.short.length, 0);
   assert.equal(r.segments[0].start, 0);
