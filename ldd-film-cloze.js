@@ -32,85 +32,12 @@
   function dialogueLinesOf(source) {
     return String(source ?? '').split('\n');
   }
-  // Split a merged subtitle into its original sentence/speaker-sized reading
-  // units. Keep every separator as an untouched text fragment so the displayed
-  // script remains byte-for-byte equivalent to the saved dialogue.
-  function dialogueFocusPartsOf(source) {
-    const text = String(source ?? '');
-    if (!text) return [];
-    const units = typeof filmNormalize?.unitsOf === 'function'
-      ? filmNormalize.unitsOf(text) : [{ text }];
-    const parts = [];
-    let cursor = 0;
-    for (const unit of units) {
-      const value = String(unit?.text ?? '');
-      if (!value) continue;
-      const at = text.indexOf(value, cursor);
-      if (at < 0) return [{ text, focusable: true }];
-      if (at > cursor) parts.push({ text: text.slice(cursor, at), focusable: false });
-      parts.push({ text: value, focusable: true });
-      cursor = at + value.length;
-    }
-    if (cursor < text.length)
-      parts.push({ text: text.slice(cursor), focusable: false });
-    return parts.length ? parts : [{ text, focusable: true }];
-  }
-  // Merged cues do not retain an independent timestamp for every sentence.
-  // Estimate an inner reading timeline from word count plus natural pause marks;
-  // these estimates are display-only and are never saved back to the script.
-  function dialogueFocusTimeline(parts, start, end) {
-    const from = Number(start), to = Number(end);
-    if (!Array.isArray(parts) || !parts.length ||
-        !Number.isFinite(from) || !Number.isFinite(to) || to <= from) return [];
-    const weights = parts.map(part => {
-      const text = String(part?.text || '');
-      const measured = typeof filmNormalize?.countWords === 'function'
-        ? Number(filmNormalize.countWords(text)) : NaN;
-      const words = Number.isFinite(measured) && measured > 0
-        ? measured : Math.max(1, (text.match(/[\p{L}\p{N}]+/gu) || []).length);
-      const fullStops = (text.match(/[.!?…]+/g) || []).length;
-      const softPauses = (text.match(/[,;:]/g) || []).length;
-      return Math.max(1, words) + fullStops * 0.7 + softPauses * 0.2;
-    });
-    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-    if (!totalWeight) return [];
-    const duration = to - from;
-    let consumed = 0;
-    return parts.map((part, index) => {
-      const partStart = from + duration * consumed / totalWeight;
-      consumed += weights[index];
-      const partEnd = index === parts.length - 1
-        ? to : from + duration * consumed / totalWeight;
-      return { ...part, startTime: partStart, endTime: partEnd };
-    });
-  }
   function appendDialogueLines(container, source, renderLine) {
-    const focusParts = [];
     dialogueLinesOf(source).forEach((line, index) => {
       const lineNode = $el('span', 'ldd-film-dialogue-line');
-      dialogueFocusPartsOf(line).forEach(part => {
-        if (!part.focusable) {
-          lineNode.append(document.createTextNode(part.text));
-          return;
-        }
-        const focusNode = $el('span', 'ldd-film-dialogue-focus-unit');
-        renderLine(focusNode, part.text, index, focusParts.length);
-        lineNode.append(focusNode);
-        focusParts.push({ element: focusNode, text: part.text });
-      });
+      renderLine(lineNode, line, index);
       container.append(lineNode);
     });
-    const hasFocusParts = focusParts.length > 1;
-    if (container.classList?.contains('ldd-film-caption-sentence')) {
-      container.classList.toggle('has-focus-parts', hasFocusParts);
-      if (hasFocusParts) {
-        const focusBar = $el('span', 'ldd-film-dialogue-focus-bar');
-        focusBar.setAttribute('aria-hidden', 'true');
-        container.append(focusBar);
-        return { parts: focusParts, bar: focusBar };
-      }
-    }
-    return { parts: focusParts, bar: null };
   }
   function createPlayerLoading(container, heading, detail) {
     const layer = $el('div', 'ldd-film-loading');
@@ -2137,11 +2064,7 @@
       fullscreenVietnamese.textContent = vietnamese;
       fullscreenVietnamese.hidden = !vietnamese || !showVietnameseTranslation;
     };
-    const focusToggle = button('Tắt focus', 'ldd-film-caption-focus-toggle');
-    focusToggle.title = 'Tắt hiệu ứng tự động làm nổi bật từng đoạn thoại nhỏ';
-    focusToggle.setAttribute('aria-pressed', 'true');
-    let focusModeEnabled = true;
-    progressRow.append(tally, focusToggle, fullscreenButton);
+    progressRow.append(tally, fullscreenButton);
     const count = () => {
       if (teacherPreview) {
         tally.textContent = 'Chế độ giáo viên · Sửa lời thoại và timestamp ngay tại từng câu';
@@ -2169,7 +2092,7 @@
     };
     count();
 
-    const list = $el('ol', 'ldd-film-caption-list ldd-film-caption-practice-list is-focus-mode');
+    const list = $el('ol', 'ldd-film-caption-list ldd-film-caption-practice-list');
     list.tabIndex = 0;
     list.setAttribute('aria-label', 'Bài luyện nghe: cuộn danh sách câu hỏi mà không cuộn video');
     let activeIndex = -1;
@@ -2299,13 +2222,9 @@
         if (stoppedCueIndex === idx && waitingForNext) playNextCue(idx);
       });
       const number = $el('span', 'ldd-film-caption-number', 'Câu ' + (idx + 1));
-      const focusCount = $el('span', 'ldd-film-caption-focus-count');
-      focusCount.hidden = true;
-      const numberGroup = $el('div', 'ldd-film-caption-labels');
-      numberGroup.append(number, focusCount);
       const playControls = $el('div', 'ldd-film-caption-play-controls');
       playControls.append(previous, seek, next);
-      heading.append(numberGroup, playControls);
+      heading.append(number, playControls);
 
       const sentence = $el('div', 'ldd-film-caption-sentence');
       let blanks = 0;
@@ -2485,21 +2404,12 @@
               seek.textContent = '▶ Nghe lại · ' + padTime(updatedCue.start);
               seek.title = 'Nghe lại câu ' + (idx + 1);
               sentence.replaceChildren();
-              const refreshedDialogue = appendDialogueLines(sentence, updatedCue.text, (dialogueLine, dialogueText) => {
+              appendDialogueLines(sentence, updatedCue.text, (dialogueLine, dialogueText) => {
                 dialogueText.split(/\{([^{}]+)\}/g).forEach((part, partIndex) => {
                   if (partIndex % 2 === 0) dialogueLine.append(document.createTextNode(part));
                   else dialogueLine.append($el('strong', 'ldd-film-teacher-answer', part));
                 });
               });
-              if (items[idx]) {
-                items[idx].focusParts = refreshedDialogue.parts;
-                items[idx].focusBar = refreshedDialogue.bar;
-                items[idx].focusTimeline = dialogueFocusTimeline(refreshedDialogue.parts, updatedCue.start, updatedCue.end);
-                items[idx].activeFocusPartIndex = -1;
-                items[idx].focusCount.hidden = true;
-                focusToggle.hidden = !items.some(row => row.focusTimeline?.length > 1);
-                if (activeIndex === idx) activateDialogueFocus(idx, updatedCue.start);
-              }
               renderVietnameseTranslation(updatedCue);
               updateFullscreenCaption(idx);
               editorStatus.textContent = 'Đã lưu ngay vào script đang xuất bản; lời thoại tiếng Anh, tiếng Việt và timestamp đã được cập nhật.';
@@ -2550,7 +2460,7 @@
       actionRow.hidden = teacherPreview;
       feedback.hidden = teacherPreview;
 
-      const dialogueFocusRender = appendDialogueLines(sentence, cue.text, (dialogueLine, dialogueText) => {
+      appendDialogueLines(sentence, cue.text, (dialogueLine, dialogueText) => {
         dialogueText.split(/\{([^{}]+)\}/g).forEach((part, i) => {
           if (i % 2 === 0) {
             dialogueLine.append(document.createTextNode(part));
@@ -2621,8 +2531,6 @@
         translation.append(document.createTextNode(viText.slice(translationOffset)));
       };
       renderVietnameseTranslation(cue);
-      const focusTimeline = dialogueFocusTimeline(dialogueFocusRender.parts, cue.start, cue.end);
-      focusCount.hidden = true;
 
       fields.push(...inputs);
       if (fields.length && fields.every(field => answers.has(field.key))) {
@@ -2878,28 +2786,7 @@
 
       item.append(heading, sentence, translation, actionRow, feedback);
       list.append(item);
-      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields, feedback, syncActionRow,
-        focusParts: dialogueFocusRender.parts, focusBar: dialogueFocusRender.bar, focusTimeline,
-        focusCount, activeFocusPartIndex: -1 });
-    });
-
-    focusToggle.hidden = !items.some(row => row.focusTimeline?.length > 1);
-    focusToggle.addEventListener('click', () => {
-      focusModeEnabled = !focusModeEnabled;
-      list.classList.toggle('is-focus-mode', focusModeEnabled);
-      focusToggle.textContent = focusModeEnabled ? 'Tắt focus' : 'Bật focus';
-      focusToggle.title = focusModeEnabled
-        ? 'Tắt hiệu ứng tự động làm nổi bật từng đoạn thoại nhỏ'
-        : 'Bật hiệu ứng tự động làm nổi bật từng đoạn thoại nhỏ';
-      focusToggle.setAttribute('aria-pressed', String(focusModeEnabled));
-      if (focusModeEnabled && activeFocusCueIndex >= 0) {
-        const row = items[activeFocusCueIndex];
-        const part = row?.focusParts?.[row.activeFocusPartIndex];
-        if (part) {
-          placeDialogueFocusBar(row.item.querySelector('.ldd-film-caption-sentence'), row.focusBar, part.element);
-          scrollFocusPartIntoView(part.element);
-        }
-      }
+      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields, feedback, syncActionRow });
     });
 
     // Every source dialogue line remains visible. Each timed cue pauses at its
@@ -2950,83 +2837,6 @@
         row.syncActionRow();
       });
     };
-    const placeDialogueFocusBar = (container, bar, element) => {
-      if (!container || !bar || !element) return;
-      const rects = element.getClientRects();
-      if (!rects.length) return;
-      const parentRect = container.getBoundingClientRect();
-      const top = rects[0].top - parentRect.top;
-      const bottom = rects[rects.length - 1].bottom - parentRect.top;
-      bar.style.transform = 'translateY(' + Math.max(0, top + 2).toFixed(1) + 'px)';
-      bar.style.height = Math.max(8, bottom - top - 4).toFixed(1) + 'px';
-    };
-    const scrollFocusPartIntoView = element => {
-      if (!focusModeEnabled || !element || !list.isConnected || list.clientHeight < 24) return;
-      const listRect = list.getBoundingClientRect();
-      const visibleTop = listRect.top + list.clientTop;
-      const visibleBottom = visibleTop + list.clientHeight;
-      const rect = element.getBoundingClientRect();
-      const margin = Math.min(18, Math.max(8, list.clientHeight * 0.06));
-      let targetTop = list.scrollTop;
-      if (rect.top < visibleTop + margin) {
-        targetTop += rect.top - visibleTop - margin;
-      } else if (rect.bottom > visibleBottom - margin) {
-        targetTop += rect.bottom - visibleBottom + margin;
-      } else return;
-      targetTop = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, targetTop));
-      if (Math.abs(targetTop - list.scrollTop) < 3) return;
-      const inFullscreen = document.fullscreenElement === fullscreenHost || fallbackFullscreen;
-      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      try { list.scrollTo({ top: targetTop, behavior: reduceMotion || inFullscreen ? 'auto' : 'smooth' }); }
-      catch (_) { list.scrollTop = targetTop; }
-    };
-    let activeFocusCueIndex = -1;
-    const activateDialogueFocus = (idx, time) => {
-      const row = items[idx];
-      if (!row) return;
-      if (activeFocusCueIndex >= 0 && activeFocusCueIndex !== idx) {
-        const previousRow = items[activeFocusCueIndex];
-        if (previousRow) {
-          previousRow.focusCount.hidden = true;
-          previousRow.focusParts?.forEach(part => {
-            part.element.classList.remove('is-active');
-            part.element.removeAttribute('aria-current');
-          });
-        }
-      }
-      const timeline = row.focusTimeline || [];
-      if (timeline.length < 2) {
-        row.focusCount.hidden = true;
-        activeFocusCueIndex = idx;
-        return;
-      }
-      const currentTime = Number(time);
-      let nextPart = timeline.findIndex((part, index) =>
-        currentTime < part.endTime || index === timeline.length - 1);
-      if (nextPart < 0) nextPart = 0;
-      const changed = activeFocusCueIndex !== idx || row.activeFocusPartIndex !== nextPart;
-      if (!changed) return;
-      activeFocusCueIndex = idx;
-      row.activeFocusPartIndex = nextPart;
-      row.focusParts.forEach((part, index) => {
-        part.element.classList.toggle('is-active', index === nextPart);
-        if (index === nextPart) part.element.setAttribute('aria-current', 'true');
-        else part.element.removeAttribute('aria-current');
-      });
-      row.focusCount.hidden = false;
-      row.focusCount.textContent = (nextPart + 1) + ' / ' + timeline.length;
-      const activePart = row.focusParts[nextPart];
-      if (focusModeEnabled && activePart) {
-        placeDialogueFocusBar(row.item.querySelector('.ldd-film-caption-sentence'), row.focusBar, activePart.element);
-        const expectedPart = nextPart;
-        requestAnimationFrame(() => {
-          if (seq !== generation || activeFocusCueIndex !== idx ||
-              row.activeFocusPartIndex !== expectedPart) return;
-          scrollFocusPartIntoView(activePart.element);
-        });
-      }
-    };
-
     // Explicitly opening a question brings it into view immediately.
     showCue = idx => {
       if (seq !== generation || idx < 0 || idx >= items.length) return;
@@ -3300,10 +3110,7 @@
       const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);
       if (spokenIndex >= 0) currentPlaybackCueIndex = spokenIndex;
       const activePlaybackCue = currentPlaybackCueIndex;
-      if (activePlaybackCue >= 0) {
-        activateCue(activePlaybackCue);
-        activateDialogueFocus(activePlaybackCue, t);
-      }
+      if (activePlaybackCue >= 0) activateCue(activePlaybackCue);
 
       if (!teacherPreview && activePlaybackCue >= 0 &&
           reachedReplayEnd(activePlaybackCue, t)) {
