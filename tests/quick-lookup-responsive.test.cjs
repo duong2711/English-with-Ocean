@@ -79,8 +79,8 @@ test('Tab history navigation keeps solid, theme-aware surfaces at every viewport
     historyCss,
     /#site-header > #ldd-tab-history-nav\\s*\\{[\\s\\S]*?background-color:\\s*var\\(--surface-2,\\s*var\\(--surface,\\s*#f8f9ff\\)\\)\\s*!important;[\\s\\S]*?background-image:\\s*none\\s*!important;/
   );
-  assert.match(homePhoneticsJs, /ldd-tab-history\\.css\\?v=20261220-solid-history-nav1/);
-  assert.ok(upgradeJs.includes('ldd-ui-home-phonetics.js?v=20261220-streak-fire-lucian3&history-nav=20261220-solid-history-nav1'));
+  assert.match(homePhoneticsJs, /ldd-tab-history\\.css\\?v=20261220-solid-history-nav2/);
+  assert.ok(upgradeJs.includes('ldd-ui-home-phonetics.js?v=20261220-streak-fire-lucian3&history-nav=20261220-solid-history-nav2'));
   assert.ok(indexHtml.includes('stylephonetics.css?v=20261220-kid-ws-fit-tab1&history-nav=20261220-opaque2'));
 });
 
