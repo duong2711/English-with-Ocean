@@ -238,7 +238,7 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1'));
   assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
 });
 
