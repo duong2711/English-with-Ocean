@@ -48,8 +48,13 @@ test('Background colors follow the currently applied Web Skin for every effect',
   assert.ok(shop.includes('--ldd-color-surface-subtle'));
   assert.ok(shop.includes('--ldd-color-accent-bg'));
   assert.ok(shop.includes("attributes['bg-colors'] = palette.background.join(',')"));
-  assert.ok(shop.includes("effect && effect.tag === 'bb-gradient-slats'"));
-  assert.ok(shop.includes("attributes['wash-colors'] = palette.wash.join(',')"));
+  assert.ok(shop.includes("attributes['wash-colors'] = [palette.background[0], palette.background[1], palette.accent, palette.accentStrong].join(',')"));
+  assert.ok(shop.includes('function parseBackgroundThemeColor(value)'));
+  assert.ok(shop.includes('function setThemeHueRange(attributes, prefix, palette, options)'));
+  for (const token of ['particle-colors','ribbon-hue-start','line-colors','orb-colors','shaft-colors','silk-color','font-color-hue-start','colors =','swirl-colors','ring-colors']) {
+    assert.ok(shop.includes(token), 'Missing theme-based Background Skin color attribute: ' + token);
+  }
+  assert.ok(shop.includes("attributes['base-lightness'] = palette.isDark ? '18' : '78'"));
   assert.ok(shop.includes('function syncBackgroundEffectThemeColors'));
   assert.ok(shop.includes("attributeFilter: ['data-ldd-web-skin']"));
   assert.ok(shop.includes('data-background-skin-id'));
