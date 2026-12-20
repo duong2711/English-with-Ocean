@@ -181,21 +181,27 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
 
 
 
-test('Study streak loads the Lucian inline SVG flame and refreshes the static stylesheet', () => {
-  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-streak-fire-lucian1">'));
-  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-lucian1')"));
+test('Study streak ports Lucian #379 three-layer flame with sparks and refreshes cached assets', () => {
+  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-streak-fire-lucian2">'));
+  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-lucian2')"));
   assert.ok(homeLoader.includes("if (link.getAttribute('href') !== href) link.setAttribute('href', href);"));
   assert.ok(!homeLoader.includes('ldd-streak-flame-loader.js'));
-  assert.ok(today.includes('<svg class="ldd-study-streak-flame" viewBox="0 0 40 48" aria-hidden="true">'));
-  assert.ok(today.includes('class="flame-tongue-left"'));
-  assert.ok(today.includes('class="flame-tongue-right"'));
-  assert.ok(today.includes('class="flame-core"'));
-  assert.ok(today.includes('attributeName="d" dur=".82s"'));
-  assert.ok(today.includes('attributeName="d" dur=".96s"'));
-  assert.ok(today.includes('attributeName="d" dur=".76s"'));
+  assert.ok(today.includes('<span class="ldd-study-streak-flame" aria-hidden="true">'));
+  assert.ok(today.includes('<svg viewBox="0 0 120 144" focusable="false">'));
+  assert.ok(today.includes('<g class="ldd-study-streak-sparks"></g>'));
+  assert.ok(today.includes('class="ldd-study-streak-fire-outer"'));
+  assert.ok(today.includes('class="ldd-study-streak-fire-mid"'));
+  assert.ok(today.includes('class="ldd-study-streak-fire-core"'));
+  assert.ok(today.includes('Lucian UX/UI Prompt #379 · MIT License (c) 2026 Seokwoooo'));
+  assert.ok(today.includes('const profile = [[0.05, 0.6]'));
+  assert.ok(today.includes('function outline(layer, time)'));
+  assert.ok(today.includes('function sparks(now)'));
+  assert.ok(today.includes('const scale = 0.8 + completedDays * 0.05'));
+  assert.doesNotMatch(today, /class="flame-base"/);
+  assert.doesNotMatch(today, /streak-flame-demo\.html/);
   assert.doesNotMatch(todayCss, /ldd-study-streak-number::after/);
-  assert.ok(todayCss.includes('#tab-trang-chu .ldd-study-streak-flame'));
-  assert.ok(todayCss.includes('lddLucianStreakFlameBase'));
+  assert.ok(todayCss.includes('#tab-trang-chu .ldd-study-streak-flame svg'));
+  assert.ok(todayCss.includes('cubic-bezier(.3,1.5,.5,1)'));
   assert.ok(todayCss.includes('body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b'));
   assert.ok(todayCss.includes('body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after'));
   assert.ok(today.includes("cell.className = (day.active ? 'has-activity ' : '') + (index === 6 ? 'is-today' : '');"));
