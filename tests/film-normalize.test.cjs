@@ -123,7 +123,7 @@ test('redialogue: every cue has >=2 sentences or >=15 words and none is huge', (
   assert.ok(Number.isFinite(r.firstChange));
 });
 
-test('redialogue: marks speaker changes when cues are merged and splits long cues at sentences', () => {
+test('redialogue: marks speaker changes when cues are merged and retains long cues without splitting', () => {
   const r = N.rebalance([
     cue(0, 2, '- Are you ready?', '- Sẵn sàng chưa?'),
     cue(2.2, 4, '- Almost. Give me a minute to finish.', '- Gần xong. Chờ tôi một phút.')
