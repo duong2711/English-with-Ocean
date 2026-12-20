@@ -11,6 +11,8 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const html = read('index.html');
 const control = read('ldd-effects-control.js');
 const shop = read('ldd-shop.js');
+const webSkins = read('ldd-web-skins.css');
+const shopCss = read('ldd-shop.css');
 const css = read('ldd-effects-control.css');
 const runtime = read('ldd-motion-runtime.js');
 const loader = read('ldd-ui-upgrade.js');
@@ -42,7 +44,7 @@ test('the preference is applied before page styles and persists only in local br
 });
 
 test('the effects stylesheet is loaded after the main UI styles', () => {
-  assert.match(html, /ldd-effects-control\.css\?v=20261220-account-effects3/);
+  assert.match(html, /ldd-effects-control\.css\?v=20261220-account-effects4/);
   assert.ok(html.lastIndexOf('ldd-effects-control.css') > html.lastIndexOf('ldd-contrast-fixes.css'));
   assert.doesNotThrow(() => new vm.Script(runtime, { filename: 'ldd-motion-runtime.js' }));
   assert.doesNotThrow(() => new vm.Script(loader, { filename: 'ldd-ui-upgrade.js' }));
@@ -65,19 +67,10 @@ test('turning effects off removes all equipped shop slots while preserving the d
   assert.ok(css.includes('.leaderboard-row[class*="ldd-shop-board-frame-"]'));
   assert.ok(css.includes('ldd-shop-board-nameplate-active::after'));
   assert.ok(css.includes('ldd-shop-name-frame-'));
-  assert.ok(css.includes('ldd-background-skin-host #tab-trang-chu .ldd-study-next'));
+  assert.doesNotMatch(css, /html\.ldd-effects-disabled #tab-trang-chu|ldd-study-next|ldd-study-companion|ldd-companion-ring|ldd-companion-message/, 'Effects CSS must not style the study card or its children.');
 
   const hiddenCosmetics = css.slice(css.indexOf('/* Hide equipped avatar art'), css.indexOf('/* Shop avatar rendering hides'));
-  for (const learningElement of ['.ldd-study-week', '.ldd-study-next', '.ldd-study-companion', '.ldd-companion-ring', '.ldd-companion-message']) {
-    assert.equal(hiddenCosmetics.includes(learningElement), false, learningElement + ' must not be hidden with cosmetics');
-  }
-  const keepLearning = css.slice(css.indexOf('/* These are learning content'), css.indexOf('/* Remove the decoration wrapper'));
-  for (const learningElement of ['.ldd-study-week', '.ldd-study-next', '.ldd-study-companion', '.ldd-companion-ring', '.ldd-companion-message']) {
-    assert.ok(keepLearning.includes(learningElement), learningElement + ' must remain visible');
-  }
-  assert.ok(keepLearning.includes('display:block!important'));
-  assert.ok(keepLearning.includes('display:grid!important'));
-  assert.ok(keepLearning.includes('display:flex!important'));
+  assert.doesNotMatch(hiddenCosmetics, /ldd-study-next|ldd-study-companion|ldd-companion-ring|ldd-companion-message/);
   assert.ok(css.includes('.ldd-shop-avatar-decoration-host'));
 
   // The control only emits a local preference event; the shop runtime owns the RPCs.
@@ -87,13 +80,19 @@ test('turning effects off removes all equipped shop slots while preserving the d
   assert.match(shop, /EFFECTS_EQUIPMENT_SLOT_ORDER = Object\.freeze\(\[/);
   assert.match(shop, /shop_unequip_item/);
   assert.match(shop, /shop_equip_item/);
-  assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle2'));
+  assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
   for (const slot of ['web_skin','background_skin','animated_avatar','avatar_decoration','name_frame','nameplate','companion']) {
     assert.ok(shop.includes("'" + slot + "'"), 'Missing effects equipment slot: ' + slot);
   }
-  assert.ok(css.includes(':not(#tab-trang-chu .ldd-study-next *):hover'));
-  assert.ok(css.includes('data-ldd-preserved-study-skin="pink-dream"'));
-  assert.ok(css.includes('data-ldd-preserved-study-skin="galaxy-explorer"'));
+  assert.ok(css.includes(':not(#tab-trang-chu .ldd-study-next *)'));
+  assert.ok(css.includes(':not(#tab-trang-chu .ldd-study-next-with-companion *)'));
+  assert.ok(shop.includes("if (!disabled)"));
+  assert.ok(shop.includes("applyCompanion(companionItem)"));
+  assert.ok(shop.includes("data-ldd-preserved-background-skin"));
+  for (const skin of ['pink-dream','cyber-night','sky-paradise','nature-forest','galaxy-explorer']) {
+    assert.ok(webSkins.includes('data-ldd-preserved-study-skin="' + skin + '"'));
+  }
+  assert.ok(shopCss.includes('body[data-ldd-preserved-background-skin] #tab-trang-chu .ldd-study-next'));
 });
 
 test('turning effects off suppresses motion outside the dashboard study-task variants', () => {
@@ -112,13 +111,13 @@ test('turning effects off suppresses motion outside the dashboard study-task var
   assert.match(loader, /ldd-motion-runtime\.js\?v=20261220-effects-preference1/);
 });
 
-test('Web Skin is removed globally while the two dashboard study-task variants retain their palette', () => {
-  assert.match(shop, /body\.removeAttribute\('data-ldd-web-skin'\)/);
-  assert.match(shop, /data-ldd-preserved-study-skin/);
+test('Web Skin is removed globally while the study card keeps the original theme treatment', () => {
+  assert.ok(shop.includes("body.removeAttribute('data-ldd-web-skin')"));
+  assert.ok(shop.includes('data-ldd-preserved-study-skin'));
   for (const skin of ['pink-dream','cyber-night','sky-paradise','nature-forest','galaxy-explorer']) {
-    assert.ok(css.includes('data-ldd-preserved-study-skin="' + skin + '"'),
-      'The study-task card must retain its ' + skin + ' palette while effects are off');
+    assert.ok(webSkins.includes('data-ldd-preserved-study-skin="' + skin + '"'));
   }
-  assert.ok(css.includes(':not(#tab-trang-chu .ldd-study-next)'));
-  assert.doesNotMatch(css, /\.main-tab-content.*display:none/);
+  assert.ok(webSkins.includes(':is(body[data-ldd-web-skin],body[data-ldd-preserved-study-skin]) #tab-trang-chu .ldd-study-next'));
+  assert.doesNotMatch(css, /html\\.ldd-effects-disabled #tab-trang-chu|ldd-study-next|ldd-study-companion/);
+  assert.doesNotMatch(css, /\\.main-tab-content.*display:none/);
 });
