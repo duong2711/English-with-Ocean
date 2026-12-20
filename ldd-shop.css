@@ -1398,14 +1398,15 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   z-index:3!important;
 }
 
-/* On desktop the tabs share the header row. Clear only the opaque nav strip
-   so the Nameplate can be seen above the site-header surface, not hidden below it.
-   Mobile/tablet tabs live on their own row and keep their normal solid surface. */
+/* Keep the main tab strip readable when a Nameplate is equipped.
+   The nameplate remains on the header artwork layer; the navigation keeps its
+   own opaque theme surface instead of becoming transparent at desktop widths. */
 @media(min-width:900px) {
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
-    /* Foreground layer only; layout stays owned by the base navigation CSS. */
     z-index:3!important;
-    background:transparent!important;
+    background:var(--surface)!important;
+    background-color:var(--surface)!important;
+    background-image:none!important;
   }
 }
 
