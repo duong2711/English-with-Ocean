@@ -27,22 +27,26 @@ test('video duration boundary prevents impossible transcript', () => {
   assert.match(result.errors.join(' '), /thời lượng video/);
 });
 
-test('reversed, overlapping and invalid timestamps are rejected', () => {
-  assert.equal(timing.check([segment(1, 10), segment(8, 12)]).ok, false);
+test('intentional overlaps are valid, while reversed order and malformed times still fail', () => {
+  assert.equal(timing.check([segment(1, 10), segment(8, 12)]).ok, true);
   assert.equal(timing.check([segment(12, 14), segment(2, 5)]).ok, false);
   assert.equal(timing.check([segment(-1, 2)]).ok, false);
   assert.equal(timing.check([segment(2, 2)]).ok, false);
 });
 
-test('overlapping captions remain displayable while strict publication validation stays blocked', () => {
+test('overlapping timestamps pass validation and are counted without being rewritten', () => {
   const overlapping = [segment(1, 10), segment(8, 12)];
+  const before = overlapping.map(cue => [cue.start, cue.end]);
   const strict = timing.check(overlapping);
   const display = timing.checkForDisplay(overlapping);
 
-  assert.equal(strict.ok, false);
+  assert.equal(strict.ok, true);
+  assert.deepEqual(strict.errors, []);
+  assert.deepEqual(strict.warnings, []);
   assert.equal(display.ok, true);
   assert.equal(display.overlapCount, 1);
   assert.deepEqual(display.errors, []);
+  assert.deepEqual(overlapping.map(cue => [cue.start, cue.end]), before);
 
   const reversed = timing.checkForDisplay([segment(12, 14), segment(2, 5)]);
   assert.equal(reversed.ok, false);
