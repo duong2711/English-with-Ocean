@@ -17,7 +17,7 @@
     const CANVAS_WIDTH = 900;
     const CANVAS_HEIGHT = 1350;
     const DAY_MS = 86400000;
-    const DEFAULT_CROP = Object.freeze({ x: 50, y: 49, zoom: 1 });
+    const DEFAULT_CROP = Object.freeze({ x: 50, y: 32, zoom: 1 });
 
     let crop = normalizeCrop(DEFAULT_CROP);
     let editor = null;
@@ -46,21 +46,38 @@
     }
 
     function getTeacherSession() {
-        try {
-            const raw = JSON.parse(localStorage.getItem('sb-' + SUPABASE_REF + '-auth-token') || 'null');
-            const session = raw && raw.access_token ? raw :
-                raw && raw.currentSession && raw.currentSession.access_token ? raw.currentSession :
-                raw && raw.session && raw.session.access_token ? raw.session : null;
-            if (!session || !session.access_token) return null;
-            const part = session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-            const payload = JSON.parse(part.padEnd(Math.ceil(part.length / 4) * 4, '='));
-            const email = String((session.user && session.user.email) || payload.email || '').toLowerCase();
-            const id = String((session.user && session.user.id) || payload.sub || '');
-            if (id !== TEACHER_ID || email !== TEACHER_EMAIL) return null;
-            return { token: session.access_token, id: id };
-        } catch (_) {
-            return null;
+        const storageKey = 'sb-' + SUPABASE_REF + '-auth-token';
+        const stores = ['localStorage', 'sessionStorage'];
+        for (const storeName of stores) {
+            let raw = null;
+            try {
+                const store = window[storeName];
+                raw = store ? JSON.parse(store.getItem(storageKey) || 'null') : null;
+            } catch (_) {
+                continue;
+            }
+
+            const candidates = Array.isArray(raw)
+                ? raw
+                : [raw, raw && raw.currentSession, raw && raw.session];
+            for (const session of candidates) {
+                if (!session || !session.access_token) continue;
+                try {
+                    const tokenParts = session.access_token.split('.');
+                    if (tokenParts.length < 2) continue;
+                    const part = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
+                    const payload = JSON.parse(part.padEnd(Math.ceil(part.length / 4) * 4, '='));
+                    const email = String((session.user && session.user.email) || payload.email || '').trim().toLowerCase();
+                    const id = String((session.user && session.user.id) || payload.sub || '').trim();
+                    if (id === TEACHER_ID && email === TEACHER_EMAIL) {
+                        return { token: session.access_token, id: id };
+                    }
+                } catch (_) {
+                    // Ignore malformed or stale entries and check the other storage location.
+                }
+            }
         }
+        return null;
     }
 
     function getLocalDateParts(date) {
@@ -448,12 +465,15 @@
     function scanCards() {
         const home = document.getElementById('tab-trang-chu');
         if (!home) return;
-        home.querySelectorAll('.ldd-study-next').forEach(ensureCard);
+        const studyCards = home.querySelectorAll('.ldd-study-next, .ldd-study-next-with-companion');
         const isTeacher = !!getTeacherSession();
-        if (isTeacher !== teacherState) {
-            teacherState = isTeacher;
-            home.querySelectorAll('.ldd-study-next').forEach(syncCropButton);
-        }
+        studyCards.forEach(card => {
+            ensureCard(card);
+            // Reconcile the control on each scan so a card re-render cannot
+            // silently remove the teacher's crop entry point.
+            syncCropButton(card);
+        });
+        teacherState = isTeacher;
     }
 
     async function loadCropSettings() {
@@ -691,6 +711,7 @@
         getSunTimes: getSunTimes,
         getMoonPhase: getMoonPhase,
         normalizeCrop: normalizeCrop,
+        isTeacher: function () { return !!getTeacherSession(); },
         defaultCrop: Object.assign({}, DEFAULT_CROP)
     };
 
