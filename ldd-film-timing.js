@@ -51,9 +51,6 @@
       if (previousStart >= 0 && start < previousStart - 0.05) {
         errors.push(name + ': thứ tự câu bị đảo.');
       }
-      if (previousEnd >= 0 && start < previousEnd - OVERLAP_TOLERANCE) {
-        errors.push(name + ': thời gian chồng lên câu trước.');
-      }
       if (previousEnd >= 0 && start - previousEnd > GAP_WARNING_SECONDS) {
         warnings.push('Giữa câu ' + i + ' và ' + (i + 1) + ' có khoảng trống ' +
           Math.round(start - previousEnd) + ' giây: hãy đối chiếu video.');
@@ -67,21 +64,28 @@
     return { ok: !errors.length, errors, warnings };
   }
 
-  // A transcript can still be read even when adjacent timing windows overlap.
-  // Keep the strict check() for publishing/edits; this relaxed result is only
-  // used by the learner-facing renderer so one bad end time cannot hide 300+
-  // otherwise usable lines.
+  // Overlapping cue windows are valid: caption sources may intentionally
+  // show two speakers/subtitles at the same time. Count them for diagnostics,
+  // but never reject or rewrite their timestamps.
+  function countOverlaps(segments) {
+    if (!Array.isArray(segments)) return 0;
+    let previousEnd = -1;
+    let count = 0;
+    for (const item of segments) {
+      const start = Number(item?.start);
+      const end = Number(item?.end);
+      if (item?.start == null || item?.end == null ||
+          !Number.isFinite(start) || !Number.isFinite(end) ||
+          start < 0 || end <= start || end > MAX_SECONDS) continue;
+      if (previousEnd >= 0 && start < previousEnd - OVERLAP_TOLERANCE) count++;
+      previousEnd = end;
+    }
+    return count;
+  }
+
   function checkForDisplay(segments, options = {}) {
     const result = check(segments, options);
-    const isOverlap = message => /thời gian chồng lên câu trước/i.test(String(message));
-    const overlaps = result.errors.filter(isOverlap);
-    const blockingErrors = result.errors.filter(message => !isOverlap(message));
-    return {
-      ...result,
-      ok: blockingErrors.length === 0,
-      errors: blockingErrors,
-      overlapCount: overlaps.length
-    };
+    return { ...result, overlapCount: countOverlaps(segments) };
   }
 
   function cueAtTime(segments, time, completed = () => false) {
