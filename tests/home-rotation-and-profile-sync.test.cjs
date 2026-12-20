@@ -13,7 +13,6 @@ const mascotCss = fs.readFileSync(path.join(root, 'ldd-mascot-oci.css'), 'utf8')
 const profile = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const identitySync = fs.readFileSync(path.join(root, 'ldd-leaderboard-identity-sync.js'), 'utf8');
 const homeLoader = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
-const flameLoader = fs.readFileSync(path.join(root, 'ldd-streak-flame-loader.js'), 'utf8');
 const upgradeLoader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
@@ -182,22 +181,26 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
 
 
 
-test('Study streak stylesheet updates the static link and keeps the original animated flame asset', () => {
-  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-streak-fire-elements2">'));
-  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-elements2')"));
+test('Study streak loads the Lucian inline SVG flame and refreshes the static stylesheet', () => {
+  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-streak-fire-lucian1">'));
+  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-lucian1')"));
   assert.ok(homeLoader.includes("if (link.getAttribute('href') !== href) link.setAttribute('href', href);"));
-  assert.ok(homeLoader.includes("ldd-streak-flame-loader.js?v=20261204-transparent-flame1"));
-  assert.ok(flameLoader.includes("part-01.bin") && flameLoader.includes("part-02.bin") && flameLoader.includes("part-03.bin"));
-  for (const part of ['part-01.bin', 'part-02.bin', 'part-03.bin']) {
-    assert.ok(fs.existsSync(path.join(root, 'assets', 'streak-flame', part)), 'missing streak flame part: ' + part);
-  }
-  assert.ok(todayCss.includes('#tab-trang-chu .ldd-study-streak-number::after'));
-  assert.ok(todayCss.includes('background-image:var(--ldd-streak-flame-url, none)!important;'));
+  assert.doesNotMatch(homeLoader, /ldd-streak-flame-loader\\.js/);
+  assert.ok(today.includes('<svg class="ldd-study-streak-flame" viewBox="0 0 40 48" aria-hidden="true">'));
+  assert.ok(today.includes('class="flame-tongue-left"'));
+  assert.ok(today.includes('class="flame-tongue-right"'));
+  assert.ok(today.includes('class="flame-core"'));
+  assert.ok(today.includes('attributeName="d" dur=".82s"'));
+  assert.ok(today.includes('attributeName="d" dur=".96s"'));
+  assert.ok(today.includes('attributeName="d" dur=".76s"'));
+  assert.doesNotMatch(todayCss, /ldd-study-streak-number::after/);
+  assert.ok(todayCss.includes('#tab-trang-chu .ldd-study-streak-flame'));
+  assert.ok(todayCss.includes('lddLucianStreakFlameBase'));
   assert.ok(todayCss.includes('body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b'));
   assert.ok(todayCss.includes('body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after'));
   assert.ok(today.includes("cell.className = (day.active ? 'has-activity ' : '') + (index === 6 ? 'is-today' : '');"));
-  assert.equal(today.includes('ldd-study-streak-flame'), false);
 });
+
 
 test('Home discovery mobile cards use the current two-child DOM structure without vertical title wrapping', () => {
   assert.match(todayCss, /#tab-trang-chu \.ldd-today-shell \.ldd-home-discovery-card,[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 34px !important/);
