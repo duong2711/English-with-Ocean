@@ -4426,20 +4426,14 @@
       return last;
     };
     const normalizeFilm = async (item, original, note, options = {}) => {
-      // Step 0: caption sources let a cue run into the next one. Fixing the end
-      // time never changes the number of cues, so saved answers stay valid.
-      const repairedOverlap = filmNormalize.repairOverlaps(original);
-      original = repairedOverlap.segments;
+      // Source timestamps are authoritative. Never repair overlaps or invent
+      // intermediate boundaries; only a merge may use the outer source window.
       let working = original.map(cue => ({ ...cue }));
       let merged = 0;
-      let split = 0;
       let keptForProgress = false;
       if (options.redialogue) {
-        // "Làm lại hội thoại": no line breaks (speaker change = " /- "), every cue has
-        // >= 2 sentences or >= 15 words, none too long. Collapsing line breaks keeps
-        // indices; regrouping starts after the last cue a learner has answered.
-        // The teacher asked to redo the whole dialogue, so learner progress is NOT used
-        // to freeze cues (it would leave the beginning of most films unchanged).
+        // Collapse line breaks and regroup existing cues. Every resulting cue
+        // retains its source start/end, or the outer bounds of cues it merges.
         const first = filmNormalize.rebalance(original);
         let head = [];
         if (options.keepProgress && Number.isFinite(first.firstChange)) {
@@ -4452,32 +4446,24 @@
         const tailSource = original.slice(head.length);
         const tailPlan = filmNormalize.rebalance(tailSource);
         working = head.concat(tailPlan.segments);
-        merged = Math.max(0, tailSource.length - tailPlan.after + tailPlan.splitPieces);
-        split = tailPlan.splitPieces;
+        merged = Math.max(0, tailSource.length - tailPlan.after);
       } else {
-      const first = filmNormalize.plan(original);
-      const longPlan = options.splitLong ? filmNormalize.splitLong(original) : { splits: [], unsplit: [] };
-      const changeAt = [first.merges.length ? first.merges[0][0] : Infinity,
-        longPlan.splits.length ? longPlan.splits[0][0] : Infinity].reduce((x, y) => Math.min(x, y));
-      if (Number.isFinite(changeAt)) {
-        // Merging/splitting shifts segment indices; keep everything up to the
-        // last cue a learner has answered exactly as it is.
-        const lastDone = await lastProgressIndex(Number(item.id), changeAt, original.length);
-        const head = lastDone >= changeAt ? original.slice(0, lastDone + 1).map(cue => ({ ...cue })) : [];
-        keptForProgress = lastDone >= changeAt;
-        const tailSource = original.slice(head.length);
-        let tail = filmNormalize.plan(tailSource).segments;
-        if (options.splitLong) {
-          const result = filmNormalize.splitLong(tail);
-          tail = result.segments;
-          split = result.splits.reduce((n, [, pieces]) => n + pieces - 1, 0);
+        const first = filmNormalize.plan(original);
+        const changeAt = first.merges.length ? first.merges[0][0] : Infinity;
+        if (Number.isFinite(changeAt)) {
+          // Keep answered cues untouched; only merge short cues after the
+          // progress boundary. Cues that are not merged keep exact source times.
+          const lastDone = await lastProgressIndex(Number(item.id), changeAt, original.length);
+          const head = lastDone >= changeAt ? original.slice(0, lastDone + 1).map(cue => ({ ...cue })) : [];
+          keptForProgress = lastDone >= changeAt;
+          const tailSource = original.slice(head.length);
+          const tail = filmNormalize.plan(tailSource).segments;
+          working = head.concat(tail);
+          merged = Math.max(0, original.length - head.length - tail.length);
         }
-        working = head.concat(tail);
-        merged = Math.max(0, original.length - head.length - filmNormalize.plan(tailSource).segments.length);
       }
-      }
-      // A piece cut out of a longer cue must keep its blank AND its bold
-      // Vietnamese phrase together; otherwise drop the blank so it is re-made.
+      // A merged cue must keep its blank AND its bold Vietnamese phrase together;
+      // otherwise drop the blank so it is re-made. This changes text only.
       working = working.map(cue => {
         const count = blanksIn(cue?.text).length;
         if (!count) return cue;
@@ -4494,6 +4480,10 @@
       for (let pass = 0; options.redialogue && pass < 2 &&
         converted.some(cue => !blanksIn(cue?.text).length); pass++)
         converted = await ensureClozeAndViFocus(converted, note, { lenient: true });
+      // AI/cloze alignment is not allowed to edit a single timestamp.
+      if (converted.length !== working.length || converted.some((cue, index) =>
+        cue?.start !== working[index]?.start || cue?.end !== working[index]?.end))
+        throw Error('Quy trình tạo ô trống làm thay đổi timestamp nguồn; đã hủy lưu để bảo toàn mốc gốc.');
       const bad = converted.findIndex(cue => {
         const count = blanksIn(cue?.text).length;
         if (!count) return false;
@@ -4506,15 +4496,12 @@
         index: index + 1,
         words: cueWordCount(cue),
         seconds: Number(cue?.end) - Number(cue?.start)
-      })).filter(cue => options.redialogue ? cue.words > filmNormalize.REDIALOGUE.hardWords : (cue.words > 26 || cue.seconds > 12)).map(cue => cue.index);
-      // The dedicated Young Sheldon batch is all-or-nothing per video:
-      // do not publish an episode if any cue still lacks a cloze or remains long.
+      })).filter(cue => options.redialogue
+        ? cue.words > filmNormalize.REDIALOGUE.hardWords || cue.seconds > filmNormalize.REDIALOGUE.hardSeconds
+        : cue.words > 26 || cue.seconds > 12).map(cue => cue.index);
       if (options.requireComplete && noBlank.length)
         throw Error('Còn ' + noBlank.length + ' đoạn chưa có ô trống (' +
           noBlank.slice(0, 12).join(', ') + '). Video này chưa được lưu để tránh xuất bản bài chưa hoàn chỉnh.');
-      if (options.requireComplete && tooLong.length)
-        throw Error('Còn ' + tooLong.length + ' đoạn dài hơn 26 từ hoặc 12 giây (' +
-          tooLong.slice(0, 12).join(', ') + '). Video này chưa được lưu; cần chia lại theo câu thoại thực tế.');
       const { data: saved, error } = await client.from('movie_lessons')
         .update({ segments: converted })
         .eq('id', item.id).eq('video_url', item.video_url)
@@ -4524,7 +4511,7 @@
         ? converted.map((cue, i) => filmNormalize.satisfies(cue?.text, filmNormalize.REDIALOGUE) ? 0 : i + 1).filter(Boolean)
         : [];
       const lineBreaks = converted.filter(cue => /[\r\n]/.test(String(cue?.text || '') + String(cue?.translation_vi || ''))).length;
-      return { merged, split, overlaps: repairedOverlap.fixed, noBlank, keptForProgress, total: converted.length, tooLong, shortCues, lineBreaks };
+      return { merged, noBlank, keptForProgress, total: converted.length, tooLong, shortCues, lineBreaks };
     };
     const downloadBackup = (rows) => {
       const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
@@ -4542,10 +4529,6 @@
         notice.textContent = 'Thiếu mô-đun chuẩn hoá. Hãy tải lại trang (Ctrl+F5).';
         return;
       }
-      const splitLong = typeof options.splitLong === 'boolean' ? options.splitLong :
-        window.confirm('Chia luôn các đoạn thoại quá dài (trên 26 từ hoặc 12 giây) thành các câu ngắn?\n\n' +
-          'OK = chia theo từng câu; mốc thời gian của các đoạn mới được ƯỚC LƯỢNG theo số từ nên cần nghe kiểm tra lại.\n' +
-          'Huỷ = giữ nguyên các đoạn dài (chỉ sửa chồng thời gian, gộp câu ngắn, đục lỗ, in đậm nghĩa Việt).');
       normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = redialogueButton.disabled = true;
       save.disabled = true;
       try {
@@ -4581,7 +4564,7 @@
               try {
                 r = await normalizeFilm(data, data.segments, (done, total) => {
                   notice.textContent = label + (attempt ? ' (thử lại lần ' + attempt + ')' : '') + ': căn nghĩa Việt ' + done + '/' + total + '…';
-                }, { splitLong, requireComplete: Boolean(options.requireComplete), redialogue: Boolean(options.redialogue) });
+                }, { requireComplete: Boolean(options.requireComplete), redialogue: Boolean(options.redialogue) });
                 break;
               } catch (err) {
                 // AI service hiccup: nothing was written yet, so waiting and retrying is safe.
@@ -4592,11 +4575,9 @@
             }
             if (options.redialogue) await new Promise(resolve => setTimeout(resolve, 2000));
             lines.push('✓ ' + (data.title || data.id) + ': ' + r.total + ' câu, gộp ' + r.merged + ' câu ngắn' +
-              (r.overlaps ? ', sửa ' + r.overlaps + ' chỗ chồng thời gian' : '') +
-              (r.split ? ', chia thêm ' + r.split + ' câu từ đoạn dài (mốc ước lượng, cần nghe kiểm tra)' : '') +
               (r.keptForProgress ? ' (phần học viên đã làm được giữ nguyên)' : '') +
               (r.noBlank.length ? '; còn ' + r.noBlank.length + ' câu chưa có ô trống (AI không chọn được cặp Anh–Việt khớp): ' + r.noBlank.slice(0, 12).join(', ') + (r.noBlank.length > 12 ? '…' : '') : '; mọi câu đều có ô trống') +
-              (r.tooLong.length ? '; câu quá dài cần chia tay: ' + r.tooLong.slice(0, 12).join(', ') : '') +
+              (r.tooLong.length ? '; còn ' + r.tooLong.length + ' đoạn dài (được giữ nguyên timestamp gốc): ' + r.tooLong.slice(0, 12).join(', ') : '') +
               (r.shortCues && r.shortCues.length ? '; câu còn ngắn (<2 câu và <15 từ, do khoảng lặng quá xa để gộp): ' + r.shortCues.slice(0, 12).join(', ') : '') +
               (r.lineBreaks ? '; còn ' + r.lineBreaks + ' câu có xuống dòng' : ''));
           } catch (error) {
@@ -4642,11 +4623,11 @@
       if (!window.confirm(
         'Chuẩn hoá đúng 43 video Young Sheldon (vị trí 1–43)?\n\n' +
         'Hệ thống sẽ tải bản sao lưu trước khi ghi, giữ nguyên những đoạn học viên đã làm, ' +
-        'gộp đoạn quá ngắn, chia đoạn dài theo câu thoại khi có thể, và tạo ô trống kèm nghĩa Việt chính xác.\n\n' +
-        'Một số mốc thời gian khi chia câu dài được ước lượng theo số từ và cần nghe kiểm tra lại. ' +
+        'gộp đoạn quá ngắn và tạo ô trống kèm nghĩa Việt chính xác.\n\n' +
+        'Mọi timestamp gốc được giữ nguyên; đoạn dài không bị chia và không tạo mốc thời gian ước lượng. ' +
         'Video nào còn đoạn không thể căn chuẩn sẽ được bỏ qua, không lưu bản dở.'
       )) return;
-      runNormalize(items, { splitLong: true, requireComplete: true });
+      runNormalize(items, { requireComplete: true });
     });
     redialogueButton.addEventListener('click', () => {
       const series = item => {
@@ -4663,13 +4644,14 @@
       if (!window.confirm(
         'Làm lại hội thoại cho ' + fresh + ' video Fresh Off the Boat và ' + sheldon + ' video Young Sheldon?\n\n' +
         '• Xuống dòng → "/- " (đổi nhân vật nói)\n' +
-        '• Mỗi đoạn có ít nhất 2 câu hoặc 15 từ, không quá dài (chia/gộp theo câu thoại)\n' +
+        '• Gộp các đoạn ngắn theo cấu trúc câu; đoạn dài được giữ nguyên, không tự chia\n' +
+        '• Timestamp gốc không bị sửa; khi gộp chỉ giữ mốc đầu–cuối của các cue gốc\n' +
         '• Mỗi đoạn có ô trống + nghĩa Việt in đậm\n\n' +
         'File sao lưu được tải về trước khi ghi. Toàn bộ đoạn thoại được làm lại nên tiến độ cũ của học viên trên các phim này sẽ không còn khớp từng đoạn. ' +
         'Phim nào đã làm xong trước đó có thể bấm lại để sửa nốt các đoạn còn sót. ' +
-        'Mốc thời gian của các đoạn được chia ra là ƯỚC LƯỢNG. Việc này có thể mất vài chục phút, đừng đóng tab.'
+        'Không có timestamp nào được ước lượng hoặc tự tạo.'
       )) return;
-      runNormalize(items, { splitLong: true, redialogue: true });
+      runNormalize(items, { redialogue: true });
     });
     saveStudySettings.addEventListener('click', async () => {
       const selectedId = Number(existing.value);
