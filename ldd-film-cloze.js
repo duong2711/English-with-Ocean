@@ -81,6 +81,18 @@
   const scoreLabel = number => (number > 0 ? '+' : '') + number + ' điểm';
   const keyOf = (segment, blank) => segment + ':' + blank;
   const blanksIn = text => Array.from(String(text || '').matchAll(/\{([^{}]+)\}/g), m => m[1]);
+  function filmProgressStatus(total, completed, started, serverComplete) {
+    const blankTotal = Math.max(0, Number(total) || 0);
+    const done = Math.max(0, Math.min(blankTotal, Number(completed) || 0));
+    if (!blankTotal) return { status: 'default', total: 0, completed: 0, remaining: 0 };
+    if (serverComplete || done >= blankTotal) {
+      return { status: 'complete', total: blankTotal, completed: blankTotal, remaining: 0 };
+    }
+    if (started || done > 0) {
+      return { status: 'in-progress', total: blankTotal, completed: done, remaining: blankTotal - done };
+    }
+    return { status: 'default', total: blankTotal, completed: done, remaining: blankTotal - done };
+  }
   // A single answer slot may contain one word or an entire English phrase.
   const validClozeAnswer = value => {
     const answer = String(value || '').trim();
@@ -1449,21 +1461,135 @@
       if (completedError) console.warn('[LDD Film] Không tải được trạng thái hoàn thành', completedError);
       if (seq !== generation) return;
       const completedIds = new Set((completedRows || []).map(row => String(row.movie_id)));
-      const completionMark = item => {
-        const mark = $el('small', 'ldd-film-completion-mark', '✓ Đã hoàn thành');
-        mark.hidden = !completedIds.has(String(item.id));
+
+      // The published student script replaces answer phrases with {_____}, but
+      // retains every blank. Count those known slots without exposing answers.
+      const expectedBlankKeysByMovie = new Map();
+      catalog.forEach(item => {
+        if (item.id == null) return;
+        const keys = new Set();
+        (Array.isArray(item.segments) ? item.segments : []).forEach((cue, segmentIndex) => {
+          blanksIn(cue?.text).forEach((_, blankIndex) => keys.add(keyOf(segmentIndex, blankIndex)));
+        });
+        expectedBlankKeysByMovie.set(String(item.id), keys);
+      });
+
+      // Read the signed-in learner's saved attempts for the visible catalogue.
+      // Paginate because long-running series may exceed Supabase's 1,000-row cap.
+      const progressRowsByMovie = new Map();
+      let progressReadSucceeded = expectedBlankKeysByMovie.size === 0;
+      const movieIds = Array.from(expectedBlankKeysByMovie.keys());
+      if (movieIds.length) {
+        try {
+          let offset = 0;
+          while (true) {
+            const { data, error } = await client.from('movie_cloze_progress')
+              .select('movie_id,segment_index,blank_index,status')
+              .in('movie_id', movieIds)
+              .order('movie_id', { ascending: true })
+              .order('segment_index', { ascending: true })
+              .order('blank_index', { ascending: true })
+              .range(offset, offset + 999);
+            if (error) throw error;
+            const page = Array.isArray(data) ? data : [];
+            page.forEach(row => {
+              const id = String(row.movie_id);
+              const expectedKeys = expectedBlankKeysByMovie.get(id);
+              const key = keyOf(Number(row.segment_index), Number(row.blank_index));
+              if (!expectedKeys || !expectedKeys.has(key)) return;
+              let saved = progressRowsByMovie.get(id);
+              if (!saved) {
+                saved = { attempted: new Set(), correct: new Set() };
+                progressRowsByMovie.set(id, saved);
+              }
+              saved.attempted.add(key);
+              if (row.status === 'correct') saved.correct.add(key);
+            });
+            if (page.length < 1000) break;
+            offset += page.length;
+          }
+          progressReadSucceeded = true;
+        } catch (progressError) {
+          progressRowsByMovie.clear();
+          console.warn('[LDD Film] Không tải được tiến độ điền từ', progressError);
+        }
+      }
+      if (seq !== generation) return;
+
+      const liveProgressByMovie = new Map();
+      const catalogById = new Map(catalog.filter(item => item.id != null)
+        .map(item => [String(item.id), item]));
+      const progressFor = item => {
+        const id = String(item?.id ?? '');
+        const total = expectedBlankKeysByMovie.get(id)?.size || 0;
+        const live = liveProgressByMovie.get(id);
+        const saved = progressRowsByMovie.get(id);
+        const completed = live ? live.completed : (saved?.correct.size || 0);
+        const started = live ? live.started :
+          (progressReadSucceeded && (saved?.attempted.size || 0) > 0);
+        return filmProgressStatus(total, completed, started, completedIds.has(id));
+      };
+      const applyFilmProgress = (card, item) => {
+        const mark = card.querySelector('.ldd-film-completion-mark');
+        const progress = progressFor(item);
+        if (progress.status === 'default') {
+          delete card.dataset.filmProgress;
+          if (mark) {
+            mark.hidden = true;
+            delete mark.dataset.state;
+            mark.textContent = '';
+          }
+          return;
+        }
+        card.dataset.filmProgress = progress.status;
+        if (mark) {
+          mark.hidden = false;
+          mark.dataset.state = progress.status;
+          mark.textContent = progress.status === 'complete'
+            ? '✓ Đã hoàn thành'
+            : 'Còn ' + progress.remaining + ' từ đục lỗ';
+        }
+      };
+      const completionMark = () => {
+        const mark = $el('small', 'ldd-film-completion-mark');
+        mark.hidden = true;
         return mark;
       };
-      const markComplete = event => {
-        const id = String(event.detail?.movieId);
-        completedIds.add(id);
+      const refreshMovieCards = id => {
+        const item = catalogById.get(String(id));
+        if (!item) return;
         body.querySelectorAll('[data-film-id]').forEach(card => {
-          if (card.dataset.filmId === id) card.querySelector('.ldd-film-completion-mark')?.removeAttribute('hidden');
+          if (card.dataset.filmId === String(id)) applyFilmProgress(card, item);
         });
       };
+      const updateFilmProgress = event => {
+        const id = String(event.detail?.movieId ?? '');
+        if (!id || !catalogById.has(id)) return;
+        const total = Math.max(0, Number(event.detail?.total) || 0);
+        const completed = Math.max(0, Math.min(total, Number(event.detail?.completed) || 0));
+        const started = Boolean(event.detail?.started || completed > 0);
+        liveProgressByMovie.set(id, { total, completed, started });
+        if (total > 0 && completed >= total) completedIds.add(id);
+        else completedIds.delete(id);
+        refreshMovieCards(id);
+      };
+      const markComplete = event => {
+        const id = String(event.detail?.movieId ?? '');
+        const item = catalogById.get(id);
+        if (!item) return;
+        const total = expectedBlankKeysByMovie.get(id)?.size || 0;
+        completedIds.add(id);
+        liveProgressByMovie.set(id, { total, completed: total, started: true });
+        refreshMovieCards(id);
+      };
+      if (body.__lddFilmProgress) body.removeEventListener('ldd:film-progress', body.__lddFilmProgress);
       if (body.__lddFilmMarkComplete) body.removeEventListener('ldd:film-complete', body.__lddFilmMarkComplete);
+      body.__lddFilmProgress = updateFilmProgress;
       body.__lddFilmMarkComplete = markComplete;
+      body.addEventListener('ldd:film-progress', updateFilmProgress);
       body.addEventListener('ldd:film-complete', markComplete);
+      // Existing completion RPC results and freshly loaded rows are reflected
+      // on every library/recommendation card after the state handlers exist.
       const labelOf = lesson =>
         Array.isArray(lesson.segments) && lesson.segments.length
           ? lesson.segments.length + ' câu luyện nghe'
@@ -1529,6 +1655,7 @@
               labelOf(item) + ' · ' + (providerOf(item.video_url)?.provider || 'video')));
             desc.append(completionMark(item));
             card.append(coverOf(item), desc);
+            applyFilmProgress(card, item);
             card.addEventListener('click', () => select(item));
             recList.append(card);
           });
@@ -1578,6 +1705,7 @@
         if (item.id != null) card.dataset.filmId = String(item.id);
         card.append(coverOf(item), $el('strong', 'ldd-film-card-title', item.title || 'Video'),
           $el('small', '', labelOf(item)), completionMark(item));
+        applyFilmProgress(card, item);
         card.addEventListener('click', () => select(item));
         shell.append(card);
 
@@ -1701,6 +1829,7 @@
     // Hint reveals are deliberately session-only; saved hint progress never reveals text on reload.
     const hintReveals = new Map();
     const drafts = new Map();
+    let attemptedInSession = false;
     // Keep original cue and blank indices for saved grading progress.
     // Playback is independent of which cloze rows have already been answered.
     const gradedIndices = cues.map((cue, idx) => blanksIn(cue?.text).length ? idx : -1)
@@ -1946,6 +2075,16 @@
       const completed = currentKeys.map(key => answers.get(key)).filter(Boolean);
       const earned = completed.reduce((sum, row) => sum + Number(row.score_change || 0), 0);
       tally.textContent = completed.length + ' / ' + gradedBlanks + ' ô trống đã làm · ' + earned + ' điểm';
+      const started = attemptedInSession || completed.length > 0 || hinted.size > 0;
+      panel.dispatchEvent(new CustomEvent('ldd:film-progress', {
+        bubbles:true,
+        detail:{
+          movieId:lesson.id,
+          total:gradedBlanks,
+          completed:completed.length,
+          started
+        }
+      }));
       if (gradedBlanks > 0 && completed.length === gradedBlanks) {
         tally.textContent += ' · Đã hoàn thành';
         panel.dispatchEvent(new CustomEvent('ldd:film-complete', {bubbles:true, detail:{movieId:lesson.id}}));
@@ -2435,6 +2574,8 @@
             if (error) throw error;
             if (seq !== generation) return;
             if (data?.status === 'wrong') {
+              attemptedInSession = true;
+              count();
               feedback.textContent = 'Chưa đúng. Hãy thử lại nhé.';
               return;
             }
