@@ -87,6 +87,7 @@ test('turning effects off removes all equipped shop slots while preserving the d
   assert.match(shop, /EFFECTS_EQUIPMENT_SLOT_ORDER = Object\.freeze\(\[/);
   assert.match(shop, /shop_unequip_item/);
   assert.match(shop, /shop_equip_item/);
+  assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle2'));
   for (const slot of ['web_skin','background_skin','animated_avatar','avatar_decoration','name_frame','nameplate','companion']) {
     assert.ok(shop.includes("'" + slot + "'"), 'Missing effects equipment slot: ' + slot);
   }
