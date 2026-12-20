@@ -35,29 +35,31 @@ const VIEWPORTS = [
 
 async function measureStudyStreakLayout(page, viewportWidth) {
   return page.evaluate((width) => {
-    let home = document.getElementById('tab-trang-chu');
-    let createdHome = false;
-    if (!home) {
-      home = document.createElement('div');
-      home.id = 'tab-trang-chu';
-      document.body.appendChild(home);
-      createdHome = true;
-    }
-    const oldDisplay = home.style.getPropertyValue('display');
-    const oldDisplayPriority = home.style.getPropertyPriority('display');
-    const oldVisibility = home.style.getPropertyValue('visibility');
-    const oldVisibilityPriority = home.style.getPropertyPriority('visibility');
-    home.style.setProperty('display', 'block', 'important');
-    home.style.setProperty('visibility', 'visible', 'important');
+    // Use an isolated temporary duplicate ID outside the logged-out tab tree.
+    // The selectors are identical, but no hidden parent can collapse the fixture.
+    const root = document.createElement('div');
+    root.id = 'tab-trang-chu';
+    root.style.cssText = [
+      'display:block',
+      'visibility:visible',
+      'position:fixed',
+      'left:0',
+      'top:0',
+      'z-index:-1',
+      'box-sizing:border-box',
+      'padding:0',
+      'margin:0',
+      'width:' + Math.max(240, Math.min(width - 32, 1100)) + 'px',
+      'max-width:' + Math.max(240, Math.min(width - 32, 1100)) + 'px',
+      'min-width:0'
+    ].join(';');
+    document.body.append(root);
 
     const containerWidth = Math.max(240, Math.min(width - 32, 1100));
     const host = document.createElement('div');
     host.className = 'ldd-today-shell';
     host.style.cssText = [
-      'position:fixed',
-      'left:0',
-      'top:0',
-      'z-index:-1',
+      'position:relative',
       'visibility:hidden',
       'pointer-events:none',
       'box-sizing:border-box',
@@ -65,6 +67,7 @@ async function measureStudyStreakLayout(page, viewportWidth) {
       'margin:0',
       'width:' + containerWidth + 'px',
       'max-width:' + containerWidth + 'px',
+      'min-width:0',
       'container-name:ldd-today',
       'container-type:inline-size'
     ].join(';');
@@ -107,7 +110,7 @@ async function measureStudyStreakLayout(page, viewportWidth) {
     layout.append(activity,head);
     week.append(layout);
     host.append(week);
-    home.append(host);
+    root.append(host);
 
     const rect = element => {
       const r = element.getBoundingClientRect();
@@ -133,12 +136,7 @@ async function measureStudyStreakLayout(page, viewportWidth) {
       flameHeight: Math.round(f.height * 100) / 100
     };
 
-    host.remove();
-    if (oldDisplay) home.style.setProperty('display',oldDisplay,oldDisplayPriority);
-    else home.style.removeProperty('display');
-    if (oldVisibility) home.style.setProperty('visibility',oldVisibility,oldVisibilityPriority);
-    else home.style.removeProperty('visibility');
-    if (createdHome) home.remove();
+    root.remove();
     return result;
   }, viewportWidth);
 }
