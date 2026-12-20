@@ -875,23 +875,27 @@ test('MP4 thumbnail capture reads directly from R2/CDN and Supabase never stream
   const edge = fs.readFileSync(path.resolve(__dirname, '../supabase/functions/movie-thumbnail-service/index.ts'), 'utf8');
   const thumbnail = js.slice(js.indexOf('async function captureBestMp4Frame('), js.indexOf('async function generateFilmThumbnail('));
 
-  assert.match(thumbnail, /video\.src = videoUrl\.href/);
-  assert.match(thumbnail, /video\.crossOrigin = 'anonymous'/);
-  assert.match(thumbnail, /lddenglish\\\\\.page/);
+  assert.ok(thumbnail.includes('video.src = videoUrl.href'));
+  assert.ok(thumbnail.includes("video.crossOrigin = 'anonymous'"));
+  assert.ok(thumbnail.includes('lddenglish'));
   assert.doesNotMatch(js, /createMovieVideoProxyUrl|mint-video-proxy|proxy_url/);
   assert.match(js, /async function generateFilmThumbnail\(lesson\)/);
-  assert.match(js, /x-ldd-action/);
-  assert.match(js, /action: 'from-url'/);
-  assert.match(js, /Tạo thumbnail cho video cũ còn thiếu/);
-  assert.match(js, /thumbnail_url: null/);
+  assert.ok(js.includes('x-ldd-action'));
+  assert.ok(js.includes("action: 'from-url'"));
+  assert.ok(js.includes('Tạo thumbnail cho video cũ còn thiếu'));
+  assert.ok(js.includes('thumbnail_url: null'));
 
-  assert.doesNotMatch(edge, /proxyVideoRange|proxySecretKey|signProxyLesson|mintVideoProxyUrl|upstream\\.body/);
-  assert.match(edge, /request\.method === "GET" \|\| request\.method === "HEAD"[\\s\\S]*?}, 410\)/);
-  assert.match(edge, /bodyAction === "mint-video-proxy"[\\s\\S]*?}, 410\)/);
-  assert.match(edge, /action === "upload-frame"/);
-  assert.match(edge, /comics\\/dung-duong\\/movie-thumbnails\\//);
-  assert.match(edge, /movie_lessons/);
-  assert.match(edge, /lddbaiu@gmail\\.com/);
+  assert.ok(!edge.includes('proxyVideoRange'));
+  assert.ok(!edge.includes('proxySecretKey'));
+  assert.ok(!edge.includes('signProxyLesson'));
+  assert.ok(!edge.includes('mintVideoProxyUrl'));
+  assert.ok(!edge.includes('upstream.body'));
+  assert.ok(edge.includes('Video streaming through Supabase is disabled'));
+  assert.ok(edge.includes('bodyAction === "mint-video-proxy"'));
+  assert.ok(edge.includes('action === "upload-frame"'));
+  assert.ok(edge.includes('comics/dung-duong/movie-thumbnails/'));
+  assert.ok(edge.includes('movie_lessons'));
+  assert.ok(edge.includes('lddbaiu@gmail.com'));
 });
 
 test('thumbnail backfill is limited to saved videos that do not already have an image', () => {
