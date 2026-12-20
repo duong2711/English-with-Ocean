@@ -3750,3 +3750,172 @@ body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after {
     text-align:center!important;
   }
 }
+
+
+/* =====================================================================
+   Lucian UX/UI Prompt #379 · MIT License (c) 2026 Seokwoooo
+   https://lucianlabs.dev/uxui-prompt/#379
+   Whole streak element applied to the study-week progress card: ember card,
+   glowing growing flame, rolling day-streak number, dashed / gradient day dots
+   with a pop-in check, today ring and the "Full week!" badge.
+   Only the look changes — the card keeps the site's own grid, sizes and spacing.
+   ===================================================================== */
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week {
+  --u379-ink: #FFF4E6;
+  --u379-orange: #FFA94D;
+  --u379-peach: #FFD8A8;
+  --u379-muted: #C9A68A;
+  background: radial-gradient(90% 70% at 50% 35%, #3B1F0E, #170B05 75%) !important;
+  border-color: rgba(255,216,168,.14) !important;
+  box-shadow: 0 0 0 1px rgba(255,216,168,.08), 0 30px 60px -36px rgba(40,30,80,.45) !important;
+  color: var(--u379-ink) !important;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week::before,
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week::after {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* Day dots */
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days::before {
+  background: rgba(255,216,168,.16) !important;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days b {
+  position: relative !important;
+  background: transparent !important;
+  border: 2px dashed rgba(255,216,168,.35) !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  color: transparent !important;
+  font-size: 0 !important;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days .has-activity b {
+  border: 0 !important;
+  background: linear-gradient(135deg, #FF922B, #F03E3E) !important;
+  animation: ldd-379-pop .45s cubic-bezier(.3,1.8,.5,1) both;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days .has-activity b::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: content-box !important;
+  width: 26%;
+  height: 12%;
+  border-left: 2.5px solid #fff;
+  border-bottom: 2.5px solid #fff;
+  transform: translate(-50%, -66%) rotate(-45deg) !important;
+  opacity: 1 !important;
+  animation: none !important;
+  inset-inline-end: auto !important;
+  bottom: auto !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child b {
+  box-shadow: 0 0 0 2px var(--u379-peach) !important;
+  outline: 0 !important;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days small {
+  color: var(--u379-muted) !important;
+  font-weight: 800 !important;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days span:last-child small {
+  color: #3B1F0E !important;
+  background: var(--u379-peach) !important;
+  border-color: transparent !important;
+}
+@keyframes ldd-379-pop { from { transform: scale(.3); } }
+
+/* Hint + label */
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-hint {
+  color: #E9D2BC !important;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-label {
+  color: #FFD8A8 !important;
+  text-shadow: none !important;
+}
+
+/* Rolling number */
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-number {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  color: var(--u379-orange) !important;
+  -webkit-text-fill-color: var(--u379-orange) !important;
+  background: none !important;
+  text-shadow: none !important;
+  font-weight: 900 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+.ldd-379-digit {
+  display: inline-block;
+  height: 1.1em;
+  margin: -.05em 0;
+  overflow: hidden;
+  vertical-align: top;
+}
+.ldd-379-col {
+  display: block;
+  transition: transform .5s cubic-bezier(.3,1.5,.5,1);
+}
+.ldd-379-col i {
+  display: block;
+  height: 1.1em;
+  font-style: normal;
+  line-height: 1.1em;
+  text-align: center;
+}
+
+/* Glow behind the flame (brighter and wider as the week fills up) */
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-flame::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230%;
+  height: 190%;
+  margin: -95% 0 0 -115%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,146,43,.35), transparent);
+  opacity: var(--ldd-379-glow-o, .5);
+  transform: scale(var(--ldd-379-glow-s, .9));
+  transition: opacity .6s, transform .6s;
+  pointer-events: none;
+  z-index: -1;
+}
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-value {
+  isolation: isolate;
+  position: relative;
+}
+
+/* Full-week badge */
+:root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-streak-head {
+  position: relative;
+}
+.ldd-study-streak-badge {
+  position: absolute;
+  right: 0;
+  top: -4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #FFD43B;
+  color: #3B1F0E;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(.5) rotate(-10deg);
+  transition: opacity .25s, transform .45s cubic-bezier(.3,1.8,.5,1);
+  pointer-events: none;
+}
+.ldd-study-week.is-week .ldd-study-streak-badge {
+  opacity: 1;
+  transform: rotate(6deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ldd-379-col, .ldd-study-streak-badge { transition: none !important; }
+  :root:root:root:root body #tab-trang-chu .ldd-today-shell .ldd-study-week .ldd-study-days .has-activity b { animation: none !important; }
+}

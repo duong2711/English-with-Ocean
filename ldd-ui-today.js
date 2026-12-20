@@ -523,6 +523,43 @@
         return days;
     }
 
+    /*
+     * Lucian UX/UI Prompt #379 · MIT License (c) 2026 Seokwoooo
+     * Rolling day-streak number: every digit is a 0-9 column that springs to its value.
+     */
+    function renderStreakRoller(element, value) {
+        if (!element) return;
+        const text = String(Math.max(0, Math.floor(Number(value) || 0)));
+        const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        element.setAttribute('role', 'img');
+        element.setAttribute('aria-label', text + ' ngày liên tiếp');
+        element.textContent = '';
+        const columns = [];
+        text.split('').forEach(ch => {
+            const windowEl = document.createElement('span');
+            windowEl.className = 'ldd-379-digit';
+            windowEl.setAttribute('aria-hidden', 'true');
+            const column = document.createElement('span');
+            column.className = 'ldd-379-col';
+            for (let d = 0; d < 10; d++) {
+                const cell = document.createElement('i');
+                cell.textContent = String(d);
+                column.appendChild(cell);
+            }
+            windowEl.appendChild(column);
+            element.appendChild(windowEl);
+            columns.push([column, Number(ch)]);
+        });
+        const settle = () => columns.forEach(pair => { pair[0].style.transform = 'translateY(-' + (pair[1] * 10) + '%)'; });
+        if (reduced) {
+            columns.forEach(pair => { pair[0].style.transition = 'none'; });
+            settle();
+        } else {
+            // Start at 0 and roll up to the real value once the section is in the page.
+            window.requestAnimationFrame(() => window.requestAnimationFrame(settle));
+        }
+    }
+
     function buildStudyWeek(days) {
         const section = document.createElement('section');
         section.className = 'ldd-study-week';
@@ -546,17 +583,19 @@
                     '</span>' +
                     '</span>' +
                     '<span class="ldd-study-streak-label">day streak!</span>' +
+                    '<span class="ldd-study-streak-badge" aria-hidden="true">Full week!</span>' +
                 '</div>' +
             '</div>';
 
-        section.querySelector('.ldd-study-streak-number').textContent = String(days.streakCount || 0);
+        renderStreakRoller(section.querySelector('.ldd-study-streak-number'), days.streakCount || 0);
+        section.classList.toggle('is-week', Array.from(days || []).filter(day => day && day.active).length >= 7);
         mountStudyStreakFlame(section, days);
         const strip = section.querySelector('.ldd-study-days');
         days.forEach((day, index) => {
             const cell = document.createElement('span');
             cell.className = (day.active ? 'has-activity ' : '') + (index === 6 ? 'is-today' : '');
             cell.innerHTML = '<b aria-hidden="true"></b><small></small>';
-            cell.querySelector('b').textContent = day.active ? '✓' : '·';
+            cell.querySelector('b').textContent = day.active ? '✓' : '·'; // glyph hidden by CSS; #379 draws its own check
             cell.querySelector('small').textContent = index === 6 ? 'Nay' : day.label;
             cell.setAttribute('aria-label', day.key + (day.active ? ' có luyện tập' : ' chưa ghi nhận'));
             cell.setAttribute('role', 'listitem');
@@ -564,6 +603,8 @@
         });
         return section;
     }
+
+    window.LDDStudyWeek = { build: buildStudyWeek };
 
     /*
      * Lucian UX/UI Prompt #379 · MIT License (c) 2026 Seokwoooo
@@ -585,6 +626,9 @@
         // Match Lucian #379: each completed day in the seven-day strip adds one size step.
         const scale = 0.8 + completedDays * 0.05;
         flame.style.transform = 'scale(' + scale.toFixed(2) + ')';
+        // #379 glow: brighter and wider as more days of the week are complete.
+        flame.style.setProperty('--ldd-379-glow-o', (0.4 + completedDays * 0.09).toFixed(2));
+        flame.style.setProperty('--ldd-379-glow-s', (0.8 + completedDays * 0.06).toFixed(2));
 
         const defs = svg.querySelector('defs');
         const sparksGroup = svg.querySelector('.ldd-study-streak-sparks');
