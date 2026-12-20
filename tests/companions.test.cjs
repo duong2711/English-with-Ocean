@@ -16,7 +16,7 @@ test('companion items cost 200 points and use their own equipment slot', () => {
 test('shop lists companions and applies the equipped one', () => {
   const shop = read('ldd-shop.js');
   assert.match(shop, /data-category="companion"/);
-  assert.match(shop, /applyCompanion\(activeItem\('companion'\)\)/);
+  assert.match(shop, /const companionItem = disabled \? preservedEquippedItem\('companion'\) : visibleItem\('companion'\)/);\n  assert.match(shop, /applyCompanion\(companionItem\)/);
   const html = read('index.html');
   assert.ok(html.indexOf('ldd-companions.js') > 0 && html.indexOf('ldd-companions.js') < html.indexOf('ldd-shop.js'));
 });
