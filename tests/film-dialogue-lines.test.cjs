@@ -38,7 +38,7 @@ function getDialogueFocusHelpers() {
   const end = js.indexOf('  function appendDialogueLines(container, source, renderLine) {', start);
   assert.ok(start >= 0 && end > start, 'dialogue focus helpers are present');
   return new Function('filmNormalize',
-    js.slice(start, end) + '\\nreturn { dialogueFocusPartsOf, dialogueFocusTimeline };'
+    js.slice(start, end) + '\nreturn { dialogueFocusPartsOf, dialogueFocusTimeline };'
   )(filmNormalize);
 }
 
