@@ -1665,3 +1665,71 @@
   background:var(--ldd-color-success-bg,var(--success-light,#e4f8eb))!important;
   color:var(--ldd-color-success-text,var(--success-dark,#16734a))!important;
 }
+
+
+/* Automatic reading focus for multiple sentences/speaker turns merged into one cue.
+   Only the current cue fades its inactive inner segments; source text stays intact. */
+#tab-giai-tri .ldd-film-caption-labels{
+  display:inline-flex;align-items:center;gap:7px;min-width:0;
+}
+#tab-giai-tri .ldd-film-caption-focus-count{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:20px;padding:2px 7px;border:1px solid var(--border,#d9e2e8);
+  border-radius:999px;background:var(--surface-2,#f1f5f7);
+  color:var(--text-muted,#64758a);font-size:10.5px;font-weight:750;
+  line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#tab-giai-tri .ldd-film-caption-focus-count[hidden]{display:none!important}
+#tab-giai-tri .ldd-film-caption-focus-toggle{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-height:32px;padding:5px 10px;border:1px solid var(--border,#cbd8e4);
+  border-radius:9px;background:var(--surface-2,#f3f7fa);
+  color:var(--text,#29425e);font:inherit;font-size:11.5px;font-weight:750;
+  white-space:nowrap;cursor:pointer;
+}
+#tab-giai-tri .ldd-film-caption-focus-toggle:hover{
+  border-color:var(--accent,#0c8a78);background:var(--surface-2,#eaf3f8);
+}
+#tab-giai-tri .ldd-film-caption-focus-toggle:focus-visible{
+  outline:2px solid var(--accent,#0c8a78);outline-offset:2px;
+}
+#tab-giai-tri .ldd-film-caption-practice-list.is-focus-mode
+.ldd-film-caption-exercise.is-current .ldd-film-caption-sentence.has-focus-parts{
+  position:relative;padding-left:14px;
+}
+#tab-giai-tri .ldd-film-caption-practice-list.is-focus-mode
+.ldd-film-caption-exercise.is-current .ldd-film-caption-sentence.has-focus-parts
+.ldd-film-dialogue-focus-unit{
+  opacity:.27;filter:blur(1px);
+  transition:opacity .38s cubic-bezier(.2,.8,.2,1),filter .38s cubic-bezier(.2,.8,.2,1);
+}
+#tab-giai-tri .ldd-film-caption-practice-list.is-focus-mode
+.ldd-film-caption-exercise.is-current .ldd-film-caption-sentence.has-focus-parts
+.ldd-film-dialogue-focus-unit.is-active,
+#tab-giai-tri .ldd-film-caption-practice-list.is-focus-mode
+.ldd-film-caption-exercise.is-current .ldd-film-caption-sentence.has-focus-parts
+.ldd-film-dialogue-focus-unit:has(input:focus){
+  opacity:1;filter:none;
+}
+#tab-giai-tri .ldd-film-caption-sentence.has-focus-parts .ldd-film-dialogue-focus-bar{
+  position:absolute;left:0;top:0;width:3px;height:8px;
+  border-radius:4px;background:var(--accent,var(--ldd-dk-ok-ink,#0c8a78));
+  opacity:0;pointer-events:none;
+  transform:translateY(0);
+  transition:transform .42s cubic-bezier(.34,1.2,.64,1),height .42s cubic-bezier(.34,1.2,.64,1),opacity .22s ease;
+}
+#tab-giai-tri .ldd-film-caption-practice-list.is-focus-mode
+.ldd-film-caption-exercise.is-current .ldd-film-caption-sentence.has-focus-parts
+.ldd-film-dialogue-focus-bar{opacity:1}
+@media(max-width:520px){
+  #tab-giai-tri .ldd-film-caption-progress-row{flex-wrap:wrap;gap:7px}
+  #tab-giai-tri .ldd-film-caption-progress-row .ldd-film-caption-progress{flex:1 1 100%}
+  #tab-giai-tri .ldd-film-caption-focus-toggle,
+  #tab-giai-tri .ldd-film-fullscreen-toggle{flex:1 1 calc(50% - 5px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #tab-giai-tri .ldd-film-caption-practice-list .ldd-film-dialogue-focus-unit,
+  #tab-giai-tri .ldd-film-caption-sentence .ldd-film-dialogue-focus-bar{
+    transition:none!important;
+  }
+}
