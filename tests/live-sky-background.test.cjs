@@ -63,3 +63,38 @@ test('teacher crop settings are clamped to safe limits', () => {
   assert.equal(crop.zoom, 1.7);
   assert.equal(api.normalizeCrop({ zoom: 0.2 }).zoom, 1);
 });
+
+
+test('teacher crop control recognizes authenticated sessions in either browser storage', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
+  const listeners = {};
+  const teacherJwt = 'x.' + Buffer.from(JSON.stringify({
+    sub: 'b30200bf-9cb9-4d95-93c7-d710545946cd',
+    email: 'lddbaiu@gmail.com'
+  })).toString('base64') + '.x';
+  const storage = (value) => ({ getItem: () => value });
+  const windowStub = {
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+    localStorage: storage(null),
+    sessionStorage: storage(JSON.stringify({ access_token: teacherJwt }))
+  };
+  const documentStub = {
+    readyState: 'loading',
+    addEventListener: (name, fn) => { listeners['document:' + name] = fn; }
+  };
+  const context = {
+    window: windowStub, document: documentStub, Intl, Date, Math, Number, String,
+    Object, Array, JSON, Map, Set, Promise, console
+  };
+  vm.runInNewContext(source, context);
+  assert.equal(windowStub.LDDLiveSky.isTeacher(), true);
+});
+
+test('study card background and crop assets are wired into the page shell', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.css'), 'utf8');
+  assert.match(html, /id="ldd-live-sky-style"[^>]+ldd-live-sky\.css/);
+  assert.match(html, /id="ldd-live-sky-script"[^>]+ldd-live-sky\.js/);
+  assert.match(css, /background: transparent !important/);
+  assert.match(css, /\.ldd-live-sky-crop-open/);
+});
