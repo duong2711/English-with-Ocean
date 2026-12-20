@@ -291,8 +291,8 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /const previous = button\('← Câu trước', 'ldd-film-caption-previous'\);/);
   assert.match(exercise, /const previousIndex = idx - 1;/);
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
-  assert.match(exercise, /heading\.append\(numberGroup, playControls\);/);
-  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback, syncActionRow,\s*focusParts: dialogueFocusRender\.parts, focusBar: dialogueFocusRender\.bar, focusTimeline,\s*focusCount, activeFocusPartIndex: -1 \}\);/);
+  assert.match(exercise, /heading\.append\(number, playControls\);/);
+  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback, syncActionRow \}\);/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
@@ -442,8 +442,8 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261220-dialogue-auto-focus1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-dialogue-auto-focus1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261220-dialogue-no-focus1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-dialogue-no-focus1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=/);
 });
 
