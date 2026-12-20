@@ -96,7 +96,7 @@ async function main() {
   const todayStartParts = localDate(now);
   const todayStart = dateAtLocalMidnight(todayStartParts.year, todayStartParts.month, todayStartParts.day);
   const elapsedDays = Math.max(1 / 24, (now.getTime() - cycleStart.getTime()) / 86400000);
-  const cycleTargetDays = Math.min(BUDGET_DAYS, elapsedDays);
+  const cycleTargetDays = Math.min(BUDGET_DAYS, Math.max(1, Math.ceil(elapsedDays)));
 
   if (!ACCESS_TOKEN) throw new Error('Missing GitHub Actions secret SUPABASE_ACCESS_TOKEN.');
   if (!ORG_SLUG) throw new Error('Missing SUPABASE_ORG_SLUG.');
