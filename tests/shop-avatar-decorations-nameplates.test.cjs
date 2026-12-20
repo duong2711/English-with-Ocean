@@ -64,12 +64,13 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:3!important;/);
   const desktopNavRule = shopCss.match(/@media\(min-width:1025px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{([^}]*)\}/);
   assert.ok(desktopNavRule, 'Desktop Nameplate overlay must be scoped to the inline navigation layout');
-  assert.match(desktopNavRule[1], /background:var\(--surface\)!important;/);
+  assert.match(desktopNavRule[1], /background:transparent!important;/);
+  assert.match(desktopNavRule[1], /background-color:transparent!important;/);
   assert.doesNotMatch(desktopNavRule[1], /position|top|left|right|bottom|height|padding|margin\s*:/,
     'The Nameplate overlay must not reposition or resize the navigation');
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown\s*\{[^}]*z-index:3!important;/);
-  assert.ok(index.includes('header-tabs=solid1&nameplate-overlay3'));
+  assert.ok(index.includes('header-tabs=solid1&nameplate-transparent4'));
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?#account-menu \.account-menu-identity\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*background:transparent!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark::before,[\s\S]*?mask-composite:exclude;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-frame-demo\.rainbow-spark\s*\{[^}]*background:transparent!important;/);
