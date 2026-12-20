@@ -30,23 +30,23 @@ test('Word-search layout stays within the vocabulary tab on desktop', () => {
 
   assert.match(
     css,
-    /@media\s*\(min-width:1024px\)\s*\{[\s\S]*?\.kid-ws-wrap\s*\{[^}]*display:grid;/
+    /#kid-sub-crossword \.kid-ws-wrap\s*\{\s*display:grid !important;/
   );
   assert.match(
     css,
-    /@media\s*\(min-width:1024px\)\s*\{[\s\S]*?#kid-crossword-clues\s*\{[^}]*grid-column:1;[^}]*grid-row:2;/
+    /#kid-sub-crossword #kid-crossword-clues\s*\{\s*grid-column:1 !important;\s*grid-row:2 !important;/
   );
   assert.match(
     css,
-    /@media\s*\(min-width:1024px\)\s*\{[\s\S]*?#kid-ws-scroll-hint\s*\{[^}]*grid-column:2;[^}]*grid-row:1;/
+    /#kid-sub-crossword #kid-ws-scroll-hint\s*\{\s*grid-column:2 !important;\s*grid-row:1 !important;/
   );
   assert.match(
     css,
-    /@media\s*\(min-width:1024px\)\s*\{[\s\S]*?\.kid-ws-grid-scroll\s*\{[^}]*grid-column:2;[^}]*grid-row:2;/
+    /#kid-sub-crossword \.kid-ws-grid-scroll\s*\{\s*grid-column:2 !important;\s*grid-row:2 !important;/
   );
   assert.match(
     css,
-    /@media\s*\(min-width:1024px\)\s*\{[\s\S]*?\.kid-ws-grid-col\s*\{\s*display:contents;\s*\}/
+    /#kid-sub-crossword \.kid-ws-grid-col\s*\{\s*display:contents !important;\s*\}/
   );
 
   assert.match(
