@@ -46,7 +46,7 @@ test('Word-search layout stays within the vocabulary tab on desktop', () => {
   );
   assert.match(
     css,
-    /@media\s*\(min-width:1024px\)\s*\{[\s\S]*?\.kid-ws-grid-col\s*\{display:contents;\}/
+    /@media\s*\(min-width:1024px\)\s*\{[\s\S]*?\.kid-ws-grid-col\s*\{\s*display:contents;\s*\}/
   );
 
   assert.match(
