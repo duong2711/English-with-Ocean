@@ -103,8 +103,8 @@ test('study card background and crop assets are wired into the page shell', () =
   assert.match(html, /id="ldd-live-sky-style"[^>]+ldd-live-sky\.css/);
   assert.match(html, /id="ldd-live-sky-script"[^>]+ldd-live-sky\.js/);
   assert.match(css, /\.ldd-live-sky-painted/);
-  assert.match(css, /\.ldd-live-sky-active:not\(\.ldd-live-sky-painted\)[^}]*visibility: hidden !important/s);
-  assert.match(css, /background: transparent !important/);
+  assert.match(css, /background: var\(--ldd-live-sky-background/);
+  assert.match(css, /background-color: #14294a !important/);
   assert.match(css, /\.ldd-live-sky-crop-open/);
 });
 
@@ -133,4 +133,23 @@ test('sky painter accepts the numeric timestamp used by the animation loop', () 
   assert.match(source, /function getMoonPhase\(dateOrTimestamp\)/);
   assert.match(source, /new Date\(dateOrTimestamp == null \? Date\.now\(\) : dateOrTimestamp\)\.getTime\(\)/);
   assert.match(source, /safelyPaintSkyRecord\(record, now\)/);
+});
+
+
+test('a real CSS sky fallback and readable foreground remain when canvas cannot paint', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.css'), 'utf8');
+  assert.match(source, /function applyFallbackPalette\(record, now\)/);
+  assert.match(source, /record\.host\.style\.background = background/);
+  assert.match(source, /setProperty\('--ldd-live-sky-background', background\)/);
+  assert.match(css, /\.ldd-live-sky-active\s*\{[^}]*background: var\(--ldd-live-sky-background/s);
+  assert.match(css, /\.ldd-live-sky-scene\s*\{[^}]*background: var\(--ldd-live-sky-background/s);
+  assert.match(css, /\.ldd-study-next-copy,small,h3,p,[\s\S]*?color: #fff !important/);
+  assert.doesNotMatch(css, /ldd-live-sky-active:not\(\.ldd-live-sky-painted\)[^}]*visibility:\s*hidden/s);
+});
+
+test('canvas uses alpha transparency so the CSS sky fallback remains visible before paint', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
+  assert.match(source, /canvas\.getContext\('2d'\)/);
+  assert.doesNotMatch(source, /getContext\('2d',\s*\{\s*alpha:\s*false/);
 });
