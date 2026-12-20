@@ -69,7 +69,7 @@
   // but never reject or rewrite their timestamps.
   function countOverlaps(segments) {
     if (!Array.isArray(segments)) return 0;
-    let previousEnd = -1;
+    let maxPreviousEnd = -1;
     let count = 0;
     for (const item of segments) {
       const start = Number(item?.start);
@@ -77,8 +77,8 @@
       if (item?.start == null || item?.end == null ||
           !Number.isFinite(start) || !Number.isFinite(end) ||
           start < 0 || end <= start || end > MAX_SECONDS) continue;
-      if (previousEnd >= 0 && start < previousEnd - OVERLAP_TOLERANCE) count++;
-      previousEnd = end;
+      if (maxPreviousEnd >= 0 && start < maxPreviousEnd - OVERLAP_TOLERANCE) count++;
+      maxPreviousEnd = Math.max(maxPreviousEnd, end);
     }
     return count;
   }
