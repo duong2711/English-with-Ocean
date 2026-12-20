@@ -12,6 +12,9 @@ const entertainmentJs = fs.readFileSync(path.join(root, 'ldd-entertainment.js'),
 const entertainmentCss = fs.readFileSync(path.join(root, 'ldd-entertainment.css'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const vocabJs = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.js'), 'utf8');
+const vocabCss = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
+const systemCss = fs.readFileSync(path.join(root, 'ldd-lucian-ui-system.css'), 'utf8');
 
 test('Pronunciation heading uses the vocabulary hero structure and content hierarchy', () => {
   assert.match(phoneticsJs, /heading\.className = 'ldd-phonetics-heading ldd-vocab-hero'/);
@@ -42,4 +45,20 @@ test('Pronunciation and entertainment hero assets are cache-busted through the U
   assert.match(loader, /ldd-entertainment\.css\?v=[^']+&hero=20261218-v2/);
   assert.match(loader, /ldd-entertainment\.js\?v=20261220-game-open-chrome3/);
   assert.ok(html.includes('&hero=20261218-v6'));
+});
+
+
+test('Vocabulary hero visibility follows the folder grid display state', () => {
+  assert.match(vocabJs, /function syncVocabularyHeroVisibility\(hero, grid\)/);
+  assert.match(vocabJs, /grid\.style\.display === 'none'/);
+  assert.match(vocabJs, /hero\.hidden = isGridHidden/);
+  assert.match(vocabJs, /attributeFilter: \['style', 'class', 'hidden'\]/);
+  assert.match(vocabCss, /\.ldd-vocab-hero\[hidden\]\s*\{\s*display: none !important;/);
+});
+
+test('Kid flashcard search wrapper has no border while idle or focused', () => {
+  assert.match(
+    systemCss,
+    /body #inside \.kid-flash-search-wrap,[\s\S]*?body #inside \.kid-flash-search-wrap:focus-within\s*\{\s*border: 0 !important;/
+  );
 });
