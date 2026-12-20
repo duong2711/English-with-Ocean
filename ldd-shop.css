@@ -1398,14 +1398,13 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   z-index:3!important;
 }
 
-/* Keep the existing responsive geometry of #header-tabs-nav untouched.
-   On wide desktop, its normal opaque surface paints first, the Nameplate image
-   (z-index:2) overlays that surface, and only the tab controls/pill paint above it.
-   Do not set position/top/height/padding here: responsive breakpoints own those. */
+/* Desktop Nameplate: remove the nav's opaque fill so the Nameplate artwork
+   can show through. Keep every responsive position/size rule untouched;
+   only the tab controls and active pill sit above the image for usability. */
 @media(min-width:1025px) {
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
-    background:var(--surface)!important;
-    background-color:var(--surface)!important;
+    background:transparent!important;
+    background-color:transparent!important;
     background-image:none!important;
   }
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav.ldd-lx-nav > .ldd-lx-pill {
