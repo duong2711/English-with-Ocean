@@ -15,15 +15,30 @@ test('movie exercise rows follow the same time-sorted cues used by playback', ()
 });
 
 
-test('playback tracks each timestamped cue and pauses without checking cloze completion', () => {
-  assert.match(shopMovie, /let currentPlaybackCueIndex = -1/);
-  assert.match(shopMovie, /if \(spokenIndex >= 0\) currentPlaybackCueIndex = spokenIndex/);
-  assert.match(shopMovie, /reachedReplayEnd\(activePlaybackCue, t\)/);
-  assert.match(shopMovie, /currentPlaybackCueIndex = -1;[\s\S]{0,220}stoppedCueIndex = blockedIndex/);
-  assert.match(shopMovie, /stoppedCueIndex = blockedIndex;\s*waitingForNext = true/);
+test('pause schedule includes every clozed cue in end-time order, including overlaps, and skips blank-free cues', () => {
+  const helperStart = shopMovie.indexOf('  function blankCueStopOrder(items) {');
+  const helperEnd = shopMovie.indexOf('\n  // A single answer slot', helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'pure pause-order helper exists');
+  const blankCueStopOrder = new Function(
+    shopMovie.slice(helperStart, helperEnd) + '\nreturn blankCueStopOrder;'
+  )();
+  const items = [
+    { start: 0, end: 3, blankCount: 0 },
+    { start: 2, end: 6, blankCount: 1 },
+    { start: 2.2, end: 4, blankCount: 2 },
+    { start: 2.5, end: 4, blankCount: 1 },
+    { start: 7, end: 8, blankCount: 0 },
+    { start: 9, end: 10, blankCount: 1 }
+  ];
+  assert.deepEqual(blankCueStopOrder(items), [2, 3, 1, 5]);
+  assert.match(shopMovie, /blankCount: blanksIn\(cue\?\.text\)\.length/);
+  assert.match(shopMovie, /const rebuildBlankStopOrder = \(fromTime = 0\) =>/);
+  assert.match(shopMovie, /rebuildBlankStopOrder\(replayStartTime\)/);
+  assert.match(shopMovie, /rebuildBlankStopOrder\(t\)/);
+  assert.match(shopMovie, /if \(!teacherPreview && nextBlankCue &&\s*t >= nextBlankCue\.end - 0\.055\)/);
+  assert.match(shopMovie, /nextBlankStopOrderIndex \+= 1/);
   assert.doesNotMatch(shopMovie, /waitingForAnswer|alreadyComplete/);
 });
-
 
 test('every timed dialogue exposes the next action even when its cloze is unanswered', () => {
   assert.match(shopMovie, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
