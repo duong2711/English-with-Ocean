@@ -14,8 +14,8 @@
     const LATITUDE = 10.8231;
     const LONGITUDE = 106.6297;
     const UTC_OFFSET_HOURS = 7;
-    const CANVAS_WIDTH = 900;
-    const CANVAS_HEIGHT = 1350;
+    const CANVAS_WIDTH = 2200;
+    const CANVAS_HEIGHT = 1000;
     const DAY_MS = 86400000;
     const DEFAULT_CROP = Object.freeze({ x: 50, y: 32, zoom: 1 });
 
@@ -431,6 +431,27 @@
         return { host: host, canvas: canvas, context: context, layoutSignature: '' };
     }
 
+    function paintSkyRecord(record, now) {
+        updateRecordLayout(record, record.config || crop);
+        drawSky(record.context, now || Date.now());
+        if (record.card) record.card.classList.add('ldd-live-sky-painted');
+        record.paintErrorLogged = false;
+    }
+
+    function safelyPaintSkyRecord(record, now) {
+        try {
+            paintSkyRecord(record, now);
+            return true;
+        } catch (error) {
+            // Keep the original themed card visible if canvas rendering fails.
+            if (!record.paintErrorLogged) {
+                console.error('[LDD live sky] Initial sky render failed:', error);
+                record.paintErrorLogged = true;
+            }
+            return false;
+        }
+    }
+
     function ensureCard(card) {
         if (!card || card.dataset.lddLiveSkyReady === '1') return;
         const record = createSceneHost('ldd-live-sky-scene');
@@ -441,6 +462,10 @@
         record.config = crop;
         record.card = card;
         cards.set(card, record);
+
+        // Paint synchronously before replacing the original themed gradient.
+        // The first visible frame must never depend on Supabase network latency.
+        safelyPaintSkyRecord(record, Date.now());
         syncCropButton(card);
     }
 
@@ -495,9 +520,11 @@
             const rows = await response.json();
             if (Array.isArray(rows) && rows[0] && rows[0].setting_value) {
                 crop = normalizeCrop(rows[0].setting_value);
+                const now = Date.now();
                 cards.forEach(record => {
                     record.config = crop;
                     record.layoutSignature = '';
+                    safelyPaintSkyRecord(record, now);
                 });
             }
         } catch (error) {
@@ -670,9 +697,9 @@
         }
     }
 
-    async function initialize() {
-        scanCards();
-        await loadCropSettings();
+    function initialize() {
+        // Install DOM watching and the animation loop immediately. The shared
+        // crop read is optional configuration, never a prerequisite for paint.
         scanCards();
         if (observer) observer.disconnect();
         const home = document.getElementById('tab-trang-chu');
@@ -684,6 +711,11 @@
         document.addEventListener('visibilitychange', scanCards);
         window.setInterval(scanCards, 1800);
         startLoop();
+
+        loadCropSettings().then(() => {
+            const now = Date.now();
+            cards.forEach(record => safelyPaintSkyRecord(record, now));
+        });
     }
 
     function startLoop() {
@@ -694,8 +726,7 @@
                 const now = Date.now();
                 cards.forEach(record => {
                     if (!record.card.isConnected || record.card.getBoundingClientRect().width === 0) return;
-                    updateRecordLayout(record, record.config || crop);
-                    drawSky(record.context, now);
+                    safelyPaintSkyRecord(record, now);
                 });
                 if (editor && !editor.hidden && editorRecord) {
                     updateRecordLayout(editorRecord, draft || crop);
