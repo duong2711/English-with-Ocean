@@ -180,7 +180,7 @@ test('caption-practice controls remain usable on tablets and phones inside bound
 test('film pauses at every dialogue end without gating playback on cloze completion', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.doesNotMatch(exercise, /requireAnswersToContinue|waitingForAnswer|require_answers_to_continue/);
-  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
+  assert.match(exercise, /if \(!teacherPreview && nextBlankCue &&\s*t >= nextBlankCue\.end - 0\.055\)/);
   assert.match(exercise, /stoppedCueIndex = blockedIndex;\s*waitingForNext = true;/);
   assert.match(exercise, /Nhấn Phát hoặc Space để sang hội thoại tiếp theo/);
   assert.match(exercise, /const canAdvance = waitingForNext && stoppedCueIndex === idx/);
@@ -207,7 +207,7 @@ test('all caption controls remain available while playback pauses at each dialog
   assert.match(js, /isPlaying: \(\) => !!player && player\.getPlayerState\(\) === window\.YT\.PlayerState\.PLAYING/);
 });
 
-test('correct answers remain revealed while every dialogue cue gets its own stop', () => {
+test('correct answers remain revealed while every clozed cue keeps its own stop', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const answers = new Map\(\(saved \|\| \[\]\)\.filter\(item => item\.status === 'correct'\)/);
   assert.ok(exercise.includes('answer_word: correctWord'));
@@ -378,7 +378,7 @@ test('YouTube exposes native seeking and keyboard controls, with a one-tap autop
   assert.match(player, /if \(wantsPlay\) \{\s*player\.playVideo\(\);/);
   assert.match(player, /play:\s*\(\) => \{\s*wantsPlay = true;\s*if \(player\) \{ loading\.show\('Đang tải video…', 'Đang tiếp tục phát'\); player\.playVideo\(\); \}\s*else start\(\);\s*\},/);
   const timer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
-  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
+  assert.match(exercise, /if \(!teacherPreview && nextBlankCue &&\s*t >= nextBlankCue\.end - 0\.055\)/);
   assert.ok(timer.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
   assert.match(timer, /if \(waitingForNext\)/);
   assert.ok(watch.includes("if (hasScript) {"));
@@ -442,7 +442,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261220-source-timestamps1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261220-blank-cue-stop-queue1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-dialogue-no-focus1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=/);
 });
@@ -467,7 +467,7 @@ test('replaying a film subtitle keeps exact timestamps and pauses at its cue end
   assert.match(exercise, /playCue = async idx => \{[\s\S]*?replayStartTime = replayStartOf\(idx\);[\s\S]*?adapter\.seek\(replayStartTime\);[\s\S]*?startAdapterPlayback\(commandId\)/);
   assert.match(exercise, /const replayEndOf = idx => \{/);
   const playbackTimer = exercise.slice(exercise.indexOf('timer = setInterval'), exercise.indexOf('// Install pause gating'));
-  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
+  assert.match(exercise, /if \(!teacherPreview && nextBlankCue &&\s*t >= nextBlankCue\.end - 0\.055\)/);
   assert.match(exercise, /activateCue\(activePlaybackCue\)/);
   assert.match(exercise, /if \(waitingForNext\)/);
 });
@@ -611,7 +611,7 @@ test('hint RPC returns an answer to the live hint click but keeps hint progress 
   assert.ok(revealMigration.includes('set status = v_status, score_change = v_delta'));
 });
 
-test('learner transcript keeps every dialogue cue visible and pauses on every timed cue', () => {
+test('learner transcript keeps every dialogue cue visible and pauses only on clozed cues', () => {
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   assert.match(exercise, /const gradedIndices = cues\.map\(\(cue, idx\) => blanksIn\(cue\?\.text\)\.length \? idx : -1\)/);
   assert.doesNotMatch(exercise, /gateIndex|waitingForAnswer|requireAnswersToContinue/);
@@ -619,7 +619,7 @@ test('learner transcript keeps every dialogue cue visible and pauses on every ti
   assert.doesNotMatch(exercise, /item\.hidden = !teacherPreview && !cueHasBlank/);
   assert.match(exercise, /const previousIndex = idx - 1;/);
   assert.ok(exercise.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
-  assert.match(exercise, /if \(!teacherPreview && activePlaybackCue >= 0 &&\s*reachedReplayEnd\(activePlaybackCue, t\)\)/);
+  assert.match(exercise, /if \(!teacherPreview && nextBlankCue &&\s*t >= nextBlankCue\.end - 0\.055\)/);
   assert.match(exercise, /if \(spokenIndex >= 0\) currentPlaybackCueIndex = spokenIndex/);
   assert.match(exercise, /waitingForNext = true/);
   assert.match(exercise, /if \(items\.length\) \{\s*showCue\(0\);\s*playbackIndex = 0;/);
