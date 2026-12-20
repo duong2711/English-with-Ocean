@@ -2541,8 +2541,8 @@
       const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');
       const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');
       const actionTarget = $el('span', 'ldd-film-caption-action-target');
-      check.title = 'Kiểm tra tất cả ô đã điền trong đoạn thoại này';
-      hint.title = 'Gợi ý cho ô đang chọn hoặc ô chưa hoàn thành đầu tiên';
+      check.title = 'Kiểm tra tất cả ô đã nhập trong đoạn thoại này';
+      hint.title = 'Gợi ý tất cả ô chưa hoàn thành trong đoạn thoại này';
       actionRow.append(actionTarget, check, hint);
 
       let selectedField = fields.find(field =>
@@ -2550,6 +2550,7 @@
       ) || null;
       let fieldBusy = false;
       let batchCheckBusy = false;
+      let batchHintBusy = false;
       const actionField = () => {
         if (selectedField && !answers.has(selectedField.key) &&
             !hintReveals.has(selectedField.key)) return selectedField;
@@ -2567,7 +2568,7 @@
           : '';
         check.hidden = hint.hidden = !visible;
         check.disabled = hint.disabled =
-          !visible || fieldBusy || batchCheckBusy || seekingForPlayback;
+          !visible || fieldBusy || batchCheckBusy || batchHintBusy || seekingForPlayback;
       };
 
       const submitField = async (field, askHint) => {
@@ -2682,14 +2683,21 @@
       };
 
       const checkFilledFields = async () => {
-        if (batchCheckBusy || fieldBusy) return;
-        const targets = fields.filter(field =>
-          !answers.has(field.key) && !hintReveals.has(field.key) &&
+        if (batchCheckBusy || batchHintBusy || fieldBusy) return;
+        // One button checks every unanswered, non-hinted blank the learner has filled
+        // in this dialogue. Empty blanks stay pending and are called out afterwards.
+        const pending = fields.filter(field =>
+          !answers.has(field.key) && !hintReveals.has(field.key)
+        );
+        const targets = pending.filter(field =>
           !field.input.readOnly && !!field.input.value.trim()
         );
+        const missing = pending.length - targets.length;
         if (!targets.length) {
-          const target = actionField();
-          feedback.textContent = 'Hãy điền ít nhất một ô trong đoạn thoại trước khi kiểm tra.';
+          const target = pending.find(field => !field.input.value.trim()) || actionField();
+          feedback.textContent = pending.length
+            ? 'Hãy điền ít nhất một ô trong đoạn thoại trước khi kiểm tra.'
+            : 'Các ô trong đoạn thoại đã được hoàn thành hoặc đã có gợi ý.';
           target?.input.focus();
           syncActionRow();
           return;
@@ -2698,19 +2706,61 @@
         syncActionRow();
         let checked = 0;
         let wrong = 0;
+        let failed = 0;
         for (const field of targets) {
           if (seq !== generation) break;
           selectedField = field;
           const result = await submitField(field, false);
           if (result === 'correct') checked++;
           else if (result === 'wrong') wrong++;
+          else if (result === 'error') failed++;
         }
         batchCheckBusy = false;
-        if (seq === generation && checked + wrong > 1) {
-          feedback.textContent = wrong
-            ? 'Đã kiểm tra ' + (checked + wrong) + ' ô: ' + checked +
-              ' ô đúng, ' + wrong + ' ô cần sửa.'
-            : 'Đã kiểm tra ' + checked + ' ô. Tất cả đều chính xác!';
+        if (seq === generation && (checked + wrong + failed > 1 || missing > 0 || failed > 0)) {
+          const total = checked + wrong + failed;
+          const details = [];
+          if (checked) details.push(checked + ' đúng');
+          if (wrong) details.push(wrong + ' cần sửa');
+          if (failed) details.push(failed + ' chưa kiểm tra được');
+          feedback.textContent = 'Đã kiểm tra ' + total + ' ô đã nhập' +
+            (details.length ? ': ' + details.join(', ') : '') +
+            (missing ? '. Còn ' + missing + ' ô chưa điền.' : '.');
+        }
+        syncActionRow();
+      };
+
+      const hintAllPendingFields = async () => {
+        if (batchHintBusy || batchCheckBusy || fieldBusy) return;
+        // A single hint action reveals every unanswered blank in this dialogue.
+        // Correct answers are already visible; previous hint records are safely
+        // re-read through the RPC, which returns hint_known without charging twice.
+        const targets = fields.filter(field =>
+          !answers.has(field.key) && !hintReveals.has(field.key)
+        );
+        if (!targets.length) {
+          feedback.textContent = 'Không còn ô nào cần gợi ý trong đoạn thoại này.';
+          syncActionRow();
+          return;
+        }
+        batchHintBusy = true;
+        syncActionRow();
+        let revealed = 0;
+        let failed = 0;
+        for (const field of targets) {
+          if (seq !== generation) break;
+          if (answers.has(field.key) || hintReveals.has(field.key)) continue;
+          selectedField = field;
+          const result = await submitField(field, true);
+          if (result === 'hint') revealed++;
+          else if (result === 'error') failed++;
+          else if (result === 'stale') break;
+        }
+        batchHintBusy = false;
+        if (seq === generation && (revealed || failed)) {
+          feedback.textContent = failed
+            ? 'Đã hiện gợi ý cho ' + revealed + '/' + targets.length +
+              ' ô. ' + failed + ' ô chưa lấy được gợi ý; bấm Gợi ý để thử lại.'
+            : 'Đã hiện gợi ý cho tất cả ' + revealed + ' ô còn thiếu trong đoạn thoại.';
         }
         syncActionRow();
       };
@@ -2724,16 +2774,14 @@
         field.input.addEventListener('keydown', event => {
           if (event.key === 'Enter') {
             event.preventDefault();
+            if (batchHintBusy || batchCheckBusy || fieldBusy) return;
             selectedField = field;
-            void submitField(field, false);
+            void checkFilledFields();
           }
         });
       });
       check.addEventListener('click', () => void checkFilledFields());
-      hint.addEventListener('click', () => {
-        const target = actionField();
-        if (target) void submitField(target, true);
-      });
+      hint.addEventListener('click', () => void hintAllPendingFields());
       syncActionRow();
 
       item.append(heading, sentence, translation, actionRow, feedback);
