@@ -133,8 +133,8 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
   assert.ok(rankRenderer.includes("img.src = profileAvatarUrl || defaultAvatarUrl"));
   assert.ok(rankRenderer.includes("img.onerror = function ()"));
   assert.ok(rankRenderer.includes("applyLeaderboardCosmetics(host, host._lddRankRows)"));
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261220-streak-fire-lucian2/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-lucian2/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261220-streak-fire-lucian3/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-lucian3/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
 });
 
@@ -169,10 +169,10 @@ test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop a
 });
 
 test('Updated Home carousel assets are cache-busted through the loader chain', () => {
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261220-streak-fire-lucian2/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261220-streak-fire-lucian3/);
   assert.match(homeLoader, /ldd-home-discovery-single-card\.css\?v=20261214-discovery-fixed-frame1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261220-streak-fire-lucian2/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-lucian2/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261220-streak-fire-lucian3/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-lucian3/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
@@ -182,8 +182,8 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
 
 
 test('Study streak ports Lucian #379 three-layer flame with sparks and refreshes cached assets', () => {
-  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-streak-fire-lucian2">'));
-  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-lucian2')"));
+  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-streak-fire-lucian3">'));
+  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-lucian3')"));
   assert.ok(homeLoader.includes("if (link.getAttribute('href') !== href) link.setAttribute('href', href);"));
   assert.ok(!homeLoader.includes('ldd-streak-flame-loader.js'));
   assert.ok(today.includes('<span class="ldd-study-streak-flame" aria-hidden="true">'));
@@ -201,6 +201,13 @@ test('Study streak ports Lucian #379 three-layer flame with sparks and refreshes
   assert.doesNotMatch(today, /streak-flame-demo\.html/);
   assert.doesNotMatch(todayCss, /ldd-study-streak-number::after/);
   assert.ok(todayCss.includes('#tab-trang-chu .ldd-study-streak-flame svg'));
+  assert.match(todayCss, /grid-template-columns:minmax\\(0,1fr\\) minmax\\(142px,30%\\)!important/);
+  assert.match(todayCss, /\.ldd-study-streak-value[\\s\\S]*?flex-direction:row!important[\\s\\S]*?flex-wrap:nowrap!important/);
+  assert.match(todayCss, /\.ldd-study-streak-value[\\s\\S]*?gap:12px!important/);
+  assert.match(todayCss, /\.ldd-study-streak-head[\\s\\S]*?container-type:inline-size!important/);
+  assert.match(todayCss, /\.ldd-study-streak-flame[\\s\\S]*?flex:0 0 40px!important/);
+  assert.match(todayCss, /@container ldd-today \\(max-width:520px\\)/);
+  assert.match(todayCss, /@media screen and \\(max-width:670px\\)/);
   assert.ok(todayCss.includes('cubic-bezier(.3,1.5,.5,1)'));
   assert.ok(todayCss.includes('body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b'));
   assert.ok(todayCss.includes('body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after'));
@@ -380,8 +387,8 @@ test('Today shell stays full-width and vertically stacked from tablet through mo
   assert.match(homeUiCss, /@media \(max-width:760px\)[\s\S]*?\.ldd-home-side:not\(\.ldd-today-shell\)\s*\{\s*display:grid;[\s\S]*?grid-template-columns:\s*repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(homeUiCss, /@media \(max-width:440px\)[\s\S]*?\.ldd-home-side:not\(\.ldd-today-shell\)\s*\{\s*grid-template-columns:\s*1fr;/);
   assert.match(todayCss, /#tab-trang-chu \.ldd-home-side\.ldd-today-shell,\s*body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-side\.ldd-today-shell\s*\{[\s\S]*?display:\s*flex\s*!important;[\s\S]*?flex-direction:\s*column\s*!important;[\s\S]*?grid-template-columns:\s*none\s*!important;/);
-  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261220-streak-fire-lucian2/);
+  assert.match(homeLoader, /ldd-ui-today\.css\?v=20261220-streak-fire-lucian3/);
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.css\?v=20261215-today-shell-responsive1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-lucian2/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-streak-fire-lucian3/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
 });
