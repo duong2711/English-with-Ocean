@@ -8,6 +8,20 @@ const TARGET_URL = process.env.LDD_R2_SMOKE_URL ||
 const ORIGINS = ['https://lddenglish.page', 'https://www.lddenglish.page'];
 const R2_ORIGIN = new URL(TARGET_URL).origin;
 
+async function readPreflight(origin) {
+  const response = await fetch(TARGET_URL, {
+    method: 'OPTIONS',
+    headers: {
+      Origin: origin,
+      'Access-Control-Request-Method': 'GET',
+      'Access-Control-Request-Headers': 'if-range',
+    },
+    signal: AbortSignal.timeout(20000),
+  });
+  const headers = Object.fromEntries(response.headers.entries());
+  return { status: response.status, headers };
+}
+
 async function testOrigin(browser, origin) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -85,8 +99,8 @@ async function testOrigin(browser, origin) {
     const network = await Promise.all(networkEvents);
     const headNet = network.find(item => item.method === 'HEAD');
     const rangeNet = network.find(item => item.method === 'GET' && item.requestHeaders.range === 'bytes=0-1' && !item.requestHeaders['if-range']);
-    const preflight = network.find(item => item.method === 'OPTIONS');
     const ifRangeNet = network.find(item => item.method === 'GET' && item.requestHeaders['if-range']);
+    const preflight = await readPreflight(origin);
 
     function allowedOrigin(headers) {
       const value = String(headers && headers['access-control-allow-origin'] || '').trim();
@@ -109,19 +123,20 @@ async function testOrigin(browser, origin) {
     assert.ok(rangeNet && allowedOrigin(rangeNet.headers), origin + ' Range response is missing a matching Access-Control-Allow-Origin header.');
     assert.ok(/^bytes$/i.test(String(result.range.acceptRanges || result.head.acceptRanges || '')), origin + ' browser cannot read Accept-Ranges: bytes.');
 
-    assert.ok(!result.ifRange.error, origin + ' If-Range fetch/preflight failed: ' + (result.ifRange.error || ''));
+    assert.ok(!result.ifRange.error, origin + ' If-Range fetch failed: ' + (result.ifRange.error || ''));
+    assert.ok(ifRangeNet && ifRangeNet.requestHeaders['if-range'], origin + ' browser did not send the If-Range request header.');
     if (result.ifRangeValidator === 'none') {
       assert.equal(result.ifRange.status, 200, origin + ' If-Range fallback should return the full representation when the validator does not match.');
     } else {
       assert.equal(result.ifRange.status, 206, origin + ' If-Range with a current validator should return HTTP 206.');
       assert.match(String(result.ifRange.contentRange || ''), /^bytes 0-1\/\d+$/i, origin + ' If-Range response did not expose Content-Range.');
     }
-    assert.ok(preflight, origin + ' If-Range did not trigger the expected browser CORS preflight.');
-    assert.ok(preflight.status >= 200 && preflight.status < 300, origin + ' If-Range preflight returned HTTP ' + preflight.status);
+    assert.ok(ifRangeNet && allowedOrigin(ifRangeNet.headers), origin + ' If-Range response is missing a matching Access-Control-Allow-Origin header.');
+
+    assert.ok(preflight.status >= 200 && preflight.status < 300, origin + ' preflight returned HTTP ' + preflight.status);
     assert.ok(allowedOrigin(preflight.headers), origin + ' preflight is missing a matching Access-Control-Allow-Origin header.');
     assert.ok(listContains(preflight.headers, 'access-control-allow-methods', 'GET'), origin + ' preflight does not allow GET.');
     assert.ok(listContains(preflight.headers, 'access-control-allow-headers', 'If-Range'), origin + ' preflight does not allow If-Range.');
-    assert.ok(ifRangeNet && allowedOrigin(ifRangeNet.headers), origin + ' If-Range response is missing a matching Access-Control-Allow-Origin header.');
 
     const report = {
       origin,
