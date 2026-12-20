@@ -61,4 +61,5 @@ test('teacher crop settings are clamped to safe limits', () => {
   assert.equal(crop.x, 0);
   assert.equal(crop.y, 100);
   assert.equal(crop.zoom, 1.7);
+  assert.equal(api.normalizeCrop({ zoom: 0.2 }).zoom, 1);
 });
