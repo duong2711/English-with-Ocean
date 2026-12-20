@@ -161,3 +161,17 @@ test('theme pseudo-art cannot cover the live sky or task foreground', () => {
   assert.match(css, /body\[data-ldd-web-skin\] #tab-trang-chu :is\(\.ldd-study-next,\.ldd-study-next-with-companion\)\.ldd-live-sky-active::before/);
   assert.match(css, /z-index: 2 !important/);
 });
+
+
+test('Background Skin does not override the live sky card surface or scene stacking', () => {
+  const shopCss = fs.readFileSync(path.join(__dirname, '..', 'ldd-shop.css'), 'utf8');
+  const blueCss = fs.readFileSync(path.join(__dirname, '..', 'ldd-home-blue-preview.css'), 'utf8');
+  assert.match(shopCss, /\.ldd-study-next:not\(\.ldd-live-sky-active\)\s*\{/,
+    'background-skin veil applies only to cards without live sky');
+  assert.match(shopCss, /\.ldd-study-next:not\(\.ldd-live-sky-active\)\s*>\s*\*/,
+    'background-skin stacking rule skips live-sky cards');
+  assert.match(blueCss, /\.ldd-study-next\s*>\s*\*:not\(\.ldd-live-sky-scene\):not\(\.ldd-live-sky-crop-open\)/,
+    'blue theme cannot move the full-card sky host into the foreground');
+  const liveSky = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.css'), 'utf8');
+  assert.match(liveSky, /\.ldd-live-sky-scene\s*\{[^}]*position:\s*absolute;[^}]*z-index:\s*0/s);
+});
