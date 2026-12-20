@@ -292,7 +292,7 @@ test('caption rows provide a previous-cue button immediately to the left of repl
   assert.match(exercise, /const previousIndex = idx - 1;/);
   assert.match(exercise, /playControls\.append\(previous, seek, next\);/);
   assert.match(exercise, /heading\.append\(numberGroup, playControls\);/);
-  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback, syncActionRow \}\);/);
+  assert.match(exercise, /items\.push\(\{ start: Number\(cue\.start\), end: Number\(cue\.end\), item, seek, previous, next, fields, feedback, syncActionRow,\s*focusParts: dialogueFocusRender\.parts, focusBar: dialogueFocusRender\.bar, focusTimeline,\s*focusCount, activeFocusPartIndex: -1 \}\);/);
   assert.match(exercise, /row\.next\.hidden = idx !== stoppedCueIndex \|\| !waitingForNext;/);
   assert.match(exercise, /row\.next\.disabled = row\.next\.hidden \|\| seekingForPlayback;/);
   assert.match(exercise, /row\\.previous\\.disabled = idx === 0 \\|\\| seekingForPlayback;/);
