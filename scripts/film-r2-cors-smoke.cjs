@@ -88,10 +88,87 @@ async function testOrigin(browser, origin) {
         'If-Range': ifRangeHeader,
       });
 
+      async function videoCanvasProbe(url) {
+        const video = document.createElement('video');
+        video.crossOrigin = 'anonymous';
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        video.style.cssText = 'position:fixed;left:-10000px;top:0;width:320px;height:180px';
+        document.body.append(video);
+
+        const waitForMediaEvent = (eventName, timeoutMs) => new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('Timed out waiting for video ' + eventName));
+          }, timeoutMs);
+          const cleanup = () => {
+            clearTimeout(timer);
+            video.removeEventListener(eventName, onSuccess);
+            video.removeEventListener('error', onError);
+          };
+          const onSuccess = () => { cleanup(); resolve(); };
+          const onError = () => {
+            const code = video.error?.code || 'unknown';
+            cleanup();
+            reject(new Error('Video media error ' + code));
+          };
+          video.addEventListener(eventName, onSuccess, { once: true });
+          video.addEventListener('error', onError, { once: true });
+        });
+
+        try {
+          const loadedData = waitForMediaEvent('loadeddata', 30000);
+          video.src = url;
+          await loadedData;
+          if (!video.videoWidth || !video.videoHeight) {
+            throw new Error('Video loaded without valid frame dimensions.');
+          }
+
+          const duration = Number.isFinite(video.duration) ? video.duration : 0;
+          const seekTo = duration > 0.5 ? Math.min(0.5, duration / 2) : 0;
+          if (seekTo > 0) {
+            const seeked = waitForMediaEvent('seeked', 15000);
+            video.currentTime = seekTo;
+            await seeked;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = 320;
+          canvas.height = 180;
+          const context = canvas.getContext('2d', { willReadFrequently: true });
+          if (!context) throw new Error('Could not create a 2D canvas context.');
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+
+          return {
+            videoWidth: video.videoWidth,
+            videoHeight: video.videoHeight,
+            durationSeconds: duration,
+            seekedToSeconds: seekTo,
+            canvasRead: pixel.length === 4,
+            samplePixel: pixel,
+          };
+        } finally {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          video.remove();
+        }
+      }
+
+      let videoCanvas;
+      try {
+        videoCanvas = await videoCanvasProbe(targetUrl);
+      } catch (error) {
+        videoCanvas = { error: String(error && (error.name + ': ' + error.message) || error) };
+      }
+
       return {
         head,
         range,
         ifRange,
+        videoCanvas,
         ifRangeValidator: validator ? (head.etag && validator === head.etag ? 'ETag' : 'Last-Modified') : 'none',
       };
     }, TARGET_URL);
@@ -133,6 +210,10 @@ async function testOrigin(browser, origin) {
     }
     assert.ok(ifRangeNet && allowedOrigin(ifRangeNet.headers), origin + ' If-Range response is missing a matching Access-Control-Allow-Origin header.');
 
+    assert.ok(!result.videoCanvas.error, origin + ' HTMLVideoElement/canvas probe failed: ' + (result.videoCanvas.error || ''));
+    assert.ok(result.videoCanvas.videoWidth > 0 && result.videoCanvas.videoHeight > 0, origin + ' video frame dimensions are unavailable.');
+    assert.equal(result.videoCanvas.canvasRead, true, origin + ' canvas pixel read failed; the video may be blocked by CORS.');
+
     assert.ok(preflight.status >= 200 && preflight.status < 300, origin + ' preflight returned HTTP ' + preflight.status);
     assert.ok(allowedOrigin(preflight.headers), origin + ' preflight is missing a matching Access-Control-Allow-Origin header.');
     assert.ok(listContains(preflight.headers, 'access-control-allow-methods', 'GET'), origin + ' preflight does not allow GET.');
@@ -143,6 +224,7 @@ async function testOrigin(browser, origin) {
       head: result.head,
       range: result.range,
       ifRange: result.ifRange,
+      videoCanvas: result.videoCanvas,
       preflight: {
         status: preflight.status,
         allowOrigin: preflight.headers['access-control-allow-origin'],
