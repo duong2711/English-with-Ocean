@@ -3458,7 +3458,7 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
 }
 
 
-/* Study streak accents — decorative only; preserve the existing dashboard layout. */
+/* Study streak accents — visual only; keep the existing card geometry and animated WebP flame. */
 #tab-trang-chu .ldd-study-streak-head {
   position:relative!important;
   isolation:isolate!important;
@@ -3490,45 +3490,6 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
   color:color-mix(in srgb,#b85d29 68%,var(--ldd-dk-ink,#433261))!important;
   text-shadow:0 0 7px rgba(255,151,61,.12)!important;
 }
-#tab-trang-chu .ldd-study-streak-flame {
-  position:absolute!important;
-  z-index:2!important;
-  top:-7px!important;
-  left:calc(50% + .43em)!important;
-  display:block!important;
-  width:25px!important;
-  height:30px!important;
-  margin:0!important;
-  transform:translateX(-50%);
-  transform-origin:50% 100%!important;
-  filter:drop-shadow(0 2px 4px rgba(226,91,38,.25))!important;
-  pointer-events:none!important;
-  animation:lddStudyStreakFlame .95s ease-in-out infinite alternate!important;
-}
-#tab-trang-chu .ldd-study-streak-flame svg {
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  overflow:visible!important;
-}
-#tab-trang-chu .ldd-study-streak-flame .ldd-streak-fire-outer,
-#tab-trang-chu .ldd-study-streak-flame .ldd-streak-fire-mid,
-#tab-trang-chu .ldd-study-streak-flame .ldd-streak-fire-core {
-  transform-box:fill-box;
-  transform-origin:50% 100%;
-}
-#tab-trang-chu .ldd-study-streak-flame .ldd-streak-fire-outer {
-  animation:lddStudyStreakOuter 1.35s ease-in-out infinite alternate;
-}
-#tab-trang-chu .ldd-study-streak-flame .ldd-streak-fire-mid {
-  animation:lddStudyStreakMid .88s ease-in-out infinite alternate;
-}
-#tab-trang-chu .ldd-study-streak-flame .ldd-streak-fire-core {
-  animation:lddStudyStreakCore .72s ease-in-out infinite alternate;
-}
-#tab-trang-chu .ldd-study-streak-flame .ldd-streak-fire-sparks {
-  animation:lddStudyStreakSparks 1.1s ease-in-out infinite alternate;
-}
 #tab-trang-chu .ldd-study-week .ldd-study-days::before {
   background:linear-gradient(90deg,rgba(255,178,105,.14),rgba(255,135,67,.34),rgba(255,178,105,.14))!important;
 }
@@ -3551,37 +3512,34 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
   color:color-mix(in srgb,#d87936 72%,var(--ldd-dk-ink,#433261))!important;
   font-weight:850!important;
 }
-@keyframes lddStudyStreakFlame {
-  from { transform:translateX(-50%) scale(.96) rotate(-2deg); }
-  to { transform:translateX(-50%) scale(1.07,1.11) rotate(2deg); }
+
+/* Theme styles load after the base Today stylesheet; preserve these accents on all five skins. */
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days::before {
+  background:linear-gradient(90deg,rgba(255,178,105,.14),rgba(255,135,67,.34),rgba(255,178,105,.14))!important;
 }
-@keyframes lddStudyStreakOuter {
-  from { transform:scaleX(.97) scaleY(.97); }
-  to { transform:scaleX(1.03) scaleY(1.04); }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days b {
+  border:1.5px dashed rgba(232,139,76,.38)!important;
+  background:var(--ldd-dk-surface,rgba(255,255,255,.92))!important;
+  color:color-mix(in srgb,#c77b45 55%,var(--ldd-dk-muted,#8a78ab))!important;
 }
-@keyframes lddStudyStreakMid {
-  from { transform:scaleX(1.02) scaleY(.96) translateY(1px); }
-  to { transform:scaleX(.96) scaleY(1.05) translateY(-1px); }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b {
+  border:0!important;
+  background:linear-gradient(135deg,#ffad45 0%,#ff8438 55%,#ed493b 100%)!important;
+  color:#fff!important;
+  box-shadow:0 3px 9px rgba(235,91,48,.24),0 0 0 1px rgba(255,255,255,.24) inset!important;
 }
-@keyframes lddStudyStreakCore {
-  from { transform:scale(.94,.96); opacity:.82; }
-  to { transform:scale(1.04,1.05); opacity:1; }
+body[data-ldd-web-skin] #tab-trang-chu .ldd-study-week .ldd-study-days span.is-today b {
+  outline:2px solid #ffd7a2!important;
+  outline-offset:3px!important;
 }
-@keyframes lddStudyStreakSparks {
-  from { opacity:.55; transform:translateY(2px); }
-  to { opacity:1; transform:translateY(-2px); }
-}
-@media (max-width:670px) {
-  #tab-trang-chu .ldd-study-streak-flame {
-    top:-5px!important;
-    width:21px!important;
-    height:26px!important;
-  }
+
+/* Remove the separate Lucian stamp ring; use one clear filled check and one today ring. */
+body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after {
+  content:none!important;
+  display:none!important;
 }
 @media (prefers-reduced-motion:reduce) {
-  #tab-trang-chu .ldd-study-streak-flame,
-  #tab-trang-chu .ldd-study-streak-flame * {
-    animation:none!important;
+  #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b {
     transition:none!important;
   }
 }
