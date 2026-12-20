@@ -67,7 +67,7 @@
       const measured = typeof filmNormalize?.countWords === 'function'
         ? Number(filmNormalize.countWords(text)) : NaN;
       const words = Number.isFinite(measured) && measured > 0
-        ? measured : Math.max(1, (text.match(/[\\p{L}\\p{N}]+/gu) || []).length);
+        ? measured : Math.max(1, (text.match(/[\p{L}\p{N}]+/gu) || []).length);
       const fullStops = (text.match(/[.!?…]+/g) || []).length;
       const softPauses = (text.match(/[,;:]/g) || []).length;
       return Math.max(1, words) + fullStops * 0.7 + softPauses * 0.2;
