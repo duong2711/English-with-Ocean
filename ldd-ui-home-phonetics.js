@@ -22,9 +22,9 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-lucian1');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-streak-fire-lucian2');
         ensureStyle('ldd-home-discovery-single-card-style', 'ldd-home-discovery-single-card.css?v=20261214-discovery-fixed-frame1');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261220-streak-fire-lucian1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261220-streak-fire-lucian2');
     }
 
     function ensureStyle(id, href) {
