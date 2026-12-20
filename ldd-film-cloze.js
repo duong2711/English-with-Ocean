@@ -1827,6 +1827,28 @@
     // Hint reveals are deliberately session-only; saved hint progress never reveals text on reload.
     const hintReveals = new Map();
     const drafts = new Map();
+    // Completed and temporarily revealed answers use a wrapping text pill.
+    // Keep the original input node detached so grading, keyboard and replay
+    // controls can continue to use the same field references.
+    const answerDisplays = new WeakMap();
+    const makeCaptionAnswerDisplay = (input, value, kind = 'done') => {
+      const display = $el('span',
+        'ldd-film-caption-answer-display' + (kind === 'hint' ? ' is-hint' : ''),
+        value
+      );
+      answerDisplays.set(input, display);
+      return display;
+    };
+    const replaceInputWithCaptionAnswer = (input, value, kind = 'done') => {
+      const display = makeCaptionAnswerDisplay(input, value, kind);
+      input.replaceWith(display);
+      return display;
+    };
+    const restoreCaptionAnswerInput = input => {
+      const display = answerDisplays.get(input);
+      if (display?.parentNode) display.replaceWith(input);
+      answerDisplays.delete(input);
+    };
     let attemptedInSession = false;
     // Keep original cue and blank indices for saved grading progress.
     // Playback is independent of which cloze rows have already been answered.
@@ -2489,8 +2511,12 @@
             : hinted.has(key) ? '' : (drafts.get(key) || '');
           input.classList.toggle('done', !!savedAnswer);
           input.disabled = !!savedAnswer;
-          input.addEventListener('input', () => drafts.set(key, input.value));
-          dialogueLine.append(input);
+          if (savedAnswer) {
+            dialogueLine.append(makeCaptionAnswerDisplay(input, savedCorrectWord, 'done'));
+          } else {
+            input.addEventListener('input', () => drafts.set(key, input.value));
+            dialogueLine.append(input);
+          }
           inputs.push({ input, blankIndex, key });
         });
       });
@@ -2624,6 +2650,7 @@
             field.input.classList.remove('done');
             field.input.classList.add('hint-revealed');
             field.input.disabled = false;
+            replaceInputWithCaptionAnswer(field.input, hintedWord, 'hint');
             selectedField = null;
             feedback.textContent = 'Đáp án gợi ý đã được điền vào ô. Bấm “Câu sau” để xác nhận và tiếp tục video.';
             count();
@@ -2652,6 +2679,7 @@
           field.input.value = correctWord;
           field.input.disabled = true;
           field.input.classList.add('done');
+          replaceInputWithCaptionAnswer(field.input, correctWord, 'done');
           selectedField = null;
           feedback.textContent = data.already_done
             ? 'Đáp án này đã được ghi nhận trước đây. Từ khóa được hiển thị; không cộng điểm lần nữa.'
@@ -2848,6 +2876,7 @@
         hintReveals.delete(key);
         if (hinted.has(key) && !answers.has(key)) {
           // Replaying the line turns the temporary, read-only hint back into a blank.
+          restoreCaptionAnswerInput(input);
           drafts.delete(key);
           input.value = '';
           input.placeholder = 'Điền từ/cụm từ';
