@@ -24,6 +24,7 @@
     let refreshQueued = null;
     let latestState = null;
     let currentPodcastId = null;
+    let streakFlameSequence = 0;
 
     // Home entertainment recommendations are read from the existing published
     // film catalog, comic catalog and game tiles. No recommendation data is invented.
@@ -535,24 +536,21 @@
                 '<div class="ldd-study-streak-head">' +
                     '<span class="ldd-study-streak-value">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
-                    '<svg class="ldd-study-streak-flame" viewBox="0 0 40 48" aria-hidden="true">' +
-                    '  <defs>' +
-                    '    <linearGradient id="ldd-streak-fire-outer" x1="20" y1="5" x2="20" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#ffbd56"/><stop offset=".48" stop-color="#f47b35"/><stop offset="1" stop-color="#df512b"/></linearGradient>' +
-                    '    <linearGradient id="ldd-streak-fire-tongue" x1="20" y1="10" x2="20" y2="38" gradientUnits="userSpaceOnUse"><stop stop-color="#ffc66d"/><stop offset="1" stop-color="#ff873b"/></linearGradient>' +
-                    '    <linearGradient id="ldd-streak-fire-inner" x1="20" y1="21" x2="20" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#fff2a7"/><stop offset="1" stop-color="#ffc34d"/></linearGradient>' +
-                    '  </defs>' +
-                    '  <path class="flame-base" d="M20 44 C12 44 5.5 38.5 5.5 30.5 C5.5 24 10 18 15.5 11.5 C14.5 19 18 23 20 26 C23.2 20 24 13 21.8 5 C28.8 14 34.5 22.5 34.5 30.5 C34.5 38.5 28 44 20 44 Z" fill="url(#ldd-streak-fire-outer)"/>' +
-                    '  <path class="flame-tongue-left" d="M12 36 C8 31 9 24 15 15 C14 22 18 26 16.5 31 C16 33 14 36 12 36 Z" fill="url(#ldd-streak-fire-tongue)"><animate attributeName="d" dur=".82s" begin="-.19s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.27;0.58;0.82;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" values="M12 36 C8 31 9 24 15 15 C14 22 18 26 16.5 31 C16 33 14 36 12 36 Z;M12 36 C7 30 10 21 16.5 10 C15 21 19 25 17 31 C16.5 33.5 14 36 12 36 Z;M12 36 C9 32 8.5 26 14 18 C13.5 24 17.5 27.5 16.5 32 C16 34 14 36 12 36 Z;M12 36 C8.5 31 9.5 23 15 13 C14.5 22.5 18 26 16.5 31 C16 33.2 14 36 12 36 Z;M12 36 C8 31 9 24 15 15 C14 22 18 26 16.5 31 C16 33 14 36 12 36 Z"/></path>' +
-                    '  <path class="flame-tongue-right" d="M25 36 C22 31 23.5 24 29 16 C27 23 32.5 27 29 32.5 C28 34 27 36 25 36 Z" fill="#ff9b40"><animate attributeName="d" dur=".96s" begin="-.53s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.27;0.58;0.82;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" values="M25 36 C22 31 23.5 24 29 16 C27 23 32.5 27 29 32.5 C28 34 27 36 25 36 Z;M25 36 C21 30 24 21.5 30.5 11 C28 22 34 26 30 32 C29 34 27 36 25 36 Z;M25 36 C23 32 22 26 28 18 C27 24 31 28 29 33 C28 34.5 27 36 25 36 Z;M25 36 C21.5 31 23 23 29.5 13 C27.5 22.5 33 27 29.5 32.5 C28.5 34.2 27 36 25 36 Z;M25 36 C22 31 23.5 24 29 16 C27 23 32.5 27 29 32.5 C28 34 27 36 25 36 Z"/></path>' +
-                    '  <path class="flame-core" d="M20 40 C15 40 13 36 14 32 C15 28 18 25 19 21 C20 26 24 29 25 33 C26 37 23 40 20 40 Z" fill="url(#ldd-streak-fire-inner)"><animate attributeName="d" dur=".76s" begin="-.31s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.27;0.58;0.82;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" values="M20 40 C15 40 13 36 14 32 C15 28 18 25 19 21 C20 26 24 29 25 33 C26 37 23 40 20 40 Z;M20 40 C15.5 40 13.5 36.5 14.5 32.5 C15.5 28.5 18.5 25 19.5 21.5 C20 26.5 23.5 29.5 24.5 33 C25.5 37 23 40 20 40 Z;M20 40 C15 40 13 36 14 32 C15 28 18 24 19 20 C20.5 26 24 29 25 33 C26 37 23 40 20 40 Z;M20 40 C15.5 40 13.5 36 14.5 32 C15.5 28 18 25 19.5 21 C20 26 23.5 29.5 24.5 33 C25.5 37 23 40 20 40 Z;M20 40 C15 40 13 36 14 32 C15 28 18 25 19 21 C20 26 24 29 25 33 C26 37 23 40 20 40 Z"/></path>' +
-                    '  <path class="flame-hotspot" d="M20 37 C18.2 37 16.9 35.5 17.3 33.7 C17.6 32 19 30.8 19.8 29.2 C21 31 22.8 32.4 22.6 34.4 C22.4 36.1 21.3 37 20 37 Z" fill="#fff8d2" opacity=".72"/>' +
-                    '</svg>' +
+                    '<span class="ldd-study-streak-flame" aria-hidden="true">' +
+                    '  <svg viewBox="0 0 120 144" focusable="false">' +
+                    '    <defs></defs><g class="ldd-study-streak-sparks"></g>' +
+                    '    <path class="ldd-study-streak-fire-outer"/>' +
+                    '    <path class="ldd-study-streak-fire-mid"/>' +
+                    '    <path class="ldd-study-streak-fire-core"/>' +
+                    '  </svg>' +
+                    '</span>' +
                     '</span>' +
                     '<span class="ldd-study-streak-label">day streak!</span>' +
                 '</div>' +
             '</div>';
 
         section.querySelector('.ldd-study-streak-number').textContent = String(days.streakCount || 0);
+        mountStudyStreakFlame(section, days);
         const strip = section.querySelector('.ldd-study-days');
         days.forEach((day, index) => {
             const cell = document.createElement('span');
@@ -566,6 +564,171 @@
         });
         return section;
     }
+
+    /*
+     * Lucian UX/UI Prompt #379 · MIT License (c) 2026 Seokwoooo
+     * https://lucianlabs.dev/uxui-prompt/#379
+     * Port the original three independently swaying flame layers and spark
+     * particles into the existing LDD streak header. The live LDD streak data,
+     * seven-day activity row and surrounding layout remain authoritative.
+     */
+    function mountStudyStreakFlame(section, days) {
+        const flame = section.querySelector('.ldd-study-streak-flame');
+        const svg = flame && flame.querySelector('svg');
+        if (!flame || !svg) return;
+
+        const dayRows = Array.from(days || []);
+        const completedDays = Math.min(7, dayRows.filter(day => day && day.active).length);
+        const todayActive = !!(dayRows.length && dayRows[dayRows.length - 1].active);
+        const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        // Match Lucian #379: each completed day in the seven-day strip adds one size step.
+        const scale = 0.8 + completedDays * 0.05;
+        flame.style.transform = 'scale(' + scale.toFixed(2) + ')';
+
+        const defs = svg.querySelector('defs');
+        const sparksGroup = svg.querySelector('.ldd-study-streak-sparks');
+        if (!defs || !sparksGroup) return;
+
+        const uid = 'ldd379' + (++streakFlameSequence);
+        defs.innerHTML =
+            '<linearGradient id="' + uid + 'o" x1="0" y1="1" x2="0" y2="0">' +
+                '<stop offset="0" stop-color="#FF7A1A"/><stop offset=".55" stop-color="#F5462A"/><stop offset="1" stop-color="#D9262B"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + uid + 'm" x1="0" y1="1" x2="0" y2="0">' +
+                '<stop offset="0" stop-color="#FFC24A"/><stop offset="1" stop-color="#FF8A1F"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="' + uid + 'c" x1="0" y1="1" x2="0" y2="0">' +
+                '<stop offset="0" stop-color="#FFFBEA"/><stop offset="1" stop-color="#FFE27A"/>' +
+            '</linearGradient>';
+
+        const layers = [
+            { element: svg.querySelector('.ldd-study-streak-fire-outer'), gradient: 'o', width: 40, height: 126, phase: 0, sway: 1 },
+            { element: svg.querySelector('.ldd-study-streak-fire-mid'), gradient: 'm', width: 28, height: 88, phase: 1.7, sway: 0.8 },
+            { element: svg.querySelector('.ldd-study-streak-fire-core'), gradient: 'c', width: 15, height: 48, phase: 3.1, sway: 0.55 }
+        ];
+        if (layers.some(layer => !layer.element)) return;
+        layers.forEach(layer => layer.element.setAttribute('fill', 'url(#' + uid + layer.gradient + ')'));
+
+        // Original #379 outline profile and motion equations.
+        const profile = [[0.05, 0.6], [0.19, 0.96], [0.37, 1], [0.55, 0.8], [0.71, 0.52], [0.85, 0.26]];
+        const centerX = 60;
+        const baseY = 138;
+        let flare = todayActive && !reducedMotion ? 1 : 0;
+
+        function outline(layer, time) {
+            const width = layer.width * (1 + flare * 0.08);
+            const height = layer.height * (1 + flare * 0.2);
+            const sway = fraction => (
+                Math.sin(time * 1.7 + layer.phase) * 0.6 +
+                Math.sin(time * 2.9 + layer.phase * 2) * 0.4
+            ) * height * 0.13 * layer.sway * Math.pow(fraction, 1.5);
+
+            const right = [];
+            const left = [];
+            profile.forEach(point => {
+                const fraction = point[0];
+                const y = baseY - fraction * height;
+                const x = point[1] * width;
+                const offset = sway(fraction);
+                right.push([
+                    centerX + x + offset + Math.sin(time * 6.1 + fraction * 7 + layer.phase) * width * 0.07 * fraction,
+                    y
+                ]);
+                left.unshift([
+                    centerX - x + offset - Math.sin(time * 5.3 + fraction * 6 + layer.phase + 2) * width * 0.07 * fraction,
+                    y
+                ]);
+            });
+
+            const tip = [
+                centerX + sway(1) + Math.sin(time * 4.3 + layer.phase) * width * 0.12,
+                baseY - height * (1 + Math.sin(time * 5.2 + layer.phase) * 0.035)
+            ];
+            const points = [[centerX, baseY]].concat(right, [tip, tip], left);
+            const count = points.length;
+            let path = 'M' + points[0][0].toFixed(1) + ' ' + points[0][1].toFixed(1);
+
+            for (let i = 0; i < count; i++) {
+                const previous = points[(i - 1 + count) % count];
+                const current = points[i];
+                const next = points[(i + 1) % count];
+                const after = points[(i + 2) % count];
+                path += ' C' +
+                    (current[0] + (next[0] - previous[0]) / 6).toFixed(1) + ' ' +
+                    (current[1] + (next[1] - previous[1]) / 6).toFixed(1) + ' ' +
+                    (next[0] - (after[0] - current[0]) / 6).toFixed(1) + ' ' +
+                    (next[1] - (after[1] - current[1]) / 6).toFixed(1) + ' ' +
+                    next[0].toFixed(1) + ' ' + next[1].toFixed(1);
+            }
+            layer.element.setAttribute('d', path + 'Z');
+        }
+
+        // Seven original particle emitters; more become active as the streak grows.
+        const particles = [];
+        for (let i = 0; i < 7; i++) {
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            sparksGroup.appendChild(circle);
+            particles.push({ element: circle, startedAt: -1 });
+        }
+
+        function sparks(now) {
+            particles.forEach((particle, index) => {
+                const active = index < 2 + Math.round(completedDays * 0.7 + flare * 3);
+                if (particle.startedAt < 0 || now - particle.startedAt > particle.duration) {
+                    if (!active) {
+                        particle.element.setAttribute('r', 0);
+                        particle.startedAt = -1;
+                        return;
+                    }
+                    particle.startedAt = now + Math.random() * 600;
+                    particle.duration = 900 + Math.random() * 700;
+                    particle.x = centerX + (Math.random() - 0.5) * 30;
+                    particle.dx = (Math.random() - 0.5) * 30;
+                    particle.radius = 1 + Math.random() * 1.6;
+                }
+
+                const progress = (now - particle.startedAt) / particle.duration;
+                if (progress < 0) {
+                    particle.element.setAttribute('r', 0);
+                    return;
+                }
+                particle.element.setAttribute('cx', (particle.x + particle.dx * progress + Math.sin(progress * 9 + index) * 3).toFixed(1));
+                particle.element.setAttribute('cy', (baseY - 70 - progress * 80).toFixed(1));
+                particle.element.setAttribute('r', (particle.radius * (1 - progress)).toFixed(2));
+                particle.element.setAttribute('opacity', (1 - progress).toFixed(2));
+            });
+        }
+
+        let visible = typeof window.IntersectionObserver !== 'function';
+        let observer = null;
+        if (!reducedMotion && typeof window.IntersectionObserver === 'function') {
+            observer = new window.IntersectionObserver(entries => {
+                visible = !!(entries[0] && entries[0].isIntersecting);
+            });
+            observer.observe(flame);
+        }
+
+        // Draw a valid flame immediately; the animation loop only runs while it is mounted.
+        layers.forEach(layer => outline(layer, 0));
+        if (reducedMotion) return;
+
+        function frame(now) {
+            if (!flame.isConnected) {
+                if (observer) observer.disconnect();
+                return;
+            }
+            if (visible && !document.hidden) {
+                const time = now / 1000;
+                flare = Math.max(0, flare - 0.02);
+                layers.forEach(layer => outline(layer, time));
+                sparks(now);
+            }
+            window.requestAnimationFrame(frame);
+        }
+        window.requestAnimationFrame(frame);
+    }
+
     // Daily plan is isolated by learner and day. Keep finished items in the
     // denominator even when the pending-task list no longer contains them.
     let dailyPlanMemory = null;
