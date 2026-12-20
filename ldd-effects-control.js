@@ -1,6 +1,6 @@
-/* LDD English — local visual-effects preference.
-   This setting only changes what the current browser displays. Equipped shop
-   items remain saved, so other learners continue to see the wearer's cosmetics. */
+/* LDD English — visual-effects preference.
+   The preference stays browser-local. The shop runtime handles saving/removing
+   this account's equipped items and restoring them when effects are enabled. */
 (function () {
     'use strict';
 
@@ -46,7 +46,7 @@
 
         updateButton();
         document.dispatchEvent(new CustomEvent('ldd:effects-preference-changed', {
-            detail: { enabled: effectsEnabled }
+            detail: { enabled: effectsEnabled, persist: !!persist }
         }));
     }
 
