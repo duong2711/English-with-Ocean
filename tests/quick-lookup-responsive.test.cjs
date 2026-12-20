@@ -74,11 +74,11 @@ test('Vocabulary hero uses the same full icon-free card layout as pronunciation 
 test('Tab history navigation keeps a solid themed surface at every viewport size', () => {
   assert.match(
     historyCss,
-    /#site-header > #ldd-tab-history-nav\\s*\\{[\\s\\S]*?background-color:\\s*var\\(--surface-2,\\s*var\\(--surface,\\s*#f8f9ff\\)\\)\\s*!important;[\\s\\S]*?background-image:\\s*none\\s*!important;/
+    /#site-header > #ldd-tab-history-nav\s*\{[\s\S]*?background-color:\s*var\(--surface-2,\s*var\(--surface,\s*#f8f9ff\)\)\s*!important;[\s\S]*?background-image:\s*none\s*!important;/
   );
   assert.match(
     homePhoneticsJs,
-    /ensureStyle\\('ldd-tab-history-style', 'ldd-tab-history\\.css\\?v=20261220-solid-history-nav1'\\)/
+    /ensureStyle\('ldd-tab-history-style', 'ldd-tab-history\.css\?v=20261220-solid-history-nav1'\)/
   );
 });
 
