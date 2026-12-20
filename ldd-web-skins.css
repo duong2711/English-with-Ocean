@@ -687,7 +687,8 @@ body[data-ldd-web-skin] #inside :is(
   .ldd-cloud-topic-field select,.ldd-cloud-code-line input,
   .ldd-game-grammar-field select,
   .ldd-film-answer,.ldd-film-editor-form input,.ldd-film-editor-form textarea,
-  .ldd-film-editor-form select,.ldd-film-caption-input
+  .ldd-film-editor-form select,.ldd-film-caption-input,
+  .ldd-film-caption-answer-display
 ){
   background:var(--game-panel)!important;color:var(--game-ink)!important;
   border-color:var(--game-line)!important;
@@ -1001,8 +1002,14 @@ body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-question-count{
 body[data-ldd-web-skin] #inside #tab-giai-tri :is(.ldd-film-caption-exercise.is-current,.ldd-film-caption-exercise.is-next){
   background:var(--game-accent-soft)!important;border-color:var(--game-accent)!important;
 }
-body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-answer:disabled{
+body[data-ldd-web-skin] #inside #tab-giai-tri :is(
+  .ldd-film-answer:disabled,.ldd-film-caption-answer-display:not(.is-hint)
+){
   background:var(--success-light)!important;color:var(--success-dark)!important;border-color:var(--success)!important;
+}
+body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-caption-answer-display.is-hint{
+  background:var(--game-accent-soft)!important;color:var(--game-accent-strong)!important;
+  border-color:var(--game-line)!important;
 }
 body[data-ldd-web-skin] #inside #tab-giai-tri .ldd-film-completed{
   color:var(--success-dark)!important;
