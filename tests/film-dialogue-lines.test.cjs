@@ -87,5 +87,6 @@ test('automatic dialogue focus follows video time and exposes an accessible focu
   assert.match(js, /focusToggle\.textContent = focusModeEnabled \? 'Tắt focus' : 'Bật focus'/);
   assert.match(css, /ldd-film-caption-practice-list\.is-focus-mode[\s\S]*?filter:blur\(1px\)/);
   assert.match(css, /ldd-film-dialogue-focus-bar/);
+  assert.match(css, /ldd-film-caption-focus-toggle\\[hidden\\]\\{display:none!important\\}/);
   assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?ldd-film-dialogue-focus-unit/);
 });
