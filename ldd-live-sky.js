@@ -66,7 +66,7 @@
                     const tokenParts = session.access_token.split('.');
                     if (tokenParts.length < 2) continue;
                     const part = tokenParts[1].replace(/-/g, '+').replace(/_/g, '/');
-                    const payload = JSON.parse(part.padEnd(Math.ceil(part.length / 4) * 4, '='));
+                    const payload = JSON.parse(window.atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
                     const email = String((session.user && session.user.email) || payload.email || '').trim().toLowerCase();
                     const id = String((session.user && session.user.id) || payload.sub || '').trim();
                     if (id === TEACHER_ID && email === TEACHER_EMAIL) {
