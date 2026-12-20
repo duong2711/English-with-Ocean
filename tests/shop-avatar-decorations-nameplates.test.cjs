@@ -64,10 +64,13 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:3!important;/);
   const desktopNavRule = shopCss.match(/@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{([^}]*)\}/);
   assert.ok(desktopNavRule, 'Desktop Nameplate must define a nav foreground layer');
-  assert.match(desktopNavRule[1], /z-index:3!important;/);
-  assert.match(desktopNavRule[1], /background:var\(--surface\)!important;/);
-  assert.doesNotMatch(desktopNavRule[1], /position|top|right|bottom|left|transform|margin|padding|width|height\s*:/,
-    'The Nameplate layer must not change navigation position or geometry');
+  assert.match(desktopNavRule[1], /position:relative!important;/);
+  assert.match(desktopNavRule[1], /z-index:auto!important;/);
+  assert.match(desktopNavRule[1], /background:transparent!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav::before\s*\{[^}]*z-index:0!important;[^}]*background:var\(--surface\)!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown > \.header-tab-btn\s*\{[^}]*z-index:3!important;/);
+  assert.ok(index.includes('header-tabs=nameplate-overlay2'));
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?#account-menu \.account-menu-identity\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*background:transparent!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark::before,[\s\S]*?mask-composite:exclude;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-frame-demo\.rainbow-spark\s*\{[^}]*background:transparent!important;/);
