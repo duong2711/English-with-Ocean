@@ -287,8 +287,8 @@
         const hardOver = words > opt.hardWords || end - start > opt.hardSeconds;
         const softOver = words > opt.maxWords || end - start > opt.maxSeconds;
         if (size > 1 && hardOver) continue;
-        // A group a little over the soft limit is acceptable: it is split again
-        // at sentence / speaker boundaries below whenever that is possible.
+        // A group a little over the soft limit is retained as one cue.
+        // The source transcript has no trustworthy inner timestamps to split it.
         let cost = Math.pow(words - opt.targetWords, 2) / 10 + 6 * (size - 1) + gapPenalty + (softOver ? 20 : 0);
         if (!satisfies(text, opt)) cost += 500;
         if (hardOver) cost += 200;
