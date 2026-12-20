@@ -80,6 +80,7 @@ test('focus timeline estimates each inner segment within its parent cue and ends
 test('automatic dialogue focus follows video time and exposes an accessible focus toggle', () => {
   assert.match(js, /activateDialogueFocus\(activePlaybackCue, t\)/);
   assert.match(js, /heading\.append\(numberGroup, playControls\);/);
+  assert.match(js, /focusParts: dialogueFocusRender\.parts, focusBar: dialogueFocusRender\.bar, focusTimeline/);
   assert.match(js, /focusToggle\.hidden = !items\.some\(row => row\.focusTimeline\?\.length > 1\)/);
   assert.match(js, /row\.focusCount\.textContent = \(nextPart \+ 1\) \+ ' \/ ' \+ timeline\.length/);
   assert.match(js, /aria-pressed', 'true'/);
