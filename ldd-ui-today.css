@@ -3543,3 +3543,210 @@ body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after {
     transition:none!important;
   }
 }
+
+
+/* Responsive streak lock: the live count and Lucian flame share one centred row.
+   Reserve the flame's maximum transformed width so the two never collide. */
+#tab-trang-chu .ldd-study-week-layout {
+  grid-template-columns:minmax(0,1fr) minmax(142px,30%)!important;
+  min-width:0!important;
+}
+#tab-trang-chu .ldd-study-streak-head {
+  container-type:inline-size!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  gap:4px!important;
+  padding:0!important;
+  margin:0!important;
+  text-align:center!important;
+  white-space:normal!important;
+}
+#tab-trang-chu .ldd-study-streak-value {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:max-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  gap:12px!important;
+  white-space:nowrap!important;
+  line-height:1!important;
+}
+#tab-trang-chu .ldd-study-streak-number {
+  display:block!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  font-size:clamp(24px,18cqi,44px)!important;
+  line-height:.96!important;
+  letter-spacing:-.055em!important;
+  text-align:right!important;
+  white-space:nowrap!important;
+  font-variant-numeric:tabular-nums!important;
+}
+#tab-trang-chu .ldd-study-streak-flame {
+  display:block!important;
+  position:relative!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  height:48px!important;
+  min-width:40px!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  align-self:center!important;
+  transform-origin:50% 96%!important;
+  overflow:visible!important;
+  filter:drop-shadow(0 2px 5px rgba(240,95,33,.28))!important;
+}
+#tab-trang-chu .ldd-study-streak-flame svg {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:visible!important;
+}
+#tab-trang-chu .ldd-study-streak-label {
+  display:block!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+  align-self:center!important;
+  font-size:clamp(10px,1.15cqi,13px)!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+}
+
+/* Narrow viewports and narrow embedded layouts use a full-width streak row.
+   The count stays beside the flame; only the caption sits underneath. */
+@media screen and (max-width:670px) {
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:9px!important;
+    grid-template-columns:none!important;
+    grid-template-rows:none!important;
+    grid-template-areas:none!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-streak-head,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-streak-head {
+    order:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    align-self:stretch!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+    gap:3px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-week-activity,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-week-layout > .ldd-study-week-activity {
+    order:1!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    gap:8px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-value,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-value {
+    width:max-content!important;
+    max-width:100%!important;
+    gap:10px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-number,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-number {
+    font-size:clamp(28px,10vw,44px)!important;
+    line-height:.96!important;
+    text-align:right!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-flame,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-flame {
+    flex-basis:38px!important;
+    width:38px!important;
+    min-width:38px!important;
+    height:46px!important;
+  }
+  #tab-trang-chu .ldd-today-shell .ldd-study-streak-label,
+  body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-study-streak-label {
+    font-size:11.5px!important;
+    line-height:1.2!important;
+    text-align:center!important;
+  }
+}
+
+/* A compact Today card can occur in a desktop split pane too. Switch by the
+   card's measured width, not only by viewport width. */
+@container ldd-today (max-width:520px) {
+  #tab-trang-chu .ldd-study-week-layout {
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:9px!important;
+    grid-template-columns:none!important;
+    grid-template-rows:none!important;
+    grid-template-areas:none!important;
+  }
+  #tab-trang-chu .ldd-study-streak-head {
+    width:100%!important;
+    max-width:100%!important;
+    align-self:stretch!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:3px!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  #tab-trang-chu .ldd-study-week-activity {
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+  }
+  #tab-trang-chu .ldd-study-streak-value {
+    width:max-content!important;
+    max-width:100%!important;
+    gap:10px!important;
+  }
+  #tab-trang-chu .ldd-study-streak-number {
+    font-size:clamp(28px,10vw,44px)!important;
+  }
+  #tab-trang-chu .ldd-study-streak-flame {
+    flex-basis:38px!important;
+    width:38px!important;
+    min-width:38px!important;
+    height:46px!important;
+  }
+  #tab-trang-chu .ldd-study-streak-label {
+    font-size:11.5px!important;
+    text-align:center!important;
+  }
+}
