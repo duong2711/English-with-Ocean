@@ -3496,7 +3496,7 @@ body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after {
 }
 
 
-/* Lucian streak flame: the exact four-layer SVG from streak-flame-demo.html. */
+/* Lucian UX/UI Prompt #379 — growing three-layer flame and live sparks. */
 #tab-trang-chu .ldd-study-streak-value {
   display:inline-flex!important;
   align-items:flex-start!important;
@@ -3511,43 +3511,35 @@ body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after {
   position:relative!important;
   flex:0 0 auto!important;
   align-self:flex-start!important;
-  width:27px!important;
-  height:34px!important;
-  margin:2px 0 0 1px!important;
+  width:40px!important;
+  height:48px!important;
+  margin:-5px 0 0 2px!important;
   overflow:visible!important;
-  filter:drop-shadow(0 1px 3px rgba(222,104,35,.2))!important;
+  transform-origin:50% 96%!important;
+  transition:transform .6s cubic-bezier(.3,1.5,.5,1)!important;
+  filter:drop-shadow(0 2px 5px rgba(240,95,33,.28))!important;
 }
-#tab-trang-chu .ldd-study-streak-flame .flame-base {
-  animation:lddLucianStreakFlameBase 1.8s ease-in-out infinite alternate;
+#tab-trang-chu .ldd-study-streak-flame svg {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:visible!important;
 }
-#tab-trang-chu .ldd-study-streak-flame .flame-tongue-left { opacity:.96; }
-#tab-trang-chu .ldd-study-streak-flame .flame-tongue-right { opacity:.9; }
-#tab-trang-chu .ldd-study-streak-flame .flame-core {
-  transform-box:fill-box;
-  transform-origin:50% 100%;
-  animation:lddLucianStreakFlameCore 1.1s ease-in-out infinite alternate;
+#tab-trang-chu .ldd-study-streak-sparks circle {
+  fill:#ffd08a!important;
 }
-@keyframes lddLucianStreakFlameBase {
-  0% { filter:brightness(.98) drop-shadow(0 0 1px rgba(255,147,54,.12)); }
-  100% { filter:brightness(1.04) drop-shadow(0 0 3px rgba(255,147,54,.2)); }
-}
-@keyframes lddLucianStreakFlameCore {
-  0% { opacity:.84; transform:scale(.98,.98); }
-  100% { opacity:1; transform:scale(1.025,1.04); }
+#tab-trang-chu .ldd-study-streak-fire-outer {
+  filter:drop-shadow(0 0 10px rgba(255,110,40,.55))!important;
 }
 @media (max-width:670px) {
   #tab-trang-chu .ldd-study-streak-flame {
-    width:22px!important;
-    height:28px!important;
-    margin-top:2px!important;
+    width:33px!important;
+    height:40px!important;
+    margin-top:-2px!important;
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  #tab-trang-chu .ldd-study-streak-flame .flame-base,
-  #tab-trang-chu .ldd-study-streak-flame .flame-core {
-    animation:none!important;
-  }
-  #tab-trang-chu .ldd-study-streak-flame animate {
-    display:none!important;
+  #tab-trang-chu .ldd-study-streak-flame {
+    transition:none!important;
   }
 }
