@@ -782,6 +782,19 @@
   margin:2px 4px;
   font-size:16px;line-height:1.45;
 }
+#tab-giai-tri .ldd-film-caption-answer-display {
+  display:inline-block;vertical-align:middle;box-sizing:border-box;
+  min-width:min(120px,100%);max-width:min(100%,70vw);
+  min-height:40px;margin:2px 4px;padding:7px 9px;
+  border:1.5px solid #5ba482;border-radius:9px;
+  background:var(--ldd-dk-ok,#e8f5ee);color:var(--ldd-dk-muted,#21553c);
+  font-size:16px;line-height:1.45;
+  white-space:normal;overflow-wrap:anywhere;word-break:normal;
+}
+#tab-giai-tri .ldd-film-caption-answer-display.is-hint {
+  border-color:#c39a42;background:var(--ldd-dk-warn,#fff7df);
+  color:var(--ldd-dk-warn-ink,#624b1c);
+}
 #tab-giai-tri .ldd-film-caption-input.done {
   border-color:#5ba482;background:var(--ldd-dk-ok,#e8f5ee);color:var(--ldd-dk-muted,#21553c);
 }
