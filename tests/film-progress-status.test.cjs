@@ -74,8 +74,8 @@ test('library and recommendation cards both receive status updates; no-progress 
   assert.match(js, /card\.dataset\.filmId = String\(item\.id\)/);
   assert.match(js, /applyFilmProgress\(card, item\)/);
   assert.match(js, /body\.querySelectorAll\('\[data-film-id\]'\)/);
-  assert.match(css, /#tab-giai-trai \.ldd-ent-media-card\[data-film-progress="in-progress"\]/);
-  assert.match(css, /#tab-giai-trai \.ldd-ent-media-card\[data-film-progress="complete"\]/);
+  assert.match(css, /#tab-giai-tri \.ldd-ent-media-card\[data-film-progress="in-progress"\]/);
+  assert.match(css, /#tab-giai-tri \.ldd-ent-media-card\[data-film-progress="complete"\]/);
 });
 
 test('film cloze script and stylesheet cache versions are refreshed through the UI loader', () => {
