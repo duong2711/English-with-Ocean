@@ -31,7 +31,8 @@ test('recommended videos are below the lesson and form 3/2/1 grid by width', () 
 });
 
 test('every film uses the same player and independent transcript layout', () => {
-  const selection = js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {'));
+  const selectionStart = js.indexOf('const select = lesson => {');
+  const selection = js.slice(selectionStart, js.indexOf('      const openSelectedLesson = async', selectionStart));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.match(selection, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
   assert.doesNotMatch(selection, /openLesson\(/);
@@ -439,8 +440,8 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261219-every-cue-pause-cloze2/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261213-teacher-vietnamese-inline-edit1-dk1/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261220-film-progress-state1/);
+  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-film-progress-state1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=/);
 });
 
