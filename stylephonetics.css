@@ -10214,33 +10214,32 @@ html body #account-menu.account-menu {
     cursor: not-allowed !important;
 }
 
-
-/* Canh đầu danh sách gợi ý đúng mép trên của bảng cuộn:
-   hàng nhắc cuộn nằm riêng phía trên, không đẩy danh sách lên ngang với nó. */
+/* Desktop crossword: align the clue list with the scrollable board,
+   not with the scroll hint placed above the board. */
 @media (min-width:1024px) {
-    .kid-ws-wrap {
-        display:grid;
-        grid-template-columns:minmax(0,260px) minmax(0,1fr);
-        grid-template-rows:auto auto;
-        column-gap:clamp(12px,2vw,24px);
-        row-gap:10px;
-        align-items:start;
+    #kid-sub-crossword .kid-ws-wrap {
+        display:grid !important;
+        grid-template-columns:minmax(0,260px) minmax(0,1fr) !important;
+        grid-template-rows:auto auto !important;
+        column-gap:clamp(12px,2vw,24px) !important;
+        row-gap:10px !important;
+        align-items:start !important;
     }
-    #kid-crossword-clues {
-        grid-column:1;
-        grid-row:2;
-        align-self:start;
+    #kid-sub-crossword .kid-ws-grid-col {
+        display:contents !important;
     }
-    .kid-ws-grid-col {
-        display:contents;
+    #kid-sub-crossword #kid-crossword-clues {
+        grid-column:1 !important;
+        grid-row:2 !important;
+        align-self:start !important;
     }
-    #kid-ws-scroll-hint {
-        grid-column:2;
-        grid-row:1;
+    #kid-sub-crossword #kid-ws-scroll-hint {
+        grid-column:2 !important;
+        grid-row:1 !important;
     }
-    .kid-ws-grid-scroll {
-        grid-column:2;
-        grid-row:2;
-        align-self:start;
+    #kid-sub-crossword .kid-ws-grid-scroll {
+        grid-column:2 !important;
+        grid-row:2 !important;
+        align-self:start !important;
     }
 }
