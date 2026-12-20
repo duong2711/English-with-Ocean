@@ -2123,34 +2123,6 @@ body.ldd-ui-v2 #tab-trang-chu .ldd-today-shell {
 }
 
 
-/* Day Streak animated flame — animated transparent WebP loaded as a Blob. */
-#tab-trang-chu .ldd-study-streak-number::after {
-  content:""!important;
-  display:inline-block!important;
-  width:.76em!important;
-  height:.76em!important;
-  margin-left:.08em!important;
-  vertical-align:-.08em!important;
-  background-image:var(--ldd-streak-flame-url, none)!important;
-  background-repeat:no-repeat!important;
-  background-position:center!important;
-  background-size:contain!important;
-}
-@media (max-width:670px) {
-  #tab-trang-chu .ldd-study-streak-number {
-    font-size:clamp(30px,8.4vw,34px)!important;
-  }
-  #tab-trang-chu .ldd-study-streak-number::after {
-    width:.72em!important;
-    height:.72em!important;
-    margin-left:.07em!important;
-  }
-}
-@media (max-width:360px) {
-  #tab-trang-chu .ldd-study-streak-number { font-size:30px!important; }
-}
-
-
 /* RESPONSIVE CONTRACT — Today panel and every nested component. */
 /* Size the entire Today panel from its own available width, not the viewport. */
 #tab-trang-chu .ldd-home-side.ldd-today-shell,
@@ -3458,7 +3430,7 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
 }
 
 
-/* Study streak accents — visual only; keep the existing card geometry and animated WebP flame. */
+/* Study streak accents — use the original Lucian SVG flame; keep existing card geometry. */
 #tab-trang-chu .ldd-study-streak-head {
   position:relative!important;
   isolation:isolate!important;
@@ -3541,5 +3513,62 @@ body #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b::after {
 @media (prefers-reduced-motion:reduce) {
   #tab-trang-chu .ldd-study-week .ldd-study-days .has-activity b {
     transition:none!important;
+  }
+}
+
+
+/* Lucian streak flame: the exact four-layer SVG from streak-flame-demo.html. */
+#tab-trang-chu .ldd-study-streak-value {
+  display:inline-flex!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:2px!important;
+  flex:0 0 auto!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+#tab-trang-chu .ldd-study-streak-flame {
+  display:block!important;
+  position:relative!important;
+  flex:0 0 auto!important;
+  align-self:flex-start!important;
+  width:27px!important;
+  height:34px!important;
+  margin:2px 0 0 1px!important;
+  overflow:visible!important;
+  filter:drop-shadow(0 1px 3px rgba(222,104,35,.2))!important;
+}
+#tab-trang-chu .ldd-study-streak-flame .flame-base {
+  animation:lddLucianStreakFlameBase 1.8s ease-in-out infinite alternate;
+}
+#tab-trang-chu .ldd-study-streak-flame .flame-tongue-left { opacity:.96; }
+#tab-trang-chu .ldd-study-streak-flame .flame-tongue-right { opacity:.9; }
+#tab-trang-chu .ldd-study-streak-flame .flame-core {
+  transform-box:fill-box;
+  transform-origin:50% 100%;
+  animation:lddLucianStreakFlameCore 1.1s ease-in-out infinite alternate;
+}
+@keyframes lddLucianStreakFlameBase {
+  0% { filter:brightness(.98) drop-shadow(0 0 1px rgba(255,147,54,.12)); }
+  100% { filter:brightness(1.04) drop-shadow(0 0 3px rgba(255,147,54,.2)); }
+}
+@keyframes lddLucianStreakFlameCore {
+  0% { opacity:.84; transform:scale(.98,.98); }
+  100% { opacity:1; transform:scale(1.025,1.04); }
+}
+@media (max-width:670px) {
+  #tab-trang-chu .ldd-study-streak-flame {
+    width:22px!important;
+    height:28px!important;
+    margin-top:2px!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #tab-trang-chu .ldd-study-streak-flame .flame-base,
+  #tab-trang-chu .ldd-study-streak-flame .flame-core {
+    animation:none!important;
+  }
+  #tab-trang-chu .ldd-study-streak-flame animate {
+    display:none!important;
   }
 }
