@@ -2533,6 +2533,11 @@
       renderVietnameseTranslation(cue);
 
       fields.push(...inputs);
+      if (fields.length && fields.every(field => answers.has(field.key))) {
+        feedback.textContent = 'Bạn đã điền đúng từ này trước đây. Từ khóa được giữ lại; không cần điền lại.';
+      } else if (fields.some(field => hinted.has(field.key))) {
+        feedback.textContent = 'Bạn đã xem gợi ý trước đó. Ô vẫn để trống; hãy nhập đáp án và kiểm tra, hoặc xem gợi ý lại.';
+      }
       const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');
       const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');
       const actionTarget = $el('span', 'ldd-film-caption-action-target');
