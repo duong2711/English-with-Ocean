@@ -57,6 +57,7 @@ test('teacher crop settings are clamped to safe limits', () => {
   const documentStub = { readyState: 'loading', addEventListener: (name, fn) => { listeners[name] = fn; } };
   const context = { window: windowStub, document: documentStub, Intl, Date, Math, Number, String, Object, Array, JSON, Map, Set, Promise, console };
   vm.runInNewContext(source, context);
+  const api = windowStub.LDDLiveSky;
   const crop = windowStub.LDDLiveSky.normalizeCrop({ x: -30, y: 140, zoom: 9 });
   assert.equal(crop.x, 0);
   assert.equal(crop.y, 100);
