@@ -148,7 +148,7 @@
         ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=1-dk1');
         ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
         ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261214-child-topic-clean1-dk1&section=20261218-v2&headings=20261218-v1');
-        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-streak-fire-elements1');
+        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-streak-fire-elements2');
         ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
         ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
         ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
