@@ -116,6 +116,6 @@ test('Vocab Race wraps its setup content in the same shell as Word Cloud', () =>
   assert.ok(setup.includes('#vocab-race-panel > .vocab-race-shell > *'));
   assert.ok(race.includes('<div class="vocab-race-shell">'));
   assert.ok(skins.includes('#vocab-race-panel > .vocab-race-shell'));
-  assert.ok(index.includes('ldd-web-skins.css?v=20261203-accent-foreground1-dk1&loto-frame=20261220-v2&race-shell=20261220-v1'));
+  assert.ok(index.includes('ldd-web-skins.css?v=20261220-effects-study-card-keep1&loto-frame=20261220-v2&race-shell=20261220-v1'));
   assert.match(cloud, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
 });
