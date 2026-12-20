@@ -2154,10 +2154,14 @@
       }
       updateFullscreenCaption(next);
       if (changed || forceScroll) {
-        // Auto-scroll only when the active dialogue changes (or fullscreen
-        // explicitly requests a one-time alignment). Do not fight a learner
-        // who is manually reading the rest of a tall dialogue card.
-        scrollCueIntoView(next, forceScroll);
+        // Align after the highlight class and responsive layout have painted.
+        // Only do this on a cue change; do not fight manual reading of a tall row.
+        const alignActiveDialogue = () => {
+          if (seq !== generation || activeIndex !== next) return;
+          scrollCueIntoView(next, forceScroll);
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(alignActiveDialogue);
+        else alignActiveDialogue();
       }
     };
     refreshFullscreenTranscript = () => {
@@ -2188,6 +2192,7 @@
     };
     const items = [];
     let currentPlaybackCueIndex = -1;
+    let seekingForPlayback = false;
 
     // Build rows in time-sorted order; sourceIndexAt() still maps edits and
     // saved answer progress to the original database segment index.
@@ -2527,138 +2532,208 @@
       };
       renderVietnameseTranslation(cue);
 
-      for (const field of inputs) {
-        const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');
-        const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');
-        if (answers.has(field.key)) {
-          // A previously correct answer is already complete: show its keyword
-          // and do not ask the learner to type or check it again.
-          check.hidden = true;
-          hint.hidden = true;
-          feedback.textContent = 'Bạn đã điền đúng từ này trước đây. Từ khóa được giữ lại; không cần điền lại.';
-        } else if (hinted.has(field.key)) {
-          // A previous hint never locks the blank: learners can try, check, or ask again.
-          feedback.textContent = 'Bạn đã xem gợi ý trước đó. Ô vẫn để trống; hãy nhập đáp án và kiểm tra, hoặc xem gợi ý lại.';
+      fields.push(...inputs);
+      const check = button('Kiểm tra', 'ldd-film-check ldd-film-caption-check');
+      const hint = button('Gợi ý', 'ldd-film-hint ldd-film-caption-hint');
+      const actionTarget = $el('span', 'ldd-film-caption-action-target');
+      check.title = 'Kiểm tra tất cả ô đã điền trong đoạn thoại này';
+      hint.title = 'Gợi ý cho ô đang chọn hoặc ô chưa hoàn thành đầu tiên';
+      actionRow.append(actionTarget, check, hint);
+
+      let selectedField = fields.find(field =>
+        !answers.has(field.key) && !hintReveals.has(field.key)
+      ) || null;
+      let fieldBusy = false;
+      let batchCheckBusy = false;
+      const actionField = () => {
+        if (selectedField && !answers.has(selectedField.key) &&
+            !hintReveals.has(selectedField.key)) return selectedField;
+        selectedField = fields.find(field =>
+          !answers.has(field.key) && !hintReveals.has(field.key)
+        ) || null;
+        return selectedField;
+      };
+      const syncActionRow = () => {
+        const target = actionField();
+        const visible = !teacherPreview && !!target;
+        actionRow.hidden = !visible;
+        actionTarget.textContent = visible && fields.length > 1
+          ? 'Ô hiện tại ' + (target.blankIndex + 1) + '/' + fields.length
+          : '';
+        check.hidden = hint.hidden = !visible;
+        check.disabled = hint.disabled =
+          !visible || fieldBusy || batchCheckBusy || seekingForPlayback;
+      };
+
+      const submitField = async (field, askHint) => {
+        if (fieldBusy || !field || answers.has(field.key) ||
+            hintReveals.has(field.key)) return 'skip';
+        if (!askHint && !field.input.value.trim()) {
+          selectedField = field;
+          feedback.textContent = 'Hãy điền từ hoặc cụm từ trước khi kiểm tra.';
+          field.input.focus();
+          syncActionRow();
+          return 'empty';
         }
-        fields.push({ ...field, check, hint });
-        let busy = false;
-        const submit = async askHint => {
-          if (busy) return;
-          if (!askHint && !field.input.value.trim()) {
-            feedback.textContent = 'Hãy điền từ hoặc cụm từ trước khi kiểm tra.';
-            field.input.focus();
-            return;
+
+        fieldBusy = true;
+        selectedField = field;
+        syncActionRow();
+        if (askHint) {
+          // Pause at the live position, not at the start/end of the selected subtitle.
+          try { adapter.pause(); } catch (_) {}
+          playbackIndex = -1;
+          stoppedCueIndex = idx;
+          waitingForNext = true;
+          state.textContent = 'Video đã tạm dừng. Đang lấy đáp án gợi ý…';
+          updateRowStates();
+        }
+        feedback.textContent = askHint ? 'Đang lưu lượt dùng gợi ý…' : 'Đang kiểm tra…';
+        let result = 'error';
+        try {
+          const { data, error } = await client.rpc('movie_cloze_answer', {
+            p_movie_id: lesson.id,
+            p_segment_index: sourceIndexAt(idx),
+            p_blank_index: field.blankIndex,
+            p_answer: askHint ? null : field.input.value.trim(),
+            p_hint: askHint
+          });
+          if (error) throw error;
+          if (seq !== generation) return 'stale';
+          if (data?.status === 'wrong') {
+            attemptedInSession = true;
+            count();
+            feedback.textContent = 'Chưa đúng. Hãy thử lại nhé.';
+            result = 'wrong';
+            return result;
           }
 
-          busy = true;
-          check.disabled = true;
-          hint.disabled = true;
-          if (askHint) {
-            // Pause at the live position, not at the start/end of the selected subtitle.
-            try { adapter.pause(); } catch (_) {}
-            playbackIndex = -1;
-            stoppedCueIndex = idx;
-            waitingForNext = true;
-                    state.textContent = 'Video đã tạm dừng. Đang lấy đáp án gợi ý…';
-            updateRowStates();
-          }
-          feedback.textContent = askHint ? 'Đang lưu lượt dùng gợi ý…' : 'Đang kiểm tra…';
-          try {
-            const { data, error } = await client.rpc('movie_cloze_answer', {
-              p_movie_id: lesson.id,
-              p_segment_index: sourceIndexAt(idx),
-              p_blank_index: field.blankIndex,
-              p_answer: askHint ? null : field.input.value.trim(),
-              p_hint: askHint
-            });
-            if (error) throw error;
-            if (seq !== generation) return;
-            if (data?.status === 'wrong') {
-              attemptedInSession = true;
-              count();
-              feedback.textContent = 'Chưa đúng. Hãy thử lại nhé.';
-              return;
-            }
-
-            if (data && ['hint_new', 'hint_known'].includes(data.status)) {
-              const hintedWord = String(data.word || '').trim();
-              if (!hintedWord) throw Error('Máy chủ chưa trả về đáp án gợi ý. Hãy thử lại.');
-              hinted.set(field.key, { status: data.status });
-              hintReveals.set(field.key, hintedWord);
-              drafts.delete(field.key);
-              field.input.value = hintedWord;
-              field.input.placeholder = '';
-              field.input.readOnly = true;
-              field.input.classList.remove('done');
-              field.input.classList.add('hint-revealed');
-              field.input.disabled = false;
-              check.hidden = true;
-              hint.hidden = true;
-              hint.disabled = false;
-              hint.textContent = 'Gợi ý';
-              feedback.textContent = 'Đáp án gợi ý đã được điền vào ô. Bấm “Câu sau” để xác nhận và tiếp tục video.';
-              count();
-              document.dispatchEvent(new Event('ldd:today-refresh'));
-              document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
-              updateFullscreenCaption(idx);
-              updateRowStates();
-              state.textContent = 'Đáp án gợi ý đã hiện trong ô. Bấm “Câu sau” để xác nhận và tiếp tục video.';
-              return;
-            }
-
-            if (!data || !(data.status === 'correct' || data.already_done)) {
-              throw Error('Không nhận được kết quả hợp lệ.');
-            }
-            const correctWord = String(
-              data.word || blanksIn(cues[idx]?.text)[field.blankIndex] || field.input.value
-            ).trim();
-            answers.set(field.key, {
-              score_change: data.already_done ? Number(data.total_delta) || 0 : Number(data.delta) || 0,
-              status: 'correct',
-              answer_word: correctWord
-            });
-            hinted.delete(field.key);
-            hintReveals.delete(field.key);
-            field.input.value = correctWord;
-            field.input.disabled = true;
-            field.input.classList.add('done');
-            check.hidden = hint.hidden = true;
-            feedback.textContent = data.already_done
-              ? 'Đáp án này đã được ghi nhận trước đây. Từ khóa được hiển thị; không cộng điểm lần nữa.'
-              :
-              (data.word_scoring
-                ? 'Đúng ' + Number(data.correct_words || 0) + '/' + Number(data.total_words || 0) + ' từ · +' + (Number(data.delta) || 0) + ' điểm.'
-                : 'Chính xác! +' + (Number(data.delta) || 0) + ' điểm.');
+          if (data && ['hint_new', 'hint_known'].includes(data.status)) {
+            const hintedWord = String(data.word || '').trim();
+            if (!hintedWord) throw Error('Máy chủ chưa trả về đáp án gợi ý. Hãy thử lại.');
+            hinted.set(field.key, { status: data.status });
+            hintReveals.set(field.key, hintedWord);
+            drafts.delete(field.key);
+            field.input.value = hintedWord;
+            field.input.placeholder = '';
+            field.input.readOnly = true;
+            field.input.classList.remove('done');
+            field.input.classList.add('hint-revealed');
+            field.input.disabled = false;
+            selectedField = null;
+            feedback.textContent = 'Đáp án gợi ý đã được điền vào ô. Bấm “Câu sau” để xác nhận và tiếp tục video.';
             count();
             document.dispatchEvent(new Event('ldd:today-refresh'));
             document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
             updateFullscreenCaption(idx);
             updateRowStates();
-            if (waitingForNext && stoppedCueIndex === idx) {
-              state.textContent = 'Đáp án đã được lưu. Nhấn Phát hoặc Space để xem hội thoại tiếp theo.';
-            }
-          } catch (err) {
-            if (seq === generation) feedback.textContent = 'Chưa lưu được: ' + (err.message || 'Lỗi kết nối');
-          } finally {
-            busy = false;
-            if (seq === generation) {
-              check.disabled = answers.has(field.key);
-              hint.disabled = answers.has(field.key);
-              field.input.disabled = seekingForPlayback || answers.has(field.key);
-            }
+            state.textContent = 'Đáp án gợi ý đã hiện trong ô. Bấm “Câu sau” để xác nhận và tiếp tục video.';
+            result = 'hint';
+            return result;
           }
-        };
-        check.addEventListener('click', () => void submit(false));
-        hint.addEventListener('click', () => void submit(true));
-        field.input.addEventListener('keydown', e => {
-          if (e.key === 'Enter') { e.preventDefault(); void submit(false); }
+
+          if (!data || !(data.status === 'correct' || data.already_done)) {
+            throw Error('Không nhận được kết quả hợp lệ.');
+          }
+          const correctWord = String(
+            data.word || blanksIn(cues[idx]?.text)[field.blankIndex] || field.input.value
+          ).trim();
+          answers.set(field.key, {
+            score_change: data.already_done ? Number(data.total_delta) || 0 : Number(data.delta) || 0,
+            status: 'correct',
+            answer_word: correctWord
+          });
+          hinted.delete(field.key);
+          hintReveals.delete(field.key);
+          field.input.value = correctWord;
+          field.input.disabled = true;
+          field.input.classList.add('done');
+          selectedField = null;
+          feedback.textContent = data.already_done
+            ? 'Đáp án này đã được ghi nhận trước đây. Từ khóa được hiển thị; không cộng điểm lần nữa.'
+            : (data.word_scoring
+              ? 'Đúng ' + Number(data.correct_words || 0) + '/' + Number(data.total_words || 0) + ' từ · +' + (Number(data.delta) || 0) + ' điểm.'
+              : 'Chính xác! +' + (Number(data.delta) || 0) + ' điểm.');
+          count();
+          document.dispatchEvent(new Event('ldd:today-refresh'));
+          document.dispatchEvent(new Event('ldd:vocab-senses-updated'));
+          updateFullscreenCaption(idx);
+          updateRowStates();
+          if (waitingForNext && stoppedCueIndex === idx) {
+            state.textContent = 'Đáp án đã được lưu. Nhấn Phát hoặc Space để xem hội thoại tiếp theo.';
+          }
+          result = 'correct';
+          return result;
+        } catch (err) {
+          if (seq === generation) feedback.textContent = 'Chưa lưu được: ' + (err.message || 'Lỗi kết nối');
+          return 'error';
+        } finally {
+          fieldBusy = false;
+          if (seq === generation) {
+            field.input.disabled = seekingForPlayback || answers.has(field.key);
+            syncActionRow();
+          }
+        }
+      };
+
+      const checkFilledFields = async () => {
+        if (batchCheckBusy || fieldBusy) return;
+        const targets = fields.filter(field =>
+          !answers.has(field.key) && !hintReveals.has(field.key) &&
+          !field.input.readOnly && !!field.input.value.trim()
+        );
+        if (!targets.length) {
+          const target = actionField();
+          feedback.textContent = 'Hãy điền ít nhất một ô trong đoạn thoại trước khi kiểm tra.';
+          target?.input.focus();
+          syncActionRow();
+          return;
+        }
+        batchCheckBusy = true;
+        syncActionRow();
+        let checked = 0;
+        let wrong = 0;
+        for (const field of targets) {
+          if (seq !== generation) break;
+          selectedField = field;
+          const result = await submitField(field, false);
+          if (result === 'correct') checked++;
+          else if (result === 'wrong') wrong++;
+        }
+        batchCheckBusy = false;
+        if (seq === generation && checked + wrong > 1) {
+          feedback.textContent = wrong
+            ? 'Đã kiểm tra ' + (checked + wrong) + ' ô: ' + checked +
+              ' ô đúng, ' + wrong + ' ô cần sửa.'
+            : 'Đã kiểm tra ' + checked + ' ô. Tất cả đều chính xác!';
+        }
+        syncActionRow();
+      };
+
+      fields.forEach(field => {
+        field.input.addEventListener('focus', () => {
+          if (!answers.has(field.key) && !hintReveals.has(field.key))
+            selectedField = field;
+          syncActionRow();
         });
-        actionRow.append(check, hint);
-      }
+        field.input.addEventListener('keydown', event => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            selectedField = field;
+            void submitField(field, false);
+          }
+        });
+      });
+      check.addEventListener('click', () => void checkFilledFields());
+      hint.addEventListener('click', () => {
+        const target = actionField();
+        if (target) void submitField(target, true);
+      });
+      syncActionRow();
 
       item.append(heading, sentence, translation, actionRow, feedback);
       list.append(item);
-      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields, feedback });
+      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields, feedback, syncActionRow });
     });
 
     // Every source dialogue line remains visible. Each timed cue pauses at its
@@ -2702,12 +2777,11 @@
         row.previous.disabled = idx === 0 || seekingForPlayback;
         row.next.hidden = idx !== stoppedCueIndex || !waitingForNext;
         row.next.disabled = row.next.hidden || seekingForPlayback;
-        row.fields.forEach(({ input, key, check, hint }) => {
+        row.fields.forEach(({ input, key }) => {
           const alreadyCorrect = answers.has(key);
           input.disabled = seekingForPlayback || alreadyCorrect;
-          check.disabled = seekingForPlayback || alreadyCorrect;
-          hint.disabled = seekingForPlayback || alreadyCorrect;
         });
+        row.syncActionRow();
       });
     };
     // Explicitly opening a question brings it into view immediately.
@@ -2729,11 +2803,6 @@
           input.readOnly = false;
           input.classList.remove('done', 'hint-revealed');
           input.disabled = false;
-          const field = row.fields.find(item => item.key === key);
-          if (field) {
-            field.check.hidden = false;
-            field.hint.hidden = false;
-          }
         }
       });
       if (hadReveal && row) {
@@ -2757,11 +2826,6 @@
             input.readOnly = false;
             input.classList.remove('done', 'hint-revealed');
             input.disabled = false;
-            const field = row.fields.find(item => item.key === key);
-            if (field) {
-              field.check.hidden = false;
-              field.hint.hidden = false;
-            }
           }
         });
       });
@@ -2801,7 +2865,6 @@
     // first playVideo command is dropped while the player is changing state.
     const waitForPlayer = ms => new Promise(resolve => setTimeout(resolve, ms));
     let playbackCommandId = 0;
-    let seekingForPlayback = false;
     const startAdapterPlayback = async commandId => {
       const supportsPlayingState = typeof adapter.isPlaying === 'function';
       let retried = false;
