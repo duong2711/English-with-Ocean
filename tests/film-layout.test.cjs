@@ -939,6 +939,20 @@ test('teacher preview shows answer words and hides student answer controls', () 
 
 
 
+test('long dialogue answers wrap fully inside completed and hinted cloze boxes', () => {
+  const exercise = js.slice(
+    js.indexOf('async function renderCaptionExercise('),
+    js.indexOf('async function openStandalone(')
+  );
+  assert.match(exercise, /const answerDisplays = new WeakMap\(\)/);
+  assert.match(exercise, /makeCaptionAnswerDisplay\(input, savedCorrectWord, 'done'\)/);
+  assert.match(exercise, /replaceInputWithCaptionAnswer\(field\.input, hintedWord, 'hint'\)/);
+  assert.match(exercise, /replaceInputWithCaptionAnswer\(field\.input, correctWord, 'done'\)/);
+  assert.match(exercise, /restoreCaptionAnswerInput\(input\)/);
+  assert.match(css, /\.ldd-film-caption-answer-display\s*\{[^}]*white-space:normal[^}]*overflow-wrap:anywhere/s);
+  assert.match(css, /\.ldd-film-caption-answer-display\.is-hint/);
+});
+
 test('every video cloze renderer accepts a single word or a multi-word phrase in one blank', () => {
   assert.ok(js.includes('const validClozeAnswer = value =>'));
   assert.ok(js.includes('dùng {từ hoặc cụm từ} để tạo ô trống'));
