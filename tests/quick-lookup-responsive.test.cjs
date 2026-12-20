@@ -80,7 +80,7 @@ test('Main header navigation stays opaque and cannot collapse at desktop widths'
     shopCss,
     /@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{[^}]*background:transparent!important;/
   );
-  assert.ok(indexHtml.includes('ldd-shop.css?v=20261220-header-tabs-nav-solid1'));
+  assert.ok(indexHtml.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1'));
   assert.ok(indexHtml.includes('main-tabs-height=20261220-v1'));
 });
 
