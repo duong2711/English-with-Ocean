@@ -1374,7 +1374,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   right:0!important;
   bottom:auto!important;
   left:auto!important;
-  z-index:1!important;
+  z-index:2!important;
   display:block!important;
   width:auto!important;
   height:100%!important;
@@ -1398,15 +1398,35 @@ body[data-ldd-web-skin="galaxy-explorer"] #tab-cua-hang .ldd-shop-frame-demo.gol
   z-index:3!important;
 }
 
-/* Keep the main tab strip readable when a Nameplate is equipped.
-   The nameplate remains on the header artwork layer; the navigation keeps its
-   own opaque theme surface instead of becoming transparent at desktop widths. */
+/* Nameplate layering on desktop:
+   1) the nav pseudo-element paints the solid theme surface;
+   2) the Nameplate artwork sits above that surface;
+   3) tab controls and the sliding active pill remain above the artwork.
+   Keep the nav itself out of a stacking context so these layers can interleave. */
 @media(min-width:900px) {
   #site-header.ldd-shop-nameplate-host > #header-tabs-nav {
-    z-index:3!important;
-    background:var(--surface)!important;
-    background-color:var(--surface)!important;
+    position:relative!important;
+    z-index:auto!important;
+    background:transparent!important;
+    background-color:transparent!important;
     background-image:none!important;
+  }
+  #site-header.ldd-shop-nameplate-host > #header-tabs-nav::before {
+    content:""!important;
+    position:absolute!important;
+    inset:0!important;
+    z-index:0!important;
+    border-radius:inherit!important;
+    background:var(--surface)!important;
+    pointer-events:none!important;
+  }
+  #site-header.ldd-shop-nameplate-host > #header-tabs-nav.ldd-lx-nav > .ldd-lx-pill {
+    z-index:1!important;
+  }
+  #site-header.ldd-shop-nameplate-host > #header-tabs-nav > .header-tab-btn,
+  #site-header.ldd-shop-nameplate-host > #header-tabs-nav > .header-tab-dropdown > .header-tab-btn {
+    position:relative!important;
+    z-index:3!important;
   }
 }
 
