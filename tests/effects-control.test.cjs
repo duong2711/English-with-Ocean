@@ -67,7 +67,7 @@ test('turning effects off removes all equipped shop slots while preserving the d
   assert.ok(css.includes('.leaderboard-row[class*="ldd-shop-board-frame-"]'));
   assert.ok(css.includes('ldd-shop-board-nameplate-active::after'));
   assert.ok(css.includes('ldd-shop-name-frame-'));
-  const protectedCardReferences = css.split('\\n').filter(line =>
+  const protectedCardReferences = css.split(String.fromCharCode(10)).filter(line =>
     /ldd-study-next|ldd-study-companion|ldd-companion-ring|ldd-companion-message/.test(line)
   );
   assert.ok(protectedCardReferences.every(line => line.includes(':not(')),
@@ -124,5 +124,5 @@ test('Web Skin is removed globally while the study card keeps the original theme
   assert.ok(webSkins.includes(':is(body[data-ldd-web-skin],body[data-ldd-preserved-study-skin]) #tab-trang-chu .ldd-study-next'));
   assert.ok(css.split('\\n').filter(line => /ldd-study-next|ldd-study-companion/.test(line))
     .every(line => line.includes(':not(')));
-  assert.doesNotMatch(css, /\\.main-tab-content.*display:none/);
+  assert.ok(!css.includes('.main-tab-content.*display:none'));
 });
