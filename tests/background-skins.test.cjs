@@ -159,8 +159,8 @@ test('Background Skin canvas rendering is capped for lower CPU and GPU load', ()
 });
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261219-all-account-frames-contrast1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle2'));
+  assert.ok(index.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1'));
+  assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
   assert.match(sources, /15 animated backgrounds/);
