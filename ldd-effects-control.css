@@ -1,6 +1,6 @@
 /* LDD English — user-controlled visual effects.
-   All rules are local to the browser preference class. They do not change
-   student_shop_equipped or the cosmetics other learners receive from the server. */
+   The dashboard study-next card and its companion variant are exempt from this
+   switch; shop equipment is removed/restored by the shop runtime. */
 
 #account-menu #ldd-effects-toggle {
   display:flex;
@@ -21,9 +21,9 @@ body[data-ldd-web-skin] #account-menu #ldd-effects-toggle [data-effects-status] 
 
 /* Disable CSS motion globally. State changes still happen immediately; only
    the visual interpolation, entrance animation and decorative pulse disappear. */
-html.ldd-effects-disabled *,
-html.ldd-effects-disabled *::before,
-html.ldd-effects-disabled *::after {
+html.ldd-effects-disabled *:not(#tab-trang-chu .ldd-study-next):not(#tab-trang-chu .ldd-study-next *),
+html.ldd-effects-disabled *:not(#tab-trang-chu .ldd-study-next):not(#tab-trang-chu .ldd-study-next *)::before,
+html.ldd-effects-disabled *:not(#tab-trang-chu .ldd-study-next):not(#tab-trang-chu .ldd-study-next *)::after {
   animation:none!important;
   transition:none!important;
   scroll-behavior:auto!important;
@@ -57,7 +57,7 @@ html.ldd-effects-disabled :is(
   .vocab-race-option,
   .ldd-cloud-box,
   .loto-pick-card
-):hover,
+):not(#tab-trang-chu .ldd-study-next):not(#tab-trang-chu .ldd-study-next *):hover,
 html.ldd-effects-disabled :is(
   button:not(.ldd-cloud-word),
   a,
@@ -75,7 +75,7 @@ html.ldd-effects-disabled :is(
   .main-tab-btn,
   .account-menu-item,
   .ldd-today-task
-):active {
+):not(#tab-trang-chu .ldd-study-next):not(#tab-trang-chu .ldd-study-next *):active {
   transform:none!important;
   translate:none!important;
   scale:1!important;
@@ -224,4 +224,53 @@ html.ldd-effects-disabled body.ldd-background-skin-host #tab-trang-chu .ldd-stud
   border-color:var(--border)!important;
   color:var(--text)!important;
   box-shadow:none!important;
+}
+
+/* The Web Skin is unequipped site-wide while effects are off. Keep the two
+   dashboard study-task variants visually unchanged by retaining only their
+   original card palette in this isolated attribute. */
+body[data-ldd-preserved-study-skin="pink-dream"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) {
+  color:#fff!important;
+  background:radial-gradient(circle at 88% 0%,rgba(255,255,255,.28),transparent 35%),linear-gradient(125deg,#bd428d,#ed85bc)!important;
+  border-color:rgba(255,255,255,.42)!important;
+}
+body[data-ldd-preserved-study-skin="cyber-night"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) {
+  color:#f5f8ff!important;
+  background:radial-gradient(circle at 85% 12%,rgba(39,216,255,.26),transparent 36%),linear-gradient(125deg,#12264d,#12264d)!important;
+  border:1px solid #1f5f8c!important;
+}
+body[data-ldd-preserved-study-skin="sky-paradise"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) {
+  color:#fff!important;
+  background:radial-gradient(circle at 85% 0%,rgba(255,255,255,.3),transparent 36%),linear-gradient(125deg,#216eae,#4fa5dc)!important;
+  border-color:rgba(255,255,255,.55)!important;
+}
+body[data-ldd-preserved-study-skin="nature-forest"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) {
+  color:#fff!important;
+  background:radial-gradient(circle at 85% 0%,rgba(240,255,211,.22),transparent 36%),linear-gradient(125deg,#315c3b,#5f9160)!important;
+  border-color:rgba(255,255,255,.42)!important;
+}
+body[data-ldd-preserved-study-skin="galaxy-explorer"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) {
+  color:#faf7ff!important;
+  background:radial-gradient(circle at 85% 8%,rgba(89,214,255,.2),transparent 34%),linear-gradient(125deg,#221552,#2c1c66)!important;
+  border:1px solid #543a9e!important;
+}
+body[data-ldd-preserved-study-skin] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) :is(small,h3,p,.ldd-study-companion,.ldd-companion-message,.ldd-companion-count) {
+  color:inherit!important;
+}
+body[data-ldd-preserved-study-skin="pink-dream"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) button,
+body[data-ldd-preserved-study-skin="sky-paradise"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) button,
+body[data-ldd-preserved-study-skin="nature-forest"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) button {
+  background:#fff!important;
+  color:#245b88!important;
+  border-color:rgba(255,255,255,.7)!important;
+}
+body[data-ldd-preserved-study-skin="cyber-night"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) button {
+  background:#0a1630!important;
+  color:#58e6ff!important;
+  border-color:#1f5f8c!important;
+}
+body[data-ldd-preserved-study-skin="galaxy-explorer"] #tab-trang-chu :is(.ldd-study-next,.ldd-study-next-with-companion) button {
+  background:#130c2c!important;
+  color:#c9b8ff!important;
+  border-color:#543a9e!important;
 }
