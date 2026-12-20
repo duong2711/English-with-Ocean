@@ -65,39 +65,34 @@ test('analyze counts short, long and blank-free cues', () => {
   assert.equal(s.noFocus, 0);
 });
 
-test('repairOverlaps clamps the previous end without changing the cue count', () => {
-  const N = require('../ldd-film-normalize.js');
-  const r = N.repairOverlaps([
-    { start: 0, end: 5, text: 'a' }, { start: 3, end: 8, text: 'b' }, { start: 3.1, end: 7, text: 'c' }
+test('intentional overlaps are preserved unless the cues are merged', () => {
+  const untouched = N.plan([
+    cue(0, 8, 'This is a full sentence containing enough useful words.'),
+    cue(6, 12, 'This is another complete sentence with enough useful words.')
   ]);
-  assert.equal(r.segments.length, 3);
-  assert.equal(r.fixed, 2);
-  assert.deepEqual(r.segments.map(c => [c.start, c.end]), [[0, 3], [3, 8], [8, 8.5]]);
-  const filmTiming = require('../ldd-film-timing.js');
-  assert.ok(filmTiming.check(r.segments).ok);
+  assert.equal(untouched.segments.length, 2);
+  assert.deepEqual(untouched.segments.map(c => [c.start, c.end]), [[0, 8], [6, 12]]);
+
+  const merged = N.plan([
+    cue(0, 5, 'This is a complete sentence with enough words.'),
+    cue(3, 8, 'Yes.'),
+    cue(7, 12, 'Another complete sentence with enough words too.')
+  ]);
+  assert.equal(merged.segments.length, 2);
+  assert.deepEqual(merged.segments.map(c => [c.start, c.end]), [[0, 8], [7, 12]]);
+  assert.equal(merged.segments[0].text, 'This is a complete sentence with enough words. Yes.');
+  assert.equal(N.repairOverlaps, undefined);
+  assert.equal(N.splitLong, undefined);
 });
 
-test('splitLong cuts only at matching sentence boundaries and keeps blanks with their bold phrase', () => {
-  const N = require('../ldd-film-normalize.js');
-  const cue = {
-    start: 10, end: 40,
-    text: 'Hello there my friend. I {went} to the store yesterday and bought milk. Then I came home. Mr. Smith called me at noon, and we talked for a long time about nothing.',
-    translation_vi: 'Xin chào bạn tôi. Tôi đã đi đến cửa hàng hôm qua và mua sữa. Rồi tôi về nhà. Ông Smith gọi tôi lúc trưa, và chúng tôi nói rất lâu.',
-    translation_focus: ['đã đi']
-  };
-  const r = N.splitLong([cue]);
-  assert.ok(r.segments.length >= 2);
+test('long cues remain one cue with exactly their source timestamps', () => {
+  const longText = 'One two three four five six seven eight. Nine ten eleven twelve thirteen fourteen fifteen. Sixteen seventeen eighteen nineteen twenty twenty one. Twenty two twenty three twenty four twenty five twenty six.';
+  const source = cue(10, 40, longText, 'Một bản dịch đủ dài. Một câu nữa. Một câu ba. Một câu bốn.');
+  const r = N.rebalance([source]);
+  assert.equal(r.segments.length, 1);
   assert.equal(r.segments[0].start, 10);
-  assert.equal(r.segments[r.segments.length - 1].end, 40);
-  r.segments.forEach((c, i) => {
-    if (i) assert.equal(c.start, r.segments[i - 1].end);
-    assert.equal(N.blankCount(c.text), (c.translation_focus || []).length);
-  });
-  assert.ok(r.segments.some(c => c.text.includes('Mr. Smith')) && !r.segments.some(c => /Mr\.$/.test(c.text)));
-  // Vietnamese with a different sentence count is never guessed.
-  const bad = N.splitLong([{ ...cue, translation_vi: 'Xin chào bạn tôi và mọi thứ khác.' }]);
-  assert.equal(bad.segments.length, 1);
-  assert.deepEqual(bad.unsplit, [0]);
+  assert.equal(r.segments[0].end, 40);
+  assert.deepEqual(r.segments.map(c => [c.start, c.end]), [[10, 40]]);
 });
 
 test('redialogue: line breaks become "/- " speaker markers, no newline survives', () => {
@@ -138,9 +133,9 @@ test('redialogue: marks speaker changes when cues are merged and splits long cue
   const long = N.rebalance([cue(0, 20,
     'One two three four five six seven eight. Nine ten eleven twelve thirteen fourteen fifteen. /- Sixteen seventeen eighteen nineteen twenty twenty one. Twenty two twenty three twenty four twenty five twenty six.',
     'Một hai ba bốn năm sáu bảy tám. Chín mười mười một mười hai mười ba mười bốn. /- Mười sáu mười bảy mười tám. Mười chín hai mươi hai mốt hai hai.')]);
-  assert.equal(long.segments.length, 2);
-  assert.ok(long.segments[0].end <= long.segments[1].start + 1e-9);
-  long.segments.forEach(c => assert.ok(N.satisfies(c.text, N.REDIALOGUE)));
+  assert.equal(long.segments.length, 1);
+  assert.deepEqual([long.segments[0].start, long.segments[0].end], [0, 20]);
+  assert.ok(N.satisfies(long.segments[0].text, N.REDIALOGUE));
 });
 
 test('redialogue: an isolated short cue far away is reported, not merged across silence', () => {
@@ -154,5 +149,7 @@ test('teacher editor wires the redialogue button for Fresh Off the Boat + Young 
   assert.match(src, /ldd-film-redialogue/);
   assert.match(src, /redialogue: true/);
   assert.match(src, /filmNormalize\.rebalance\(/);
+  assert.doesNotMatch(src, /filmNormalize\.(?:splitLong|repairOverlaps)\(/);
+  assert.match(src, /cue\?\.start !== working\[index\]\?\.start/);
   assert.match(src, /young\\s\*sheldon/i);
 });
