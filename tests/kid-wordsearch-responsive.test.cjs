@@ -27,7 +27,17 @@ test('Word-search layout stays within the vocabulary tab on desktop', () => {
   assert.match(scroll[1], /box-sizing:border-box;/);
   assert.match(scroll[1], /overflow:auto;/);
 
+
   assert.match(
+    css,
+    /#kid-crossword-clues\\s*\\{[^}]*width:\\s*100%;[^}]*max-width:\\s*100%;[^}]*box-sizing:\\s*border-box;/s
+  );
+  assert.match(
+    css,
+    /@media\\s*\\(min-width:1024px\\)\\s*\\{[\\s\\S]*?#kid-crossword-clues\\s*\\{[^}]*flex:\\s*1 1 0;[^}]*max-width:\\s*none;/s
+  );
+
+    assert.match(
     vocabCss,
     /body\.ldd-ui-v2 #tab-tu-vung\.ldd-vocab-page\s*\{[^}]*width:\s*min\(100%,\s*1080px\);/
   );
