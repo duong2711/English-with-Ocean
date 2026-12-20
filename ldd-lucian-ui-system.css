@@ -124,6 +124,12 @@ body :is(
   border-color: var(--ldd-lucian-focus);
 }
 
+/* Kid flashcard search stays borderless, including while its input is focused. */
+body #inside .kid-flash-search-wrap,
+body #inside .kid-flash-search-wrap:focus-within {
+  border: 0 !important;
+}
+
 /* Dialogs, popovers and transient feedback share theme-aware depth, not new geometry. */
 body :is(
   #account-menu, .header-tab-dropdown-menu,
