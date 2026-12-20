@@ -192,7 +192,7 @@ test('Study week restores the 19 December streak UI and original flame asset', (
   assert.doesNotMatch(today, /renderStreakRoller|mountStudyStreakFlame|ldd-study-streak-badge|class="ldd-study-streak-flame"/);
   assert.match(todayCss, /#tab-trang-chu \.ldd-study-streak-number::after\s*\{[\s\S]*?background-image:var\(--ldd-streak-flame-url, none\)!important;/);
   assert.doesNotMatch(todayCss, /Lucian UX\/UI Prompt #379|ldd-379-digit|ldd-study-streak-badge/);
-});;
+});
 
 
 test('Home discovery mobile cards use the current two-child DOM structure without vertical title wrapping', () => {
