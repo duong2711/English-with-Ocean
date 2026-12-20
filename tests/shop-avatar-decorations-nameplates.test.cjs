@@ -64,13 +64,14 @@ test('Nameplates render on the full site header above the desktop navigation sur
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.header-logo,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #account-area\s*\{[^}]*position:relative!important;[^}]*z-index:3!important;/);
   const desktopNavRule = shopCss.match(/@media\(min-width:900px\)\s*\{\s*#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{([^}]*)\}/);
   assert.ok(desktopNavRule, 'Desktop Nameplate must define a nav foreground layer');
-  assert.match(desktopNavRule[1], /position:relative!important;/);
-  assert.match(desktopNavRule[1], /z-index:auto!important;/);
-  assert.match(desktopNavRule[1], /background:transparent!important;/);
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav::before\s*\{[^}]*z-index:0!important;[^}]*background:var\(--surface\)!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\s*\{[^}]*background:var\(--surface\)!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
-  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown > \.header-tab-btn\s*\{[^}]*z-index:3!important;/);
-  assert.ok(index.includes('header-tabs=nameplate-overlay2'));
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav\.ldd-lx-nav > \.ldd-lx-pill\s*\{[^}]*z-index:1!important;/);
+  assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown\s*\{[^}]*z-index:3!important;/);
+  assert.doesNotMatch(desktopNavRule[1], /position|top|left|right|bottom|height|padding|margin\s*:/,
+    'Nameplate layering must not alter navigation geometry or responsive positioning');
+  assert.ok(index.includes('header-tabs=nameplate-overlay3'));
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8'), /\.header-tabs\s*\{[^}]*min-height:\s*40px;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?#account-menu \.account-menu-identity\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*background:transparent!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark::before,[\s\S]*?mask-composite:exclude;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-frame-demo\.rainbow-spark\s*\{[^}]*background:transparent!important;/);
