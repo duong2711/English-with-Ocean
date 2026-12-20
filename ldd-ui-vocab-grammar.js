@@ -387,11 +387,22 @@
         const trigger = document.getElementById('thcs-folder-card');
         const back = document.getElementById('thcs-back-btn');
         const conjCard = document.getElementById('conj-folder-card');
+        const conjPanel = document.getElementById('conj-panel');
         const conjBack = document.getElementById('conj-back-btn');
+        const header = panel && panel.querySelector(':scope > .grammar-panel-header');
+        const title = header && header.querySelector('h3');
+        const conjHeader = conjPanel && conjPanel.querySelector(':scope > .grammar-panel-header');
+        const conjTitle = conjHeader && conjHeader.querySelector('h3');
         const originalConjBackText = conjBack ? conjBack.textContent : '';
+        const originalConjTitleText = conjTitle ? conjTitle.textContent : '';
+        const basePanelTitle = 'Tiểu học / THCS / THPT';
+        let activeSchoolTileView = false;
         let conjOpenedFromCategories = false;
         let openingConjFromCategories = false;
+
         if (!panel || !grid || !trigger || !back) return;
+        if (panel.dataset.lddSchoolVocabularyEnhanced === '1') return;
+        panel.dataset.lddSchoolVocabularyEnhanced = '1';
 
         // The THCS heading can receive global flex styles, so mirror the panel's
         // visibility on the heading itself instead of relying only on inheritance.
@@ -415,55 +426,136 @@
             });
         }
 
-        const title = panel.querySelector('h3');
-        if (title) title.textContent = 'Tiểu học / THCS / THPT';
-        const area = document.createElement('div');
+        const existingArea = panel.querySelector(':scope > .school-vocab-area');
+        const area = existingArea || document.createElement('div');
         area.className = 'school-vocab-area';
-        grid.parentNode.insertBefore(area, grid);
+        if (!existingArea) grid.parentNode.insertBefore(area, grid);
+
         const lessons = {
             'Collocations': [['do homework','làm bài tập về nhà'],['make a decision','đưa ra quyết định'],['heavy rain','mưa lớn'],['pay attention','chú ý']],
             'Lượng từ': [['some / any','một vài, một ít; any thường dùng trong câu hỏi và phủ định'],['a few / a little','một vài + danh từ đếm được / một ít + danh từ không đếm được'],['many / much','nhiều + danh từ đếm được / không đếm được'],['a lot of','nhiều; dùng với cả danh từ đếm được và không đếm được']],
             'Giới từ': [['in','trong; vào (tháng, năm)'],['on','trên; vào (ngày)'],['at','tại; vào (giờ)'],['between','ở giữa hai người hoặc vật']],
             'Trạng từ mức độ': [['very','rất'],['quite','khá'],['too','quá'],['enough','đủ']]
         };
+
         function button(label, fn) {
             const el = document.createElement('button');
-            el.type = 'button'; el.className = 'school-vocab-button'; el.textContent = label; el.addEventListener('click', fn); return el;
+            el.type = 'button';
+            el.className = 'school-vocab-button';
+            el.textContent = label;
+            el.addEventListener('click', fn);
+            return el;
         }
+
         function category(label, icon, theme, fn) {
             const el = button(label, fn);
             el.classList.add('school-vocab-tile');
             el.dataset.theme = theme;
-            const name = document.createElement('span'); name.className = 'school-vocab-tile-label'; name.textContent = label;
-            const art = document.createElement('span'); art.className = 'school-vocab-tile-icon'; art.textContent = icon; art.setAttribute('aria-hidden','true');
+            const name = document.createElement('span');
+            name.className = 'school-vocab-tile-label';
+            name.textContent = label;
+            const art = document.createElement('span');
+            art.className = 'school-vocab-tile-icon';
+            art.textContent = icon;
+            art.setAttribute('aria-hidden', 'true');
             el.replaceChildren(name, art);
             return el;
         }
-        const categoryArt = {'Collocations':['🧩','purple'],'Lượng từ':['🧮','teal'],'Liên từ':['🔗','indigo'],'Giới từ':['📍','rose'],'Trạng từ mức độ':['📊','orange']};
-        function clear() { area.replaceChildren(); }
+
+        const categoryArt = {
+            'Collocations': ['🧩','purple'],
+            'Lượng từ': ['🧮','teal'],
+            'Liên từ': ['🔗','indigo'],
+            'Giới từ': ['📍','rose'],
+            'Trạng từ mức độ': ['📊','orange']
+        };
+
+        function clear() {
+            area.replaceChildren();
+        }
+
+        function getTileLabel(tile, fallback) {
+            const label = tile && tile.querySelector('.school-vocab-tile-label');
+            return label ? String(label.textContent || '').trim() : fallback;
+        }
+
+        function setSchoolTileView(tile, fallback) {
+            activeSchoolTileView = true;
+            const label = getTileLabel(tile, fallback);
+            if (title) title.textContent = label || fallback || basePanelTitle;
+            // This single header button behaves like the Conjunction header:
+            // it returns to the school-vocabulary tile menu while a tile is open.
+            back.textContent = 'Các mục từ vựng';
+        }
+
         function home() {
-            grid.style.display = 'none'; clear();
-            const buttons = document.createElement('div'); buttons.className = 'school-vocab-grid';
-            buttons.appendChild(category('Từ vựng SGK', '📚', 'blue', function () { clear(); grid.style.display = ''; }));
+            activeSchoolTileView = false;
+            if (title) title.textContent = basePanelTitle;
+            back.textContent = 'Các mục từ vựng';
+            grid.style.display = 'none';
+            clear();
+
+            const buttons = document.createElement('div');
+            buttons.className = 'school-vocab-grid';
+
+            let schoolBookTile;
+            schoolBookTile = category('Từ vựng SGK', '📚', 'blue', function () {
+                setSchoolTileView(schoolBookTile, 'Từ vựng SGK');
+                clear();
+                grid.style.display = '';
+            });
+            buttons.appendChild(schoolBookTile);
+
             ['Collocations', 'Lượng từ', 'Liên từ', 'Giới từ', 'Trạng từ mức độ'].forEach(function (name) {
-                buttons.appendChild(category(name === 'Collocations' ? 'Collocation' : name, ...categoryArt[name], function () {
+                const label = name === 'Collocations' ? 'Collocation' : name;
+                let tile;
+                tile = category(label, ...categoryArt[name], function () {
+                    const tileLabel = getTileLabel(tile, label);
+
                     if (name === 'Liên từ') {
-                        // Preserve the origin so the Conjunction header can return here.
+                        // Match the tile's visible label in the Conjunction header.
+                        activeSchoolTileView = true;
                         conjOpenedFromCategories = true;
                         openingConjFromCategories = true;
+                        if (title) title.textContent = tileLabel;
+                        if (conjTitle) conjTitle.textContent = tileLabel;
                         if (conjBack) conjBack.textContent = 'Các mục từ vựng';
-                        try { window.LDDVocabNavigation.openFolder('conj-folder-card'); }
-                        finally { openingConjFromCategories = false; }
-                    } else showLesson(name);
-                }));
+
+                        try {
+                            if (window.LDDVocabNavigation && typeof window.LDDVocabNavigation.openFolder === 'function') {
+                                window.LDDVocabNavigation.openFolder('conj-folder-card');
+                            } else if (conjCard) {
+                                conjCard.click();
+                            }
+                        } finally {
+                            openingConjFromCategories = false;
+                        }
+                    } else {
+                        showLesson(name, tile);
+                    }
+                });
+                buttons.appendChild(tile);
+            });
+
+            // Do not retain legacy navigation buttons inside this tile area.
+            // The one and only return control is the panel's grammar-panel-header.
+            area.querySelectorAll('button.school-vocab-button:not(.school-vocab-tile)').forEach(function (el) {
+                el.remove();
             });
             area.appendChild(buttons);
         }
-        async function showLesson(name) {
+
+        async function showLesson(name, tile) {
+            const fallbackLabel = name === 'Collocations' ? 'Collocation' : name;
+            setSchoolTileView(tile, fallbackLabel);
             clear();
-            const heading = document.createElement('h4'); heading.textContent = name; area.appendChild(heading);
-            const list = document.createElement('div'); list.className = 'school-vocab-list';
+
+            // The tile label is now the panel h3; do not duplicate it as an h4
+            // or insert a second "Các mục từ vựng" button into school-vocab-area.
+            const list = document.createElement('div');
+            list.className = 'school-vocab-list';
             area.appendChild(list);
+
             let pairs = lessons[name] || [];
             if (name === 'Collocations') {
                 const note = document.createElement('p');
@@ -473,7 +565,7 @@
                     if (window.supabase?.createClient) {
                         const api = window.supabase.createClient(
                             'https://ywqbaksmmtvwbojcgsdd.supabase.co',
-                            'sb_publishable_AQZ6Jc8ZGID7kfRYPe9fLQ_Wmy7ekp_', 
+                            'sb_publishable_AQZ6Jc8ZGID7kfRYPe9fLQ_Wmy7ekp_',
                             { auth: { detectSessionInUrl: false } });
                         const {data,error} = await api.from('collocation_bank')
                             .select('phrase,meaning_vi').order('phrase',{ascending:true}).limit(1000);
@@ -488,22 +580,39 @@
                 // Do not draw stale results after leaving the category.
                 if (!list.isConnected) return;
             }
+
             pairs.forEach(function (pair) {
-                const row = document.createElement('div'); row.className = 'school-vocab-row';
-                const word = document.createElement('strong'); word.textContent = pair[0];
-                const meaning = document.createElement('span'); meaning.textContent = pair[1];
-                row.append(word, meaning); list.appendChild(row);
+                const row = document.createElement('div');
+                row.className = 'school-vocab-row';
+                const word = document.createElement('strong');
+                word.textContent = pair[0];
+                const meaning = document.createElement('span');
+                meaning.textContent = pair[1];
+                row.append(word, meaning);
+                list.appendChild(row);
             });
         }
-        trigger.addEventListener('click', home);
-        back.addEventListener('click', function () { grid.style.display = ''; clear(); });
 
-        // Directly opening Conjunction from the root folder list keeps its native
-        // back-to-root behavior. Only the school-category entry uses a custom return.
+        trigger.addEventListener('click', home);
+
+        // Like Conjunction, the shared header button returns one level at a time:
+        // tile detail -> school-vocabulary menu; menu -> root folder list.
+        // Only intercept it while a school tile detail is active. At the menu level
+        // the original scriptphonetics.js handler still returns to the root folders.
+        back.addEventListener('click', function (event) {
+            if (!activeSchoolTileView) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            home();
+        }, true);
+
+        // Directly opening Conjunction from elsewhere keeps its original root return.
+        // Only opening it through the school-vocabulary tile gets the one-level return.
         if (conjCard) conjCard.addEventListener('click', function () {
             if (openingConjFromCategories) return;
             conjOpenedFromCategories = false;
             if (conjBack) conjBack.textContent = originalConjBackText;
+            if (conjTitle) conjTitle.textContent = originalConjTitleText;
         }, true);
 
         if (conjBack) conjBack.addEventListener('click', function (event) {
@@ -512,6 +621,7 @@
             event.stopImmediatePropagation();
             conjOpenedFromCategories = false;
             conjBack.textContent = originalConjBackText;
+            if (conjTitle) conjTitle.textContent = originalConjTitleText;
             trigger.click();
         }, true);
 
