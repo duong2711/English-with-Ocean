@@ -115,7 +115,7 @@
 
     function ensureUpgradeAssets() {
         ensureStylesheet('ldd-live-sky-style', 'ldd-live-sky.css?v=20261221-paint-fix1');
-        ensureScript('ldd-live-sky-script', 'ldd-live-sky.js?v=20261221-paint-fix1');
+        ensureScript('ldd-live-sky-script', 'ldd-live-sky.js?v=20261221-paint-fix2');
         const motionPilotOff = new URLSearchParams(window.location.search).get('ldd-motion') === 'off';
         if (document.body) {
             document.body.classList.toggle('ldd-motion-pilot', !motionPilotOff);
