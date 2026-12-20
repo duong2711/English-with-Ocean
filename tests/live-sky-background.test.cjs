@@ -102,7 +102,7 @@ test('study card background and crop assets are wired into the page shell', () =
   const css = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.css'), 'utf8');
   assert.match(html, /id="ldd-live-sky-style"[^>]+ldd-live-sky\.css/);
   assert.match(html, /id="ldd-live-sky-script"[^>]+ldd-live-sky\.js/);
-  assert.match(css, /\.ldd-live-sky-painted/);
+  assert.match(css, /\.ldd-live-sky-active/);
   assert.match(css, /background: var\(--ldd-live-sky-background/);
   assert.match(css, /background-color: #14294a !important/);
   assert.match(css, /\.ldd-live-sky-crop-open/);
