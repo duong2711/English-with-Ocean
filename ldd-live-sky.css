@@ -1,0 +1,202 @@
+/* LDD live day/night background — shared crop on both study cards. */
+#tab-trang-chu .ldd-study-next.ldd-live-sky-active {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden !important;
+  background: #112746 !important;
+}
+#tab-trang-chu .ldd-study-next.ldd-live-sky-active::before,
+#tab-trang-chu .ldd-study-next.ldd-live-sky-active::after {
+  content: none !important;
+  display: none !important;
+}
+#tab-trang-chu .ldd-study-next .ldd-live-sky-scene {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+#tab-trang-chu .ldd-study-next .ldd-live-sky-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4,13,31,.52) 0%, rgba(4,13,31,.20) 48%, rgba(4,13,31,.10) 100%),
+    linear-gradient(0deg, rgba(4,13,31,.28), transparent 52%);
+}
+#tab-trang-chu .ldd-study-next .ldd-live-sky-canvas {
+  position: absolute;
+  display: block;
+  max-width: none !important;
+  pointer-events: none;
+}
+#tab-trang-chu .ldd-study-next.ldd-live-sky-active > *:not(.ldd-live-sky-scene):not(.ldd-live-sky-crop-open) {
+  position: relative;
+  z-index: 2;
+}
+#tab-trang-chu .ldd-study-next > .ldd-live-sky-crop-open {
+  position: absolute !important;
+  z-index: 12 !important;
+  top: 9px !important;
+  right: 10px !important;
+  min-height: 29px !important;
+  padding: 5px 9px !important;
+  border: 1px solid rgba(255,255,255,.55) !important;
+  border-radius: 999px !important;
+  background: rgba(8,22,43,.78) !important;
+  color: #fff !important;
+  font: 700 11px/1.2 system-ui,sans-serif !important;
+  box-shadow: 0 2px 9px rgba(0,0,0,.18) !important;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+#tab-trang-chu .ldd-study-next > .ldd-live-sky-crop-open:hover {
+  background: rgba(8,22,43,.96) !important;
+  transform: translateY(-1px);
+}
+.ldd-live-sky-editor[hidden] { display: none !important; }
+.ldd-live-sky-editor {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.ldd-live-sky-editor-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3,10,23,.72);
+  backdrop-filter: blur(5px);
+}
+.ldd-live-sky-editor-panel {
+  position: relative;
+  z-index: 1;
+  width: min(720px, 100%);
+  max-height: min(92dvh, 820px);
+  overflow: auto;
+  padding: clamp(15px,3vw,24px);
+  border: 1px solid rgba(128,160,195,.36);
+  border-radius: 18px;
+  background: #f8fbff;
+  color: #13243b;
+  box-shadow: 0 22px 70px rgba(0,0,0,.34);
+  box-sizing: border-box;
+}
+.ldd-live-sky-editor-header,
+.ldd-live-sky-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ldd-live-sky-editor-header small {
+  color: #55708b;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+.ldd-live-sky-editor-header h2 {
+  margin: 4px 0 0;
+  color: #13243b;
+  font-size: clamp(18px,3vw,23px);
+}
+.ldd-live-sky-editor-close {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e7eef7;
+  color: #1c3552;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ldd-live-sky-editor-help {
+  margin: 12px 0;
+  color: #4d6178;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ldd-live-sky-preview {
+  position: relative;
+  height: clamp(145px,26vw,205px);
+  overflow: hidden;
+  border: 2px dashed rgba(42,83,123,.42);
+  border-radius: 12px;
+  background: #183655;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.ldd-live-sky-preview.is-dragging { cursor: grabbing; }
+.ldd-live-sky-preview-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ldd-live-sky-preview-scene .ldd-live-sky-canvas {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+.ldd-live-sky-controls {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.ldd-live-sky-controls label {
+  display: grid;
+  gap: 7px;
+  color: #2b4058;
+  font-size: 12px;
+  font-weight: 750;
+}
+.ldd-live-sky-controls output {
+  color: #235b91;
+  font-variant-numeric: tabular-nums;
+}
+.ldd-live-sky-controls input {
+  width: 100%;
+  accent-color: #286ca8;
+}
+.ldd-live-sky-editor-footer { margin-top: 18px; flex-wrap: wrap; }
+.ldd-live-sky-editor-footer button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #c8d6e5;
+  border-radius: 10px;
+  background: #fff;
+  color: #23415e;
+  font: 750 12px/1.2 system-ui,sans-serif;
+  cursor: pointer;
+}
+.ldd-live-sky-editor-footer .ldd-live-sky-save {
+  border-color: #1d5e94;
+  background: #1d5e94;
+  color: #fff;
+}
+.ldd-live-sky-editor-footer button:disabled { opacity: .6; cursor: wait; }
+.ldd-live-sky-save-status {
+  flex: 1 1 170px;
+  min-width: 0;
+  color: #315c4c;
+  font-size: 12px;
+  line-height: 1.4;
+}
+@media (max-width: 560px) {
+  .ldd-live-sky-controls { grid-template-columns: 1fr; gap: 10px; }
+  .ldd-live-sky-editor-footer { align-items: stretch; }
+  .ldd-live-sky-editor-footer .ldd-live-sky-save { flex: 1 1 100%; }
+  .ldd-live-sky-editor-footer .ldd-live-sky-reset { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-trang-chu .ldd-live-sky-scene { transition: none !important; }
+}
