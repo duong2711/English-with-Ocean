@@ -71,18 +71,17 @@ test('Vocabulary hero uses the same full icon-free card layout as pronunciation 
   assert.match(vocabCss, /@media \(max-width: 760px\)[\s\S]*?\.ldd-vocab-hero\s*\{\s*grid-template-columns: minmax\(0, 1fr\);/);
 });
 
-test('Tab history navigation keeps a solid themed surface at every viewport size', () => {
+test('Tab history navigation keeps solid, theme-aware surfaces at every viewport size', () => {
+  assert.match(baseCss, /#site-header > #ldd-tab-history-nav\\s*\\{[\\s\\S]*?background: var\\(--surface-2,[\\s\\S]*?color-mix\\(in srgb,[\\s\\S]*?\\)\\s*!important;/);
+  assert.match(baseCss, /#site-header > #ldd-tab-history-nav \\.ldd-tab-history-btn\\s*\\{[\\s\\S]*?background: var\\(--surface,[\\s\\S]*?background-image: none !important;/);
+  assert.match(baseCss, /#site-header > #ldd-tab-history-nav \\.ldd-tab-history-btn:disabled\\s*\\{[\\s\\S]*?opacity: \\.72 !important;/);
   assert.match(
     historyCss,
-    /#site-header > #ldd-tab-history-nav\s*\{[\s\S]*?background-color:\s*var\(--surface-2,\s*var\(--surface,\s*#f8f9ff\)\)\s*!important;[\s\S]*?background-image:\s*none\s*!important;/
+    /#site-header > #ldd-tab-history-nav\\s*\\{[\\s\\S]*?background-color:\\s*var\\(--surface-2,\\s*var\\(--surface,\\s*#f8f9ff\\)\\)\\s*!important;[\\s\\S]*?background-image:\\s*none\\s*!important;/
   );
-  assert.match(
-    homePhoneticsJs,
-    /ensureStyle\('ldd-tab-history-style', 'ldd-tab-history\.css\?v=20261220-solid-history-nav1'\)/
-  );
-  assert.ok(
-    upgradeJs.includes('ldd-ui-home-phonetics.js?v=20261220-streak-fire-lucian3&history-nav=20261220-solid-history-nav1')
-  );
+  assert.match(homePhoneticsJs, /ldd-tab-history\\.css\\?v=20261220-solid-history-nav1/);
+  assert.ok(upgradeJs.includes('ldd-ui-home-phonetics.js?v=20261220-streak-fire-lucian3&history-nav=20261220-solid-history-nav1'));
+  assert.ok(indexHtml.includes('stylephonetics.css?v=20261220-kid-ws-fit-tab1&history-nav=20261220-opaque2'));
 });
 
 test('All skins use the tablet two-row navigation from 768px through 1024px', () => {
