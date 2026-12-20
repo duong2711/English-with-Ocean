@@ -145,36 +145,65 @@
     }
 
     function addVocabularyHero(tab, grid) {
-        if (tab.querySelector('.ldd-vocab-hero')) return;
-        // Reuse the original tab title when present. Some legacy tab variants
-        // omit it, so provide a visible fallback instead of silently skipping
-        // the entire heading/hero section.
-        const title = Array.from(tab.children).find(function (el) { return el.tagName === 'H2'; }) ||
-            document.createElement('h2');
-        if (!title.parentNode) title.textContent = 'Từ vựng';
+        let hero = tab.querySelector('.ldd-vocab-hero');
 
-        const hero = document.createElement('section');
-        hero.className = 'ldd-vocab-hero';
+        if (!hero) {
+            // Reuse the original tab title when present. Some legacy tab variants
+            // omit it, so provide a visible fallback instead of silently skipping
+            // the entire heading/hero section.
+            const title = Array.from(tab.children).find(function (el) { return el.tagName === 'H2'; }) ||
+                document.createElement('h2');
+            if (!title.parentNode) title.textContent = 'Từ vựng';
 
-        const copy = document.createElement('div');
-        copy.className = 'ldd-vocab-hero-copy';
+            hero = document.createElement('section');
+            hero.className = 'ldd-vocab-hero';
 
-        const kicker = document.createElement('div');
-        kicker.className = 'ldd-vocab-hero-kicker';
-        kicker.textContent = 'Học và ôn từ';
+            const copy = document.createElement('div');
+            copy.className = 'ldd-vocab-hero-copy';
 
-        const desc = document.createElement('p');
-        desc.textContent = 'Ôn từ đã lưu, học theo lớp, đọc bài báo hoặc luyện nghe Podcast.';
+            const kicker = document.createElement('div');
+            kicker.className = 'ldd-vocab-hero-kicker';
+            kicker.textContent = 'Học và ôn từ';
 
-        copy.appendChild(kicker);
-        copy.appendChild(title);
-        copy.appendChild(desc);
+            const desc = document.createElement('p');
+            desc.textContent = 'Ôn từ đã lưu, học theo lớp, đọc bài báo hoặc luyện nghe Podcast.';
 
-        // My vocabulary is an important study destination, not a hidden link.
-        // Leave #myvocab-folder-card in the grid so its badge/count and
-        // original click handler stay visible and usable.
-        hero.appendChild(copy);
-        grid.parentNode.insertBefore(hero, grid);
+            copy.appendChild(kicker);
+            copy.appendChild(title);
+            copy.appendChild(desc);
+
+            // My vocabulary is an important study destination, not a hidden link.
+            // Leave #myvocab-folder-card in the grid so its badge/count and
+            // original click handler stay visible and usable.
+            hero.appendChild(copy);
+            grid.parentNode.insertBefore(hero, grid);
+        }
+
+        // Keep the hero synchronized with the grid, including direct style changes
+        // made by legacy folder handlers outside LDDVocabNavigation.
+        syncVocabularyHeroVisibility(hero, grid);
+
+        if (grid.dataset.lddVocabHeroVisibilityObserver !== '1') {
+            grid.dataset.lddVocabHeroVisibilityObserver = '1';
+            const observer = new MutationObserver(function () {
+                syncVocabularyHeroVisibility(hero, grid);
+            });
+            observer.observe(grid, {
+                attributes: true,
+                attributeFilter: ['style', 'class', 'hidden']
+            });
+        }
+    }
+
+    function syncVocabularyHeroVisibility(hero, grid) {
+        if (!hero || !grid) return;
+
+        const isGridHidden = grid.hidden ||
+            grid.style.display === 'none' ||
+            window.getComputedStyle(grid).display === 'none';
+
+        hero.hidden = isGridHidden;
+        hero.setAttribute('aria-hidden', isGridHidden ? 'true' : 'false');
     }
 
     function decorateVocabularyCards(grid) {
