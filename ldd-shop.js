@@ -1236,11 +1236,14 @@
     } catch (_) {}
   }
 
-  function getPreservedStudySkinKey() {
-    const live = state.equipped.web_skin ? currentItem(state.equipped.web_skin) : null;
+  function preservedEquippedItem(slot) {
     const snapshot = readEffectsEquipmentSnapshot(state.loadedUser);
-    const saved = snapshot.web_skin ? currentItem(snapshot.web_skin) : null;
-    const skin = live || saved;
+    const itemId = state.equipped[slot] || snapshot[slot] || null;
+    return itemId ? currentItem(itemId) : null;
+  }
+
+  function getPreservedStudySkinKey() {
+    const skin = preservedEquippedItem('web_skin');
     const key = skin && skin.web_skin_key;
     return key && skinNames[key] ? key : null;
   }
@@ -1273,7 +1276,10 @@
     applyNameplate(visibleItem('nameplate'));
     applyBackgroundSkin(visibleItem('background_skin'));
     applyBackgroundOpacity();
-    applyCompanion(visibleItem('companion'));
+    // The companion slot is removed from the shop equipment table while effects
+    // are off, but the study-next card is explicitly exempt from this toggle.
+    const companionItem = disabled ? preservedEquippedItem('companion') : visibleItem('companion');
+    applyCompanion(companionItem);
     updateBackgroundOpacityControl();
   }
 
