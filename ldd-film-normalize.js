@@ -113,29 +113,6 @@
     return stats;
   }
 
-  // ---- Overlap repair (timing only, never changes the number of cues) ----
-  // Caption sources often let a cue's end run into the next cue's start. The
-  // strict timing check rejects that, so the film could never be normalized.
-  // The next cue's real start is the better end for the current one.
-  function repairOverlaps(segments, tolerance = 0.15, minSeconds = 0.3) {
-    const out = (Array.isArray(segments) ? segments : []).map(cue => ({ ...cue }));
-    let fixed = 0;
-    for (let i = 1; i < out.length; i++) {
-      const prev = out[i - 1], cur = out[i];
-      const pe = Number(prev.end), cs = Number(cur.start), ce = Number(cur.end);
-      if (![pe, cs, ce, Number(prev.start)].every(Number.isFinite)) continue;
-      if (cs >= pe - tolerance) continue;
-      if (cs >= Number(prev.start) + minSeconds) {
-        prev.end = cs;
-      } else {
-        cur.start = pe;
-        cur.end = Math.max(ce, pe + 0.5);
-      }
-      fixed++;
-    }
-    return { segments: out, fixed };
-  }
-
   // ---- Splitting over-long cues at sentence boundaries ----
   // Real timestamps do not exist inside a cue, so the new boundaries are
   // ESTIMATED from word counts. Only cues whose English and Vietnamese have the
@@ -204,75 +181,13 @@
     return unitsOf(text).length;
   }
 
-  function splitCue(cue, opt) {
-    const words = countWords(cue.text);
-    const seconds = duration(cue);
-    const tooLong = words > opt.splitWords || seconds > opt.splitSeconds;
-    if (!tooLong) return null;
-    let en = unitsOf(cue.text);
-    let vi = unitsOf(cue.translation_vi);
-    if (en.length < 2 || vi.length !== en.length) {
-      en = speakerUnits(cue.text);
-      vi = speakerUnits(cue.translation_vi);
-    }
-    if (en.length < 2 || vi.length !== en.length) return null;
-    const counts = en.map(u => countWords(u.text));
-    if (counts.some(c => c === 0)) return null;
-    const wanted = Math.max(2, Math.ceil(words / opt.targetWords), Math.ceil(seconds / opt.targetSeconds));
-    const pieceOk = ([from, to]) => !opt.requirePieces ||
-      counts.slice(from, to).reduce((a, b) => a + b, 0) >= opt.minWords || (to - from) >= opt.minSentences;
-    let groups = null;
-    for (let k = Math.min(en.length, wanted); k >= 2; k--) {
-      const candidate = partition(counts, k);
-      if (candidate.every(pieceOk)) { groups = candidate; break; }
-    }
-    if (!groups) return null;
-    const total = counts.reduce((a, b) => a + b, 0);
-    const start = Number(cue.start), end = Number(cue.end);
-    const focus = focusOf(cue);
-    let usedFocus = 0;
-    let before = 0;
-    const pieces = groups.map(([from, to], gi) => {
-      const text = joinUnits(en.slice(from, to));
-      const words = counts.slice(from, to).reduce((a, b) => a + b, 0);
-      const piece = { ...cue, text, translation_vi: joinUnits(vi.slice(from, to)) };
-      piece.start = gi === 0 ? start : +(start + (end - start) * before / total).toFixed(3);
-      before += words;
-      piece.end = gi === groups.length - 1 ? end : +(start + (end - start) * before / total).toFixed(3);
-      const blanks = blankCount(text);
-      if (blanks) {
-        piece.translation_focus = focus.slice(usedFocus, usedFocus + blanks);
-        usedFocus += blanks;
-      } else delete piece.translation_focus;
-      return piece;
-    });
-    if (blankCount(cue.text) && usedFocus !== focus.length) return null;
-    return pieces;
-  }
-
-  // Returns { segments, splits, unsplit }. splits[i] = [originalIndex, pieces].
-  function splitLong(segments, options = {}) {
-    const opt = { splitWords: 26, splitSeconds: 12, targetWords: 16, targetSeconds: 7, minWords: 15, minSentences: 2, requirePieces: false, ...options };
-    const out = [];
-    const splits = [];
-    const unsplit = [];
-    (Array.isArray(segments) ? segments : []).forEach((cue, index) => {
-      const pieces = splitCue(cue, opt);
-      if (pieces) { splits.push([index, pieces.length]); out.push(...pieces); return; }
-      if (countWords(cue.text) > opt.splitWords || duration(cue) > opt.splitSeconds) unsplit.push(index);
-      out.push({ ...cue });
-    });
-    return { segments: out, splits, unsplit };
-  }
-
-  // ---- "Làm lại hội thoại": one line per cue, balanced cue sizes ----
-  // 1) line breaks inside a cue become " /- " (next speaker) or a space (wrapped line);
-  // 2) cues are regrouped (dynamic programming) so every cue has at least
-  //    minSentences sentences OR minWords words and none is much longer than maxWords;
-  // 3) cues that are still too long are split at sentence / speaker boundaries.
+  // ---- "Làm lại hội thoại": collapse line breaks and merge cues without retiming ----
+  // Line breaks become " /- " (speaker change) or a space (wrapped line).
+  // Dynamic programming may merge existing cues, but never creates new timing
+  // boundaries. Long cues remain intact with their original start/end values.
   const REDIALOGUE = {
     minWords: 15, minSentences: 2, maxWords: 30, maxSeconds: 13, hardWords: 40, hardSeconds: 16,
-    maxGapSeconds: 3, maxGroup: 8, targetWords: 20, splitWords: 30, splitSeconds: 13, targetSeconds: 8
+    maxGapSeconds: 3, maxGroup: 8, targetWords: 20
   };
   const DASH_RE = /^[-\u2013\u2014]+\s*/;
   function endsSentence(line) {
@@ -391,24 +306,14 @@
       merged.push(cue);
       groups.push(group);
     });
-    const splitResult = splitLong(merged, {
-      splitWords: opt.splitWords, splitSeconds: opt.splitSeconds,
-      targetWords: opt.targetWords, targetSeconds: opt.targetSeconds,
-      minWords: opt.minWords, minSentences: opt.minSentences, requirePieces: true
-    });
-    const segmentsOut = splitResult.segments;
-    const mergeGroups = groups.filter(g => g.length > 1);
-    const changes = [];
-    if (mergeGroups.length) changes.push(mergeGroups[0][0]);
-    if (splitResult.splits.length) changes.push(groups[splitResult.splits[0][0]][0]);
+    const segmentsOut = merged;
     const short = [], tooLong = [];
     segmentsOut.forEach((cue, index) => {
       if (!satisfies(cue.text, opt)) short.push(index);
-      if (countWords(cue.text) > opt.hardWords) tooLong.push(index);
+      if (countWords(cue.text) > opt.hardWords || duration(cue) > opt.hardSeconds) tooLong.push(index);
     });
     return {
-      segments: segmentsOut, merges: mergeGroups, groups, splits: splitResult.splits,
-      splitPieces: splitResult.splits.reduce((sum, [, pieces]) => sum + pieces - 1, 0),
+      segments: segmentsOut, merges: mergeGroups, groups,
       short, tooLong, collapsed,
       firstChange: changes.length ? Math.min(...changes) : Infinity,
       before: list.length, after: segmentsOut.length
@@ -416,7 +321,7 @@
   }
 
   return {
-    DEFAULTS, REDIALOGUE, plan, analyze, countWords, blankCount, repairOverlaps, splitLong, sentencesOf,
+    DEFAULTS, REDIALOGUE, plan, analyze, countWords, blankCount, sentencesOf,
     unitsOf, sentenceCount, satisfies, collapseCue, collapseLines, rebalance
   };
 });
