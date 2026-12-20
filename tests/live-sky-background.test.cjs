@@ -41,6 +41,10 @@ test('LDD live sky calculates sunrise and sunset for Ho Chi Minh City time', () 
   vm.runInNewContext(source, context);
   const api = windowStub.LDDLiveSky;
   assert.ok(api, 'diagnostic helpers are exposed');
+  const phaseDate = new Date('2026-12-21T00:00:00.000Z');
+  assert.equal(api.getMoonPhase(phaseDate), api.getMoonPhase(phaseDate.getTime()),
+    'moon phase accepts Date and numeric timestamps');
+  assert.ok(Number.isFinite(api.getMoonPhase(phaseDate.getTime())));
   const solar = api.getSunTimes(new Date('2026-12-20T17:00:00.000Z')); // 00:00 on Dec 21 in Vietnam
   assert.ok(solar.sunrise < solar.sunset, 'sunrise occurs before sunset');
   const sunriseLocal = new Date(solar.sunrise + 7 * 3600000);
@@ -121,4 +125,12 @@ test('live sky uses a landscape canvas suited to the wide study task card', () =
   const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
   assert.match(source, /CANVAS_WIDTH = 2200/);
   assert.match(source, /CANVAS_HEIGHT = 1000/);
+});
+
+
+test('sky painter accepts the numeric timestamp used by the animation loop', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'ldd-live-sky.js'), 'utf8');
+  assert.match(source, /function getMoonPhase\(dateOrTimestamp\)/);
+  assert.match(source, /new Date\(dateOrTimestamp == null \? Date\.now\(\) : dateOrTimestamp\)\.getTime\(\)/);
+  assert.match(source, /drawSky\(record\.context, now\)/);
 });
