@@ -69,6 +69,14 @@
 
     // Lời thoại chỉ gắn cạnh mascot trên trang chủ.
     function say(owl, text) {
+        // The daily task card already contains a dedicated progress message.
+        // A second floating dialogue bubble competes with the task title and CTA.
+        // Keep mascot reactions/animations, but reserve speech bubbles for other
+        // homepage mascot placements where there is no inline companion message.
+        if (owl && owl.closest && owl.closest('.ldd-study-next-with-companion')) {
+            hideBubble();
+            return;
+        }
         if (!homeTabActive() || !visible(owl)) {
             hideBubble();
             return;
