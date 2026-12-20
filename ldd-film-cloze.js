@@ -32,6 +32,8 @@
   function dialogueLinesOf(source) {
     return String(source ?? '').split('\n');
   }
+  // Display the saved line breaks as separate visual blocks only; keep the
+  // saved dialogue text unchanged and do not add playback/focus timing here.
   function appendDialogueLines(container, source, renderLine) {
     dialogueLinesOf(source).forEach((line, index) => {
       const lineNode = $el('span', 'ldd-film-dialogue-line');
