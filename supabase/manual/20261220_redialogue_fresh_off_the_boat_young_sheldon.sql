@@ -4,9 +4,9 @@
 --
 -- Việc script làm (không dùng AI):
 --   1. Sao lưu script cũ vào bảng movie_lessons_backup_20261220.
---   2. Sửa chồng thời gian giữa các câu.
+--   2. KHÔNG sửa timestamp: giữ nguyên mốc thời gian gốc (khi gộp chỉ lấy mốc đầu–cuối của các câu gốc).
 --   3. Thay mọi xuống dòng bằng "/- " (đổi người nói) trong câu thoại + bản dịch.
---   4. Gộp/chia đoạn để mỗi đoạn có >= 2 câu HOẶC >= 15 từ, không quá dài.
+--   4. Gộp đoạn ngắn để mỗi đoạn có >= 2 câu HOẶC >= 15 từ (đoạn dài giữ nguyên, không chia).
 --   5. Giữ ô trống {từ} + nghĩa Việt in đậm (translation_focus) khi còn hợp lệ.
 -- Đoạn nào chưa có ô trống sẽ được báo ở bảng kết quả cuối; bấm nút
 -- "Làm lại hội thoại…" trong trình soạn phim để AI đục nốt đúng những đoạn đó.
@@ -387,7 +387,7 @@ begin
 end $$;
 
 -- Main: returns {"segments": [...], "short": n, "too_long": n, "no_blank": n}
-create or replace function public.ldd_rd_rebalance(segs jsonb) returns jsonb
+create or replace function public.ldd_rd_rebalance(segs jsonb, p_repair boolean default false, p_split boolean default false) returns jsonb
 language plpgsql immutable as $$
 declare
   n int := jsonb_array_length(segs);
@@ -418,7 +418,7 @@ begin
   for i in 0 .. n - 1 loop
     cues := cues || (segs -> i);
   end loop;
-  for i in 2 .. n loop
+  for i in 2 .. (case when p_repair then n else 1 end) loop
     pe := (cues[i - 1] ->> 'end')::numeric; cs := (cues[i] ->> 'start')::numeric; ce := (cues[i] ->> 'end')::numeric;
     ps := (cues[i - 1] ->> 'start')::numeric;
     if cs >= pe - 0.15 then continue; end if;
@@ -489,7 +489,7 @@ begin
       cur := public.ldd_rd_merge(cur, cues[k], dash[k]);
     end loop;
     -- 3) split over-long cues at sentence boundaries
-    pieces := public.ldd_rd_split_cue(cur);
+    pieces := case when p_split then public.ldd_rd_split_cue(cur) else null end;
     if pieces is null then out := out || jsonb_build_array(cur);
     else out := out || pieces; end if;
   end loop;
@@ -579,7 +579,7 @@ begin
 end $$;
 
 -- Dọn hàm tạm
-drop function if exists public.ldd_rd_rebalance(jsonb);
+drop function if exists public.ldd_rd_rebalance(jsonb, boolean, boolean);
 drop function if exists public.ldd_rd_merge(jsonb, jsonb, boolean);
 drop function if exists public.ldd_rd_split_cue(jsonb);
 drop function if exists public.ldd_rd_align(jsonb, jsonb);
