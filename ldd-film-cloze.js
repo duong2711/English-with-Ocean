@@ -83,6 +83,18 @@
   const scoreLabel = number => (number > 0 ? '+' : '') + number + ' điểm';
   const keyOf = (segment, blank) => segment + ':' + blank;
   const blanksIn = text => Array.from(String(text || '').matchAll(/\{([^{}]+)\}/g), m => m[1]);
+
+  // Every cue with at least one cloze gets an independent stop boundary.
+  // Sorting by end time preserves overlaps and prevents short cues being skipped.
+  function blankCueStopOrder(items) {
+    return (Array.isArray(items) ? items : [])
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => Number(item?.blankCount) > 0 &&
+        Number.isFinite(Number(item?.start)) && Number.isFinite(Number(item?.end)))
+      .sort((a, b) => Number(a.item.end) - Number(b.item.end) ||
+        Number(a.item.start) - Number(b.item.start) || a.index - b.index)
+      .map(({ index }) => index);
+  }
   function filmProgressStatus(total, completed, started, serverComplete) {
     const blankTotal = Math.max(0, Number(total) || 0);
     const done = Math.max(0, Math.min(blankTotal, Number(completed) || 0));
@@ -2213,6 +2225,15 @@
     const items = [];
     let currentPlaybackCueIndex = -1;
     let seekingForPlayback = false;
+    let blankStopOrder = [];
+    let nextBlankStopOrderIndex = 0;
+    const rebuildBlankStopOrder = (fromTime = 0) => {
+      blankStopOrder = blankCueStopOrder(items);
+      const time = Number(fromTime);
+      const threshold = Number.isFinite(time) ? time - 0.055 : -Infinity;
+      const nextIndex = blankStopOrder.findIndex(idx => Number(items[idx]?.end) >= threshold);
+      nextBlankStopOrderIndex = nextIndex >= 0 ? nextIndex : blankStopOrder.length;
+    };
 
     // Build rows in time-sorted order; sourceIndexAt() still maps edits and
     // saved answer progress to the original database segment index.
@@ -2421,6 +2442,8 @@
               lesson.segments = latestSegments;
               items[idx].start = updatedCue.start;
               items[idx].end = updatedCue.end;
+              items[idx].blankCount = blanksIn(updatedCue.text).length;
+              rebuildBlankStopOrder(Number(adapter.getTime?.()));
               seek.textContent = '▶ Nghe lại · ' + padTime(updatedCue.start);
               seek.title = 'Nghe lại câu ' + (idx + 1);
               sentence.replaceChildren();
@@ -2612,6 +2635,7 @@
         if (askHint) {
           // Pause at the live position, not at the start/end of the selected subtitle.
           try { adapter.pause(); } catch (_) {}
+          rebuildBlankStopOrder(Number(adapter.getTime?.()));
           playbackIndex = -1;
           stoppedCueIndex = idx;
           waitingForNext = true;
@@ -2812,7 +2836,8 @@
 
       item.append(heading, sentence, translation, actionRow, feedback);
       list.append(item);
-      items.push({ start: Number(cue.start), end: Number(cue.end), item, seek, previous, next, fields, feedback, syncActionRow });
+      items.push({ start: Number(cue.start), end: Number(cue.end),
+        blankCount: blanksIn(cue?.text).length, item, seek, previous, next, fields, feedback, syncActionRow });
     });
 
     // Every source dialogue line remains visible. Each timed cue pauses at its
@@ -2845,6 +2870,7 @@
       previousCleanup?.();
     };
     panel.append(progressRow, list);
+    rebuildBlankStopOrder(0);
 
     // Keep every subtitle exercise accessible. Each timed dialogue cue pauses
     // at its own end; blank-free legacy cues use the same explicit next control.
@@ -2982,6 +3008,7 @@
       const commandId = ++playbackCommandId;
       const isYouTube = providerOf(lesson.video_url)?.provider === 'youtube';
       replayStartTime = replayStartOf(idx);
+      rebuildBlankStopOrder(replayStartTime);
       currentPlaybackCueIndex = idx;
       endNotified = false;
       playbackIndex = idx;
@@ -3015,7 +3042,9 @@
           updateRowStates();
           return;
         }
-        state.textContent = 'Đang phát lại câu ' + (idx + 1) + '. Video sẽ dừng ở cuối câu thoại này.';
+        state.textContent = items[idx].blankCount > 0
+          ? 'Đang phát lại câu ' + (idx + 1) + '. Video sẽ dừng ở cuối câu thoại này.'
+          : 'Đang phát lại câu ' + (idx + 1) + '. Câu này không có từ trống; video sẽ phát đến điểm dừng có từ trống kế tiếp.';
       } catch (_) {
         if (commandId !== playbackCommandId) return;
         playbackIndex = -1;
@@ -3057,7 +3086,7 @@
           updateRowStates();
           return;
         }
-        state.textContent = 'Video đang phát hội thoại tiếp theo và sẽ dừng ở cuối hội thoại đó.';
+        state.textContent = 'Video đang tiếp tục; sẽ tự dừng ở cuối hội thoại tiếp theo có từ trống.';
       } catch (_) {
         if (commandId !== playbackCommandId) return;
         state.textContent = 'Không tiếp tục phát được video. Hãy thử lại.';
@@ -3071,15 +3100,16 @@
     };
 
     // Start at the beginning and keep every dialogue row in sync with the film.
-    // Playback pauses at every cue, whether it has already been answered or not.
+    // Only rows with blanks interrupt playback; completed answers keep their stop.
     updateRowStates();
     if (items.length) {
       showCue(0);
       playbackIndex = 0;
       replayStartTime = 0;
+      rebuildBlankStopOrder(replayStartTime);
       endNotified = false;
       seekPendingUntil = Date.now() + 2800;
-      state.textContent = 'Video sẽ tạm dừng ở cuối từng hội thoại. Bạn có thể tua đến bất kỳ thời điểm nào; lời thoại sẽ tự đồng bộ. Nhấn Phát hoặc Space để tiếp tục.';
+      state.textContent = 'Video sẽ tự dừng ở cuối từng hội thoại có từ trống. Câu không có từ trống sẽ phát liền mạch; nhấn Phát hoặc Space để tiếp tục sau mỗi điểm dừng.';
     } else {
       state.textContent = 'Video này chưa có lời thoại để hiển thị.';
     }
@@ -3096,6 +3126,7 @@
       const timelineSeekDetected = Number.isFinite(previousTime) && Math.abs(timeDelta) > seekThreshold;
       if (timelineSeekDetected) {
         if (timeDelta < -1) resetAllSessionHints();
+        rebuildBlankStopOrder(t);
         currentPlaybackCueIndex = -1;
         playbackIndex = -1;
         endNotified = false;
@@ -3132,16 +3163,20 @@
         if (t >= replayStartTime - 0.45) playbackIndex = -1;
       }
 
-      // Track the active timestamped dialogue cue and pause at the end of
-      // every cue, not just the first unanswered cloze in the episode.
+      // Keep the active dialogue highlight separate from the stop schedule.
       const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);
       if (spokenIndex >= 0) currentPlaybackCueIndex = spokenIndex;
       const activePlaybackCue = currentPlaybackCueIndex;
       if (activePlaybackCue >= 0) activateCue(activePlaybackCue);
 
-      if (!teacherPreview && activePlaybackCue >= 0 &&
-          reachedReplayEnd(activePlaybackCue, t)) {
-        const blockedIndex = activePlaybackCue;
+      // Stop at every clozed cue boundary, including short and overlapping cues.
+      const nextBlankStopIndex = blankStopOrder[nextBlankStopOrderIndex];
+      const nextBlankCue = Number.isInteger(nextBlankStopIndex)
+        ? items[nextBlankStopIndex]
+        : null;
+      if (!teacherPreview && nextBlankCue && t >= nextBlankCue.end - 0.055) {
+        const blockedIndex = nextBlankStopIndex;
+        nextBlankStopOrderIndex += 1;
         try { adapter.pause(); } catch (_) {}
         playbackIndex = -1;
         currentPlaybackCueIndex = -1;
