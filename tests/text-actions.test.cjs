@@ -95,7 +95,7 @@ test('shared collocations render in existing vocabulary category and assets load
  assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard5-dk1/);
- assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261220-vocab-hero-visibility1/);
+ assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261221-mobile-responsive-audit1/);
  assert.match(page,/ldd-ui-upgrade\.js\?v=/);
  assert.match(page,/scriptphonetics\.js\?v=20261216-cross-browser-account-menu2/);
 });
