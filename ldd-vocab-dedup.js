@@ -276,7 +276,7 @@
     function getPendingVocabularyIds() {
         const ids = [];
         rowsById.forEach(function (row, id) {
-            if (isPendingMovieRow(row) && /^\\d+$/.test(String(id))) ids.push(String(id));
+            if (isPendingMovieRow(row) && /^\d+$/.test(String(id))) ids.push(String(id));
         });
         return ids;
     }
