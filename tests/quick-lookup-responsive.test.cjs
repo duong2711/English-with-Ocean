@@ -204,18 +204,18 @@ test('Blue-theme phone navigation fills the fixed tab row instead of shrinking t
   assert.ok(navStart > mobileStart, 'Blue-theme mobile tab rule exists');
   const navEnd = blueCss.indexOf('}', navStart);
   const navRule = blueCss.slice(navStart, navEnd + 1);
-  assert.match(navRule, /width:\\s*100%\\s*!important/);
-  assert.match(navRule, /max-width:\\s*100%\\s*!important/);
-  assert.match(navRule, /overflow-x:\\s*auto\\s*!important/);
+  assert.match(navRule, /width:\s*100%\s*!important/);
+  assert.match(navRule, /max-width:\s*100%\s*!important/);
+  assert.match(navRule, /overflow-x:\s*auto\s*!important/);
   assert.doesNotMatch(navRule, /45vw/);
   assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1'));
 });
 
 test('Vocabulary exit controls use the requested desktop label and mobile arrow', () => {
-  assert.match(vocabJs, /back\\.textContent = '<- thoát';/);
-  assert.match(vocabJs, /if \\(conjBack\\) conjBack\\.textContent = '<- thoát';/);
-  assert.match(vocabCss, /@media \\(max-width: 767px\\)[\\s\\S]*?#thcs-back-btn::before[\\s\\S]*?content: "<-"/);
-  assert.match(vocabCss, /@media \\(max-width: 767px\\)[\\s\\S]*?#conj-back-btn::before[\\s\\S]*?content: "<-"/);
+  assert.match(vocabJs, /back\.textContent = '<- thoát';/);
+  assert.match(vocabJs, /if \(conjBack\) conjBack\.textContent = '<- thoát';/);
+  assert.match(vocabCss, /@media \(max-width: 767px\)[\s\S]*?#thcs-back-btn::before[\s\S]*?content: "<-"/);
+  assert.match(vocabCss, /@media \(max-width: 767px\)[\s\S]*?#conj-back-btn::before[\s\S]*?content: "<-"/);
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-mobile-responsive-audit1'));
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1'));
 });
