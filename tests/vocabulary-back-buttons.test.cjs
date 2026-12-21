@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+const vocabJs = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.js'), 'utf8');
 
 const vocabularyBackButtonIds = [
   'myvocab-back-btn',
@@ -20,22 +21,16 @@ const vocabularyBackButtonIds = [
 ];
 
 test('every vocabulary folder back button has the desktop exit label', () => {
-  for (const id of vocabularyBackButtonIds) {
-    if (id === 'conj-back-btn') {
-      assert.match(
-        css,
-        /#conj-back-btn[\s\S]*?desktop shows "<- thoát"/,
-        'conjunction back button remains part of the shared exit-label contract'
-      );
-      continue;
-    }
-
+  for (const id of vocabularyBackButtonIds.filter(id => id !== 'conj-back-btn')) {
     const button = new RegExp(
-      `<button\\b(?=[^>]*\\bid=["']${id}["'])[^>]*>\\s*&lt;-\\s*thoát\\s*<\\/button>`,
+      '<button\\b(?=[^>]*\\bid="' + id + '" )[^>]*>\\s*&lt;-\\s*thoát\\s*<\\/button>'.replace('" )','")'),
       'i'
     );
-    assert.match(html, button, `${id} must not retain the old folder-list label`);
+    assert.match(html, button, id + ' must not retain the old folder-list label');
   }
+
+  assert.match(vocabJs, /const originalConjBackText = '<- thoát';);
+  assert.match(vocabJs, /if \(conjBack\) conjBack\.textContent = '<- thoát';);
 });
 
 test('all vocabulary folder back buttons show only an arrow on mobile', () => {
@@ -44,14 +39,14 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
   const mobileRules = css.slice(start);
 
   for (const id of vocabularyBackButtonIds) {
-    assert.ok(mobileRules.includes(`#${id}`), `${id} is included in shared mobile styles`);
-    assert.ok(mobileRules.includes(`#${id}::before`), `${id} renders the mobile arrow`);
+    assert.ok(mobileRules.includes('#' + id), id + ' is included in shared mobile styles');
+    assert.ok(mobileRules.includes('#' + id + '::before'), id + ' renders the mobile arrow');
   }
 
-  assert.match(mobileRules, /font-size:\\s*0\\s*!important/);
-  assert.match(mobileRules, /content:\\s*"<-"/);
+  assert.match(mobileRules, /font-size:\s*0\s*!important/);
+  assert.match(mobileRules, /content:\s*"<-"/);
 });
 
 test('vocabulary back-button CSS cache is refreshed by the UI loader', () => {
-  assert.match(loader, /ldd-ui-vocab-grammar\\.css\\?v=20261221-vocab-back-labels1/);
+  assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261221-vocab-back-labels1/);
 });
