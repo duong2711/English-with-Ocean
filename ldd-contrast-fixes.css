@@ -2,6 +2,8 @@
    :not(#_) chỉ để thắng các luật cũ; không đổi bố cục. */
 
 /* ---- Mọi giao diện ---- */
+/* Footer copy: align the copyright text to the left. */
+#site-footer .footer-copy:not(#_) { text-align: left !important; }
 /* Thẻ giới thiệu lộ trình: chữ trắng trên nền vàng/cam/xanh nhạt */
 .roadmap-intro:not(#_) { box-shadow: inset 0 0 0 999px rgba(10, 16, 35, .36) !important; }
 .roadmap-intro:not(#_) .roadmap-stat,
