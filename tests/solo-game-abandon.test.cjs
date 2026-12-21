@@ -91,3 +91,10 @@ test('panel headers stick under the fixed navigation with an opaque background (
   assert.ok(m[1].includes('#loto-panel') && m[1].includes('#vocab-race-panel'), 'game panels are excluded');
   assert.ok(/position: sticky;/.test(m[2]) && /top: var\(--total-top/.test(m[2]) && /background: var\(--surface/.test(m[2]));
 });
+
+test('sticky panel headers bleed to the card edges and corners', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.css'), 'utf8');
+  assert.ok(css.includes('--ldd-card-pad: clamp(15px, 2vw, 22px);'));
+  assert.ok(/margin: calc\(-1 \* var\(--ldd-card-pad\)\) calc\(-1 \* var\(--ldd-card-pad\)\) 16px;/.test(css));
+  assert.ok(/border-radius: calc\(var\(--ldd-card-radius\) - 1px\) calc\(var\(--ldd-card-radius\) - 1px\) 0 0;/.test(css));
+});

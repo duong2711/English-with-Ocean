@@ -994,3 +994,37 @@ body.ldd-ui-v2 .grammar-panel-header:not(#vocab-race-panel .grammar-panel-header
     background: var(--surface, #fff);
     padding-top: 8px;
 }
+
+/* Khi nằm trong khung thẻ (news-panel, kid-panel, grammar...): header tràn sát 2 cạnh bên và
+   2 góc trên của khung, cùng màu nền khung, để lúc dính không hở viền/lệch màu.
+   Giá trị padding/bo góc khớp với quy tắc khung trong ldd-skin-universal.css. */
+#inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) {
+    --ldd-card-pad: clamp(15px, 2vw, 22px);
+    --ldd-card-radius: 22px;
+}
+@media (max-width: 760px) {
+    #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) {
+        --ldd-card-pad: 15px;
+        --ldd-card-radius: 18px;
+    }
+}
+@media (max-width: 420px) {
+    #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) {
+        --ldd-card-pad: 12px;
+        --ldd-card-radius: 16px;
+    }
+}
+body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > .grammar-panel-header:not(#vocab-race-panel .grammar-panel-header, #loto-panel .grammar-panel-header),
+body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > * > .grammar-panel-header:not(#vocab-race-panel .grammar-panel-header, #loto-panel .grammar-panel-header) {
+    box-sizing: border-box;
+    margin: calc(-1 * var(--ldd-card-pad)) calc(-1 * var(--ldd-card-pad)) 16px;
+    padding: var(--ldd-card-pad) var(--ldd-card-pad) 12px;
+    border-radius: calc(var(--ldd-card-radius) - 1px) calc(var(--ldd-card-radius) - 1px) 0 0;
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--primary, #4774d9) 5%, transparent), transparent 55%),
+        var(--surface, #fff);
+}
+/* Bài ngữ pháp: khung đã có padding riêng, bỏ khoảng hở phía trên để header chạm mép khung. */
+body.ldd-ui-v2 #tab-ngu-phap.ldd-grammar-detail-open #grammar-detail-panel {
+    margin-top: 0;
+}

@@ -217,7 +217,7 @@ test('Vocabulary exit controls use the requested desktop label and mobile arrow'
   assert.match(vocabJs, /if \(conjBack\) conjBack\.textContent = '<- thoát';/);
   assert.match(vocabCss, /@media \(max-width: 767px\)[\s\S]*?#thcs-back-btn::before[\s\S]*?content: "<-"/);
   assert.match(vocabCss, /@media \(max-width: 767px\)[\s\S]*?#conj-back-btn::before[\s\S]*?content: "<-"/);
-  assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky1'));
+  assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2'));
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1'));
   assert.ok(colorfulCardsCss.includes('@media (max-width: 480px) {\n  #thcs-panel .school-vocab-grid {\n    grid-template-columns: minmax(0, 1fr) !important;'));
   assert.ok(upgradeJs.includes('ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2'));
