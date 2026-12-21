@@ -71,12 +71,13 @@ test('Grammar hero description is hidden on mobile', () => {
   );
 });
 
-test('Phonetics tab surface has no outer padding gutter or background', () => {
+test('Phonetics tab surface has no outer padding gutter, background, or border', () => {
   assert.ok(
     phoneticsCss.includes(`body.ldd-ui-v2 #tab-phien-am.ldd-section-surface {
     padding: 0 !important;
     background: transparent !important;
     background-image: none !important;
+    border: 0 !important;
 }`)
   );
   assert.ok(
