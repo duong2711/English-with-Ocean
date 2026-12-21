@@ -896,8 +896,7 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
 }
 
 
-/* Mobile: compress the school-vocabulary back control to "<-".
-   Desktop keeps the explanatory label "<- thoát". */
+/* Back controls: desktop uses "<- thoát"; mobile uses the shorter "<- hết". */
 #thcs-back-btn,
 #conj-back-btn {
   white-space: nowrap;
@@ -905,18 +904,20 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
 @media (max-width: 767px) {
   #thcs-back-btn,
   #conj-back-btn {
+    box-sizing: border-box !important;
     font-size: 0 !important;
-    min-width: 44px !important;
-    width: 44px !important;
-    padding-inline: 0 !important;
+    min-width: 66px !important;
+    width: auto !important;
+    padding-inline: 10px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    white-space: nowrap !important;
   }
   #thcs-back-btn::before,
   #conj-back-btn::before {
-    content: "<-";
-    font-size: 20px;
+    content: "<- hết";
+    font-size: 16px;
     line-height: 1;
     font-weight: 800;
   }
