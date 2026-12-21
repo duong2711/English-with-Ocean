@@ -1520,7 +1520,7 @@ document.addEventListener('DOMContentLoaded', () => {
             startStudyTimeHeartbeat();
 
             // Làm sạch danh sách ghi âm khi mới vừa đăng nhập
-            commentsList.innerHTML = '<p>Hãy chọn một ký tự IPA để bắt đầu học và gửi ghi âm.</p>';
+            commentsList.innerHTML = '';
             commentSymbolDisplay.textContent = '...';
             currentSymbol = ''; // Reset ký tự đang chọn
 
