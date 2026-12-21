@@ -220,6 +220,12 @@ body.ldd-ui-v2 #kid-panel {
     width: min(100%, 1080px);
     margin-inline: auto;
 }
+
+/* The vocabulary folder grid is the last item in this view; remove the
+   shared section-surface bottom margin that creates the orange strip below it. */
+#inside > #tab-tu-vung > #vocab-folder-grid {
+    margin-block-end: 0 !important;
+}
 body.ldd-ui-v2 .myvocab-item {
     border-radius: 12px;
     box-shadow: var(--shadow-xs);
