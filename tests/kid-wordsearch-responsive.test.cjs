@@ -67,4 +67,9 @@ test('Word-search layout stays within the vocabulary tab on desktop', () => {
     vocabCss,
     /#inside > #tab-tu-vung > #vocab-folder-grid\s*\{[^}]*margin-block-end:\s*0 !important;/
   );
+
+  assert.match(
+    vocabCss,
+    /#inside > #tab-tu-vung > #thcs-panel\s*\{[^}]*margin-block-end:\s*0 !important;/
+  );
 });
