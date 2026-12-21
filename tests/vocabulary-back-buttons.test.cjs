@@ -23,7 +23,7 @@ const vocabularyBackButtonIds = [
 test('every vocabulary folder back button has the desktop exit label', () => {
   for (const id of vocabularyBackButtonIds.filter(id => id !== 'conj-back-btn')) {
     const button = new RegExp(
-      '<button\\b(?=[^>]*\\bid="' + id + '" )[^>]*>\\s*&lt;-\\s*thoát\\s*<\\/button>'.replace('" )','")'),
+      '<button\\b(?=[^>]*\\bid="' + id + '")[^>]*>\\s*&lt;-\\s*thoát\\s*<\\/button>',
       'i'
     );
     assert.match(html, button, id + ' must not retain the old folder-list label');
