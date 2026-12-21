@@ -56,6 +56,6 @@ test('Word-search layout stays within the vocabulary tab on desktop', () => {
 
   assert.match(
     vocabCss,
-    /body\\.ldd-ui-v2 #kid-panel\\s*\\{[^}]*width:\\s*min\\(100%,\\s*1080px\\);/
+    /body\.ldd-ui-v2 #kid-panel\s*\{[^}]*width:\s*min\(100%,\s*1080px\);/
   );
 });
