@@ -56,6 +56,13 @@ test('Vocabulary hero visibility follows the folder grid display state', () => {
   assert.match(vocabCss, /\.ldd-vocab-hero\[hidden\]\s*\{\s*display: none !important;/);
 });
 
+test('Hero description paragraphs are hidden on mobile across learning sections', () => {
+  assert.match(
+    vocabCss,
+    /@media \(max-width: 767px\)[\s\S]*?#inside :is\([\s\S]*?\.ldd-vocab-hero,[\s\S]*?\.ldd-entertainment-hero,[\s\S]*?\.ldd-roadmap-hero,[\s\S]*?\.ldd-phonetics-heading[\s\S]*?\) p\s*\{\s*display: none !important;/
+  );
+});
+
 test('Kid flashcard search wrapper has no border while idle or focused', () => {
   assert.match(
     systemCss,
