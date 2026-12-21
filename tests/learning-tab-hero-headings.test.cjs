@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const phoneticsJs = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
+const mainScript = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const phoneticsCss = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.css'), 'utf8');
 const roadmapCss = fs.readFileSync(path.join(root, 'ldd-ui-roadmap-news.css'), 'utf8');
 const entertainmentJs = fs.readFileSync(path.join(root, 'ldd-entertainment.js'), 'utf8');
@@ -104,6 +105,16 @@ test('Roadmap hero paragraphs and spans are hidden on mobile with direct, high-s
     }
 }`)
   );
+});
+
+test('Roadmap pagers resize to the active page content without a fixed CSS height', () => {
+  assert.match(mainScript, /function bindRoadmapPagerAutoHeight\(pagerEl, track\)/);
+  assert.match(mainScript, /page\.getBoundingClientRect\(\)\.height/);
+  assert.match(mainScript, /page\.scrollHeight/);
+  assert.match(mainScript, /new ResizeObserver\(measureActivePage\)/);
+  assert.equal((mainScript.match(/syncPagerHeight\(currentPage\);/g) || []).length, 8);
+  assert.match(mainScript, /bindRoadmapPagerAutoHeight\(document\.getElementById\(prefix \+ '-pager'\), track\)/);
+  assert.match(roadmapCss, /\.roadmap-pager\s*\{[^}]*min-height:\s*0;[^}]*transition:\s*height/);
 });
 
 test('Kid flashcard search wrapper has no border while idle or focused', () => {
