@@ -1,0 +1,57 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
+const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+
+const vocabularyBackButtonIds = [
+  'myvocab-back-btn',
+  'kid-back-btn',
+  'thcs-back-btn',
+  'news-back-btn',
+  'podcast-back-btn',
+  'conj-back-btn'
+];
+
+test('every vocabulary folder back button has the desktop exit label', () => {
+  for (const id of vocabularyBackButtonIds) {
+    if (id === 'conj-back-btn') {
+      assert.match(
+        css,
+        /#conj-back-btn[\s\S]*?desktop shows "<- thoát"/,
+        'conjunction back button remains part of the shared exit-label contract'
+      );
+      continue;
+    }
+
+    const button = new RegExp(
+      `<button\\b(?=[^>]*\\bid=["']${id}["'])[^>]*>\\s*&lt;-\\s*thoát\\s*<\\/button>`,
+      'i'
+    );
+    assert.match(html, button, `${id} must not retain the old folder-list label`);
+  }
+});
+
+test('all vocabulary folder back buttons show only an arrow on mobile', () => {
+  const start = css.lastIndexOf('/* Vocabulary folder back buttons:');
+  assert.notEqual(start, -1, 'shared vocabulary back-button mobile rules exist');
+  const mobileRules = css.slice(start);
+
+  for (const id of vocabularyBackButtonIds) {
+    assert.ok(mobileRules.includes(`#${id}`), `${id} is included in shared mobile styles`);
+    assert.ok(mobileRules.includes(`#${id}::before`), `${id} renders the mobile arrow`);
+  }
+
+  assert.match(mobileRules, /font-size:\\s*0\\s*!important/);
+  assert.match(mobileRules, /content:\\s*"<-"/);
+});
+
+test('vocabulary back-button CSS cache is refreshed by the UI loader', () => {
+  assert.match(loader, /ldd-ui-vocab-grammar\\.css\\?v=20261221-vocab-back-labels1/);
+});
