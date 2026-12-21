@@ -22,6 +22,11 @@ body.ldd-ui-v2 #tab-phien-am {
     border-radius: 22px;
     box-shadow: var(--shadow-sm);
 }
+/* Let the blue phonetics content fill the tab surface; remove its outer green padding gutter. */
+body.ldd-ui-v2 #tab-phien-am.ldd-section-surface {
+    padding: 0 !important;
+}
+
 .ldd-section-surface::after {
     content: '';
     position: absolute;
