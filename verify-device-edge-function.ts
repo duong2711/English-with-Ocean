@@ -35,23 +35,12 @@ async function sha256Hex(value: string) {
 }
 
 function validateTeacherStudentPassword(password: string): string | null {
-  const characterCount = Array.from(password).length;
-  const byteCount = new TextEncoder().encode(password).byteLength;
-
-  if (characterCount < 12) {
-    return 'Mật khẩu phải có ít nhất 12 ký tự.';
+  if (password.length === 0) {
+    return 'Vui lòng nhập mật khẩu.';
   }
+  const byteCount = new TextEncoder().encode(password).byteLength;
   if (byteCount > 72) {
     return 'Mật khẩu không được vượt quá 72 byte UTF-8.';
-  }
-  if (!/\p{Ll}/u.test(password) || !/\p{Lu}/u.test(password)) {
-    return 'Mật khẩu cần có cả chữ thường và chữ hoa.';
-  }
-  if (!/\p{N}/u.test(password)) {
-    return 'Mật khẩu cần có ít nhất một chữ số.';
-  }
-  if (!/[\p{P}\p{S}]/u.test(password)) {
-    return 'Mật khẩu cần có ít nhất một ký tự đặc biệt.';
   }
   return null;
 }
