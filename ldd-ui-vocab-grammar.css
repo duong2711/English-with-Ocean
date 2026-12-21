@@ -980,3 +980,17 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* =============================================================
+   Panel header: nền đặc + dính ngay dưới thanh điều hướng
+   Khi cuộn xuống, tiêu đề/nút quay lại không trôi mất và nội dung
+   không chạy xuyên qua. Không áp dụng cho game (khung fixed/overflow).
+   --total-top = chiều cao thực của header + thanh tab cố định.
+   ============================================================= */
+body.ldd-ui-v2 .grammar-panel-header:not(#vocab-race-panel .grammar-panel-header, #loto-panel .grammar-panel-header) {
+    position: sticky;
+    top: var(--total-top, 0px);
+    z-index: 40;
+    background: var(--surface, #fff);
+    padding-top: 8px;
+}

@@ -83,3 +83,11 @@ test('inactive IPA panels do not stretch the active panel height on mobile', () 
   assert.ok(/\.ipa-tab-content:not\(\.active\) \{[^}]*height: 0/.test(css));
   assert.ok(/\.ipa-tab-content:not\(\.active\) \{ height: auto;/.test(css), 'desktop keeps every panel visible');
 });
+
+test('panel headers stick under the fixed navigation with an opaque background (not in games)', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.css'), 'utf8');
+  const m = css.match(/body\.ldd-ui-v2 \.grammar-panel-header:not\(([^)]*)\) \{([^}]*)\}/);
+  assert.ok(m, 'sticky panel header rule exists');
+  assert.ok(m[1].includes('#loto-panel') && m[1].includes('#vocab-race-panel'), 'game panels are excluded');
+  assert.ok(/position: sticky;/.test(m[2]) && /top: var\(--total-top/.test(m[2]) && /background: var\(--surface/.test(m[2]));
+});
