@@ -71,6 +71,13 @@ test('Grammar hero description is hidden on mobile', () => {
   );
 });
 
+test('Phonetics hero has no outer margin', () => {
+  assert.match(
+    phoneticsCss,
+    /\.ldd-phonetics-heading\.ldd-vocab-hero\s*\{[^}]*margin:\s*0\s*;/
+  );
+});
+
 test('Roadmap hero paragraphs and spans are hidden on mobile with direct, high-specificity rules', () => {
   assert.ok(
     roadmapCss.includes(`@media (max-width: 767px) {
