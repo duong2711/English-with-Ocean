@@ -1153,7 +1153,7 @@ html body.ldd-ui-v2 #inside > #tab-tu-vung.main-tab-content.ldd-section-surface:
         .ldd-entertainment-hero,
         .ldd-roadmap-hero,
         .ldd-phonetics-heading
-    ) p {
+    ) :is(p, span) {
         display: none !important;
     }
 }
