@@ -8198,6 +8198,97 @@ function toggleCompletion(symbolElement) {
             }
         }
 
+        // Compact POS labels in the personal vocabulary list. The original word_type
+        // remains unchanged in Supabase and is shown as the badge tooltip/accessibility label.
+        function formatMyVocabWordType(value) {
+            const raw = String(value || '').trim();
+            if (!raw) return '';
+
+            const normalizeType = function (text) {
+                return String(text || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[đĐ]/g, 'd')
+                    .toLowerCase()
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            };
+
+            const formatPart = function (part) {
+                const full = normalizeType(part);
+                if (!full) return '';
+
+                const plain = full
+                    .replace(/\([^)]*\)/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                const notes = full;
+                let abbr = '';
+
+                // Phrases are checked before their head word (e.g. "cụm động từ").
+                if (/^(cum dong tu|phrasal verb)\b/.test(plain)) abbr = 'phr.v';
+                else if (/^(cum danh tu|noun phrase)\b/.test(plain)) abbr = 'n.phr.';
+                else if (/^(cum tinh tu|adjective phrase)\b/.test(plain)) abbr = 'adj.phr.';
+                else if (/^(cum trang tu|adverb phrase)\b/.test(plain)) abbr = 'adv.phr.';
+                else if (/^(cum gioi tu|prepositional phrase)\b/.test(plain)) abbr = 'prep.phr.';
+                else if (/^(cum tu|phrase)\b/.test(plain)) abbr = 'phr.';
+                else if (/^(thanh ngu|idiom)\b/.test(plain)) abbr = 'idiom';
+                else if (/^(ket hop tu|collocation)\b/.test(plain)) abbr = 'colloc.';
+                else if (/^(danh tu rieng|proper noun)\b/.test(plain)) abbr = 'prop.n';
+                else if (/^(danh tu|noun)\b/.test(plain)) abbr = 'N';
+                else if (/^(dong tu khuyet thieu|modal verb)\b/.test(plain)) abbr = 'modal';
+                else if (/^(tro dong tu|auxiliary verb|auxiliary)\b/.test(plain)) abbr = 'aux';
+                else if (/^(dong tu|verb)\b/.test(plain)) abbr = 'V';
+                else if (/^(tinh tu chi dinh|demonstrative adjective)\b/.test(plain)) abbr = 'dem.adj';
+                else if (/^(tinh tu|adjective|adj)\b/.test(plain)) abbr = 'adj';
+                else if (/^(trang tu|pho tu|adverb|adv)\b/.test(plain)) abbr = 'adv';
+                else if (/^(gioi tu|preposition|prep)\b/.test(plain)) abbr = 'prep';
+                else if (/^(lien tu|conjunction|conj)\b/.test(plain)) abbr = 'conj';
+                else if (/^(than tu|interjection|interj)\b/.test(plain)) abbr = 'interj';
+                else if (/^(dai tu chi dinh|demonstrative pronoun)\b/.test(plain)) abbr = 'dem.pron';
+                else if (/^(dai tu so huu|possessive pronoun)\b/.test(plain)) abbr = 'poss.pron';
+                else if (/^(dai tu tan ngu|object pronoun)\b/.test(plain)) abbr = 'obj.pron';
+                else if (/^(dai tu bat dinh|indefinite pronoun)\b/.test(plain)) abbr = 'indef.pron';
+                else if (/^(dai tu nhan xung|personal pronoun)\b/.test(plain)) abbr = 'pers.pron';
+                else if (/^(dai tu quan he|relative pronoun)\b/.test(plain)) abbr = 'rel.pron';
+                else if (/^(dai tu phan than|reflexive pronoun)\b/.test(plain)) abbr = 'refl.pron';
+                else if (/^(dai tu|pronoun|pron)\b/.test(plain)) abbr = 'pron';
+                else if (/^(mao tu|article)\b/.test(plain)) abbr = 'art';
+                else if (/^(tu han dinh|determiner|det)\b/.test(plain)) abbr = 'det';
+                else if (/^(danh dong tu|gerund)\b/.test(plain)) abbr = 'ger.';
+                else if (/^(so thu tu|ordinal number)\b/.test(plain)) abbr = 'ord.';
+                else if (/^(so tu|numeral|number)\b/.test(plain)) abbr = 'num.';
+                else if (/^(phan tu|participle)\b/.test(plain)) abbr = 'part.';
+                else return String(part || '').trim();
+
+                // Keep useful grammatical form details compact without editing stored data.
+                const detail = [];
+                if (abbr === 'N') {
+                    if (/so nhieu|plural/.test(notes)) detail.push('pl.');
+                    if (/khong dem duoc|uncountable/.test(notes)) detail.push('unc.');
+                    if (/so huu cach|possessive/.test(notes)) detail.push('poss.');
+                } else if (abbr === 'V') {
+                    if (/dang v-ing|hien tai phan tu|present participle/.test(notes)) {
+                        return /hien tai phan tu|present participle/.test(notes) ? 'pres.part.' : 'V-ing';
+                    }
+                    if (/qua khu phan tu|past participle/.test(notes)) return 'p.p.';
+                    if (/ngoai dong tu|transitive/.test(notes)) detail.push('tr.');
+                    if (/noi dong tu|intransitive/.test(notes)) detail.push('intr.');
+                    if (/ngoi thu ba so it|third person singular/.test(notes)) detail.push('3sg');
+                    if (/qua khu|past tense/.test(notes)) detail.push('past');
+                } else if (abbr === 'adj') {
+                    if (/so sanh hon|comparative/.test(notes)) detail.push('comp.');
+                    if (/so sanh nhat|superlative/.test(notes)) detail.push('superl.');
+                }
+
+                return detail.length ? abbr + ' (' + detail.join(', ') + ')' : abbr;
+            };
+
+            // "danh từ / động từ" becomes "N/V".
+            const parts = raw.split(/\s*\/\s*/).map(formatPart).filter(Boolean);
+            return parts.length ? parts.join('/') : raw;
+        }
+
         function renderMyVocabPanel() {
             if (!myVocabListEl) return Promise.resolve();
             const renderSequence = ++myVocabRenderSequence;
@@ -8253,7 +8344,7 @@ function toggleCompletion(symbolElement) {
                                 ${phoneticHtml}
                                 ${learned ? '<span class="myvocab-learned-badge">✓ Đã học</span>' : ''}
                                 ${pronBadge}
-                                ${v.word_type ? `<span class="myvocab-tag">${escapeHtmlNews(v.word_type)}</span>` : ''}
+                                ${v.word_type ? `<span class="myvocab-tag" title="${escapeHtmlNews(v.word_type)}" aria-label="${escapeHtmlNews(v.word_type)}">${escapeHtmlNews(formatMyVocabWordType(v.word_type))}</span>` : ''}
                                 ${(v.usage_note || v.source_title || (Array.isArray(v.senses) && v.senses.length)) ? '<button type="button" class="myvocab-more-btn" aria-expanded="false">Chi tiết ▾</button>' : ''}
                                 <button type="button" class="myvocab-delete-btn" data-vocab-id="${escapeHtmlNews(v.id)}" title="Xóa từ này">🗑️</button>
                             </div>
