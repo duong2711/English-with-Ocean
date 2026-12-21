@@ -195,3 +195,27 @@ test('Account trigger shows up to 20 characters and only then adds an ellipsis',
   assert.match(blueCss, /body\.ldd-blue-app-theme-active #site-header #account-display-name\.ldd-account-name-fit::before/);
   assert.ok(indexHtml.includes('ldd-account-name-fit.js?v=20261219-character-limit2'));
 });
+
+
+test('Blue-theme phone navigation fills the fixed tab row instead of shrinking to half the screen', () => {
+  const mobileStart = blueCss.lastIndexOf('@media (max-width: 759px) {');
+  assert.ok(mobileStart >= 0, 'Blue-theme mobile header block exists');
+  const navStart = blueCss.indexOf('body.ldd-blue-app-theme-active #site-header #header-tabs-nav {', mobileStart);
+  assert.ok(navStart > mobileStart, 'Blue-theme mobile tab rule exists');
+  const navEnd = blueCss.indexOf('}', navStart);
+  const navRule = blueCss.slice(navStart, navEnd + 1);
+  assert.match(navRule, /width:\\s*100%\\s*!important/);
+  assert.match(navRule, /max-width:\\s*100%\\s*!important/);
+  assert.match(navRule, /overflow-x:\\s*auto\\s*!important/);
+  assert.doesNotMatch(navRule, /45vw/);
+  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1'));
+});
+
+test('Vocabulary exit controls use the requested desktop label and mobile arrow', () => {
+  assert.match(vocabJs, /back\\.textContent = '<- thoát';/);
+  assert.match(vocabJs, /if \\(conjBack\\) conjBack\\.textContent = '<- thoát';/);
+  assert.match(vocabCss, /@media \\(max-width: 767px\\)[\\s\\S]*?#thcs-back-btn::before[\\s\\S]*?content: "<-"/);
+  assert.match(vocabCss, /@media \\(max-width: 767px\\)[\\s\\S]*?#conj-back-btn::before[\\s\\S]*?content: "<-"/);
+  assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-mobile-responsive-audit1'));
+  assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1'));
+});
