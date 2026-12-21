@@ -6,7 +6,7 @@
 /* =============================================================
    VOCABULARY HUB
    ============================================================= */
-body.ldd-ui-v2 #tab-tu-vung.ldd-vocab-page {
+#inside > #tab-tu-vung.ldd-vocab-page {
     width: min(100%, 1080px);
     margin-inline: auto;
     /* Remove the section-surface inset so the blue content fills the green padding area. */
