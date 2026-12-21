@@ -72,9 +72,13 @@ test('Grammar hero description is hidden on mobile', () => {
 });
 
 test('Roadmap hero paragraphs and spans are hidden on mobile with direct, high-specificity rules', () => {
-  assert.match(
-    roadmapCss,
-    /@media \\(max-width: 767px\\)[\\s\\S]*?html body \\.ldd-roadmap-hero p,\\s*html body \\.ldd-roadmap-hero span\\s*\\{\\s*display: none !important;/
+  assert.ok(
+    roadmapCss.includes(`@media (max-width: 767px) {
+    html body .ldd-roadmap-hero p,
+    html body .ldd-roadmap-hero span {
+        display: none !important;
+    }
+}`)
   );
 });
 
