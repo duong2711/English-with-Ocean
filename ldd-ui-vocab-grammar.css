@@ -1132,6 +1132,20 @@ body.ldd-ui-v2 #tab-ngu-phap.ldd-grammar-detail-open #grammar-detail-panel {
     body.ldd-ui-v2 .myvocab-usage { font-size: .78rem; line-height: 1.5; margin-bottom: 4px; }
 }
 
+/* Remove only the outer section surface from the vocabulary tab.
+   Inner cards and controls keep their own backgrounds and borders. */
+html body.ldd-ui-v2 #inside > #tab-tu-vung.main-tab-content.ldd-section-surface {
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+html body.ldd-ui-v2 #inside > #tab-tu-vung.main-tab-content.ldd-section-surface::after {
+    content: none !important;
+    display: none !important;
+}
+
 /* =============================================================
    UNIVERSAL OUTER GUTTER RESET
    DevTools shows these external margins in orange. Keep internal
