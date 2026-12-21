@@ -896,13 +896,21 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
 }
 
 
-/* Back controls: desktop shows "<- thoát"; mobile shows only "<-". */
+/* Vocabulary folder back buttons: desktop shows "<- thoát"; mobile shows only "<-". */
+#myvocab-back-btn,
+#kid-back-btn,
 #thcs-back-btn,
+#news-back-btn,
+#podcast-back-btn,
 #conj-back-btn {
   white-space: nowrap;
 }
 @media (max-width: 767px) {
+  #myvocab-back-btn,
+  #kid-back-btn,
   #thcs-back-btn,
+  #news-back-btn,
+  #podcast-back-btn,
   #conj-back-btn {
     box-sizing: border-box !important;
     font-size: 0 !important;
@@ -914,7 +922,11 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
     justify-content: center !important;
     white-space: nowrap !important;
   }
+  #myvocab-back-btn::before,
+  #kid-back-btn::before,
   #thcs-back-btn::before,
+  #news-back-btn::before,
+  #podcast-back-btn::before,
   #conj-back-btn::before {
     content: "<-";
     font-size: 16px;
