@@ -4,35 +4,38 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const film = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
-const boot = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
+const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+const film = read('ldd-film-cloze.js');
+const boot = read('ldd-ui-upgrade.js');
+const vocab = read('ldd-vocab-dedup.js');
+const migration = read('supabase/manual/20261222_movie_vocab_auto_enqueue.sql');
 
-test('film cloze uses the authenticated AI dictionary to enrich vocabulary entries', () => {
-  const start = film.indexOf('async function queueFilmVocabularyEnrichment');
-  const end = film.indexOf('const scoreLabel', start);
-  assert.ok(start >= 0 && end > start, 'AI enrichment helper is present');
-  const helper = film.slice(start, end);
+test('movie cloze vocabulary is stored and queued for AI enrichment on the server', () => {
+  assert.doesNotMatch(film, /queueFilmVocabularyEnrichment|filmVocabEnrichmentJobs/);
 
-  assert.match(helper, /client\.functions\.invoke\('ai-proxy'/);
-  for (const field of [
-    'p_word_type', 'p_meaning', 'p_usage_note',
-    'p_phonetic', 'p_example_en', 'p_example_vi'
-  ]) assert.ok(helper.includes(field), field + ' is stored');
+  const upsertStart = migration.indexOf('create or replace function public.upsert_user_vocabulary_sense');
+  const upsertEnd = migration.indexOf('create or replace function public.ldd_movie_vocab_complete_job', upsertStart);
+  assert.ok(upsertStart >= 0 && upsertEnd > upsertStart, 'vocabulary upsert RPC is included');
+  const upsert = migration.slice(upsertStart, upsertEnd);
+  assert.match(upsert, /perform public\.ldd_movie_vocab_enqueue_context\(v_id, trim\(p_word\), p_example_en, p_source_title\)/);
 
-  assert.match(helper, /ai\.found !== true/);
-  assert.match(helper, /exampleVi/);
-  assert.match(helper, /Không làm giàu được từ đục lỗ bằng AI/);
+  const answerStart = migration.indexOf('create or replace function public.movie_cloze_answer');
+  assert.ok(answerStart >= 0, 'movie cloze answer RPC is included');
+  const answer = migration.slice(answerStart);
+  assert.ok((answer.match(/v_saved := public\.upsert_user_vocabulary_sense\(/g) || []).length >= 2,
+    'both hints and correct answers are saved through the vocabulary upsert');
+
+  assert.match(migration, /create or replace function public\.ldd_movie_vocab_enqueue_context/);
+  assert.match(migration, /ldd_vocab_merge_movie_sense/);
 });
 
-test('both correct answers and revealed hints trigger film vocabulary enrichment', () => {
-  assert.ok(film.includes(
-    'queueFilmVocabularyEnrichment(hintedWord, exampleSentence, lesson.title, true)'
-  ), 'hinted words use the already-saved vocabulary record');
-  assert.ok(film.includes(
-    'queueFilmVocabularyEnrichment(correctWord, exampleSentence, lesson.title, false)'
-  ), 'correct answers are first added to the vocabulary bank');
+test('incomplete movie senses are not counted as real meanings while AI is pending', () => {
+  assert.match(vocab, /AI đang tra nghĩa, phiên âm, từ loại, cách dùng và bản dịch câu ví dụ/);
+  assert.match(vocab, /!isMovieSense\(sense\) \|\| hasMeaningContent\(sense\)/);
+  assert.match(vocab, /senses.length \+ ' nghĩa'/);
 });
 
-test('film script cache is refreshed for the AI vocabulary change', () => {
-  assert.ok(boot.includes('ldd-film-cloze.js?v=20261222-film-cloze-ai-vocab1'));
+test('film and vocabulary assets are cache-busted through the UI loader', () => {
+  assert.ok(boot.includes('ldd-film-cloze.js?v=20261222-server-queued-ai2'));
+  assert.ok(boot.includes('ldd-vocab-dedup.js?v=20261222-sense-pending2'));
 });
