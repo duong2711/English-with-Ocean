@@ -25,6 +25,14 @@ body.ldd-ui-v2 #tab-phien-am {
 /* Let the blue phonetics content fill the tab surface; remove its outer green padding gutter. */
 body.ldd-ui-v2 #tab-phien-am.ldd-section-surface {
     padding: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+
+/* The phonetics tab itself should remain transparent; only its inner learning panels carry surfaces. */
+body.ldd-ui-v2 #tab-phien-am.ldd-section-surface::after {
+    content: none !important;
+    display: none !important;
 }
 
 .ldd-section-surface::after {
