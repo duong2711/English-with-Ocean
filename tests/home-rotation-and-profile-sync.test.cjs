@@ -158,7 +158,7 @@ test('Profile leaderboard always shows an image avatar and falls back to the LDD
   assert.ok(profile.includes("const avatarSource = String(r.avatar_url || '').trim() || 'assets/shop/avatars/avatar-study.svg'"));
   assert.ok(profile.includes("img.dataset.lddFallbackAttempted !== '1'"));
   assert.ok(profile.includes("document.dispatchEvent(new CustomEvent('ldd:leaderboard-score-row-saved'))"));
-  assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate'));
 });
 
 test('Khám phá giải trí keeps a balanced thumbnail-to-copy gap at desktop and mobile sizes', () => {
@@ -329,7 +329,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
   assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
-  assert.ok(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
+  assert.ok(html.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate'));
 });
 
 
