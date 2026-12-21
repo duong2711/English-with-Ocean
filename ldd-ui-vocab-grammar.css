@@ -894,3 +894,79 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
 #thcs-panel > .grammar-panel-header[hidden] {
     display: none !important;
 }
+
+
+/* Mobile: compress the school-vocabulary back control to a clear arrow.
+   Desktop keeps the explanatory label "← thoát". */
+#thcs-back-btn,
+#conj-back-btn {
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  #thcs-back-btn,
+  #conj-back-btn {
+    font-size: 0 !important;
+    min-width: 44px !important;
+    width: 44px !important;
+    padding-inline: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #thcs-back-btn::before,
+  #conj-back-btn::before {
+    content: "←";
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 800;
+  }
+}
+
+/* Phone-width safety for vocabulary and grammar panels:
+   prevent intrinsic grid/flex children from pushing the viewport sideways. */
+@media (max-width: 767px) {
+  body.ldd-ui-v2 #tab-tu-vung,
+  body.ldd-ui-v2 #tab-ngu-phap,
+  body.ldd-ui-v2 #myvocab-panel,
+  body.ldd-ui-v2 #podcast-panel,
+  body.ldd-ui-v2 #kid-panel,
+  body.ldd-ui-v2 #thcs-panel,
+  body.ldd-ui-v2 #conj-panel,
+  body.ldd-ui-v2 .school-vocab-area {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body.ldd-ui-v2 .school-vocab-grid,
+  body.ldd-ui-v2 .school-vocab-list,
+  body.ldd-ui-v2 .school-vocab-row {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body.ldd-ui-v2 .school-vocab-row > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  body.ldd-ui-v2 #vocab-folder-grid,
+  body.ldd-ui-v2 #grammar-folder-grid,
+  body.ldd-ui-v2 #podcast-grid {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body.ldd-ui-v2 #vocab-folder-grid > .folder-card,
+  body.ldd-ui-v2 #grammar-folder-grid > .folder-card,
+  body.ldd-ui-v2 #podcast-grid > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+@media (max-width: 380px) {
+  body.ldd-ui-v2 #vocab-folder-grid,
+  body.ldd-ui-v2 #grammar-folder-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.ldd-ui-v2 #podcast-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
