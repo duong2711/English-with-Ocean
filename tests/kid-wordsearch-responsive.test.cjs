@@ -77,6 +77,10 @@ test('Word-search layout stays within the vocabulary tab on desktop', () => {
     vocabCss,
     /body\.ldd-ui-v2 #inside > \.main-tab-content\s*\{[^}]*width:\s*100% !important;[^}]*max-width:\s*none !important;[^}]*margin:\s*0 !important;/
   );
+  const vocabSurfaceReset = vocabCss.slice(vocabCss.indexOf('Remove only the outer section surface from the vocabulary tab'));
+  assert.match(vocabSurfaceReset, /#tab-tu-vung\.main-tab-content\.ldd-section-surface\s*\{[^}]*background:\s*transparent !important;[^}]*border:\s*0 !important;[^}]*box-shadow:\s*none !important;/);
+  assert.match(vocabSurfaceReset, /#tab-tu-vung\.main-tab-content\.ldd-section-surface::after\s*\{[^}]*display:\s*none !important;/);
+
   const outerGutterReset = vocabCss.slice(vocabCss.indexOf('UNIVERSAL OUTER GUTTER RESET'));
   assert.ok(outerGutterReset.includes('body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is('));
   assert.ok(outerGutterReset.includes('margin-block-end: 0 !important;'));
