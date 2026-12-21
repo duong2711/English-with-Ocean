@@ -210,7 +210,7 @@ body.ldd-ui-v2 #tab-phien-am {
 
 .ldd-phonetics-heading.ldd-vocab-hero {
     grid-template-columns: minmax(0, 1fr) auto;
-    margin: 4px 0 18px;
+    margin: 0;
 }
 .ldd-phonetics-heading.ldd-vocab-hero::after {
     content: '/ə/';
