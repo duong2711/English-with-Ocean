@@ -1262,7 +1262,8 @@ body.ldd-ui-v2 .ldd-roadmap-page :is(
 /* The roadmap tab can be mounted outside #inside in some navigation states.
    Hide its hero description directly at the roadmap stylesheet level. */
 @media (max-width: 767px) {
-    html body .ldd-roadmap-hero p {
+    html body .ldd-roadmap-hero p,
+    html body .ldd-roadmap-hero span {
         display: none !important;
     }
 }
