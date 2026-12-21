@@ -48,6 +48,17 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
   assert.match(mobileRules, /content:\s*"<-"/);
 });
 
+test('my-vocabulary filter toolbar sticks below its grammar panel header', () => {
+  assert.match(
+    vocabJs,
+    /\.ldd-myvocab-filters\{position:sticky;top:calc\(var\(--total-top,0px\) \+ var\(--ldd-myvocab-sticky-offset,80px\)\);z-index:39;/
+  );
+  assert.match(vocabJs, /const panelHeader = panel\.querySelector\('\.grammar-panel-header'\);/);
+  assert.match(vocabJs, /function syncMyVocabFilterStickyOffset\(\)/);
+  assert.match(vocabJs, /new ResizeObserver\(syncMyVocabFilterStickyOffset\)/);
+  assert.match(vocabJs, /--ldd-myvocab-sticky-offset/);
+});
+
 test('vocabulary back-button CSS cache is refreshed by the UI loader', () => {
   assert.match(indexHtml, /ldd-ui-upgrade\.js\?v=20261222-movie-vocab-fix4/);
   assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261221-vocab-back-labels1/);
