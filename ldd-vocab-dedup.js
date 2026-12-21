@@ -216,15 +216,39 @@
         '</section>';
     }
 
+    function isMovieSense(sense) {
+        return String((sense && sense.source_title) || '').trim().toLocaleLowerCase('vi').startsWith('phim ảnh:');
+    }
+
+    function hasMeaningContent(sense) {
+        return ['word_type', 'meaning', 'usage_note', 'example_vi'].some(function (key) {
+            return String((sense && sense[key]) || '').trim().length > 0;
+        });
+    }
+
     function decorateCard(card) {
         if (!card) return;
         const id = String(card.dataset.vocabId || '');
         const row = rowsById.get(id);
-        if (!row || !Array.isArray(row.senses) || !row.senses.length) return;
+        if (!row || !Array.isArray(row.senses)) return;
 
-        const senses = row.senses.filter(function (s) { return s && typeof s === 'object' && Object.keys(s).length; });
-        if (!senses.length) return;
-        const signature = senseSignature(senses);
+        const rawSenses = row.senses.filter(function (s) {
+            return s && typeof s === 'object' && Object.keys(s).length;
+        });
+        // A film entry is initially saved with only its source sentence while
+        // the server-side AI queue is working. It is not a user-facing meaning.
+        const pendingFilmSense = rawSenses.some(function (sense) {
+            return isMovieSense(sense) &&
+                !hasMeaningContent(sense) &&
+                String(sense.example_en || '').trim().length > 0;
+        });
+        const senses = rawSenses.filter(function (sense) {
+            return !isMovieSense(sense) || hasMeaningContent(sense);
+        });
+        const signature = senseSignature({
+            senses: senses,
+            pendingFilmSense: pendingFilmSense
+        });
         if (card.dataset.lddSenseSignature === signature) return;
         card.dataset.lddSenseSignature = signature;
 
@@ -238,9 +262,20 @@
             return renderSense(sense, index, senses.length);
         }).join('');
 
-        const hint = card.querySelector(':scope > .myvocab-practice-hint, :scope > .myvocab-review-hint');
-        if (hint) card.insertBefore(wrap, hint);
-        else card.appendChild(wrap);
+        if (pendingFilmSense) {
+            const pending = document.createElement('div');
+            pending.className = 'ldd-vocab-sense-pending';
+            pending.textContent = senses.length
+                ? 'Đang tra bổ sung nghĩa theo ngữ cảnh phim…'
+                : 'AI đang tra nghĩa, phiên âm, từ loại, cách dùng và bản dịch câu ví dụ…';
+            wrap.appendChild(pending);
+        }
+
+        if (senses.length || pendingFilmSense) {
+            const hint = card.querySelector(':scope > .myvocab-practice-hint, :scope > .myvocab-review-hint');
+            if (hint) card.insertBefore(wrap, hint);
+            else card.appendChild(wrap);
+        }
 
         let badge = card.querySelector('.ldd-vocab-sense-count');
         if (senses.length > 1) {
@@ -273,6 +308,7 @@
             '.ldd-vocab-sense-usage{font-size:.9rem;line-height:1.45;margin-top:4px}',
             '.ldd-vocab-sense-example{margin-top:7px;padding:8px 10px;border-left:3px solid rgba(52,152,219,.35);font-size:.9rem;line-height:1.45}',
             '.ldd-vocab-sense-source{margin-top:6px;font-size:.78rem;opacity:.72}',
+            '.ldd-vocab-sense-pending{padding:8px 10px;border:1px dashed rgba(127,140,141,.35);border-radius:9px;font-size:.82rem;opacity:.78}',
             '.ldd-vocab-sense-count{margin-left:auto;background:rgba(46,204,113,.12)}'
         ].join('');
         document.head.appendChild(style);
@@ -312,7 +348,7 @@
     });
 
     window.LDDVocabDedup = {
-        version: '1.0',
+        version: '1.1',
         normalizeWord: normalizeWord,
         getCachedRow: function (id) { return rowsById.get(String(id)) || null; },
         getCachedByWord: function (word) { return rowsByNorm.get(normalizeWord(word)) || null; },
