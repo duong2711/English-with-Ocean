@@ -7627,6 +7627,7 @@ function toggleCompletion(symbolElement) {
         const wordLookupMicBtn          = document.getElementById('word-lookup-mic-btn');
         const wordLookupPronounceStatus = document.getElementById('word-lookup-pronounce-status');
         let wordLookupPronounceRequired = false; // popup lần mở này có bắt buộc đọc mới đóng được không
+        let wordLookupGatePending = false; // khóa đóng trong lúc đang tải lịch sử phát âm
         let wordLookupFailedAttempts = 0;
         let wordLookupExcluded = false;
         const wordLookupReportButton = document.createElement('button');
@@ -7776,13 +7777,27 @@ function toggleCompletion(symbolElement) {
 
         // force=true dùng nội bộ (vd: học viên bấm "Tra lại") để đóng không cần điều kiện gì.
         function closeWordLookupPopup(force) {
-            // [SỬA - Cloudflare Workers AI] Chỉ cần đọc XONG 1 lần (dù đạt hay không) là đóng
-            // được — xem wordLookupPronounceDone trong runCFPronunciationAttempt().
-            if (!force && wordLookupPronounceRequired && !wordLookupPronounceDone
-                && isMicRecordingSupported() && !wordLookupMicBlocked) {
-                wordLookupPronounceStatus.textContent = '🎤 Hãy đọc to từ "' + wordLookupPronounceWord + '" để đóng hộp thoại này.';
-                wordLookupPronounceStatus.className = 'word-lookup-pronounce-status word-lookup-pronounce-wrong';
-                if (window.vocabTap && window.vocabTap.toast) window.vocabTap.toast('🎤 Đọc từ để đóng hộp thoại chú thích nhé!', 'info');
+            // Không cho đóng trong lúc lịch sử phát âm vẫn đang được kiểm tra.
+            // Sau khi có kết quả, từ chưa có điểm phải được đọc ít nhất một lần;
+            // không dùng trạng thái hỗ trợ MediaRecorder để vô tình bỏ qua bước này.
+            if (!force && (wordLookupGatePending ||
+                (wordLookupPronounceRequired && !wordLookupPronounceDone && !wordLookupMicBlocked))) {
+                if (wordLookupPronounceStatus) {
+                    if (wordLookupGatePending) {
+                        if (wordLookupPronounceRow) wordLookupPronounceRow.style.display = 'flex';
+                        if (wordLookupMicBtn) wordLookupMicBtn.style.display = 'none';
+                        wordLookupPronounceStatus.textContent = '⏳ Đang kiểm tra lịch sử phát âm. Vui lòng chờ...';
+                        wordLookupPronounceStatus.className = 'word-lookup-pronounce-status';
+                    } else {
+                        wordLookupPronounceStatus.textContent = '🎤 Hãy đọc to từ "' + wordLookupPronounceWord + '" để đóng hộp thoại này.';
+                        wordLookupPronounceStatus.className = 'word-lookup-pronounce-status word-lookup-pronounce-wrong';
+                    }
+                }
+                if (window.vocabTap && window.vocabTap.toast) {
+                    window.vocabTap.toast(wordLookupGatePending
+                        ? '⏳ Đang kiểm tra lịch sử phát âm...'
+                        : '🎤 Đọc từ để đóng hộp thoại tra từ nhé!', 'info');
+                }
                 return;
             }
             if (wordLookupPopup) wordLookupPopup.style.display = 'none';
@@ -7824,7 +7839,13 @@ function toggleCompletion(symbolElement) {
             wordLookupWordEl.textContent = rawWord;
             wordLookupPopup.style.display = 'flex';
             const lookupToken = ++wordLookupSeq;
+            // Khóa ngay từ lúc mở popup thường, không đợi tải xong lịch sử mới bật gate.
+            // Tra từ trong bài kiểm tra vẫn được miễn yêu cầu đọc.
+            wordLookupGatePending = !isExamLookup;
             wordLookupPronounceRequired = false;
+            wordLookupPronounceWord = rawWord;
+            wordLookupPronounceDone = false;
+            wordLookupMicBlocked = false;
             wordLookupPreviousScore = null;
             wordLookupUpdatePronounceUI();
             wordLookupBody.innerHTML = '<div class="word-lookup-loading">🔎 Đang kiểm tra lịch sử tra từ...</div>';
@@ -7848,6 +7869,7 @@ function toggleCompletion(symbolElement) {
             // Nếu có nhiều mục từ cùng chữ (khác nghĩa), dùng điểm từ mục đã chấm.
             const recorded = recordedPronunciationForWord(norm);
             wordLookupPronounceRequired = wordLookupIsGatedContext(wordEl, norm) && (recorded === null || (wordLookupExcluded && recorded.score < VOCAB_PRON_PASS_THRESHOLD));
+            wordLookupGatePending = false;
             wordLookupPreviousScore = recorded && !isExamLookup && !(wordLookupExcluded && recorded.score < VOCAB_PRON_PASS_THRESHOLD) ? recorded.score : null;
             wordLookupPronounceWord = rawWord;
             wordLookupPronounceDone = false;
@@ -7947,6 +7969,7 @@ function toggleCompletion(symbolElement) {
             ++wordLookupSeq;
             wordLookupWordEl.textContent = rawWord;
             wordLookupPopup.style.display = 'flex';
+            wordLookupGatePending = false;
 
             const recorded = recordedPronunciationForWord(norm);
             wordLookupPronounceRequired = recorded === null; // đã có điểm thì không bắt đọc lại
