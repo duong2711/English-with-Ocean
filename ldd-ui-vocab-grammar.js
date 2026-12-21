@@ -296,10 +296,8 @@
             const headerHeight = panelHeader.getBoundingClientRect().height;
             if (!headerHeight) return; // The panel starts hidden; ResizeObserver updates it when opened.
             const headerStyle = window.getComputedStyle(panelHeader);
-            const toolbarStyle = window.getComputedStyle(toolbar);
             const headerGap = parseFloat(headerStyle.marginBottom) || 0;
-            const toolbarGap = parseFloat(toolbarStyle.marginTop) || 0;
-            const offset = Math.ceil(headerHeight + headerGap + toolbarGap);
+            const offset = Math.ceil(headerHeight + headerGap);
             toolbar.style.setProperty('--ldd-myvocab-sticky-offset', offset + 'px');
         }
         syncMyVocabFilterStickyOffset();
@@ -390,14 +388,14 @@
         const style = document.createElement('style');
         style.id = 'ldd-myvocab-filter-style';
         style.textContent =
-            '.ldd-myvocab-filters{position:sticky;top:calc(var(--total-top,0px) + var(--ldd-myvocab-sticky-offset,80px));z-index:39;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
+            '.ldd-myvocab-filters{position:sticky;top:calc(var(--total-top,0px) + var(--ldd-myvocab-sticky-offset,72px));z-index:39;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
             '.ldd-myvocab-filter{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 11px;background:transparent;color:var(--text-muted);font:inherit;font-size:.75rem;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,color .15s,transform .15s}' +
             '.ldd-myvocab-filter:hover{background:var(--ldd-dk-surface,#fff);border-color:var(--border-strong);color:var(--text);transform:translateY(-1px)}' +
             '.ldd-myvocab-filter.is-active{background:var(--ldd-dk-surface,#fff);border-color:var(--primary);color:var(--primary-dark);box-shadow:0 3px 10px rgba(79,110,247,.1)}' +
             '.ldd-myvocab-filter span{min-width:22px;padding:2px 6px;border-radius:999px;background:var(--primary-light);color:var(--primary-dark);font-size:.66rem;font-weight:800;text-align:center}' +
             '.ldd-myvocab-filter-empty{margin:0 0 14px;padding:18px;border:1px dashed var(--border-strong);border-radius:12px;background:var(--surface-2);color:var(--text-muted);font-size:.8rem;text-align:center}' +
             '.myvocab-item.ldd-myvocab-filtered-out{display:none!important}' +
-            '@media(max-width:560px){.ldd-myvocab-filters{display:flex;flex-wrap:nowrap;gap:6px;margin:10px 0 12px;padding:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ldd-myvocab-filters::-webkit-scrollbar{display:none}.ldd-myvocab-filter{flex:0 0 auto;gap:6px;padding:6px 9px;font-size:.7rem;white-space:nowrap}}';
+            '@media(max-width:560px){.ldd-myvocab-filters{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 12px;padding:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ldd-myvocab-filters::-webkit-scrollbar{display:none}.ldd-myvocab-filter{flex:0 0 auto;gap:6px;padding:6px 9px;font-size:.7rem;white-space:nowrap}}';
         document.head.appendChild(style);
     }
 
