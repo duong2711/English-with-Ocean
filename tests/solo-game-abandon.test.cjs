@@ -51,7 +51,7 @@ test('the abandoned sessions also clear stale race presence and use refreshed sc
   assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261219-solo-abandon1'));
   assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1'));
   assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261220-inner-shell1'));
-  assert.ok(index.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate-fit4-exit1-optional1-dropdown1&solo-abandon=20261219-v2'));
+  assert.ok(index.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate-fit4-exit1-optional1-dropdown1-cards1&solo-abandon=20261219-v2'));
 });
 
 test('mobile parent tab menu stays open when opening it scrolls the tab bar', () => {
@@ -97,4 +97,13 @@ test('sticky panel headers bleed to the card edges and corners', () => {
   assert.ok(css.includes('--ldd-card-pad: clamp(15px, 2vw, 22px);'));
   assert.ok(/margin: calc\(-1 \* var\(--ldd-card-pad\)\) calc\(-1 \* var\(--ldd-card-pad\)\) 16px;/.test(css));
   assert.ok(/border-radius: calc\(var\(--ldd-card-radius\) - 1px\) calc\(var\(--ldd-card-radius\) - 1px\) 0 0;/.test(css));
+});
+
+test('my-vocabulary cards have a compact mobile layout with collapsible usage/context', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.css'), 'utf8');
+  const main = fs.readFileSync(path.resolve(__dirname, '../scriptphonetics.js'), 'utf8');
+  assert.ok(main.includes('class="myvocab-more-btn" aria-expanded="false">Chi tiết ▾</button>'));
+  assert.ok(main.includes("e.target.closest('.myvocab-more-btn')"));
+  assert.ok(/\.myvocab-item:not\(\.is-open\) \.myvocab-usage,[\s\S]*\.ldd-vocab-sense-usage,[\s\S]*\{ display: none; \}/.test(css));
+  assert.ok(/\.myvocab-more-btn \{ display: none; \}/.test(css), 'toggle only appears on mobile');
 });

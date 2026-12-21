@@ -376,7 +376,7 @@
             '.ldd-myvocab-filter span{min-width:22px;padding:2px 6px;border-radius:999px;background:var(--primary-light);color:var(--primary-dark);font-size:.66rem;font-weight:800;text-align:center}' +
             '.ldd-myvocab-filter-empty{margin:0 0 14px;padding:18px;border:1px dashed var(--border-strong);border-radius:12px;background:var(--surface-2);color:var(--text-muted);font-size:.8rem;text-align:center}' +
             '.myvocab-item.ldd-myvocab-filtered-out{display:none!important}' +
-            '@media(max-width:560px){.ldd-myvocab-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ldd-myvocab-filter{justify-content:space-between;width:100%;padding:8px 10px;font-size:.72rem}}';
+            '@media(max-width:560px){.ldd-myvocab-filters{display:flex;flex-wrap:nowrap;gap:6px;margin:10px 0 12px;padding:6px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}.ldd-myvocab-filters::-webkit-scrollbar{display:none}.ldd-myvocab-filter{flex:0 0 auto;gap:6px;padding:6px 9px;font-size:.7rem;white-space:nowrap}}';
         document.head.appendChild(style);
     }
 

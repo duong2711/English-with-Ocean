@@ -8254,6 +8254,7 @@ function toggleCompletion(symbolElement) {
                                 ${learned ? '<span class="myvocab-learned-badge">✓ Đã học</span>' : ''}
                                 ${pronBadge}
                                 ${v.word_type ? `<span class="myvocab-tag">${escapeHtmlNews(v.word_type)}</span>` : ''}
+                                ${(v.usage_note || v.source_title || (Array.isArray(v.senses) && v.senses.length)) ? '<button type="button" class="myvocab-more-btn" aria-expanded="false">Chi tiết ▾</button>' : ''}
                                 <button type="button" class="myvocab-delete-btn" data-vocab-id="${escapeHtmlNews(v.id)}" title="Xóa từ này">🗑️</button>
                             </div>
                             <div class="myvocab-meaning">${escapeHtmlNews(v.meaning || '')}</div>
@@ -9081,6 +9082,17 @@ function toggleCompletion(symbolElement) {
             });
 
             myVocabListEl.addEventListener('click', async (e) => {
+                // Mobile: ẩn/hiện "ngữ cảnh / cách dùng" và nguồn bài của từng thẻ (không mở popup luyện đọc).
+                const moreBtn = e.target.closest('.myvocab-more-btn');
+                if (moreBtn) {
+                    const card = moreBtn.closest('.myvocab-item');
+                    if (card) {
+                        const open = card.classList.toggle('is-open');
+                        moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                        moreBtn.textContent = open ? 'Ẩn chi tiết ▴' : 'Chi tiết ▾';
+                    }
+                    return;
+                }
                 const delBtn = e.target.closest('.myvocab-delete-btn');
                 if (delBtn) {
                     const idAttr = delBtn.dataset.vocabId;
