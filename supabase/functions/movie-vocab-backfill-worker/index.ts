@@ -363,7 +363,7 @@ async function processBatch() {
       }
       continue;
     }
-    completed += Number(saved?.updated_rows || 0) >= 0 ? 1 : 0;
+    completed += 1;
   }
 
   return {
