@@ -26,7 +26,7 @@ test('movie cloze vocabulary is stored and queued for AI enrichment on the serve
   assert.ok((answer.match(/v_saved := public\.upsert_user_vocabulary_sense\(/g) || []).length >= 2,
     'both hints and correct answers are saved through the vocabulary upsert');
 
-  assert.match(migration, /create or replace function public\.ldd_movie_vocab_enqueue_context/);
+  assert.match(migrationLower, /create or replace function public\.ldd_movie_vocab_enqueue_context/);
   assert.match(migrationLower, /ldd_vocab_merge_movie_sense/);
 });
 
