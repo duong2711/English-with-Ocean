@@ -7646,7 +7646,7 @@ function toggleCompletion(symbolElement) {
                 wordLookupReportButton.hidden = true;
                 wordLookupPronounceStatus.textContent = '⏭️ Đã báo cáo. Từ này được miễn chấm trên toàn hệ thống.';
                 wordLookupPronounceStatus.className = 'word-lookup-pronounce-status word-lookup-pronounce-correct';
-                closeWordLookupPopup(true);
+                closeWordLookupPopup();
             } catch (err) {
                 wordLookupReportButton.disabled = false;
                 wordLookupPronounceStatus.textContent = '⚠️ Chưa gửi được báo cáo: ' + (err.message || 'Lỗi kết nối.');
@@ -7664,9 +7664,8 @@ function toggleCompletion(symbolElement) {
         // Chỉ xác định bối cảnh nào có thể yêu cầu đọc: điểm đã có hay chưa
         // được kiểm tra riêng bằng recordedPronunciationForWord().
         function wordLookupIsGatedContext(wordEl, norm) {
-            // Tra từ ngay trong bài kiểm tra là thao tác được phép: không bắt dùng micro.
-            if (wordEl && wordEl.closest && wordEl.closest('.ldd-exam-lookup-word')) return false;
-            return true;
+            // Đọc từ chỉ là luyện tập tự nguyện: không bao giờ khóa việc đóng hộp thoại.
+            return false;
         }
 
         function wordLookupUpdatePronounceUI() {
@@ -7674,7 +7673,7 @@ function toggleCompletion(symbolElement) {
             if (!wordLookupPronounceRequired) {
                 // Từ đã có điểm đọc: micro vẫn dùng được để luyện tự nguyện,
                 // nhưng KHÔNG được khóa đóng popup hoặc buộc đọc lại.
-                wordLookupPronounceRow.style.display = wordLookupPreviousScore === null ? 'none' : 'flex';
+                wordLookupPronounceRow.style.display = 'flex';
                 wordLookupMicBtn.style.display = wordLookupMicBlocked ? 'none' : '';
                 wordLookupMicBtn.disabled = wordLookupPronounceDone;
                 wordLookupMicBtn.classList.toggle('kf-mic-done', wordLookupPronounceDone);
@@ -7683,6 +7682,11 @@ function toggleCompletion(symbolElement) {
                     wordLookupPronounceStatus.textContent = '📝 ' + label + ': '
                         + Math.round(wordLookupPreviousScore) + '% — không bắt buộc đọc lại.'
                         + (wordLookupMicBlocked ? ' Micro hiện không khả dụng.' : '');
+                    wordLookupPronounceStatus.className = 'word-lookup-pronounce-status';
+                } else if (!wordLookupPronounceDone) {
+                    wordLookupPronounceStatus.textContent = wordLookupMicBlocked
+                        ? 'ℹ️ Micro hiện không khả dụng — bạn vẫn có thể đóng hộp thoại.'
+                        : '🎤 Đọc thử là tuỳ chọn — bạn có thể đóng hộp thoại bất cứ lúc nào.';
                     wordLookupPronounceStatus.className = 'word-lookup-pronounce-status';
                 }
                 return;
@@ -7776,36 +7780,14 @@ function toggleCompletion(symbolElement) {
         }
 
         // force=true dùng nội bộ (vd: học viên bấm "Tra lại") để đóng không cần điều kiện gì.
-        function closeWordLookupPopup(force) {
-            // Không cho đóng trong lúc lịch sử phát âm vẫn đang được kiểm tra.
-            // Sau khi có kết quả, từ chưa có điểm phải được đọc ít nhất một lần;
-            // không dùng trạng thái hỗ trợ MediaRecorder để vô tình bỏ qua bước này.
-            if (!force && (wordLookupGatePending ||
-                (wordLookupPronounceRequired && !wordLookupPronounceDone && !wordLookupMicBlocked))) {
-                if (wordLookupPronounceStatus) {
-                    if (wordLookupGatePending) {
-                        if (wordLookupPronounceRow) wordLookupPronounceRow.style.display = 'flex';
-                        if (wordLookupMicBtn) wordLookupMicBtn.style.display = 'none';
-                        wordLookupPronounceStatus.textContent = '⏳ Đang kiểm tra lịch sử phát âm. Vui lòng chờ...';
-                        wordLookupPronounceStatus.className = 'word-lookup-pronounce-status';
-                    } else {
-                        wordLookupPronounceStatus.textContent = '🎤 Hãy đọc to từ "' + wordLookupPronounceWord + '" để đóng hộp thoại này.';
-                        wordLookupPronounceStatus.className = 'word-lookup-pronounce-status word-lookup-pronounce-wrong';
-                    }
-                }
-                if (window.vocabTap && window.vocabTap.toast) {
-                    window.vocabTap.toast(wordLookupGatePending
-                        ? '⏳ Đang kiểm tra lịch sử phát âm...'
-                        : '🎤 Đọc từ để đóng hộp thoại tra từ nhé!', 'info');
-                }
-                return;
-            }
+        function closeWordLookupPopup() {
+            // Không còn khóa đóng: đọc/chấm phát âm chỉ là tùy chọn.
             if (wordLookupPopup) wordLookupPopup.style.display = 'none';
         }
-        if (wordLookupCloseBtn) wordLookupCloseBtn.addEventListener('click', () => closeWordLookupPopup(false));
+        if (wordLookupCloseBtn) wordLookupCloseBtn.addEventListener('click', () => closeWordLookupPopup());
         if (wordLookupPopup) {
             wordLookupPopup.addEventListener('click', (e) => {
-                if (e.target === wordLookupPopup) closeWordLookupPopup(false);
+                if (e.target === wordLookupPopup) closeWordLookupPopup();
             });
         }
 
@@ -7839,9 +7821,8 @@ function toggleCompletion(symbolElement) {
             wordLookupWordEl.textContent = rawWord;
             wordLookupPopup.style.display = 'flex';
             const lookupToken = ++wordLookupSeq;
-            // Khóa ngay từ lúc mở popup thường, không đợi tải xong lịch sử mới bật gate.
-            // Tra từ trong bài kiểm tra vẫn được miễn yêu cầu đọc.
-            wordLookupGatePending = !isExamLookup;
+            // Không khóa đóng hộp thoại: đọc từ chỉ là tùy chọn.
+            wordLookupGatePending = false;
             wordLookupPronounceRequired = false;
             wordLookupPronounceWord = rawWord;
             wordLookupPronounceDone = false;
@@ -7972,7 +7953,7 @@ function toggleCompletion(symbolElement) {
             wordLookupGatePending = false;
 
             const recorded = recordedPronunciationForWord(norm);
-            wordLookupPronounceRequired = recorded === null; // đã có điểm thì không bắt đọc lại
+            wordLookupPronounceRequired = false; // đọc chỉ là tùy chọn, luôn đóng được
             wordLookupPreviousScore = recorded ? recorded.score : null;
             wordLookupPronounceWord = rawWord;
             wordLookupPronounceDone = false;
@@ -8017,7 +7998,7 @@ function toggleCompletion(symbolElement) {
                 const isInvalidQuickLookup = sourceTitle === 'Tra cứu nhanh' && info &&
                     (info.found !== true || !String(info.meaning || '').trim());
                 if (isInvalidQuickLookup) {
-                    closeWordLookupPopup(true);
+                    closeWordLookupPopup();
                     document.dispatchEvent(new CustomEvent('ldd:quick-lookup-invalid', {
                         detail: { query: rawWord }
                     }));

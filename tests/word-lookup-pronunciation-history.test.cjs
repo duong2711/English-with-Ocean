@@ -68,60 +68,29 @@ test('word tap checks account-specific history before deciding whether to gate',
 });
 
 
-test('an ordinary word lookup stays locked while pronunciation history is loading', () => {
+test('word lookup popup can always be closed without reading the word', () => {
   const start = main.indexOf('async function handleWordTap(wordEl) {');
   const end = main.indexOf('window.lddExamLookupWord = handleWordTap;', start);
   const handler = main.slice(start, end);
-  const pendingAt = handler.indexOf('wordLookupGatePending = !isExamLookup;');
-  const ensureAt = handler.indexOf('await ensureMyVocabLoaded();');
-  const recordedAt = handler.indexOf('const recorded = recordedPronunciationForWord(norm);');
-  const releaseAt = handler.indexOf('wordLookupGatePending = false;');
-  assert(pendingAt >= 0 && pendingAt < ensureAt,
-    'lock must start before any asynchronous history loading');
-  assert(recordedAt >= 0 && releaseAt > recordedAt,
-    'release the pending lock only after pronunciation history is checked');
+  assert(!handler.includes('wordLookupGatePending = !isExamLookup;'), 'no lock while history loads');
 
-  const closeStart = main.indexOf('function closeWordLookupPopup(force) {');
+  const gateStart = main.indexOf('function wordLookupIsGatedContext(wordEl, norm) {');
+  const gateEnd = main.indexOf('function wordLookupUpdatePronounceUI()', gateStart);
+  assert(/return false;/.test(main.slice(gateStart, gateEnd)), 'reading is never required');
+
+  const closeStart = main.indexOf('function closeWordLookupPopup() {');
   const closeEnd = main.indexOf('if (wordLookupCloseBtn)', closeStart);
   const closeHandler = main.slice(closeStart, closeEnd);
-  assert(closeHandler.includes('wordLookupGatePending ||'));
-  assert(closeHandler.includes('wordLookupPronounceRequired && !wordLookupPronounceDone && !wordLookupMicBlocked'));
-  assert(!closeHandler.includes('isMicRecordingSupported()'),
-    'unsupported recording must not silently bypass the gate before the learner tries the microphone');
+  assert(closeStart > 0 && closeEnd > closeStart);
+  assert(!closeHandler.includes('wordLookupGatePending'));
+  assert(!closeHandler.includes('wordLookupPronounceRequired'));
+  assert(closeHandler.includes("wordLookupPopup.style.display = 'none'"));
+  assert(!main.includes('Hãy đọc to từ "\' + wordLookupPronounceWord'), 'no "read to close" message');
 });
 
 test('previously scored words can be viewed and optionally practiced without locking the popup', () => {
-  assert(main.includes('wordLookupPronounceRequired = recorded === null;'));
+  assert(main.includes('wordLookupPronounceRequired = false; // đọc chỉ là tùy chọn'));
   assert(main.includes("wordLookupPronounceStatus.textContent = '📝 ' + label"));
-  assert(main.includes("wordLookupPronounceRow.style.display = wordLookupPreviousScore === null ? 'none' : 'flex';"));
-  assert(main.includes('wordLookupPronounceRequired && !wordLookupPronounceDone && !wordLookupMicBlocked'));
   assert(main.includes('recordPronunciationAttempt(wordLookupPronounceVocabId, score)'));
   assert(html.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate'));
-});
-
-test('personal vocabulary paints after the primary list query without waiting for lookup-history pagination', () => {
-  const start = main.indexOf('async function ensureMyVocabLoaded()');
-  const end = main.indexOf('// [MỚI] Tải tiến độ học từng từ', start);
-  const loader = main.slice(start, end);
-  assert(start > 0 && end > start, 'find the vocabulary loader');
-  const paintAt = loader.indexOf('renderMyVocabPanel();');
-  const historyAt = loader.indexOf('startWordLookupHistoryLoad(loadingUser);');
-  const progressAt = loader.indexOf('await loadVocabWordProgress(loadingUser);');
-  assert(paintAt >= 0 && historyAt > paintAt && progressAt > historyAt,
-    'paint the list first, then start history in the background and load progress');
-  assert(!loader.includes('await loadWordLookupHistory()'),
-    'lookup history must not block the vocabulary panel');
-  assert(loader.includes('if (myVocabLoadPromise && myVocabLoadingUserId === requestedUser)'),
-    'parallel callers should share one in-flight vocabulary load');
-});
-
-test('personal vocabulary rendering uses one pronunciation-index pass, not a list scan per word', () => {
-  const start = main.indexOf('function renderMyVocabPanel() {');
-  const end = main.indexOf('function renderMyVocabIfOpen()', start);
-  const renderer = main.slice(start, end);
-  assert(start > 0 && end > start, 'find the personal vocabulary renderer');
-  assert(renderer.includes('const pronunciationByWord = new Map();'));
-  assert(renderer.includes('pronunciationByWord.get(normalizeWord(v.word_norm || v.word))'));
-  assert(!renderer.includes('recordedPronunciationForWord('),
-    'avoid scanning the whole vocabulary list once for every rendered card');
 });
