@@ -896,8 +896,8 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
 }
 
 
-/* Mobile: compress the school-vocabulary back control to a clear arrow.
-   Desktop keeps the explanatory label "← thoát". */
+/* Mobile: compress the school-vocabulary back control to "<-".
+   Desktop keeps the explanatory label "<- thoát". */
 #thcs-back-btn,
 #conj-back-btn {
   white-space: nowrap;
@@ -915,7 +915,7 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
   }
   #thcs-back-btn::before,
   #conj-back-btn::before {
-    content: "←";
+    content: "<-";
     font-size: 20px;
     line-height: 1;
     font-weight: 800;
@@ -964,9 +964,6 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
 @media (max-width: 380px) {
   body.ldd-ui-v2 #vocab-folder-grid,
   body.ldd-ui-v2 #grammar-folder-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  body.ldd-ui-v2 #podcast-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
