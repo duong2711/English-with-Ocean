@@ -29,8 +29,8 @@ test('every vocabulary folder back button has the desktop exit label', () => {
     assert.match(html, button, id + ' must not retain the old folder-list label');
   }
 
-  assert.match(vocabJs, /const originalConjBackText = '<- thoát';);
-  assert.match(vocabJs, /if \(conjBack\) conjBack\.textContent = '<- thoát';);
+  assert.ok(vocabJs.includes("const originalConjBackText = '<- thoát';"));
+  assert.ok(vocabJs.includes("if (conjBack) conjBack.textContent = '<- thoát';"));
 });
 
 test('all vocabulary folder back buttons show only an arrow on mobile', () => {
