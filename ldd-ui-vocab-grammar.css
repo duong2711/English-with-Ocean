@@ -425,9 +425,10 @@ body.ldd-ui-v2 #grammar-panels .grammar-panel-header {
     margin-bottom: 16px;
 }
 
-/* Remove the trailing orange-highlighted gap below the personal vocabulary header. */
+/* Remove the DevTools-orange margin strip around the personal vocabulary header. */
 body.ldd-ui-v2 #myvocab-panel > .grammar-panel-header {
-    margin-bottom: 0 !important;
+    margin: 0 !important;
+    margin-block: 0 !important;
 }
 body.ldd-ui-v2 #grammar-panels .grammar-content-card,
 body.ldd-ui-v2 #grammar-panels [class*="grammar-"][class*="card"] {
