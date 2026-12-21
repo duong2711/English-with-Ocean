@@ -896,7 +896,7 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
 }
 
 
-/* Back controls: desktop uses "<- thoát"; mobile uses the shorter "<- hết". */
+/* Back controls: desktop shows "<- thoát"; mobile shows only "<-". */
 #thcs-back-btn,
 #conj-back-btn {
   white-space: nowrap;
