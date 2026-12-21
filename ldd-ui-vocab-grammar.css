@@ -226,6 +226,12 @@ body.ldd-ui-v2 #kid-panel {
 #inside > #tab-tu-vung > #vocab-folder-grid {
     margin-block-end: 0 !important;
 }
+
+/* The school vocabulary / Collocation view uses #thcs-panel and inherits
+   the shared section-card bottom margin. Remove only that trailing orange gap. */
+#inside > #tab-tu-vung > #thcs-panel {
+    margin-block-end: 0 !important;
+}
 body.ldd-ui-v2 .myvocab-item {
     border-radius: 12px;
     box-shadow: var(--shadow-xs);
