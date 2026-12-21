@@ -20509,9 +20509,63 @@ function toggleCompletion(symbolElement) {
     })();
     // ===== KẾT THÚC TAB "HƯỚNG DẪN" =====
 
+    // Keep each roadmap pager only as tall as the currently selected page.
+    // Re-measure when the selected page changes, its content expands, or the viewport changes.
+    function bindRoadmapPagerAutoHeight(pagerEl, track) {
+        if (!pagerEl || !track) return function () {};
+
+        const pages = Array.from(track.children).filter(function (page) {
+            return page.classList && page.classList.contains('roadmap-page');
+        });
+        if (!pages.length) return function () {};
+
+        let activeIndex = 0;
+        let resizeObserver = null;
+        let measureFrame = 0;
+
+        // Clear any stale inline dimension; the initial size is content-driven.
+        pagerEl.style.height = 'auto';
+        pagerEl.style.minHeight = '0';
+
+        function measureActivePage() {
+            if (measureFrame) cancelAnimationFrame(measureFrame);
+            measureFrame = requestAnimationFrame(function () {
+                measureFrame = 0;
+                const page = pages[activeIndex];
+                if (!page || !page.isConnected) return;
+
+                const height = Math.ceil(Math.max(
+                    page.getBoundingClientRect().height,
+                    page.scrollHeight
+                ));
+                if (height > 0 && pagerEl.style.height !== height + 'px') {
+                    pagerEl.style.height = height + 'px';
+                }
+            });
+        }
+
+        if (typeof ResizeObserver === 'function') {
+            resizeObserver = new ResizeObserver(measureActivePage);
+        }
+
+        function syncPagerHeight(index) {
+            activeIndex = Math.max(0, Math.min(Number(index) || 0, pages.length - 1));
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+                resizeObserver.observe(pages[activeIndex]);
+            }
+            measureActivePage();
+        }
+
+        window.addEventListener('resize', measureActivePage, { passive: true });
+        syncPagerHeight(0);
+        return syncPagerHeight;
+    }
+
     // ===== TAB "MẤT GỐC" — chuyển đổi Lộ trình phiên âm ⇄ Lộ trình ngữ pháp =====
     (function() {
         const track = document.getElementById('roadmap-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('roadmap-pager'), track);
         if (!track) return; // Tab chưa render hoặc không tồn tại trên trang này
 
         const prevBtn = document.getElementById('roadmap-prev-btn');
@@ -20524,6 +20578,7 @@ function toggleCompletion(symbolElement) {
         function renderRoadmapPage(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset.roadmapPage) === currentPage);
@@ -20601,6 +20656,7 @@ function toggleCompletion(symbolElement) {
     // ===== TAB "ĐI LÀM" — chuyển đổi Lộ trình chung ⇄ 4 lộ trình kỹ năng riêng =====
     (function() {
         const track = document.getElementById('worklife-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('worklife-pager'), track);
         if (!track) return; // Tab chưa render hoặc không tồn tại trên trang này
 
         const prevBtn = document.getElementById('worklife-prev-btn');
@@ -20613,6 +20669,7 @@ function toggleCompletion(symbolElement) {
         function renderWorklifePage(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset.worklifePage) === currentPage);
@@ -20663,6 +20720,7 @@ function toggleCompletion(symbolElement) {
     // ===== TAB "IELTS" — chuyển đổi 4 chặng lộ trình =====
     (function() {
         const track = document.getElementById('ielts-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('ielts-pager'), track);
         if (!track) return; // Tab chưa render hoặc không tồn tại trên trang này
 
         const prevBtn = document.getElementById('ielts-prev-btn');
@@ -20675,6 +20733,7 @@ function toggleCompletion(symbolElement) {
         function renderIeltsPage(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset.ieltsPage) === currentPage);
@@ -20750,6 +20809,7 @@ function toggleCompletion(symbolElement) {
     // ===== KHỐI LỚP 6 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng ⇄ Lịch 35 tuần =====
     (function() {
         const track = document.getElementById('g6-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g6-pager'), track);
         if (!track) return;
 
         const prevBtn = document.getElementById('g6-prev-btn');
@@ -20762,6 +20822,7 @@ function toggleCompletion(symbolElement) {
         function renderG6Page(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset.g6Page) === currentPage);
@@ -20812,6 +20873,7 @@ function toggleCompletion(symbolElement) {
     // ===== KHỐI LỚP 8 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng =====
     (function() {
         const track = document.getElementById('g8-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g8-pager'), track);
         if (!track) return;
 
         const prevBtn = document.getElementById('g8-prev-btn');
@@ -20824,6 +20886,7 @@ function toggleCompletion(symbolElement) {
         function renderG8Page(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset.g8Page) === currentPage);
@@ -20874,6 +20937,7 @@ function toggleCompletion(symbolElement) {
     // ===== KHỐI LỚP 7 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng ⇄ Lịch 35 tuần =====
     (function() {
         const track = document.getElementById('g7-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g7-pager'), track);
         if (!track) return;
 
         const prevBtn = document.getElementById('g7-prev-btn');
@@ -20886,6 +20950,7 @@ function toggleCompletion(symbolElement) {
         function renderG7Page(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset.g7Page) === currentPage);
@@ -20936,6 +21001,7 @@ function toggleCompletion(symbolElement) {
     // ===== KHỐI LỚP 9 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng ⇄ Lịch 35 tuần =====
     (function() {
         const track = document.getElementById('g9-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g9-pager'), track);
         if (!track) return;
 
         const prevBtn = document.getElementById('g9-prev-btn');
@@ -20948,6 +21014,7 @@ function toggleCompletion(symbolElement) {
         function renderG9Page(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset.g9Page) === currentPage);
@@ -21023,6 +21090,7 @@ function toggleCompletion(symbolElement) {
     // Dùng chung 1 hàm khởi tạo cho cả 3 khối lớp (g10 / g11 / g12) vì cấu trúc trang giống hệt nhau.
     function initThptGradePager(prefix) {
         const track = document.getElementById(prefix + '-track');
+        const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById(prefix + '-pager'), track);
         if (!track) return;
 
         const prevBtn = document.getElementById(prefix + '-prev-btn');
@@ -21035,6 +21103,7 @@ function toggleCompletion(symbolElement) {
         function renderPage(index) {
             currentPage = Math.max(0, Math.min(index, pageCount - 1));
             track.style.transform = `translateX(-${currentPage * 100}%)`;
+            syncPagerHeight(currentPage);
 
             tabs.forEach(tab => {
                 tab.classList.toggle('active', Number(tab.dataset[prefix + 'Page']) === currentPage);
