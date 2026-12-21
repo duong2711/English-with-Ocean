@@ -271,7 +271,7 @@
     let lastVocabularyAuthHeaders = null;
     let pendingVocabularyRefreshTimer = null;
     let pendingVocabularyRefreshRunning = false;
-    const PENDING_VOCAB_REFRESH_MS = 20000;
+    const PENDING_VOCAB_REFRESH_MS = 60000;
 
     function getPendingVocabularyIds() {
         const ids = [];
@@ -293,7 +293,7 @@
     }
 
     async function refreshPendingVocabularyRows() {
-        if (pendingVocabularyRefreshRunning) return;
+        if (pendingVocabularyRefreshRunning || document.hidden) return;
         const ids = getPendingVocabularyIds();
         if (!ids.length || !lastVocabularyAuthHeaders) return;
 
@@ -301,8 +301,8 @@
         try {
             // Poll only rows currently hidden from the vocabulary list. The browser
             // uses the learner's existing session; no service key is exposed.
-            for (let offset = 0; offset < ids.length; offset += 40) {
-                const chunk = ids.slice(offset, offset + 40);
+            for (let offset = 0; offset < ids.length; offset += 200) {
+                const chunk = ids.slice(offset, offset + 200);
                 const filter = encodeURIComponent('in.(' + chunk.join(',') + ')');
                 const url = REST_PREFIX + 'user_vocabulary?id=' + filter + '&select=*';
                 const response = await previousFetch(url, {
@@ -424,6 +424,10 @@
         window.vocabTap.__lddSensePatched = true;
     }
 
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) schedulePendingVocabularyRefresh();
+    });
+
     installStyle();
     patchVocabTapList();
 
@@ -441,7 +445,7 @@
     });
 
     window.LDDVocabDedup = {
-        version: '1.2',
+        version: '1.3',
         normalizeWord: normalizeWord,
         getCachedRow: function (id) { return rowsById.get(String(id)) || null; },
         getCachedByWord: function (word) { return rowsByNorm.get(normalizeWord(word)) || null; },
