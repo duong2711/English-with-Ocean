@@ -13,20 +13,21 @@ const migration = read('supabase/manual/20261222_movie_vocab_auto_enqueue.sql');
 test('movie cloze vocabulary is stored and queued for AI enrichment on the server', () => {
   assert.doesNotMatch(film, /queueFilmVocabularyEnrichment|filmVocabEnrichmentJobs/);
 
-  const upsertStart = migration.indexOf('create or replace function public.upsert_user_vocabulary_sense');
-  const upsertEnd = migration.indexOf('create or replace function public.ldd_movie_vocab_complete_job', upsertStart);
+  const migrationLower = migration.toLowerCase();
+  const upsertStart = migrationLower.indexOf('create or replace function public.upsert_user_vocabulary_sense');
+  const upsertEnd = migrationLower.indexOf('create or replace function public.ldd_movie_vocab_complete_job', upsertStart);
   assert.ok(upsertStart >= 0 && upsertEnd > upsertStart, 'vocabulary upsert RPC is included');
-  const upsert = migration.slice(upsertStart, upsertEnd);
+  const upsert = migrationLower.slice(upsertStart, upsertEnd);
   assert.match(upsert, /perform public\.ldd_movie_vocab_enqueue_context\(v_id, trim\(p_word\), p_example_en, p_source_title\)/);
 
-  const answerStart = migration.indexOf('create or replace function public.movie_cloze_answer');
+  const answerStart = migrationLower.indexOf('create or replace function public.movie_cloze_answer');
   assert.ok(answerStart >= 0, 'movie cloze answer RPC is included');
-  const answer = migration.slice(answerStart);
+  const answer = migrationLower.slice(answerStart);
   assert.ok((answer.match(/v_saved := public\.upsert_user_vocabulary_sense\(/g) || []).length >= 2,
     'both hints and correct answers are saved through the vocabulary upsert');
 
   assert.match(migration, /create or replace function public\.ldd_movie_vocab_enqueue_context/);
-  assert.match(migration, /ldd_vocab_merge_movie_sense/);
+  assert.match(migrationLower, /ldd_vocab_merge_movie_sense/);
 });
 
 test('film words stay hidden from the vocabulary bank until every AI field is ready', () => {
