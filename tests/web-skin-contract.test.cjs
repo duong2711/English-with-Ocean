@@ -12,6 +12,7 @@ const exam = fs.readFileSync(path.join(root, 'ldd-grade7-book-tests.css'), 'utf8
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const contrastFixes = fs.readFileSync(path.join(root, 'ldd-contrast-fixes.css'), 'utf8');
 const adminEquipMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261215100000_shop_admin_equip_all_catalog_items.sql'), 'utf8');
 
 const skinKeys = [
@@ -27,6 +28,20 @@ test('every Web Skin defines a contrast-safe accent foreground', () => {
     assert.ok(skins.includes('body[data-ldd-web-skin="' + skin + '"]'));
   }
   assert.ok((skins.match(/--ldd-color-on-accent:/g) || []).length >= 5);
+});
+
+test('flashcard and dictionary microphone buttons keep readable contrast across every theme', () => {
+  assert.match(contrastFixes, /body \.kf-mic-btn:not\(:disabled\):not\(#_\)\s*\{[^}]*background: var\(--primary-dark, #3a56d4\) !important;/);
+  assert.match(contrastFixes, /color: var\(--ldd-color-on-accent, #fff\) !important;/);
+  assert.match(contrastFixes, /#word-lookup-popup \.kf-mic-btn:not\(:disabled\):not\(#_\) :is\(\.kf-mic-icon, \.kf-mic-label\)/);
+  assert.match(contrastFixes, /\.kf-mic-btn\.kf-mic-done:not\(#_\)[\s\S]*?background: #0d684b !important;[\s\S]*?color: #fff !important;/);
+  assert.match(contrastFixes, /\.kf-mic-btn\.kf-mic-listening:not\(#_\)[\s\S]*?background: #a51d32 !important;[\s\S]*?color: #fff !important;/);
+
+  for (const skin of skinKeys) {
+    const ink = skinTokens(skin).onAccent;
+    assert.ok(ink, 'A semantic on-accent foreground exists for ' + skin);
+  }
+  assert.ok(index.includes('ldd-contrast-fixes.css?v=20261219-account-contrast1&footer-copy-align-left=20261222-v1&mic-button-contrast=20261222-v1'));
 });
 
 test('legacy component color variables are bridged to semantic theme tokens', () => {
