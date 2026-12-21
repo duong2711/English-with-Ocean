@@ -101,7 +101,7 @@ test('Renaming the profile mirrors the name to diligence_scores and refreshes bo
   assert.match(profile, /stopDiligenceLeaderboardRealtime\(\)/);
   assert.match(profile, /sb\s*\.channel\('ldd-diligence-leaderboard-' \+ currentUserId\)/);
   assert.match(profile, /\.on\('postgres_changes', \{[\s\S]*?table: 'diligence_scores'/);
-  assert.match(html, /scriptphonetics\.js\?v=20261216-cross-browser-account-menu2/);
+  assert.match(html, /scriptphonetics\.js\?v=20261221-word-lookup-close-gate/);
   const avatarSyncStart = profile.indexOf(".update({ avatar_url: publicUrl })");
   const avatarSyncEnd = profile.indexOf("applyAccountIdentityToUI()", avatarSyncStart);
   assert.ok(avatarSyncStart >= 0 && avatarSyncEnd > avatarSyncStart);
