@@ -363,7 +363,7 @@ test('diligence points shop provides live category-aware search', () => {
   assert.ok(shopCss.includes('border:1px solid var(--border-strong,var(--border))!important;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {' + String.fromCharCode(10) + '  position:absolute;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {' + String.fromCharCode(10) + '  position:absolute;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
   assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
 });
 
@@ -388,7 +388,7 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1'));
+  assert.ok(index.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
   assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v='));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
