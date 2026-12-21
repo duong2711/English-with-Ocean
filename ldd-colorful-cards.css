@@ -425,3 +425,12 @@
     font-size:.7rem!important;
   }
 }
+
+
+/* On narrow phones, keep the school-vocabulary topic tiles in one readable column.
+   This selector is more specific than the base vocabulary rule and is loaded later. */
+@media (max-width: 480px) {
+  #thcs-panel .school-vocab-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
