@@ -64,6 +64,13 @@ test('Hero description paragraphs are hidden on mobile across learning sections'
   );
 });
 
+test('Grammar hero description is hidden on mobile', () => {
+  assert.match(
+    vocabCss,
+    /@media \\(max-width: 767px\\)[\\s\\S]*?html body\\.ldd-ui-v2 #inside \\.grammar-header\\.ldd-grammar-hero p\\s*\\{\\s*display: none !important;/
+  );
+});
+
 test('Roadmap hero description is hidden on mobile with a direct, high-specificity rule', () => {
   assert.match(
     roadmapCss,
