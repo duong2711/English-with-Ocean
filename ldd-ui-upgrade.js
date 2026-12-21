@@ -147,7 +147,7 @@
         // Load first. Dynamic scripts are async by default, so ensureScript sets async=false
         // to preserve insertion order and let all helper modules benefit from the guard.
         ensureScript('ldd-egress-guard-script', 'ldd-egress-guard.js?v=20261213-daytick-events1');
-        ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=1-dk1');
+        ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-sense-pending2');
         ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
         ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1');
         ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1');
@@ -166,7 +166,7 @@
         ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3');
         ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
         ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261220-whisper-boundary-guard1');
-        ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261222-film-cloze-ai-vocab1');
+        ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261222-server-queued-ai2');
         ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');
         ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1');
         ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
