@@ -607,7 +607,14 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
 }
 
 /* --- Khung trượt (pager) chứa 2 trang lộ trình --- */
-.roadmap-pager { overflow: hidden; }
+.roadmap-pager {
+    overflow: hidden;
+    min-height: 0;
+    transition: height .28s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .roadmap-pager { transition: none; }
+}
 .roadmap-track {
     display: flex;
     align-items: flex-start;
