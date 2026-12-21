@@ -125,7 +125,7 @@
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1');
         }
         ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
-        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1&kid-panel-width=20261222&vocab-tab-padding=all-zero&vocab-folder-grid-margin=0&school-panel-bottom-margin=0&universal-outer-gutter-reset=1&vocab-tab-surface=transparent&mobile-hero-paragraphs-spans=hidden&mobile-grammar-hero-p=hidden');
+        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1&kid-panel-width=20261222&vocab-tab-padding=all-zero&vocab-folder-grid-margin=0&school-panel-bottom-margin=0&universal-outer-gutter-reset=1&vocab-tab-surface=transparent&mobile-hero-paragraphs-spans=hidden&mobile-grammar-hero-p=hidden&myvocab-header-orange-gap=0');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1');
