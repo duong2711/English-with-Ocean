@@ -124,7 +124,7 @@
             ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261215-shop-press-scale-off1');
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1');
         }
-        ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1');
+        ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden');
         ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1&kid-panel-width=20261222&vocab-tab-padding=all-zero&vocab-folder-grid-margin=0&school-panel-bottom-margin=0&universal-outer-gutter-reset=1&vocab-tab-surface=transparent&mobile-hero-paragraphs-spans=hidden');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
