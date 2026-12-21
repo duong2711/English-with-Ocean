@@ -393,7 +393,7 @@
         const title = header && header.querySelector('h3');
         const conjHeader = conjPanel && conjPanel.querySelector(':scope > .grammar-panel-header');
         const conjTitle = conjHeader && conjHeader.querySelector('h3');
-        const originalConjBackText = conjBack ? conjBack.textContent : '';
+        const originalConjBackText = '<- thoát';
         const originalConjTitleText = conjTitle ? conjTitle.textContent : '';
         const basePanelTitle = 'Tiểu học / THCS / THPT';
         let activeSchoolTileView = false;
