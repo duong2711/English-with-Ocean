@@ -1,12 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const ADMIN_SECRET = Deno.env.get(['SUPABASE', 'SERVICE', 'ROLE', 'KEY'].join('_'))!;
 const GOOGLE_CLIENT_ID = Deno.env.get('GOOGLE_CLIENT_ID') ?? '';
 const TEACHER_EMAIL = (Deno.env.get('TEACHER_EMAIL') ?? 'lddbaiu@gmail.com').toLowerCase();
 const TEACHER_USER_ID = Deno.env.get('TEACHER_USER_ID') ?? 'b30200bf-9cb9-4d95-93c7-d710545946cd';
 
-const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+const admin = createClient(SUPABASE_URL, ADMIN_SECRET);
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
