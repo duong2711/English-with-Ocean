@@ -1741,9 +1741,11 @@ body.ldd-blue-app-theme-active #ldd-home-preview-sidebar .ldd-preview-brand-copy
     gap: 6px !important;
   }
   body.ldd-blue-app-theme-active #site-header #header-tabs-nav {
-    max-width: min(45vw,300px) !important;
+    width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
     overflow-x: auto !important;
+    overflow-y: hidden !important;
   }
   body.ldd-blue-app-theme-active #site-header #account-area {
     margin-left: auto !important;
