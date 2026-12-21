@@ -76,3 +76,10 @@ test('each IPA tab panel contains only its own ipa-section', () => {
     assert.equal((block.match(/class="ipa-symbol"/g) || []).length, count);
   }
 });
+
+test('inactive IPA panels do not stretch the active panel height on mobile', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../stylephonetics.css'), 'utf8');
+  assert.ok(/\.ipa-tabs-container \{[^}]*align-items: flex-start/.test(css));
+  assert.ok(/\.ipa-tab-content:not\(\.active\) \{[^}]*height: 0/.test(css));
+  assert.ok(/\.ipa-tab-content:not\(\.active\) \{ height: auto;/.test(css), 'desktop keeps every panel visible');
+});

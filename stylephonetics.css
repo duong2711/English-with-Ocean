@@ -1699,6 +1699,7 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
 
 .ipa-tabs-container {
     display: flex;
+    align-items: flex-start; /* mỗi mục cao đúng bằng nội dung của nó, không bị kéo bằng mục dài nhất */
     width: 100%;
     overflow-x: hidden;
     scroll-behavior: smooth;
@@ -1707,6 +1708,14 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     min-width: 100%;
     flex-shrink: 0;
     padding: 10px;
+}
+/* Mục không active vẫn nằm ngang để cuộn trượt, nhưng không chiếm chiều cao:
+   khung chỉ cao vừa đủ chứa .ipa-section của mục đang xem. */
+.ipa-tab-content:not(.active) {
+    height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
 }
 /* Mỗi .ipa-tab-content chỉ chứa đúng .ipa-section của nó; nhãn mục (desktop) vẽ bằng ::before từ data-title. */
 .ipa-tab-content::before { display: none; }
@@ -2540,6 +2549,7 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     .tab-controls           { display: none; }
     .ipa-tabs-container     { display: block; overflow-x: visible; }
     .ipa-tab-content        { min-width: auto; flex-shrink: 1; }
+    .ipa-tab-content:not(.active) { height: auto; padding: 10px; overflow: visible; }
     .ipa-tab-content::before {
         content: attr(data-title);
         display: block;
