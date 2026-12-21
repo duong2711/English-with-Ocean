@@ -8,6 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const phoneticsJs = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'), 'utf8');
 const phoneticsCss = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.css'), 'utf8');
+const roadmapCss = fs.readFileSync(path.join(root, 'ldd-ui-roadmap-news.css'), 'utf8');
 const entertainmentJs = fs.readFileSync(path.join(root, 'ldd-entertainment.js'), 'utf8');
 const entertainmentCss = fs.readFileSync(path.join(root, 'ldd-entertainment.css'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
@@ -60,6 +61,13 @@ test('Hero description paragraphs are hidden on mobile across learning sections'
   assert.match(
     vocabCss,
     /@media \(max-width: 767px\)[\s\S]*?#inside :is\([\s\S]*?\.ldd-vocab-hero,[\s\S]*?\.ldd-entertainment-hero,[\s\S]*?\.ldd-roadmap-hero,[\s\S]*?\.ldd-phonetics-heading[\s\S]*?\) :is\(p, span\)\s*\{\s*display: none !important;/
+  );
+});
+
+test('Roadmap hero description is hidden on mobile with a direct, high-specificity rule', () => {
+  assert.match(
+    roadmapCss,
+    /@media \\(max-width: 767px\\)[\\s\\S]*?html body \\.ldd-roadmap-hero p\\s*\\{\\s*display: none !important;/
   );
 });
 
