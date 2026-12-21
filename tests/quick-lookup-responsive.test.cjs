@@ -19,6 +19,7 @@ const menuJs = fs.readFileSync(path.join(root, 'ldd-lucian-menu.js'), 'utf8');
 const accountNameFitJs = fs.readFileSync(path.join(root, 'ldd-account-name-fit.js'), 'utf8');
 const vocabJs = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.js'), 'utf8');
 const vocabCss = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
+const colorfulCardsCss = fs.readFileSync(path.join(root, 'ldd-colorful-cards.css'), 'utf8');
 
 test('Quick lookup inherits each equipped account frame border', () => {
   for (const frame of ['aurora', 'neon-wave', 'golden-laurel', 'rainbow-spark']) {
@@ -218,4 +219,6 @@ test('Vocabulary exit controls use the requested desktop label and mobile arrow'
   assert.match(vocabCss, /@media \(max-width: 767px\)[\s\S]*?#conj-back-btn::before[\s\S]*?content: "<-"/);
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-mobile-responsive-audit1'));
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1'));
+  assert.match(colorfulCardsCss, /@media \\(max-width: 480px\\)[\\s\\S]*?#thcs-panel \\.school-vocab-grid\\s*\\{[^}]*grid-template-columns:\\s*minmax\\(0, 1fr\\)\\s*!important/);
+  assert.ok(upgradeJs.includes('ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2'));
 });
