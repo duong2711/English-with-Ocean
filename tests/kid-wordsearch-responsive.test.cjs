@@ -79,5 +79,5 @@ test('Word-search layout stays within the vocabulary tab on desktop', () => {
   );
   const outerGutterReset = vocabCss.slice(vocabCss.indexOf('UNIVERSAL OUTER GUTTER RESET'));
   assert.ok(outerGutterReset.includes('body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is('));
-  assert.match(outerGutterReset, /margin-block-end:\\s*0 !important;/);
+  assert.ok(outerGutterReset.includes('margin-block-end: 0 !important;'));
 });
