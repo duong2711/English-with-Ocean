@@ -916,7 +916,7 @@ body #tab-ngu-phap .grammar-search-bar > #grammar-search-clear {
   }
   #thcs-back-btn::before,
   #conj-back-btn::before {
-    content: "<- hết";
+    content: "<-";
     font-size: 16px;
     line-height: 1;
     font-weight: 800;
