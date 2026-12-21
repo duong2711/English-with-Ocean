@@ -22,5 +22,5 @@ test('grammar search input stays constrained inside its bar at every viewport', 
 });
 
 test('grammar search CSS cache is refreshed through the UI loader', () => {
-  assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261220-vocab-hero-visibility1/);
+  assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261221-mobile-responsive-audit1/);
 });
