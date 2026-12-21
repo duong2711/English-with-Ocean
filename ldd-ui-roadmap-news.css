@@ -1258,3 +1258,11 @@ body.ldd-ui-v2 .ldd-roadmap-page :is(
         font-size: .74rem !important;
     }
 }
+
+/* The roadmap tab can be mounted outside #inside in some navigation states.
+   Hide its hero description directly at the roadmap stylesheet level. */
+@media (max-width: 767px) {
+    html body .ldd-roadmap-hero p {
+        display: none !important;
+    }
+}
