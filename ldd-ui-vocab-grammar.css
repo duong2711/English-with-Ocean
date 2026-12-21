@@ -1146,6 +1146,18 @@ html body.ldd-ui-v2 #inside > #tab-tu-vung.main-tab-content.ldd-section-surface:
     display: none !important;
 }
 
+/* Compact hero descriptions on phones; keep titles, kickers and badges visible. */
+@media (max-width: 767px) {
+    body.ldd-ui-v2 #inside :is(
+        .ldd-vocab-hero,
+        .ldd-entertainment-hero,
+        .ldd-roadmap-hero,
+        .ldd-phonetics-heading
+    ) p {
+        display: none !important;
+    }
+}
+
 /* =============================================================
    UNIVERSAL OUTER GUTTER RESET
    DevTools shows these external margins in orange. Keep internal
