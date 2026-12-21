@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const indexHtml = html;
 const css = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const vocabJs = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.js'), 'utf8');
@@ -48,5 +49,6 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
 });
 
 test('vocabulary back-button CSS cache is refreshed by the UI loader', () => {
+  assert.match(indexHtml, /ldd-ui-upgrade\.js\?v=20261221-vocab-back-labels1/);
   assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261221-vocab-back-labels1/);
 });
