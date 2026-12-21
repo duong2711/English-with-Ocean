@@ -917,6 +917,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         function getMenu(dd) { return dd._dropdownMenuEl || dd.querySelector('.header-tab-dropdown-menu'); }
 
+        let lastParentTriggerAt = 0;
         function closeAllDropdowns() {
             dropdowns.forEach(dd => {
                 dd.classList.remove('open');
@@ -951,6 +952,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isOpen = dd.classList.contains('open');
                 closeAllDropdowns();
                 if (!isOpen) {
+                    lastParentTriggerAt = Date.now();
                     dd.classList.add('open');
                     menu.classList.add('open');
                     positionMenu(dd);
@@ -966,7 +968,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Bấm ra ngoài / cuộn thanh tab / đổi kích thước màn hình -> đóng dropdown đang mở
         document.addEventListener('click', closeAllDropdowns);
         const headerTabsNav = document.getElementById('header-tabs-nav');
-        if (headerTabsNav) headerTabsNav.addEventListener('scroll', closeAllDropdowns);
+        // Bấm tab mẹ trên mobile làm thanh tab tự cuộn để hiện đủ tab đó; cú cuộn này KHÔNG
+        // được đóng menu vừa mở — chỉ canh lại vị trí. Người dùng tự cuộn thì vẫn đóng menu.
+        if (headerTabsNav) headerTabsNav.addEventListener('scroll', () => {
+            if (Date.now() - lastParentTriggerAt < 700) {
+                dropdowns.forEach(dd => { if (dd.classList.contains('open')) positionMenu(dd); });
+                return;
+            }
+            closeAllDropdowns();
+        });
         window.addEventListener('resize', closeAllDropdowns);
 
         // Tô sáng tab mẹ tương ứng khi 1 tab con của nó đang được chọn

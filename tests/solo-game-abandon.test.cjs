@@ -51,5 +51,12 @@ test('the abandoned sessions also clear stale race presence and use refreshed sc
   assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261219-solo-abandon1'));
   assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1'));
   assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261220-inner-shell1'));
-  assert.ok(index.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate-fit4-exit1-optional1&solo-abandon=20261219-v2'));
+  assert.ok(index.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate-fit4-exit1-optional1-dropdown1&solo-abandon=20261219-v2'));
+});
+
+test('mobile parent tab menu stays open when opening it scrolls the tab bar', () => {
+  const main = fs.readFileSync(path.resolve(__dirname, '../scriptphonetics.js'), 'utf8');
+  assert.ok(main.includes('lastParentTriggerAt = Date.now();'));
+  assert.ok(/headerTabsNav\.addEventListener\('scroll', \(\) => \{\s*if \(Date\.now\(\) - lastParentTriggerAt < 700\)/.test(main),
+    'a scroll caused by revealing the parent tab must reposition, not close, the dropdown');
 });
