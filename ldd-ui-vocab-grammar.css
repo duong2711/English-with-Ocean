@@ -207,10 +207,15 @@ body.ldd-ui-v2 #vocab-folder-grid .tab-badge-count-corner {
 /* My vocabulary / podcast / vocabulary subpanels */
 body.ldd-ui-v2 #myvocab-panel,
 body.ldd-ui-v2 #podcast-panel,
-body.ldd-ui-v2 #kid-panel,
 body.ldd-ui-v2 #thcs-panel,
 body.ldd-ui-v2 #conj-panel {
     width: min(100%, 1040px);
+    margin-inline: auto;
+}
+
+/* Match the vocabulary page width exactly: 1080px on desktop, fluid on smaller screens. */
+body.ldd-ui-v2 #kid-panel {
+    width: min(100%, 1080px);
     margin-inline: auto;
 }
 body.ldd-ui-v2 .myvocab-item {
