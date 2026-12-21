@@ -67,13 +67,36 @@ test('word tap checks account-specific history before deciding whether to gate',
   assert(handler.includes('wordLookupPronounceVocabId = recorded ? recorded.id'));
 });
 
+
+test('an ordinary word lookup stays locked while pronunciation history is loading', () => {
+  const start = main.indexOf('async function handleWordTap(wordEl) {');
+  const end = main.indexOf('window.lddExamLookupWord = handleWordTap;', start);
+  const handler = main.slice(start, end);
+  const pendingAt = handler.indexOf('wordLookupGatePending = !isExamLookup;');
+  const ensureAt = handler.indexOf('await ensureMyVocabLoaded();');
+  const recordedAt = handler.indexOf('const recorded = recordedPronunciationForWord(norm);');
+  const releaseAt = handler.indexOf('wordLookupGatePending = false;');
+  assert(pendingAt >= 0 && pendingAt < ensureAt,
+    'lock must start before any asynchronous history loading');
+  assert(recordedAt >= 0 && releaseAt > recordedAt,
+    'release the pending lock only after pronunciation history is checked');
+
+  const closeStart = main.indexOf('function closeWordLookupPopup(force) {');
+  const closeEnd = main.indexOf('if (wordLookupCloseBtn)', closeStart);
+  const closeHandler = main.slice(closeStart, closeEnd);
+  assert(closeHandler.includes('wordLookupGatePending ||'));
+  assert(closeHandler.includes('wordLookupPronounceRequired && !wordLookupPronounceDone && !wordLookupMicBlocked'));
+  assert(!closeHandler.includes('isMicRecordingSupported()'),
+    'unsupported recording must not silently bypass the gate before the learner tries the microphone');
+});
+
 test('previously scored words can be viewed and optionally practiced without locking the popup', () => {
   assert(main.includes('wordLookupPronounceRequired = recorded === null;'));
   assert(main.includes("wordLookupPronounceStatus.textContent = '📝 ' + label"));
   assert(main.includes("wordLookupPronounceRow.style.display = wordLookupPreviousScore === null ? 'none' : 'flex';"));
   assert(main.includes('if (!force && wordLookupPronounceRequired && !wordLookupPronounceDone'));
   assert(main.includes('recordPronunciationAttempt(wordLookupPronounceVocabId, score)'));
-  assert(html.includes('scriptphonetics.js?v=20261216-cross-browser-account-menu2'));
+  assert(html.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate'));
 });
 
 test('personal vocabulary paints after the primary list query without waiting for lookup-history pagination', () => {
