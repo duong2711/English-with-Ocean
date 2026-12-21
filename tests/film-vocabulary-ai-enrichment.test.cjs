@@ -36,7 +36,7 @@ test('film words stay hidden from the vocabulary bank until every AI field is re
   assert.ok(vocab.includes("card.classList.toggle('ldd-vocab-ai-pending', isPendingMovieRow(row))"));
   assert.ok(vocab.includes('.myvocab-item.ldd-vocab-ai-pending{display:none!important}'));
   assert.ok(vocab.includes('if (isPendingMovieRow(canonical)) return'));
-  assert.ok(vocab.includes('PENDING_VOCAB_REFRESH_MS = 20000'));
+  assert.ok(vocab.includes('PENDING_VOCAB_REFRESH_MS = 60000'));
   assert.ok(vocab.includes("const url = REST_PREFIX + 'user_vocabulary?id=' + filter + '&select=*'"));
   assert.ok(vocab.includes('schedulePendingVocabularyRefresh()'));
   assert.ok(vocab.includes('cacheRows(rows)'));
@@ -44,5 +44,5 @@ test('film words stay hidden from the vocabulary bank until every AI field is re
 });
 test('film and vocabulary assets are cache-busted through the UI loader', () => {
   assert.ok(boot.includes('ldd-film-cloze.js?v=20261222-server-queued-ai2'));
-  assert.ok(boot.includes('ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words1'));
+  assert.ok(boot.includes('ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2'));
 });
