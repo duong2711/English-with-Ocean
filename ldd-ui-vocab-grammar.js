@@ -288,6 +288,27 @@
         list.parentNode.insertBefore(toolbar, list);
         list.parentNode.insertBefore(empty, list);
 
+        // Keep the filter toolbar directly below the sticky grammar-panel-header.
+        // Measure the header dynamically because its height changes when the layout wraps.
+        const panelHeader = panel.querySelector('.grammar-panel-header');
+        function syncMyVocabFilterStickyOffset() {
+            if (!panelHeader) return;
+            const headerHeight = panelHeader.getBoundingClientRect().height;
+            if (!headerHeight) return; // The panel starts hidden; ResizeObserver updates it when opened.
+            const headerStyle = window.getComputedStyle(panelHeader);
+            const toolbarStyle = window.getComputedStyle(toolbar);
+            const headerGap = parseFloat(headerStyle.marginBottom) || 0;
+            const toolbarGap = parseFloat(toolbarStyle.marginTop) || 0;
+            const offset = Math.ceil(headerHeight + headerGap + toolbarGap);
+            toolbar.style.setProperty('--ldd-myvocab-sticky-offset', offset + 'px');
+        }
+        syncMyVocabFilterStickyOffset();
+        if (panelHeader && typeof ResizeObserver !== 'undefined') {
+            const headerResizeObserver = new ResizeObserver(syncMyVocabFilterStickyOffset);
+            headerResizeObserver.observe(panelHeader);
+        }
+        window.addEventListener('resize', syncMyVocabFilterStickyOffset, { passive: true });
+
         let activeFilter = 'all';
 
         function getItems() {
@@ -369,7 +390,7 @@
         const style = document.createElement('style');
         style.id = 'ldd-myvocab-filter-style';
         style.textContent =
-            '.ldd-myvocab-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
+            '.ldd-myvocab-filters{position:sticky;top:calc(var(--total-top,0px) + var(--ldd-myvocab-sticky-offset,80px));z-index:39;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
             '.ldd-myvocab-filter{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 11px;background:transparent;color:var(--text-muted);font:inherit;font-size:.75rem;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,color .15s,transform .15s}' +
             '.ldd-myvocab-filter:hover{background:var(--ldd-dk-surface,#fff);border-color:var(--border-strong);color:var(--text);transform:translateY(-1px)}' +
             '.ldd-myvocab-filter.is-active{background:var(--ldd-dk-surface,#fff);border-color:var(--primary);color:var(--primary-dark);box-shadow:0 3px 10px rgba(79,110,247,.1)}' +
