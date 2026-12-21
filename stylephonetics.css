@@ -1708,8 +1708,8 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     flex-shrink: 0;
     padding: 10px;
 }
-.ipa-tab-content h2,
-.ipa-tab-content h3 { display: none; }
+/* Mỗi .ipa-tab-content chỉ chứa đúng .ipa-section của nó; nhãn mục (desktop) vẽ bằng ::before từ data-title. */
+.ipa-tab-content::before { display: none; }
 
 .ipa-section {
     display: grid;
@@ -2540,8 +2540,8 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     .tab-controls           { display: none; }
     .ipa-tabs-container     { display: block; overflow-x: visible; }
     .ipa-tab-content        { min-width: auto; flex-shrink: 1; }
-    .ipa-tab-content h2,
-    .ipa-tab-content h3 {
+    .ipa-tab-content::before {
+        content: attr(data-title);
         display: block;
         text-align: left;
         margin: 10px 0 7px;

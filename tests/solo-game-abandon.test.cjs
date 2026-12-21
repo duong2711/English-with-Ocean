@@ -60,3 +60,19 @@ test('mobile parent tab menu stays open when opening it scrolls the tab bar', ()
   assert.ok(/headerTabsNav\.addEventListener\('scroll', \(\) => \{\s*if \(Date\.now\(\) - lastParentTriggerAt < 700\)/.test(main),
     'a scroll caused by revealing the parent tab must reposition, not close, the dropdown');
 });
+
+test('each IPA tab panel contains only its own ipa-section', () => {
+  const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+  for (const [id, count] of [['monophthongs', 12], ['diphthongs', 8], ['consonants', 24]]) {
+    const start = html.indexOf(`<div class="ipa-tab-content`);
+    assert.ok(start >= 0);
+    const at = html.indexOf(`id="${id}"`, start);
+    const open = html.lastIndexOf('<div', at);
+    const sectionAt = html.indexOf(`<div class="ipa-section" id="${id}-section"`, at);
+    assert.ok(/^<div class="ipa-tab-content[^"]*" id="[a-z]+" data-title="[^"]+">\s*$/.test(html.slice(open, sectionAt)),
+      `${id}: nothing but the section may precede it inside the panel`);
+    const next = html.indexOf('<div class="ipa-tab-content', sectionAt);
+    const block = html.slice(sectionAt, next > 0 ? next : sectionAt + 40000);
+    assert.equal((block.match(/class="ipa-symbol"/g) || []).length, count);
+  }
+});

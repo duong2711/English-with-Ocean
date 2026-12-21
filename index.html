@@ -26,7 +26,7 @@
          thư viện độc lập của Google, KHÔNG phải OAuth provider "Google" của Supabase (nút "Đăng
          nhập bằng Google" ở form đăng nhập vẫn hoạt động bình thường như cũ, không liên quan). -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <link rel="stylesheet" href="stylephonetics.css?v=20261220-kid-crossword-vertical-align2">
+    <link rel="stylesheet" href="stylephonetics.css?v=20261220-kid-crossword-vertical-align2-ipa-clean1">
     <link rel="stylesheet" href="ldd-ui-upgrade.css?v=20261201-mobile-account-menu-bounds1">
     <link rel="stylesheet" href="ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1">
     <link rel="stylesheet" href="ldd-exam-navigation.css?v=20261025-2-dk1">
@@ -338,9 +338,8 @@
 
         <div class="ipa-tabs-container">
 
-            <div class="ipa-tab-content active" id="monophthongs">
-                <h3>Monophthongs (Nguyên âm đơn)</h3>
-                <div class="ipa-section" id="monophthongs-section">
+            <div class="ipa-tab-content active" id="monophthongs" data-title="Monophthongs (Nguyên âm đơn)">
+                <div class="ipa-section" id="monophthongs-section" role="group" aria-label="Monophthongs (Nguyên âm đơn)">
 
                     <div class="ipa-symbol" data-symbol="i:" data-word="leave" data-audio="https://files.catbox.moe/b88x8g.mp3" data-guide="Âm /i:/ (i dài): Đọc kéo dài âm 'i', âm phát từ khoang miệng. Môi mở rộng hai bên như đang mỉm cười, lưỡi nâng cao lên." data-video-src="https://player.vimeo.com/video/799053416?h=4b62519b74">
                         <div class="completion-container">
@@ -428,9 +427,8 @@
                 </div>
             </div>
 
-            <div class="ipa-tab-content" id="diphthongs">
-                <h3>Diphthongs (Nguyên âm đôi)</h3>
-                <div class="ipa-section" id="diphthongs-section">
+            <div class="ipa-tab-content" id="diphthongs" data-title="Diphthongs (Nguyên âm đôi)">
+                <div class="ipa-section" id="diphthongs-section" role="group" aria-label="Diphthongs (Nguyên âm đôi)">
 
                     <div class="ipa-symbol" data-symbol="ɪə" data-word="year" data-audio="" data-guide="Âm /ɪə/: Chuyển từ âm /ɪ/ rồi dần sang âm /ə/. Môi mở rộng dần. Lưỡi đẩy dần ra về phía trước." data-video-src="https://player.vimeo.com/video/799034185?h=e31a8f3fbc">
                         <div class="completion-container">
@@ -490,9 +488,8 @@
                 </div>
             </div>
 
-            <div class="ipa-tab-content" id="consonants">
-                <h2>Consonants (Phụ âm)</h2>
-                <div class="ipa-section" id="consonants-section">
+            <div class="ipa-tab-content" id="consonants" data-title="Consonants (Phụ âm)">
+                <div class="ipa-section" id="consonants-section" role="group" aria-label="Consonants (Phụ âm)">
 
                     <div class="ipa-symbol" data-symbol="p" data-word="pen" data-audio="" data-guide="Âm /p/: Giống âm 'P' của tiếng Việt. Hai môi chặn luồng không khí rồi bật ra. Dây thanh quản không rung." data-video-src="https://player.vimeo.com/video/799048874?h=6d240d8ebe">
                         <div class="completion-container">
