@@ -48,7 +48,7 @@ test('neutral game-card layer does not alter the existing card geometry or grid 
 });
 
 test('the dynamic loader cache is refreshed for the neutral game-card styles', () => {
-  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261214-game-covers-fullbleed1'));
+  assert.ok(loader.includes('ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v='));
 });
 
@@ -89,5 +89,5 @@ test('homepage discovery game thumbnails crop embedded side whitespace without r
   assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game\s*\{[^}]*overflow:hidden!important/s);
   assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game img\s*\{[^}]*transform:scale\(1\.25\)!important/s);
   assert.match(css, /#tab-trang-chu \.ldd-home-discovery-thumb-game img\s*\{[^}]*object-fit:cover!important/s);
-  assert.match(loader, /ldd-colorful-cards\.css\?v=20261214-game-covers-fullbleed1/);
+  assert.match(loader, /ldd-colorful-cards\\.css\\?v=20261221-mobile-responsive-audit2/);
 });
