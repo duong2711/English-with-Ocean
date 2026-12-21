@@ -49,6 +49,6 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
 });
 
 test('vocabulary back-button CSS cache is refreshed by the UI loader', () => {
-  assert.match(indexHtml, /ldd-ui-upgrade\.js\?v=20261222-movie-vocab-fix3/);
+  assert.match(indexHtml, /ldd-ui-upgrade\.js\?v=20261222-movie-vocab-fix4/);
   assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261221-vocab-back-labels1/);
 });
