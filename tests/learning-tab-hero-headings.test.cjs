@@ -59,7 +59,7 @@ test('Vocabulary hero visibility follows the folder grid display state', () => {
 test('Hero description paragraphs are hidden on mobile across learning sections', () => {
   assert.match(
     vocabCss,
-    /@media \(max-width: 767px\)[\s\S]*?#inside :is\([\s\S]*?\.ldd-vocab-hero,[\s\S]*?\.ldd-entertainment-hero,[\s\S]*?\.ldd-roadmap-hero,[\s\S]*?\.ldd-phonetics-heading[\s\S]*?\) p\s*\{\s*display: none !important;/
+    /@media \(max-width: 767px\)[\s\S]*?#inside :is\([\s\S]*?\.ldd-vocab-hero,[\s\S]*?\.ldd-entertainment-hero,[\s\S]*?\.ldd-roadmap-hero,[\s\S]*?\.ldd-phonetics-heading[\s\S]*?\) :is\(p, span\)\s*\{\s*display: none !important;/
   );
 });
 
