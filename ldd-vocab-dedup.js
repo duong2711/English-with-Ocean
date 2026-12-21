@@ -183,9 +183,22 @@
         const response = await previousFetch(input, init);
         if (url.includes(TABLE_MARKER) && method === 'GET' && response.ok) {
             try {
+                const incomingHeaders = requestHeaders(input, init);
+                const authHeaders = new Headers();
+                ['authorization', 'apikey', 'x-client-info'].forEach(function (name) {
+                    const value = incomingHeaders.get(name);
+                    if (value) authHeaders.set(name, value);
+                });
+                if (authHeaders.get('authorization') && authHeaders.get('apikey')) {
+                    lastVocabularyAuthHeaders = authHeaders;
+                }
+
                 const data = await response.clone().json();
                 cacheRows(data);
-                queueMicrotask(decorateAllCards);
+                queueMicrotask(function () {
+                    decorateAllCards();
+                    schedulePendingVocabularyRefresh();
+                });
             } catch (_) {}
         }
         return response;
@@ -226,29 +239,115 @@
         });
     }
 
+    function hasCompleteMovieSense(row, sense) {
+        if (!String((row && row.phonetic) || '').trim()) return false;
+        return ['word_type', 'meaning', 'usage_note', 'example_en', 'example_vi'].every(function (key) {
+            return String((sense && sense[key]) || '').trim().length > 0;
+        });
+    }
+
+    function isPendingMovieRow(row) {
+        if (!row || typeof row !== 'object') return false;
+        const senses = Array.isArray(row.senses) ? row.senses : [];
+        const movieSenses = senses.filter(function (sense) {
+            return isMovieSense(sense) && String((sense && sense.example_en) || '').trim();
+        });
+        if (movieSenses.length) {
+            return movieSenses.some(function (sense) {
+                return !hasCompleteMovieSense(row, sense);
+            });
+        }
+
+        // Older rows may still use only the legacy scalar columns.
+        if (String(row.source_title || '').trim().toLocaleLowerCase('vi').startsWith('phim ảnh:') &&
+            String(row.example_en || '').trim()) {
+            return !['phonetic', 'word_type', 'meaning', 'usage_note', 'example_en', 'example_vi'].every(function (key) {
+                return String(row[key] || '').trim().length > 0;
+            });
+        }
+        return false;
+    }
+
+    let lastVocabularyAuthHeaders = null;
+    let pendingVocabularyRefreshTimer = null;
+    let pendingVocabularyRefreshRunning = false;
+    const PENDING_VOCAB_REFRESH_MS = 20000;
+
+    function getPendingVocabularyIds() {
+        const ids = [];
+        rowsById.forEach(function (row, id) {
+            if (isPendingMovieRow(row) && /^\\d+$/.test(String(id))) ids.push(String(id));
+        });
+        return ids;
+    }
+
+    function schedulePendingVocabularyRefresh() {
+        if (pendingVocabularyRefreshTimer || !lastVocabularyAuthHeaders ||
+            !lastVocabularyAuthHeaders.get('authorization') ||
+            !getPendingVocabularyIds().length) return;
+
+        pendingVocabularyRefreshTimer = setTimeout(function () {
+            pendingVocabularyRefreshTimer = null;
+            void refreshPendingVocabularyRows();
+        }, PENDING_VOCAB_REFRESH_MS);
+    }
+
+    async function refreshPendingVocabularyRows() {
+        if (pendingVocabularyRefreshRunning) return;
+        const ids = getPendingVocabularyIds();
+        if (!ids.length || !lastVocabularyAuthHeaders) return;
+
+        pendingVocabularyRefreshRunning = true;
+        try {
+            // Poll only rows currently hidden from the vocabulary list. The browser
+            // uses the learner's existing session; no service key is exposed.
+            for (let offset = 0; offset < ids.length; offset += 40) {
+                const chunk = ids.slice(offset, offset + 40);
+                const filter = encodeURIComponent('in.(' + chunk.join(',') + ')');
+                const url = REST_PREFIX + 'user_vocabulary?id=' + filter + '&select=*';
+                const response = await previousFetch(url, {
+                    method: 'GET',
+                    headers: new Headers(lastVocabularyAuthHeaders),
+                    cache: 'no-store'
+                });
+                if (!response.ok) {
+                    if (response.status === 401 || response.status === 403) {
+                        lastVocabularyAuthHeaders = null;
+                        break;
+                    }
+                    continue;
+                }
+                const rows = await response.json();
+                cacheRows(rows);
+            }
+        } catch (error) {
+            console.warn('[LDD vocab] Không làm mới được các từ đang chờ AI:', error);
+        } finally {
+            pendingVocabularyRefreshRunning = false;
+            decorateAllCards();
+            patchVocabTapList();
+            schedulePendingVocabularyRefresh();
+        }
+    }
+
     function decorateCard(card) {
         if (!card) return;
         const id = String(card.dataset.vocabId || '');
         const row = rowsById.get(id);
-        if (!row || !Array.isArray(row.senses)) return;
+        if (!row) return;
+
+        // Keep the word completely out of the learner's vocabulary list until
+        // every film context attached to it has a complete AI dictionary entry.
+        card.classList.toggle('ldd-vocab-ai-pending', isPendingMovieRow(row));
+        if (!Array.isArray(row.senses)) return;
 
         const rawSenses = row.senses.filter(function (s) {
             return s && typeof s === 'object' && Object.keys(s).length;
         });
-        // A film entry is initially saved with only its source sentence while
-        // the server-side AI queue is working. It is not a user-facing meaning.
-        const pendingFilmSense = rawSenses.some(function (sense) {
-            return isMovieSense(sense) &&
-                !hasMeaningContent(sense) &&
-                String(sense.example_en || '').trim().length > 0;
-        });
         const senses = rawSenses.filter(function (sense) {
             return !isMovieSense(sense) || hasMeaningContent(sense);
         });
-        const signature = senseSignature({
-            senses: senses,
-            pendingFilmSense: pendingFilmSense
-        });
+        const signature = senseSignature(senses);
         if (card.dataset.lddSenseSignature === signature) return;
         card.dataset.lddSenseSignature = signature;
 
@@ -262,16 +361,7 @@
             return renderSense(sense, index, senses.length);
         }).join('');
 
-        if (pendingFilmSense) {
-            const pending = document.createElement('div');
-            pending.className = 'ldd-vocab-sense-pending';
-            pending.textContent = senses.length
-                ? 'Đang tra bổ sung nghĩa theo ngữ cảnh phim…'
-                : 'AI đang tra nghĩa, phiên âm, từ loại, cách dùng và bản dịch câu ví dụ…';
-            wrap.appendChild(pending);
-        }
-
-        if (senses.length || pendingFilmSense) {
+        if (senses.length) {
             const hint = card.querySelector(':scope > .myvocab-practice-hint, :scope > .myvocab-review-hint');
             if (hint) card.insertBefore(wrap, hint);
             else card.appendChild(wrap);
@@ -308,7 +398,7 @@
             '.ldd-vocab-sense-usage{font-size:.9rem;line-height:1.45;margin-top:4px}',
             '.ldd-vocab-sense-example{margin-top:7px;padding:8px 10px;border-left:3px solid rgba(52,152,219,.35);font-size:.9rem;line-height:1.45}',
             '.ldd-vocab-sense-source{margin-top:6px;font-size:.78rem;opacity:.72}',
-            '.ldd-vocab-sense-pending{padding:8px 10px;border:1px dashed rgba(127,140,141,.35);border-radius:9px;font-size:.82rem;opacity:.78}',
+            '.myvocab-item.ldd-vocab-ai-pending{display:none!important}',
             '.ldd-vocab-sense-count{margin-left:auto;background:rgba(46,204,113,.12)}'
         ].join('');
         document.head.appendChild(style);
@@ -325,7 +415,9 @@
                 const norm = normalizeWord(row && (row.word_norm || row.word));
                 if (!norm || seen.has(norm)) return;
                 seen.add(norm);
-                out.push(rowsByNorm.get(norm) || row);
+                const canonical = rowsByNorm.get(norm) || row;
+                if (isPendingMovieRow(canonical)) return;
+                out.push(canonical);
             });
             return out;
         };
@@ -345,10 +437,11 @@
         const rows = event && event.detail && event.detail.rows;
         cacheRows(rows || []);
         decorateAllCards();
+        schedulePendingVocabularyRefresh();
     });
 
     window.LDDVocabDedup = {
-        version: '1.1',
+        version: '1.2',
         normalizeWord: normalizeWord,
         getCachedRow: function (id) { return rowsById.get(String(id)) || null; },
         getCachedByWord: function (word) { return rowsByNorm.get(normalizeWord(word)) || null; },
