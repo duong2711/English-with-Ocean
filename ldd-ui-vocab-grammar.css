@@ -1158,6 +1158,13 @@ html body.ldd-ui-v2 #inside > #tab-tu-vung.main-tab-content.ldd-section-surface:
     }
 }
 
+/* Compact the grammar hero on phones as well. */
+@media (max-width: 767px) {
+    html body.ldd-ui-v2 #inside .grammar-header.ldd-grammar-hero p {
+        display: none !important;
+    }
+}
+
 /* =============================================================
    UNIVERSAL OUTER GUTTER RESET
    DevTools shows these external margins in orange. Keep internal
