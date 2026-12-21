@@ -485,13 +485,13 @@
             if (title) title.textContent = label || fallback || basePanelTitle;
             // This single header button behaves like the Conjunction header:
             // it returns to the school-vocabulary tile menu while a tile is open.
-            back.textContent = '← thoát';
+            back.textContent = '<- thoát';
         }
 
         function home() {
             activeSchoolTileView = false;
             if (title) title.textContent = basePanelTitle;
-            back.textContent = 'Các mục từ vựng';
+            back.textContent = '<- thoát';
             grid.style.display = 'none';
             clear();
 
@@ -519,7 +519,7 @@
                         openingConjFromCategories = true;
                         if (title) title.textContent = tileLabel;
                         if (conjTitle) conjTitle.textContent = tileLabel;
-                        if (conjBack) conjBack.textContent = '← thoát';
+                        if (conjBack) conjBack.textContent = '<- thoát';
 
                         try {
                             if (window.LDDVocabNavigation && typeof window.LDDVocabNavigation.openFolder === 'function') {
