@@ -29,13 +29,17 @@ test('movie cloze vocabulary is stored and queued for AI enrichment on the serve
   assert.match(migration, /ldd_vocab_merge_movie_sense/);
 });
 
-test('incomplete movie senses are not counted as real meanings while AI is pending', () => {
-  assert.match(vocab, /AI đang tra nghĩa, phiên âm, từ loại, cách dùng và bản dịch câu ví dụ/);
-  assert.match(vocab, /!isMovieSense\(sense\) \|\| hasMeaningContent\(sense\)/);
-  assert.match(vocab, /senses.length \+ ' nghĩa'/);
+test('film words stay hidden from the vocabulary bank until every AI field is ready', () => {
+  assert.match(vocab, /function hasCompleteMovieSense\\(row, sense\\)/);
+  assert.match(vocab, /\\['word_type', 'meaning', 'usage_note', 'example_en', 'example_vi'\\]\\.every/);
+  assert.match(vocab, /card\\.classList\\.toggle\\('ldd-vocab-ai-pending', isPendingMovieRow\\(row\\)\\)/);
+  assert.match(vocab, /\\.myvocab-item\\.ldd-vocab-ai-pending\\{display:none!important\\}/);
+  assert.match(vocab, /if \\(isPendingMovieRow\\(canonical\\)\\) return/);
+  assert.match(vocab, /PENDING_VOCAB_REFRESH_MS = 20000/);
+  assert.match(vocab, /user_vocabulary\\?id=' \\+ filter \\+ '&select=\\*'/);
+  assert.doesNotMatch(vocab, /AI đang tra nghĩa, phiên âm, từ loại, cách dùng và bản dịch câu ví dụ/);
 });
-
 test('film and vocabulary assets are cache-busted through the UI loader', () => {
   assert.ok(boot.includes('ldd-film-cloze.js?v=20261222-server-queued-ai2'));
-  assert.ok(boot.includes('ldd-vocab-dedup.js?v=20261222-sense-pending2'));
+  assert.ok(boot.includes('ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words1'));
 });
