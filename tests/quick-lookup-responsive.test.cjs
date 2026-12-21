@@ -80,7 +80,7 @@ test('Main header navigation preserves breakpoint geometry while Nameplates over
     'Nameplate CSS must not change navigation position or geometry');
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown\s*\{[^}]*z-index:3!important;/);
-  assert.ok(indexHtml.includes('ldd-shop.css?v=20261220-effects-study-card-keep1&header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(indexHtml.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
   assert.ok(indexHtml.includes('main-tabs-layout-restore1'));
 });
 
@@ -180,7 +180,7 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('left', left \+ 'px', 'important'\)/);
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
   assert.match(mobileAccountPosition, /visibleBottom - top - 12/);
-  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261219-account-name-fit1'));
+  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1'));
   assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261218-pill-offset-parent1'));
 });
 
