@@ -48,13 +48,16 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
   assert.match(mobileRules, /content:\s*"<-"/);
 });
 
-test('my-vocabulary filter toolbar sticks below its grammar panel header', () => {
+test('my-vocabulary filter toolbar sticks directly below its grammar panel header', () => {
   assert.match(
     vocabJs,
-    /\.ldd-myvocab-filters\{position:sticky;top:calc\(var\(--total-top,0px\) \+ var\(--ldd-myvocab-sticky-offset,80px\)\);z-index:39;/
+    /\.ldd-myvocab-filters\{position:sticky;top:calc\(var\(--total-top,0px\) \+ var\(--ldd-myvocab-sticky-offset,72px\)\);z-index:39;/
   );
+  assert.match(vocabJs, /\.ldd-myvocab-filters\{[^}]*margin:0 0 16px/);
+  assert.match(vocabJs, /@media\(max-width:560px\)\{\.ldd-myvocab-filters\{[^}]*margin:0 0 12px/);
   assert.match(vocabJs, /const panelHeader = panel\.querySelector\('\.grammar-panel-header'\);/);
   assert.match(vocabJs, /function syncMyVocabFilterStickyOffset\(\)/);
+  assert.match(vocabJs, /const offset = Math\.ceil\(headerHeight \+ headerGap\);/);
   assert.match(vocabJs, /new ResizeObserver\(syncMyVocabFilterStickyOffset\)/);
   assert.match(vocabJs, /--ldd-myvocab-sticky-offset/);
 });
