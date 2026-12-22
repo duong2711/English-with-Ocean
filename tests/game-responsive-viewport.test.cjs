@@ -99,6 +99,15 @@ test('all four game headers have a background from the active Web Skin palette',
     '#loto-panel > .loto-setup-shell > .grammar-panel-header'
   ]) assert.ok(css.includes(selector), 'Missing themed game header: ' + selector);
   assert.ok(css.includes('#inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header'));
+  const lotoHeaderStart = css.indexOf('html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header {');
+  const lotoHeaderEnd = css.indexOf('\\n}', lotoHeaderStart);
+  assert.ok(lotoHeaderStart >= 0 && lotoHeaderEnd > lotoHeaderStart);
+  assert.ok(
+    css.slice(lotoHeaderStart, lotoHeaderEnd).includes(
+      'border:1px solid var(--game-line,var(--ldd-skin-line,var(--border,#dce3ef)))!important;'
+    ),
+    'Loto sticky header must keep a theme-aware border even without an active Web Skin'
+  );
   assert.match(css, /background: linear-gradient\(\s*135deg,\s*var\(--game-panel, var\(--ldd-skin-surface/);
   assert.match(css, /border: 1px solid var\(--game-line, var\(--ldd-skin-line/);
   assert.match(css, /color: var\(--game-ink, var\(--ldd-skin-ink/);
