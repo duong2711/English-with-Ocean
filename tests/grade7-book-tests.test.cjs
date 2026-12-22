@@ -27,8 +27,8 @@ test('dynamic assets share the build token instead of relying on per-file query 
 test('grade-seven public data contains questions but no answer keys, and scoring is server-side',()=>{
   for(const exam of book.tests)for(const section of exam.sections)for(const question of section.questions)
     assert.equal(Object.hasOwn(question,'answer'),false);
-  assert.match(view,/db\\.rpc\\('grade7_submit_attempt'/);
-  assert.match(view,/db\\.rpc\\('grade7_get_answer_key'/);
+  assert.match(view,/db\.rpc\\('grade7_submit_attempt'/);
+  assert.match(view,/db\.rpc\\('grade7_get_answer_key'/);
   assert.match(hardeningSql,/CREATE OR REPLACE FUNCTION public\.grade7_submit_attempt/);
   assert.match(hardeningSql,/REVOKE INSERT, UPDATE, DELETE ON TABLE public\.grade7_book_test_attempts/);
 });
@@ -47,7 +47,7 @@ test('assets for exam, three-action double-click menu and persisted annotations 
   assert.match(boot,/ldd-grade7-book-tests-unit2\.js\?v=20261124-mlh7-1/);
   assert.match(boot,/ldd-grade7-book-tests-source-links\.js\?v=20261124-mlh7-full1/);
   for(let unit=3;unit<=12;unit++)
-    assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\\.js\\?v=20261124-mlh7-'));
+    assert.match(boot,new RegExp('ldd-grade7-book-tests-unit'+unit+'\.js\\?v=20261124-mlh7-'));
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-test-doubleclick-guidance1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1-dk1/);
