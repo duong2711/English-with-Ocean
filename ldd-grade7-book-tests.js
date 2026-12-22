@@ -631,7 +631,7 @@ function boot(){
       if(saved.error)throw saved.error;
       if(previous.error)throw previous.error;
       if(keyResult.error)throw keyResult.error;
-      const answerKey=keyResult.data&&typeof keyResult.data==='object'?keyResult.data:{};
+      const keyMap=keyResult.data&&typeof keyResult.data==='object'?keyResult.data:{};
       const studentAnswers=saved.data?.answers||{};
       const existing=previous.data;
       loading.remove();
@@ -681,7 +681,7 @@ function boot(){
       );
 
       function paintSummary(){
-        const score=reviewSummary(test,studentAnswers,state.grades,answerKey);
+        const score=reviewSummary(test,studentAnswers,state.grades,keyMap);
         const auto={correct:Number(attempt.score_correct)||0,total:Number(attempt.score_total)||0};
         summary.textContent='Máy: '+auto.correct+'/'+auto.total+' câu khách quan · Điểm hiện tại: '+score.correct+'/'+score.total+
           (score.pending?' · Còn '+score.pending+' câu tự luận chưa chấm':' · Đã chấm đủ');
@@ -756,8 +756,8 @@ function boot(){
           }
           field.append(el('p','ldd-mlh7-student-answer',
             'Học viên: '+String(studentAnswers[key]||'(chưa trả lời)')));
-          field.append(el('p','ldd-mlh7-book-answer',answerKey[key]!==undefined?'Đáp án sách: '+answerKey[key]:'Tự luận: đối chiếu đáp án trong sách để chấm.'));
-          const automatic=autoMark(q,studentAnswers[key],answerKey[key]);
+          field.append(el('p','ldd-mlh7-book-answer',keyMap[key]!==undefined?'Đáp án sách: '+keyMap[key]:'Tự luận: đối chiếu đáp án trong sách để chấm.'));
+          const automatic=autoMark(q,studentAnswers[key],keyMap[key]);
           const label=el('label','ldd-mlh7-grade-line',automatic===null?
             'Giáo viên chấm tự luận: ':'Điểm máy: '+(automatic?'Đúng':'Sai')+' · Chấm lại: ');
           const select=el('select','ldd-mlh7-grade-select');
