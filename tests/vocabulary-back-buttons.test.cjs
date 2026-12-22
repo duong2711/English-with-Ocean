@@ -51,12 +51,16 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
 });
 
 test('my-vocabulary header keeps no outer gutter and has a theme-aware bottom divider', () => {
-  const headerRule = css.match(/body\\.ldd-ui-v2 #myvocab-panel > \\.grammar-panel-header\\s*\\{([^}]*)\\}/);
-  assert.ok(headerRule, 'personal vocabulary header rule exists');
-  assert.match(headerRule[1], /margin: 0 !important;/);
-  assert.match(headerRule[1], /margin-block: 0 !important;/);
-  assert.match(headerRule[1], /border-bottom: 1px solid var\\(--border, #d8dee8\\) !important;/);
-  assert.match(headerRule[1], /border-block-end: 1px solid var\\(--border, #d8dee8\\) !important;/);
+  const selector = 'body.ldd-ui-v2 #myvocab-panel > .grammar-panel-header';
+  const ruleStart = css.indexOf(selector);
+  const ruleOpen = css.indexOf('{', ruleStart);
+  const ruleEnd = css.indexOf('}', ruleOpen);
+  assert.ok(ruleStart >= 0 && ruleOpen > ruleStart && ruleEnd > ruleOpen, 'personal vocabulary header rule exists');
+  const headerRule = css.slice(ruleOpen + 1, ruleEnd);
+  assert.ok(headerRule.includes('margin: 0 !important;'));
+  assert.ok(headerRule.includes('margin-block: 0 !important;'));
+  assert.ok(headerRule.includes('border-bottom: 1px solid var(--border, #d8dee8) !important;'));
+  assert.ok(headerRule.includes('border-block-end: 1px solid var(--border, #d8dee8) !important;'));
 });
 
 test('my-vocabulary filter toolbar sticks directly below its grammar panel header', () => {
