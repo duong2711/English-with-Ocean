@@ -133,9 +133,6 @@
             ['#account-menu .main-tab-btn[data-main-target="tab-huong-dan"]', 'guide'],
             ['#ldd-effects-toggle', 'sparkles'],
             ['#logout-btn', 'logout'],
-            ['#ldd-tab-back', 'arrow-left'],
-            ['#ldd-tab-home', 'home'],
-            ['#ldd-tab-forward', 'arrow-right'],
             ['#about-me-close-btn', 'close']
         ];
 
@@ -163,7 +160,11 @@
             ['#huongdan-admin-card .ldd-guide-card-icon', 'phone'],
             ['#ldd-ent-movies-panel .ldd-ent-empty-icon', 'movie'],
             ['#ldd-ent-comics-panel .ldd-ent-empty-icon', 'book'],
-            ['#ldd-quick-lookup-trigger', 'search']
+            ['#ldd-quick-lookup-trigger', 'search'],
+            ['#ldd-tab-back span', 'arrow-left'],
+            ['#ldd-tab-home span', 'home'],
+            ['#ldd-tab-forward span', 'arrow-right'],
+            ['#about-me-close-btn', 'close']
         ];
         replaceRules.forEach(([selector, name]) => {
             each(root, selector, node => render(node, name, ''));
