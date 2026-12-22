@@ -10,6 +10,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const indexHtml = html;
 const css = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.css'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+const skins = fs.readFileSync(path.join(root, 'ldd-skin-universal.css'), 'utf8');
 const vocabJs = fs.readFileSync(path.join(root, 'ldd-ui-vocab-grammar.js'), 'utf8');
 
 const vocabularyBackButtonIds = [
@@ -67,6 +68,20 @@ test('my-vocabulary filter toolbar sticks directly below its grammar panel heade
   assert.match(vocabJs, /const offset = Math\.ceil\(headerHeight \+ headerGap\);/);
   assert.match(vocabJs, /new ResizeObserver\(syncMyVocabFilterStickyOffset\)/);
   assert.match(vocabJs, /--ldd-myvocab-sticky-offset/);
+});
+
+test('my-vocabulary outer frame keeps rounded top corners while its header is sticky', () => {
+  assert.doesNotMatch(css, /#myvocab-panel\\.is-header-stuck/);
+  assert.doesNotMatch(vocabJs, /is-header-stuck/);
+
+  assert.match(
+    skins,
+    /#inside > \.main-tab-content:not\\(#tab-trang-chu\\) > \\[id\\$="-panel"\\] \\{[^}]*border-radius:22px;/
+  );
+  assert.match(
+    css,
+    /border-radius: calc\\(var\\(--ldd-card-radius\\) - 1px\\) calc\\(var\\(--ldd-card-radius\\) - 1px\\) 0 0;/
+  );
 });
 
 test('vocabulary back-button CSS cache is refreshed by the UI loader', () => {
