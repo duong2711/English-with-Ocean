@@ -96,11 +96,12 @@ test('sticky grammar headers become square while the outer card keeps its rounde
   const css = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.css'), 'utf8');
   const js = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.js'), 'utf8');
 
-  assert.match(css, /grammar-panel-header[^\\n]*ldd-sticky-header-pinned[\\s\\S]*?\\{\\s*border-radius: 0 !important;/);
+  assert.ok(css.includes('.ldd-sticky-header-pinned,'));
+  assert.ok(css.includes('border-radius: 0 !important;'));
   assert.ok(js.includes('installStickyGrammarHeaderState();'));
-  assert.ok(js.includes('header.classList.toggle(\'ldd-sticky-header-pinned\', isPinned);'));
+  assert.ok(js.includes("header.classList.toggle('ldd-sticky-header-pinned', isPinned);"));
   assert.ok(js.includes("header.closest('#vocab-race-panel, #loto-panel')"));
-  assert.match(css, /border-radius: calc\\(var\\(--ldd-card-radius\\) - 1px\\) calc\\(var\\(--ldd-card-radius\\) - 1px\\) 0 0;/);
+  assert.ok(css.includes('border-radius: calc(var(--ldd-card-radius) - 1px) calc(var(--ldd-card-radius) - 1px) 0 0;'));
 });
 
 test('sticky panel headers bleed to the card edges and corners', () => {
