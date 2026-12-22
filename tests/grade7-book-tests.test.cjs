@@ -11,10 +11,20 @@ const css=fs.readFileSync(path.join(base,'ldd-grade7-book-tests.css'),'utf8');
 const actions=fs.readFileSync(path.join(base,'ldd-text-actions.js'),'utf8');
 const annotations=fs.readFileSync(path.join(base,'ldd-test-annotations.js'),'utf8');
 const sql=fs.readFileSync(path.join(base,'whisper_word_reports_setup.sql'),'utf8');
+const hardeningSql=fs.readFileSync(path.join(base,'supabase/migrations/202612220001_security_hardening.sql'),'utf8');
 const scope={window:{}};
 for(const file of ['ldd-grade7-book-tests-data.js','ldd-grade7-book-tests-unit2.js',...Array.from({length:10},(_,i)=>'ldd-grade7-book-tests-unit'+(i+3)+'.js'),'ldd-grade7-book-tests-source-links.js'])
   vm.runInNewContext(fs.readFileSync(path.join(base,file),'utf8'),scope);
 const book=scope.window.LDDGrade7BookTests;
+
+test('grade-seven public data contains questions but no answer keys, and scoring is server-side',()=>{
+  for(const exam of book.tests)for(const section of exam.sections)for(const question of section.questions)
+    assert.equal(Object.hasOwn(question,'answer'),false);
+  assert.match(view,/db\\.rpc\\('grade7_submit_attempt'/);
+  assert.match(view,/db\\.rpc\\('grade7_get_answer_key'/);
+  assert.match(hardeningSql,/CREATE OR REPLACE FUNCTION public\\.grade7_submit_attempt/);
+  assert.match(hardeningSql,/REVOKE INSERT, UPDATE, DELETE ON TABLE public\\.grade7_book_test_attempts/);
+});
 
 test('school-exam folder opens 12 grade-seven units without replacing private exams',()=>{
   assert.match(page,/id="ldd-school-exams-folder"/);
@@ -53,8 +63,8 @@ test('Unit 1 and Unit 2 preserve ten exercise sections and original answer forma
     assert.deepEqual(Array.from(t.sections,s=>s.label),['I','II','III','IV','V','VI','VII','VIII','IX','X']);
     assert.equal(t.sections.reduce((n,s)=>n+s.questions.length,0),expectedCount);
     for(const sec of t.sections)for(const q of sec.questions){
-      assert.ok(q.answer?.trim());
-      if(q.type==='choice')assert.ok(['a','b','c','d'].includes(q.answer)&&q.options.length===4);
+      assert.equal(Object.hasOwn(q,'answer'),false,'answer keys must not ship in public JS');
+      if(q.type==='choice')assert.equal(q.options.length,4);
       if(q.type==='match')assert.ok(sec.choices?.length>=6);
     }
   }
@@ -89,7 +99,9 @@ test('each answer is saved locally immediately and merged remotely without overw
   assert.match(view,/sessionStorage\.setItem/);
 });
 test('students cannot change submitted work or forge teacher grading through the UI',()=>{
-  assert.match(view,/\.eq\('status','draft'\)/);
+  assert.match(view,/db\.rpc\('grade7_submit_attempt'/);
+  assert.match(view,/db\.rpc\('grade7_get_answer_key'/);
+  assert.doesNotMatch(view,/\.update\(\{status:'submitted'/);
   assert.match(view,/ctx\.submitted=true/);
   assert.match(view,/radio\.disabled=ctx\.submitted/);
   assert.match(view,/select\.disabled=ctx\.submitted/);
@@ -99,7 +111,7 @@ test('students cannot change submitted work or forge teacher grading through the
   assert.match(view,/grade7_book_test_reviews/);
 });
 test('teacher reviews individual items, overrides machine marks and publishes feedback',()=>{
-  assert.match(view,/function reviewSummary\(test,values,grades\)/);
+  assert.match(view,/function reviewSummary\(test,values,grades,answerKey\)/);
   assert.match(view,/const mark=\(manual===0\|\|manual===1\)\?manual:autoMark/);
   assert.match(view,/if\(publish&&score\.pending\)/);
   assert.match(view,/state\.grades\[key\]=Number\(select\.value\)/);
@@ -159,7 +171,7 @@ test('all remaining units contain the original scanned test and a keyed answer s
     assert.ok(['choice','match','written'].includes(q.type));
     if(q.type==='match')assert.ok(section.choices?.length>=5);
     if(q.type==='choice')assert.ok(q.options?.length>=2);
-    if(q.type!=='written')assert.ok(/^[a-j]$/.test(q.answer));
+    assert.equal(Object.hasOwn(q,'answer'),false,'answer keys must not ship in public JS');
    }
   }
  }
@@ -193,9 +205,9 @@ test('each unit has its actual question text, answer choices and verifiable sour
     assert.doesNotMatch(q.text,/xem trang sách gốc|xem trang đề gốc|Câu \d+ · xem/);
     if(q.type==='choice'){
       assert.ok(q.options.every(x=>typeof x==='string'&&x.trim().length>0));
-      assert.ok(q.answer.length===1&&'abcd'.includes(q.answer));
+      assert.equal(Object.hasOwn(q,'answer'),false);
     }
-    if(q.type==='match') assert.ok('abcdefghij'.includes(q.answer));
+    if(q.type==='match') assert.ok(section.choices?.length>=6);
    }
   }
  }
