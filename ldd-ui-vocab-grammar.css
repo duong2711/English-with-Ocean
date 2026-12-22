@@ -1221,6 +1221,7 @@ body.ldd-ui-v2 #myvocab-panel > .ldd-myvocab-filters {
     top: calc(var(--total-top, 0px) + var(--ldd-ph-h, 0px));
     z-index: 39;
     background: var(--surface-2, #f4f6fb);
+    margin-top: 0;
     transition: border-radius .15s ease;
 }
 body.ldd-ui-v2 #myvocab-panel > .ldd-myvocab-filters.is-stuck {

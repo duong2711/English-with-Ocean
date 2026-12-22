@@ -759,7 +759,7 @@
             const top = topOffset();
             document.querySelectorAll('.grammar-panel-header').forEach(function (h) {
                 if (!h.offsetParent) { h.classList.remove('is-stuck'); return; }
-                const stuck = h.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0;
+                const stuck = h.getBoundingClientRect().top <= top + 1.5;
                 if (h.classList.contains('is-stuck') !== stuck) h.classList.toggle('is-stuck', stuck);
             });
             // Thanh lọc từ vựng dính ngay dưới header panel (cùng cơ chế: nền đặc, vuông góc khi dính).
@@ -769,12 +769,15 @@
                 if (!f.offsetParent || !h || !h.offsetParent) { f.classList.remove('is-stuck'); return; }
                 const hh = Math.round(h.getBoundingClientRect().height);
                 if (f.style.getPropertyValue('--ldd-ph-h') !== hh + 'px') f.style.setProperty('--ldd-ph-h', hh + 'px');
-                const stuck = f.getBoundingClientRect().top <= top + hh + 0.5 && window.scrollY > 0;
+                const stuck = f.getBoundingClientRect().top <= top + hh + 1.5;
                 if (f.classList.contains('is-stuck') !== stuck) f.classList.toggle('is-stuck', stuck);
             });
         }
         function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
-        window.addEventListener('scroll', queue, { passive: true });
+        // capture=true: bắt cả khi cuộn xảy ra trong một khung cuộn riêng (không phải window).
+        document.addEventListener('scroll', queue, { passive: true, capture: true });
+        window.addEventListener('touchmove', queue, { passive: true });
+        window.addEventListener('orientationchange', queue);
         window.addEventListener('resize', queue);
         queue();
     })();
