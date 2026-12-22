@@ -582,7 +582,7 @@
             clear();
 
             // The tile label is now the panel h3; do not duplicate it as an h4
-            // or insert a second "Các mục từ vựng" button into school-vocab-area.
+            // or insert a second "← Thoát" button into school-vocab-area.
             const list = document.createElement('div');
             list.className = 'school-vocab-list';
             area.appendChild(list);
@@ -654,6 +654,7 @@
             event.preventDefault();
             event.stopImmediatePropagation();
             conjOpenedFromCategories = false;
+            conjBack.classList.remove('ldd-vocab-exit-btn');
             conjBack.textContent = originalConjBackText;
             if (conjTitle) conjTitle.textContent = originalConjTitleText;
             trigger.click();
