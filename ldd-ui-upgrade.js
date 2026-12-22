@@ -133,7 +133,7 @@
         ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
         ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1&panel-width=20261220-v2');
         ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
-        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-bgskin-cloud-shooter3-layer3&loto-shell=20261220-v1&game-back=20261220-v5&prep-parent-hide=20261220-v1&all-game-headers=20261220-v2&loto-parent-radius=20261222-v1');
+        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-bgskin-cloud-shooter3-layer3&loto-shell=20261220-v1&game-back=20261220-v5&prep-parent-hide=20261220-v1&all-game-headers=20261220-v2&loto-parent-radius=20261222-v1&loto-header-border=20261222-v1');
         ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry&panel-width=20261220-v2');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
