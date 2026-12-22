@@ -27,8 +27,8 @@ test('dynamic assets share the build token instead of relying on per-file query 
 test('grade-seven public data contains questions but no answer keys, and scoring is server-side',()=>{
   for(const exam of book.tests)for(const section of exam.sections)for(const question of section.questions)
     assert.equal(Object.hasOwn(question,'answer'),false);
-  assert.match(view,/db\.rpc\\('grade7_submit_attempt'/);
-  assert.match(view,/db\.rpc\\('grade7_get_answer_key'/);
+  assert.match(view,/db\.rpc\('grade7_submit_attempt'/);
+  assert.match(view,/db\.rpc\('grade7_get_answer_key'/);
   assert.match(hardeningSql,/CREATE OR REPLACE FUNCTION public\.grade7_submit_attempt/);
   assert.match(hardeningSql,/REVOKE INSERT, UPDATE, DELETE ON TABLE public\.grade7_book_test_attempts/);
 });
