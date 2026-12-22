@@ -15,6 +15,19 @@
   if (window.__LDDHomeBluePreviewInstalled) return;
   window.__LDDHomeBluePreviewInstalled = true;
 
+  const ICONS = {
+    home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    platform: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 7h16M8 11h8M8 14h6"/>',
+    roadmap: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4V2m8 2V2M7 9h4M7 13h10M7 17h7"/>',
+    skills: '<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3h-2"/>',
+    test: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5h6M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+    game: '<path d="M7 7h10a4 4 0 0 1 3.9 3.1l1 5.3a2.4 2.4 0 0 1-4 2.2l-2.2-2H8.3l-2.2 2a2.4 2.4 0 0 1-4-2.2l1-5.3A4 4 0 0 1 7 7z"/><path d="M8 10v4m-2-2h4M16 11h.01M18 14h.01"/>',
+    profile: '<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h3m-3 3h7"/>',
+    guide: '<circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.3-1.8 2.8M12 17.2h.01"/>',
+    search: '<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.5 4.5"/>'
+  };
+
   const GROUPS = [
     { label: 'Nền tảng', icon: 'platform', items: [
       ['Phiên âm', 'tab-phien-am'], ['Từ vựng', 'tab-tu-vung'], ['Ngữ pháp', 'tab-ngu-phap']
@@ -36,9 +49,8 @@
   }
 
   function icon(name) {
-    const aliases = { platform: 'book-2', roadmap: 'route', skills: 'headphones', test: 'clipboard-check', game: 'device-gamepad-2', profile: 'user-circle', guide: 'help-circle' };
     const node = make('span', 'ldd-preview-icon');
-    node.innerHTML = window.LDDIcons ? window.LDDIcons.svg(aliases[name] || name) : '';
+    node.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS.platform) + '</svg>';
     return node;
   }
 

@@ -38,7 +38,9 @@
         trigger.setAttribute('aria-label', 'Mở tra cứu từ vựng');
         trigger.setAttribute('aria-haspopup', 'dialog');
         trigger.setAttribute('aria-expanded', 'false');
-        trigger.innerHTML = window.LDDIcons ? window.LDDIcons.svg('search', 'ldd-quick-search-icon') : '';
+        trigger.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+            '<circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="2" />' +
+            '<path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
         account.insertBefore(trigger, account.firstElementChild);
 
         // Mirror equipped account-frame classes onto the quick-lookup trigger.
