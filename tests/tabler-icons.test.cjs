@@ -58,6 +58,12 @@ test('icon colors inherit the active theme instead of defining a second palette'
   assert.match(styles, /stroke:\s*currentColor/);
 });
 
+test('render is idempotent so MutationObserver cannot create an infinite SVG replacement loop', () => {
+  assert.match(icons, /target\.dataset\.lddTablerIcon === iconName/);
+  assert.match(icons, /current\.classList\.contains\('ldd-icon'\)/);
+  assert.match(icons, /target\.replaceChildren\(node\)/);
+});
+
 test('dynamic icon updates are scoped and batched instead of decorating every added node', () => {
   assert.match(icons, /const scopeSelector = \[/);
   assert.match(icons, /const pendingRoots = new Set\(\)/);
