@@ -81,10 +81,22 @@
 
     function render(target, name, options) {
         if (!target) return target;
-        const node = makeNode(name, options);
+        const iconName = resolveName(name);
+        if (!iconName) return target;
+
+        // MutationObserver can revisit the same target after SVG insertion.
+        // Do not replace an icon that is already rendered correctly, or the
+        // observer will trigger itself forever.
+        const current = target.firstElementChild;
+        if (target.dataset.lddTablerIcon === iconName &&
+            current && current.classList && current.classList.contains('ldd-icon')) {
+            return target;
+        }
+
+        const node = makeNode(iconName, options);
         if (!node) return target;
         target.replaceChildren(node);
-        target.dataset.lddTablerIcon = resolveName(name);
+        target.dataset.lddTablerIcon = iconName;
         return target;
     }
 
