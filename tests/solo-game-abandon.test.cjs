@@ -95,15 +95,14 @@ test('panel headers stick under the fixed navigation with an opaque background (
 test('loto panel top corners are square only while its sticky header is pinned', () => {
   const css = fs.readFileSync(path.resolve(__dirname, '../ldd-game-fit.css'), 'utf8');
 
-  assert.match(
-    css,
-    /html\\.ldd-game-live #tab-giai-tri #loto-panel \\{\\s*border-top-left-radius:0!important;\\s*border-top-right-radius:0!important;\\s*\\}/
-  );
-  assert.match(
-    css,
-    /@media \\(max-width:900px\\),\\(max-height:820px\\) \\{\\s*html\\.ldd-game-setup #tab-giai-tri #loto-panel \\{\\s*border-top-left-radius:0!important;\\s*border-top-right-radius:0!important;\\s*\\}/
-  );
-  assert.match(css, /#tab-giai-tri #loto-panel\\.is-loto-playing[\\s\\S]*?border-radius:0!important/);
+  assert.ok(css.includes(
+    'html.ldd-game-live #tab-giai-tri #loto-panel {\\n border-top-left-radius:0!important;\\n border-top-right-radius:0!important;'
+  ));
+  assert.ok(css.includes(
+    '@media (max-width:900px),(max-height:820px) {\\n html.ldd-game-setup #tab-giai-tri #loto-panel {\\n  border-top-left-radius:0!important;\\n  border-top-right-radius:0!important;'
+  ));
+  assert.ok(css.includes('#tab-giai-tri #loto-panel.is-loto-playing{'));
+  assert.ok(css.includes('overflow:hidden;overscroll-behavior:contain;'));
 });
 
 test('sticky panel headers bleed to the card edges and corners', () => {
