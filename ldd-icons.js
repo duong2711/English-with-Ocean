@@ -189,7 +189,7 @@
                     if (!node || node.nodeType !== 1) return;
                     roots.add(node);
                     const relevantParent = node.closest &&
-                        node.closest('#header-tabs-nav, #account-menu, #tab-trang-chu, .folder-card, [data-ldd-vocab-kind], #huongdan-cachhoc-card, #huongdan-chat-card, #huongdan-admin-card, #ldd-ent-movies-panel, #ldd-ent-comics-panel');
+                        node.closest('#header-tabs-nav, #account-menu, #tab-trang-chu, .folder-card, [data-ldd-vocab-kind], #huongdan-cachhoc-card, #huongdan-chat-card, #huongdan-admin-card, #ldd-ent-movies-panel, #ldd-ent-comics-panel, #tab-cua-hang');
                     if (relevantParent) roots.add(relevantParent);
                 });
             });
