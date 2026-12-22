@@ -24,16 +24,18 @@ const vocabularyBackButtonIds = [
 
 test('every vocabulary folder back button has the desktop exit label', () => {
   for (const id of vocabularyBackButtonIds.filter(id => id !== 'conj-back-btn')) {
-    const button = new RegExp(
-      '<button\\b(?=[^>]*\\bid="' + id + '")[^>]*>\\s*&lt;-\\s*thoát\\s*<\\/button>',
-      'i'
+    assert.ok(
+      html.includes('<button class="grammar-back-btn ldd-vocab-exit-btn" id="' + id +
+        '-back-btn">← <span class="ldd-vocab-exit-label">Thoát</span></button>'),
+      id + ' must show the new desktop exit label'
     );
-    assert.match(html, button, id + ' must not retain the old folder-list label');
   }
 
   assert.ok(vocabJs.includes("const originalConjBackText = '<- thoát';"));
-  assert.ok(vocabJs.includes("if (conjBack) conjBack.textContent = '<- thoát';"));
+  assert.ok(vocabJs.includes('if (conjBack) setVocabExitLabel(conjBack);'));
+  assert.ok(vocabJs.includes("btn.innerHTML = '← <span class=\"ldd-vocab-exit-label\">Thoát</span>';"));
 });
+
 
 test('all vocabulary folder back buttons show only an arrow on mobile', () => {
   const start = css.lastIndexOf('/* Vocabulary folder back buttons:');
