@@ -67,13 +67,14 @@
   height: 1em;
 }
 
-body[data-ldd-web-skin] :is(
+/* Functional icon glyphs inherit the active brand foreground in default and custom themes. */
+:is(
   .ldd-home-action-icon,
   .ldd-vocab-card-icon,
   .ldd-folder-card-icon,
   .ldd-guide-card-icon
-) {
-  color: var(--ldd-skin-accent-ink, var(--primary-dark, var(--text)));
+) > .ldd-icon {
+  color: var(--ldd-skin-accent-ink, var(--primary-dark, var(--text, currentColor))) !important;
 }
 
 @media (max-width: 700px) {
