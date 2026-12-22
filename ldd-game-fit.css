@@ -408,6 +408,20 @@ html.ldd-game-live #ldd-cloud-panel .ldd-cloud-head {
 }
 
 
+/* #loto-panel itself clips its sticky header through overflow:hidden.
+   Remove only the parent's upper corner radii while the Lô tô header is pinned.
+   The lower corners remain rounded. The media condition mirrors the setup sticky rule. */
+html.ldd-game-live #tab-giai-tri #loto-panel {
+ border-top-left-radius:0!important;
+ border-top-right-radius:0!important;
+}
+@media (max-width:900px),(max-height:820px) {
+ html.ldd-game-setup #tab-giai-tri #loto-panel {
+  border-top-left-radius:0!important;
+  border-top-right-radius:0!important;
+ }
+}
+
 /* ===== HEADER OFFSET OVERRIDE — HIGHEST PRIORITY =====
    The earlier setup overlay uses inset:0 in a more-specific selector.
    Explicitly override that exact cascade so the panel starts below #site-header.
