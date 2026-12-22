@@ -11,9 +11,83 @@
     }
 
     ready(function () {
+        installStickyGrammarHeaderState();
         enhanceVocabularyHub();
         enhanceGrammarHub();
     });
+
+    // Only the sticky header becomes square when it reaches the fixed navigation.
+    // Its parent panel keeps the rounded outer frame.
+    function installStickyGrammarHeaderState() {
+        if (!document.body || document.body.dataset.lddStickyGrammarHeaderState === '1') return;
+        document.body.dataset.lddStickyGrammarHeaderState = '1';
+
+        const headers = new Set();
+
+        function collectHeaders(root) {
+            if (!root || root.nodeType !== 1) return;
+            if (root.matches('.grammar-panel-header')) headers.add(root);
+            root.querySelectorAll('.grammar-panel-header').forEach(function (header) {
+                headers.add(header);
+            });
+        }
+
+        function syncHeader(header) {
+            if (!header.isConnected) {
+                headers.delete(header);
+                return;
+            }
+
+            // Game panels have their own layout and sticky behavior.
+            if (header.closest('#vocab-race-panel, #loto-panel')) {
+                header.classList.remove('ldd-sticky-header-pinned');
+                return;
+            }
+
+            const style = window.getComputedStyle(header);
+            if (style.position !== 'sticky' || !header.getClientRects().length) {
+                header.classList.remove('ldd-sticky-header-pinned');
+                return;
+            }
+
+            const stickyTop = parseFloat(style.top) || 0;
+            const isPinned = header.getBoundingClientRect().top <= stickyTop + 1;
+            header.classList.toggle('ldd-sticky-header-pinned', isPinned);
+        }
+
+        function syncAllHeaders() {
+            headers.forEach(syncHeader);
+        }
+
+        collectHeaders(document.body);
+        syncAllHeaders();
+
+        document.addEventListener('scroll', syncAllHeaders, { passive: true, capture: true });
+        window.addEventListener('resize', syncAllHeaders, { passive: true });
+
+        if (typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(function (records) {
+                let shouldSync = false;
+                records.forEach(function (record) {
+                    if (record.type === 'childList') {
+                        record.addedNodes.forEach(collectHeaders);
+                        if (record.addedNodes.length) shouldSync = true;
+                    } else if (record.target.nodeType === 1 &&
+                        (record.target.matches('.grammar-panel-header') ||
+                         record.target.querySelector('.grammar-panel-header'))) {
+                        shouldSync = true;
+                    }
+                });
+                if (shouldSync) syncAllHeaders();
+            });
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['style', 'hidden']
+            });
+        }
+    }
 
     function enhanceVocabularyHub() {
         const tab = document.getElementById('tab-tu-vung');
