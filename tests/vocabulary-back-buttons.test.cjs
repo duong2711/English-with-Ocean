@@ -48,10 +48,10 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
   assert.match(mobileRules, /content:\s*"<-"/);
 });
 
-test('my-vocabulary header has no outer orange margin gutter', () => {
+test('my-vocabulary header has no outer gutter or bottom divider', () => {
   assert.match(
     vocabCss,
-    /body\.ldd-ui-v2 #myvocab-panel > \.grammar-panel-header\s*\{\s*margin: 0 !important;\s*margin-block: 0 !important;/
+    /body\.ldd-ui-v2 #myvocab-panel > \.grammar-panel-header\s*\{\s*margin: 0 !important;\s*margin-block: 0 !important;\s*border-bottom: 0 !important;\s*border-block-end: 0 !important;/
   );
 });
 
