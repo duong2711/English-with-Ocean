@@ -127,3 +127,11 @@ test('sticky panel header drops its rounded corners once stuck to the navigation
   assert.ok(/\.grammar-panel-header\.is-stuck \{\s*border-radius: 0 !important;/.test(css));
   assert.ok(js.includes("h.classList.toggle('is-stuck', stuck)"));
 });
+
+test('my-vocabulary filter bar sticks under the panel header and squares off when stuck', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.css'), 'utf8');
+  const js = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.js'), 'utf8');
+  assert.ok(/#myvocab-panel > \.ldd-myvocab-filters \{\s*position: sticky;\s*top: calc\(var\(--total-top, 0px\) \+ var\(--ldd-ph-h, 0px\)\);/.test(css));
+  assert.ok(/\.ldd-myvocab-filters\.is-stuck \{\s*border-radius: 0;/.test(css));
+  assert.ok(js.includes("f.style.setProperty('--ldd-ph-h'"));
+});

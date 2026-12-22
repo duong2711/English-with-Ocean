@@ -1213,3 +1213,21 @@ body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-pane
 body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > * > .grammar-panel-header.is-stuck {
     border-radius: 0 !important;
 }
+
+/* Thanh lọc "Từ vựng của tôi": dính ngay dưới header panel, nền đặc; khi dính thì vuông góc
+   và tràn sát hai cạnh khung giống header. --ldd-ph-h = chiều cao header (JS đo). */
+body.ldd-ui-v2 #myvocab-panel > .ldd-myvocab-filters {
+    position: sticky;
+    top: calc(var(--total-top, 0px) + var(--ldd-ph-h, 0px));
+    z-index: 39;
+    background: var(--surface-2, #f4f6fb);
+    transition: border-radius .15s ease;
+}
+body.ldd-ui-v2 #myvocab-panel > .ldd-myvocab-filters.is-stuck {
+    border-radius: 0;
+    margin-inline: calc(-1 * var(--ldd-card-pad, 0px));
+    border-inline-width: 0;
+    padding-inline: calc(8px + var(--ldd-card-pad, 0px));
+    margin-top: 0;
+    margin-bottom: 12px;
+}

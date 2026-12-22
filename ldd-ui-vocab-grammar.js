@@ -762,6 +762,16 @@
                 const stuck = h.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0;
                 if (h.classList.contains('is-stuck') !== stuck) h.classList.toggle('is-stuck', stuck);
             });
+            // Thanh lọc từ vựng dính ngay dưới header panel (cùng cơ chế: nền đặc, vuông góc khi dính).
+            document.querySelectorAll('.ldd-myvocab-filters').forEach(function (f) {
+                const panel = f.parentElement;
+                const h = panel && panel.querySelector(':scope > .grammar-panel-header');
+                if (!f.offsetParent || !h || !h.offsetParent) { f.classList.remove('is-stuck'); return; }
+                const hh = Math.round(h.getBoundingClientRect().height);
+                if (f.style.getPropertyValue('--ldd-ph-h') !== hh + 'px') f.style.setProperty('--ldd-ph-h', hh + 'px');
+                const stuck = f.getBoundingClientRect().top <= top + hh + 0.5 && window.scrollY > 0;
+                if (f.classList.contains('is-stuck') !== stuck) f.classList.toggle('is-stuck', stuck);
+            });
         }
         function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
         window.addEventListener('scroll', queue, { passive: true });
