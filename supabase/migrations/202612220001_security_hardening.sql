@@ -1,23 +1,17 @@
--- Security hardening for Grade 7 workbook submissions and retired Loto room table.
+-- Phase 1: install server scoring while keeping the legacy browser submit path compatible.
 -- Project: ywqbaksmmtvwbojcgsdd
+-- After frontend deployment, apply 202612220002_revoke_grade7_client_dml.sql.
 
--- Current Loto uses validated public.loto_game RPCs. loto_rooms is legacy and
--- has no references in the current tracked website source. Preserve its data,
--- but deny client access and remove its permissive policies.
+-- The live Loto implementation uses public.loto_game; public.loto_rooms is
+-- an unused legacy table. Preserve rows but remove client access.
 REVOKE ALL PRIVILEGES ON TABLE public.loto_rooms FROM PUBLIC, anon, authenticated;
 DROP POLICY IF EXISTS loto_rooms_select ON public.loto_rooms;
 DROP POLICY IF EXISTS loto_rooms_insert ON public.loto_rooms;
 DROP POLICY IF EXISTS loto_rooms_update ON public.loto_rooms;
 
--- Students must not set status or score by direct table writes.
-REVOKE INSERT, UPDATE, DELETE ON TABLE public.grade7_book_test_attempts FROM PUBLIC, anon, authenticated;
-REVOKE INSERT (user_id, test_id, answers, status, updated_at),
-       UPDATE (answers, status, updated_at)
-  ON TABLE public.grade7_book_test_attempts FROM PUBLIC, anon, authenticated;
-DROP POLICY IF EXISTS "Insert own grade7 workbook attempts" ON public.grade7_book_test_attempts;
-DROP POLICY IF EXISTS "Update own grade7 workbook attempts" ON public.grade7_book_test_attempts;
-
--- Save one answer at a time. Identity is always taken from auth.uid().
+-- Make the answer-saving RPC the only trusted place to accept draft answers.
+-- Direct writes remain temporarily available for the old browser to submit;
+-- the trigger below server-scores and freezes every submitted attempt.
 CREATE OR REPLACE FUNCTION public.grade7_save_answer(
   p_test_id text,
   p_question_key text,
@@ -41,10 +35,8 @@ BEGIN
     RAISE EXCEPTION 'Invalid workbook answer';
   END IF;
   IF NOT EXISTS (
-    SELECT 1
-    FROM public.grade7_book_test_keys k
-    WHERE k.test_id = p_test_id
-      AND k.question_key = p_question_key
+    SELECT 1 FROM public.grade7_book_test_keys k
+    WHERE k.test_id = p_test_id AND k.question_key = p_question_key
   ) THEN
     RAISE EXCEPTION 'Unknown workbook question';
   END IF;
@@ -69,8 +61,8 @@ BEGIN
 END
 $function$;
 
--- Score choice/matching answers in PostgreSQL when a learner submits.
--- Single-letter a-j answer-key rows are objective; written keys remain teacher-graded.
+-- New UI calls this RPC directly. It is safe to retry: submitted attempts
+-- return their persisted score instead of being recalculated as a new attempt.
 CREATE OR REPLACE FUNCTION public.grade7_submit_attempt(p_test_id text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -93,13 +85,10 @@ BEGIN
     RAISE EXCEPTION 'Invalid workbook test';
   END IF;
 
-  SELECT *
-  INTO v_attempt
+  SELECT * INTO v_attempt
   FROM public.grade7_book_test_attempts a
-  WHERE a.user_id = v_uid
-    AND a.test_id = p_test_id
+  WHERE a.user_id = v_uid AND a.test_id = p_test_id
   FOR UPDATE;
-
   IF NOT FOUND THEN
     RAISE EXCEPTION 'No saved answers for this test';
   END IF;
@@ -146,7 +135,7 @@ BEGIN
 END
 $function$;
 
--- Backfill scores for submissions created by the former browser-side flow.
+-- Backfill historical submissions before requiring server scores for answer release.
 WITH scored AS (
   SELECT
     a.id,
@@ -168,8 +157,71 @@ WHERE a.id = s.id
   AND (a.score_correct IS DISTINCT FROM s.score_correct
        OR a.score_total IS DISTINCT FROM s.score_total);
 
--- Unlock the answer key only after a server-scored submission by its owner.
--- A teacher may inspect keys through the verified JWT email claim.
+-- Compatibility guard for old frontend builds:
+-- * any transition to submitted is scored by PostgreSQL;
+-- * after submission, answers/status are immutable;
+-- * caller cannot spoof owner or machine score values.
+CREATE OR REPLACE FUNCTION public.grade7_guard_attempt()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := (SELECT auth.uid());
+  v_role text := coalesce((SELECT auth.role()), '');
+  v_correct integer := 0;
+  v_total integer := 0;
+BEGIN
+  IF v_uid IS NULL AND v_role <> 'service_role' THEN
+    RAISE EXCEPTION 'Sign in required';
+  END IF;
+  IF v_uid IS NOT NULL AND NEW.user_id IS DISTINCT FROM v_uid THEN
+    RAISE EXCEPTION 'Cannot write another learner attempt';
+  END IF;
+
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.user_id IS DISTINCT FROM OLD.user_id
+       OR NEW.test_id IS DISTINCT FROM OLD.test_id THEN
+      RAISE EXCEPTION 'Attempt owner and test are immutable';
+    END IF;
+    IF OLD.status = 'submitted'
+       AND (NEW.status IS DISTINCT FROM OLD.status
+            OR NEW.answers IS DISTINCT FROM OLD.answers) THEN
+      RAISE EXCEPTION 'Submitted attempts are immutable';
+    END IF;
+  END IF;
+
+  IF NEW.status = 'submitted' THEN
+    SELECT
+      count(*) FILTER (
+        WHERE coalesce(NEW.answers ->> k.question_key, '') = k.answer
+      )::integer,
+      count(*)::integer
+    INTO v_correct, v_total
+    FROM public.grade7_book_test_keys k
+    WHERE k.test_id = NEW.test_id
+      AND k.answer ~ '^[a-j]$';
+    IF v_total = 0 THEN
+      RAISE EXCEPTION 'No objective answer keys configured for this test';
+    END IF;
+    NEW.score_correct := v_correct;
+    NEW.score_total := v_total;
+  ELSE
+    NEW.score_correct := NULL;
+    NEW.score_total := NULL;
+  END IF;
+  RETURN NEW;
+END
+$function$;
+
+DROP TRIGGER IF EXISTS grade7_guard_attempt ON public.grade7_book_test_attempts;
+CREATE TRIGGER grade7_guard_attempt
+BEFORE INSERT OR UPDATE ON public.grade7_book_test_attempts
+FOR EACH ROW EXECUTE FUNCTION public.grade7_guard_attempt();
+
+-- Release keys only to a learner whose own attempt has a persisted server score,
+-- or to the teacher identified by the verified JWT email claim.
 CREATE OR REPLACE FUNCTION public.grade7_get_answer_key(p_test_id text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -188,8 +240,7 @@ BEGIN
     RAISE EXCEPTION 'Invalid test';
   END IF;
   IF v_email <> 'lddbaiu@gmail.com' AND NOT EXISTS (
-    SELECT 1
-    FROM public.grade7_book_test_attempts a
+    SELECT 1 FROM public.grade7_book_test_attempts a
     WHERE a.user_id = v_uid
       AND a.test_id = p_test_id
       AND a.status = 'submitted'
@@ -197,7 +248,6 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'The answer key opens after the server has scored your submission';
   END IF;
-
   RETURN coalesce((
     SELECT jsonb_object_agg(k.question_key, k.answer)
     FROM public.grade7_book_test_keys k
@@ -212,3 +262,4 @@ REVOKE ALL ON FUNCTION public.grade7_submit_attempt(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.grade7_submit_attempt(text) TO authenticated;
 REVOKE ALL ON FUNCTION public.grade7_get_answer_key(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.grade7_get_answer_key(text) TO authenticated;
+REVOKE ALL ON FUNCTION public.grade7_guard_attempt() FROM PUBLIC, anon, authenticated;
