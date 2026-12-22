@@ -25,7 +25,7 @@ const vocabularyBackButtonIds = [
 test('every vocabulary folder back button has the desktop exit label', () => {
   for (const id of vocabularyBackButtonIds.filter(id => id !== 'conj-back-btn')) {
     assert.ok(
-      html.includes('<button class="grammar-back-btn ldd-vocab-exit-btn" id="' + id + '← <span class="ldd-vocab-exit-label">Thoát</span></button>'),
+      html.includes('<button class="grammar-back-btn ldd-vocab-exit-btn" id="' + id + '">← <span class="ldd-vocab-exit-label">Thoát</span></button>'),
       id + ' must show the new desktop exit label'
     );
   }
