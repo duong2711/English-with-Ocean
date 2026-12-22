@@ -294,19 +294,14 @@
         function syncMyVocabFilterStickyOffset() {
             if (!panelHeader) return;
             const headerHeight = panelHeader.getBoundingClientRect().height;
-            if (!headerHeight) return; // The panel starts hidden; ResizeObserver updates it when opened.
+            if (!headerHeight) return; // The panel starts hidden; observers update it when opened.
             const headerStyle = window.getComputedStyle(panelHeader);
             const headerGap = parseFloat(headerStyle.marginBottom) || 0;
             const offset = Math.ceil(headerHeight + headerGap);
             toolbar.style.setProperty('--ldd-myvocab-sticky-offset', offset + 'px');
         }
-        syncMyVocabFilterStickyOffset();
-        if (panelHeader && typeof ResizeObserver !== 'undefined') {
-            const headerResizeObserver = new ResizeObserver(syncMyVocabFilterStickyOffset);
-            headerResizeObserver.observe(panelHeader);
-        }
-        window.addEventListener('resize', syncMyVocabFilterStickyOffset, { passive: true });
-        // Track the real sticky phase of the vocabulary heading (not the global motion preference).
+
+        // Square the top corners only while this exact header is pinned by CSS sticky.
         function syncMyVocabStickyState() {
             if (!panelHeader || !panel || !panel.isConnected) return;
             const style = window.getComputedStyle(panelHeader);
@@ -318,10 +313,33 @@
             const stuck = panelHeader.getBoundingClientRect().top <= stickyTop + 1;
             panel.classList.toggle('is-header-stuck', stuck);
         }
-        syncMyVocabStickyState();
-        window.addEventListener('scroll', syncMyVocabStickyState, { passive: true });
-        window.addEventListener('resize', syncMyVocabStickyState, { passive: true });
 
+        syncMyVocabFilterStickyOffset();
+        syncMyVocabStickyState();
+
+        if (panelHeader && typeof ResizeObserver !== 'undefined') {
+            const headerResizeObserver = new ResizeObserver(function () {
+                syncMyVocabFilterStickyOffset();
+                syncMyVocabStickyState();
+            });
+            headerResizeObserver.observe(panelHeader);
+        }
+
+        // The panel is initially display:none; re-evaluate when navigation opens it.
+        if (typeof MutationObserver !== 'undefined') {
+            const panelVisibilityObserver = new MutationObserver(syncMyVocabStickyState);
+            panelVisibilityObserver.observe(panel, {
+                attributes: true,
+                attributeFilter: ['style', 'class', 'hidden']
+            });
+        }
+
+        // Capture scrolls from the page and any nested scrolling container.
+        document.addEventListener('scroll', syncMyVocabStickyState, { passive: true, capture: true });
+        window.addEventListener('resize', function () {
+            syncMyVocabFilterStickyOffset();
+            syncMyVocabStickyState();
+        }, { passive: true });
 
         let activeFilter = 'all';
 
