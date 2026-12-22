@@ -1207,4 +1207,9 @@ body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is(
     margin-block-end: 0 !important;
 }
 
-
+/* A pinned grammar header sits flush against the fixed navigation.
+   Square the header itself only; never change the rounded outer panel. */
+body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > .grammar-panel-header:not(#vocab-race-panel .grammar-panel-header, #loto-panel .grammar-panel-header).ldd-sticky-header-pinned,
+body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > * > .grammar-panel-header:not(#vocab-race-panel .grammar-panel-header, #loto-panel .grammar-panel-header).ldd-sticky-header-pinned {
+    border-radius: 0 !important;
+}
