@@ -12,7 +12,7 @@
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2 !important;
   stroke-linecap: round;
   stroke-linejoin: round;
   color: inherit;
@@ -52,7 +52,10 @@
   min-width: 1.1em;
 }
 
-.ldd-skill-icon .ldd-icon {
+.ldd-skill-icon .ldd-icon,
+.ldd-menu-skill-icon .ldd-icon,
+.ldd-stage-number .ldd-icon,
+.ldd-roadmap-btn .ldd-icon {
   width: 31px;
   height: 31px;
 }
