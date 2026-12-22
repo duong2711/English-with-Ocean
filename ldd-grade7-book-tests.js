@@ -131,7 +131,7 @@ function boot(){
   function newContext(test){
     const ctx={
       test,answers:{},dirty:{},submitted:false,attemptId:null,
-      loading:false,saving:null,syncTimer:0,error:'',synced:false,review:null
+      scoreCorrect:null,scoreTotal:null,answerKey:null,loading:false,saving:null,syncTimer:0,error:'',synced:false,review:null
     };
     drafts.set(test.id,ctx);readLocal(ctx);return ctx;
   }
@@ -148,7 +148,7 @@ function boot(){
     if(!uid){ctx.error='Hãy đăng nhập để đồng bộ bài làm';return;}
     try{
       const {data,error}=await db.from('grade7_book_test_attempts')
-        .select('id,answers,status,updated_at')
+        .select('id,answers,status,score_correct,score_total,updated_at')
         .eq('user_id',uid).eq('test_id',ctx.test.id).maybeSingle();
       if(error)throw error;
       if(data){
@@ -157,6 +157,8 @@ function boot(){
         // answers. All synced values from other devices are authoritative.
         ctx.answers={...(data.answers||{}),...ctx.dirty};
         ctx.submitted=data.status==='submitted';
+        ctx.scoreCorrect=data.score_correct;
+        ctx.scoreTotal=data.score_total;
         if(ctx.submitted)ctx.dirty={};
       }else{
         // A local submitted flag is not authoritative without a server row.
@@ -203,16 +205,6 @@ function boot(){
     return ctx.saving;
   }
   function answerKey(s,i){return s.label+'-'+(i+1);}
-  function scoreObjective(test,values){
-    let correct=0,total=0;
-    test.sections.forEach(s=>s.questions.forEach((q,i)=>{
-      if(q.type==='choice'||q.type==='match'){
-        total++;
-        if(values[answerKey(s,i)]===q.answer)correct++;
-      }
-    }));
-    return {correct,total};
-  }
   function appendSubmittedAnswers(test,answers,target){
     const box=el('div','ldd-mlh7-student-answer-annotations');
     let first=true;
@@ -233,19 +225,26 @@ function boot(){
   function countAll(test){
     return test.sections.reduce((sum,sec)=>sum+sec.questions.length,0);
   }
-  function autoMark(q,answer){
-    return q.type==='written'?null:(answer===q.answer?1:0);
+  function autoMark(q,answer,expected){
+    return q.type==='written'||expected===undefined?null:(answer===expected?1:0);
   }
-  function reviewSummary(test,values,grades){
+  function reviewSummary(test,values,grades,keyMap){
     let correct=0,pending=0,total=0;
     test.sections.forEach(sec=>sec.questions.forEach((q,i)=>{
       total++;
       const key=answerKey(sec,i),manual=grades?.[key];
-      const mark=(manual===0||manual===1)?manual:autoMark(q,values[key]);
+      const mark=(manual===0||manual===1)?manual:autoMark(q,values[key],keyMap?.[key]);
       if(mark===null)pending++;
       else correct+=mark;
     }));
     return {correct,total,pending};
+  }
+  async function loadAnswerKey(ctx){
+    if(!ctx.submitted)return {};
+    const {data,error}=await db.rpc('grade7_get_answer_key',{p_test_id:ctx.test.id});
+    if(error)throw error;
+    ctx.answerKey=data&&typeof data==='object'?data:{};
+    return ctx.answerKey;
   }
   async function getPublishedReview(ctx){
     if(!ctx.attemptId)return;
@@ -463,11 +462,12 @@ function boot(){
       sec.questions.forEach((q,i)=>{
         const key=answerKey(sec,i);
         const row=el('article','ldd-mlh7-graded-item');
+        const expected=ctx.answerKey?.[key];
         row.append(el('strong','',key+' · '),
-          el('span','',q.answer?'Đáp án sách: '+q.answer:
-            'Giảng viên đối chiếu đáp án sách để chấm.'));
+          el('span','',expected!==undefined?'Đáp án sách: '+expected:
+            'Đáp án được giữ trong kho riêng của máy chủ.'));
         if(q.type==='choice'||q.type==='match'){
-          const machine=autoMark(q,ctx.answers[key]);
+          const machine=autoMark(q,ctx.answers[key],expected);
           row.classList.add(machine?'ldd-mlh7-right':'ldd-mlh7-wrong');
         }
         const overridden=ctx.review?.grades?.[key];
@@ -490,7 +490,7 @@ function boot(){
     // Teacher annotations are available only after this exact attempt is submitted.
     panel.dataset.annotationAttemptId=ctx.submitted&&ctx.attemptId?ctx.attemptId:'';
     titleBar('Lớp 7 · Unit '+ctx.test.unit+' · '+ctx.test.title,()=>showTests(ctx.test.unit));
-    const s=scoreObjective(ctx.test,ctx.answers);
+    const s={correct:Number(ctx.scoreCorrect)||0,total:Number(ctx.scoreTotal)||0};
     panel.append(el('p','ldd-mlh7-intro',ctx.test.source+' · Trang sách '+ctx.test.bookPages));
     if(ctx.submitted){
       panel.append(el('p','ldd-mlh7-score',
@@ -553,12 +553,13 @@ function boot(){
       return;
     }
     try{
-      const {data,error}=await db.from('grade7_book_test_attempts')
-        .update({status:'submitted',updated_at:new Date().toISOString()})
-        .eq('user_id',uid).eq('test_id',ctx.test.id).eq('status','draft')
-        .select('id').single();
+      const {data,error}=await db.rpc('grade7_submit_attempt',{p_test_id:ctx.test.id});
       if(error)throw error;
-      ctx.submitted=true;ctx.attemptId=data.id;ctx.synced=true;persist(ctx);
+      if(!data?.attempt_id)throw Error('Máy chủ không xác nhận được bài nộp');
+      ctx.submitted=true;ctx.attemptId=data.attempt_id;
+      ctx.scoreCorrect=data.score_correct;ctx.scoreTotal=data.score_total;
+      ctx.synced=true;ctx.answerKey=null;persist(ctx);
+      try{await loadAnswerKey(ctx);}catch(keyError){console.warn('[Grade7] answer key unavailable after submit',keyError);}
       await getPublishedReview(ctx);drawExam(ctx);
     }catch(e){window.alert('Không nộp được bài: '+(e.message||'Lỗi kết nối')+'. Đáp án vẫn được lưu để làm tiếp.');}
   }
@@ -570,7 +571,10 @@ function boot(){
     currentContext=ctx;
     await getAttempt(ctx);
     if(request!==openSerial)return;
-    if(ctx.submitted)await getPublishedReview(ctx);
+    if(ctx.submitted){
+      try{await loadAnswerKey(ctx);}catch(e){console.warn('[Grade7] answer key unavailable',e);}
+      await getPublishedReview(ctx);
+    }
     drawExam(ctx);
     if(Object.keys(ctx.dirty).length)void flushAnswers(ctx);
   }
@@ -583,7 +587,7 @@ function boot(){
     panel.append(list);list.append(el('p','','Đang tải bài nộp…'));
     try{
       const [attempts,students,reviews]=await Promise.all([
-        db.from('grade7_book_test_attempts').select('id,user_id,test_id,updated_at,status')
+        db.from('grade7_book_test_attempts').select('id,user_id,test_id,updated_at,status,score_correct,score_total')
           .eq('status','submitted').order('updated_at',{ascending:false}).limit(200),
         db.from('student_grade_assignments').select('user_id,email,display_name'),
         db.from('grade7_book_test_reviews').select('attempt_id,status,score_correct,score_total')
@@ -616,15 +620,18 @@ function boot(){
     try{
       // The list is metadata-only for low egress. Load one learner's answer
       // sheet only when the teacher opens that submitted attempt.
-      const [saved,previous]=await Promise.all([
+      const [saved,previous,keyResult]=await Promise.all([
         db.from('grade7_book_test_attempts').select('answers')
           .eq('id',attempt.id).eq('status','submitted').single(),
         db.from('grade7_book_test_reviews')
           .select('grades,comments,overall_feedback,status')
-          .eq('attempt_id',attempt.id).maybeSingle()
+          .eq('attempt_id',attempt.id).maybeSingle(),
+        db.rpc('grade7_get_answer_key',{p_test_id:test.id})
       ]);
       if(saved.error)throw saved.error;
       if(previous.error)throw previous.error;
+      if(keyResult.error)throw keyResult.error;
+      const keyMap=keyResult.data&&typeof keyResult.data==='object'?keyResult.data:{};
       const studentAnswers=saved.data?.answers||{};
       const existing=previous.data;
       loading.remove();
@@ -674,8 +681,8 @@ function boot(){
       );
 
       function paintSummary(){
-        const score=reviewSummary(test,studentAnswers,state.grades);
-        const auto=scoreObjective(test,studentAnswers);
+        const score=reviewSummary(test,studentAnswers,state.grades,keyMap);
+        const auto={correct:Number(attempt.score_correct)||0,total:Number(attempt.score_total)||0};
         summary.textContent='Máy: '+auto.correct+'/'+auto.total+' câu khách quan · Điểm hiện tại: '+score.correct+'/'+score.total+
           (score.pending?' · Còn '+score.pending+' câu tự luận chưa chấm':' · Đã chấm đủ');
         return score;
@@ -749,8 +756,8 @@ function boot(){
           }
           field.append(el('p','ldd-mlh7-student-answer',
             'Học viên: '+String(studentAnswers[key]||'(chưa trả lời)')));
-          field.append(el('p','ldd-mlh7-book-answer',q.answer?'Đáp án sách: '+q.answer:'Tự luận: đối chiếu đáp án trong sách để chấm.'));
-          const automatic=autoMark(q,studentAnswers[key]);
+          field.append(el('p','ldd-mlh7-book-answer',keyMap[key]!==undefined?'Đáp án sách: '+keyMap[key]:'Tự luận: đối chiếu đáp án trong sách để chấm.'));
+          const automatic=autoMark(q,studentAnswers[key],keyMap[key]);
           const label=el('label','ldd-mlh7-grade-line',automatic===null?
             'Giáo viên chấm tự luận: ':'Điểm máy: '+(automatic?'Đúng':'Sai')+' · Chấm lại: ');
           const select=el('select','ldd-mlh7-grade-select');

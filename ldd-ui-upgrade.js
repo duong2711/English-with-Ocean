@@ -6,6 +6,29 @@
 (function () {
     'use strict';
 
+    // One build token invalidates every script/stylesheet requested by this loader.
+    // It is supplied by the loader's own URL in index.html; avoid per-file version drift.
+    const LDD_ASSET_BUILD = (function () {
+        try {
+            const active = document.currentScript;
+            return active && active.src
+                ? new URL(active.src, document.baseURI).searchParams.get('ldd-build') || ''
+                : '';
+        } catch (_) {
+            return '';
+        }
+    })();
+
+    function withBuildRevision(url) {
+        const source = String(url || '');
+        if (!LDD_ASSET_BUILD) return source;
+        const hashIndex = source.indexOf('#');
+        const pathAndQuery = hashIndex >= 0 ? source.slice(0, hashIndex) : source;
+        const fragment = hashIndex >= 0 ? source.slice(hashIndex) : '';
+        const separator = pathAndQuery.indexOf('?') >= 0 ? '&' : '?';
+        return pathAndQuery + separator + 'ldd-build=' + encodeURIComponent(LDD_ASSET_BUILD) + fragment;
+    }
+
     function onReady(fn) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
         else fn();
@@ -190,7 +213,7 @@
         const link = document.createElement('link');
         link.id = id;
         link.rel = 'stylesheet';
-        link.href = href;
+        link.href = withBuildRevision(href);
         document.head.appendChild(link);
     }
 
@@ -199,7 +222,7 @@
         const script = document.createElement('script');
         script.id = id;
         script.async = false;
-        script.src = src;
+        script.src = withBuildRevision(src);
         document.body.appendChild(script);
     }
 
