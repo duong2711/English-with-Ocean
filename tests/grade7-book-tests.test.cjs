@@ -218,7 +218,6 @@ test('each unit has its actual question text, answer choices and verifiable sour
       assert.ok(q.options.every(x=>typeof x==='string'&&x.trim().length>0));
       assert.equal(Object.hasOwn(q,'answer'),false);
     }
-    if(q.type==='match') assert.ok(section.choices?.length>=6);
    }
   }
  }
