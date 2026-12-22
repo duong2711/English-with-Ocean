@@ -429,6 +429,8 @@ body.ldd-ui-v2 #grammar-panels .grammar-panel-header {
 body.ldd-ui-v2 #myvocab-panel > .grammar-panel-header {
     margin: 0 !important;
     margin-block: 0 !important;
+    border-bottom: 0 !important;
+    border-block-end: 0 !important;
 }
 body.ldd-ui-v2 #grammar-panels .grammar-content-card,
 body.ldd-ui-v2 #grammar-panels [class*="grammar-"][class*="card"] {
