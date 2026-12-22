@@ -17,13 +17,20 @@ for(const file of ['ldd-grade7-book-tests-data.js','ldd-grade7-book-tests-unit2.
   vm.runInNewContext(fs.readFileSync(path.join(base,file),'utf8'),scope);
 const book=scope.window.LDDGrade7BookTests;
 
+test('dynamic assets share the build token instead of relying on per-file query edits',()=>{
+  assert.match(boot,/function withBuildRevision\(url\)/);
+  assert.match(boot,/link\.href = withBuildRevision\(href\)/);
+  assert.match(boot,/script\.src = withBuildRevision\(src\)/);
+  assert.match(page,/ldd-build=20261222-security-hardening1/);
+});
+
 test('grade-seven public data contains questions but no answer keys, and scoring is server-side',()=>{
   for(const exam of book.tests)for(const section of exam.sections)for(const question of section.questions)
     assert.equal(Object.hasOwn(question,'answer'),false);
   assert.match(view,/db\\.rpc\\('grade7_submit_attempt'/);
   assert.match(view,/db\\.rpc\\('grade7_get_answer_key'/);
-  assert.match(hardeningSql,/CREATE OR REPLACE FUNCTION public\\.grade7_submit_attempt/);
-  assert.match(hardeningSql,/REVOKE INSERT, UPDATE, DELETE ON TABLE public\\.grade7_book_test_attempts/);
+  assert.match(hardeningSql,/CREATE OR REPLACE FUNCTION public\.grade7_submit_attempt/);
+  assert.match(hardeningSql,/REVOKE INSERT, UPDATE, DELETE ON TABLE public\.grade7_book_test_attempts/);
 });
 
 test('school-exam folder opens 12 grade-seven units without replacing private exams',()=>{
