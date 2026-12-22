@@ -144,7 +144,7 @@
         });
 
         const replaceRules = [
-            ['#tab-trang-chu .ldd-home-action[data-ldd-target="tab-tu-vung"] .ldd-home-action-icon', 'bookmarks'],
+            ['#tab-trang-chu .ldd-home-action[data-ldd-target="tab-tu-vung"] .ldd-home-action-icon', 'bookmark'],
             ['#tab-trang-chu .ldd-home-action[data-ldd-target="tab-ngu-phap"] .ldd-home-action-icon', 'grammar'],
             ['#tab-trang-chu .ldd-home-action[data-ldd-target="tab-giai-tri"] .ldd-home-action-icon', 'game'],
             ['#tab-trang-chu .ldd-home-action[data-ldd-target="tab-kiem-tra"] .ldd-home-action-icon', 'test'],
