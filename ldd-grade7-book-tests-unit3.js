@@ -7,7 +7,7 @@ const bank=window.LDDGrade7BookTests;if(!bank)return;
 const c=(text,options)=>({type:'choice',text,options});
 const w=(text)=>({type:'written',text});
 const m=(text)=>({type:'match',text});
-const f=(text,answer)=>c(text, ['True','False']);
+const f=(text)=>c(text, ['True','False']);
 bank.tests.push({
   id:'mlh7-unit3-test',unit:3,title:'TEST FOR UNIT 3',
   bookPages:'35–39',pdfPages:'37–41',verified:true,source:bank.source,
