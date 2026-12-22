@@ -100,7 +100,7 @@ test('all four game headers have a background from the active Web Skin palette',
   ]) assert.ok(css.includes(selector), 'Missing themed game header: ' + selector);
   assert.ok(css.includes('#inside #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header'));
   const lotoHeaderStart = css.indexOf('html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header {');
-  const lotoHeaderEnd = css.indexOf('\\n}', lotoHeaderStart);
+  const lotoHeaderEnd = css.indexOf('}', lotoHeaderStart);
   assert.ok(lotoHeaderStart >= 0 && lotoHeaderEnd > lotoHeaderStart);
   assert.ok(
     css.slice(lotoHeaderStart, lotoHeaderEnd).includes(
