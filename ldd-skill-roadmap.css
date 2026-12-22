@@ -508,12 +508,23 @@
 .ldd-placement-overlay {
     position: fixed;
     inset: 0;
-    z-index: 12050;
+    z-index: 2147483647 !important;
+    isolation: isolate;
     display: grid;
     place-items: center;
     padding: 20px;
     background: rgba(11, 18, 39, .58);
     backdrop-filter: blur(9px);
+}
+
+
+/* Placement assessment is a top-level mobile overlay, alongside account and lookup layers. */
+html body > .ldd-placement-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    isolation: isolate !important;
+    box-sizing: border-box !important;
 }
 
 .ldd-placement-dialog {

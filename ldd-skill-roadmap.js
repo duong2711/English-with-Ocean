@@ -854,6 +854,8 @@
         placementSkill = skill;
         placementIndex = 0;
         placementAnswers = [];
+        // Re-append on every opening so same-priority top-layer siblings cannot paint over it.
+        document.body.appendChild(placementModal);
         placementModal.hidden = false;
         document.body.style.overflow = 'hidden';
         renderPlacementQuestion();
