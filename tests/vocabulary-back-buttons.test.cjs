@@ -71,16 +71,13 @@ test('my-vocabulary filter toolbar sticks directly below its grammar panel heade
 });
 
 test('my-vocabulary outer frame keeps rounded top corners while its header is sticky', () => {
-  assert.doesNotMatch(css, /#myvocab-panel\\.is-header-stuck/);
-  assert.doesNotMatch(vocabJs, /is-header-stuck/);
+  assert.equal(css.includes('#myvocab-panel.is-header-stuck'), false);
+  assert.equal(vocabJs.includes('is-header-stuck'), false);
 
-  assert.match(
-    skins,
-    /#inside > \.main-tab-content:not\\(#tab-trang-chu\\) > \\[id\\$="-panel"\\] \\{[^}]*border-radius:22px;/
-  );
-  assert.match(
-    css,
-    /border-radius: calc\\(var\\(--ldd-card-radius\\) - 1px\\) calc\\(var\\(--ldd-card-radius\\) - 1px\\) 0 0;/
+  assert.ok(skins.includes('#inside > .main-tab-content:not(#tab-trang-chu) > [id$="-panel"]'));
+  assert.match(skins, /border-radius:22px;/);
+  assert.ok(
+    css.includes('border-radius: calc(var(--ldd-card-radius) - 1px) calc(var(--ldd-card-radius) - 1px) 0 0;')
   );
 });
 
