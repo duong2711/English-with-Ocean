@@ -480,18 +480,18 @@
             name.textContent = label;
             const art = document.createElement('span');
             art.className = 'school-vocab-tile-icon';
-            art.textContent = icon;
+            art.innerHTML = window.LDDIcons ? window.LDDIcons.svg(icon, 'ldd-school-vocab-icon') : '';
             art.setAttribute('aria-hidden', 'true');
             el.replaceChildren(name, art);
             return el;
         }
 
         const categoryArt = {
-            'Collocations': ['🧩','purple'],
-            'Lượng từ': ['🧮','teal'],
-            'Liên từ': ['🔗','indigo'],
-            'Giới từ': ['📍','rose'],
-            'Trạng từ mức độ': ['📊','orange']
+            'Collocations': ['puzzle','purple'],
+            'Lượng từ': ['calculator','teal'],
+            'Liên từ': ['link','indigo'],
+            'Giới từ': ['map-pin','rose'],
+            'Trạng từ mức độ': ['chart-bar','orange']
         };
 
         function clear() {
@@ -530,7 +530,7 @@
             buttons.className = 'school-vocab-grid';
 
             let schoolBookTile;
-            schoolBookTile = category('Từ vựng SGK', '📚', 'blue', function () {
+            schoolBookTile = category('Từ vựng SGK', 'school', 'blue', function () {
                 setSchoolTileView(schoolBookTile, 'Từ vựng SGK');
                 clear();
                 grid.style.display = '';

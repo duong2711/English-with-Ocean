@@ -5,19 +5,11 @@
     'use strict';
     if (window.LDDLearningExperience) return;
 
-    const paths = {
-        book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-        grammar: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 16 4-9 4 9M9 13h6"/>',
-        game: '<path d="M6 12h4m-2-2v4"/><path d="M15 12h.01M18 10h.01"/><path d="M7 6h10a5 5 0 0 1 4.8 3.6l.9 7.5a2.4 2.4 0 0 1-4 2.1l-2.2-2.2H7.5l-2.2 2.2a2.4 2.4 0 0 1-4-2.1l.9-7.5A5 5 0 0 1 7 6Z"/>',
-        test: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3.5h6M9 10h6m-6 4h6m-6 4h3"/>',
-        home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
-        arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
-        spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="m19 17 .5 1.5L21 19l-1.5.5L19 21l-.5-1.5L17 19l1.5-.5z"/>'
-    };
-
     function icon(name) {
-        return '<svg class="ldd-ux-icon" aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || paths.book) + '</svg>';
+        const names = { book: 'book-2', grammar: 'abc', game: 'device-gamepad-2', test: 'clipboard-check', home: 'home', arrow: 'arrow-right', spark: 'sparkles' };
+        return window.LDDIcons ? window.LDDIcons.svg(names[name] || name, 'ldd-ux-icon') : '';
     }
+
     function make(tag, className, html) {
         const node = document.createElement(tag);
         node.className = className;
