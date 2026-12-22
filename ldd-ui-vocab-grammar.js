@@ -388,7 +388,7 @@
         const style = document.createElement('style');
         style.id = 'ldd-myvocab-filter-style';
         style.textContent =
-            '.ldd-myvocab-filters{position:sticky;top:calc(var(--total-top,0px) + var(--ldd-myvocab-sticky-offset,72px));z-index:39;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
+            '.ldd-myvocab-filters{position:sticky;top:calc(var(--total-top,0px) + var(--ldd-myvocab-sticky-offset,72px));z-index:39;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;border-top-left-radius:14px;border-top-right-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
             '.ldd-myvocab-filter{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 11px;background:transparent;color:var(--text-muted);font:inherit;font-size:.75rem;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,color .15s,transform .15s}' +
             '.ldd-myvocab-filter:hover{background:var(--ldd-dk-surface,#fff);border-color:var(--border-strong);color:var(--text);transform:translateY(-1px)}' +
             '.ldd-myvocab-filter.is-active{background:var(--ldd-dk-surface,#fff);border-color:var(--primary);color:var(--primary-dark);box-shadow:0 3px 10px rgba(79,110,247,.1)}' +
