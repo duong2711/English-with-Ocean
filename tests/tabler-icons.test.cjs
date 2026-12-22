@@ -53,7 +53,7 @@ test('the renderer references only the local sprite and does not fetch icons fro
 
 test('icon colors inherit the active theme instead of defining a second palette', () => {
   assert.match(styles, /\.ldd-icon\s*\{[^}]*color:\s*inherit/s);
-  assert.match(styles, /var\(--ldd-skin-accent-ink,\s*var\(--primary-dark,\s*var\(--text\)\)\)/);
+  assert.match(styles, /var\(--ldd-skin-accent-ink,\s*var\(--primary-dark,\s*var\(--text,\s*currentColor\)\)\)/);
   assert.doesNotMatch(styles, /(?:^|[;{])\s*color:\s*#[0-9a-f]{3,8}\b/i);
   assert.match(styles, /stroke:\s*currentColor/);
 });
