@@ -92,16 +92,18 @@ test('panel headers stick under the fixed navigation with an opaque background (
   assert.ok(/position: sticky;/.test(m[2]) && /top: var\(--total-top/.test(m[2]) && /background: var\(--surface/.test(m[2]));
 });
 
-test('sticky grammar headers become square while the outer card keeps its rounded frame', () => {
-  const css = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.css'), 'utf8');
-  const js = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.js'), 'utf8');
+test('loto panel top corners are square only while its sticky header is pinned', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../ldd-game-fit.css'), 'utf8');
 
-  assert.ok(css.includes('.ldd-sticky-header-pinned,'));
-  assert.ok(css.includes('border-radius: 0 !important;'));
-  assert.ok(js.includes('installStickyGrammarHeaderState();'));
-  assert.ok(js.includes("header.classList.toggle('ldd-sticky-header-pinned', isPinned);"));
-  assert.ok(js.includes("header.closest('#vocab-race-panel, #loto-panel')"));
-  assert.ok(css.includes('border-radius: calc(var(--ldd-card-radius) - 1px) calc(var(--ldd-card-radius) - 1px) 0 0;'));
+  assert.match(
+    css,
+    /html\\.ldd-game-live #tab-giai-tri #loto-panel \\{\\s*border-top-left-radius:0!important;\\s*border-top-right-radius:0!important;\\s*\\}/
+  );
+  assert.match(
+    css,
+    /@media \\(max-width:900px\\),\\(max-height:820px\\) \\{\\s*html\\.ldd-game-setup #tab-giai-tri #loto-panel \\{\\s*border-top-left-radius:0!important;\\s*border-top-right-radius:0!important;\\s*\\}/
+  );
+  assert.match(css, /#tab-giai-tri #loto-panel\\.is-loto-playing[\\s\\S]*?border-radius:0!important/);
 });
 
 test('sticky panel headers bleed to the card edges and corners', () => {
