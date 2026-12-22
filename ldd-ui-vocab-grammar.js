@@ -301,45 +301,16 @@
             toolbar.style.setProperty('--ldd-myvocab-sticky-offset', offset + 'px');
         }
 
-        // Square the top corners only while this exact header is pinned by CSS sticky.
-        function syncMyVocabStickyState() {
-            if (!panelHeader || !panel || !panel.isConnected) return;
-            const style = window.getComputedStyle(panelHeader);
-            if (style.position !== 'sticky' || !panelHeader.getClientRects().length) {
-                panel.classList.remove('is-header-stuck');
-                return;
-            }
-            const stickyTop = parseFloat(style.top) || 0;
-            const stuck = panelHeader.getBoundingClientRect().top <= stickyTop + 1;
-            panel.classList.toggle('is-header-stuck', stuck);
-        }
-
         syncMyVocabFilterStickyOffset();
-        syncMyVocabStickyState();
 
         if (panelHeader && typeof ResizeObserver !== 'undefined') {
-            const headerResizeObserver = new ResizeObserver(function () {
-                syncMyVocabFilterStickyOffset();
-                syncMyVocabStickyState();
-            });
+            const headerResizeObserver = new ResizeObserver(syncMyVocabFilterStickyOffset);
             headerResizeObserver.observe(panelHeader);
         }
 
-        // The panel is initially display:none; re-evaluate when navigation opens it.
-        if (typeof MutationObserver !== 'undefined') {
-            const panelVisibilityObserver = new MutationObserver(syncMyVocabStickyState);
-            panelVisibilityObserver.observe(panel, {
-                attributes: true,
-                attributeFilter: ['style', 'class', 'hidden']
-            });
-        }
-
-        // Capture scrolls from the page and any nested scrolling container.
-        document.addEventListener('scroll', syncMyVocabStickyState, { passive: true, capture: true });
-        window.addEventListener('resize', function () {
-            syncMyVocabFilterStickyOffset();
-            syncMyVocabStickyState();
-        }, { passive: true });
+        // Recalculate the offset when the viewport changes; the outer panel
+        // keeps its own rounded corners independently of the sticky header.
+        window.addEventListener('resize', syncMyVocabFilterStickyOffset, { passive: true });
 
         let activeFilter = 'all';
 
@@ -422,7 +393,7 @@
         const style = document.createElement('style');
         style.id = 'ldd-myvocab-filter-style';
         style.textContent =
-            '.ldd-myvocab-filters{position:sticky;top:calc(var(--total-top,0px) + var(--ldd-myvocab-sticky-offset,72px));z-index:39;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;border-top-left-radius:14px;border-top-right-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
+            '.ldd-myvocab-filters{position:sticky;top:calc(var(--total-top,0px) + var(--ldd-myvocab-sticky-offset,72px));z-index:39;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:8px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);box-shadow:var(--shadow-xs)}' +
             '.ldd-myvocab-filter{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 11px;background:transparent;color:var(--text-muted);font:inherit;font-size:.75rem;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,color .15s,transform .15s}' +
             '.ldd-myvocab-filter:hover{background:var(--ldd-dk-surface,#fff);border-color:var(--border-strong);color:var(--text);transform:translateY(-1px)}' +
             '.ldd-myvocab-filter.is-active{background:var(--ldd-dk-surface,#fff);border-color:var(--primary);color:var(--primary-dark);box-shadow:0 3px 10px rgba(79,110,247,.1)}' +
