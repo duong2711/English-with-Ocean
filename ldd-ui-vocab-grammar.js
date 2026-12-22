@@ -73,8 +73,9 @@
                         record.addedNodes.forEach(collectHeaders);
                         if (record.addedNodes.length) shouldSync = true;
                     } else if (record.target.nodeType === 1 &&
-                        (record.target.matches('.grammar-panel-header') ||
-                         record.target.querySelector('.grammar-panel-header'))) {
+                        Array.from(headers).some(function (header) {
+                            return record.target === header || record.target.contains(header);
+                        })) {
                         shouldSync = true;
                     }
                 });
