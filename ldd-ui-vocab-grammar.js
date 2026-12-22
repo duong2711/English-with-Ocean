@@ -644,8 +644,7 @@
             conjOpenedFromCategories = false;
             if (conjBack) {
                 conjBack.classList.remove('ldd-vocab-exit-btn');
-                conjBack.classList.remove('ldd-vocab-exit-btn');
-            conjBack.textContent = originalConjBackText;
+                conjBack.textContent = originalConjBackText;
             }
             if (conjTitle) conjTitle.textContent = originalConjTitleText;
         }, true);
