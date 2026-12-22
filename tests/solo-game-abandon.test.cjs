@@ -120,3 +120,10 @@ test('my-vocabulary cards have a compact mobile layout with collapsible usage/co
   assert.ok(/\.myvocab-item:not\(\.is-open\) \.myvocab-usage,[\s\S]*\.ldd-vocab-sense-usage,[\s\S]*\{ display: none; \}/.test(css));
   assert.ok(/\.myvocab-more-btn \{ display: none; \}/.test(css), 'toggle only appears on mobile');
 });
+
+test('sticky panel header drops its rounded corners once stuck to the navigation', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.css'), 'utf8');
+  const js = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-vocab-grammar.js'), 'utf8');
+  assert.ok(/\.grammar-panel-header\.is-stuck \{\s*border-radius: 0 !important;/.test(css));
+  assert.ok(js.includes("h.classList.toggle('is-stuck', stuck)"));
+});

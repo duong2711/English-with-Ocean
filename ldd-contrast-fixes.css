@@ -204,26 +204,26 @@ body[data-ldd-web-skin="sky-paradise"] #ldd-tab-current:not(#_) { color: #2a4560
 /* Micro-pronunciation CTA: use a dark enough accent surface and the canonical
    on-accent foreground. The dictionary popup has a generic span-color rule,
    so explicitly protect the button's icon and label from inherited theme ink. */
-body .kf-mic-btn:not(:disabled):not(#_) {
+body .kf-mic-btn:not(.kf-mic-done):not(.kf-mic-listening):not(#_) {
   background: var(--primary-dark, #3a56d4) !important;
   background-image: none !important;
   border-color: var(--primary-dark, #3a56d4) !important;
   color: var(--ldd-color-on-accent, #fff) !important;
   -webkit-text-fill-color: var(--ldd-color-on-accent, #fff) !important;
 }
-body .kf-mic-btn:not(:disabled):not(#_) :is(.kf-mic-icon, .kf-mic-label) {
+body .kf-mic-btn:not(.kf-mic-done):not(.kf-mic-listening):not(#_) :is(.kf-mic-icon, .kf-mic-label) {
   color: var(--ldd-color-on-accent, #fff) !important;
   -webkit-text-fill-color: var(--ldd-color-on-accent, #fff) !important;
 }
-body:is([data-ldd-web-skin]) .kf-mic-btn:not(:disabled):not(#_),
-body:is([data-ldd-web-skin]) .kf-mic-btn:not(:disabled):not(#_) :is(.kf-mic-icon, .kf-mic-label) {
+body:is([data-ldd-web-skin]) .kf-mic-btn:not(.kf-mic-done):not(.kf-mic-listening):not(#_),
+body:is([data-ldd-web-skin]) .kf-mic-btn:not(.kf-mic-done):not(.kf-mic-listening):not(#_) :is(.kf-mic-icon, .kf-mic-label) {
   color: var(--ldd-color-on-accent, #fff) !important;
   -webkit-text-fill-color: var(--ldd-color-on-accent, #fff) !important;
 }
 
 /* Popup-specific specificity beats the universal theme rule that colors every span. */
-body[data-ldd-web-skin] #word-lookup-popup .kf-mic-btn:not(:disabled):not(#_),
-body[data-ldd-web-skin] #word-lookup-popup .kf-mic-btn:not(:disabled):not(#_) :is(.kf-mic-icon, .kf-mic-label) {
+body[data-ldd-web-skin] #word-lookup-popup .kf-mic-btn:not(.kf-mic-done):not(.kf-mic-listening):not(#_),
+body[data-ldd-web-skin] #word-lookup-popup .kf-mic-btn:not(.kf-mic-done):not(.kf-mic-listening):not(#_) :is(.kf-mic-icon, .kf-mic-label) {
   color: var(--ldd-color-on-accent, #fff) !important;
   -webkit-text-fill-color: var(--ldd-color-on-accent, #fff) !important;
 }

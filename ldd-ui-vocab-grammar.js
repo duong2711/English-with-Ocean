@@ -739,4 +739,33 @@
             card.appendChild(cta);
         });
     }
+    // Header panel dính vào thanh điều hướng: bỏ bo góc (is-stuck) khi nó đã chạm mép dưới thanh;
+    // lúc nằm yên trong khung thì vẫn bo theo góc khung.
+    (function trackStuckPanelHeaders() {
+        let queued = false;
+        let probe = null;
+        function topOffset() {
+            // --total-top là biểu thức calc(...): để trình duyệt tính ra px bằng một phần tử đo.
+            if (!probe) {
+                probe = document.createElement('div');
+                probe.setAttribute('aria-hidden', 'true');
+                probe.style.cssText = 'position:fixed;left:0;width:0;height:0;visibility:hidden;pointer-events:none;top:var(--total-top,0px)';
+                document.body.appendChild(probe);
+            }
+            return probe.getBoundingClientRect().top;
+        }
+        function update() {
+            queued = false;
+            const top = topOffset();
+            document.querySelectorAll('.grammar-panel-header').forEach(function (h) {
+                if (!h.offsetParent) { h.classList.remove('is-stuck'); return; }
+                const stuck = h.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0;
+                if (h.classList.contains('is-stuck') !== stuck) h.classList.toggle('is-stuck', stuck);
+            });
+        }
+        function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        queue();
+    })();
 })();

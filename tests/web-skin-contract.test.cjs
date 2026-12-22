@@ -31,9 +31,9 @@ test('every Web Skin defines a contrast-safe accent foreground', () => {
 });
 
 test('flashcard and dictionary microphone buttons keep readable contrast across every theme', () => {
-  assert.match(contrastFixes, /body \.kf-mic-btn:not\(:disabled\):not\(#_\)\s*\{[^}]*background: var\(--primary-dark, #3a56d4\) !important;/);
+  assert.match(contrastFixes, /body \.kf-mic-btn:not\(\.kf-mic-done\):not\(\.kf-mic-listening\):not\(#_\)\s*\{[^}]*background: var\(--primary-dark, #3a56d4\) !important;/);
   assert.match(contrastFixes, /color: var\(--ldd-color-on-accent, #fff\) !important;/);
-  assert.match(contrastFixes, /#word-lookup-popup \.kf-mic-btn:not\(:disabled\):not\(#_\) :is\(\.kf-mic-icon, \.kf-mic-label\)/);
+  assert.match(contrastFixes, /#word-lookup-popup \.kf-mic-btn:not\(\.kf-mic-done\):not\(\.kf-mic-listening\):not\(#_\) :is\(\.kf-mic-icon, \.kf-mic-label\)/);
   assert.match(contrastFixes, /\.kf-mic-btn\.kf-mic-done:not\(#_\)[\s\S]*?background: #0d684b !important;[\s\S]*?color: #fff !important;/);
   assert.match(contrastFixes, /\.kf-mic-btn\.kf-mic-listening:not\(#_\)[\s\S]*?background: #a51d32 !important;[\s\S]*?color: #fff !important;/);
 
@@ -41,7 +41,7 @@ test('flashcard and dictionary microphone buttons keep readable contrast across 
     const ink = skinTokens(skin).onAccent;
     assert.ok(ink, 'A semantic on-accent foreground exists for ' + skin);
   }
-  assert.ok(index.includes('ldd-contrast-fixes.css?v=20261219-account-contrast1&footer-copy-align-left=20261222-v1&mic-button-contrast=20261222-v1'));
+  assert.ok(index.includes('ldd-contrast-fixes.css?v=20261219-account-contrast1&footer-copy-align-left=20261222-v1&mic-button-contrast=20261222-v1-disabled1'));
 });
 
 test('legacy component color variables are bridged to semantic theme tokens', () => {

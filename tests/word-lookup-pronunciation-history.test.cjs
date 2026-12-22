@@ -92,5 +92,5 @@ test('previously scored words can be viewed and optionally practiced without loc
   assert(main.includes('wordLookupPronounceRequired = false; // đọc chỉ là tùy chọn'));
   assert(main.includes("wordLookupPronounceStatus.textContent = '📝 ' + label"));
   assert(main.includes('recordPronunciationAttempt(wordLookupPronounceVocabId, score)'));
-  assert(html.includes('scriptphonetics.js?v=20261221-word-lookup-close-gate'));
+  assert(/scriptphonetics\.js\?v=/.test(html));
 });

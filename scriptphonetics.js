@@ -7718,7 +7718,7 @@ function toggleCompletion(symbolElement) {
             wordLookupMicBtn.style.display = '';
             wordLookupMicBtn.disabled = wordLookupPronounceDone; // đọc xong 1 lần rồi thì khỏi đọc lại (đóng được luôn)
             if (!wordLookupPronounceDone) {
-                wordLookupPronounceStatus.textContent = '🎤 Đọc to từ này để đóng hộp thoại.';
+                wordLookupPronounceStatus.textContent = '🎤 Đọc thử là tuỳ chọn — bạn có thể đóng hộp thoại bất cứ lúc nào.';
                 wordLookupPronounceStatus.className = 'word-lookup-pronounce-status';
             }
         }

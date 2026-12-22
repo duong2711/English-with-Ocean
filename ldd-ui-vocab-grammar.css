@@ -1207,3 +1207,9 @@ body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is(
     margin-block-end: 0 !important;
 }
 
+/* Đang dính vào thanh điều hướng: không bo góc nữa (JS gắn .is-stuck). */
+body.ldd-ui-v2 .grammar-panel-header.is-stuck:not(#vocab-race-panel .grammar-panel-header, #loto-panel .grammar-panel-header),
+body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > .grammar-panel-header.is-stuck,
+body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > * > .grammar-panel-header.is-stuck {
+    border-radius: 0 !important;
+}
