@@ -12,6 +12,7 @@ const actions=fs.readFileSync(path.join(base,'ldd-text-actions.js'),'utf8');
 const annotations=fs.readFileSync(path.join(base,'ldd-test-annotations.js'),'utf8');
 const sql=fs.readFileSync(path.join(base,'whisper_word_reports_setup.sql'),'utf8');
 const hardeningSql=fs.readFileSync(path.join(base,'supabase/migrations/202612220001_security_hardening.sql'),'utf8');
+const hardeningFinalizeSql=fs.readFileSync(path.join(base,'supabase/migrations/202612220002_revoke_grade7_client_dml.sql'),'utf8');
 const scope={window:{}};
 for(const file of ['ldd-grade7-book-tests-data.js','ldd-grade7-book-tests-unit2.js',...Array.from({length:10},(_,i)=>'ldd-grade7-book-tests-unit'+(i+3)+'.js'),'ldd-grade7-book-tests-source-links.js'])
   vm.runInNewContext(fs.readFileSync(path.join(base,file),'utf8'),scope);
@@ -30,7 +31,8 @@ test('grade-seven public data contains questions but no answer keys, and scoring
   assert.match(view,/db\.rpc\('grade7_submit_attempt'/);
   assert.match(view,/db\.rpc\('grade7_get_answer_key'/);
   assert.match(hardeningSql,/CREATE OR REPLACE FUNCTION public\.grade7_submit_attempt/);
-  assert.match(hardeningSql,/REVOKE INSERT, UPDATE, DELETE ON TABLE public\.grade7_book_test_attempts/);
+  assert.match(hardeningSql,/CREATE TRIGGER grade7_guard_attempt/);
+  assert.match(hardeningFinalizeSql,/REVOKE INSERT, UPDATE, DELETE ON TABLE public\.grade7_book_test_attempts/);
 });
 
 test('school-exam folder opens 12 grade-seven units without replacing private exams',()=>{
