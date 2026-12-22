@@ -213,12 +213,14 @@ test('Blue-theme phone navigation fills the fixed tab row instead of shrinking t
 });
 
 test('Vocabulary exit controls use the requested desktop label and mobile arrow', () => {
-  assert.match(vocabJs, /back\.textContent = '<- thoát';/);
-  assert.match(vocabJs, /if \(conjBack\) conjBack\.textContent = '<- thoát';/);
-  assert.match(vocabCss, /@media \(max-width: 767px\)[\s\S]*?#thcs-back-btn::before[\s\S]*?content: "<-"/);
-  assert.match(vocabCss, /@media \(max-width: 767px\)[\s\S]*?#conj-back-btn::before[\s\S]*?content: "<-"/);
+  assert.match(vocabJs, /setVocabExitLabel\\(back\\);/);
+  assert.match(vocabJs, /if \\(conjBack\\) setVocabExitLabel\\(conjBack\\);/);
+  assert.match(vocabJs, /btn\\.innerHTML = '← <span class="ldd-vocab-exit-label">Thoát<\\/span>';/);
+  assert.match(vocabCss, /@media \\(max-width: 767px\\)[\\s\\S]*?#thcs-back-btn::before[\\s\\S]*?content: "<-"/);
+  assert.match(vocabCss, /@media \\(max-width: 767px\\)[\\s\\S]*?#conj-back-btn::before[\\s\\S]*?content: "<-"/);
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1'));
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1'));
-  assert.ok(colorfulCardsCss.includes('@media (max-width: 480px) {\n  #thcs-panel .school-vocab-grid {\n    grid-template-columns: minmax(0, 1fr) !important;'));
+  assert.ok(upgradeJs.includes('loto-parent-radius=20261222-v1'));
+  assert.ok(colorfulCardsCss.includes('@media (max-width: 480px) {\\n  #thcs-panel .school-vocab-grid {\\n    grid-template-columns: minmax(0, 1fr) !important;'));
   assert.ok(upgradeJs.includes('ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2'));
 });
