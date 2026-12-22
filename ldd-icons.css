@@ -84,3 +84,23 @@ body[data-ldd-web-skin] :is(
     margin-inline-end: .25em;
   }
 }
+
+
+/* Search and dropdown controls now use the same Tabler sprite as the rest of the app. */
+#tab-cua-hang .ldd-shop-search-icon::after {
+  content: none !important;
+}
+#tab-cua-hang .ldd-shop-search-icon .ldd-icon {
+  width: 18px;
+  height: 18px;
+}
+#ldd-shop-search-clear .ldd-icon {
+  width: 14px;
+  height: 14px;
+}
+#site-header .dropdown-arrow .ldd-icon,
+#account-trigger .account-caret .ldd-icon {
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0;
+}
