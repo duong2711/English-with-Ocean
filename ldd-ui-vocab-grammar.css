@@ -1212,6 +1212,9 @@ body.ldd-ui-v2 .grammar-panel-header.is-stuck:not(#vocab-race-panel .grammar-pan
 body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > .grammar-panel-header.is-stuck,
 body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is([id$="-panel"], #grammar-panels) > * > .grammar-panel-header.is-stuck {
     border-radius: 0 !important;
+    /* Khi dính: kéo ra bằng đúng bề ngang khung (tính cả viền 1px mỗi bên). */
+    margin-inline: calc(-1 * (var(--ldd-card-pad, 0px) + 1px)) !important;
+    padding-inline: calc(var(--ldd-card-pad, 0px) + 1px) !important;
 }
 
 /* Thanh lọc "Từ vựng của tôi": dính ngay dưới header panel, nền đặc; khi dính thì vuông góc
@@ -1226,9 +1229,9 @@ body.ldd-ui-v2 #myvocab-panel > .ldd-myvocab-filters {
 }
 body.ldd-ui-v2 #myvocab-panel > .ldd-myvocab-filters.is-stuck {
     border-radius: 0;
-    margin-inline: calc(-1 * var(--ldd-card-pad, 0px));
+    margin-inline: calc(-1 * (var(--ldd-card-pad, 0px) + 1px));
     border-inline-width: 0;
-    padding-inline: calc(8px + var(--ldd-card-pad, 0px));
+    padding-inline: calc(9px + var(--ldd-card-pad, 0px));
     margin-top: 0;
     margin-bottom: 12px;
 }
