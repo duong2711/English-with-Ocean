@@ -73,9 +73,9 @@ test('dynamic icon updates are scoped and batched instead of decorating every ad
 });
 
 test('the app loads the shared icon layer before feature scripts that use it', () => {
-  const iconScript = index.indexOf('src="ldd-icons.js?v=20261223-tabler-icons1"');
+  const iconScript = index.indexOf('src="ldd-icons.js?v=20261223-tabler-icons2"');
   const upgradeScript = index.indexOf('src="ldd-ui-upgrade.js?');
   const roadmapScript = index.indexOf('src="ldd-skill-roadmap.js?');
   assert.ok(iconScript >= 0 && upgradeScript > iconScript && roadmapScript > iconScript);
-  assert.ok(index.includes('href="ldd-icons.css?v=20261223-tabler-icons1"'));
+  assert.ok(index.includes('href="ldd-icons.css?v=20261223-tabler-icons2"'));
 });
