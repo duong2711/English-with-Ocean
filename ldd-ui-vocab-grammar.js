@@ -306,6 +306,22 @@
             headerResizeObserver.observe(panelHeader);
         }
         window.addEventListener('resize', syncMyVocabFilterStickyOffset, { passive: true });
+        // Track the real sticky phase of the vocabulary heading (not the global motion preference).
+        function syncMyVocabStickyState() {
+            if (!panelHeader || !panel || !panel.isConnected) return;
+            const style = window.getComputedStyle(panelHeader);
+            if (style.position !== 'sticky' || !panelHeader.getClientRects().length) {
+                panel.classList.remove('is-header-stuck');
+                return;
+            }
+            const stickyTop = parseFloat(style.top) || 0;
+            const stuck = panelHeader.getBoundingClientRect().top <= stickyTop + 1;
+            panel.classList.toggle('is-header-stuck', stuck);
+        }
+        syncMyVocabStickyState();
+        window.addEventListener('scroll', syncMyVocabStickyState, { passive: true });
+        window.addEventListener('resize', syncMyVocabStickyState, { passive: true });
+
 
         let activeFilter = 'all';
 
