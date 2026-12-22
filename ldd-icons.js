@@ -182,20 +182,85 @@
     function start() {
         decorate(document);
         if (!document.body || window.__LDDIconsObserver) return;
-        window.__LDDIconsObserver = new MutationObserver(mutations => {
-            const roots = new Set();
+        const scopeSelector = [
+            '#header-tabs-nav', '#account-menu', '#tab-trang-chu', '.folder-card',
+            '[data-ldd-vocab-kind]', '#huongdan-cachhoc-card', '#huongdan-chat-card',
+            '#huongdan-admin-card', '#ldd-ent-movies-panel', '#ldd-ent-comics-panel',
+            '#tab-cua-hang'
+        ].join(', ');
+
+        const targetSelector = [
+            '#dropdown-nen-tang > .main-tab-dropdown-btn',
+            '#dropdown-chuyen-sau > .main-tab-dropdown-btn',
+            '#dropdown-luyen-ky-nang > .main-tab-dropdown-btn',
+            '#header-tabs-nav > .main-tab-btn[data-main-target="tab-kiem-tra"]',
+            '#header-tabs-nav > .main-tab-btn[data-main-target="tab-giai-tri"]',
+            '#header-tabs-nav > .ldd-shop-nav-btn',
+            '#open-profile-btn', '#teacher-impersonate-btn',
+            '#account-menu .main-tab-btn[data-main-target="tab-lich-hoc"]',
+            '#account-menu .main-tab-btn[data-main-target="tab-huong-dan"]',
+            '#ldd-effects-toggle', '#logout-btn',
+            '#tab-trang-chu .ldd-home-action-icon',
+            '#myvocab-folder-card .ldd-vocab-card-icon',
+            '#kid-folder-card .ldd-vocab-card-icon',
+            '#thcs-folder-card .ldd-vocab-card-icon',
+            '#conj-folder-card .ldd-vocab-card-icon',
+            '#news-folder-card .ldd-vocab-card-icon',
+            '#podcast-folder-card .ldd-vocab-card-icon',
+            '.folder-card .ldd-folder-card-icon',
+            '#huongdan-cachhoc-card .ldd-guide-card-icon',
+            '#huongdan-chat-card .ldd-guide-card-icon',
+            '#huongdan-admin-card .ldd-guide-card-icon',
+            '#ldd-ent-movies-panel .ldd-ent-empty-icon',
+            '#ldd-ent-comics-panel .ldd-ent-empty-icon',
+            '#tab-cua-hang .ldd-shop-search-icon',
+            '#ldd-quick-lookup-trigger',
+            '#site-header .header-tab-dropdown .dropdown-arrow',
+            '#account-trigger .account-caret',
+            '#ldd-shop-search-clear',
+            '#ldd-tab-back span', '#ldd-tab-home span', '#ldd-tab-forward span',
+            '#about-me-close-btn',
+            '#ldd-ent-movies-panel .ldd-ent-panel-heading h3',
+            '#ldd-ent-comics-panel .ldd-ent-panel-heading h3'
+        ].join(', ');
+
+        const pendingRoots = new Set();
+        let decorateScheduled = false;
+
+        function flushPendingDecorations() {
+            decorateScheduled = false;
+            const roots = Array.from(pendingRoots);
+            pendingRoots.clear();
+            roots.forEach(decorate);
+        }
+
+        const observer = new MutationObserver(mutations => {
             mutations.forEach(mutation => {
                 mutation.addedNodes.forEach(node => {
                     if (!node || node.nodeType !== 1) return;
-                    roots.add(node);
-                    const relevantParent = node.closest &&
-                        node.closest('#header-tabs-nav, #account-menu, #tab-trang-chu, .folder-card, [data-ldd-vocab-kind], #huongdan-cachhoc-card, #huongdan-chat-card, #huongdan-admin-card, #ldd-ent-movies-panel, #ldd-ent-comics-panel, #tab-cua-hang');
-                    if (relevantParent) roots.add(relevantParent);
+
+                    const scope = node.closest && node.closest(scopeSelector);
+                    if (scope) {
+                        pendingRoots.add(scope);
+                        return;
+                    }
+
+                    if (node.matches && node.matches(targetSelector)) {
+                        pendingRoots.add(node);
+                    } else if (node.childElementCount && node.querySelector &&
+                        node.querySelector(targetSelector)) {
+                        pendingRoots.add(node);
+                    }
                 });
             });
-            roots.forEach(decorate);
+
+            if (pendingRoots.size && !decorateScheduled) {
+                decorateScheduled = true;
+                window.requestAnimationFrame(flushPendingDecorations);
+            }
         });
-        window.__LDDIconsObserver.observe(document.body, { childList: true, subtree: true });
+        window.__LDDIconsObserver = observer;
+        observer.observe(document.body, { childList: true, subtree: true });
     }
 
     window.LDDIcons = Object.freeze({
