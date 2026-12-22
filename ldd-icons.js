@@ -13,7 +13,7 @@
         'message-circle mail phone external-link download upload refresh filter dots dots-vertical loader-2 ' +
         'sparkles sun moon palette device-mobile device-desktop bookmark language abc list-check school ' +
         'history report brain folder folder-open calendar-check user-check user-x flag map map-pin globe ' +
-        'alert-triangle info-square'
+        'alert-triangle info-square puzzle calculator link'
     ).split(/\s+/));
 
     const aliases = Object.freeze({
