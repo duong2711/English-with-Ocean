@@ -25,8 +25,7 @@ const vocabularyBackButtonIds = [
 test('every vocabulary folder back button has the desktop exit label', () => {
   for (const id of vocabularyBackButtonIds.filter(id => id !== 'conj-back-btn')) {
     assert.ok(
-      html.includes('<button class="grammar-back-btn ldd-vocab-exit-btn" id="' + id +
-        '-back-btn">← <span class="ldd-vocab-exit-label">Thoát</span></button>'),
+      html.includes('<button class="grammar-back-btn ldd-vocab-exit-btn" id="' + id + '← <span class="ldd-vocab-exit-label">Thoát</span></button>'),
       id + ' must show the new desktop exit label'
     );
   }
@@ -53,7 +52,7 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
 
 test('my-vocabulary header has no outer gutter or bottom divider', () => {
   assert.match(
-    vocabCss,
+    css,
     /body\.ldd-ui-v2 #myvocab-panel > \.grammar-panel-header\s*\{\s*margin: 0 !important;\s*margin-block: 0 !important;\s*border-bottom: 0 !important;\s*border-block-end: 0 !important;/
   );
 });
