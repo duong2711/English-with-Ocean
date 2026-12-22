@@ -58,6 +58,14 @@ test('icon colors inherit the active theme instead of defining a second palette'
   assert.match(styles, /stroke:\s*currentColor/);
 });
 
+test('dynamic icon updates are scoped and batched instead of decorating every added node', () => {
+  assert.match(icons, /const scopeSelector = \[/);
+  assert.match(icons, /const pendingRoots = new Set\(\)/);
+  assert.match(icons, /window\.requestAnimationFrame\(flushPendingDecorations\)/);
+  assert.match(icons, /node\.closest\(scopeSelector\)/);
+  assert.doesNotMatch(icons, /roots\.add\(node\);\s*const relevantParent/);
+});
+
 test('the app loads the shared icon layer before feature scripts that use it', () => {
   const iconScript = index.indexOf('src="ldd-icons.js?v=20261223-tabler-icons1"');
   const upgradeScript = index.indexOf('src="ldd-ui-upgrade.js?');
