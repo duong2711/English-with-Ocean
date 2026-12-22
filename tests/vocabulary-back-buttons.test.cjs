@@ -51,10 +51,9 @@ test('all vocabulary folder back buttons show only an arrow on mobile', () => {
 });
 
 test('my-vocabulary header keeps no outer gutter and has a theme-aware bottom divider', () => {
-  assert.match(
-    css,
-    /body\\.ldd-ui-v2 #myvocab-panel > \\.grammar-panel-header\\s*\\{\\s*margin: 0 !important;\\s*margin-block: 0 !important;\\s*border-bottom: 1px solid var\\(--border, #d8dee8\\) !important;\\s*border-block-end: 1px solid var\\(--border, #d8dee8\\) !important;/
-  );
+  assert.ok(css.includes(
+    'body.ldd-ui-v2 #myvocab-panel > .grammar-panel-header {\\n    margin: 0 !important;\\n    margin-block: 0 !important;\\n    border-bottom: 1px solid var(--border, #d8dee8) !important;\\n    border-block-end: 1px solid var(--border, #d8dee8) !important;'
+  ));
 });
 
 test('my-vocabulary filter toolbar sticks directly below its grammar panel header', () => {
