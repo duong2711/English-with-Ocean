@@ -1206,14 +1206,3 @@ body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is(
 ) {
     margin-block-end: 0 !important;
 }
-
-
-/* Square only the two upper corners of My Vocabulary when interface motion is disabled. */
-html.ldd-effects-disabled body.ldd-ui-v2 #inside #myvocab-panel {
-    border-top-left-radius: 0 !important;
-    border-top-right-radius: 0 !important;
-}
-html.ldd-effects-disabled body.ldd-ui-v2 #inside #myvocab-panel > .grammar-panel-header {
-    border-top-left-radius: 0 !important;
-    border-top-right-radius: 0 !important;
-}
