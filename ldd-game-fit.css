@@ -501,6 +501,7 @@ html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header 
  opacity:1!important;
  transform:none!important;
  clip-path:none!important;
+ border:1px solid var(--game-line,var(--ldd-skin-line,var(--border,#dce3ef)))!important;
  background:var(--ldd-dk-raised,#f4f6f8)!important;
 }
 html body #tab-giai-tri #loto-panel > .loto-setup-shell > .grammar-panel-header > #loto-back-btn {
