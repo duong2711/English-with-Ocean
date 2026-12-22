@@ -1206,3 +1206,14 @@ body.ldd-ui-v2 #inside > .main-tab-content:not(#tab-trang-chu) > :is(
 ) {
     margin-block-end: 0 !important;
 }
+
+
+/* My Vocabulary: square only the upper corners while its header is actually sticky. */
+body.ldd-ui-v2 #inside #myvocab-panel.is-header-stuck {
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+}
+body.ldd-ui-v2 #inside #myvocab-panel.is-header-stuck > .grammar-panel-header {
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+}
