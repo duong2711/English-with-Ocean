@@ -118,7 +118,8 @@ test('students cannot change submitted work or forge teacher grading through the
   assert.match(view,/grade7_book_test_reviews/);
 });
 test('teacher reviews individual items, overrides machine marks and publishes feedback',()=>{
-  assert.match(view,/function reviewSummary\(test,values,grades,answerKey\)/);
+  assert.match(view,/function reviewSummary\(test,values,grades,keyMap\)/);
+  assert.match(view,/const key=answerKey\(sec,i\),manual=grades\?\.\[key\]/);
   assert.match(view,/const mark=\(manual===0\|\|manual===1\)\?manual:autoMark/);
   assert.match(view,/if\(publish&&score\.pending\)/);
   assert.match(view,/state\.grades\[key\]=Number\(select\.value\)/);
