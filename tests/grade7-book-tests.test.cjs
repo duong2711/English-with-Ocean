@@ -7,6 +7,7 @@ const base=path.resolve(__dirname,'..');
 const page=fs.readFileSync(path.join(base,'index.html'),'utf8');
 const boot=fs.readFileSync(path.join(base,'ldd-ui-upgrade.js'),'utf8');
 const view=fs.readFileSync(path.join(base,'ldd-grade7-book-tests.js'),'utf8');
+const retiredRest=fs.readFileSync(path.join(base,'ldd-grade7-book-tests-rest.js'),'utf8');
 const css=fs.readFileSync(path.join(base,'ldd-grade7-book-tests.css'),'utf8');
 const actions=fs.readFileSync(path.join(base,'ldd-text-actions.js'),'utf8');
 const annotations=fs.readFileSync(path.join(base,'ldd-test-annotations.js'),'utf8');
@@ -23,6 +24,10 @@ test('dynamic assets share the build token instead of relying on per-file query 
   assert.match(boot,/link\.href = withBuildRevision\(href\)/);
   assert.match(boot,/script\.src = withBuildRevision\(src\)/);
   assert.match(page,/ldd-build=20261222-security-hardening1/);
+});
+
+test('retired duplicate Grade 7 fallback no longer exposes answer-key data',()=>{
+  assert.doesNotMatch(retiredRest,/answer\\s*:|keys\\s*:/);
 });
 
 test('grade-seven public data contains questions but no answer keys, and scoring is server-side',()=>{
