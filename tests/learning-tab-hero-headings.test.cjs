@@ -10,6 +10,7 @@ const phoneticsJs = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.js'),
 const mainScript = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 const phoneticsCss = fs.readFileSync(path.join(root, 'ldd-ui-home-phonetics.css'), 'utf8');
 const roadmapCss = fs.readFileSync(path.join(root, 'ldd-ui-roadmap-news.css'), 'utf8');
+const styleCss = fs.readFileSync(path.join(root, 'stylephonetics.css'), 'utf8');
 const entertainmentJs = fs.readFileSync(path.join(root, 'ldd-entertainment.js'), 'utf8');
 const entertainmentCss = fs.readFileSync(path.join(root, 'ldd-entertainment.css'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
@@ -68,7 +69,7 @@ test('Hero description paragraphs are hidden on mobile across learning sections'
 test('Grammar hero description is hidden on mobile', () => {
   assert.match(
     vocabCss,
-    /@media \\(max-width: 767px\\)[\\s\\S]*?html body\\.ldd-ui-v2 #inside \\.grammar-header\\.ldd-grammar-hero p\\s*\\{\\s*display: none !important;/
+    /@media \(max-width: 767px\)[\s\S]*?html body\.ldd-ui-v2 #inside \.grammar-header\.ldd-grammar-hero p\s*\{\s*display: none !important;/
   );
 });
 
@@ -114,7 +115,7 @@ test('Roadmap pagers resize to the active page content without a fixed CSS heigh
   assert.match(mainScript, /new ResizeObserver\(measureActivePage\)/);
   assert.equal((mainScript.match(/syncPagerHeight\(currentPage\);/g) || []).length, 8);
   assert.match(mainScript, /bindRoadmapPagerAutoHeight\(document\.getElementById\(prefix \+ '-pager'\), track\)/);
-  assert.match(roadmapCss, /\.roadmap-pager\s*\{[^}]*min-height:\s*0;[^}]*transition:\s*height/);
+  assert.match(styleCss, /\.roadmap-pager\s*\{[^}]*min-height:\s*0;[^}]*transition:\s*height/);
 });
 
 test('Kid flashcard search wrapper has no border while idle or focused', () => {
