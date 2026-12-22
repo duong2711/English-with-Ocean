@@ -24,7 +24,7 @@
   var eye = document.createElement('button');
   eye.type = 'button';
   eye.className = 'ldd-lx-eye';
-  eye.innerHTML = (window.LDDIcons && window.LDDIcons.svg('eye', 'ldd-login-eye-icon')) || '<span aria-hidden="true">◉</span>';
+  eye.innerHTML = window.LDDIcons ? window.LDDIcons.svg('eye', 'ldd-login-eye-icon') : '';
   wrap.appendChild(eye);
 
   var caps = document.createElement('span');
