@@ -228,12 +228,12 @@ function boot(){
   function autoMark(q,answer,expected){
     return q.type==='written'||expected===undefined?null:(answer===expected?1:0);
   }
-  function reviewSummary(test,values,grades,answerKey){
+  function reviewSummary(test,values,grades,keyMap){
     let correct=0,pending=0,total=0;
     test.sections.forEach(sec=>sec.questions.forEach((q,i)=>{
       total++;
       const key=answerKey(sec,i),manual=grades?.[key];
-      const mark=(manual===0||manual===1)?manual:autoMark(q,values[key],answerKey?.[key]);
+      const mark=(manual===0||manual===1)?manual:autoMark(q,values[key],keyMap?.[key]);
       if(mark===null)pending++;
       else correct+=mark;
     }));
