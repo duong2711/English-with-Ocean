@@ -2769,6 +2769,22 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     border-color: var(--primary);
     color: var(--primary);
 }
+/* Nút "← Thoát" đầu các panel con trong tab Từ vựng.
+   Trên mobile chỉ hiện mũi tên; chữ vẫn có mặt cho trình đọc màn hình. */
+@media (max-width: 599px) {
+    .ldd-vocab-exit-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
 .grammar-panel-header h3 {
     font-size: 1rem;
     font-weight: 700;
