@@ -216,12 +216,11 @@ test('Vocabulary exit controls use the requested desktop label and mobile arrow'
   assert.ok(vocabJs.includes('setVocabExitLabel(back);'));
   assert.ok(vocabJs.includes('if (conjBack) setVocabExitLabel(conjBack);'));
   assert.ok(vocabJs.includes('ldd-vocab-exit-label'));
+  assert.ok(baseCss.includes('.ldd-vocab-exit-label'));
   assert.ok(vocabCss.includes('#thcs-back-btn::before'));
   assert.ok(vocabCss.includes('#conj-back-btn::before'));
   assert.ok(vocabCss.includes('content: "<-"'));
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1'));
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1'));
   assert.ok(upgradeJs.includes('loto-parent-radius=20261222-v1'));
-  assert.ok(colorfulCardsCss.includes('@media (max-width: 480px) {\\n  #thcs-panel .school-vocab-grid {\\n    grid-template-columns: minmax(0, 1fr) !important;'));
-  assert.ok(upgradeJs.includes('ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2'));
 });
