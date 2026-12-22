@@ -425,12 +425,13 @@ body.ldd-ui-v2 #grammar-panels .grammar-panel-header {
     margin-bottom: 16px;
 }
 
-/* Remove the DevTools-orange margin strip around the personal vocabulary header. */
+/* Keep the personal-vocabulary header flush with the panel while restoring
+   a subtle theme-aware divider below its title row. */
 body.ldd-ui-v2 #myvocab-panel > .grammar-panel-header {
     margin: 0 !important;
     margin-block: 0 !important;
-    border-bottom: 0 !important;
-    border-block-end: 0 !important;
+    border-bottom: 1px solid var(--border, #d8dee8) !important;
+    border-block-end: 1px solid var(--border, #d8dee8) !important;
 }
 body.ldd-ui-v2 #grammar-panels .grammar-content-card,
 body.ldd-ui-v2 #grammar-panels [class*="grammar-"][class*="card"] {
