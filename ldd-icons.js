@@ -89,8 +89,10 @@
     }
 
     function stripKnownPrefixEmoji(target) {
-        Array.from(target.childNodes).forEach(node => {
-            if (node.nodeType !== Node.TEXT_NODE) return;
+        const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(node => {
             node.nodeValue = String(node.nodeValue || '').replace(/^\s*[👤🔎🗓️📖✨⏻🛍️🎬📚🎞️]\s*/u, '');
         });
     }
@@ -132,8 +134,7 @@
             ['#account-menu .main-tab-btn[data-main-target="tab-lich-hoc"]', 'calendar'],
             ['#account-menu .main-tab-btn[data-main-target="tab-huong-dan"]', 'guide'],
             ['#ldd-effects-toggle', 'sparkles'],
-            ['#logout-btn', 'logout'],
-            ['#about-me-close-btn', 'close']
+            ['#logout-btn', 'logout']
         ];
 
         prefixRules.forEach(([selector, name]) => {
