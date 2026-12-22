@@ -91,7 +91,7 @@
     function stripKnownPrefixEmoji(target) {
         Array.from(target.childNodes).forEach(node => {
             if (node.nodeType !== Node.TEXT_NODE) return;
-            node.nodeValue = String(node.nodeValue || '').replace(/^\s*[👤🔎🗓️📖✨⏻🛍️]\s*/u, '');
+            node.nodeValue = String(node.nodeValue || '').replace(/^\s*[👤🔎🗓️📖✨⏻🛍️🎬📚🎞️]\s*/u, '');
         });
     }
 
