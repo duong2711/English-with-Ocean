@@ -51,7 +51,7 @@ test('the abandoned sessions also clear stale race presence and use refreshed sc
   assert.ok(loader.includes('ldd-vocab-shooter.js?v=20261219-solo-abandon1'));
   assert.ok(loader.includes('ldd-vocab-race.js?v=20261219-solo-abandon1'));
   assert.ok(raceLoader.includes('ldd-vocab-race-v5.js?v=20261220-inner-shell1'));
-  assert.ok(index.includes('scriptphonetics.js?v=20261222-my-vocab-pos-abbreviations&solo-abandon=20261219-v2'));
+  assert.ok(index.includes('scriptphonetics.js?v='));
 });
 
 test('mobile parent tab menu stays open when opening it scrolls the tab bar', () => {

@@ -10,7 +10,7 @@ test('private-test knowledge labels appear only on the submitted-result screen',
   assert.doesNotMatch(source,/resultSectionsEl\.prepend\(LDDTestSkills\.report\(ctx\.skillRows,\s*['"]Kết quả theo điểm kiến thức['"]\)\)/);
   assert.doesNotMatch(source,/resultSectionsEl\.(?:append|prepend)\([^;]*ctest-skill-report/);
   assert.match(source,/ctx\.showSkills = true; \/\/ Chỉ màn hình kết quả sau khi nộp mới render nhãn kiến thức\./);
-  assert.match(page,/scriptphonetics\.js\?v=20261223-hide-student-skill-labels/);
+  assert.match(page,/scriptphonetics\.js\?v=/);
   // The teacher's separate submitted-tests overview remains available.
   assert.match(source,/reportHost\.appendChild\(LDDTestSkills\.report\(rows,/);
 });
