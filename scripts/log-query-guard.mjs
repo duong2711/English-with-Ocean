@@ -31,7 +31,7 @@ const patterns = [
   /\blogs[_\s-]*(?:explorer|query|search|reader)\b/,
   /\/analytics\/endpoints\/logs\b/,
   /\/logs-explorer\b/,
-  /\bsupabase\s+(?:functions\s+)?logs\b,
+  /\bsupabase\s+(?:functions\s+)?logs\b/,
   /supabase\.com\/dashboard\/project\/[^"\s]*\/logs(?:[/?#]|$)/,
   /\bfrom\s+["']?logs["']?\b/,
   /\bfunction_edge_logs\b/,
