@@ -75,6 +75,25 @@ Migrate in controlled stages, maintaining a rollback path:
 
 Do one stage at a time. Keep old objects until the new paths are verified in a real browser and a rollback window has passed.
 
+### Storage inventory snapshot â€” primary project
+
+Read-only metadata inventory on 2026-12-24 (no object bytes or Supabase Logs were read):
+
+| Bucket | Objects | Reported object bytes | Notes |
+|---|---:|---:|---|
+| `audio_comments` | 280 | 47,525,119 | 267 pronunciation recordings (46,746,205 bytes) and 13 speaking recordings (778,914 bytes). |
+| `avatars` | 3 | 176,123 | Two avatar URL rows found in Auth metadata and `diligence_scores`. |
+| `ldd-reminder-media` | 1 | 158,017 | Current Zalo reminder image. |
+| `ielts_listening_audio` | 0 | 0 | No objects currently stored. |
+| `ielts_listening_images` | 0 | 0 | No objects currently stored. |
+| `ielts_reading_images` | 0 | 0 | No objects currently stored. |
+| `listening_stage_audio` | 0 | 0 | No objects currently stored. |
+| `dubbing-videos` | 1 | 0 | Metadata reports a zero-byte object. |
+
+Among `audio_comments`, 150 distinct object keys were referenced by the current `comments` and `speaking_comments` tables; 130 objects were not referenced by those two tables. That does **not** prove the 130 objects are disposable: other tables or historical records may reference them. Do not delete any of them as part of an Egress migration.
+
+The IELTS and listening-stage buckets are currently empty, so their code paths are dormant with respect to current stored bytes. They still need to be redirected or guarded before future uploads can create new Storage Egress.
+
 ### Known small Zalo Storage exception
 
 `ldd-zalo-official-edge-function.ts` currently creates a five-minute signed URL for:
@@ -111,7 +130,7 @@ Those URLs use a custom `byetoeic.com` hostname rather than the primary projectâ
 
 `scripts/supabase-egress-guard.mjs` runs in the LDD Site Health repository-integrity job. It blocks:
 
-- new browser-side Supabase Storage `.download()` calls;
+- new browser-side Supabase Storage `.download()` or `.upload()` calls outside the tracked legacy client file;
 - new direct Supabase Storage object URLs outside the explicitly tracked `scriptphonetics.js` legacy implementation;
 - new client calls to `storage-proxy` or new `get-secure-media` call sites outside the reviewed legacy file;
 - known Edge Function upstream-body passthrough patterns; and
