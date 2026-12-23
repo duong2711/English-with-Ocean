@@ -130,6 +130,7 @@
     // not on the login page. Order inside a group is preserved by ensureScript.
     const lazyAssetGroups = {
         "app": function () {
+            ensureScript('ldd-effects-control-script', 'ldd-effects-control.js?v=20261220-account-effects2&ldd-h=c8f79efc1d');
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
             ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1');
@@ -176,6 +177,17 @@
             ensureAppBaseAssets();
             keepLiveSkyStyleLast();
         },
+        "core-tabs": function () {
+            // Warm only the parent-tab shells. Test datasets, game engines and lesson content
+            // remain lazy until the learner opens a specific feature.
+            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1');
+            ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
+            ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
+            ensureStylesheet("ldd-lazy-ldd-exam-navigation-css-style", "ldd-exam-navigation.css?v=20261025-2-dk1&ldd-h=46a881ebc5");
+            ensureStylesheet("ldd-lazy-ldd-exam-matching-css-style", "ldd-exam-matching.css?v=20261211-exam-shared-ui2&ldd-h=451e84939f");
+            ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
+            ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=2831c236eb");
+        },
         "tu-vung": function () {
             ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8177f050fb");
             ensureScript("ldd-lazy-grade2-data-js-script", "grade2-data.js?v=20261027-primary-vocab1&ldd-h=ddb439d279");
@@ -193,6 +205,7 @@
             ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
         },
         "giai-tri": function () {
+            ensureStylesheet('ldd-game-cross-platform-style', 'ldd-game-cross-platform.css?v=20261025');
             ensureScript("ldd-game-exit-script", "ldd-game-exit.js?v=20261219-solo-abandon1&ldd-h=fcfa6f1045");
             ensureScript("ldd-game-lifecycle-script", "ldd-game-lifecycle.js?v=20261201-auth-defer3-dk1-exit1&ldd-h=250f8f3704");
             ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
@@ -240,10 +253,12 @@
             ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
         },
         "luyen-nghe": function () {
+            ensureScript('ldd-local-pronunciation-script', 'ldd-local-pronunciation.js?v=20260917-1');
             ensureScript("ldd-lazy-ldd-listening-curriculum-js-script", "ldd-listening-curriculum.js?v=20261001-thcs-unit1&ldd-h=e614bef752");
             ensureScript("ldd-lazy-ldd-thcs-listening-bank-js-script", "ldd-thcs-listening-bank.js?v=20261109-all-thcs-tf-short-long&ldd-h=e78cda76c7");
         },
         "luyen-doc": function () {
+            ensureScript('ldd-news-translation-score-script', 'ldd-news-translation-score.js?v=20261125-plus5');
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
             ensureScript("ldd-lazy-ldd-news-content-js-script", "ldd-news-content.js?v=20261122-news-content-clean3&ldd-h=c368d9de12");
         },
@@ -278,6 +293,50 @@
     const lazyAssetDone = {};
     const lazyAssetPromise = {};
     let lazyScriptCollector = null;
+    function waitForShopTheme(userId) {
+        if (!userId || window.__lddShopThemeReadyUser === userId) {
+            return Promise.resolve({ applied: window.__lddShopThemeReadyApplied === true });
+        }
+        return new Promise(function (resolve) {
+            let settled = false;
+            const finish = function (detail) {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timeout);
+                document.removeEventListener('ldd:shop-theme-ready', onReady);
+                resolve(detail || { applied: false, timeout: true });
+            };
+            const onReady = function (event) {
+                const detail = event && event.detail || {};
+                if (!detail.userId || detail.userId === userId) finish(detail);
+            };
+            const timeout = window.setTimeout(function () {
+                finish({ applied: false, timeout: true });
+            }, 12000);
+            document.addEventListener('ldd:shop-theme-ready', onReady);
+            if (window.__lddShopThemeReadyUser === userId) {
+                finish({ applied: window.__lddShopThemeReadyApplied === true });
+            }
+        });
+    }
+
+    async function prepareForEntry(options) {
+        const settings = options || {};
+        const onStage = typeof settings.onStage === 'function' ? settings.onStage : function () {};
+        onStage('Đang khởi động giao diện học tập...');
+        await loadLazyAssets('app');
+        onStage('Đang chuẩn bị các khu vực học tập...');
+        await loadLazyAssets('core-tabs');
+        onStage('Đang áp dụng giao diện tài khoản...');
+        const theme = await waitForShopTheme(settings.userId || null);
+        await new Promise(function (resolve) {
+            requestAnimationFrame(function () {
+                requestAnimationFrame(resolve);
+            });
+        });
+        return { themeApplied: theme.applied === true, themeTimedOut: theme.timeout === true };
+    }
+
     function loadLazyAssets(name) {
         if (!lazyAssetGroups[name]) return Promise.resolve();
         if (lazyAssetDone[name]) return lazyAssetPromise[name] || Promise.resolve();
@@ -303,7 +362,8 @@
         });
         return lazyAssetPromise[name];
     }
-    window.LDDLazy = { load: loadLazyAssets };
+    window.LDDLazy = { load: loadLazyAssets, prepareForEntry: prepareForEntry };
+    document.dispatchEvent(new CustomEvent('ldd:lazy-loader-ready'));
 
     onReady(function () {
         document.body.classList.add('ldd-ui-v2');
@@ -408,14 +468,24 @@
     }
 
     function ensureStylesheet(id, href) {
-        if (document.getElementById(id)) return;
+        const existing = document.getElementById(id);
+        if (existing) return existing._lddLoaded || Promise.resolve();
         const link = document.createElement('link');
         link.id = id;
         link.rel = 'stylesheet';
         link.href = withBuildRevision(href);
+        link._lddLoaded = new Promise(function (resolve) {
+            link.addEventListener('load', resolve, { once: true });
+            link.addEventListener('error', function () {
+                link.dataset.lddLoadFailed = '1';
+                resolve();
+            }, { once: true });
+        });
+        if (lazyScriptCollector) lazyScriptCollector.push(link._lddLoaded);
         // Feature styles are injected after the static page/login styles so their cascade
         // order matches the old bottom-of-page stylesheet order.
         document.body.appendChild(link);
+        return link._lddLoaded;
     }
 
     function keepLiveSkyStyleLast() {
