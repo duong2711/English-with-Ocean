@@ -10,7 +10,6 @@ const css = fs.readFileSync(path.join(root, 'ldd-skill-roadmap.css'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'ldd-skill-roadmap.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
-const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 
 test('placement assessment modal stays in the highest app overlay layer', () => {
   const topLayerRule = css.split('html body > .ldd-placement-overlay {')[1]?.split('}')[0] || '';
@@ -29,8 +28,8 @@ test('opening the placement check moves it above same-priority overlays', () => 
 });
 
 test('placement overlay CSS and JavaScript cache keys are refreshed', () => {
-  const cssRef = html.match(/ldd-skill-roadmap\.css\?([^"']+)/)?.[1] || '';
-  const jsRef = html.match(/ldd-skill-roadmap\.js\?([^"']+)/)?.[1] || '';
+  const cssRef = loader.match(/ldd-skill-roadmap\.css\?([^"']+)/)?.[1] || '';
+  const jsRef = loader.match(/ldd-skill-roadmap\.js\?([^"']+)/)?.[1] || '';
   assert.match(cssRef, /(?:^|&)placement-modal-top-layer=[^&]+/);
   assert.match(jsRef, /(?:^|&)placement-modal-open-top-layer=[^&]+/);
 });
