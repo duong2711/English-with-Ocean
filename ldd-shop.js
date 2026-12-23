@@ -3122,6 +3122,9 @@
       exitPreview: exitPreview,
       getBalance: function () { return state.balance; },
       whenThemeReady: function () { return initialThemeReadyPromise; },
+      isThemeReadyFor: function (userId) {
+        return !!userId && initialThemeReadySettled && initialThemeReadyUserId === userId;
+      },
       getLeaderboardCosmetics: getLeaderboardCosmetics,
       applyLeaderboardLooks: applyLeaderboardLooks
     });
