@@ -43,6 +43,12 @@ const managementApi = decision(runHook({
 }));
 assert.equal(managementApi.permissionDecision, "deny");
 
+const dashboard = decision(runHook({
+  tool_name: "mcp__Browser__open",
+  tool_input: { url: "https://supabase.com/dashboard/project/example/logs/explorer" }
+}));
+assert.equal(dashboard.permissionDecision, "deny");
+
 const notebook = decision(runHook({
   tool_name: "mcp__Supabase__run_notebook",
   tool_input: { project_id: "example", notebook_id: "notebook-id" }
