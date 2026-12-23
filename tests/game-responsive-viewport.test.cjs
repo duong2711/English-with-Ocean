@@ -64,7 +64,7 @@ test('the shooter keeps the answer field and exit control visible when the nativ
 });
 
 test('the updated visual viewport assets are cache-busted from the page and loader', () => {
-  assert.match(read('index.html'), /ldd-style-flags\.js\?v=20261220-game-layer\d/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-style-flags\.js\?v=20261220-game-layer\d/);
   assert.match(read('ldd-ui-upgrade.js'), /ldd-game-fit\.css\?v=20261220-bgskin-cloud-shooter3/);
   assert.match(read('index.html'), /ldd-ui-upgrade\.js\?v=[^"']*game-bgskin=20261220-v2/);
 });
