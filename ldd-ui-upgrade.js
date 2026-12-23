@@ -323,6 +323,26 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                 }) && results.every(function (result) {
                     return result !== false;
                 });
+
+                // scriptphonetics.js is part of the lightweight base shell, so its
+                // data-driven vocabulary modules may have started before these lazy
+                // datasets existed. Retry their initialization after the app data arrives.
+                if (name === 'app' || name === 'tu-vung') {
+                    try {
+                        if (typeof window.LDDInitializeVocabularyDataModules === 'function') {
+                            window.LDDInitializeVocabularyDataModules();
+                        }
+                        // The app group provides Grade 6 so the THCS module can initialize.
+                        // The vocabulary group later provides the remaining grades, so refresh
+                        // the grade picker once those datasets are all available.
+                        if (name === 'tu-vung' &&
+                            typeof window.LDDRefreshThcsGradeGrid === 'function') {
+                            window.LDDRefreshThcsGradeGrid();
+                        }
+                    } catch (error) {
+                        console.error('[LDD UI] vocabulary data initialization', error);
+                    }
+                }
             });
         });
         return lazyAssetPromise[name];
