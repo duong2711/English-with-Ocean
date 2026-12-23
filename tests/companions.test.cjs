@@ -45,5 +45,5 @@ test('daily task card uses its inline progress message instead of a floating owl
   const today = read('ldd-ui-today.js');
   assert.match(today, /className = 'ldd-study-next ldd-study-next-with-companion'/);
   assert.match(today, /class="ldd-companion-message"/);
-  assert.match(read('index.html'), /ldd-owl-friend\.js\?v=20261221-task-card-no-bubble1/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-owl-friend\.js\?v=20261221-task-card-no-bubble1/);
 });
