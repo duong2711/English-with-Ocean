@@ -171,6 +171,7 @@
             ensureStylesheet("ldd-lucian-menu-css", "ldd-lucian-menu.css?v=20261218-pill-offset-parent1&ldd-h=62e10b9bf0");
             ensureStylesheet("ldd-lazy-ldd-effects-control-css-style", "ldd-effects-control.css?v=20261220-account-effects4&ldd-h=22d7de6026");
             ensureScript("ldd-lazy-ldd-lucian-menu-js-script", "ldd-lucian-menu.js?v=20261218-pill-offset-parent1&ldd-h=f0ace10be7");
+            ensureStylesheet("ldd-lazy-ldd-vocab-weekly-overlay-css-style", "ldd-vocab-weekly-overlay.css?v=20261220-topmost-layer1&ldd-h=48db2f642a");
             ensureStylesheet("ldd-live-sky-style", "ldd-live-sky.css?v=20261221-visible-fallback2&ldd-h=70c0006c1e");
             ensureAppBaseAssets();
             keepLiveSkyStyleLast();
@@ -236,7 +237,6 @@
             ensureScript("ldd-lazy-ldd-exam-matching-js-script", "ldd-exam-matching.js?v=20261211-exam-shared-ui2&ldd-h=8d08a7799b");
             ensureScript("ldd-lazy-ldd-custom-test-video-limit-js-script", "ldd-custom-test-video-limit.js?v=20261116-hv3-look1-u8-2plays&ldd-h=3db5de214f");
             ensureScript("ldd-exam-word-lookup-script", "ldd-exam-word-lookup.js?v=20261212-exam-visuals-guard5-dk1&ldd-h=a1c53f9c5e");
-            ensureStylesheet("ldd-lazy-ldd-vocab-weekly-overlay-css-style", "ldd-vocab-weekly-overlay.css?v=20261220-topmost-layer1&ldd-h=48db2f642a");
         },
         "luyen-nghe": function () {
             ensureScript("ldd-lazy-ldd-listening-curriculum-js-script", "ldd-listening-curriculum.js?v=20261001-thcs-unit1&ldd-h=e614bef752");
