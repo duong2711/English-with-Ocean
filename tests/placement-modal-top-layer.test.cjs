@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'ldd-skill-roadmap.css'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'ldd-skill-roadmap.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 
 test('placement assessment modal stays in the highest app overlay layer', () => {
   const topLayerRule = css.split('html body > .ldd-placement-overlay {')[1]?.split('}')[0] || '';
