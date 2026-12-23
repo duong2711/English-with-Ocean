@@ -127,6 +127,7 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(homeShow > introStart, 'the home shell is revealed only after the intro has started');
   assert.ok(indexHtml.includes('id="ldd-auth-boot-critical"'));
   assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot)'));
+  assert.ok(indexHtml.includes('body.ldd-auth-pending #site-header'));
   assert.ok(indexHtml.includes('.ldd-boot-sequence.is-running'));
   assert.ok(indexHtml.includes('@keyframes lddBootGreetingIn'));
   assert.ok(indexHtml.includes('body.ldd-booting #site-header'));
@@ -134,6 +135,11 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(indexHtml.indexOf('id="ldd-auth-boot"') < indexHtml.indexOf('id="impersonation-banner"'));
   assert.equal(indexHtml.includes('\\n'), false, 'index.html must not contain a literal backslash-n before the critical intro CSS');
   assert.match(auth, /classList\.toggle\('ldd-authenticated', !!user\)/);
+  const authStateStart = auth.indexOf('sb.auth.onAuthStateChange');
+  const authStateEnd = auth.indexOf('loginForm.addEventListener', authStateStart);
+  const authStateHandler = auth.slice(authStateStart, authStateEnd);
+  assert.match(authStateHandler, /document\.body\.classList\.add\('ldd-auth-pending'\)/);
+  assert.match(authStateHandler, /sameAdmittedUser/);
   assert.match(loader, /isReady: function \(name\)/);
   assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
