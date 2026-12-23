@@ -14,6 +14,8 @@ on:
       - "scripts/ldd-site-health-check.cjs"
       - "scripts/ldd-browser-smoke.cjs"
       - "scripts/film-r2-cors-smoke.cjs"
+      - "scripts/supabase-egress-guard.mjs"
+      - "EGRESS_POLICY.md"
       - ".github/workflows/ldd-site-health.yml"
   pull_request:
     paths:
@@ -27,6 +29,8 @@ on:
       - "scripts/ldd-site-health-check.cjs"
       - "scripts/ldd-browser-smoke.cjs"
       - "scripts/film-r2-cors-smoke.cjs"
+      - "scripts/supabase-egress-guard.mjs"
+      - "EGRESS_POLICY.md"
       - ".github/workflows/ldd-site-health.yml"
   schedule:
     - cron: "17 */6 * * *"
@@ -53,6 +57,8 @@ jobs:
           node-version: "22"
       - name: Check homepage and local asset references
         run: node scripts/ldd-site-health-check.cjs --local
+      - name: Enforce Supabase media egress policy
+        run: node scripts/supabase-egress-guard.mjs
       - name: Run all Node regression contract tests
         run: node --test tests/*.test.cjs
 
@@ -78,10 +84,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
       - name: Start local preview for code changes
         if: github.event_name == 'pull_request' || github.event_name == 'push'
         run: python3 -m http.server 4173 --directory . > /tmp/ldd-http.log 2>&1 & echo $! > /tmp/ldd-http.pid
@@ -116,7 +118,7 @@ jobs:
         run: node tests/exam-matching-playwright.cjs
       - name: Run exam text action gesture regression in Chromium
         run: node tests/exam-text-actions-playwright.cjs
-      - name: Upload responsive screenshots and report
+      - name: Upload responsive browser screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
         with:
