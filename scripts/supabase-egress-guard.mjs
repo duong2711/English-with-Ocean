@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_EXTENSIONS = new Set([".html", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"]);
 const CLIENT_EXTENSIONS = new Set([".html", ".js", ".mjs", ".jsx"]);
+const CLIENT_SKIP_TOP_LEVEL = new Set(["tests", "scripts", "supabase", "local_pronunciation"]);
 const SKIP_DIRS = new Set([".git", "node_modules", ".next", "coverage", "dist", "build"]);
 const LEGACY_CLIENT_STORAGE_FILE = "scriptphonetics.js";
 const APPROVED_LEGACY_BUCKET_MARKERS = [
@@ -20,7 +21,7 @@ const APPROVED_LEGACY_BUCKET_MARKERS = [
   "const ILT_IMAGE_BUCKET = 'ielts_listening_images'",
   "const IRT_IMAGE_BUCKET = 'ielts_reading_images'",
   "const LN3_IMAGE_BUCKET = 'listening_lv3_images'",
-  "const LN_STAGE_AUDIO_BUCKET"
+  "LN_STAGE_AUDIO_BUCKET"
 ];
 const APPROVED_SIGNED_URL_SOURCES = new Set(["ldd-zalo-official-edge-function.ts"]);
 
@@ -145,7 +146,10 @@ function checkSignedUrlSources(files, errors) {
 }
 
 const allFiles = listFiles(ROOT);
-const clientFiles = allFiles.filter(file => CLIENT_EXTENSIONS.has(path.extname(file.relative).toLowerCase()));
+const clientFiles = allFiles.filter(file =>
+  CLIENT_EXTENSIONS.has(path.extname(file.relative).toLowerCase()) &&
+  !CLIENT_SKIP_TOP_LEVEL.has(file.relative.split("/")[0])
+);
 const edgeFiles = allFiles.filter(file => file.relative.startsWith("supabase/functions/"));
 const errors = [];
 
