@@ -134,7 +134,11 @@
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
             ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
-            ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
+                        // Large vocabulary datasets are deferred until authentication succeeds.
+            // Keep them ahead of the first app modules that read their globals.
+            ensureScript('ldd-lazy-topics-data-script', 'topics-data.js?ldd-h=f986d214d6');
+            ensureScript('ldd-lazy-grade6-data-script', 'grade6-data.js?v=20260920-localimg2&ldd-h=ead4322cf9');
+ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
             ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1');
             ensureModuleScript('ldd-beautiful-backgrounds-module', 'https://esm.sh/beautiful-backgrounds@2.5.0');
             ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=9cf335e79f");
