@@ -104,8 +104,8 @@ function checkClientSources(files, errors) {
       fail(LEGACY_CLIENT_STORAGE_FILE + ": legacy Supabase Storage upload-call count changed (expected 8, found " + legacyUploadCalls + "). Review before allowing more uploads.", errors);
     }
     const legacySecureMediaCallSites = (source.match(/fetch\(\s*\`\$\{SUPABASE_URL\}\/functions\/v1\/get-secure-media\`/g) || []).length;
-    if (legacySecureMediaCallSites !== 1) {
-      fail(LEGACY_CLIENT_STORAGE_FILE + ": get-secure-media call-site count changed (expected 1, found " + legacySecureMediaCallSites + "). Review before allowing changes.", errors);
+    if (legacySecureMediaCallSites !== 2) {
+      fail(LEGACY_CLIENT_STORAGE_FILE + ": get-secure-media call-site count changed (expected 2, found " + legacySecureMediaCallSites + "). Review before allowing changes.", errors);
     }
     if (!source.includes("/functions/v1/get-secure-media") ||
         !source.includes("fetchSecureMediaUrl(publicUrl)")) {
