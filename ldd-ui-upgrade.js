@@ -214,6 +214,7 @@
             ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3');
         },
         "kiem-tra": function () {
+            ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
             ensureStylesheet("ldd-lazy-ldd-exam-navigation-css-style", "ldd-exam-navigation.css?v=20261025-2-dk1&ldd-h=46a881ebc5");
             ensureStylesheet("ldd-lazy-ldd-exam-matching-css-style", "ldd-exam-matching.css?v=20261211-exam-shared-ui2&ldd-h=451e84939f");
             ensureScript("ldd-lazy-ldd-exam-navigation-js-script", "ldd-exam-navigation.js?v=20261025-1&ldd-h=8fb06b6e22");
