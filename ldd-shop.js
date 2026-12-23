@@ -23,6 +23,20 @@
     'name_frame', 'nameplate', 'companion'
   ]);
 
+  let resolveInitialThemeReady;
+  let initialThemeReadySettled = false;
+  const initialThemeReady = new Promise(function (resolve) {
+    resolveInitialThemeReady = resolve;
+  });
+
+  function signalInitialThemeReady(success, userId) {
+    if (initialThemeReadySettled) return;
+    initialThemeReadySettled = true;
+    const detail = { success: success === true, userId: userId || null };
+    document.dispatchEvent(new CustomEvent('ldd:theme-ready', { detail: detail }));
+    resolveInitialThemeReady(detail);
+  }
+
   const state = {
     catalog: [],
     owned: new Set(),
@@ -842,7 +856,16 @@
     } catch (error) {
       renderError(error && error.message ? error.message : 'Không tải được cửa hàng.');
     } finally {
-      if (requestId === state.request) state.loading = false;
+      if (requestId === state.request) {
+        state.loading = false;
+        // The login intro waits for this signal before revealing the app.
+        // Even on a temporary shop/API error, resolve with success:false so
+        // the learner can enter using the default theme instead of being stuck.
+        signalInitialThemeReady(
+          !!(session.user && session.user.id && state.loadedUser === session.user.id),
+          session.user && session.user.id
+        );
+      }
     }
   }
 
@@ -3087,6 +3110,7 @@
       refresh: refresh,
       exitPreview: exitPreview,
       getBalance: function () { return state.balance; },
+      whenThemeReady: function () { return initialThemeReady; },
       getLeaderboardCosmetics: getLeaderboardCosmetics,
       applyLeaderboardLooks: applyLeaderboardLooks
     });
