@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+<title id="title">No smoking</title><desc id="desc">A cigarette with smoke inside a red prohibition circle and diagonal slash.</desc>
+<rect width="400" height="400" rx="28" fill="#fff"/>
+<circle cx="200" cy="200" r="151" fill="none" stroke="#d62828" stroke-width="22"/>
+<path d="M94 306 306 94" fill="none" stroke="#d62828" stroke-width="25" stroke-linecap="round"/>
+<g transform="rotate(-5 200 215)"><rect x="88" y="204" width="213" height="34" rx="5" fill="#f5f5f5" stroke="#20242a" stroke-width="7"/><path d="M265 204v34" stroke="#d9a441" stroke-width="12"/><path d="M161 185c-18-20 18-21 0-43M200 185c-18-20 18-21 0-43M238 185c-18-20 18-21 0-43" fill="none" stroke="#20242a" stroke-width="7" stroke-linecap="round"/></g>
+</svg>
