@@ -808,6 +808,9 @@
   }
 
   function clearShopSessionState() {
+    // Invalidate the previous account's readiness so a later sign-in cannot
+    // skip the intro using a theme that was cleared during logout.
+    beginInitialThemeReady(null);
     state.balance = 0;
     state.earned = 0;
     state.spent = 0;
@@ -3123,7 +3126,10 @@
       getBalance: function () { return state.balance; },
       whenThemeReady: function () { return initialThemeReadyPromise; },
       isThemeReadyFor: function (userId) {
-        return !!userId && initialThemeReadySettled && initialThemeReadyUserId === userId;
+        return !!userId &&
+          initialThemeReadySettled &&
+          initialThemeReadyUserId === userId &&
+          state.loadedUser === userId;
       },
       getLeaderboardCosmetics: getLeaderboardCosmetics,
       applyLeaderboardLooks: applyLeaderboardLooks
