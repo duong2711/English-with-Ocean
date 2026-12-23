@@ -40,7 +40,6 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
     assert.match(groups, new RegExp(`["']${name}["']: function`));
   }
   assert.match(groups, /grade1-data\.js/);
-  assert.match(groups, /grade12-data\.js/);
   assert.match(groups, /ldd-vocab-grammar\.js|ldd-ui-vocab-grammar\.js/);
   assert.match(groups, /ldd-vocab-race\.js/);
   assert.match(groups, /ldd-game-lifecycle\.js/);
@@ -48,6 +47,10 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   assert.match(groups, /ldd-listening-curriculum\.js/);
   assert.match(groups, /ldd-news-content\.js/);
   assert.match(groups, /ldd-thcs-writing\.js/);
+  const writingGroup = loader.slice(loader.indexOf('"luyen-viet": function'), loader.indexOf('"roadmap": function'));
+  assert.ok(writingGroup.includes('grade7-data.js'));
+  assert.ok(writingGroup.includes('grade12-data.js'));
+  assert.match(loader, /const lazyAssetDependencies = \{\};/);
   assert.match(groups, /ldd-skill-roadmap\.js/);
   assert.match(groups, /ldd-facebook-cloud\.js/);
   assert.match(install, /\['tu-vung', \['tab-tu-vung', 'tab-ngu-phap'\]\]/);
@@ -57,8 +60,6 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   assert.match(install, /pointerover/);
   assert.match(install, /pointerdown/);
   assert.match(install, /focusin/);
-  assert.match(groups, /grade7-data\\.js/);
-  assert.match(groups, /grade12-data\\.js/);
 });
 
 test('teacher modules and compact-mode styles wait for the signed-in teacher session', () => {
