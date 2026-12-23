@@ -45,7 +45,9 @@ test('the preference is applied before page styles and persists only in local br
 
 test('the effects stylesheet is loaded after the main UI styles', () => {
   assert.match(html, /ldd-effects-control\.css\?v=20261220-account-effects4/);
-  assert.ok(loader.indexOf('ldd-effects-control.css') > loader.indexOf('ldd-contrast-fixes.css'));
+  const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
+  assert.ok(appGroup.indexOf('ldd-lucian-menu.css') < appGroup.indexOf('ldd-effects-control.css'));
+  assert.match(loader, /document\\.body\\.appendChild\\(link\\)/);
   assert.doesNotThrow(() => new vm.Script(runtime, { filename: 'ldd-motion-runtime.js' }));
   assert.doesNotThrow(() => new vm.Script(loader, { filename: 'ldd-ui-upgrade.js' }));
 });
