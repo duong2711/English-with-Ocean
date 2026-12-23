@@ -119,7 +119,6 @@ test('flagship boot keeps the splash visible until app foundation, parent shells
 
   assert.equal(h.body.classList.contains('ldd-boot-pending'), true);
   assert.equal(h.overlay.classList.contains('is-running'), false);
-  assert.match(h.greeting.textContent, /Xin chào, Linh!/);
 
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await new Promise(resolve => setImmediate(resolve));
@@ -127,6 +126,7 @@ test('flagship boot keeps the splash visible until app foundation, parent shells
   assert.equal(h.overlay.classList.contains('is-running'), true,
     'the splash appears only after preparation exceeds the short grace window');
   assert.equal(h.body.classList.contains('ldd-boot-pending'), false);
+  assert.match(h.greeting.textContent, /Xin chào, Linh!/);
   assert.ok(h.calls.includes('app'));
   assert.ok(h.calls.includes('parent-shells'));
   assert.equal(h.calls.includes('luyen-doc'), false, 'the active tab data bundle stays lazy until the learner opens it');
