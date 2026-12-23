@@ -41,10 +41,25 @@
     }
 
     function withTimeout(promise, ms, fallback) {
-        return Promise.race([
-            Promise.resolve(promise),
-            wait(ms).then(function () { return fallback; })
-        ]);
+        return new Promise(function (resolve) {
+            let settled = false;
+            const timer = window.setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                resolve(fallback);
+            }, ms);
+            Promise.resolve(promise).then(function (value) {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timer);
+                resolve(value);
+            }, function () {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timer);
+                resolve(fallback);
+            });
+        });
     }
 
     function displayName(user) {
