@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LDD English</title>
+    <script src="ldd-force-motion.js?v=1"></script>
+    <script src="ldd-cdn-media.js?v=20261206-b2-cdn1"></script>
+    <link rel="preconnect" href="https://i.ibb.co" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://esm.sh">
+    <script type="module" src="https://esm.sh/beautiful-backgrounds@2.5.0"></script>
+    <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://ywqbaksmmtvwbojcgsdd.supabase.co" crossorigin>
+    <link rel="dns-prefetch" href="//ywqbaksmmtvwbojcgsdd.supabase.co">
+    <link rel="preconnect" href="https://accounts.google.com">
+    <link rel="dns-prefetch" href="//i.ibb.co">
+    <link rel="preload" as="image" href="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png">
+    <link rel="icon" type="image/png" href="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png">
+    <script src="ldd-account-boundary.js?v=20261201-signout-no-reload2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="ldd-supabase-shared.js?v=20261215-shared1"></script>
+    <!-- [MỚI] Google Identity Services — phục vụ màn "Xác thực thiết bị mới" bằng Gmail liên
+         kết (xem scriptphonetics.js, khối "XÁC THỰC THIẾT BỊ MỚI BẰNG GMAIL LIÊN KẾT"). Đây LÀ
+         thư viện độc lập của Google, KHÔNG phải OAuth provider "Google" của Supabase (nút "Đăng
+         nhập bằng Google" ở form đăng nhập vẫn hoạt động bình thường như cũ, không liên quan). -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link rel="stylesheet" href="stylephonetics.css?v=20261218-tablet-nav-all-skins2">
+    <link rel="stylesheet" href="ldd-ui-upgrade.css?v=20261201-mobile-account-menu-bounds1">
+    <link rel="stylesheet" href="ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1">
+    <link rel="stylesheet" href="ldd-exam-navigation.css?v=20261025-2-dk1">
+    <link rel="stylesheet" href="ldd-exam-matching.css?v=20261211-exam-shared-ui2">
+    <link rel="stylesheet" href="ldd-thcs-writing.css?v=20261109-thpt1-dk1">
+    <link rel="stylesheet" href="ldd-selective-vfx.css?v=20261129-2">
+    <link rel="stylesheet" href="ldd-web-skins.css?v=20261203-accent-foreground1-dk1">
+    <link rel="stylesheet" href="ldd-shop.css?v=20261218-background-opacity-control1">
+    <link rel="stylesheet" href="ldd-home-blue-preview.css?v=20261218-tablet-header-two-row1">
+    <link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261218-phonetics-spacing-fix2">
+</head>
+    <body>
+
+    <!-- ===== BANNER: GIẢNG VIÊN ĐANG XEM TÀI KHOẢN HỌC VIÊN (không tính thời gian học) ===== -->
+    <div id="impersonation-banner" class="impersonation-banner">
+        <span>🔎 Đang xem như học viên: <strong id="impersonation-target-email"></strong> — không tính vào thời gian học của học viên</span>
+        <button type="button" id="impersonation-return-btn" class="impersonation-return-btn">↩ Quay lại tài khoản giảng viên</button>
+    </div>
+
+    <!-- ===== HEADER CỐ ĐỊNH ===== -->
+    <header id="site-header">
+        <a class="header-logo" href="" aria-label="LDD English">
+            <img class="logo-badge" src="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png" alt="LDD English" loading="eager" decoding="async" fetchpriority="high" onload="this.style.opacity='1'" onerror="this.style.display='none'">
+        </a>
+
+        <nav class="header-tabs" id="header-tabs-nav">
+            <div class="header-tab-dropdown" id="dropdown-nen-tang">
+                <button type="button" class="header-tab-btn main-tab-dropdown-btn active">
+                    Nền tảng <span class="dropdown-arrow">▾</span><span id="nen-tang-dropdown-badge" class="tab-badge-count tab-badge-dot" style="display:none;"></span>
+                </button>
+                <div class="header-tab-dropdown-menu">
+                    <button class="header-tab-btn main-tab-btn active" data-main-target="tab-phien-am">Phiên âm<span id="phonam-tab-badge" class="tab-badge-count" style="display:none;">0</span></button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-tu-vung">Từ vựng<span id="news-tab-badge" class="tab-badge-count" style="display:none;">0</span></button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-ngu-phap">Ngữ pháp</button>
+                </div>
+            </div>
+
+            <div class="header-tab-dropdown" id="dropdown-chuyen-sau">
+                <button type="button" class="header-tab-btn main-tab-dropdown-btn">
+                    Lộ trình <span class="dropdown-arrow">▾</span>
+                </button>
+                <div class="header-tab-dropdown-menu">
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-mat-goc">Mất gốc</button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-thi-thcs">THCS</button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-thi-thpt">THPT</button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-di-lam">Đi làm</button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-ielts">IELTS</button>
+                 <!--   <button class="header-tab-btn main-tab-btn" data-main-target="tab-toeic">TOEIC</button> -->
+                </div>
+            </div>
+
+            <div class="header-tab-dropdown" id="dropdown-luyen-ky-nang">
+                <button type="button" class="header-tab-btn main-tab-dropdown-btn">
+                    Luyện kỹ năng <span class="dropdown-arrow">▾</span><span id="luyen-ky-nang-dropdown-badge" class="tab-badge-count tab-badge-dot" style="display:none;"></span>
+                </button>
+                <div class="header-tab-dropdown-menu">
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-luyen-nghe">🎧 Nghe</button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-luyen-noi">🗣️ Nói<span id="speaking-tab-badge" class="tab-badge-count" style="display:none;">0</span></button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-luyen-doc">📖 Đọc</button>
+                    <button class="header-tab-btn main-tab-btn" data-main-target="tab-luyen-viet">✍️ Viết</button>
+                </div>
+            </div>
+
+            <button class="header-tab-btn main-tab-btn" data-main-target="tab-kiem-tra">Kiểm tra<span id="kiemtra-tab-badge" class="tab-badge-count" style="display:none;">0</span></button>
+            <button class="header-tab-btn main-tab-btn" data-main-target="tab-giai-tri">Giải trí</button>
+            <button class="header-tab-btn main-tab-btn ldd-shop-nav-btn" data-main-target="tab-cua-hang">🛍️ Cửa hàng</button>
+        </nav>
+
+        <div id="account-area" class="account-area" style="display: none;">
+            <button type="button" id="account-trigger" class="account-trigger">
+                <span class="account-avatar">
+                    <img id="account-avatar-img" src="" alt="" style="display:none;">
+                    <span id="account-avatar-fallback">?</span>
+                </span>
+                <span id="account-display-name" class="account-name">Học viên</span>
+                <span class="dropdown-arrow account-caret">▾</span>
+            </button>
+
+            <button type="button" id="account-burger" class="account-burger" aria-label="Menu tài khoản">
+                <span></span><span></span><span></span>
+            </button>
+
+
+        </div>
+    </header>
+
+    <!-- Account menu is a body-level overlay, not a child of the fixed header. -->
+    <div id="account-menu" class="account-menu">
+        <div class="account-menu-identity">
+            <span class="account-avatar avatar-lg">
+                <img id="account-avatar-img-menu" src="" alt="" style="display:none;">
+                <span id="account-avatar-fallback-menu">?</span>
+            </span>
+            <span id="account-display-name-menu" class="account-name"></span>
+        </div>
+        <button type="button" id="open-profile-btn" class="account-menu-item">👤 Hồ sơ</button>
+        <button type="button" id="teacher-impersonate-btn" class="account-menu-item account-menu-item-teacher" style="display:none;">🔎 Xem tài khoản học viên</button>
+        <button type="button" class="account-menu-item main-tab-btn" data-main-target="tab-lich-hoc">🗓️ Lịch học</button>
+        <button type="button" class="account-menu-item main-tab-btn" data-main-target="tab-huong-dan">📖 Hướng dẫn</button>
+        <button type="button" id="logout-btn" class="account-menu-item account-menu-item-danger">⏻ Đăng xuất</button>
+    </div>
+
+    <!-- ===== ABOUT ME — clone giao diện Linkbio, chạy native trong LDD English ===== -->
+    <div id="about-me-modal" class="about-me-modal" aria-hidden="true">
+        <div class="about-me-backdrop" data-about-close></div>
+        <section class="about-linkbio-shell" role="dialog" aria-modal="true" aria-labelledby="about-linkbio-name">
+            <button type="button" class="about-linkbio-close" id="about-me-close-btn" aria-label="Đóng cửa sổ About Me">✕</button>
+            <div class="about-linkbio-page">
+                <img
+                    class="about-linkbio-cover"
+                    src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026082215/1787412066087.png"
+                    alt="Ảnh bìa Lê Đại Dương"
+                >
+
+                <img
+                    class="about-linkbio-avatar"
+                    src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026082215/1787412011157.png"
+                    alt="Lê Đại Dương"
+                >
+
+                <section class="about-linkbio-profile">
+                    <h2 id="about-linkbio-name">Lê Đại Dương</h2>
+                    <p>- Dạy Tiếng Anh 1-1 online</p>
+                    <p>- Nhận dạy người đi làm, người mất gốc, học sinh THCS/THPT và người luyện IELTS</p>
+                    <p>- Inbox zalo: <a href="https://zalo.me/0988007529" target="_blank" rel="noopener noreferrer">0988007529</a></p>
+                </section>
+
+                <div class="about-linkbio-socials" aria-label="Mạng xã hội">
+                    <a href="https://www.facebook.com/le.jerry.271105" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4.5c-.5-.1-1.8-.2-3.2-.2-3.1 0-5.2 1.9-5.2 5.4V12H5v4h3.6v8h4.4v-8h3.4l.6-4H13V10c0-1.2.3-2 1-2z"/></svg>
+                    </a>
+                    <a href="https://zalo.me/0988007529" target="_blank" rel="noopener noreferrer" aria-label="Zalo" title="Zalo">
+                        <span class="about-social-zalo">Zalo</span>
+                    </a>
+                    <a href="https://www.tiktok.com/@ldd.english" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3c.3 2.2 1.6 3.6 3.8 3.8v3.1c-1.4.1-2.7-.3-3.8-1v6.1a6 6 0 1 1-5.2-5.9v3.2a2.8 2.8 0 1 0 2.1 2.7V3h3.1z"/></svg>
+                    </a>
+                    <a href="https://www.youtube.com/@ldd_english" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 7.3a3 3 0 0 0-2.1-2.1C18 4.7 12 4.7 12 4.7s-6 0-7.9.5A3 3 0 0 0 2 7.3 31 31 0 0 0 1.5 12c0 1.6.2 3.2.5 4.7a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.5.5-3.1.5-4.7s-.2-3.2-.5-4.7zM10 15.5v-7l6 3.5-6 3.5z"/></svg>
+                    </a>
+                    <button type="button" class="is-placeholder" aria-label="Instagram" title="Instagram chưa gắn link">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.8A4.2 4.2 0 1 1 12 16.2 4.2 4.2 0 0 1 12 7.8zm0 2A2.2 2.2 0 1 0 12 14.2 2.2 2.2 0 0 0 12 9.8zM17.7 6.3a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>
+                    </button>
+                </div>
+
+                <button type="button" class="about-linkbio-main-link" id="about-linkbio-home-btn">
+                    <span class="about-linkbio-main-logo">
+                        <img src="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png" alt="" loading="lazy" decoding="async">
+                    </span>
+                    <strong>Website tự học</strong>
+                    <span class="about-linkbio-main-spacer"></span>
+                </button>
+
+                <div class="about-linkbio-gallery" aria-label="Ảnh giới thiệu">
+                    <button type="button" class="about-linkbio-gallery-button" data-about-gallery-index="0" aria-label="Phóng to ảnh giới thiệu 1">
+                        <img
+                            class="about-linkbio-gallery-item"
+                            src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026081806/1787033980454.png"
+                            alt="Ảnh giới thiệu LDD English 1"
+                        >
+                        <span class="about-gallery-zoom">⌕</span>
+                    </button>
+                    <button type="button" class="about-linkbio-gallery-button" data-about-gallery-index="1" aria-label="Phóng to ảnh giới thiệu 2">
+                        <img
+                            class="about-linkbio-gallery-item"
+                            src="https://bio.linkcdn.cc/upload/8081504tsrpqt/2026081806/1787034932102.jpeg"
+                            alt="Ảnh giới thiệu LDD English 2"
+                        >
+                        <span class="about-linkbio-gallery-next">›</span>
+                        <span class="about-gallery-zoom">⌕</span>
+                    </button>
+                </div>
+
+                <div class="about-linkbio-divider"></div>
+
+                <section class="about-linkbio-box about-linkbio-rules">
+                    <h3>Quy định lớp học</h3>
+                    <p><strong>TÔN CHỈ &amp; NỘI QUY LỚP HỌC 1-1 KIM CHỈ NAM:</strong> Học tiếng Anh đi đôi với rèn luyện đạo đức. Thầy không chỉ truyền đạt kiến thức mà còn là người hướng dẫn bạn đi đúng đường.</p>
+
+                    <p><strong>1. Tác phong trong lớp học:</strong> Đã ngồi vào bàn là phải nghiêm túc và tập trung. Thầy giảng bài không tự ý rời đi, không nói bậy, không xúc phạm, không nhảm, hạn chế đi trễ.</p>
+
+                    <p><strong>2. Quy định Nghỉ &amp; Học bù Nguyên tắc chung:</strong> Mọi buổi nghỉ (dù có phép hay không phép) đều sẽ được dạy bù đầy đủ.</p>
+                    <ul>
+                        <li><strong>Nghỉ có phép</strong> (nghỉ có báo trước ít nhất 2 tiếng): Thầy sẽ là người chủ động liên hệ với bạn để sắp xếp lịch bù.</li>
+                        <li><strong>Nghỉ không phép</strong> (nghỉ không báo trước hoặc vô trễ quá 20 phút): Bạn bắt buộc phải chủ động hẹn Thầy gặp online 15 phút để trực tiếp trao đổi. Tuyệt đối không chấp nhận bất kỳ tin nhắn giải thích nào. Hãy học cách đối diện và chịu trách nhiệm. Thầy luôn lắng nghe bạn.</li>
+                        <li><strong>Thầy vào trễ:</strong> Khi có việc đột xuất, Thầy có thể vào trễ (không quá 10 phút, có báo trước). Thời gian trễ sẽ được bù.</li>
+                    </ul>
+                </section>
+
+                <section class="about-linkbio-box about-linkbio-faq">
+                    <h3>Câu hỏi thường gặp</h3>
+
+                    <details>
+                        <summary>Những lợi ích khi học cùng Dương là gì</summary>
+                        <div class="about-linkbio-answer">- Học viên được chủ động luyện tập Tiếng Anh trên web tự học LDD<br>- Gia sư soạn bài kiểm tra hằng tuần riêng cho từng học viên<br>- Học viên được tư vấn và thiết kế lộ trình riêng phù hợp với mục tiêu và khả năng Tiếng Anh</div>
+                    </details>
+
+                    <details>
+                        <summary>Học online qua nền tảng nào và học bao lâu</summary>
+                        <div class="about-linkbio-answer">Mỗi buổi học diễn ra qua Google Meet và kéo dài 1 tiếng 30 phút</div>
+                    </details>
+
+                    <details>
+                        <summary>Học phí tính thế nào? Có hoàn học phí nếu không học nữa không?</summary>
+                        <div class="about-linkbio-answer">- Học phí đóng theo tháng, tính theo từng buổi học, 1 tuần học tối thiểu 2 buổi. Lưu ý, học phí phải đóng trước buổi học. (gia sư sẽ không lên lớp nếu học viên chưa hoàn thành đóng học phí)<br>- Có. Trong quá trình học, nếu học viên xin nghỉ thì gia sư sẽ hoàn lại tiền tương ứng với những buổi chưa dạy.</div>
+                    </details>
+
+                    <details>
+                        <summary>Có học thử không?</summary>
+                        <div class="about-linkbio-answer">Có. Gia sư sẽ hẹn với học viên để có một bài kiểm tra về nền tảng của học viên. Buổi test này không lấy phí.</div>
+                    </details>
+                </section>
+            </div>
+        </section>
+    </div>
+
+
+
+    <h1></h1>
+    <div id="auth-container">
+        <h2>Đăng nhập Hệ thống</h2>
+        <div id="auth-status">Đang kiểm tra trạng thái...</div>
+
+        <form id="login-form">
+            <input type="email" id="login-email" placeholder="Email (dùng để đăng nhập)" required>
+            <input type="password" id="login-password" placeholder="Mật khẩu" required>
+            <button type="submit" id="login-btn">ĐĂNG NHẬP</button>
+        </form>
+
+        <!-- [MỚI] Đăng nhập bằng Google (OAuth) — dành cho tài khoản giảng viên dùng Gmail thật,
+             không cần nhớ mật khẩu riêng cho hệ thống này. Cần bật provider "Google" trong
+             Supabase Dashboard (Authentication → Providers) trước thì nút này mới hoạt động. -->
+        <div id="oauth-divider" style="text-align:center; margin: 14px 0; color:#7f8c8d; font-size:0.85rem;">— hoặc —</div>
+        <button type="button" id="google-login-btn" class="google-login-btn">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+                <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+                <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+                <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+            </svg>
+            <span>Đăng nhập bằng Google</span>
+        </button>
+
+        <p style=" color: #7f8c8d; margin-top: 10px; text-align: center;">(Chỉ cho phép các tài khoản đã được tạo sẵn trên hệ thống).</p>
+    </div>
+<div id="inside">
+    <!-- menu gốc giữ lại cho JS, CSS đã ẩn bằng display:none -->
+    <div id="tab-phien-am" class="main-tab-content active">
+        <!-- [MỚI] Bảng thông báo "ghi âm đang chờ chấm" — CHỈ hiện với tài khoản giảng viên,
+             giúp giảng viên thấy ngay có bao nhiêu ghi âm phát âm của học viên chưa được nghe/chấm,
+             và bấm vào từng dòng để điều hướng thẳng tới đúng ô ghi âm đó bên dưới để chấm. -->
+        <div id="phonam-grading-panel" class="phonam-grading-panel" style="display:none;">
+            <div class="phonam-grading-panel-header">
+                <span class="phonam-grading-panel-title">🔔 Có <strong id="phonam-grading-count">0</strong> ghi âm phiên âm đang chờ chấm</span>
+                <button type="button" id="phonam-grading-toggle" class="phonam-grading-toggle">Xem danh sách ▾</button>
+            </div>
+            <div id="phonam-grading-list" class="phonam-grading-list"></div>
+        </div>
+        <div id="guide-display">
+        <div id="video-custom-controls">
+            <button id="video-play-btn">▶ Tiếp tục</button>
+            <button id="video-pause-btn">❚❚ Dừng</button>
+        </div>
+
+        <div id="vimeo-player-container">
+            <div id="iframe-target">
+                <p id="video-placeholder">Bấm vào ký tự để xem video hướng dẫn.</p>
+            </div>
+        </div>
+
+        <div id="guide-text-container">
+            <p id="guide-text">Bấm vào một ký tự bất kỳ để xem hướng dẫn phát âm.</p>
+        </div>
+
+        <div id="comments-section">
+            <h3 id="comment-toggle-header">
+                <span class="toggle-arrow">▼</span> Luyện phát âm: /<span id="comment-symbol-display"></span>/
+            </h3>
+
+            <div id="comment-content-wrapper">
+                <div id="new-comment-form">
+
+                    <div id="record-controls">
+                        <button id="record-button">Bắt đầu ghi âm</button>
+                        <button id="stop-button" disabled>Dừng ghi âm</button>
+                        <button id="send-comment-button" disabled>Gửi Ghi Âm</button>
+                    </div>
+
+                    <audio id="recording-preview" controls></audio>
+                    <div id="record-status"></div>
+                </div>
+
+                <div id="comments-list">
+                    </div>
+            </div> 
+        </div>
+    </div> 
+

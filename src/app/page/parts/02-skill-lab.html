@@ -1,0 +1,1418 @@
+    <!-- ===== TAB MẸ "LUYỆN KỸ NĂNG" — Nghe/Nói/Đọc/Viết (nội dung sẽ cập nhật sau) ===== -->
+    <div id="tab-luyen-nghe" class="main-tab-content">
+        <h2>🎧 Luyện Nghe</h2>
+
+        <!-- ===== Danh sách giai đoạn luyện nghe ===== -->
+        <div class="folder-grid" id="ln-stage-folder-grid">
+            <div class="folder-card" id="ln-stage1-folder-card">🎯 Luyện nghe giai đoạn 1</div>
+            <div class="folder-card" id="ln-stage2-folder-card">🎧 Luyện nghe giai đoạn 2</div>
+            <div class="folder-card" id="ln-stage3-folder-card">📊 Luyện nghe giai đoạn 3</div>
+        </div>
+
+        <!-- ===== Panel Giai đoạn 1: chọn cấp độ (hiện tại mới có Nghe lv1) ===== -->
+        <div id="ln-stage1-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ln-stage1-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🎯 Luyện nghe giai đoạn 1</h3>
+                </div>
+            </div>
+            <div class="kid-topic-grid" id="ln-stage1-level-grid">
+                <div class="kid-topic-card" id="ln-lv1-card">
+                    <span class="kid-icon">🎧</span>
+                    <div class="kid-title">Nghe lv1</div>
+                    <div class="kid-count">Nghe từ đơn &amp; từ ghép, nghe đánh vần</div>
+                </div>
+                <div class="kid-topic-card" id="ln-lv2-card">
+                    <span class="kid-icon">🎧</span>
+                    <div class="kid-title">Nghe lv2</div>
+                    <div class="kid-count">Nghe hiểu 1 câu hoàn chỉnh</div>
+                </div>
+                <div class="kid-topic-card" id="ln-lv3-card">
+                    <span class="kid-icon">🎧</span>
+                    <div class="kid-title">Nghe lv3</div>
+                    <div class="kid-count">Nghe hiểu 1 đoạn hội thoại</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel Nghe lv1: chọn độ khó ===== -->
+        <div id="ln-lv1-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln-lv1-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🎧 Nghe lv1</h3>
+            </div>
+            <p class="kid-hint">15 câu mỗi lượt, dùng từ vựng đã học.</p>
+            <div class="kid-topic-grid" id="ln-diff-grid">
+                <div class="kid-topic-card" data-ln-diff="de">
+                    <span class="kid-icon">🟢</span>
+                    <div class="kid-title">Dễ</div>
+                    <div class="kid-count">Nghe 1 từ được đánh vần và điền từ đó</div>
+                </div>
+                <div class="kid-topic-card" data-ln-diff="tb">
+                    <span class="kid-icon">🟡</span>
+                    <div class="kid-title">Trung bình</div>
+                    <div class="kid-count">Nghe một loạt từ rồi xếp đúng thứ tự</div>
+                </div>
+                <div class="kid-topic-card" data-ln-diff="kha">
+                    <span class="kid-icon">🟠</span>
+                    <div class="kid-title">Khá</div>
+                    <div class="kid-count">Nghe một loạt từ (đã hiện sẵn) và điền đúng từ theo số thứ tự</div>
+                </div>
+                <div class="kid-topic-card" data-ln-diff="kho">
+                    <span class="kid-icon">🔴</span>
+                    <div class="kid-title">Khó</div>
+                    <div class="kid-count">Nghe một loạt từ và tick đúng những từ đã nghe</div>
+                </div>
+                <div class="kid-topic-card" data-ln-diff="nguc">
+                    <span class="kid-icon">💀</span>
+                    <div class="kid-title">Địa ngục</div>
+                    <div class="kid-count">Nghe nguyên cả từ (không đánh vần) và điền đúng từ đó</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel làm bài (dùng chung cho cả 4 độ khó) ===== -->
+        <div id="ln-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln-quiz-back-btn">← Quay lại</button>
+                <h3 id="ln-quiz-title" style="margin:0;"></h3>
+            </div>
+
+            <div id="ln-quiz-play-area">
+                <div class="thcs-translate-progress" id="ln-quiz-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="ln-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="ln-quiz-controls"></div>
+                    <div class="thcs-translate-feedback" id="ln-quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ln-quiz-result-area" style="display:none;">
+                <div class="ln-result-box" id="ln-result-box"></div>
+            </div>
+        </div>
+
+        <!-- ===== Panel Nghe lv2: giới thiệu + bắt đầu luyện tập + (giảng viên) soạn câu hỏi ===== -->
+        <div id="ln2-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ln2-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🎧 Nghe lv2</h3>
+                </div>
+                <button type="button" class="kid-btn" id="ln2-manage-btn" style="display:none;">🛠️ Soạn câu hỏi (<span id="ln2-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Nghe và trả lời tối đa 20 câu mỗi lượt.</p>
+            <div class="kid-topic-grid" id="ln2-start-grid">
+                <div class="kid-topic-card" id="ln2-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="ln2-start-count">Đang tải kho câu hỏi...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn câu hỏi Nghe lv2 ===== -->
+        <div id="ln2-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln2-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn câu hỏi Nghe lv2</h3>
+            </div>
+
+            <div class="ln2-admin-box">
+                <div class="ln2-admin-type-tabs" id="ln2-admin-type-tabs">
+                    <button type="button" class="ln2-type-tab active" data-ln2-type="dien">📝 Điền từ</button>
+                    <button type="button" class="ln2-type-tab" data-ln2-type="sap_cau">🔤 Sắp xếp câu</button>
+                    <button type="button" class="ln2-type-tab" data-ln2-type="sap_chu">🔡 Sắp xếp chữ cái</button>
+                    <button type="button" class="ln2-type-tab" data-ln2-type="trac_nghiem">☑️ Trắc nghiệm</button>
+                </div>
+
+                <div class="ln2-admin-form" id="ln2-admin-form"></div>
+
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="ln2-admin-status"></span>
+                    <button type="button" class="kid-btn" id="ln2-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="ln2-admin-save-btn">➕ Thêm câu hỏi</button>
+                </div>
+            </div>
+
+            <div class="ln2-item-list" id="ln2-item-list">
+                <p class="kid-hint">Đang tải danh sách câu hỏi...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel làm bài Nghe lv2 ===== -->
+        <div id="ln2-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln2-quiz-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🎧 Nghe lv2</h3>
+            </div>
+
+            <div id="ln2-quiz-play-area">
+                <div class="thcs-translate-progress" id="ln2-quiz-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="ln2-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="ln2-quiz-controls"></div>
+                    <div class="thcs-translate-feedback" id="ln2-quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ln2-quiz-result-area" style="display:none;">
+                <div class="ln-result-box" id="ln2-result-box"></div>
+            </div>
+        </div>
+
+        <!-- ===== Panel Nghe lv3: giới thiệu + bắt đầu luyện tập + (giảng viên) soạn hội thoại ===== -->
+        <div id="ln3-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ln3-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🎧 Nghe lv3</h3>
+                </div>
+                <button type="button" class="kid-btn" id="ln3-manage-btn" style="display:none;">🛠️ Soạn hội thoại (<span id="ln3-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Nghe và trả lời câu hỏi, tối đa 10 đoạn mỗi lượt.</p>
+            <div class="kid-topic-grid" id="ln3-start-grid">
+                <div class="kid-topic-card" id="ln3-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="ln3-start-count">Đang tải kho hội thoại...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn đoạn hội thoại Nghe lv3 ===== -->
+        <div id="ln3-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln3-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn đoạn hội thoại Nghe lv3</h3>
+            </div>
+
+            <div class="ln2-admin-box">
+                <div class="ln2-field">
+                    <label>Link file .mp3 đoạn hội thoại (bắt buộc)</label>
+                    <input type="text" id="ln3-f-audio-url" class="news-edit-input" placeholder="VD: https://.../dialogue-1.mp3">
+                </div>
+                <div class="ln2-field">
+                    <label>Tiêu đề / bối cảnh đoạn hội thoại (tuỳ chọn — hiện phía trên cho học viên)</label>
+                    <input type="text" id="ln3-f-title" class="news-edit-input" placeholder="VD: Đặt bàn tại nhà hàng">
+                </div>
+
+                <div class="ln3-subq-list" id="ln3-subq-list"></div>
+                <button type="button" class="ln2-mc-add-btn" id="ln3-add-subq-btn">+ Thêm câu hỏi</button>
+
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="ln3-admin-status"></span>
+                    <button type="button" class="kid-btn" id="ln3-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="ln3-admin-save-btn">➕ Thêm đoạn hội thoại</button>
+                </div>
+            </div>
+
+            <div class="ln2-item-list" id="ln3-item-list">
+                <p class="kid-hint">Đang tải danh sách đoạn hội thoại...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel làm bài Nghe lv3 ===== -->
+        <div id="ln3-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln3-quiz-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🎧 Nghe lv3</h3>
+            </div>
+
+            <div id="ln3-quiz-play-area">
+                <div class="thcs-translate-progress" id="ln3-quiz-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="ln3-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="ln3-quiz-controls"></div>
+                    <div class="thcs-translate-feedback" id="ln3-quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ln3-quiz-result-area" style="display:none;">
+                <div class="ln-result-box" id="ln3-result-box"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             GIAI ĐOẠN 2 — Nghe podcast A1/A2 + hội thoại đời thường đa chủ đề
+             ===================================================================== -->
+        <div id="ln-stage2-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ln-stage2-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🎧 Luyện nghe giai đoạn 2</h3>
+                </div>
+                <button type="button" class="kid-btn" id="ln-stage2-manage-btn" style="display:none;">🛠️ Soạn bài nghe (<span id="ln-stage2-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Nghe đoạn 1–3 phút và trả lời câu hỏi.</p>
+            <div class="kid-topic-grid" id="ln-stage2-start-grid">
+                <div class="kid-topic-card" id="ln-stage2-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="ln-stage2-start-count">Đang tải kho bài nghe...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn bài nghe Giai đoạn 2 ===== -->
+        <div id="ln-stage2-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln-stage2-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn bài nghe Giai đoạn 2</h3>
+            </div>
+
+            <div class="ln2-admin-box">
+                <div class="ln2-field">
+                    <label>Tiêu đề bài nghe</label>
+                    <input type="text" id="ln-stage2-f-title" class="news-edit-input" placeholder="VD: Đặt lịch hẹn đi khám răng">
+                </div>
+                <div class="ln2-field">
+                    <label>Chủ đề</label>
+                    <select id="ln-stage2-f-topic" class="news-edit-input">
+                        <option value="Đời sống hằng ngày">Đời sống hằng ngày</option>
+                        <option value="Du lịch">Du lịch</option>
+                        <option value="Sức khỏe">Sức khỏe</option>
+                        <option value="Công việc part-time">Công việc part-time</option>
+                        <option value="Trường học">Trường học</option>
+                    </select>
+                </div>
+                <div class="ln2-field">
+                    <label>Cấp độ</label>
+                    <select id="ln-stage2-f-level" class="news-edit-input">
+                        <option value="A1">A1</option>
+                        <option value="A2">A2</option>
+                    </select>
+                </div>
+                <div class="ln2-field">
+                    <label>Link file .mp3 (dán link, hoặc tải file lên ở nút bên dưới)</label>
+                    <input type="text" id="ln-stage2-f-audio-url" class="news-edit-input" placeholder="VD: https://.../podcast-1.mp3">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <input type="file" id="ln-stage2-f-audio-file" accept="audio/*">
+                        <span class="ln2-admin-status" id="ln-stage2-f-audio-status"></span>
+                    </div>
+                    <audio id="ln-stage2-f-audio-player" controls style="display:none; width:100%; margin-top:6px;"></audio>
+                </div>
+                <div class="ln2-field">
+                    <label>Kịch bản / lời thoại (tuỳ chọn — nếu chưa có file mp3, hệ thống sẽ đọc tạm nội dung này bằng giọng đọc máy; nội dung này cũng dùng làm gợi ý đối chiếu tốc ký)</label>
+                    <textarea id="ln-stage2-f-transcript" class="news-edit-input" rows="3" placeholder="Dán lời thoại/kịch bản bài nghe..."></textarea>
+                </div>
+
+                <div class="ln3-subq-list" id="ln-stage2-subq-list"></div>
+                <button type="button" class="ln2-mc-add-btn" id="ln-stage2-add-subq-btn">+ Thêm câu hỏi</button>
+
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="ln-stage2-admin-status"></span>
+                    <button type="button" class="kid-btn" id="ln-stage2-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="ln-stage2-admin-save-btn">➕ Thêm bài nghe</button>
+                </div>
+            </div>
+
+            <div class="ln2-item-list" id="ln-stage2-item-list">
+                <p class="kid-hint">Đang tải danh sách bài nghe...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel làm bài Giai đoạn 2 ===== -->
+        <div id="ln-stage2-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln-stage2-quiz-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🎧 Luyện nghe giai đoạn 2</h3>
+            </div>
+
+            <div id="ln-stage2-quiz-play-area">
+                <div class="thcs-translate-progress" id="ln-stage2-quiz-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="ln-stage2-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="ln-stage2-quiz-controls"></div>
+                    <div class="thcs-translate-feedback" id="ln-stage2-quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ln-stage2-quiz-result-area" style="display:none;">
+                <div class="ln-result-box" id="ln-stage2-result-box"></div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             GIAI ĐOẠN 3 — Nghe podcast B1/B2 + họp/thuyết trình công ty + tốc ký
+             ===================================================================== -->
+        <div id="ln-stage3-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ln-stage3-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">📊 Luyện nghe giai đoạn 3</h3>
+                </div>
+                <button type="button" class="kid-btn" id="ln-stage3-manage-btn" style="display:none;">🛠️ Soạn bài nghe (<span id="ln-stage3-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Nghe bài dài và trả lời câu hỏi. Ghi chú tốc ký không tính điểm.</p>
+            <div class="kid-topic-grid" id="ln-stage3-start-grid">
+                <div class="kid-topic-card" id="ln-stage3-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="ln-stage3-start-count">Đang tải kho bài nghe...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn bài nghe Giai đoạn 3 ===== -->
+        <div id="ln-stage3-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln-stage3-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn bài nghe Giai đoạn 3</h3>
+            </div>
+
+            <div class="ln2-admin-box">
+                <div class="ln2-field">
+                    <label>Tiêu đề bài nghe</label>
+                    <input type="text" id="ln-stage3-f-title" class="news-edit-input" placeholder="VD: Họp báo cáo doanh số quý 3">
+                </div>
+                <div class="ln2-field">
+                    <label>Bối cảnh</label>
+                    <select id="ln-stage3-f-topic" class="news-edit-input">
+                        <option value="Podcast">Podcast</option>
+                        <option value="Họp công ty">Họp công ty</option>
+                        <option value="Thuyết trình">Thuyết trình</option>
+                    </select>
+                </div>
+                <div class="ln2-field">
+                    <label>Cấp độ</label>
+                    <select id="ln-stage3-f-level" class="news-edit-input">
+                        <option value="B1">B1</option>
+                        <option value="B2">B2</option>
+                    </select>
+                </div>
+                <div class="ln2-field">
+                    <label>Link file .mp3 (dán link, hoặc tải file lên ở nút bên dưới)</label>
+                    <input type="text" id="ln-stage3-f-audio-url" class="news-edit-input" placeholder="VD: https://.../meeting-1.mp3">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <input type="file" id="ln-stage3-f-audio-file" accept="audio/*">
+                        <span class="ln2-admin-status" id="ln-stage3-f-audio-status"></span>
+                    </div>
+                    <audio id="ln-stage3-f-audio-player" controls style="display:none; width:100%; margin-top:6px;"></audio>
+                </div>
+                <div class="ln2-field">
+                    <label>Kịch bản / lời thoại (tuỳ chọn — nếu chưa có file mp3, hệ thống sẽ đọc tạm nội dung này bằng giọng đọc máy; nội dung này cũng dùng làm gợi ý đối chiếu tốc ký)</label>
+                    <textarea id="ln-stage3-f-transcript" class="news-edit-input" rows="3" placeholder="Dán lời thoại/kịch bản bài nghe..."></textarea>
+                </div>
+                <div class="ln2-field">
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:700;">
+                        <input type="checkbox" id="ln-stage3-f-shorthand-toggle" style="width:auto;">
+                        Bật ô ghi tốc ký tự do khi học viên làm bài này
+                    </label>
+                </div>
+
+                <div class="ln3-subq-list" id="ln-stage3-subq-list"></div>
+                <button type="button" class="ln2-mc-add-btn" id="ln-stage3-add-subq-btn">+ Thêm câu hỏi</button>
+
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="ln-stage3-admin-status"></span>
+                    <button type="button" class="kid-btn" id="ln-stage3-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="ln-stage3-admin-save-btn">➕ Thêm bài nghe</button>
+                </div>
+            </div>
+
+            <div class="ln2-item-list" id="ln-stage3-item-list">
+                <p class="kid-hint">Đang tải danh sách bài nghe...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel làm bài Giai đoạn 3 ===== -->
+        <div id="ln-stage3-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ln-stage3-quiz-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">📊 Luyện nghe giai đoạn 3</h3>
+            </div>
+
+            <div id="ln-stage3-quiz-play-area">
+                <div class="thcs-translate-progress" id="ln-stage3-quiz-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="ln-stage3-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="ln-stage3-quiz-controls"></div>
+                    <div class="thcs-translate-feedback" id="ln-stage3-quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ln-stage3-quiz-result-area" style="display:none;">
+                <div class="ln-result-box" id="ln-stage3-result-box"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="tab-luyen-noi" class="main-tab-content">
+        <h2>🗣️ Luyện Nói</h2>
+
+        <!-- [MỚI] Bảng thông báo "ghi âm luyện nói đang chờ chấm" — CHỈ hiện với tài khoản
+             giảng viên, gộp chung cả 5 dạng bài (Hỏi-đáp / Tình huống / Shadowing / Kể chuyện /
+             Đề tự do). Giảng viên nghe + chấm đúng-sai + để lại nhận xét NGAY TẠI ĐÂY (không cần
+             mở đúng phiên luyện tập của học viên, vì câu/đề được rút ngẫu nhiên mỗi lượt). -->
+        <div id="speaking-grading-panel" class="phonam-grading-panel" style="display:none;">
+            <div class="phonam-grading-panel-header">
+                <span class="phonam-grading-panel-title">🔔 Có <strong id="speaking-grading-count">0</strong> ghi âm luyện nói đang chờ chấm</span>
+                <button type="button" id="speaking-grading-toggle" class="phonam-grading-toggle">Xem danh sách ▾</button>
+            </div>
+            <div id="speaking-grading-list" class="phonam-grading-list"></div>
+        </div>
+
+        <!-- ===== Danh sách giai đoạn luyện nói (hiện tại có Giai đoạn 2 & 3) ===== -->
+        <div class="folder-grid" id="ls-stage-folder-grid">
+            <div class="folder-card" id="ls-stage1-folder-card">🎯 Luyện nói giai đoạn 1</div>
+            <div class="folder-card" id="ls-stage2-folder-card">🌊 Luyện nói giai đoạn 2</div>
+            <div class="folder-card" id="ls-stage3-folder-card">🎓 Luyện nói giai đoạn 3</div>
+        </div>
+
+        <!-- ===== Panel Giai đoạn 1: chọn hoạt động ===== -->
+        <div id="ls-stage1-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ls-stage1-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🎯 Luyện nói giai đoạn 1</h3>
+                </div>
+            </div>
+
+            <div class="kid-topic-grid" id="ls-stage1-activity-grid">
+                <div class="kid-topic-card" id="ls-hoidap-card">
+                    <span class="kid-icon">💬</span>
+                    <div class="kid-title">Phản xạ hỏi–đáp</div>
+                    <div class="kid-count">Nghe câu hỏi thường nhật, chọn/điền đáp án mẫu rồi ghi âm nói lại</div>
+                </div>
+                <div class="kid-topic-card" id="ls-modau-card">
+                    <span class="kid-icon">👋</span>
+                    <div class="kid-title">Mở lời hội thoại</div>
+                    <div class="kid-count">Chọn tình huống người lạ/người quen, chọn câu bắt chuyện phù hợp rồi ghi âm nói lại</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Hoạt động "Phản xạ hỏi–đáp" (ls1): giới thiệu + bắt đầu luyện tập + (giảng viên) soạn nội dung ===== -->
+        <div id="ls1-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ls1-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">💬 Phản xạ hỏi–đáp</h3>
+                </div>
+                <button type="button" class="kid-btn" id="ls1-manage-btn" style="display:none;">🛠️ Soạn nội dung (<span id="ls1-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Nghe câu hỏi, trả lời rồi ghi âm để đối chiếu với mẫu.</p>
+            <div class="kid-topic-grid" id="ls1-start-grid">
+                <div class="kid-topic-card" id="ls1-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="ls1-start-count">Đang tải kho câu hỏi...</div>
+                </div>
+                <!-- [MỚI] Chỉ hiện khi học viên đã có ghi âm đã duyệt hoặc đang chờ chấm -->
+                <div class="kid-topic-card" id="ls1-review-card" style="display:none;">
+                    <span class="kid-icon">📼</span>
+                    <div class="kid-title">Ghi âm của bạn</div>
+                    <div class="kid-count" id="ls1-review-count"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel "Ghi âm của bạn" (Phản xạ hỏi–đáp) ===== -->
+        <div id="ls1-review-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ls1-review-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">📼 Ghi âm của bạn — Phản xạ hỏi–đáp</h3>
+            </div>
+            <div id="ls1-review-list">
+                <p class="kid-hint">Đang tải...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn nội dung "Phản xạ hỏi–đáp" ===== -->
+        <div id="ls1-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ls1-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn nội dung — Phản xạ hỏi–đáp</h3>
+            </div>
+
+            <div class="ln2-admin-box">
+                <div class="ln2-admin-type-tabs" id="ls1-admin-type-tabs">
+                    <button type="button" class="ln2-type-tab active" data-ls1-type="dien">📝 Điền đáp án mẫu</button>
+                    <button type="button" class="ln2-type-tab" data-ls1-type="trac_nghiem">☑️ Chọn đáp án mẫu</button>
+                </div>
+
+                <div class="ln2-admin-form" id="ls1-admin-form"></div>
+
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="ls1-admin-status"></span>
+                    <button type="button" class="kid-btn" id="ls1-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="ls1-admin-save-btn">➕ Thêm câu hỏi</button>
+                </div>
+            </div>
+
+            <div class="ln2-item-list" id="ls1-item-list">
+                <p class="kid-hint">Đang tải danh sách câu hỏi...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel làm bài "Phản xạ hỏi–đáp" ===== -->
+        <div id="ls1-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ls1-quiz-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">💬 Phản xạ hỏi–đáp</h3>
+            </div>
+
+            <div id="ls1-quiz-play-area">
+                <div class="thcs-translate-progress" id="ls1-quiz-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="ls1-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="ls1-quiz-controls"></div>
+                    <div class="thcs-translate-feedback" id="ls1-quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ls1-quiz-result-area" style="display:none;">
+                <div class="ln-result-box" id="ls1-result-box"></div>
+            </div>
+        </div>
+
+        <!-- ===== Hoạt động "Mở lời hội thoại" (ls2): giới thiệu + bắt đầu luyện tập + (giảng viên) soạn tình huống ===== -->
+        <div id="ls2-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ls2-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">👋 Mở lời hội thoại</h3>
+                </div>
+                <button type="button" class="kid-btn" id="ls2-manage-btn" style="display:none;">🛠️ Soạn tình huống (<span id="ls2-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Chọn câu bắt chuyện phù hợp, rồi ghi âm nói lại.</p>
+            <div class="kid-topic-grid" id="ls2-start-grid">
+                <div class="kid-topic-card" id="ls2-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="ls2-start-count">Đang tải kho tình huống...</div>
+                </div>
+                <!-- [MỚI] Chỉ hiện khi học viên đã có ghi âm đã duyệt hoặc đang chờ chấm -->
+                <div class="kid-topic-card" id="ls2-review-card" style="display:none;">
+                    <span class="kid-icon">📼</span>
+                    <div class="kid-title">Ghi âm của bạn</div>
+                    <div class="kid-count" id="ls2-review-count"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel "Ghi âm của bạn" (Mở lời hội thoại) ===== -->
+        <div id="ls2-review-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ls2-review-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">📼 Ghi âm của bạn — Mở lời hội thoại</h3>
+            </div>
+            <div id="ls2-review-list">
+                <p class="kid-hint">Đang tải...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn tình huống "Mở lời hội thoại" ===== -->
+        <div id="ls2-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ls2-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn tình huống — Mở lời hội thoại</h3>
+            </div>
+
+            <div class="ln2-admin-box">
+                <div class="ln2-admin-form" id="ls2-admin-form"></div>
+
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="ls2-admin-status"></span>
+                    <button type="button" class="kid-btn" id="ls2-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="ls2-admin-save-btn">➕ Thêm tình huống</button>
+                </div>
+            </div>
+
+            <div class="ln2-item-list" id="ls2-item-list">
+                <p class="kid-hint">Đang tải danh sách tình huống...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel làm bài "Mở lời hội thoại" ===== -->
+        <div id="ls2-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="ls2-quiz-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">👋 Mở lời hội thoại</h3>
+            </div>
+
+            <div id="ls2-quiz-play-area">
+                <div class="thcs-translate-progress" id="ls2-quiz-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="ls2-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="ls2-quiz-controls"></div>
+                    <div class="thcs-translate-feedback" id="ls2-quiz-feedback"></div>
+                </div>
+            </div>
+
+            <div id="ls2-quiz-result-area" style="display:none;">
+                <div class="ln-result-box" id="ls2-result-box"></div>
+            </div>
+        </div>
+
+        <!-- ===== Panel Giai đoạn 2: chọn hoạt động ===== -->
+        <div id="ls-stage2-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ls-stage2-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🌊 Luyện nói giai đoạn 2</h3>
+                </div>
+            </div>
+
+            <div class="kid-topic-grid" id="ls-stage2-activity-grid">
+                <div class="kid-topic-card" id="ls-shadow-card">
+                    <span class="kid-icon">👂</span>
+                    <div class="kid-title">Shadowing</div>
+                    <div class="kid-count">Nghe đoạn hội thoại ngắn, nhại lại theo tốc độ gốc (có thể tua chậm), ghi âm so khớp</div>
+                </div>
+                <div class="kid-topic-card" id="ls-narrate-card">
+                    <span class="kid-icon">📖</span>
+                    <div class="kid-title">Miêu tả sự việc</div>
+                    <div class="kid-count">Nhìn chuỗi sự việc, kể lại thành đoạn 4–5 câu — luyện thì quá khứ &amp; liên từ</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Hoạt động "Shadowing" (lssh): giới thiệu + bắt đầu + (giảng viên) soạn nội dung ===== -->
+        <div id="lssh-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="lssh-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">👂 Shadowing</h3>
+                </div>
+                <button type="button" class="kid-btn" id="lssh-manage-btn" style="display:none;">🛠️ Soạn nội dung (<span id="lssh-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Nghe mẫu, ghi âm nhại lại rồi đối chiếu với bản gốc.</p>
+            <div class="kid-topic-grid" id="lssh-start-grid">
+                <div class="kid-topic-card" id="lssh-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="lssh-start-count">Đang tải kho đoạn hội thoại...</div>
+                </div>
+                <!-- [MỚI] Chỉ hiện khi học viên đã có ghi âm đã duyệt hoặc đang chờ chấm -->
+                <div class="kid-topic-card" id="lssh-review-card" style="display:none;">
+                    <span class="kid-icon">📼</span>
+                    <div class="kid-title">Ghi âm của bạn</div>
+                    <div class="kid-count" id="lssh-review-count"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel "Ghi âm của bạn" (Shadowing) ===== -->
+        <div id="lssh-review-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lssh-review-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">📼 Ghi âm của bạn — Shadowing</h3>
+            </div>
+            <div id="lssh-review-list">
+                <p class="kid-hint">Đang tải...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn nội dung "Shadowing" ===== -->
+        <div id="lssh-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lssh-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn nội dung — Shadowing</h3>
+            </div>
+            <div class="ln2-admin-box">
+                <div class="ln2-admin-form" id="lssh-admin-form"></div>
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="lssh-admin-status"></span>
+                    <button type="button" class="kid-btn" id="lssh-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="lssh-admin-save-btn">➕ Thêm đoạn</button>
+                </div>
+            </div>
+            <div class="ln2-item-list" id="lssh-item-list">
+                <p class="kid-hint">Đang tải danh sách đoạn hội thoại...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel luyện tập "Shadowing" ===== -->
+        <div id="lssh-practice-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lssh-practice-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">👂 Shadowing</h3>
+            </div>
+            <div id="lssh-practice-play-area">
+                <div class="thcs-translate-progress" id="lssh-practice-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="lssh-practice-body"></div>
+                    <div class="thcs-translate-actions" id="lssh-practice-controls"></div>
+                </div>
+            </div>
+            <div id="lssh-practice-result-area" style="display:none;">
+                <div class="ln-result-box" id="lssh-result-box"></div>
+            </div>
+        </div>
+
+        <!-- ===== Hoạt động "Miêu tả sự việc" (lsmt): giới thiệu + bắt đầu + (giảng viên) soạn nội dung ===== -->
+        <div id="lsmt-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="lsmt-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">📖 Miêu tả sự việc</h3>
+                </div>
+                <button type="button" class="kid-btn" id="lsmt-manage-btn" style="display:none;">🛠️ Soạn nội dung (<span id="lsmt-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Kể lại chuỗi sự việc bằng 4–5 câu tiếng Anh. Ghi âm rồi đối chiếu với mẫu.</p>
+            <div class="kid-topic-grid" id="lsmt-start-grid">
+                <div class="kid-topic-card" id="lsmt-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="lsmt-start-count">Đang tải kho chuỗi sự việc...</div>
+                </div>
+                <!-- [MỚI] Chỉ hiện khi học viên đã gửi ít nhất 1 ghi âm cho phần này -->
+                <div class="kid-topic-card" id="lsmt-review-card" style="display:none;">
+                    <span class="kid-icon">📼</span>
+                    <div class="kid-title">Ghi âm của bạn</div>
+                    <div class="kid-count" id="lsmt-review-count"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel "Ghi âm của bạn" (Miêu tả sự việc): xem lại ghi âm + trạng thái duyệt ===== -->
+        <div id="lsmt-review-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lsmt-review-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">📼 Ghi âm của bạn — Miêu tả sự việc</h3>
+            </div>
+            <div id="lsmt-review-list">
+                <p class="kid-hint">Đang tải...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn nội dung "Miêu tả sự việc" ===== -->
+        <div id="lsmt-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lsmt-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn nội dung — Miêu tả sự việc</h3>
+            </div>
+            <div class="ln2-admin-box">
+                <div class="ln2-admin-form" id="lsmt-admin-form"></div>
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="lsmt-admin-status"></span>
+                    <button type="button" class="kid-btn" id="lsmt-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="lsmt-admin-save-btn">➕ Thêm chuỗi sự việc</button>
+                </div>
+            </div>
+            <div class="ln2-item-list" id="lsmt-item-list">
+                <p class="kid-hint">Đang tải danh sách chuỗi sự việc...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel luyện tập "Miêu tả sự việc" ===== -->
+        <div id="lsmt-practice-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lsmt-practice-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">📖 Miêu tả sự việc</h3>
+            </div>
+            <div id="lsmt-practice-play-area">
+                <div class="thcs-translate-progress" id="lsmt-practice-progress"></div>
+                <div class="thcs-translate-card ln-quiz-card">
+                    <div id="lsmt-practice-body"></div>
+                    <div class="thcs-translate-actions" id="lsmt-practice-controls"></div>
+                </div>
+            </div>
+            <div id="lsmt-practice-result-area" style="display:none;">
+                <div class="ln-result-box" id="lsmt-result-box"></div>
+            </div>
+        </div>
+
+        <!-- ===== Panel Giai đoạn 3: giới thiệu + bắt đầu + (giảng viên) soạn đề bài (chỉ 1 hoạt động tổng hợp A.R.E.A) ===== -->
+        <div id="ls-stage3-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="ls-stage3-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🎓 Luyện nói giai đoạn 3</h3>
+                </div>
+                <button type="button" class="kid-btn" id="lsarea-manage-btn" style="display:none;">🛠️ Soạn đề bài (<span id="lsarea-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Chuẩn bị 1 phút, rồi ghi âm theo khung A.R.E.A: trả lời – lý do – ví dụ – nhắc lại ý chính.</p>
+            <div class="kid-topic-grid" id="lsarea-start-grid">
+                <div class="kid-topic-card" id="lsarea-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="lsarea-start-count">Đang tải kho đề bài...</div>
+                </div>
+                <!-- [MỚI] Chỉ hiện khi học viên đã có ghi âm đã duyệt hoặc đang chờ chấm -->
+                <div class="kid-topic-card" id="lsarea-review-card" style="display:none;">
+                    <span class="kid-icon">📼</span>
+                    <div class="kid-title">Ghi âm của bạn</div>
+                    <div class="kid-count" id="lsarea-review-count"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel "Ghi âm của bạn" (Chủ đề tự do) ===== -->
+        <div id="lsarea-review-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lsarea-review-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">📼 Ghi âm của bạn — Chủ đề tự do</h3>
+            </div>
+            <div id="lsarea-review-list">
+                <p class="kid-hint">Đang tải...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel giảng viên soạn đề bài Giai đoạn 3 ===== -->
+        <div id="lsarea-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lsarea-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn đề bài — Giai đoạn 3</h3>
+            </div>
+            <div class="ln2-admin-box">
+                <div class="ln2-admin-form" id="lsarea-admin-form"></div>
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="lsarea-admin-status"></span>
+                    <button type="button" class="kid-btn" id="lsarea-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="lsarea-admin-save-btn">➕ Thêm đề bài</button>
+                </div>
+            </div>
+            <div class="ln2-item-list" id="lsarea-item-list">
+                <p class="kid-hint">Đang tải danh sách đề bài...</p>
+            </div>
+        </div>
+
+        <!-- ===== Panel luyện tập Giai đoạn 3 (A.R.E.A + tốc ký + chuyển ý) ===== -->
+        <div id="lsarea-practice-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="lsarea-practice-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🎓 Luyện nói giai đoạn 3</h3>
+            </div>
+            <div id="lsarea-practice-play-area">
+                <div class="thcs-translate-progress" id="lsarea-practice-progress"></div>
+                <div id="lsarea-practice-body"></div>
+                <div class="thcs-translate-actions" id="lsarea-practice-controls" style="max-width:600px; margin:16px auto 0;"></div>
+            </div>
+            <div id="lsarea-practice-result-area" style="display:none;">
+                <div class="ln-result-box" id="lsarea-result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-luyen-doc" class="main-tab-content">
+        <h2>📖 Luyện Đọc</h2>
+
+
+        <!-- ===== Danh sách giai đoạn luyện đọc ===== -->
+        <div class="folder-grid" id="rd-stage-folder-grid">
+            <div class="folder-card" id="rd-stage1-folder-card">🔤 Luyện đọc giai đoạn 1</div>
+            <div class="folder-card" id="rd-stage2-folder-card">📝 Luyện đọc giai đoạn 2</div>
+            <div class="folder-card" id="rd-stage3-folder-card">💼 Luyện đọc giai đoạn 3</div>
+        </div>
+
+        <!-- ===== Panel Giai đoạn 1: Câu đơn + tin ngắn lv1 ===== -->
+        <div id="rd-stage1-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-stage-back>← Quay lại</button>
+                <h3 style="margin:0;">🔤 Luyện đọc giai đoạn 1</h3>
+            </div>
+
+            <div class="kid-topic-grid" id="rd-stage1-level-grid">
+                <div class="kid-topic-card" id="rd-s1-wordtype-card">
+                    <span class="kid-icon">🧩</span>
+                    <div class="kid-title">Điền từ loại</div>
+                    <div class="kid-count">Câu có 1 chỗ trống — chọn đúng loại từ cần điền</div>
+                </div>
+                <div class="kid-topic-card" id="rd-s1-news-card">
+                    <span class="kid-icon">📰</span>
+                    <div class="kid-title">Tin ngắn lv1</div>
+                    <div class="kid-count">Đọc tin ngắn, trả lời câu hỏi chi tiết (Wh-questions)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel Giai đoạn 2: Tóm tắt + đoán nghĩa từ + tin ngắn lv2 ===== -->
+        <div id="rd-stage2-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-stage-back>← Quay lại</button>
+                <h3 style="margin:0;">📝 Luyện đọc giai đoạn 2</h3>
+            </div>
+
+            <div class="kid-topic-grid" id="rd-stage2-level-grid">
+                <div class="kid-topic-card" id="rd-s2-summary-card">
+                    <span class="kid-icon">🧵</span>
+                    <div class="kid-title">Chọn câu tóm tắt</div>
+                    <div class="kid-count">Đọc đoạn văn → chọn 1 trong 4 câu tóm tắt phù hợp nhất</div>
+                </div>
+                <div class="kid-topic-card" id="rd-s2-guess-card">
+                    <span class="kid-icon">🔍</span>
+                    <div class="kid-title">Đoán nghĩa từ</div>
+                    <div class="kid-count">Đọc đoạn có từ in đậm → đoán nghĩa dựa vào ngữ cảnh</div>
+                </div>
+                <div class="kid-topic-card" id="rd-s2-news-card">
+                    <span class="kid-icon">📰</span>
+                    <div class="kid-title">Tin ngắn lv2</div>
+                    <div class="kid-count">Chủ đề đa dạng hơn, câu hỏi True/False/Not Given cơ bản</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panel Giai đoạn 3: Tin ngắn lv3 + báo dài/tài liệu chuyên ngành/hợp đồng ===== -->
+        <div id="rd-stage3-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-stage-back>← Quay lại</button>
+                <h3 style="margin:0;">💼 Luyện đọc giai đoạn 3</h3>
+            </div>
+
+            <div class="kid-topic-grid" id="rd-stage3-level-grid">
+                <div class="kid-topic-card" id="rd-s3-news-card">
+                    <span class="kid-icon">📰</span>
+                    <div class="kid-title">Tin ngắn lv3</div>
+                    <div class="kid-count">Trắc nghiệm nâng cao — suy luận, tác giả ngụ ý gì</div>
+                </div>
+                <div class="kid-topic-card" id="rd-s3-article-card">
+                    <span class="kid-icon">📚</span>
+                    <div class="kid-title">Báo/tài liệu chuyên ngành</div>
+                    <div class="kid-count">Đọc báo dài theo lĩnh vực học viên chọn (IT, tài chính, y tế...)</div>
+                </div>
+                <div class="kid-topic-card" id="rd-s3-contract-card">
+                    <span class="kid-icon">📄</span>
+                    <div class="kid-title">Đọc hợp đồng</div>
+                    <div class="kid-count">Tìm điều khoản, xác định nghĩa vụ của bên nào — thực tế cho công việc</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Các panel dạng bài — khung điều hướng, logic luyện tập từng dạng sẽ bổ sung sau ===== -->
+        <div id="rd-s1-wordtype-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">🧩 Điền từ loại</h3>
+            </div>
+            <p class="kid-hint">Câu có 1 chỗ trống — học viên chọn đúng loại từ cần điền (không chỉ đúng nghĩa mà đúng cả từ loại: danh từ / động từ / tính từ / trạng từ). Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+
+        <div id="rd-s1-news-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">📰 Tin ngắn lv1</h3>
+            </div>
+            <p class="kid-hint">Đọc tin ngắn lv1, trả lời câu hỏi chi tiết đơn giản (Wh-questions). Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+
+        <div id="rd-s2-summary-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">🧵 Chọn câu tóm tắt</h3>
+            </div>
+            <p class="kid-hint">Đọc đoạn văn rồi chọn 1 trong 4 câu tóm tắt phù hợp nhất (gần giống dạng "Matching sentence endings" trong IELTS). Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+
+        <div id="rd-s2-guess-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">🔍 Đoán nghĩa từ</h3>
+            </div>
+            <p class="kid-hint">Đọc đoạn văn có từ in đậm, đoán nghĩa dựa vào ngữ cảnh (trắc nghiệm hoặc điền từ đồng nghĩa). Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+
+        <div id="rd-s2-news-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">📰 Tin ngắn lv2</h3>
+            </div>
+            <p class="kid-hint">Chủ đề đa dạng hơn, câu hỏi bắt đầu có suy luận nhẹ (True/False/Not Given cơ bản). Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+
+        <div id="rd-s3-news-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">📰 Tin ngắn lv3</h3>
+            </div>
+            <p class="kid-hint">Tin ngắn lv3 kèm trắc nghiệm nâng cao (inference, tác giả ngụ ý gì). Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+
+        <div id="rd-s3-article-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">📚 Báo/tài liệu chuyên ngành</h3>
+            </div>
+            <p class="kid-hint">Đọc báo dài/tài liệu chuyên ngành theo lĩnh vực học viên chọn (IT, tài chính, y tế...). Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+
+        <div id="rd-s3-contract-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" data-rd-level-back>← Quay lại</button>
+                <h3 style="margin:0;">📄 Đọc hợp đồng</h3>
+            </div>
+            <p class="kid-hint">Dạng bài "tìm điều khoản", "xác định nghĩa vụ của bên nào" — thực tế cho công việc, không chỉ để thi. Nội dung luyện tập đang được xây dựng — sẽ sớm cập nhật tại đây.</p>
+        </div>
+    </div>
+
+    <div id="tab-luyen-viet" class="main-tab-content">
+        <h2>✍️ Luyện Viết</h2>
+
+
+        <!-- ===== Danh sách 3 giai đoạn luyện viết ===== -->
+        <div class="folder-grid" id="wr-stage-folder-grid">
+            <div class="folder-card" id="wr1-folder-card">🧩 Giai đoạn 1<br><span style="font-weight:400;font-size:12.5px;opacity:.75;">Dịch câu theo từ khoá</span></div>
+            <div class="folder-card" id="wr2-folder-card">✉️ Giai đoạn 2<br><span style="font-weight:400;font-size:12.5px;opacity:.75;">Email &amp; nhắn tin</span></div>
+            <div class="folder-card" id="wr3-folder-card">🎓 Giai đoạn 3<br><span style="font-weight:400;font-size:12.5px;opacity:.75;">IELTS Writing</span></div>
+        </div>
+
+        <!-- =========================================================
+             GIAI ĐOẠN 1 — DỊCH CÂU VIỆT–ANH THEO TỪ KHOÁ GỢI Ý
+             ========================================================= -->
+        <div id="wr1-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="grammar-back-btn" id="wr1-back-btn">← Quay lại</button>
+                    <h3 style="margin:0;">🧩 Giai đoạn 1 — Dịch câu theo từ khoá</h3>
+                </div>
+                <button type="button" class="kid-btn" id="wr1-manage-btn" style="display:none;">🛠️ Soạn câu (<span id="wr1-item-count">0</span>)</button>
+            </div>
+            <p class="kid-hint">Viết câu tiếng Anh hoàn chỉnh, dùng đủ từ khóa bắt buộc và giữ đúng nghĩa.</p>
+            <div class="kid-topic-grid" id="wr1-start-grid">
+                <div class="kid-topic-card" id="wr1-start-card">
+                    <span class="kid-icon">▶️</span>
+                    <div class="kid-title">Bắt đầu luyện tập</div>
+                    <div class="kid-count" id="wr1-start-count">Đang tải kho câu...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ----- Panel giảng viên soạn câu (Giai đoạn 1) ----- -->
+        <div id="wr1-manage-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="wr1-manage-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🛠️ Soạn câu — Giai đoạn 1</h3>
+            </div>
+            <div class="ln2-admin-box">
+                <div class="ln2-admin-form" id="wr1-admin-form">
+                    <div class="ln2-field">
+                        <label>Câu tiếng Việt (bắt buộc)</label>
+                        <textarea id="wr1-f-vi" class="news-edit-input" rows="2" placeholder="VD: Mặc dù trời mưa to nhưng chúng tôi vẫn quyết định đi dã ngoại."></textarea>
+                    </div>
+                    <div class="ln2-field">
+                        <label>Từ khoá tiếng Anh bắt buộc phải dùng (cách nhau bởi dấu phẩy)</label>
+                        <input type="text" id="wr1-f-keywords" class="news-edit-input" placeholder="VD: although, decided to, picnic">
+                    </div>
+                    <div class="ln2-field">
+                        <label>Câu tiếng Anh mẫu (đáp án tham khảo, bắt buộc)</label>
+                        <textarea id="wr1-f-sample" class="news-edit-input" rows="2" placeholder="VD: Although it was raining heavily, we decided to go on a picnic."></textarea>
+                    </div>
+                </div>
+                <div class="ln2-admin-actions">
+                    <span class="ln2-admin-status" id="wr1-admin-status"></span>
+                    <button type="button" class="kid-btn" id="wr1-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                    <button type="button" class="kid-btn kid-btn-primary" id="wr1-admin-save-btn">➕ Thêm câu</button>
+                </div>
+            </div>
+            <div class="ln2-item-list" id="wr1-item-list">
+                <p class="kid-hint">Đang tải danh sách câu...</p>
+            </div>
+        </div>
+
+        <!-- ----- Panel làm bài (Giai đoạn 1) ----- -->
+        <div id="wr1-quiz-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="wr1-quiz-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🧩 Giai đoạn 1 — Dịch câu theo từ khoá</h3>
+            </div>
+            <div id="wr1-quiz-play-area">
+                <div class="thcs-translate-progress" id="wr1-quiz-progress"></div>
+                <div class="thcs-translate-card">
+                    <div id="wr1-quiz-body"></div>
+                    <div class="thcs-translate-actions" id="wr1-quiz-controls"></div>
+                    <div id="wr1-quiz-feedback"></div>
+                </div>
+            </div>
+            <div id="wr1-result-area" style="display:none;">
+                <div class="ln-result-box" id="wr1-result-box"></div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             GIAI ĐOẠN 2 — EMAIL CÔNG SỞ + NHẮN TIN ĐỜI THƯỜNG
+             ========================================================= -->
+        <div id="wr2-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="wr2-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">✉️ Giai đoạn 2 — Email công sở &amp; nhắn tin đời thường</h3>
+            </div>
+
+
+            <div class="wr-sub-tabs" id="wr2-sub-tabs">
+                <button type="button" class="wr-sub-tab active" data-wr2-sub="email">✉️ Email công sở</button>
+                <button type="button" class="wr-sub-tab" data-wr2-sub="chat">💬 Nhắn tin đời thường</button>
+            </div>
+
+            <!-- ----- 2a. EMAIL CÔNG SỞ ----- -->
+            <div id="wr2e-section">
+                <div id="wr2e-list-view">
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+                        <button type="button" class="kid-btn" id="wr2e-manage-btn" style="display:none;">🛠️ Soạn tình huống (<span id="wr2e-item-count">0</span>)</button>
+                    </div>
+                    <p class="kid-hint">Chọn 1 tình huống bên dưới, sau đó chọn mức hỗ trợ phù hợp: có sẵn khung mẫu → chỉ có gợi ý dàn ý → tự viết hoàn toàn. Mỗi email cần đủ 3 phần: <strong>chào hỏi – nội dung – kết thư</strong>.</p>
+                    <div class="kid-topic-grid" id="wr2e-item-grid">
+                        <p class="kid-hint">Đang tải danh sách tình huống...</p>
+                    </div>
+                </div>
+
+                <div id="wr2e-compose-view" style="display:none;">
+                    <button type="button" class="wr-back-link" id="wr2e-compose-back-btn">← Chọn tình huống khác</button>
+                    <h4 id="wr2e-compose-title" style="margin-bottom:6px;"></h4>
+                    <p class="kid-hint" id="wr2e-compose-brief" style="margin-bottom:14px;"></p>
+
+                    <div class="wr-level-row" id="wr2e-level-row">
+                        <button type="button" class="wr-level-btn" data-wr2e-level="1">📋 Có khung mẫu</button>
+                        <button type="button" class="wr-level-btn" data-wr2e-level="2">💡 Có gợi ý dàn ý</button>
+                        <button type="button" class="wr-level-btn active" data-wr2e-level="3">✍️ Tự viết hoàn toàn</button>
+                    </div>
+                    <div class="wr-scaffold-box" id="wr2e-scaffold-box" style="display:none;"></div>
+
+                    <textarea class="wr-compose-textarea wr-tall" id="wr2e-textarea" placeholder="Viết email đầy đủ 3 phần (chào hỏi – nội dung – kết thư) vào đây..."></textarea>
+                    <div class="wr-word-count" id="wr2e-word-count">0 từ</div>
+                    <div class="thcs-translate-actions" style="margin-top:12px;">
+                        <button type="button" class="kid-btn kid-btn-primary" id="wr2e-submit-btn">✅ Nộp bài &amp; nhận xét</button>
+                    </div>
+                    <div id="wr2e-feedback-area"></div>
+                </div>
+
+                <!-- Panel giảng viên soạn tình huống email -->
+                <div id="wr2e-manage-panel" style="display:none;">
+                    <button type="button" class="wr-back-link" id="wr2e-manage-back-btn">← Quay lại</button>
+                    <div class="ln2-admin-box">
+                        <div class="ln2-admin-form" id="wr2e-admin-form">
+                            <div class="ln2-field">
+                                <label>Tên tình huống (bắt buộc)</label>
+                                <input type="text" id="wr2e-f-scenario" class="news-edit-input" placeholder="VD: Xin nghỉ phép">
+                            </div>
+                            <div class="ln2-field">
+                                <label>Mô tả yêu cầu / bối cảnh (tiếng Việt, bắt buộc)</label>
+                                <textarea id="wr2e-f-brief" class="news-edit-input" rows="3" placeholder="VD: Viết email gửi quản lý xin nghỉ phép 2 ngày vì việc gia đình, nêu rõ thời gian nghỉ và người bàn giao công việc."></textarea>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Khung mẫu cho mức "Có khung mẫu" (tuỳ chọn — để trống nếu không cần)</label>
+                                <textarea id="wr2e-f-template" class="news-edit-input" rows="3" placeholder="VD: Dear [Tên quản lý],&#10;I am writing to... [nêu lý do]&#10;...&#10;Best regards,&#10;[Tên bạn]"></textarea>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Gợi ý dàn ý cho mức "Có gợi ý" (tuỳ chọn)</label>
+                                <textarea id="wr2e-f-outline" class="news-edit-input" rows="3" placeholder="VD: - Chào hỏi trang trọng&#10;- Nêu lý do nghỉ + thời gian cụ thể&#10;- Đề xuất người bàn giao&#10;- Lời cảm ơn + kết thư"></textarea>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Email mẫu hoàn chỉnh (đáp án tham khảo, bắt buộc)</label>
+                                <textarea id="wr2e-f-sample" class="news-edit-input" rows="4"></textarea>
+                            </div>
+                        </div>
+                        <div class="ln2-admin-actions">
+                            <span class="ln2-admin-status" id="wr2e-admin-status"></span>
+                            <button type="button" class="kid-btn" id="wr2e-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                            <button type="button" class="kid-btn kid-btn-primary" id="wr2e-admin-save-btn">➕ Thêm tình huống</button>
+                        </div>
+                    </div>
+                    <div class="ln2-item-list" id="wr2e-item-list"></div>
+                </div>
+            </div>
+
+            <!-- ----- 2b. NHẮN TIN / CHAT ĐỜI THƯỜNG ----- -->
+            <div id="wr2c-section" style="display:none;">
+                <div id="wr2c-intro-view">
+                    <h4 style="margin-bottom:8px;">📚 Từ viết tắt phổ biến khi nhắn tin</h4>
+                    <div class="wr-glossary-grid" id="wr2c-glossary-grid"></div>
+
+                    <h4 style="margin-bottom:8px;">💬 Chọn 1 tình huống để luyện hội thoại với AI</h4>
+                    <p class="kid-hint">AI sẽ đóng vai người nhắn tin với bạn (bạn bè/đồng nghiệp) bằng văn phong đời thường. Hãy phản hồi tự nhiên, có thể dùng từ viết tắt ở trên. Khi xong, bấm "Kết thúc &amp; nhận xét" để AI chấm cách dùng văn phong informal của bạn.</p>
+                    <div class="wr-chip-row" id="wr2c-topic-chips"></div>
+                </div>
+
+                <div id="wr2c-chat-view" style="display:none;">
+                    <button type="button" class="wr-back-link" id="wr2c-chat-back-btn">← Chọn tình huống khác</button>
+                    <div class="wr-chat-window" id="wr2c-chat-window"></div>
+                    <div class="wr-chat-input-row">
+                        <input type="text" id="wr2c-chat-input" placeholder="Nhắn tin trả lời..." autocomplete="off">
+                        <button type="button" class="kid-btn kid-btn-primary" id="wr2c-chat-send-btn">Gửi</button>
+                    </div>
+                    <div class="thcs-translate-actions" style="margin-top:14px;">
+                        <button type="button" class="kid-btn" id="wr2c-chat-finish-btn">🏁 Kết thúc &amp; nhận xét</button>
+                    </div>
+                    <div id="wr2c-feedback-area"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             GIAI ĐOẠN 3 — PHÂN TÍCH BIỂU ĐỒ + VĂN NGHỊ LUẬN CHUẨN IELTS
+             ========================================================= -->
+        <div id="wr3-panel" style="display:none;">
+            <div class="grammar-panel-header" style="margin-bottom:16px; padding-bottom:12px; border-bottom:2px solid var(--border);">
+                <button class="grammar-back-btn" id="wr3-back-btn">← Quay lại</button>
+                <h3 style="margin:0;">🎓 Giai đoạn 3 — IELTS Writing Task 1 &amp; Task 2</h3>
+            </div>
+            <p class="kid-hint">Bài viết được nhận xét theo 4 tiêu chí IELTS và ước lượng band điểm.</p>
+
+            <div class="wr-sub-tabs" id="wr3-sub-tabs">
+                <button type="button" class="wr-sub-tab active" data-wr3-sub="t1">📊 Task 1 — Biểu đồ</button>
+                <button type="button" class="wr-sub-tab" data-wr3-sub="t2">📝 Task 2 — Nghị luận</button>
+            </div>
+
+            <!-- ----- 3a. TASK 1: PHÂN TÍCH BIỂU ĐỒ ----- -->
+            <div id="wr3t1-section">
+                <div id="wr3t1-list-view">
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+                        <button type="button" class="kid-btn" id="wr3t1-manage-btn" style="display:none;">🛠️ Soạn biểu đồ (<span id="wr3t1-item-count">0</span>)</button>
+                    </div>
+                    <div class="wr-vocab-group">
+                        <h5>📈 Tăng</h5>
+                        <div class="wr-vocab-tags"><span>increase</span><span>rise</span><span>grow</span><span>surge</span><span>climb</span><span>soar</span></div>
+                    </div>
+                    <div class="wr-vocab-group">
+                        <h5>📉 Giảm</h5>
+                        <div class="wr-vocab-tags"><span>decrease</span><span>decline</span><span>drop</span><span>fall</span><span>plummet</span><span>dip</span></div>
+                    </div>
+                    <div class="wr-vocab-group">
+                        <h5>➡️ Không đổi / dao động</h5>
+                        <div class="wr-vocab-tags"><span>remain stable</span><span>stay constant</span><span>fluctuate</span><span>level off</span><span>plateau</span></div>
+                    </div>
+                    <div class="wr-vocab-group">
+                        <h5>⛰️ Đỉnh / đáy</h5>
+                        <div class="wr-vocab-tags"><span>peak at</span><span>reach a high of</span><span>bottom out</span><span>hit a low of</span></div>
+                    </div>
+                    <p class="kid-hint">Chọn 1 biểu đồ bên dưới để luyện viết overview + mô tả xu hướng.</p>
+                    <div class="wr-t1-item-grid" id="wr3t1-item-grid">
+                        <p class="kid-hint">Đang tải danh sách biểu đồ...</p>
+                    </div>
+                </div>
+
+                <div id="wr3t1-compose-view" style="display:none;">
+                    <button type="button" class="wr-back-link" id="wr3t1-compose-back-btn">← Chọn biểu đồ khác</button>
+                    <h4 id="wr3t1-compose-title" style="margin-bottom:10px;"></h4>
+                    <img id="wr3t1-compose-img" class="wr-t1-chart-img" src="" alt="Biểu đồ">
+                    <p class="kid-hint" id="wr3t1-compose-notes" style="margin-bottom:10px;"></p>
+                    <textarea class="wr-compose-textarea wr-tall" id="wr3t1-textarea" placeholder="Viết bài Task 1 (câu overview + các đoạn mô tả xu hướng chi tiết, tối thiểu 150 từ)..."></textarea>
+                    <div class="wr-word-count" id="wr3t1-word-count">0 từ (khuyến nghị ≥150 từ)</div>
+                    <div class="thcs-translate-actions" style="margin-top:12px;">
+                        <button type="button" class="kid-btn kid-btn-primary" id="wr3t1-submit-btn">✅ Nộp bài &amp; nhận xét</button>
+                    </div>
+                    <div id="wr3t1-feedback-area"></div>
+                </div>
+
+                <div id="wr3t1-manage-panel" style="display:none;">
+                    <button type="button" class="wr-back-link" id="wr3t1-manage-back-btn">← Quay lại</button>
+                    <div class="ln2-admin-box">
+                        <div class="ln2-admin-form" id="wr3t1-admin-form">
+                            <div class="ln2-field">
+                                <label>Tiêu đề / đề bài biểu đồ (bắt buộc)</label>
+                                <textarea id="wr3t1-f-title" class="news-edit-input" rows="2" placeholder="VD: The chart shows the percentage of..."></textarea>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Loại biểu đồ</label>
+                                <select id="wr3t1-f-type" class="news-edit-input">
+                                    <option value="line">Line graph</option>
+                                    <option value="bar">Bar chart</option>
+                                    <option value="pie">Pie chart</option>
+                                    <option value="table">Table</option>
+                                    <option value="mixed">Mixed / Process</option>
+                                </select>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Link ảnh biểu đồ (bắt buộc)</label>
+                                <input type="text" id="wr3t1-f-image" class="news-edit-input" placeholder="VD: https://.../chart-1.png">
+                            </div>
+                            <div class="ln2-field">
+                                <label>Ghi chú số liệu nổi bật (tuỳ chọn — gợi ý cho học viên)</label>
+                                <textarea id="wr3t1-f-notes" class="news-edit-input" rows="2" placeholder="VD: Chú ý mốc cao nhất năm 2015 và xu hướng giảm sau 2018."></textarea>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Bài mẫu tham khảo (bắt buộc)</label>
+                                <textarea id="wr3t1-f-sample" class="news-edit-input" rows="5"></textarea>
+                            </div>
+                        </div>
+                        <div class="ln2-admin-actions">
+                            <span class="ln2-admin-status" id="wr3t1-admin-status"></span>
+                            <button type="button" class="kid-btn" id="wr3t1-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                            <button type="button" class="kid-btn kid-btn-primary" id="wr3t1-admin-save-btn">➕ Thêm biểu đồ</button>
+                        </div>
+                    </div>
+                    <div class="ln2-item-list" id="wr3t1-item-list"></div>
+                </div>
+            </div>
+
+            <!-- ----- 3b. TASK 2: VĂN NGHỊ LUẬN ----- -->
+            <div id="wr3t2-section" style="display:none;">
+                <div id="wr3t2-list-view">
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+                        <button type="button" class="kid-btn" id="wr3t2-manage-btn" style="display:none;">🛠️ Soạn đề bài (<span id="wr3t2-item-count">0</span>)</button>
+                    </div>
+                    <div class="wr-chip-row" id="wr3t2-type-chips">
+                        <button type="button" class="wr-chip active" data-wr3t2-type="all">Tất cả</button>
+                        <button type="button" class="wr-chip" data-wr3t2-type="agree_disagree">Agree / Disagree</button>
+                        <button type="button" class="wr-chip" data-wr3t2-type="discuss_both">Discuss both views</button>
+                        <button type="button" class="wr-chip" data-wr3t2-type="adv_disadv">Advantages / Disadvantages</button>
+                    </div>
+                    <div class="wr-t2-item-list" id="wr3t2-item-list-view">
+                        <p class="kid-hint">Đang tải danh sách đề bài...</p>
+                    </div>
+                </div>
+
+                <div id="wr3t2-compose-view" style="display:none;">
+                    <button type="button" class="wr-back-link" id="wr3t2-compose-back-btn">← Chọn đề bài khác</button>
+                    <h4 id="wr3t2-compose-q" style="margin-bottom:12px; line-height:1.5;"></h4>
+
+                    <button type="button" class="kid-btn wr-outline-toggle-btn" id="wr3t2-outline-toggle-btn">📝 Lập dàn ý nháp theo khung A.R.E.A (không bắt buộc)</button>
+                    <div id="wr3t2-outline-box" style="display:none;">
+                        <p class="kid-hint">Mở bài: giới thiệu chủ đề + nêu quan điểm (thesis statement). Mỗi đoạn thân bài phát triển 1 ý theo khung <strong>A.R.E.A</strong> (Answer – Reason – Example – Alternative/mở rộng), giống khung dùng trong phần Nói. Kết bài: tóm tắt lại quan điểm.</p>
+                        <div class="ln2-field" style="margin-bottom:10px;">
+                            <label>Mở bài (Introduction)</label>
+                            <textarea class="news-edit-input" id="wr3t2-o-intro" rows="2"></textarea>
+                        </div>
+                        <div class="wr-area-grid">
+                            <div class="wr-area-block"><label>Thân bài 1 — Answer (luận điểm chính)</label><textarea id="wr3t2-o-p1-a"></textarea></div>
+                            <div class="wr-area-block"><label>Thân bài 1 — Reason (lý do)</label><textarea id="wr3t2-o-p1-r"></textarea></div>
+                            <div class="wr-area-block"><label>Thân bài 1 — Example (ví dụ)</label><textarea id="wr3t2-o-p1-e"></textarea></div>
+                            <div class="wr-area-block"><label>Thân bài 1 — Alternative (mở rộng)</label><textarea id="wr3t2-o-p1-alt"></textarea></div>
+                            <div class="wr-area-block"><label>Thân bài 2 — Answer (luận điểm chính)</label><textarea id="wr3t2-o-p2-a"></textarea></div>
+                            <div class="wr-area-block"><label>Thân bài 2 — Reason (lý do)</label><textarea id="wr3t2-o-p2-r"></textarea></div>
+                            <div class="wr-area-block"><label>Thân bài 2 — Example (ví dụ)</label><textarea id="wr3t2-o-p2-e"></textarea></div>
+                            <div class="wr-area-block"><label>Thân bài 2 — Alternative (mở rộng)</label><textarea id="wr3t2-o-p2-alt"></textarea></div>
+                        </div>
+                        <div class="ln2-field" style="margin-bottom:10px;">
+                            <label>Kết bài (Conclusion)</label>
+                            <textarea class="news-edit-input" id="wr3t2-o-concl" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <textarea class="wr-compose-textarea wr-tall" id="wr3t2-textarea" placeholder="Viết bài luận hoàn chỉnh vào đây (tối thiểu 250 từ, 40 phút)..."></textarea>
+                    <div class="wr-word-count" id="wr3t2-word-count">0 từ (khuyến nghị ≥250 từ)</div>
+                    <div class="thcs-translate-actions" style="margin-top:12px;">
+                        <button type="button" class="kid-btn kid-btn-primary" id="wr3t2-submit-btn">✅ Nộp bài &amp; nhận xét</button>
+                    </div>
+                    <div id="wr3t2-feedback-area"></div>
+                </div>
+
+                <div id="wr3t2-manage-panel" style="display:none;">
+                    <button type="button" class="wr-back-link" id="wr3t2-manage-back-btn">← Quay lại</button>
+                    <div class="ln2-admin-box">
+                        <div class="ln2-admin-form" id="wr3t2-admin-form">
+                            <div class="ln2-field">
+                                <label>Đề bài (tiếng Anh, bắt buộc)</label>
+                                <textarea id="wr3t2-f-question" class="news-edit-input" rows="3" placeholder="VD: Some people think... To what extent do you agree or disagree?"></textarea>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Dạng bài</label>
+                                <select id="wr3t2-f-type" class="news-edit-input">
+                                    <option value="agree_disagree">Agree / Disagree</option>
+                                    <option value="discuss_both">Discuss both views</option>
+                                    <option value="adv_disadv">Advantages / Disadvantages</option>
+                                    <option value="problem_solution">Problem / Solution</option>
+                                    <option value="two_part">Two-part question</option>
+                                </select>
+                            </div>
+                            <div class="ln2-field">
+                                <label>Dàn ý / bài mẫu tham khảo (tuỳ chọn)</label>
+                                <textarea id="wr3t2-f-sample" class="news-edit-input" rows="5"></textarea>
+                            </div>
+                        </div>
+                        <div class="ln2-admin-actions">
+                            <span class="ln2-admin-status" id="wr3t2-admin-status"></span>
+                            <button type="button" class="kid-btn" id="wr3t2-admin-cancel-btn" style="display:none;">Hủy sửa</button>
+                            <button type="button" class="kid-btn kid-btn-primary" id="wr3t2-admin-save-btn">➕ Thêm đề bài</button>
+                        </div>
+                    </div>
+                    <div class="ln2-item-list" id="wr3t2-item-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ===== KẾT THÚC TAB LUYỆN KỸ NĂNG ===== -->
+
