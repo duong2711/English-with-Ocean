@@ -29,9 +29,8 @@ function makeElement(id) {
   };
 }
 
-function createBootHarness() {
+function createBootHarness(options = {}) {
   const overlay = makeElement('ldd-auth-boot');
-  const auth = makeElement('auth-container');
   const inside = makeElement('inside');
   const header = makeElement('site-header');
   const subtitle = makeElement('ldd-boot-subtitle');
@@ -39,15 +38,10 @@ function createBootHarness() {
   const body = makeElement('body');
   const elements = {
     'ldd-auth-boot': overlay,
-    'auth-container': auth,
     inside,
     'site-header': header,
     'ldd-boot-subtitle': subtitle,
     'ldd-boot-greeting': greeting
-  };
-  const activePanel = {
-    id: 'tab-luyen-doc',
-    classList: { contains: value => value === 'active' }
   };
   const calls = [];
   const events = [];
@@ -56,23 +50,29 @@ function createBootHarness() {
   let resolveApp;
   let resolveParent;
   let resolveTheme;
-  const appPromise = new Promise(resolve => { resolveApp = resolve; });
-  const parentPromise = new Promise(resolve => { resolveParent = resolve; });
-  const themePromise = new Promise(resolve => { resolveTheme = resolve; });
+  let themeReadyUserId = options.themeReadyUserId || null;
+  const readyGroups = new Set(options.readyGroups || []);
+  const appPromise = options.readyGroups?.includes('app')
+    ? Promise.resolve()
+    : new Promise(resolve => { resolveApp = resolve; });
+  const parentPromise = options.readyGroups?.includes('parent-shells')
+    ? Promise.resolve()
+    : new Promise(resolve => { resolveParent = resolve; });
+  const themePromise = themeReadyUserId
+    ? Promise.resolve({ success: true, userId: themeReadyUserId })
+    : new Promise(resolve => { resolveTheme = value => {
+        themeReadyUserId = value && value.userId || null;
+        resolve(value);
+      }; });
 
   const document = {
     body,
     getElementById(id) { return elements[id] || null; },
-    querySelector(selector) {
-      return selector === '#inside > .main-tab-content.active' ? activePanel : null;
-    },
     dispatchEvent(event) { events.push(event); return true; }
   };
 
   const window = {
     setTimeout(callback, ms) {
-      // Keep safety timeouts real; stage short intro and exit timers explicitly
-      // so the tests can prove neither phase is skipped or cut short.
       if (ms >= 16000) return setTimeout(callback, ms);
       const id = ++nextTimerId;
       scheduledTimers.set(id, { callback, ms });
@@ -88,10 +88,12 @@ function createBootHarness() {
         if (name === 'app') return appPromise;
         if (name === 'parent-shells') return parentPromise;
         return Promise.resolve();
-      }
+      },
+      isReady(name) { return readyGroups.has(name); }
     },
     LDDRewardShop: {
-      whenThemeReady() { return themePromise; }
+      whenThemeReady() { return themePromise; },
+      isThemeReadyFor(userId) { return !!userId && themeReadyUserId === userId; }
     }
   };
 
@@ -116,7 +118,7 @@ function createBootHarness() {
   }, { filename: 'ldd-auth-boot.js' });
 
   return {
-    window, document, elements, overlay, auth, inside, header, subtitle, greeting, body,
+    window, document, elements, overlay, inside, header, subtitle, greeting, body,
     calls, events, resolveApp, resolveParent, resolveTheme,
     scheduledTimers,
     fireTimer(ms) {
@@ -128,81 +130,83 @@ function createBootHarness() {
   };
 }
 
-test('flagship boot keeps the splash visible until app foundation, parent shells and saved theme are ready', async () => {
+test('auth success shows intro synchronously before app shell can be revealed', async () => {
   const h = createBootHarness();
   const user = { id: 'user-1', email: 'learner@example.com', user_metadata: { display_name: 'Linh' } };
+
   const run = h.window.LDDAuthBoot.start(user);
 
-  assert.equal(h.body.classList.contains('ldd-boot-pending'), true);
-  assert.equal(h.overlay.classList.contains('is-running'), false);
+  assert.equal(h.body.classList.contains('ldd-booting'), true);
+  assert.equal(h.overlay.classList.contains('is-running'), true);
+  assert.equal(h.overlay.classList.contains('is-greeting'), false);
+  assert.equal(h.overlay.getAttribute('aria-hidden'), 'false');
+  assert.match(h.greeting.textContent, /Xin chào, Linh!/);
 
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await new Promise(resolve => setImmediate(resolve));
 
-  h.fireTimer(240);
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.overlay.classList.contains('is-running'), true,
-    'the splash appears only after preparation exceeds the short grace window');
-  assert.equal(h.overlay.classList.contains('is-greeting'), false,
-    'the logo phase must play before the greeting phase');
-  assert.equal(h.body.classList.contains('ldd-boot-pending'), false);
-  assert.match(h.greeting.textContent, /Xin chào, Linh!/);
   assert.ok(h.calls.includes('app'));
   assert.ok(h.calls.includes('parent-shells'));
-  assert.equal(h.calls.includes('luyen-doc'), false, 'the active tab data bundle stays lazy until the learner opens it');
 
-  // Even when preparation finishes during the logo phase, the intro must not
-  // jump ahead to the greeting or exit before the opening animation completes.
   h.resolveApp();
   h.resolveParent();
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.body.classList.contains('ldd-booting'), true,
-    'the app must remain covered while the saved theme is still pending');
-
   h.resolveTheme({ success: true, userId: 'user-1' });
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.overlay.classList.contains('is-running'), true,
-    'resource readiness must not cut the intro short');
+
+  // Readiness during the logo phase cannot switch, skip or finish the intro.
+  assert.equal(h.overlay.classList.contains('is-running'), true);
+  assert.equal(h.overlay.classList.contains('is-greeting'), false);
+  assert.equal(h.body.classList.contains('ldd-booting'), true);
 
   h.fireTimer(2100);
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.overlay.classList.contains('is-greeting'), true,
-    'the greeting phase must start after the full logo phase');
-  assert.equal(h.overlay.classList.contains('is-running'), true,
-    'the greeting phase remains inside the same visible intro');
+  assert.equal(h.overlay.classList.contains('is-greeting'), true);
+  assert.equal(h.overlay.classList.contains('is-running'), true);
 
   h.fireTimer(1350);
   await finished;
-  assert.equal(h.overlay.classList.contains('is-running'), true,
-    'the completed intro remains visible through its exit animation');
-  h.fireTimer(320);
-  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.overlay.classList.contains('is-finishing'), true);
+  assert.equal(h.overlay.classList.contains('is-running'), true);
 
+  h.fireTimer(520);
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
   assert.ok(h.events.some(event => event.type === 'ldd:auth-boot-complete'));
 });
 
-test('fast cached preparation skips the splash completely', async () => {
-  const h = createBootHarness();
+test('already-ready app and theme skip the intro completely at auth success', async () => {
+  const h = createBootHarness({
+    readyGroups: ['app', 'parent-shells'],
+    themeReadyUserId: 'user-fast'
+  });
   const user = { id: 'user-fast', email: 'fast@example.com', user_metadata: {} };
-  h.resolveApp();
-  h.resolveParent();
-  h.resolveTheme({ success: true, userId: 'user-fast' });
 
   const run = h.window.LDDAuthBoot.start(user);
-  const finished = h.window.LDDAuthBoot.finish(user, run);
-  await finished;
-
+  assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
-  assert.equal(h.body.classList.contains('ldd-boot-pending'), false);
+
+  await h.window.LDDAuthBoot.finish(user, run);
+
   assert.equal(h.body.classList.contains('ldd-booting'), false);
+  assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.ok(h.events.some(event => event.type === 'ldd:auth-boot-complete'));
 });
 
-test('cancelling a boot prevents a late resource completion from revealing the old account', async () => {
+test('missing theme readiness prevents skipping the intro', () => {
+  const h = createBootHarness({ readyGroups: ['app', 'parent-shells'] });
+  const user = { id: 'user-no-theme', email: 'learner@example.com', user_metadata: {} };
+
+  h.window.LDDAuthBoot.start(user);
+
+  assert.equal(h.body.classList.contains('ldd-booting'), true);
+  assert.equal(h.overlay.classList.contains('is-running'), true);
+});
+
+test('cancelling a boot removes the intro and ignores late resource completion', async () => {
   const h = createBootHarness();
   const user = { id: 'user-2', email: 'learner@example.com', user_metadata: {} };
   const run = h.window.LDDAuthBoot.start(user);
@@ -213,7 +217,6 @@ test('cancelling a boot prevents a late resource completion from revealing the o
   h.resolveApp();
   h.resolveParent();
   h.resolveTheme({ success: true, userId: 'user-2' });
-  h.fireTimer(240);
   await finished;
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
