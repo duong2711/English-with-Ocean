@@ -363,21 +363,6 @@
         const appVisible = function () {
             return !!inside && inside.style.display === 'block';
         };
-
-        // A saved session token is not proof of an authenticated screen.
-        // Wait until scriptphonetics.js actually reveals #inside after auth succeeds.
-        if (appVisible()) {
-            loadLazyAssets('app');
-        } else if (inside) {
-            const appObserver = new MutationObserver(function () {
-                if (appVisible()) {
-                    appObserver.disconnect();
-                    loadLazyAssets('app');
-                }
-            });
-            appObserver.observe(inside, { attributes: true, attributeFilter: ['style', 'class'] });
-        }
-
         const routes = [
             ['tu-vung', ['tab-tu-vung', 'tab-ngu-phap']],
             ['giai-tri', ['tab-giai-tri']],
@@ -387,6 +372,32 @@
             ['luyen-viet', ['tab-luyen-viet']],
             ['roadmap', ['tab-mat-goc', 'tab-di-lam', 'tab-ielts', 'tab-toeic', 'tab-thi-thpt', 'tab-thi-thcs']]
         ];
+        const loadRestoredActiveRoutes = function () {
+            if (!appVisible()) return;
+            routes.forEach(function (route) {
+                const group = route[0];
+                route[1].forEach(function (id) {
+                    const panel = document.getElementById(id);
+                    if (panel && panel.classList.contains('active')) loadLazyAssets(group);
+                });
+            });
+        };
+
+        // A saved session token is not proof of an authenticated screen.
+        // Wait until scriptphonetics.js actually reveals #inside after auth succeeds.
+        // Once the app foundation is ready, warm only the restored active tab; its
+        // data/scripts still load outside the intro and remain lazy to that tab.
+        if (appVisible()) {
+            loadLazyAssets('app').then(loadRestoredActiveRoutes);
+        } else if (inside) {
+            const appObserver = new MutationObserver(function () {
+                if (appVisible()) {
+                    appObserver.disconnect();
+                    loadLazyAssets('app').then(loadRestoredActiveRoutes);
+                }
+            });
+            appObserver.observe(inside, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
 
         routes.forEach(function (route) {
             const name = route[0];
