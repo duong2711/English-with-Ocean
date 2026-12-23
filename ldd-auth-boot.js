@@ -337,6 +337,7 @@
     async function playIntro(user, id, shouldFlipLoginCard) {
         if (!isCurrent(id)) return false;
 
+        const overlay = get('ldd-auth-boot');
         const greeting = get('ldd-boot-greeting');
         if (greeting) greeting.textContent = 'Xin chào, ' + displayName(user) + '!';
         setStatus('Đang chuẩn bị không gian học tập...');
