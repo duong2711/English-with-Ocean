@@ -40,6 +40,7 @@
         const teacherId = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
         let stylesheet = null;
         let dock = null;
+        let teacherAssetsRequested = false;
 
         function hasTeacherSession() {
             try {
@@ -82,7 +83,8 @@
         }
 
         function organizeTools() {
-            if (!document.body) return;
+            const inside = document.getElementById('inside');
+            if (!document.body || !inside || inside.style.display !== 'block') return;
             const create = document.getElementById('create-student-account-btn');
             const quota = document.getElementById('bandwidth-manager-btn');
             const report = document.querySelector('.ldd-whisper-admin-launch');
@@ -94,13 +96,24 @@
 
         function sync() {
             const isTeacher = hasTeacherSession();
-            document.body.classList.toggle('ldd-teacher-compact-mode', isTeacher);
-            if (isTeacher && !stylesheet) {
+            const inside = document.getElementById('inside');
+            const appVisible = !!inside && inside.style.display === 'block';
+            const activeTeacher = isTeacher && appVisible;
+            document.body.classList.toggle('ldd-teacher-compact-mode', activeTeacher);
+
+            if (activeTeacher && !stylesheet) {
                 stylesheet = document.createElement('link');
                 stylesheet.id = 'ldd-teacher-compact-style';
                 stylesheet.rel = 'stylesheet';
                 stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-dock1-dk1';
                 document.head.appendChild(stylesheet);
+            }
+
+            if (activeTeacher && !teacherAssetsRequested && window.LDDLazy && typeof window.LDDLazy.load === 'function') {
+                teacherAssetsRequested = true;
+                window.LDDLazy.load('teacher');
+            } else if (!activeTeacher) {
+                teacherAssetsRequested = false;
             }
             organizeTools();
         }
@@ -116,70 +129,173 @@
     // Heavy feature bundles load only when their tab is opened (or about to be),
     // not on the login page. Order inside a group is preserved by ensureScript.
     const lazyAssetGroups = {
-        // Signed-in application scripts; the login page does not need them.
-        'app': function () {
+        "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
-            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1');
             ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
-            ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
-            ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
-            ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
             ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
             ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1');
+            ensureModuleScript('ldd-beautiful-backgrounds-module', 'https://esm.sh/beautiful-backgrounds@2.5.0');
+            ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=9cf335e79f");
+            ensureStylesheet("ldd-lazy-ldd-selective-vfx-css-style", "ldd-selective-vfx.css?v=20261129-2&ldd-h=968fb7efcf");
+            ensureStylesheet("ldd-lazy-ldd-web-skins-css-style", "ldd-web-skins.css?v=20261220-effects-study-card-keep1&loto-frame=20261220-v2&race-shell=20261220-v1&ldd-h=4be3289f87");
+            ensureStylesheet("ldd-lazy-ldd-shop-css-style", "ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4&ldd-h=1ada261d88");
+            ensureStylesheet("ldd-lazy-ldd-home-blue-preview-css-style", "ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1&ldd-h=1d29b8851a");
+            ensureScript("ldd-lazy-ldd-account-name-fit-js-script", "ldd-account-name-fit.js?v=20261219-character-limit2&ldd-h=9abe98a862");
+            ensureStylesheet("ldd-today-style", "ldd-ui-today.css?v=20261220-study-week-restore1&ldd-h=da7596a9a8");
+            ensureScript("ldd-lazy-ldd-dictionary-speed-js-script", "ldd-dictionary-speed.js?v=20261101-1&ldd-h=1ca6ed32a0");
+            ensureScript("ldd-lazy-ldd-leaderboard-identity-sync-js-script", "ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync2&ldd-h=7b093eafe5");
+            ensureScript("ldd-lazy-ldd-account-ui-guard-js-script", "ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2&ldd-h=a55314e453");
+            ensureStylesheet("ldd-lazy-ldd-whisper-annotations-css-style", "ldd-whisper-annotations.css?v=20261128-2-dk1&ldd-h=6f48033673");
+            ensureStylesheet("ldd-text-actions-style", "ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1&ldd-h=6af2b06577");
+            ensureScript("ldd-test-annotations-script", "ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1&ldd-h=643da5a100");
+            ensureScript("ldd-text-actions-script", "ldd-text-actions.js?v=20261212-fullscreen-film-selection1&ldd-h=3fb2802a94");
+            ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=374d4fab56");
+            ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=1a29117222");
+            ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=44a7ab8eb6");
+            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=7b9346e656");
+            ensureScript("ldd-companions-script", "ldd-companions.js?v=20261219-companion-local-preview1&ldd-h=3486c03193");
+            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&ldd-h=409ac3e9f2");
+            ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=03776d6bb8");
+            ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=d1a954a771");
+            ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=6c479bba0c");
+            ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261220-about-gallery-top-layer2&ldd-h=d1d907db91");
+            ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261218-dashboard-sections-v1&ldd-h=e8121f3d9f");
+            ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=99fd18adf4");
+            ensureStylesheet("ldd-lucian-ui-system-css", "ldd-lucian-ui-system.css?v=20261220-kid-flash-search-borderless1&ldd-h=beed4161d0");
+            ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=6d48c9e491");
+            ensureScript("ldd-lazy-ldd-lucian-home-js-script", "ldd-lucian-home.js?v=1&ldd-h=c89c93fea4");
+            ensureStylesheet("ldd-lazy-ldd-owl-friend-css-style", "ldd-owl-friend.css?v=20261214-home-only2-dk1-comp2&ldd-h=0c25f3ca18");
+            ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261221-task-card-no-bubble1&ldd-h=ae7d534c80");
+            ensureStylesheet("ldd-lucian-menu-css", "ldd-lucian-menu.css?v=20261218-pill-offset-parent1&ldd-h=62e10b9bf0");
+            ensureStylesheet("ldd-lazy-ldd-effects-control-css-style", "ldd-effects-control.css?v=20261220-account-effects4&ldd-h=22d7de6026");
+            ensureScript("ldd-lazy-ldd-lucian-menu-js-script", "ldd-lucian-menu.js?v=20261218-pill-offset-parent1&ldd-h=f0ace10be7");
+            ensureStylesheet("ldd-live-sky-style", "ldd-live-sky.css?v=20261221-visible-fallback2&ldd-h=70c0006c1e");
+            ensureAppBaseAssets();
+            keepLiveSkyStyleLast();
+        },
+        "tu-vung": function () {
+            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1');
+            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1');
+            ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
+            ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8177f050fb");
+            ensureScript("ldd-lazy-grade2-data-js-script", "grade2-data.js?v=20261027-primary-vocab1&ldd-h=ddb439d279");
+            ensureScript("ldd-lazy-grade3-data-js-script", "grade3-data.js?v=20261027-primary-vocab1&ldd-h=b98878cdd6");
+            ensureScript("ldd-lazy-grade4-data-js-script", "grade4-data.js?v=20261027-primary-vocab1&ldd-h=d782385b08");
+            ensureScript("ldd-lazy-grade5-data-js-script", "grade5-data.js?v=20261027-primary-vocab1&ldd-h=36558debc0");
+            ensureScript("ldd-lazy-grade7-data-js-script", "grade7-data.js?v=20260920-localimg2&ldd-h=d8d53d92be");
+            ensureScript("ldd-lazy-grade8-data-js-script", "grade8-data.js?v=20260920-localimg2&ldd-h=39ba662a33");
+            ensureScript("ldd-lazy-grade9-data-js-script", "grade9-data.js?v=20260920-localimg2&ldd-h=7197dd105c");
+            ensureScript("ldd-lazy-grade10-data-js-script", "grade10-data.js?v=20260920-localimg2&ldd-h=eeed5b2680");
+            ensureScript("ldd-lazy-grade11-data-js-script", "grade11-data.js?v=20260920-localimg2&ldd-h=a1919c3abe");
+            ensureScript("ldd-lazy-grade12-data-js-script", "grade12-data.js?v=20260920-localimg2&ldd-h=889f4b13db");
+        },
+        "giai-tri": function () {
             ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
             ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
             ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261220-whisper-boundary-guard1');
             ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261222-server-queued-ai2');
-            ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');
-            ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1');
+            ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
+            ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261220-dialogue-no-focus1');
+            ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
+            ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1&panel-width=20261220-v2');
+            ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
+            ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-bgskin-cloud-shooter3-layer3&loto-shell=20261220-v1&game-back=20261220-v5&prep-parent-hide=20261220-v1&all-game-headers=20261220-v2&loto-parent-radius=20261222-v1&loto-header-border=20261222-v1');
+            ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry&panel-width=20261220-v2');
+            ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
+            ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
+            ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2');
+            ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4');
+            ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
+            ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3');
+            ensureScript("ldd-game-exit-script", "ldd-game-exit.js?v=20261219-solo-abandon1&ldd-h=fcfa6f1045");
+            ensureScript("ldd-game-lifecycle-script", "ldd-game-lifecycle.js?v=20261201-auth-defer3-dk1-exit1&ldd-h=250f8f3704");
         },
-        'giai-tri': function () {
-        ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
-        ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1&panel-width=20261220-v2');
-        ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
-        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-bgskin-cloud-shooter3-layer3&loto-shell=20261220-v1&game-back=20261220-v5&prep-parent-hide=20261220-v1&all-game-headers=20261220-v2&loto-parent-radius=20261222-v1&loto-header-border=20261222-v1');
-        ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry&panel-width=20261220-v2');
-        ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
-        ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
-        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2');
-        ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4');
-        ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
-        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3');
+        "kiem-tra": function () {
+            ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
+            ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
+            ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
+            ensureScript('ldd-grade7-book-tests-unit3', 'ldd-grade7-book-tests-unit3.js?v=20261124-mlh7-1');
+            ensureScript('ldd-grade7-book-tests-unit4', 'ldd-grade7-book-tests-unit4.js?v=20261124-mlh7-1');
+            ensureScript('ldd-grade7-book-tests-unit5', 'ldd-grade7-book-tests-unit5.js?v=20261124-mlh7-1');
+            ensureScript('ldd-grade7-book-tests-unit6', 'ldd-grade7-book-tests-unit6.js?v=20261124-mlh7-1');
+            ensureScript('ldd-grade7-book-tests-unit7', 'ldd-grade7-book-tests-unit7.js?v=20261124-mlh7-full1');
+            ensureScript('ldd-grade7-book-tests-unit8', 'ldd-grade7-book-tests-unit8.js?v=20261124-mlh7-full1');
+            ensureScript('ldd-grade7-book-tests-unit9', 'ldd-grade7-book-tests-unit9.js?v=20261124-mlh7-full1');
+            ensureScript('ldd-grade7-book-tests-unit10', 'ldd-grade7-book-tests-unit10.js?v=20261124-mlh7-full1');
+            ensureScript('ldd-grade7-book-tests-unit11', 'ldd-grade7-book-tests-unit11.js?v=20261124-mlh7-full1');
+            ensureScript('ldd-grade7-book-tests-unit12', 'ldd-grade7-book-tests-unit12.js?v=20261124-mlh7-full1');
+            ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
+            ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
+            ensureStylesheet("ldd-lazy-ldd-exam-navigation-css-style", "ldd-exam-navigation.css?v=20261025-2-dk1&ldd-h=46a881ebc5");
+            ensureStylesheet("ldd-lazy-ldd-exam-matching-css-style", "ldd-exam-matching.css?v=20261211-exam-shared-ui2&ldd-h=451e84939f");
+            ensureScript("ldd-lazy-ldd-exam-navigation-js-script", "ldd-exam-navigation.js?v=20261025-1&ldd-h=8fb06b6e22");
+            ensureStylesheet("ldd-lazy-ldd-test-skills-css-style", "ldd-test-skills.css?v=1-dk1&ldd-h=5d1de728a9");
+            ensureScript("ldd-lazy-ldd-test-skills-js-script", "ldd-test-skills.js?v=1&ldd-h=d6409ed444");
+            ensureScript("ldd-lazy-ldd-exam-matching-js-script", "ldd-exam-matching.js?v=20261211-exam-shared-ui2&ldd-h=8d08a7799b");
+            ensureScript("ldd-lazy-ldd-custom-test-video-limit-js-script", "ldd-custom-test-video-limit.js?v=20261116-hv3-look1-u8-2plays&ldd-h=3db5de214f");
+            ensureScript("ldd-exam-word-lookup-script", "ldd-exam-word-lookup.js?v=20261212-exam-visuals-guard5-dk1&ldd-h=a1c53f9c5e");
+            ensureStylesheet("ldd-lazy-ldd-vocab-weekly-overlay-css-style", "ldd-vocab-weekly-overlay.css?v=20261220-topmost-layer1&ldd-h=48db2f642a");
         },
-        'kiem-tra': function () {
-        ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
-        ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit3', 'ldd-grade7-book-tests-unit3.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit4', 'ldd-grade7-book-tests-unit4.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit5', 'ldd-grade7-book-tests-unit5.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit6', 'ldd-grade7-book-tests-unit6.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit7', 'ldd-grade7-book-tests-unit7.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit8', 'ldd-grade7-book-tests-unit8.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit9', 'ldd-grade7-book-tests-unit9.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit10', 'ldd-grade7-book-tests-unit10.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit11', 'ldd-grade7-book-tests-unit11.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit12', 'ldd-grade7-book-tests-unit12.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
+        "luyen-nghe": function () {
+            ensureScript("ldd-lazy-ldd-listening-curriculum-js-script", "ldd-listening-curriculum.js?v=20261001-thcs-unit1&ldd-h=e614bef752");
+            ensureScript("ldd-lazy-ldd-thcs-listening-bank-js-script", "ldd-thcs-listening-bank.js?v=20261109-all-thcs-tf-short-long&ldd-h=e78cda76c7");
+        },
+        "luyen-doc": function () {
+            ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
+            ensureScript("ldd-lazy-ldd-news-content-js-script", "ldd-news-content.js?v=20261122-news-content-clean3&ldd-h=c368d9de12");
+        },
+        "luyen-viet": function () {
+            ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=2831c236eb");
+            ensureScript("ldd-lazy-ldd-thcs-writing-api-js-script", "ldd-thcs-writing-api.js?v=20261109-1&ldd-h=1eb7589908");
+            ensureScript("ldd-lazy-ldd-thcs-writing-data-js-script", "ldd-thcs-writing-data.js?v=20261109-1&ldd-h=2cad9e9780");
+            ensureScript("ldd-lazy-ldd-thpt-writing-data-js-script", "ldd-thpt-writing-data.js?v=20261109-1&ldd-h=7d873b7235");
+            ensureScript("ldd-lazy-ldd-thcs-writing-js-script", "ldd-thcs-writing.js?v=20261125-remove-roadmap-entry1&ldd-h=ae0a248cfb");
+        },
+        "roadmap": function () {
+            ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
+            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
+            ensureScript("ldd-lazy-ldd-skill-roadmap-js-script", "ldd-skill-roadmap.js?v=20261109-thcs-format-v2&placement-modal-open-top-layer=20261222-v1&ldd-h=64a0157dcf");
+        },
+        "teacher": function () {
+            ensureScript("ldd-lazy-ldd-whisper-admin-js-script", "ldd-whisper-admin.js?v=20261128-report-admin1&ldd-h=c000de9e29");
+            ensureScript("ldd-lazy-ldd-device-approval-admin-js-script", "ldd-device-approval-admin.js?v=20260924-revoke-delete1-dk1&ldd-h=62aeb6eea1");
+            ensureScript("ldd-lazy-ldd-teacher-accounts-js-script", "ldd-teacher-accounts.js?v=20261204-student-account-manage1-dk1&ldd-h=dd9918c531");
+            ensureScript("ldd-lazy-ldd-facebook-cloud-js-script", "ldd-facebook-cloud.js?v=20261127-b2-cloud1&ldd-h=d2574d078d");
+            ensureScript("ldd-lazy-ldd-facebook-smart-comment-js-script", "ldd-facebook-smart-comment.js?v=20261127-b2-cloud1-dk1&ldd-h=118580c06a");
+            ensureScript("ldd-lazy-ldd-facebook-lead-finder-js-script", "ldd-facebook-lead-finder.js?v=20261127-b3-queue1-dk1&ldd-h=04bfa11398");
         }
+    };
+    const lazyAssetDependencies = {
+        'luyen-nghe': ['tu-vung']
     };
     const lazyAssetDone = {};
     const lazyAssetPromise = {};
     let lazyScriptCollector = null;
     function loadLazyAssets(name) {
         if (!lazyAssetGroups[name]) return Promise.resolve();
-        if (lazyAssetDone[name]) return lazyAssetPromise[name];
+        if (lazyAssetDone[name]) return lazyAssetPromise[name] || Promise.resolve();
         lazyAssetDone[name] = true;
-        const waits = [];
-        if (name !== 'app') waits.push(loadLazyAssets('app'));
-        const previous = lazyScriptCollector;
-        lazyScriptCollector = waits;
-        try { lazyAssetGroups[name](); } catch (error) { console.error('[LDD UI] lazy ' + name, error); }
-        lazyScriptCollector = previous;
-        lazyAssetPromise[name] = Promise.all(waits).then(function () {});
+
+        const dependencies = (lazyAssetDependencies[name] || []).slice();
+        if (name !== 'app') dependencies.unshift('app');
+        const dependencyPromises = dependencies.map(loadLazyAssets);
+
+        lazyAssetPromise[name] = Promise.all(dependencyPromises).then(function () {
+            const waits = [];
+            const previous = lazyScriptCollector;
+            lazyScriptCollector = waits;
+            try {
+                lazyAssetGroups[name]();
+            } catch (error) {
+                console.error('[LDD UI] lazy ' + name, error);
+            } finally {
+                lazyScriptCollector = previous;
+                keepLiveSkyStyleLast();
+            }
+            return Promise.all(waits).then(function () {});
+        });
         return lazyAssetPromise[name];
     }
     window.LDDLazy = { load: loadLazyAssets };
@@ -194,7 +310,6 @@
             try { fn(); } catch (error) { console.error('[LDD UI]', error); }
         };
 
-        safeInit(ensureUpgradeAssets);
         safeInit(installLazyAssetLoading);
         safeInit(installTeacherCompactMode);
         safeInit(installParentNavigationState);
@@ -208,67 +323,82 @@
         safeInit(linkifyLoginZaloNumber);
     });
 
-    function ensureUpgradeAssets() {
-        ensureStylesheet('ldd-live-sky-style', 'ldd-live-sky.css?v=20261221-visible-fallback2');
-        ensureScript('ldd-live-sky-script', 'ldd-live-sky.js?v=20261221-visible-fallback1');
+    function ensureAppBaseAssets() {
         const motionPilotOff = new URLSearchParams(window.location.search).get('ldd-motion') === 'off';
-        if (document.body) {
-            document.body.classList.toggle('ldd-motion-pilot', !motionPilotOff);
-        }
+        if (document.body) document.body.classList.toggle('ldd-motion-pilot', !motionPilotOff);
+
         if (!motionPilotOff) {
             ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261215-shop-press-scale-off1');
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1');
         }
-        ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
-        ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1');
+
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1');
-        ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
-        ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261220-dialogue-no-focus1');
-        ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1');
-        ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
-
         ensureStylesheet('ldd-colorful-cards-style', 'ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2');
-
-        // Load first. Dynamic scripts are async by default, so ensureScript sets async=false
-        // to preserve insertion order and let all helper modules benefit from the guard.
-        ensureScript('ldd-egress-guard-script', 'ldd-egress-guard.js?v=20261213-daytick-events1');
     }
 
-
     function installLazyAssetLoading() {
-        const authKey = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
-        let hasSession = false;
-        try { hasSession = !!window.localStorage.getItem(authKey); } catch (error) { hasSession = true; }
         const inside = document.getElementById('inside');
         const appVisible = function () {
-            // scriptphonetics.js sets an explicit inline display:block on login.
             return !!inside && inside.style.display === 'block';
         };
-        if (hasSession || !inside || appVisible()) loadLazyAssets('app');
-        else {
+
+        // A stale localStorage token is not proof of an authenticated screen.
+        // Wait until scriptphonetics.js actually reveals #inside after auth succeeds.
+        if (appVisible()) {
+            loadLazyAssets('app');
+        } else if (inside) {
             const appObserver = new MutationObserver(function () {
-                if (appVisible()) { appObserver.disconnect(); loadLazyAssets('app'); }
+                if (appVisible()) {
+                    appObserver.disconnect();
+                    loadLazyAssets('app');
+                }
             });
             appObserver.observe(inside, { attributes: true, attributeFilter: ['style', 'class'] });
         }
-        [['giai-tri', 'tab-giai-tri'], ['kiem-tra', 'tab-kiem-tra']].forEach(function (pair) {
-            const name = pair[0];
-            const panel = document.getElementById(pair[1]);
-            if (!panel) return;
-            const check = function () { if (panel.classList.contains('active')) loadLazyAssets(name); };
-            new MutationObserver(check).observe(panel, { attributes: true, attributeFilter: ['class'] });
+
+        const routes = [
+            ['tu-vung', ['tab-tu-vung', 'tab-ngu-phap']],
+            ['giai-tri', ['tab-giai-tri']],
+            ['kiem-tra', ['tab-kiem-tra']],
+            ['luyen-nghe', ['tab-luyen-nghe']],
+            ['luyen-doc', ['tab-luyen-doc']],
+            ['luyen-viet', ['tab-luyen-viet']],
+            ['roadmap', ['tab-mat-goc', 'tab-di-lam', 'tab-ielts', 'tab-toeic', 'tab-thi-thpt', 'tab-thi-thcs']]
+        ];
+
+        routes.forEach(function (route) {
+            const name = route[0];
+            const ids = route[1];
+            const selector = ids.map(function (id) {
+                return '[data-main-target="' + id + '"]';
+            }).join(',');
+
+            ids.forEach(function (id) {
+                const panel = document.getElementById(id);
+                if (!panel) return;
+
+                const check = function () {
+                    if (appVisible() && panel.classList.contains('active')) loadLazyAssets(name);
+                };
+                new MutationObserver(check).observe(panel, {
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+                check();
+            });
+
             const warm = function (event) {
-                const trigger = event.target && event.target.closest && event.target.closest('[data-main-target="' + pair[1] + '"]');
+                if (!appVisible()) return;
+                const trigger = event.target && event.target.closest && event.target.closest(selector);
                 if (trigger) loadLazyAssets(name);
             };
             document.addEventListener('pointerover', warm, { passive: true });
             document.addEventListener('pointerdown', warm, { passive: true, capture: true });
             document.addEventListener('focusin', warm, { passive: true });
-            check();
         });
     }
 
@@ -281,12 +411,36 @@
         document.head.appendChild(link);
     }
 
+    function keepLiveSkyStyleLast() {
+        const liveSkyStyle = document.getElementById('ldd-live-sky-style');
+        if (liveSkyStyle && liveSkyStyle.parentNode) {
+            liveSkyStyle.parentNode.appendChild(liveSkyStyle);
+        }
+    }
+
     function ensureScript(id, src) {
         const existing = document.getElementById(id);
         if (existing) return existing._lddLoaded || Promise.resolve();
         const script = document.createElement('script');
         script.id = id;
         script.async = false;
+        script.src = withBuildRevision(src);
+        script._lddLoaded = new Promise(function (resolve) {
+            script.addEventListener('load', resolve, { once: true });
+            script.addEventListener('error', resolve, { once: true });
+        });
+        if (lazyScriptCollector) lazyScriptCollector.push(script._lddLoaded);
+        document.body.appendChild(script);
+        return script._lddLoaded;
+    }
+
+    function ensureModuleScript(id, src) {
+        const existing = document.getElementById(id);
+        if (existing) return existing._lddLoaded || Promise.resolve();
+
+        const script = document.createElement('script');
+        script.id = id;
+        script.type = 'module';
         script.src = withBuildRevision(src);
         script._lddLoaded = new Promise(function (resolve) {
             script.addEventListener('load', resolve, { once: true });
