@@ -86,8 +86,9 @@ test('flagship login boot waits for app shell, parent tab styles and the active 
   assert.match(auth, /LDDAuthBoot\.start\(user\)/);
   assert.match(auth, /LDDAuthBoot\.finish\(user, authBootToken\)/);
   assert.match(auth, /LDDAuthBoot\.cancel\(\)/);
-  assert.match(shop, /whenThemeReady: function \(\) \{ return initialThemeReady; \}/);
+  assert.match(shop, /whenThemeReady: function \(\) \{ return initialThemeReadyPromise; \}/);
   assert.match(shop, /ldd:theme-ready/);
+  assert.match(shop, /beginInitialThemeReady\(session\.user && session\.user\.id/);
   assert.match(loader, /link\._lddLoaded = new Promise/);
   assert.match(loader, /lazyScriptCollector\.push\(link\._lddLoaded\)/);
 });
