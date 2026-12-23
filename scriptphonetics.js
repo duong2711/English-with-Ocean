@@ -1417,6 +1417,9 @@ document.addEventListener('DOMContentLoaded', () => {
             ? window.LDDAuthBoot.start(user)
             : null;
         if (!user && window.LDDAuthBoot) window.LDDAuthBoot.cancel();
+        // Keep the navigation hidden on the login/device-check screen and
+        // reveal it only after the approved account has entered the boot flow.
+        if (document.body) document.body.classList.toggle('ldd-authenticated', !!user);
 
         if (user) {
             ++logoutCleanupVersion;
