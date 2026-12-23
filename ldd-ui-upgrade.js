@@ -248,6 +248,12 @@
             ensureScript("ldd-lazy-ldd-news-content-js-script", "ldd-news-content.js?v=20261122-news-content-clean3&ldd-h=c368d9de12");
         },
         "luyen-viet": function () {
+            ensureScript("ldd-lazy-grade7-data-js-script", "grade7-data.js?v=20260920-localimg2&ldd-h=d8d53d92be");
+            ensureScript("ldd-lazy-grade8-data-js-script", "grade8-data.js?v=20260920-localimg2&ldd-h=39ba662a33");
+            ensureScript("ldd-lazy-grade9-data-js-script", "grade9-data.js?v=20260920-localimg2&ldd-h=7197dd105c");
+            ensureScript("ldd-lazy-grade10-data-js-script", "grade10-data.js?v=20260920-localimg2&ldd-h=eeed5b2680");
+            ensureScript("ldd-lazy-grade11-data-js-script", "grade11-data.js?v=20260920-localimg2&ldd-h=a1919c3abe");
+            ensureScript("ldd-lazy-grade12-data-js-script", "grade12-data.js?v=20260920-localimg2&ldd-h=889f4b13db");
             ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=2831c236eb");
             ensureScript("ldd-lazy-ldd-thcs-writing-api-js-script", "ldd-thcs-writing-api.js?v=20261109-1&ldd-h=1eb7589908");
             ensureScript("ldd-lazy-ldd-thcs-writing-data-js-script", "ldd-thcs-writing-data.js?v=20261109-1&ldd-h=2cad9e9780");
@@ -268,9 +274,7 @@
             ensureScript("ldd-lazy-ldd-facebook-lead-finder-js-script", "ldd-facebook-lead-finder.js?v=20261127-b3-queue1-dk1&ldd-h=04bfa11398");
         }
     };
-    const lazyAssetDependencies = {
-        'luyen-nghe': ['tu-vung']
-    };
+    const lazyAssetDependencies = {};
     const lazyAssetDone = {};
     const lazyAssetPromise = {};
     let lazyScriptCollector = null;
