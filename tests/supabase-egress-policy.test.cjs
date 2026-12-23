@@ -53,6 +53,8 @@ test('Current browser Supabase Storage audio/avatar/IELTS paths are explicitly d
   assert.match(client, /\/functions\/v1\/get-secure-media/);
   assert.match(client, /sb\.storage\s*\.from\(AUDIO_BUCKET_NAME\)\s*\.upload/);
   assert.match(client, /sb\.storage\s*\.from\(AVATAR_BUCKET_NAME\)/);
+  assert.equal((client.match(/\.storage\s*\.\s*from\s*\([^)]{1,180}\)\s*\.upload\s*\(/g) || []).length, 8);
+  assert.equal((client.match(/fetch\(\s*\`\$\{SUPABASE_URL\}\/functions\/v1\/get-secure-media\`/g) || []).length, 1);
   assert.match(policy, /scriptphonetics\.js/);
   assert.match(policy, /get-secure-media/);
   assert.match(policy, /audio_comments/);
