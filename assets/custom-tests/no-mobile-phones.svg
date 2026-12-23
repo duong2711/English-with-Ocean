@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+<title id="title">No mobile phones</title><desc id="desc">A mobile phone inside a red prohibition circle with a diagonal red slash.</desc>
+<rect width="400" height="400" rx="28" fill="#fff"/>
+<circle cx="200" cy="200" r="151" fill="none" stroke="#d62828" stroke-width="22"/>
+<path d="M94 306 306 94" fill="none" stroke="#d62828" stroke-width="25" stroke-linecap="round"/>
+<g transform="rotate(-12 200 200)"><rect x="145" y="78" width="110" height="244" rx="19" fill="#20242a"/><rect x="158" y="104" width="84" height="174" rx="5" fill="#f5f6f7"/><circle cx="200" cy="299" r="8" fill="#f5f6f7"/><path d="M183 92h34" stroke="#f5f6f7" stroke-width="5" stroke-linecap="round"/></g>
+</svg>
