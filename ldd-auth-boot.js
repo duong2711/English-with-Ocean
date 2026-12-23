@@ -8,17 +8,68 @@
 
     const INTRO_LOGO_PHASE_MS = 2100;
     const INTRO_GREETING_PHASE_MS = 1350;
+    const LOGIN_FLIP_PHASE_MS = 820;
+    const LOGIN_REDUCED_FLIP_PHASE_MS = 180;
+    const INTRO_FADE_IN_MS = 680;
+    const LOGIN_CARD_HANDOFF_MS = 920;
     const RESOURCE_TIMEOUT_MS = 24000;
     const THEME_TIMEOUT_MS = 16000;
     const EXIT_MS = 520;
 
     let runId = 0;
     let introStartedRun = null;
+    let loginTransitionStartedRun = null;
     let introPromise = Promise.resolve(true);
     let cancelIntroWait = null;
+    let transitionScrimFadeTimer = null;
+    let transitionCardHideTimer = null;
 
     function get(id) {
         return document.getElementById(id);
+    }
+
+    function clearLoginTransitionTimers() {
+        if (transitionScrimFadeTimer != null) {
+            window.clearTimeout(transitionScrimFadeTimer);
+            transitionScrimFadeTimer = null;
+        }
+        if (transitionCardHideTimer != null) {
+            window.clearTimeout(transitionCardHideTimer);
+            transitionCardHideTimer = null;
+        }
+    }
+
+    function loginFlipDuration() {
+        return window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? LOGIN_REDUCED_FLIP_PHASE_MS
+            : LOGIN_FLIP_PHASE_MS;
+    }
+
+    function isLoginCardVisible() {
+        const card = get('auth-container');
+        if (!card || (card.style && card.style.display === 'none')) return false;
+        if (typeof window.getComputedStyle === 'function') {
+            const computed = window.getComputedStyle(card);
+            if (computed && computed.display === 'none') return false;
+        }
+        return true;
+    }
+
+    function beginLoginCardTransition(id) {
+        if (!isCurrent(id)) return false;
+        const card = get('auth-container');
+        const scrim = get('ldd-login-transition-scrim');
+        if (!card || !scrim || !isLoginCardVisible()) return false;
+
+        document.body.classList.add('ldd-login-transitioning');
+        card.classList.remove('ldd-login-flipping');
+        scrim.classList.remove('is-active');
+        void scrim.offsetWidth;
+        void card.offsetWidth;
+        scrim.classList.add('is-active');
+        card.classList.add('ldd-login-flipping');
+        return true;
     }
 
     function waitIntroPhase(ms) {
@@ -107,24 +158,58 @@
         );
     }
 
-    async function playIntro(user, id) {
+    async function playIntro(user, id, shouldFlipLoginCard) {
         if (!isCurrent(id)) return false;
 
         const overlay = get('ldd-auth-boot');
         const greeting = get('ldd-boot-greeting');
 
-        document.body.classList.add('ldd-booting');
         if (greeting) greeting.textContent = 'Xin chào, ' + displayName(user) + '!';
         setStatus('Đang chuẩn bị không gian học tập...');
+
+        // The actual login card is the front of the transition. Its reverse face
+        // carries the same logo used by the flagship intro.
+        const flipped = !!shouldFlipLoginCard && beginLoginCardTransition(id);
+        if (flipped) {
+            const flipCompleted = await waitIntroPhase(loginFlipDuration());
+            if (!flipCompleted || !isCurrent(id)) return false;
+            document.body.classList.remove('ldd-login-transitioning');
+        } else {
+            const loginCard = get('auth-container');
+            if (loginCard) loginCard.style.display = 'none';
+        }
+
+        if (!isCurrent(id)) return false;
+        document.body.classList.add('ldd-booting');
 
         if (overlay) {
             overlay.classList.remove('is-greeting', 'is-finishing', 'is-running');
             overlay.setAttribute('aria-hidden', 'false');
             overlay.setAttribute('aria-label', 'Đang chuẩn bị không gian học tập');
             void overlay.offsetWidth;
-            // This runs synchronously inside start(), before the auth callback
-            // can set the app shell to display:block.
+            // The transition scrim and logo face stay below this overlay during
+            // its fade-in, then hand off to the unchanged intro animation.
             overlay.classList.add('is-running');
+        }
+
+        if (flipped) {
+            const scrim = get('ldd-login-transition-scrim');
+            transitionScrimFadeTimer = window.setTimeout(function () {
+                if (!isCurrent(id)) return;
+                if (scrim) scrim.classList.remove('is-active');
+                transitionScrimFadeTimer = null;
+            }, INTRO_FADE_IN_MS);
+
+            const loginCard = get('auth-container');
+            transitionCardHideTimer = window.setTimeout(function () {
+                if (!isCurrent(id)) return;
+                if (loginCard) {
+                    loginCard.classList.remove('ldd-login-flipping');
+                    loginCard.style.display = 'none';
+                }
+                loginTransitionStartedRun = null;
+                transitionCardHideTimer = null;
+            }, LOGIN_CARD_HANDOFF_MS);
         }
 
         const logoCompleted = await waitIntroPhase(INTRO_LOGO_PHASE_MS);
@@ -148,7 +233,7 @@
     }
 
     function dispatchReady(user) {
-        document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending');
+        document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending', 'ldd-login-transitioning');
         const overlay = get('ldd-auth-boot');
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
@@ -256,13 +341,19 @@
 
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
+        clearLoginTransitionTimers();
 
         const overlay = get('ldd-auth-boot');
-        document.body.classList.remove('ldd-boot-pending', 'ldd-booting');
+        const card = get('auth-container');
+        const scrim = get('ldd-login-transition-scrim');
+        if (card) card.classList.remove('ldd-login-flipping');
+        if (scrim) scrim.classList.remove('is-active');
+        document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-login-transitioning');
         document.body.classList.add('ldd-auth-pending');
 
         if (resourcesAlreadyReady(user)) {
             introStartedRun = null;
+            loginTransitionStartedRun = null;
             introPromise = Promise.resolve(true);
             if (overlay) {
                 overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
@@ -272,20 +363,31 @@
         }
 
         introStartedRun = id;
-        // playIntro adds the covering class and displays the overlay synchronously.
-        introPromise = playIntro(user, id);
+        const shouldFlipLoginCard = isLoginCardVisible() && !!get('ldd-login-transition-scrim');
+        loginTransitionStartedRun = shouldFlipLoginCard ? id : null;
+        introPromise = playIntro(user, id, shouldFlipLoginCard);
         return id;
+    }
+
+    function isLoginTransitionPending(id) {
+        return isCurrent(id) && loginTransitionStartedRun === id;
     }
 
     function cancel() {
         runId += 1;
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
+        clearLoginTransitionTimers();
         introStartedRun = null;
+        loginTransitionStartedRun = null;
         introPromise = Promise.resolve(false);
 
         const overlay = get('ldd-auth-boot');
-        document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending');
+        const card = get('auth-container');
+        const scrim = get('ldd-login-transition-scrim');
+        if (card) card.classList.remove('ldd-login-flipping');
+        if (scrim) scrim.classList.remove('is-active');
+        document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending', 'ldd-login-transitioning');
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
             overlay.setAttribute('aria-hidden', 'true');
@@ -299,6 +401,7 @@
     window.LDDAuthBoot = Object.freeze({
         start: start,
         finish: finish,
-        cancel: cancel
+        cancel: cancel,
+        isLoginTransitionPending: isLoginTransitionPending
     });
 })();

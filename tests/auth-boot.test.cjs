@@ -24,6 +24,7 @@ function makeElement(id) {
     attributes: {},
     textContent: '',
     offsetWidth: 1,
+    style: { display: 'block' },
     setAttribute(name, value) { this.attributes[name] = String(value); },
     getAttribute(name) { return this.attributes[name] ?? null; }
   };
@@ -35,13 +36,17 @@ function createBootHarness(options = {}) {
   const header = makeElement('site-header');
   const subtitle = makeElement('ldd-boot-subtitle');
   const greeting = makeElement('ldd-boot-greeting');
+  const authContainer = makeElement('auth-container');
+  const scrim = makeElement('ldd-login-transition-scrim');
   const body = makeElement('body');
   const elements = {
     'ldd-auth-boot': overlay,
     inside,
     'site-header': header,
     'ldd-boot-subtitle': subtitle,
-    'ldd-boot-greeting': greeting
+    'ldd-boot-greeting': greeting,
+    'auth-container': authContainer,
+    'ldd-login-transition-scrim': scrim
   };
   const calls = [];
   const events = [];
@@ -72,6 +77,7 @@ function createBootHarness(options = {}) {
   };
 
   const window = {
+    getComputedStyle(element) { return { display: element.style && element.style.display || 'block' }; },
     setTimeout(callback, ms) {
       if (ms >= 16000) return setTimeout(callback, ms);
       const id = ++nextTimerId;
@@ -118,7 +124,7 @@ function createBootHarness(options = {}) {
   }, { filename: 'ldd-auth-boot.js' });
 
   return {
-    window, document, elements, overlay, inside, header, subtitle, greeting, body,
+    window, document, elements, overlay, inside, header, subtitle, greeting, authContainer, scrim, body,
     calls, events, resolveApp, resolveParent, resolveTheme,
     scheduledTimers,
     fireTimer(ms) {
@@ -136,12 +142,14 @@ test('auth success shows intro synchronously before app shell can be revealed', 
 
   const run = h.window.LDDAuthBoot.start(user);
 
-  assert.equal(h.body.classList.contains('ldd-booting'), true);
+  assert.equal(h.body.classList.contains('ldd-login-transitioning'), true);
+  assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.body.classList.contains('ldd-auth-pending'), true);
-  assert.equal(h.overlay.classList.contains('is-running'), true);
-  assert.equal(h.overlay.classList.contains('is-greeting'), false);
-  assert.equal(h.overlay.getAttribute('aria-hidden'), 'false');
-  assert.match(h.greeting.textContent, /Xin chào, Linh!/);
+  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), true);
+  assert.equal(h.scrim.classList.contains('is-active'), true);
+  assert.equal(h.window.LDDAuthBoot.isLoginTransitionPending(run), true);
+  assert.equal(h.overlay.classList.contains('is-running'), false);
+  assert.equal(h.greeting.textContent, 'Xin chào, Linh!');
 
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await new Promise(resolve => setImmediate(resolve));
@@ -155,10 +163,24 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   h.resolveTheme({ success: true, userId: 'user-1' });
   await new Promise(resolve => setImmediate(resolve));
 
-  // Readiness during the logo phase cannot switch, skip or finish the intro.
+  // The login-card flip finishes before the original splash takes over.
+  h.fireTimer(820);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
+  assert.equal(h.body.classList.contains('ldd-booting'), true);
   assert.equal(h.overlay.classList.contains('is-running'), true);
   assert.equal(h.overlay.classList.contains('is-greeting'), false);
-  assert.equal(h.body.classList.contains('ldd-booting'), true);
+  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), true);
+  assert.equal(h.authContainer.style.display, 'block');
+
+  h.fireTimer(680);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.scrim.classList.contains('is-active'), false);
+
+  h.fireTimer(920);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.authContainer.style.display, 'none');
+  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
 
   h.fireTimer(2100);
   await new Promise(resolve => setImmediate(resolve));
@@ -190,6 +212,10 @@ test('already-ready app and theme skip the intro completely at auth success', as
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
+  assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
+  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
+  assert.equal(h.scrim.classList.contains('is-active'), false);
+  assert.equal(h.window.LDDAuthBoot.isLoginTransitionPending(run), false);
 
   await h.window.LDDAuthBoot.finish(user, run);
 
@@ -205,11 +231,13 @@ test('missing theme readiness prevents skipping the intro', () => {
 
   h.window.LDDAuthBoot.start(user);
 
-  assert.equal(h.body.classList.contains('ldd-booting'), true);
-  assert.equal(h.overlay.classList.contains('is-running'), true);
+  assert.equal(h.body.classList.contains('ldd-login-transitioning'), true);
+  assert.equal(h.body.classList.contains('ldd-booting'), false);
+  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), true);
+  assert.equal(h.overlay.classList.contains('is-running'), false);
 });
 
-test('cancelling a boot removes the intro and ignores late resource completion', async () => {
+test('cancelling a boot removes the transition and ignores late resource completion', async () => {
   const h = createBootHarness();
   const user = { id: 'user-2', email: 'learner@example.com', user_metadata: {} };
   const run = h.window.LDDAuthBoot.start(user);
@@ -224,6 +252,9 @@ test('cancelling a boot removes the intro and ignores late resource completion',
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
+  assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
+  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
+  assert.equal(h.scrim.classList.contains('is-active'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.events.some(event => event.type === 'ldd:auth-boot-complete'), false);
 });

@@ -146,9 +146,15 @@ test('auth success starts the covering intro before revealing the home shell', (
 
   assert.ok(introStart >= 0);
   assert.ok(authHide > introStart, 'the auth form is hidden only after the intro has started');
+  assert.match(callback, /isLoginTransitionPending\(authBootToken\)/,
+    'Keep the login card visible until its flip-to-logo transition finishes.');
   assert.ok(homeShow > introStart, 'the home shell is revealed only after the intro has started');
   assert.ok(indexHtml.includes('id="ldd-auth-boot-critical"'));
-  assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot)'));
+  assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping)'));
+  assert.ok(indexHtml.includes('body.ldd-login-transitioning'));
+  assert.ok(indexHtml.includes('#ldd-login-transition-scrim.is-active'));
+  assert.ok(indexHtml.includes('#auth-container.ldd-login-flipping'));
+  assert.ok(indexHtml.includes('.ldd-login-flip-back'));
   assert.ok(indexHtml.includes('body.ldd-auth-pending #site-header'));
   assert.ok(indexHtml.includes('.ldd-boot-sequence.is-running'));
   assert.ok(indexHtml.includes('@keyframes lddBootGreetingIn'));
@@ -178,7 +184,8 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
   assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
-  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-immediate-auth-intro2'));
+  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-login-card-flip1'));
+  assert.ok(indexHtml.includes('scriptphonetics.js?v=20261224-login-card-flip1'));
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
 });
 

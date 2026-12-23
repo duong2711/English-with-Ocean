@@ -1434,7 +1434,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 sb.from('diligence_scores').update({ excluded: true }).eq('user_id', user.id)
                     .then(({ error }) => { if (error) console.error('Lỗi khi ẩn tài khoản giảng viên khỏi bảng xếp hạng:', error.message); });
             }
-            authContainer.style.display = 'none';
+            const keepLoginCardForFlip = !!(
+                authBootToken &&
+                window.LDDAuthBoot &&
+                typeof window.LDDAuthBoot.isLoginTransitionPending === 'function' &&
+                window.LDDAuthBoot.isLoginTransitionPending(authBootToken)
+            );
+            if (!keepLoginCardForFlip) authContainer.style.display = 'none';
             if (insideWrapper) insideWrapper.style.display = 'block';
             // [MỚI] Nạp tên hiển thị + ảnh đại diện từ user_metadata, hiện khu vực tài khoản
             currentDisplayName = (user.user_metadata && user.user_metadata.display_name) || '';
