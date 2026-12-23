@@ -24089,7 +24089,7 @@ function toggleCompletion(symbolElement) {
         };
 
         ctx.skillRows = [];
-        ctx.showSkills = editable; // Chỉ giáo viên ở chế độ chấm bài mới thấy nhãn kiến thức.
+        ctx.showSkills = true; // Chỉ màn hình kết quả sau khi nộp mới render nhãn kiến thức.
         const annotationQuestionElements = [];
         let qNum = 0;
         (test.sections || []).forEach(section => {
