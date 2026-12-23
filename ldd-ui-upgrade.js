@@ -422,7 +422,11 @@
 
     function ensureStylesheet(id, href) {
         const existing = document.getElementById(id);
-        if (existing) return existing._lddLoaded || Promise.resolve();
+        if (existing) {
+            const loaded = existing._lddLoaded || Promise.resolve();
+            if (lazyScriptCollector) lazyScriptCollector.push(loaded);
+            return loaded;
+        }
         const link = document.createElement('link');
         link.id = id;
         link.rel = 'stylesheet';
@@ -447,7 +451,11 @@
 
     function ensureScript(id, src) {
         const existing = document.getElementById(id);
-        if (existing) return existing._lddLoaded || Promise.resolve();
+        if (existing) {
+            const loaded = existing._lddLoaded || Promise.resolve();
+            if (lazyScriptCollector) lazyScriptCollector.push(loaded);
+            return loaded;
+        }
         const script = document.createElement('script');
         script.id = id;
         script.async = false;
@@ -463,7 +471,11 @@
 
     function ensureModuleScript(id, src) {
         const existing = document.getElementById(id);
-        if (existing) return existing._lddLoaded || Promise.resolve();
+        if (existing) {
+            const loaded = existing._lddLoaded || Promise.resolve();
+            if (lazyScriptCollector) lazyScriptCollector.push(loaded);
+            return loaded;
+        }
 
         const script = document.createElement('script');
         script.id = id;
