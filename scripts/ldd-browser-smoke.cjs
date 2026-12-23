@@ -206,12 +206,10 @@ async function main() {
             // stylesheet necessarily finishes downloading. Wait for that exact CSS
             // resource (not the unrelated module/CDN work in the whole app bundle)
             // before asserting the overlay's computed stacking layer in Firefox.
-            await page.evaluate(async () => {
+            await page.waitForFunction(() => {
               const link = document.getElementById('ldd-quick-lookup-style');
-              if (!link) throw new Error('Quick lookup stylesheet was not requested by the app bundle.');
-              if (link._lddLoaded) await link._lddLoaded;
-              if (!link.sheet) throw new Error('Quick lookup stylesheet did not load.');
-            });
+              return !!(link && link.sheet);
+            }, null, { timeout: 15000 });
             await page.locator('#ldd-quick-lookup-trigger').click({ force: true });
             await page.waitForFunction(() => {
               const overlay = document.getElementById('ldd-quick-lookup-overlay');
