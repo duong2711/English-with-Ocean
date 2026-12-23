@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Musical instruments">
+  <rect width="480" height="300" rx="24" fill="#eef5ff"/>
+  <circle cx="240" cy="145" r="105" fill="#dbeafe"/>
+  <path d="M127 194V90q0-12 12-12h22q12 0 12 12v104" fill="#d98b42" stroke="#77451f" stroke-width="7"/>
+  <path d="M139 194v-87h22v87" fill="#f4c27a"/>
+  <path d="M150 78v-24m-11 24v-24" stroke="#77451f" stroke-width="6" stroke-linecap="round"/>
+  <path d="M253 190V82l70-22v130" fill="none" stroke="#334155" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M252 190c0 20-33 23-33 1s33-22 33-1m71-1c0 20-33 23-33 1s33-22 33-1" fill="#334155"/>
+  <path d="M253 82l70-22" stroke="#64748b" stroke-width="5"/>
+  <path d="M352 208q-24-20-5-41l36-35q18-18 36 0l-28 29 23 23-22 22-23-23z" fill="#eab308" stroke="#854d0e" stroke-width="7"/>
+  <path d="M354 169l29 29" stroke="#fff7ed" stroke-width="5"/>
+  <g fill="#3b82f6"><path d="M85 55q20-28 39 0q-20-10-39 0"/><path d="M368 65q18-24 36 0q-18-9-36 0"/></g>
+</svg>
