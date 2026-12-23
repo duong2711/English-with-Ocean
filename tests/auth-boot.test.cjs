@@ -137,6 +137,7 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   const run = h.window.LDDAuthBoot.start(user);
 
   assert.equal(h.body.classList.contains('ldd-booting'), true);
+  assert.equal(h.body.classList.contains('ldd-auth-pending'), true);
   assert.equal(h.overlay.classList.contains('is-running'), true);
   assert.equal(h.overlay.classList.contains('is-greeting'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'false');
@@ -172,6 +173,7 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   h.fireTimer(520);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.body.classList.contains('ldd-booting'), false);
+  assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
   assert.ok(h.events.some(event => event.type === 'ldd:auth-boot-complete'));
@@ -192,6 +194,7 @@ test('already-ready app and theme skip the intro completely at auth success', as
   await h.window.LDDAuthBoot.finish(user, run);
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
+  assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.ok(h.events.some(event => event.type === 'ldd:auth-boot-complete'));
 });
@@ -220,6 +223,7 @@ test('cancelling a boot removes the intro and ignores late resource completion',
   await finished;
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
+  assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.events.some(event => event.type === 'ldd:auth-boot-complete'), false);
 });
