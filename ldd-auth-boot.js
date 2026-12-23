@@ -164,19 +164,28 @@
         setStatus('Đang nạp giao diện và khung các mục học tập...');
 
         const lazy = window.LDDLazy;
+        let resourceResult = null;
         if (lazy && typeof lazy.load === 'function') {
             const groups = ['app', 'parent-shells'];
             const activeGroup = activeFeatureGroup();
             if (activeGroup && !groups.includes(activeGroup)) groups.push(activeGroup);
 
-            await Promise.allSettled(groups.map(function (name) {
-                return lazy.load(name);
-            }));
+            resourceResult = await withTimeout(
+                Promise.allSettled(groups.map(function (name) {
+                    return lazy.load(name);
+                })),
+                24000,
+                { timeout: true }
+            );
         }
 
         if (!isCurrent(currentRun)) return;
 
-        setStatus('Đang áp dụng giao diện và trang phục của bạn...');
+        if (resourceResult && resourceResult.timeout) {
+            setStatus('Một số tài nguyên đang tải chậm; các mục còn lại sẽ tiếp tục nạp khi cần...');
+        } else {
+            setStatus('Đang áp dụng giao diện và trang phục của bạn...');
+        }
         const theme = await waitForTheme();
         if (!isCurrent(currentRun)) return;
 
