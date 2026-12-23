@@ -186,7 +186,22 @@ async function main() {
               failures.push(viewport.name + ': navigation wins hit-testing where it overlaps the account menu.');
             }
 
-            await page.locator('#ldd-quick-lookup-trigger').waitFor({ state: 'visible', timeout: 8000 });
+            // Quick lookup now belongs to the signed-in app bundle. The public
+            // smoke page is intentionally logged out, so reveal #inside as the
+            // authenticated view would after successful login and let the real
+            // LDDLazy observer load the app bundle before testing the overlay.
+            await page.evaluate(() => {
+              const inside = document.getElementById('inside');
+              if (!inside) throw new Error('Signed-in app container #inside is missing.');
+              inside.style.setProperty('display', 'block', 'important');
+            });
+            await page.evaluate(async () => {
+              if (!window.LDDLazy || typeof window.LDDLazy.load !== 'function') {
+                throw new Error('Lazy asset loader is not available.');
+              }
+              window.LDDLazy.load('app');
+            });
+            await page.locator('#ldd-quick-lookup-trigger').waitFor({ state: 'visible', timeout: 15000 });
             await page.locator('#ldd-quick-lookup-trigger').click({ force: true });
             await page.waitForFunction(() => {
               const overlay = document.getElementById('ldd-quick-lookup-overlay');

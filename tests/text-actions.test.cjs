@@ -172,7 +172,7 @@ test('comic and exam word-click modules use the shared three-action menu',()=>{
  const exam=fs.readFileSync(path.resolve(__dirname,'../ldd-exam-word-lookup.js'),'utf8');
  assert.match(exam,/window\.LDDTextActions\?\.presentWordElement\?\.\(el\)/);
  assert.equal((comic.match(/window\.LDDTextActions\?\.presentWordElement\?\.\(word\)/g)||[]).length,2);
- assert.match(page,/ldd-exam-word-lookup\.js\?v=20261212-exam-visuals-guard5-dk1/);
+ assert.match(boot,/ldd-exam-word-lookup\.js\?v=20261212-exam-visuals-guard5-dk1/);
  assert.match(boot,/ldd-entertainment\.js\?v=20261220-game-open-chrome3/);
 });
 

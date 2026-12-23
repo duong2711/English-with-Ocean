@@ -10,6 +10,7 @@ const root = path.resolve(__dirname, '..');
 const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const catalogMigration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261217120000_background_skin_catalog.sql'),
   'utf8'
@@ -71,7 +72,7 @@ test('All 15 beautiful-backgrounds components are mapped to unique shop item IDs
       'Missing catalogue seed: ' + itemId);
   }
   assert.equal(effects.length, 15);
-  assert.match(index, /beautiful-backgrounds@2\.5\.0/);
+  assert.match(loader, /beautiful-backgrounds@2\.5\.0/);
 });
 
 test('New effects are inserted at 150 points and old IDs remain untouched', () => {
@@ -159,8 +160,8 @@ test('Background Skin canvas rendering is capped for lower CPU and GPU load', ()
 });
 
 test('Shop cache versions and upstream source documentation stay in sync', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(loader.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1'));
+  assert.ok(loader.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
   assert.match(sources, /beautiful-backgrounds@2\.5\.0/);
   assert.match(sources, /Storybook/);
   assert.match(sources, /15 animated backgrounds/);

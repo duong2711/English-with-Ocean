@@ -62,8 +62,10 @@ test('exam cards, answer options and matching panels share one visual language',
 });
 
 test('the shared helper and stylesheet load before the exam renderers',()=>{
-  assert.match(site,/ldd-exam-matching\.css\?v=20261211-exam-shared-ui2/);
-  assert.match(site,/ldd-exam-matching\.js\?v=20261211-exam-shared-ui2/);
-  assert.ok(site.indexOf('<script src="ldd-exam-matching.js')<site.indexOf('<script src="scriptphonetics.js'));
+  const loader=read('ldd-ui-upgrade.js');
+  const examGroup=loader.slice(loader.indexOf('"kiem-tra": function'),loader.indexOf('"luyen-nghe": function'));
+  assert.match(examGroup,/ldd-exam-matching\.css\?v=20261211-exam-shared-ui2/);
+  assert.match(examGroup,/ldd-exam-matching\.js\?v=20261211-exam-shared-ui2/);
+  assert.ok(examGroup.indexOf('ldd-exam-matching.css?')<examGroup.indexOf('ldd-exam-matching.js?'));
   assert.match(loader,/ldd-grade7-book-tests\.js\?v=20261212-test-doubleclick-guidance1/);
 });

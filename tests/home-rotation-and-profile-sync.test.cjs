@@ -65,7 +65,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
   assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
   assert.match(mascot, /details\.style\.setProperty\('display','flow-root','important'\)/);
-  assert.ok(html.includes('<script id="ldd-mascot-oci-script" src="ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8'));
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
@@ -139,7 +139,7 @@ test('Home leaderboard shows a default LDD avatar when a learner has no uploaded
 });
 
 test('Current profile display name and avatar are synchronized to the learner leaderboard row on sign-in', () => {
-  assert.ok(html.includes('ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync2'));
+  assert.ok(upgradeLoader.includes('ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync2'));
   assert.ok(identitySync.includes('/auth/v1/user'));
   assert.ok(identitySync.includes('/rest/v1/diligence_scores'));
   assert.ok(identitySync.includes('user_id=eq.'));
@@ -176,13 +176,13 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
   assert.match(upgradeLoader, /ldd-mascot-oci\.css\?v=20261213-mascot-compact-bottom8-dk1/);
   assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
-  assert.match(upgradeLoader, /ensureScript\('ldd-mascot-oci-script', 'ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8'\)/);
+  assert.ok(upgradeLoader.includes('ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8'));
 });
 
 
 
 test('Study week restores the 19 December streak UI and original flame asset', () => {
-  assert.ok(html.includes('<link id="ldd-today-style" rel="stylesheet" href="ldd-ui-today.css?v=20261220-study-week-restore1'));
+  assert.ok(upgradeLoader.includes('ldd-ui-today.css?v=20261220-study-week-restore1'));
   assert.ok(html.includes('streak-fire=20261220-study-week-restore1'));
   assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-study-week-restore1')"));
   assert.ok(homeLoader.includes("ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1')"));
@@ -314,8 +314,8 @@ test('Shop avatar demo and equipped avatar use the exact same image style helper
   assert.match(shop, /applyImageAdjustments\(overlay, item\)/);
   assert.match(shop, /applyImageAdjustments\(overlay, look\.avatar\)/);
   assert.match(shop, /object-fit:' \+ a\.fit \+ '!important/);
-  assert.ok(html.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
-  assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(upgradeLoader.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(upgradeLoader.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
 });
 
 test('Saving avatar adjustments reapplies equipped avatars and refreshes both leaderboard views', () => {
@@ -328,7 +328,7 @@ test('Saving avatar adjustments reapplies equipped avatars and refreshes both le
   assert.match(save, /ldd:shop-cosmetics-changed/);
   assert.match(profile, /document\.addEventListener\('ldd:shop-cosmetics-changed'/);
   assert.match(profile, /void renderDiligenceLeaderboard\(boardEl\)/);
-  assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(upgradeLoader.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
   assert.ok(html.includes('scriptphonetics.js?v='));
 });
 
@@ -346,7 +346,7 @@ test('Account, profile and leaderboard avatars use the same centered square fit 
   assert.doesNotMatch(shop, /host\.matches\('#profile-modal \.profile-avatar-preview'\)/);
   assert.match(shopCss, /\.ldd-shop-avatar-overlay\s*\{[\s\S]*?object-fit:contain!important;[\s\S]*?object-position:center center!important;/);
   assert.doesNotMatch(shopCss, /#profile-modal \.profile-avatar-preview > \.ldd-shop-avatar-overlay/);
-  assert.ok(html.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(upgradeLoader.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
   assert.ok(html.includes('ldd-ui-upgrade.js?v='));
 });
 
@@ -358,8 +358,8 @@ test('Shop avatar sample, editor preview and equipped avatars share one centered
   assert.match(shopCss, /\.ldd-shop-avatar-image\s*\{[\s\S]*?position:absolute!important;[\s\S]*?inset:0!important;[\s\S]*?width:100%!important;[\s\S]*?height:100%!important;[\s\S]*?object-position:center center!important;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-avatar-art\s*\{[\s\S]*?position:relative/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-image-editor-preview\s*\{[\s\S]*?position:relative/);
-  assert.ok(html.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
-  assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(upgradeLoader.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(upgradeLoader.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
 });
 
 

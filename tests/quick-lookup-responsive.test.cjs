@@ -81,7 +81,7 @@ test('Main header navigation preserves breakpoint geometry while Nameplates over
     'Nameplate CSS must not change navigation position or geometry');
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown\s*\{[^}]*z-index:3!important;/);
-  assert.ok(indexHtml.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(upgradeJs.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
   assert.ok(indexHtml.includes('<nav class="header-tabs" id="header-tabs-nav">'));
 });
 
@@ -181,8 +181,8 @@ test('Account menu is portaled to body so no header stacking context can cover i
   assert.match(mobileAccountPosition, /style\.setProperty\('left', left \+ 'px', 'important'\)/);
   assert.match(mobileAccountPosition, /style\.setProperty\('right', 'auto', 'important'\)/);
   assert.match(mobileAccountPosition, /visibleBottom - top - 12/);
-  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1'));
-  assert.ok(indexHtml.includes('ldd-lucian-menu.css?v=20261218-pill-offset-parent1'));
+  assert.ok(upgradeJs.includes('ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1'));
+  assert.ok(upgradeJs.includes('ldd-lucian-menu.css?v=20261218-pill-offset-parent1'));
 });
 
 
@@ -194,7 +194,7 @@ test('Account trigger shows up to 20 characters and only then adds an ellipsis',
   assert.match(baseCss, /#site-header #account-display-name\.ldd-account-name-fit::before/);
   assert.match(baseCss, /max-width: min\(340px, calc\(100vw - 120px\)\)/);
   assert.match(blueCss, /body\.ldd-blue-app-theme-active #site-header #account-display-name\.ldd-account-name-fit::before/);
-  assert.ok(indexHtml.includes('ldd-account-name-fit.js?v=20261219-character-limit2'));
+  assert.ok(upgradeJs.includes('ldd-account-name-fit.js?v=20261219-character-limit2'));
 });
 
 
@@ -209,7 +209,7 @@ test('Blue-theme phone navigation fills the fixed tab row instead of shrinking t
   assert.match(navRule, /max-width:\s*100%\s*!important/);
   assert.match(navRule, /overflow-x:\s*auto\s*!important/);
   assert.doesNotMatch(navRule, /45vw/);
-  assert.ok(indexHtml.includes('ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1'));
+  assert.ok(upgradeJs.includes('ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1'));
 });
 
 test('Vocabulary exit controls use the requested desktop label and mobile arrow', () => {
