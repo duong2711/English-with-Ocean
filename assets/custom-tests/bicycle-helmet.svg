@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="t d">
+<title id="t">A bicycle and a safety helmet</title><desc id="d">A clean vector illustration of a bicycle beside a protective cycling helmet.</desc>
+<rect width="640" height="420" rx="28" fill="#f1f7fb"/>
+<circle cx="135" cy="315" r="73" fill="none" stroke="#243b53" stroke-width="13"/><circle cx="420" cy="315" r="73" fill="none" stroke="#243b53" stroke-width="13"/>
+<path d="M135 315 240 170 315 315 420 315 328 190 240 170M240 170h-48M315 315l-35-145" fill="none" stroke="#178f86" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="240" cy="170" r="12" fill="#f59e0b"/><circle cx="315" cy="315" r="12" fill="#f59e0b"/>
+<path d="M345 108c22-49 76-70 125-54 42 14 65 52 62 93l-172 2c-18 0-25-22-15-41Z" fill="#f59e0b" stroke="#243b53" stroke-width="10"/>
+<path d="M355 149h179l-10 23H368Z" fill="#fff" stroke="#243b53" stroke-width="8" stroke-linejoin="round"/>
+<path d="M390 81l-12 52m65-75-3 75m62-62 6 61" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+<path d="M485 177l-4 33" stroke="#243b53" stroke-width="8" stroke-linecap="round"/>
+<text x="320" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#243b53">RIDE SAFELY</text>
+</svg>
