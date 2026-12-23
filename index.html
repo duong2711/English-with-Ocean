@@ -8,7 +8,8 @@
 
 body.ldd-booting {
     overflow: hidden !important;
-    background: #06080d !important;
+    /* Keep the page's existing canvas underneath; the intro overlay itself
+       owns the dark background and fades it in with lddBootScreenIn. */
 }
 body.ldd-booting > :not(#ldd-auth-boot) {
     visibility: hidden !important;
