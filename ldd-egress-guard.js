@@ -219,38 +219,3 @@
         }
     };
 })();
-
-/* Load optional helpers only AFTER the core DOMContentLoaded initialization.
-   The guard itself is intentionally loaded before scriptphonetics.js so the main Supabase
-   client is created with guarded fetch/setInterval. */
-(function () {
-    'use strict';
-
-    function loadHelpers() {
-        if (!document.getElementById('ldd-local-pronunciation-script')) {
-            const script = document.createElement('script');
-            script.id = 'ldd-local-pronunciation-script';
-            script.src = 'ldd-local-pronunciation.js?v=20260917-1';
-            script.async = false;
-            document.body.appendChild(script);
-        }
-
-        if (!document.getElementById('ldd-news-translation-score-script')) {
-            const script = document.createElement('script');
-            script.id = 'ldd-news-translation-score-script';
-            script.src = 'ldd-news-translation-score.js?v=20261125-plus5';
-            script.async = false;
-            document.body.appendChild(script);
-        }
-    }
-
-    function queueHelpers() {
-        setTimeout(loadHelpers, 0);
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', queueHelpers, { once: true });
-    } else {
-        queueHelpers();
-    }
-})();
