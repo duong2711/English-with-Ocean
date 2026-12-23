@@ -1412,6 +1412,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // [THÊM MỚI] Lấy các phần tử Menu và Tab
         const mainMenu = document.querySelector('.main-menu');
         const mainTabContents = user ? document.querySelectorAll('.main-tab-content') : null;
+        // Start the flagship transition only after authentication/device approval succeeded.
+        const authBootToken = user && window.LDDAuthBoot
+            ? window.LDDAuthBoot.start(user)
+            : null;
+        if (!user && window.LDDAuthBoot) window.LDDAuthBoot.cancel();
 
         if (user) {
             ++logoutCleanupVersion;
@@ -1616,7 +1621,14 @@ document.addEventListener('DOMContentLoaded', () => {
             currentSymbol = ''; 
         }
         
-        updateCommentFormVisibility(user); 
+        updateCommentFormVisibility(user);
+
+        // Keep the splash above the app while the app bundle, top-level tab shells
+        // and the user's saved theme finish loading. Failure falls back to default
+        // theme and must never leave the learner on a permanent loading screen.
+        if (user && window.LDDAuthBoot) {
+            void window.LDDAuthBoot.finish(user, authBootToken);
+        }
     }
 
     // ================== XÁC THỰC THIẾT BỊ MỚI QUA HÀNG CHỜ GIÁO VIÊN ==================
