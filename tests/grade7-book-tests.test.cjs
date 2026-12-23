@@ -253,9 +253,10 @@ test('publishing results does not shift saved highlight or note text anchors',()
 
 
 test('matching questions use the shared single-click select and double-click options control',()=>{
-  assert.match(page,/ldd-exam-matching\.css\?v=20261211-exam-shared-ui2/);
-  assert.match(page,/ldd-exam-matching\.js\?v=20261211-exam-shared-ui2/);
-  assert.ok(page.indexOf('<script src="ldd-exam-matching.js')<page.indexOf('<script src="scriptphonetics.js'));
+  const examGroup=boot.slice(boot.indexOf('"kiem-tra": function'),boot.indexOf('"luyen-nghe": function'));
+  assert.match(examGroup,/ldd-exam-matching\.css\?v=20261211-exam-shared-ui2/);
+  assert.match(examGroup,/ldd-exam-matching\.js\?v=20261211-exam-shared-ui2/);
+  assert.ok(examGroup.indexOf('ldd-exam-matching.css?')<examGroup.indexOf('ldd-exam-matching.js?'));
   assert.match(view,/window\.LDDExamMatching&&typeof window\.LDDExamMatching\.createPicker==='function'/);
   assert.match(view,/onChange:selected=>\{\s*ctx\._choice=true;\s*changeAnswer\(ctx,key,selected\);/);
   assert.match(view,/Nhấp 1 lần vào ô câu hỏi để chọn; nhấp 2 lần để mở các đáp án/);
