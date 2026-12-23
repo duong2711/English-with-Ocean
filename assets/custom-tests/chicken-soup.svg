@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A bowl of chicken soup">
+  <rect width="480" height="300" rx="24" fill="#fff7e8"/>
+  <ellipse cx="240" cy="235" rx="150" ry="22" fill="#e8d7bd"/>
+  <path d="M100 150h280l-25 72c-9 28-43 45-115 45s-106-17-115-45z" fill="#e85d3f"/>
+  <ellipse cx="240" cy="150" rx="140" ry="48" fill="#fff" stroke="#b94731" stroke-width="8"/>
+  <ellipse cx="240" cy="151" rx="122" ry="34" fill="#f6c85f"/>
+  <path d="M150 145c18-23 34-14 45-1s28 17 42-1 29-17 42-1 29 14 49-2" fill="none" stroke="#e8a83e" stroke-width="9" stroke-linecap="round"/>
+  <g fill="#f7e6c0"><rect x="170" y="130" width="30" height="18" rx="7" transform="rotate(20 185 139)"/><rect x="260" y="157" width="34" height="17" rx="7" transform="rotate(-18 277 165)"/><rect x="215" y="125" width="28" height="17" rx="7" transform="rotate(-12 229 133)"/></g>
+  <g fill="#4f9b58"><path d="M183 171q-13-22 6-29q17 9-6 29"/><path d="M300 136q-10-19 9-25q15 11-9 25"/><path d="M235 179q-9-20 9-27q15 12-9 27"/></g>
+  <path d="M105 150q-5 82 65 103" fill="none" stroke="#f7aa83" stroke-width="7" opacity=".65"/>
+</svg>
