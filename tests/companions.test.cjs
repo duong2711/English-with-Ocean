@@ -19,7 +19,9 @@ test('shop lists companions and applies the equipped one', () => {
   assert.match(shop, /if \(!disabled\) \{[\s\S]*?const companionItem = visibleItem\('companion'\) \|\| preservedEquippedItem\('companion'\);[\s\S]*?applyCompanion\(companionItem\)/);
   assert.match(shop, /applyCompanion\(companionItem\)/);
   const html = read('index.html');
-  assert.ok(html.indexOf('ldd-companions.js') > 0 && html.indexOf('ldd-companions.js') < html.indexOf('ldd-shop.js'));
+  const loader = read('ldd-ui-upgrade.js');
+  const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
+  assert.ok(appGroup.indexOf('ldd-companions.js') > 0 && appGroup.indexOf('ldd-companions.js') < appGroup.indexOf('ldd-shop.js'));
 });
 
 test('every companion reuses the owl class vocabulary so progress and friend effects keep working', () => {
