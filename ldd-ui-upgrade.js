@@ -181,7 +181,6 @@
         "parent-shells": function () {
             ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1');
             ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
-            ensureStylesheet('ldd-game-cross-platform-style', 'ldd-game-cross-platform.css?v=20261025');
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
             ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=2831c236eb");
@@ -205,6 +204,7 @@
         },
         "giai-tri": function () {
             ensureScript("ldd-game-exit-script", "ldd-game-exit.js?v=20261219-solo-abandon1&ldd-h=fcfa6f1045");
+            ensureStylesheet('ldd-game-cross-platform-style', 'ldd-game-cross-platform.css?v=20261025');
             ensureScript("ldd-game-lifecycle-script", "ldd-game-lifecycle.js?v=20261201-auth-defer3-dk1-exit1&ldd-h=250f8f3704");
             ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
             ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
