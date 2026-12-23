@@ -177,9 +177,6 @@
             keepLiveSkyStyleLast();
         },
         "tu-vung": function () {
-            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1');
-            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1');
-            ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
             ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8177f050fb");
             ensureScript("ldd-lazy-grade2-data-js-script", "grade2-data.js?v=20261027-primary-vocab1&ldd-h=ddb439d279");
             ensureScript("ldd-lazy-grade3-data-js-script", "grade3-data.js?v=20261027-primary-vocab1&ldd-h=b98878cdd6");
@@ -191,8 +188,13 @@
             ensureScript("ldd-lazy-grade10-data-js-script", "grade10-data.js?v=20260920-localimg2&ldd-h=eeed5b2680");
             ensureScript("ldd-lazy-grade11-data-js-script", "grade11-data.js?v=20260920-localimg2&ldd-h=a1919c3abe");
             ensureScript("ldd-lazy-grade12-data-js-script", "grade12-data.js?v=20260920-localimg2&ldd-h=889f4b13db");
+            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1');
+            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1');
+            ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
         },
         "giai-tri": function () {
+            ensureScript("ldd-game-exit-script", "ldd-game-exit.js?v=20261219-solo-abandon1&ldd-h=fcfa6f1045");
+            ensureScript("ldd-game-lifecycle-script", "ldd-game-lifecycle.js?v=20261201-auth-defer3-dk1-exit1&ldd-h=250f8f3704");
             ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
             ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
             ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261220-whisper-boundary-guard1');
@@ -210,10 +212,16 @@
             ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4');
             ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
             ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3');
-            ensureScript("ldd-game-exit-script", "ldd-game-exit.js?v=20261219-solo-abandon1&ldd-h=fcfa6f1045");
-            ensureScript("ldd-game-lifecycle-script", "ldd-game-lifecycle.js?v=20261201-auth-defer3-dk1-exit1&ldd-h=250f8f3704");
         },
         "kiem-tra": function () {
+            ensureStylesheet("ldd-lazy-ldd-exam-navigation-css-style", "ldd-exam-navigation.css?v=20261025-2-dk1&ldd-h=46a881ebc5");
+            ensureStylesheet("ldd-lazy-ldd-exam-matching-css-style", "ldd-exam-matching.css?v=20261211-exam-shared-ui2&ldd-h=451e84939f");
+            ensureScript("ldd-lazy-ldd-exam-navigation-js-script", "ldd-exam-navigation.js?v=20261025-1&ldd-h=8fb06b6e22");
+            ensureStylesheet("ldd-lazy-ldd-test-skills-css-style", "ldd-test-skills.css?v=1-dk1&ldd-h=5d1de728a9");
+            ensureScript("ldd-lazy-ldd-test-skills-js-script", "ldd-test-skills.js?v=1&ldd-h=d6409ed444");
+            ensureScript("ldd-lazy-ldd-exam-matching-js-script", "ldd-exam-matching.js?v=20261211-exam-shared-ui2&ldd-h=8d08a7799b");
+            ensureScript("ldd-lazy-ldd-custom-test-video-limit-js-script", "ldd-custom-test-video-limit.js?v=20261116-hv3-look1-u8-2plays&ldd-h=3db5de214f");
+            ensureScript("ldd-exam-word-lookup-script", "ldd-exam-word-lookup.js?v=20261212-exam-visuals-guard5-dk1&ldd-h=a1c53f9c5e");
             ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
             ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
             ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
@@ -229,14 +237,6 @@
             ensureScript('ldd-grade7-book-tests-unit12', 'ldd-grade7-book-tests-unit12.js?v=20261124-mlh7-full1');
             ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
             ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
-            ensureStylesheet("ldd-lazy-ldd-exam-navigation-css-style", "ldd-exam-navigation.css?v=20261025-2-dk1&ldd-h=46a881ebc5");
-            ensureStylesheet("ldd-lazy-ldd-exam-matching-css-style", "ldd-exam-matching.css?v=20261211-exam-shared-ui2&ldd-h=451e84939f");
-            ensureScript("ldd-lazy-ldd-exam-navigation-js-script", "ldd-exam-navigation.js?v=20261025-1&ldd-h=8fb06b6e22");
-            ensureStylesheet("ldd-lazy-ldd-test-skills-css-style", "ldd-test-skills.css?v=1-dk1&ldd-h=5d1de728a9");
-            ensureScript("ldd-lazy-ldd-test-skills-js-script", "ldd-test-skills.js?v=1&ldd-h=d6409ed444");
-            ensureScript("ldd-lazy-ldd-exam-matching-js-script", "ldd-exam-matching.js?v=20261211-exam-shared-ui2&ldd-h=8d08a7799b");
-            ensureScript("ldd-lazy-ldd-custom-test-video-limit-js-script", "ldd-custom-test-video-limit.js?v=20261116-hv3-look1-u8-2plays&ldd-h=3db5de214f");
-            ensureScript("ldd-exam-word-lookup-script", "ldd-exam-word-lookup.js?v=20261212-exam-visuals-guard5-dk1&ldd-h=a1c53f9c5e");
         },
         "luyen-nghe": function () {
             ensureScript("ldd-lazy-ldd-listening-curriculum-js-script", "ldd-listening-curriculum.js?v=20261001-thcs-unit1&ldd-h=e614bef752");
