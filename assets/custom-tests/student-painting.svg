@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="A student painting a picture">
+  <rect width="480" height="300" rx="24" fill="#f0fdf4"/>
+  <rect x="255" y="48" width="150" height="170" rx="8" fill="#fff" stroke="#64748b" stroke-width="10"/>
+  <rect x="275" y="68" width="110" height="130" rx="3" fill="#dbeafe"/>
+  <circle cx="330" cy="117" r="29" fill="#facc15"/>
+  <path d="M286 180l37-43 26 27 19-20 17 34z" fill="#4ade80"/>
+  <path d="M95 248q-9-84 37-112q47-27 76 12q27 38 8 100z" fill="#60a5fa"/>
+  <circle cx="166" cy="104" r="34" fill="#f2c6a0"/>
+  <path d="M132 98q1-45 38-45q33 0 37 35q-30-16-75 10" fill="#47352d"/>
+  <path d="M203 158l69-66" stroke="#c08457" stroke-width="12" stroke-linecap="round"/>
+  <path d="M266 92l18-18 10 10-18 18z" fill="#f59e0b"/>
+  <path d="M111 242h125" stroke="#1e3a8a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M118 222q-15-27 4-42q23 6 9 37m30-3q-4-29 17-39q18 17-9 43" fill="#22c55e"/>
+</svg>
