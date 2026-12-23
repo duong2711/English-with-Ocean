@@ -356,7 +356,19 @@ async function checkLiveSite() {
       const appJs = await readLiveEntryAsset(html, liveBase, 'scriptphonetics.js');
       const upgradeJs = await readLiveEntryAsset(html, liveBase, 'ldd-ui-upgrade.js');
       const baseCss = await readLiveEntryAsset(html, liveBase, 'stylephonetics.css');
-      const menuCss = await readLiveEntryAsset(html, liveBase, 'ldd-lucian-menu.css');
+      const menuCssRef = upgradeJs.text.match(/ldd-lucian-menu\\.css\\?v=[^'"]+/);
+      if (!menuCssRef) throw new Error('The live UI loader does not request ldd-lucian-menu.css');
+      const menuCssUrl = new URL(menuCssRef[0], upgradeJs.url);
+      const menuCssResponse = await fetch(menuCssUrl.href, {
+        redirect: 'follow',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(30000),
+        headers: { 'cache-control': 'no-cache' }
+      });
+      if (!menuCssResponse.ok) {
+        throw new Error('ldd-lucian-menu.css returned HTTP ' + menuCssResponse.status);
+      }
+      const menuCss = { text: await menuCssResponse.text() };
 
       if (!appJs.text.includes('document.body.appendChild(accountMenu)') ||
           !appJs.text.includes("style.setProperty('top', top + 'px', 'important')") ||
