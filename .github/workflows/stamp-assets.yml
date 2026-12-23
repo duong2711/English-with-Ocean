@@ -1,0 +1,44 @@
+name: Stamp asset cache hashes
+
+# Rewrites the ldd-h / ldd-build parameters in index.html so browsers always fetch
+# changed JS/CSS, without anyone bumping ?v= strings by hand. index.html is not in the
+# trigger paths, so the bot commit does not retrigger this workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.js'
+      - '*.css'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stamp-assets
+  cancel-in-progress: false
+
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/stamp-assets.cjs
+      - name: Commit refreshed stamps
+        run: |
+          if git diff --quiet -- index.html; then echo "stamps already current"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Refresh asset cache stamps"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            node scripts/stamp-assets.cjs && git add index.html && git commit -m "Refresh asset cache stamps" || true
+          done
+          exit 1
