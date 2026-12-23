@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+<title id="title">No photography</title><desc id="desc">A camera inside a red prohibition circle with a diagonal red slash.</desc>
+<rect width="400" height="400" rx="28" fill="#fff"/>
+<circle cx="200" cy="200" r="151" fill="none" stroke="#d62828" stroke-width="22"/>
+<path d="M94 306 306 94" fill="none" stroke="#d62828" stroke-width="25" stroke-linecap="round"/>
+<path d="M112 154h39l20-25h65l19 25h33c14 0 25 11 25 25v89c0 14-11 25-25 25H112c-14 0-25-11-25-25v-89c0-14 11-25 25-25Z" fill="#20242a"/>
+<circle cx="202" cy="222" r="53" fill="#fff"/><circle cx="202" cy="222" r="34" fill="#20242a"/><circle cx="214" cy="210" r="9" fill="#fff"/>
+</svg>
