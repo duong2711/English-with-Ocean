@@ -113,6 +113,77 @@
         window.setInterval(sync, 2000);
     }
 
+    // Heavy feature bundles load only when their tab is opened (or about to be),
+    // not on the login page. Order inside a group is preserved by ensureScript.
+    const lazyAssetGroups = {
+        // Signed-in application scripts; the login page does not need them.
+        'app': function () {
+            ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2');
+            ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
+            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1');
+            ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
+            ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
+            ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
+            ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
+            ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
+            ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1');
+            ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
+            ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
+            ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261220-whisper-boundary-guard1');
+            ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261222-server-queued-ai2');
+            ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');
+            ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1');
+        },
+        'giai-tri': function () {
+        ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
+        ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1&panel-width=20261220-v2');
+        ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
+        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-bgskin-cloud-shooter3-layer3&loto-shell=20261220-v1&game-back=20261220-v5&prep-parent-hide=20261220-v1&all-game-headers=20261220-v2&loto-parent-radius=20261222-v1&loto-header-border=20261222-v1');
+        ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry&panel-width=20261220-v2');
+        ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
+        ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
+        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2');
+        ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4');
+        ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
+        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3');
+        },
+        'kiem-tra': function () {
+        ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
+        ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
+        ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
+        ensureScript('ldd-grade7-book-tests-unit3', 'ldd-grade7-book-tests-unit3.js?v=20261124-mlh7-1');
+        ensureScript('ldd-grade7-book-tests-unit4', 'ldd-grade7-book-tests-unit4.js?v=20261124-mlh7-1');
+        ensureScript('ldd-grade7-book-tests-unit5', 'ldd-grade7-book-tests-unit5.js?v=20261124-mlh7-1');
+        ensureScript('ldd-grade7-book-tests-unit6', 'ldd-grade7-book-tests-unit6.js?v=20261124-mlh7-1');
+        ensureScript('ldd-grade7-book-tests-unit7', 'ldd-grade7-book-tests-unit7.js?v=20261124-mlh7-full1');
+        ensureScript('ldd-grade7-book-tests-unit8', 'ldd-grade7-book-tests-unit8.js?v=20261124-mlh7-full1');
+        ensureScript('ldd-grade7-book-tests-unit9', 'ldd-grade7-book-tests-unit9.js?v=20261124-mlh7-full1');
+        ensureScript('ldd-grade7-book-tests-unit10', 'ldd-grade7-book-tests-unit10.js?v=20261124-mlh7-full1');
+        ensureScript('ldd-grade7-book-tests-unit11', 'ldd-grade7-book-tests-unit11.js?v=20261124-mlh7-full1');
+        ensureScript('ldd-grade7-book-tests-unit12', 'ldd-grade7-book-tests-unit12.js?v=20261124-mlh7-full1');
+        ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
+        ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
+        }
+    };
+    const lazyAssetDone = {};
+    const lazyAssetPromise = {};
+    let lazyScriptCollector = null;
+    function loadLazyAssets(name) {
+        if (!lazyAssetGroups[name]) return Promise.resolve();
+        if (lazyAssetDone[name]) return lazyAssetPromise[name];
+        lazyAssetDone[name] = true;
+        const waits = [];
+        if (name !== 'app') waits.push(loadLazyAssets('app'));
+        const previous = lazyScriptCollector;
+        lazyScriptCollector = waits;
+        try { lazyAssetGroups[name](); } catch (error) { console.error('[LDD UI] lazy ' + name, error); }
+        lazyScriptCollector = previous;
+        lazyAssetPromise[name] = Promise.all(waits).then(function () {});
+        return lazyAssetPromise[name];
+    }
+    window.LDDLazy = { load: loadLazyAssets };
+
     onReady(function () {
         document.body.classList.add('ldd-ui-v2');
         initPremiumMotion();
@@ -124,6 +195,7 @@
         };
 
         safeInit(ensureUpgradeAssets);
+        safeInit(installLazyAssetLoading);
         safeInit(installTeacherCompactMode);
         safeInit(installParentNavigationState);
         safeInit(installRoadmapTabAutoScroll);
@@ -153,59 +225,51 @@
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1');
-        ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
-        ensureStylesheet('ldd-vocab-shooter-style', 'ldd-vocab-shooter.css?v=20261115-solo1-dk1-end1-fit1&panel-width=20261220-v2');
-        ensureStylesheet('ldd-game-grammar-style', 'ldd-game-grammar.css?v=20261114-grammar1-dk1');
-        ensureStylesheet('ldd-game-fit-style', 'ldd-game-fit.css?v=20261220-bgskin-cloud-shooter3-layer3&loto-shell=20261220-v1&game-back=20261220-v5&prep-parent-hide=20261220-v1&all-game-headers=20261220-v2&loto-parent-radius=20261222-v1&loto-header-border=20261222-v1');
-        ensureStylesheet('ldd-word-cloud-style', 'ldd-word-cloud.css?v=20261219-exit-row-retry&panel-width=20261220-v2');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1');
         ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
         ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261220-dialogue-no-focus1');
         ensureStylesheet('ldd-text-actions-style', 'ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1');
         ensureStylesheet('ldd-ctest-student-groups-style', 'ldd-ctest-student-groups.css?v=20261116-grouped1');
-        ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
 
         ensureStylesheet('ldd-colorful-cards-style', 'ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2');
 
         // Load first. Dynamic scripts are async by default, so ensureScript sets async=false
         // to preserve insertion order and let all helper modules benefit from the guard.
         ensureScript('ldd-egress-guard-script', 'ldd-egress-guard.js?v=20261213-daytick-events1');
-        ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2');
-        ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4');
-        ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1');
-        ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1');
-        ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1');
-        ensureScript('ldd-mascot-oci-script', 'ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8');
-        ensureScript('ldd-student-grade-script', 'ldd-student-grade.js?v=20261110-university-track1');
-        ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11');
-        ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1');
-        ensureScript('ldd-game-grammar-script', 'ldd-game-grammar.js?v=20261115-cloud1');
-        ensureScript('ldd-word-cloud-bank-script', 'ldd-word-cloud-bank.js?v=20261115-five-choices1');
-        ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2');
-        ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4');
-        ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
-        ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1');
-        ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
-        ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3');
-        ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
-        ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261220-whisper-boundary-guard1');
-        ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261222-server-queued-ai2');
-        ensureScript('ldd-text-actions-script', 'ldd-text-actions.js?v=20261212-fullscreen-film-selection1');
-        ensureScript('ldd-test-annotations-script', 'ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1');
-        ensureScript('ldd-grade7-book-tests-data', 'ldd-grade7-book-tests-data.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit2', 'ldd-grade7-book-tests-unit2.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit3', 'ldd-grade7-book-tests-unit3.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit4', 'ldd-grade7-book-tests-unit4.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit5', 'ldd-grade7-book-tests-unit5.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit6', 'ldd-grade7-book-tests-unit6.js?v=20261124-mlh7-1');
-        ensureScript('ldd-grade7-book-tests-unit7', 'ldd-grade7-book-tests-unit7.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit8', 'ldd-grade7-book-tests-unit8.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit9', 'ldd-grade7-book-tests-unit9.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit10', 'ldd-grade7-book-tests-unit10.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit11', 'ldd-grade7-book-tests-unit11.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-unit12', 'ldd-grade7-book-tests-unit12.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
-        ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
+    }
+
+
+    function installLazyAssetLoading() {
+        const authKey = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
+        let hasSession = false;
+        try { hasSession = !!window.localStorage.getItem(authKey); } catch (error) { hasSession = true; }
+        const inside = document.getElementById('inside');
+        const appVisible = function () {
+            // scriptphonetics.js sets an explicit inline display:block on login.
+            return !!inside && inside.style.display === 'block';
+        };
+        if (hasSession || !inside || appVisible()) loadLazyAssets('app');
+        else {
+            const appObserver = new MutationObserver(function () {
+                if (appVisible()) { appObserver.disconnect(); loadLazyAssets('app'); }
+            });
+            appObserver.observe(inside, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
+        [['giai-tri', 'tab-giai-tri'], ['kiem-tra', 'tab-kiem-tra']].forEach(function (pair) {
+            const name = pair[0];
+            const panel = document.getElementById(pair[1]);
+            if (!panel) return;
+            const check = function () { if (panel.classList.contains('active')) loadLazyAssets(name); };
+            new MutationObserver(check).observe(panel, { attributes: true, attributeFilter: ['class'] });
+            const warm = function (event) {
+                const trigger = event.target && event.target.closest && event.target.closest('[data-main-target="' + pair[1] + '"]');
+                if (trigger) loadLazyAssets(name);
+            };
+            document.addEventListener('pointerover', warm, { passive: true });
+            document.addEventListener('pointerdown', warm, { passive: true, capture: true });
+            document.addEventListener('focusin', warm, { passive: true });
+            check();
+        });
     }
 
     function ensureStylesheet(id, href) {
@@ -218,12 +282,19 @@
     }
 
     function ensureScript(id, src) {
-        if (document.getElementById(id)) return;
+        const existing = document.getElementById(id);
+        if (existing) return existing._lddLoaded || Promise.resolve();
         const script = document.createElement('script');
         script.id = id;
         script.async = false;
         script.src = withBuildRevision(src);
+        script._lddLoaded = new Promise(function (resolve) {
+            script.addEventListener('load', resolve, { once: true });
+            script.addEventListener('error', resolve, { once: true });
+        });
+        if (lazyScriptCollector) lazyScriptCollector.push(script._lddLoaded);
         document.body.appendChild(script);
+        return script._lddLoaded;
     }
 
     // Scroll only the horizontal tab rail. scrollIntoView can inadvertently

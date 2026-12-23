@@ -24,7 +24,7 @@
     function ensureTodayAssets() {
         ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-study-week-restore1');
         ensureStyle('ldd-home-discovery-single-card-style', 'ldd-home-discovery-single-card.css?v=20261214-discovery-fixed-frame1');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261220-study-week-restore1');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261220-study-week-restore1&lazy=20261223-v1');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1');
     }
 

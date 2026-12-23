@@ -23,7 +23,7 @@ test('dynamic assets share the build token instead of relying on per-file query 
   assert.match(boot,/function withBuildRevision\(url\)/);
   assert.match(boot,/link\.href = withBuildRevision\(href\)/);
   assert.match(boot,/script\.src = withBuildRevision\(src\)/);
-  assert.match(page,/ldd-build=20261222-security-hardening1/);
+  assert.match(page,/ldd-build=20261223-lazy-tabs1/);
 });
 
 test('retired duplicate Grade 7 fallback no longer exposes answer-key data',()=>{

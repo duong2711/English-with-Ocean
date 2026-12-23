@@ -851,7 +851,8 @@
         if (mainTab) mainTab.click();
         else if (window.LDDNavigation?.goToTab) window.LDDNavigation.goToTab('tab-giai-tri');
 
-        requestAnimationFrame(function () {
+        const lazyReady = window.LDDLazy && window.LDDLazy.load ? window.LDDLazy.load('giai-tri') : Promise.resolve();
+        lazyReady.then(function () { requestAnimationFrame(function () {
             let entryId = '';
             if (item.kind === 'video') entryId = 'ldd-ent-movies-entry';
             else if (item.kind === 'comic') entryId = 'ldd-ent-comics-entry';
@@ -869,7 +870,7 @@
                 }
                 if (target && typeof target.click === 'function') target.click();
             });
-        });
+        }); });
     }
 
     function makeHomeDiscoveryCard(kind, label, item) {

@@ -5532,9 +5532,12 @@
     if (nav) nav.click();
     else if (window.LDDNavigation?.goToTab) window.LDDNavigation.goToTab('tab-giai-tri');
 
-    requestAnimationFrame(function () {
+    const lazyReady = window.LDDLazy?.load ? window.LDDLazy.load('giai-tri') : Promise.resolve();
+    lazyReady.then(function () {
       requestAnimationFrame(function () {
-        document.getElementById('ldd-ent-movies-entry')?.click();
+        requestAnimationFrame(function () {
+          document.getElementById('ldd-ent-movies-entry')?.click();
+        });
       });
     });
     return true;
