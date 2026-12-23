@@ -1408,6 +1408,162 @@ document.addEventListener('DOMContentLoaded', () => {
      * @description Cập nhật giao diện người dùng dựa trên trạng thái đăng nhập.
      * @param {object | null} user - Đối tượng người dùng Supabase
      */
+    // Flagship login handoff: keep the app behind the splash until its base shell,
+    // parent-tab styles and the account's Web Skin have all settled.
+    let loginIntroRun = 0;
+    let loginIntroUserId = null;
+
+    function ensureLoginIntro() {
+        let overlay = document.getElementById('ldd-login-intro');
+        if (overlay) return overlay;
+
+        overlay = document.createElement('div');
+        overlay.id = 'ldd-login-intro';
+        overlay.className = 'ldd-boot-sequence';
+        overlay.setAttribute('role', 'status');
+        overlay.setAttribute('aria-live', 'polite');
+        overlay.setAttribute('aria-label', 'Đang chuẩn bị không gian học tập');
+        overlay.innerHTML = [
+            '<div class="ldd-boot-orbit" aria-hidden="true"></div>',
+            '<div class="ldd-boot-center">',
+            '  <div class="ldd-boot-mark">',
+            '    <span class="ldd-boot-logo-fallback" aria-hidden="true">LDD</span>',
+            '    <img src="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png" alt="LDD English" width="156" height="156" fetchpriority="high" decoding="async">',
+            '  </div>',
+            '  <div class="ldd-boot-title">LDD English</div>',
+            '  <div class="ldd-boot-subtitle" data-login-intro-status>Đang khởi động không gian học tập...</div>',
+            '  <div class="ldd-boot-progress" role="progressbar" aria-label="Chuẩn bị giao diện">',
+            '    <span></span>',
+            '  </div>',
+            '  <div class="ldd-boot-greeting" data-login-intro-greeting></div>',
+            '</div>'
+        ].join('');
+        const image = overlay.querySelector('.ldd-boot-mark img');
+        if (image) {
+            image.addEventListener('load', function () {
+                const mark = overlay.querySelector('.ldd-boot-mark');
+                if (mark) mark.classList.add('is-logo-ready');
+            }, { once: true });
+            image.addEventListener('error', function () {
+                const mark = overlay.querySelector('.ldd-boot-mark');
+                if (mark) mark.classList.add('is-logo-error');
+            }, { once: true });
+        }
+        document.body.appendChild(overlay);
+        return overlay;
+    }
+
+    function setLoginIntroStatus(overlay, message) {
+        if (!overlay) return;
+        const status = overlay.querySelector('[data-login-intro-status]');
+        if (status) status.textContent = message;
+        overlay.setAttribute('aria-label', message);
+    }
+
+    function beginLoginIntro(user) {
+        if (!user || !user.id || !document.body) return;
+        const existing = document.getElementById('ldd-login-intro');
+        if (loginIntroUserId === user.id && existing && existing.classList.contains('is-running')) return;
+
+        ++loginIntroRun;
+        loginIntroUserId = user.id;
+        const overlay = ensureLoginIntro();
+        overlay.classList.remove('is-finishing', 'is-greeting');
+        overlay.classList.add('is-running', 'is-loading');
+        setLoginIntroStatus(overlay, 'Đang khởi động không gian học tập...');
+        const greeting = overlay.querySelector('[data-login-intro-greeting]');
+        if (greeting) greeting.textContent = '';
+        document.body.classList.add('ldd-booting');
+    }
+
+    function cancelLoginIntro() {
+        ++loginIntroRun;
+        loginIntroUserId = null;
+        const overlay = document.getElementById('ldd-login-intro');
+        if (overlay) overlay.remove();
+        if (document.body) document.body.classList.remove('ldd-booting');
+        if (insideWrapper) insideWrapper.classList.remove('ldd-app-wake');
+        const header = document.getElementById('site-header');
+        if (header) header.classList.remove('ldd-app-wake');
+    }
+
+    async function completeLoginIntro(user) {
+        if (!user || !user.id || loginIntroUserId !== user.id) return;
+        const run = loginIntroRun;
+        const overlay = document.getElementById('ldd-login-intro');
+        if (!overlay) return;
+        const startedAt = Date.now();
+
+        try {
+            setLoginIntroStatus(overlay, 'Đang nạp nền tảng và các khu vực học tập...');
+            const loaderDeadline = Date.now() + 10000;
+            while ((!window.LDDLazy || typeof window.LDDLazy.prepareForEntry !== 'function') &&
+                   Date.now() < loaderDeadline) {
+                await new Promise(resolve => setTimeout(resolve, 60));
+                if (run !== loginIntroRun) return;
+            }
+
+            if (window.LDDLazy && typeof window.LDDLazy.prepareForEntry === 'function') {
+                await window.LDDLazy.prepareForEntry({
+                    userId: user.id,
+                    isTeacher: isTeacher,
+                    onStage: function (message) {
+                        if (run === loginIntroRun) setLoginIntroStatus(overlay, message);
+                    }
+                });
+            } else if (window.LDDLazy && typeof window.LDDLazy.load === 'function') {
+                await window.LDDLazy.load('app');
+            }
+
+            if (run !== loginIntroRun || loginIntroUserId !== user.id ||
+                !currentAuthUser || currentAuthUser.id !== user.id) return;
+
+            // Give the logo phase enough time to read as an intentional transition,
+            // while longer downloads naturally extend the same loading screen.
+            const logoHold = Math.max(0, 1050 - (Date.now() - startedAt));
+            if (logoHold) await new Promise(resolve => setTimeout(resolve, logoHold));
+            if (run !== loginIntroRun) return;
+
+            setLoginIntroStatus(overlay, 'Giao diện đã sẵn sàng');
+            const greeting = overlay.querySelector('[data-login-intro-greeting]');
+            const displayName = String(
+                (user.user_metadata && user.user_metadata.display_name) || currentDisplayName || ''
+            ).trim();
+            if (greeting) {
+                greeting.textContent = displayName
+                    ? 'Chào mừng trở lại, ' + displayName + '!'
+                    : 'Chào mừng bạn trở lại LDD English!';
+            }
+            overlay.classList.remove('is-loading');
+            overlay.classList.add('is-greeting');
+            await new Promise(resolve => setTimeout(resolve, 1180));
+            if (run !== loginIntroRun) return;
+
+            overlay.classList.remove('is-greeting');
+            overlay.classList.add('is-finishing');
+            await new Promise(resolve => setTimeout(resolve, 540));
+            if (run !== loginIntroRun) return;
+
+            overlay.remove();
+            document.body.classList.remove('ldd-booting');
+            if (insideWrapper) insideWrapper.classList.add('ldd-app-wake');
+            const header = document.getElementById('site-header');
+            if (header) header.classList.add('ldd-app-wake');
+            window.setTimeout(function () {
+                if (run !== loginIntroRun) return;
+                if (insideWrapper) insideWrapper.classList.remove('ldd-app-wake');
+                if (header) header.classList.remove('ldd-app-wake');
+            }, 650);
+            loginIntroUserId = user.id;
+        } catch (error) {
+            console.warn('[LDD login intro] Resource preparation failed; opening with the available app shell.', error);
+            if (run !== loginIntroRun) return;
+            overlay.remove();
+            document.body.classList.remove('ldd-booting');
+            loginIntroUserId = user.id;
+        }
+    }
+
     function updateUIForUser(user) {
         // [THÊM MỚI] Lấy các phần tử Menu và Tab
         const mainMenu = document.querySelector('.main-menu');
@@ -1419,6 +1575,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentUserId = user.id;
             currentEmail = user.email;
             isTeacher = TEACHER_EMAILS.includes((user.email || '').toLowerCase());
+            beginLoginIntro(user);
             ensureDiligenceLeaderboardRealtime();
             // [MỚI] Giảng viên không tham gia bảng xếp hạng — dọn luôn điểm cũ (nếu trót có
             // từ trước) ngay khi đăng nhập, không cần đợi họ mở hồ sơ mới dọn.
@@ -1616,7 +1773,9 @@ document.addEventListener('DOMContentLoaded', () => {
             currentSymbol = ''; 
         }
         
-        updateCommentFormVisibility(user); 
+        updateCommentFormVisibility(user);
+        if (user) void completeLoginIntro(user);
+        else cancelLoginIntro();
     }
 
     // ================== XÁC THỰC THIẾT BỊ MỚI QUA HÀNG CHỜ GIÁO VIÊN ==================
