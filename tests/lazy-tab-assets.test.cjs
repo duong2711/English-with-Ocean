@@ -35,7 +35,7 @@ test('base app resources are deferred until a verified signed-in view is visible
 
 test('feature bundles are grouped by destination and loaded once on tab intent', () => {
   for (const name of ['app', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
-    assert.match(groups, new RegExp('["\\']' + name + '["\\']: function'));
+    assert.match(groups, new RegExp(`["']${name}["']: function`));
   }
   assert.match(groups, /grade1-data\.js/);
   assert.match(groups, /grade12-data\.js/);
