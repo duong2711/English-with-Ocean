@@ -51,8 +51,8 @@ test('Current browser Supabase Storage audio/avatar/IELTS paths are explicitly d
     "const LN_STAGE_AUDIO_BUCKET"
   ]) assert.ok(client.includes(marker), 'Missing reviewed legacy bucket marker: ' + marker);
   assert.match(client, /\/functions\/v1\/get-secure-media/);
-  assert.match(client, /sb\.storage\.from\(AUDIO_BUCKET_NAME\)\.upload/);
-  assert.match(client, /sb\.storage\.from\(AVATAR_BUCKET_NAME\)/);
+  assert.match(client, /sb\\.storage\\s*\\.from\\(AUDIO_BUCKET_NAME\\)\\s*\\.upload/);
+  assert.match(client, /sb\\.storage\\s*\\.from\\(AVATAR_BUCKET_NAME\\)/);
   assert.match(policy, /scriptphonetics\.js/);
   assert.match(policy, /get-secure-media/);
   assert.match(policy, /audio_comments/);
