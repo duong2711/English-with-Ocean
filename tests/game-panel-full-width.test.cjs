@@ -45,7 +45,6 @@ test('all changed game stylesheets are cache-busted through each loader path', (
   assert.match(loader, /ldd-word-cloud\.css\?v=[^"'\s]*panel-width=20261220-v2/);
   assert.match(raceLoader, /ldd-vocab-race-v8\.css\?v=20261220-game-width-v2/);
   assert.doesNotMatch(sharedCss, /ldd-vocab-race-v[5-9]\.css/);
-  assert.match(raceLoader, /ldd-vocab-race-v8\.css\?v=20261220-game-width-v2/);
   assert.match(loader, /ldd-web-skins\.css\?v=[^"'\s]*loto-frame=20261220-v2/);
   assert.match(index, /ldd-ui-upgrade\.js\?v=[^"'\s]*game-panel-width=20261220-v2/);
 });
