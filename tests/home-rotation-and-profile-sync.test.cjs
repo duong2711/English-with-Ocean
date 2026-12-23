@@ -65,7 +65,7 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
   assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
   assert.match(mascot, /details\.style\.setProperty\('display','flow-root','important'\)/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\\.js\\?v=20261213-mascot-compact-bottom8/);
+  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
   assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
   const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
   assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
