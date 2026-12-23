@@ -38,7 +38,8 @@ const patterns = [
   /\bpostgres_logs\b/
 ];
 
-const isLogsRead = !usageMeterOnly && patterns.some((p) => p.test(haystack));
+const notebookMayContainLogCell = toolName.includes("run_notebook");
+const isLogsRead = !usageMeterOnly && (notebookMayContainLogCell || patterns.some((p) => p.test(haystack)));
 if (!isLogsRead) process.exit(0);
 
 function decide(decision, reason) {
