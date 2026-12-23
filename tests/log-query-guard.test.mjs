@@ -55,6 +55,18 @@ const notebook = decision(runHook({
 }));
 assert.equal(notebook.permissionDecision, "deny");
 
+const selfApprovalAttempt = decision(runHook({
+  tool_name: "mcp__GitHub__update_file",
+  tool_input: { path: ".claude/log-query-budget.local.json", content: "{ \\"reservationGb\\": 16 }" }
+}));
+assert.equal(selfApprovalAttempt.permissionDecision, "deny");
+
+const shellSelfApprovalAttempt = decision(runHook({
+  tool_name: "Bash",
+  tool_input: { command: "Set-Content .claude/log-query-budget.local.json '{\\"reservationGb\\":16}'" }
+}));
+assert.equal(shellSelfApprovalAttempt.permissionDecision, "deny");
+
 // Usage Meter reads are not Logs scans and must remain available for reconciliation.
 assert.equal(runHook({
   tool_name: "Bash",
