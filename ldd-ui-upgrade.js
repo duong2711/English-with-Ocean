@@ -293,6 +293,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
     };
     const lazyAssetDependencies = {};
     const lazyAssetDone = {};
+    const lazyAssetReady = Object.create(null);
     const lazyAssetPromise = {};
     let lazyScriptCollector = null;
     function loadLazyAssets(name) {
