@@ -347,7 +347,7 @@
             return !!inside && inside.style.display === 'block';
         };
 
-        // A stale localStorage token is not proof of an authenticated screen.
+        // A saved session token is not proof of an authenticated screen.
         // Wait until scriptphonetics.js actually reveals #inside after auth succeeds.
         if (appVisible()) {
             loadLazyAssets('app');
