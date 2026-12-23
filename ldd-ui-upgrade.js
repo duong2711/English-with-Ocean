@@ -316,11 +316,20 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                 lazyScriptCollector = previous;
                 keepLiveSkyStyleLast();
             }
-            return Promise.all(waits).then(function () {});
+            return Promise.all(waits).then(function (results) {
+                lazyAssetReady[name] = dependencies.every(function (dependency) {
+                    return lazyAssetReady[dependency] === true;
+                }) && results.every(function (result) {
+                    return result !== false;
+                });
+            });
         });
         return lazyAssetPromise[name];
     }
-    window.LDDLazy = { load: loadLazyAssets };
+    window.LDDLazy = Object.freeze({
+        load: loadLazyAssets,
+        isReady: function (name) { return lazyAssetReady[name] === true; }
+    });
 
     onReady(function () {
         document.body.classList.add('ldd-ui-v2');
@@ -447,8 +456,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         link.rel = 'stylesheet';
         link.href = withBuildRevision(href);
         link._lddLoaded = new Promise(function (resolve) {
-            link.addEventListener('load', resolve, { once: true });
-            link.addEventListener('error', resolve, { once: true });
+            link.addEventListener('load', function () { resolve(true); }, { once: true });
+            link.addEventListener('error', function () { resolve(false); }, { once: true });
         });
         // Feature styles are injected after the static page/login styles so their cascade
         // order matches the old bottom-of-page stylesheet order.
@@ -476,8 +485,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         script.async = false;
         script.src = withBuildRevision(src);
         script._lddLoaded = new Promise(function (resolve) {
-            script.addEventListener('load', resolve, { once: true });
-            script.addEventListener('error', resolve, { once: true });
+            script.addEventListener('load', function () { resolve(true); }, { once: true });
+            script.addEventListener('error', function () { resolve(false); }, { once: true });
         });
         if (lazyScriptCollector) lazyScriptCollector.push(script._lddLoaded);
         document.body.appendChild(script);
@@ -497,8 +506,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         script.type = 'module';
         script.src = withBuildRevision(src);
         script._lddLoaded = new Promise(function (resolve) {
-            script.addEventListener('load', resolve, { once: true });
-            script.addEventListener('error', resolve, { once: true });
+            script.addEventListener('load', function () { resolve(true); }, { once: true });
+            script.addEventListener('error', function () { resolve(false); }, { once: true });
         });
         if (lazyScriptCollector) lazyScriptCollector.push(script._lddLoaded);
         document.body.appendChild(script);
