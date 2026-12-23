@@ -1,0 +1,3 @@
+# Local owner-only Supabase Logs Query budget state
+/.claude/log-query-budget.local.json
+/.claude/log-query-budget.local.json.tmp
