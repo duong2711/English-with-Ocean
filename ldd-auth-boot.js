@@ -7,6 +7,8 @@
     if (window.LDDAuthBoot) return;
 
     const INTRO_DELAY_MS = 240;
+    const INTRO_LOGO_PHASE_MS = 2100;
+    const INTRO_GREETING_PHASE_MS = 1350;
     const RESOURCE_TIMEOUT_MS = 24000;
     const THEME_TIMEOUT_MS = 16000;
     const EXIT_MS = 320;
@@ -66,8 +68,8 @@
         return id === runId;
     }
 
-    function showIntro(user, id) {
-        if (!isCurrent(id)) return;
+    async function playIntro(user, id) {
+        if (!isCurrent(id)) return false;
 
         const overlay = get('ldd-auth-boot');
         const greeting = get('ldd-boot-greeting');
@@ -82,8 +84,17 @@
             overlay.classList.remove('is-greeting', 'is-finishing', 'is-running');
             overlay.setAttribute('aria-hidden', 'false');
             void overlay.offsetWidth;
-            overlay.classList.add('is-running', 'is-greeting');
+            // Start with the complete logo/title/progress phase. Do not switch to
+            // the greeting phase until the opening animation has fully played.
+            overlay.classList.add('is-running');
         }
+
+        await wait(INTRO_LOGO_PHASE_MS);
+        if (!isCurrent(id)) return false;
+
+        if (overlay) overlay.classList.add('is-greeting');
+        await wait(INTRO_GREETING_PHASE_MS);
+        return isCurrent(id);
     }
 
     async function waitForTheme() {
@@ -204,8 +215,11 @@
             return;
         }
 
-        showIntro(user, currentRun);
-        await preparation;
+        // Once the intro starts, play both phases to completion even if all
+        // resources become ready halfway through. If preparation is slower,
+        // keep the completed greeting visible until it is ready.
+        const intro = playIntro(user, currentRun);
+        await Promise.all([preparation, intro]);
         if (!isCurrent(currentRun)) return;
         revealApp(user, currentRun);
     }
