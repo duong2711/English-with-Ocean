@@ -23,6 +23,30 @@
     'name_frame', 'nameplate', 'companion'
   ]);
 
+  let resolveInitialThemeReady = null;
+  let initialThemeReadySettled = false;
+  let initialThemeReadyUserId = null;
+  let initialThemeReadyPromise = null;
+
+  function beginInitialThemeReady(userId) {
+    initialThemeReadyUserId = userId || null;
+    initialThemeReadySettled = false;
+    initialThemeReadyPromise = new Promise(function (resolve) {
+      resolveInitialThemeReady = resolve;
+    });
+  }
+
+  beginInitialThemeReady(null);
+
+  function signalInitialThemeReady(success, userId) {
+    if (initialThemeReadySettled) return;
+    if (initialThemeReadyUserId && userId && initialThemeReadyUserId !== userId) return;
+    initialThemeReadySettled = true;
+    const detail = { success: success === true, userId: userId || null };
+    document.dispatchEvent(new CustomEvent('ldd:theme-ready', { detail: detail }));
+    if (resolveInitialThemeReady) resolveInitialThemeReady(detail);
+  }
+
   const state = {
     catalog: [],
     owned: new Set(),
@@ -817,6 +841,7 @@
       renderMessage('Vui lòng đăng nhập để xem số dư và sử dụng cửa hàng.');
       return;
     }
+    beginInitialThemeReady(session.user && session.user.id || null);
     state.loading = true;
     const requestId = ++state.request;
     showLoading();
@@ -842,7 +867,16 @@
     } catch (error) {
       renderError(error && error.message ? error.message : 'Không tải được cửa hàng.');
     } finally {
-      if (requestId === state.request) state.loading = false;
+      if (requestId === state.request) {
+        state.loading = false;
+        // The login intro waits for this signal before revealing the app.
+        // Even on a temporary shop/API error, resolve with success:false so
+        // the learner can enter using the default theme instead of being stuck.
+        signalInitialThemeReady(
+          !!(session.user && session.user.id && state.loadedUser === session.user.id),
+          session.user && session.user.id
+        );
+      }
     }
   }
 
@@ -3087,6 +3121,7 @@
       refresh: refresh,
       exitPreview: exitPreview,
       getBalance: function () { return state.balance; },
+      whenThemeReady: function () { return initialThemeReadyPromise; },
       getLeaderboardCosmetics: getLeaderboardCosmetics,
       applyLeaderboardLooks: applyLeaderboardLooks
     });

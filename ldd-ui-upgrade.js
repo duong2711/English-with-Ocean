@@ -176,6 +176,16 @@
             ensureAppBaseAssets();
             keepLiveSkyStyleLast();
         },
+        // Lightweight shells for the seven top-level learning areas. Data sets,
+        // exam packs and game engines remain lazy until the learner opens that area.
+        "parent-shells": function () {
+            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1');
+            ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
+            ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
+            ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
+            ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=2831c236eb");
+            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
+        },
         "tu-vung": function () {
             ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8177f050fb");
             ensureScript("ldd-lazy-grade2-data-js-script", "grade2-data.js?v=20261027-primary-vocab1&ldd-h=ddb439d279");
@@ -194,6 +204,7 @@
         },
         "giai-tri": function () {
             ensureScript("ldd-game-exit-script", "ldd-game-exit.js?v=20261219-solo-abandon1&ldd-h=fcfa6f1045");
+            ensureStylesheet('ldd-game-cross-platform-style', 'ldd-game-cross-platform.css?v=20261025');
             ensureScript("ldd-game-lifecycle-script", "ldd-game-lifecycle.js?v=20261201-auth-defer3-dk1-exit1&ldd-h=250f8f3704");
             ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
             ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
@@ -240,10 +251,12 @@
             ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
         },
         "luyen-nghe": function () {
+            ensureScript("ldd-local-pronunciation-script", "ldd-local-pronunciation.js?v=20260917-1");
             ensureScript("ldd-lazy-ldd-listening-curriculum-js-script", "ldd-listening-curriculum.js?v=20261001-thcs-unit1&ldd-h=e614bef752");
             ensureScript("ldd-lazy-ldd-thcs-listening-bank-js-script", "ldd-thcs-listening-bank.js?v=20261109-all-thcs-tf-short-long&ldd-h=e78cda76c7");
         },
         "luyen-doc": function () {
+            ensureScript("ldd-news-translation-score-script", "ldd-news-translation-score.js?v=20261125-plus5");
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
             ensureScript("ldd-lazy-ldd-news-content-js-script", "ldd-news-content.js?v=20261122-news-content-clean3&ldd-h=c368d9de12");
         },
@@ -350,21 +363,6 @@
         const appVisible = function () {
             return !!inside && inside.style.display === 'block';
         };
-
-        // A saved session token is not proof of an authenticated screen.
-        // Wait until scriptphonetics.js actually reveals #inside after auth succeeds.
-        if (appVisible()) {
-            loadLazyAssets('app');
-        } else if (inside) {
-            const appObserver = new MutationObserver(function () {
-                if (appVisible()) {
-                    appObserver.disconnect();
-                    loadLazyAssets('app');
-                }
-            });
-            appObserver.observe(inside, { attributes: true, attributeFilter: ['style', 'class'] });
-        }
-
         const routes = [
             ['tu-vung', ['tab-tu-vung', 'tab-ngu-phap']],
             ['giai-tri', ['tab-giai-tri']],
@@ -374,6 +372,32 @@
             ['luyen-viet', ['tab-luyen-viet']],
             ['roadmap', ['tab-mat-goc', 'tab-di-lam', 'tab-ielts', 'tab-toeic', 'tab-thi-thpt', 'tab-thi-thcs']]
         ];
+        const loadRestoredActiveRoutes = function () {
+            if (!appVisible()) return;
+            routes.forEach(function (route) {
+                const group = route[0];
+                route[1].forEach(function (id) {
+                    const panel = document.getElementById(id);
+                    if (panel && panel.classList.contains('active')) loadLazyAssets(group);
+                });
+            });
+        };
+
+        // A saved session token is not proof of an authenticated screen.
+        // Wait until scriptphonetics.js actually reveals #inside after auth succeeds.
+        // Once the app foundation is ready, warm only the restored active tab; its
+        // data/scripts still load outside the intro and remain lazy to that tab.
+        if (appVisible()) {
+            loadLazyAssets('app').then(loadRestoredActiveRoutes);
+        } else if (inside) {
+            const appObserver = new MutationObserver(function () {
+                if (appVisible()) {
+                    appObserver.disconnect();
+                    loadLazyAssets('app').then(loadRestoredActiveRoutes);
+                }
+            });
+            appObserver.observe(inside, { attributes: true, attributeFilter: ['style', 'class'] });
+        }
 
         routes.forEach(function (route) {
             const name = route[0];
@@ -408,14 +432,25 @@
     }
 
     function ensureStylesheet(id, href) {
-        if (document.getElementById(id)) return;
+        const existing = document.getElementById(id);
+        if (existing) {
+            const loaded = existing._lddLoaded || Promise.resolve();
+            if (lazyScriptCollector) lazyScriptCollector.push(loaded);
+            return loaded;
+        }
         const link = document.createElement('link');
         link.id = id;
         link.rel = 'stylesheet';
         link.href = withBuildRevision(href);
+        link._lddLoaded = new Promise(function (resolve) {
+            link.addEventListener('load', resolve, { once: true });
+            link.addEventListener('error', resolve, { once: true });
+        });
         // Feature styles are injected after the static page/login styles so their cascade
         // order matches the old bottom-of-page stylesheet order.
+        if (lazyScriptCollector) lazyScriptCollector.push(link._lddLoaded);
         document.body.appendChild(link);
+        return link._lddLoaded;
     }
 
     function keepLiveSkyStyleLast() {
@@ -427,7 +462,11 @@
 
     function ensureScript(id, src) {
         const existing = document.getElementById(id);
-        if (existing) return existing._lddLoaded || Promise.resolve();
+        if (existing) {
+            const loaded = existing._lddLoaded || Promise.resolve();
+            if (lazyScriptCollector) lazyScriptCollector.push(loaded);
+            return loaded;
+        }
         const script = document.createElement('script');
         script.id = id;
         script.async = false;
@@ -443,7 +482,11 @@
 
     function ensureModuleScript(id, src) {
         const existing = document.getElementById(id);
-        if (existing) return existing._lddLoaded || Promise.resolve();
+        if (existing) {
+            const loaded = existing._lddLoaded || Promise.resolve();
+            if (lazyScriptCollector) lazyScriptCollector.push(loaded);
+            return loaded;
+        }
 
         const script = document.createElement('script');
         script.id = id;
