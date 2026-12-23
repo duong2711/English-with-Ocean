@@ -199,7 +199,7 @@ async function main() {
               if (!window.LDDLazy || typeof window.LDDLazy.load !== 'function') {
                 throw new Error('Lazy asset loader is not available.');
               }
-              await window.LDDLazy.load('app');
+              window.LDDLazy.load('app');
             });
             await page.locator('#ldd-quick-lookup-trigger').waitFor({ state: 'visible', timeout: 15000 });
             await page.locator('#ldd-quick-lookup-trigger').click({ force: true });
