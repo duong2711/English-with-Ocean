@@ -13844,9 +13844,11 @@ function toggleCompletion(symbolElement) {
     // ===================================================================
     // ===== BẮT ĐẦU: "CHO BÉ" — 50 CHỦ ĐỀ (flashcard / nối từ / câu chuyện) =====
     // ===================================================================
-    (() => {
+    let lddKidVocabularyTopicsInitialized = false;
+    function initializeKidVocabularyTopics() {
+        if (lddKidVocabularyTopicsInitialized) return true;
         const kidFolderCard   = document.getElementById('kid-folder-card');
-        if (!kidFolderCard || typeof KID_TOPICS === 'undefined') return;
+        if (!kidFolderCard || typeof KID_TOPICS === 'undefined') return false;
 
         const vocabFolderGrid = document.getElementById('vocab-folder-grid');
         const kidPanel        = document.getElementById('kid-panel');
@@ -16339,15 +16341,21 @@ function toggleCompletion(symbolElement) {
             REDO_BONUS_POINTS: KID_TOPIC_REDO_BONUS_POINTS // [MỚI] renderProfileAchievements() ở phạm vi global không đọc được hằng số khai báo trong IIFE này, nên phải xuất ra qua đây
         };
 
-    })();
+        lddKidVocabularyTopicsInitialized = true;
+        return true;
+    }
+    window.LDDInitializeKidVocabularyTopics = initializeKidVocabularyTopics;
+    initializeKidVocabularyTopics();
     // ===== KẾT THÚC: "CHO BÉ" — 50 CHỦ ĐỀ =====
 
     // ===================================================================
     // ===== BẮT ĐẦU: "THCS/THPT" — LỚP 6 (flashcard / dịch câu / câu chuyện / trò chơi) =====
     // ===================================================================
-    (() => {
+    let lddThcsVocabularyInitialized = false;
+    function initializeThcsVocabulary() {
+        if (lddThcsVocabularyInitialized) return true;
         const thcsFolderCard = document.getElementById('thcs-folder-card');
-        if (!thcsFolderCard) return;
+        if (!thcsFolderCard) return false;
 
         // Ánh xạ khối lớp -> bộ dữ liệu unit tương ứng (mỗi khối lớp có 1 file <lớp>-data.js riêng,
         // khai báo biến toàn cục GRADE<N>_UNITS). Dùng typeof vì các file dữ liệu khai báo bằng "const"
@@ -16369,7 +16377,7 @@ function toggleCompletion(symbolElement) {
                 default: return null;
             }
         }
-        if (!thcsGetGradeUnits(6)) return;
+        if (!thcsGetGradeUnits(6)) return false;
 
         const vocabFolderGrid   = document.getElementById('vocab-folder-grid');
         const thcsPanel         = document.getElementById('thcs-panel');
@@ -19182,7 +19190,24 @@ function toggleCompletion(symbolElement) {
             REDO_BONUS_POINTS: THCS_UNIT_REDO_BONUS_POINTS // [MỚI] để renderProfileAchievements() tính điểm thưởng đồng bộ với thông báo ở trên
         };
 
-    })();
+        lddThcsVocabularyInitialized = true;
+        window.LDDRefreshThcsGradeGrid = function () {
+            if (thcsGradeGrid && typeof GRADE6_UNITS !== 'undefined') renderGradeGrid();
+        };
+        return true;
+    }
+    window.LDDInitializeThcsVocabulary = initializeThcsVocabulary;
+    initializeThcsVocabulary();
+
+    // Called by the lazy-asset loader only after the required data files have loaded.
+    window.LDDInitializeVocabularyDataModules = function () {
+        const kidReady = typeof window.LDDInitializeKidVocabularyTopics === 'function'
+            ? window.LDDInitializeKidVocabularyTopics() : false;
+        const schoolReady = typeof window.LDDInitializeThcsVocabulary === 'function'
+            ? window.LDDInitializeThcsVocabulary() : false;
+        return { kid: kidReady, school: schoolReady };
+    };
+    window.LDDInitializeVocabularyDataModules();
     // ===== KẾT THÚC: "THCS/THPT" — LỚP 6 =====
 
     // ===================================================================
