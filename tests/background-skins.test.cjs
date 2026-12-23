@@ -72,7 +72,7 @@ test('All 15 beautiful-backgrounds components are mapped to unique shop item IDs
       'Missing catalogue seed: ' + itemId);
   }
   assert.equal(effects.length, 15);
-  assert.match(index, /beautiful-backgrounds@2\.5\.0/);
+  assert.match(loader, /beautiful-backgrounds@2\.5\.0/);
 });
 
 test('New effects are inserted at 150 points and old IDs remain untouched', () => {
