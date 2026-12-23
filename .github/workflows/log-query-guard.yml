@@ -1,4 +1,5 @@
 name: Supabase Log Query Guard
+# Verifies the fail-closed Logs guard for repository AI agents.
 
 on:
   push:
