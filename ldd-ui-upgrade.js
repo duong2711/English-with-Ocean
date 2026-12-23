@@ -409,7 +409,9 @@
         link.id = id;
         link.rel = 'stylesheet';
         link.href = withBuildRevision(href);
-        document.head.appendChild(link);
+        // Feature styles are injected after the static page/login styles so their cascade
+        // order matches the old bottom-of-page stylesheet order.
+        document.body.appendChild(link);
     }
 
     function keepLiveSkyStyleLast() {
