@@ -39,6 +39,28 @@ test('base app resources are deferred until a verified signed-in view is visible
   assert.match(loader, /keepLiveSkyStyleLast\(\)/);
 });
 
+test('vocabulary topic and school modules initialize after their lazy datasets arrive', () => {
+  const auth = read('scriptphonetics.js');
+
+  assert.match(auth, /function initializeKidVocabularyTopics\(\)/);
+  assert.match(auth, /window\.LDDInitializeKidVocabularyTopics = initializeKidVocabularyTopics/);
+  assert.match(auth, /function initializeThcsVocabulary\(\)/);
+  assert.match(auth, /window\.LDDInitializeThcsVocabulary = initializeThcsVocabulary/);
+  assert.match(auth, /window\.LDDInitializeVocabularyDataModules = function/);
+  assert.match(auth, /window\.LDDRefreshThcsGradeGrid = function/);
+
+  assert.match(loader, /if \(name === 'app' \|\| name === 'tu-vung'\)/);
+  assert.match(loader, /window\.LDDInitializeVocabularyDataModules\(\)/);
+  assert.match(loader, /window\.LDDRefreshThcsGradeGrid\(\)/);
+
+  const vocabularyGroup = groups.slice(groups.indexOf('"tu-vung": function'), groups.indexOf('"giai-tri": function'));
+  for (const grade of [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]) {
+    assert.ok(vocabularyGroup.includes(`grade${grade}-data.js`), 'Missing lazy vocabulary data for grade ' + grade);
+  }
+  assert.ok(groups.includes('topics-data.js'));
+  assert.ok(groups.includes('grade6-data.js'));
+});
+
 test('feature bundles are grouped by destination and loaded once on tab intent', () => {
   for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
     assert.match(groups, new RegExp(`["']${name}["']: function`));
