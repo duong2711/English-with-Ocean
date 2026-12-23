@@ -1,0 +1,41 @@
+name: Supabase Log Query Guard
+# Verifies the fail-closed Logs guard for repository AI agents.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - AGENTS.md
+      - CLAUDE.md
+      - LOG_QUERY_POLICY.md
+      - log-query-budget.json
+      - .claude/**
+      - scripts/log-query-guard.mjs
+      - tests/log-query-guard.test.mjs
+      - .github/workflows/log-query-guard.yml
+  pull_request:
+    paths:
+      - AGENTS.md
+      - CLAUDE.md
+      - LOG_QUERY_POLICY.md
+      - log-query-budget.json
+      - .claude/**
+      - scripts/log-query-guard.mjs
+      - tests/log-query-guard.test.mjs
+      - .github/workflows/log-query-guard.yml
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check guard syntax
+        run: node --check scripts/log-query-guard.mjs
+      - name: Verify deny-by-default and safe usage-meter handling
+        run: node tests/log-query-guard.test.mjs

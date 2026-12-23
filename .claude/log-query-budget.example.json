@@ -1,0 +1,10 @@
+{
+  "verifiedAt": "2027-01-07T08:00:00+07:00",
+  "billingCycleStart": "2027-01-07",
+  "billingCycleUsedGb": 0,
+  "fiveDayWindowStart": "2027-01-06T17:00:00.000Z",
+  "fiveDayUsedGb": 0,
+  "reservationGb": 1,
+  "reconciliationRequired": false,
+  "note": "Example only. Replace every usage value and period start with the actual current Usage page readings. Do not copy the example numbers without checking."
+}

@@ -1,0 +1,12 @@
+{
+  "timezone": "Asia/Ho_Chi_Minh",
+  "billingCycleDay": 7,
+  "billingCycleLimitGb": 100,
+  "fiveDayWindowDays": 5,
+  "fiveDayLimitGb": 16,
+  "fiveDayAnchor": "2026-12-23T00:00:00+07:00",
+  "initialOverLimitBillingCycleStart": "2026-12-07",
+  "initialOverLimitUsageGb": 144.73,
+  "defaultPolicy": "deny",
+  "note": "Initial monthly usage 144.73 GB already exceeds 100 GB. Current billing cycle is locked until 2027-01-07. The first five-day usage amount is unknown; unknown means deny."
+}
