@@ -111,13 +111,15 @@ test('login keeps speaking/news helpers and game-only styles out of the first sc
   }
 });
 
-test('login and boot screens share the eager LDD logo asset', () => {
+test('login keeps the intro logo but does not add a second logo above the sign-in title', () => {
   assert.match(indexHtml, /id="ldd-auth-boot"/);
-  assert.match(indexHtml, /class="ldd-login-brand"/);
-  assert.match(indexHtml, /ldd-auth-boot\.js/);
+  assert.doesNotMatch(indexHtml, /class="ldd-login-brand"/);
+  assert.match(indexHtml, /ldd-boot-mark/);
+  assert.match(indexHtml, /ldd-auth-boot\\.js/);
   assert.ok(indexHtml.indexOf('<script src="ldd-auth-boot.js') < indexHtml.indexOf('<script src="scriptphonetics.js'), 'The boot controller must exist before the first auth callback.');
   assert.match(indexHtml, /fetchpriority="high"/);
-  assert.match(indexHtml, /Gemini-Generated-Image-2ugr442ugr442ugr\.png/);
+  assert.match(indexHtml, /Gemini-Generated-Image-2ugr442ugr442ugr\\.png/);
+  assert.doesNotMatch(indexHtml, /accounts\\.google\\.com\\/gsi\\/client/);
 });
 
 test('teacher modules and compact-mode styles wait for the signed-in teacher session', () => {
