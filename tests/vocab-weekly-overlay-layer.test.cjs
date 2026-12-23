@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'ldd-vocab-weekly-overlay.css'), 'utf8');
 
 test('weekly vocabulary test overlay is a body-level global layer above fixed site chrome', () => {
@@ -21,7 +22,8 @@ test('weekly vocabulary test overlay is a body-level global layer above fixed si
 });
 
 test('weekly vocabulary overlay stylesheet loads after the rest of the site styles', () => {
+  const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
   const link = 'ldd-vocab-weekly-overlay.css?v=20261220-topmost-layer1';
-  assert.ok(html.includes(link));
-  assert.ok(html.lastIndexOf(link) > html.lastIndexOf('ldd-effects-control.css'));
+  assert.ok(appGroup.includes(link));
+  assert.ok(appGroup.lastIndexOf(link) < appGroup.lastIndexOf('ldd-live-sky.css'));
 });
