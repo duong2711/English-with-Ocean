@@ -5,7 +5,6 @@ const path = require('node:path');
 const read = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const indexHtml = read('index.html');
 const loader = read('ldd-ui-upgrade.js');
-const eager = loader.slice(loader.indexOf('function ensureAppBaseAssets()'), loader.indexOf('function installLazyAssetLoading()'));
 const groups = loader.slice(loader.indexOf('const lazyAssetGroups'), loader.indexOf('const lazyAssetDependencies'));
 const install = loader.slice(loader.indexOf('function installLazyAssetLoading()'), loader.indexOf('function ensureStylesheet('));
 
@@ -36,7 +35,7 @@ test('base app resources are deferred until a verified signed-in view is visible
 
 test('feature bundles are grouped by destination and loaded once on tab intent', () => {
   for (const name of ['app', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
-    assert.match(groups, new RegExp("'" + name + "': function"));
+    assert.match(groups, new RegExp('["\\']' + name + '["\\']: function'));
   }
   assert.match(groups, /grade1-data\.js/);
   assert.match(groups, /grade12-data\.js/);
