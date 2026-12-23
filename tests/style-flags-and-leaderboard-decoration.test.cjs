@@ -53,7 +53,7 @@ test('no stylesheet uses body:has(), which re-scans the whole DOM on every mutat
   const finalAlignment = gameFit.slice(gameFit.indexOf('FINAL GAME VIEWPORT ALIGNMENT'));
   assert.equal(finalAlignment.slice(0, finalAlignment.indexOf('/* Running games')).includes('[style*='), false);
 
-  assert.match(read('index.html'), /ldd-style-flags\.js/);
+  assert.match(read('ldd-ui-upgrade.js'), /ldd-style-flags\.js/);
 });
 
 test('profile leaderboard shows avatar decorations for all ten rows', () => {
