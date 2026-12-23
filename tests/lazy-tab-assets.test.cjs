@@ -129,6 +129,9 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot)'));
   assert.match(loader, /isReady: function \(name\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
+  assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
+  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-immediate-auth-intro2'));
+  assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
 });
 
 test('login keeps the intro logo but does not add a second logo above the sign-in title', () => {
