@@ -8,14 +8,13 @@ const loader = read('ldd-ui-upgrade.js');
 const groups = loader.slice(loader.indexOf('const lazyAssetGroups'), loader.indexOf('const lazyAssetDependencies'));
 const install = loader.slice(loader.indexOf('function installLazyAssetLoading()'), loader.indexOf('function ensureStylesheet('));
 
-test('login keeps only authentication, login UI, safety bootstrap and required core data', () => {
+test('login keeps only authentication, login UI and safety bootstrap', () => {
   for (const asset of [
     'scriptphonetics.js',
     'ldd-ui-upgrade.js',
     'ldd-egress-guard.js',
     'ldd-lucian-login.js',
     'ldd-lucian-login.css',
-    'ldd-login-skins.css',
     'ldd-login-skins.css'
   ]) assert.match(indexHtml, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 
