@@ -2242,7 +2242,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const sequence = ++authUiEventSequence;
         // Keep Supabase's auth callback short. Device checks and UI cleanup run
         // only after the callback has returned, avoiding auth-lock contention.
-        if (event === 'SIGNED_OUT') resetLogoutButtonState();
+        if (event === 'SIGNED_OUT') {
+            resetLogoutButtonState();
+            if (document.body) document.body.classList.add('ldd-auth-pending');
+        } else if (session && session.user && document.body) {
+            const sameAdmittedUser = document.body.classList.contains('ldd-authenticated') &&
+                currentAuthUser && currentAuthUser.id === session.user.id;
+            if (!sameAdmittedUser) document.body.classList.add('ldd-auth-pending');
+        }
         setTimeout(() => {
             if (sequence !== authUiEventSequence) return;
             void handleSessionChange(session);
