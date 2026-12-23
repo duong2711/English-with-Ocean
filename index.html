@@ -3,7 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LDD English</title>
+    <title>LDD English</title>\n    <style id="ldd-auth-boot-critical">
+        body.ldd-booting {
+            overflow: hidden !important;
+            background: #06080d !important;
+        }
+        body.ldd-booting > :not(#ldd-auth-boot) {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        body.ldd-booting > #ldd-auth-boot {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 2147483647 !important;
+            display: grid !important;
+            place-items: center !important;
+            min-height: 100dvh !important;
+            overflow: hidden !important;
+            background: #06080d !important;
+            color: #fff !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+            isolation: isolate !important;
+        }
+    </style>
     <script src="ldd-force-motion.js?v=1&ldd-h=97fce72b5b"></script>
     <script src="ldd-effects-control.js?v=20261220-account-effects2&ldd-h=c8f79efc1d"></script>
     <link rel="preconnect" href="https://i.ibb.co" crossorigin>
