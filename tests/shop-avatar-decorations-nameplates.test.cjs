@@ -11,6 +11,7 @@ const shop = fs.readFileSync(path.join(root, 'ldd-shop.js'), 'utf8');
 const shopCss = fs.readFileSync(path.join(root, 'ldd-shop.css'), 'utf8');
 const companions = fs.readFileSync(path.join(root, 'ldd-companions.js'), 'utf8');
 const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 const migration = fs.readFileSync(
   path.join(root, 'supabase/migrations/20261215082331_shop_avatar_decorations_nameplates.sql'),
   'utf8'
@@ -70,7 +71,7 @@ test('Nameplates render on the full site header above the desktop navigation sur
     'The Nameplate overlay must not reposition or resize the navigation');
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown\s*\{[^}]*z-index:3!important;/);
-  assert.ok(index.includes('header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(loader.includes('header-tabs=solid1&nameplate-transparent4'));
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark,[\s\S]*?#account-menu \.account-menu-identity\.ldd-shop-name-frame-rainbow-spark\s*\{[^}]*background:transparent!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host #account-trigger\.ldd-shop-name-frame-rainbow-spark::before,[\s\S]*?mask-composite:exclude;/);
   assert.match(shopCss, /#tab-cua-hang \.ldd-shop-frame-demo\.rainbow-spark\s*\{[^}]*background:transparent!important;/);
@@ -238,8 +239,8 @@ test('Large reward catalogs load in batches, render 36 products per page, and la
 });
 
 test('Homepage loads the updated shop JavaScript and CSS cache versions', () => {
-  assert.ok(index.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1'));
-  assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(loader.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1'));
+  assert.ok(loader.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
 });
 
 
