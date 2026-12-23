@@ -128,6 +128,7 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(indexHtml.includes('id="ldd-auth-boot-critical"'));
   assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot)'));
   assert.match(loader, /isReady: function \(name\)/);
+  assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
   assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
   assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-immediate-auth-intro2'));
