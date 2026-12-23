@@ -46,7 +46,7 @@ const normalizedToolInput = serialized.replace(/\\\\/g, "/");
 const protectedPathTouched = protectedStateFiles.some((name) => normalizedToolInput.includes(name));
 const fileMutationTool = /(?:^|__)(?:write|edit|create_file|update_file|delete_file|apply_patch)$/i.test(toolName);
 const shellMutation = /(?:bash|powershell)/i.test(toolName) &&
-  /(?:>>?|\b(?:set-content|out-file|remove-item|del|erase|rm|mv|move-item|copy-item)\b)/i.test(serialized);
+  /(?:>>?|\b(?:set-content|out-file|remove-item|del|erase|rm|mv|move-item|copy-item|writefilesync|writefile|appendfile|writealltext|writeallbytes)\b)/i.test(serialized);
 if (protectedPathTouched && (fileMutationTool || shellMutation)) {
   pretoolDecision("deny", "LDD Log Query Guard: AI agents cannot modify the Logs guard or owner-only budget file. Only the owner may change these files outside the agent session.");
 }
