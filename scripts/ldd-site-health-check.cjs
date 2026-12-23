@@ -356,7 +356,7 @@ async function checkLiveSite() {
       const appJs = await readLiveEntryAsset(html, liveBase, 'scriptphonetics.js');
       const upgradeJs = await readLiveEntryAsset(html, liveBase, 'ldd-ui-upgrade.js');
       const baseCss = await readLiveEntryAsset(html, liveBase, 'stylephonetics.css');
-      const menuCssRef = upgradeJs.text.match(/ldd-lucian-menu\\.css\\?v=[^'"]+/);
+      const menuCssRef = upgradeJs.text.match(/ldd-lucian-menu[.]css[?]v=[^'"]+/);
       if (!menuCssRef) throw new Error('The live UI loader does not request ldd-lucian-menu.css');
       const menuCssUrl = new URL(menuCssRef[0], upgradeJs.url);
       const menuCssResponse = await fetch(menuCssUrl.href, {
