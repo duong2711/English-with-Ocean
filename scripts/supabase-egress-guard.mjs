@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * LDD English Supabase Egress Guard.
- * Narrow regression guard, not a network firewall or a claim that total
- * Supabase Egress is zero.
+ * This is a source-code regression guard, not a network firewall or a claim
+ * that total Supabase Egress is zero.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -12,8 +12,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_EXTENSIONS = new Set([".html", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx"]);
 const CLIENT_EXTENSIONS = new Set([".html", ".js", ".mjs", ".jsx"]);
 const SKIP_DIRS = new Set([".git", "node_modules", ".next", "coverage", "dist", "build"]);
-const CLIENT_SKIP_TOP_LEVEL = new Set(["tests", "scripts", "supabase", "local_pronunciation"]);
-const LEGACY_MEDIA_FUNCTIONS = ["storage-proxy", "get-secure-media"];
 const LEGACY_CLIENT_STORAGE_FILE = "scriptphonetics.js";
 const APPROVED_LEGACY_BUCKET_MARKERS = [
   "const AUDIO_BUCKET_NAME = 'audio_comments'",
@@ -54,37 +52,38 @@ function checkClientSources(files, errors) {
     if (!CLIENT_EXTENSIONS.has(path.extname(file.relative).toLowerCase())) continue;
     const source = fs.readFileSync(file.absolute, "utf8");
 
-    if (/\\.storage\\s*\\.\\s*from\\s*\\([^)]{1,180}\\)\\s*\\.download\\s*\\(/i.test(source)) {
+    if (/\.storage\s*\.\s*from\s*\([^)]{1,180}\)\s*\.download\s*\(/i.test(source)) {
       fail(file.relative + ": browser-side Supabase Storage .download() is forbidden; serve media from R2/B2/CDN.", errors);
     }
 
-    // Only flag URLs that belong to a Supabase host. Other object-storage hosts
-    // (for example byetoeic.com) are tracked separately and are not attributed
-    // to the primary LDD Supabase project without provider verification.
+    // Count only URLs whose hostname is a Supabase project host. An unrelated
+    // storage domain (e.g. byetoeic.com) is not attributed to this project.
     const directSupabaseStorageUrl =
-      /https?:\\/\\/[a-z0-9.-]+\\.supabase\\.co\\/storage\\/v1\\/object\\/(?:public|sign|authenticated)\\//i.test(source) ||
-      /\\$\\{[a-zA-Z_$][\\w$]*\\}\\.supabase\\.co\\/storage\\/v1\\/object\\//i.test(source);
+      /https?:\/\/[a-z0-9.-]+\.supabase\.co\/storage\/v1\/object\/(?:public|sign|authenticated)\//i.test(source) ||
+      /\$\{[a-zA-Z_$][\w$]*\}\.supabase\.co\/storage\/v1\/object\//i.test(source);
 
     if (directSupabaseStorageUrl && file.relative !== LEGACY_CLIENT_STORAGE_FILE) {
       fail(file.relative + ": direct URL to Supabase Storage found in client source; migrate the asset to R2/B2/CDN.", errors);
     }
 
-    for (const endpoint of LEGACY_MEDIA_FUNCTIONS) {
-      const escaped = endpoint.replace(/[.*+?^$()|[\\]\\\\]/g, "\\\\$&");
-      const endpointPattern = new RegExp(
-        "(?:/functions/v1/|functions\\\\.invoke\\\\s*\\\\(\\\\s*[\\\\\\"'])" + escaped + "(?:[\\\\\\"'/?]|$)",
-        "i"
-      );
-      if (endpointPattern.test(source) &&
-          !(endpoint === "get-secure-media" && file.relative === LEGACY_CLIENT_STORAGE_FILE)) {
-        fail(file.relative + ': client calls legacy Supabase media endpoint "' + endpoint + '".', errors);
-      }
+    const usesStorageProxy =
+      source.includes("/functions/v1/storage-proxy") ||
+      /functions\.invoke\s*\(\s*["']storage-proxy["']/i.test(source);
+    if (usesStorageProxy) {
+      fail(file.relative + ": client calls retired legacy media endpoint storage-proxy.", errors);
+    }
+
+    const usesGetSecureMedia =
+      source.includes("/functions/v1/get-secure-media") ||
+      /functions\.invoke\s*\(\s*["']get-secure-media["']/i.test(source);
+    if (usesGetSecureMedia && file.relative !== LEGACY_CLIENT_STORAGE_FILE) {
+      fail(file.relative + ": new client call to legacy get-secure-media requires migration review.", errors);
     }
   }
 
   // The only reviewed legacy browser Storage implementation is in
-  // scriptphonetics.js. Pin the existing buckets and quota endpoint so adding
-  // another bucket or moving a caller to a new file requires policy review.
+  // scriptphonetics.js. Pin the current buckets/quota path so adding a new
+  // client file or changing this approved legacy path forces a policy review.
   const legacy = files.find(file => file.relative === LEGACY_CLIENT_STORAGE_FILE);
   if (legacy) {
     const source = fs.readFileSync(legacy.absolute, "utf8");
@@ -99,6 +98,7 @@ function checkClientSources(files, errors) {
     }
   }
 }
+
 function checkEdgeFunctionSources(files, errors) {
   for (const file of files) {
     if (!file.relative.startsWith("supabase/functions/") || !file.relative.endsWith(".ts")) continue;
@@ -107,7 +107,7 @@ function checkEdgeFunctionSources(files, errors) {
     const bodyForwarders = [
       /new\s+Response\s*\(\s*(?:await\s+)?(?:upstream|response|media|video|audio|file|source)\.body\b/i,
       /new\s+Response\s*\(\s*(?:await\s+)?(?:upstream|response|media|video|audio|file|source)\.(?:arrayBuffer|blob)\s*\(/i,
-      /return\s+(?:upstream|media|video|audio|file)\s*;/i,
+      /return\s+(?:upstream|media|video|audio|file)\s*;/i
     ];
     if (bodyForwarders.some(pattern => pattern.test(source))) {
       fail(file.relative + ": possible upstream body passthrough; Edge Functions must return metadata, not media bytes.", errors);
@@ -145,10 +145,7 @@ function checkSignedUrlSources(files, errors) {
 }
 
 const allFiles = listFiles(ROOT);
-const clientFiles = allFiles.filter(file =>
-  CLIENT_EXTENSIONS.has(path.extname(file.relative).toLowerCase()) &&
-  !CLIENT_SKIP_TOP_LEVEL.has(file.relative.split("/")[0])
-);
+const clientFiles = allFiles.filter(file => CLIENT_EXTENSIONS.has(path.extname(file.relative).toLowerCase()));
 const edgeFiles = allFiles.filter(file => file.relative.startsWith("supabase/functions/"));
 const errors = [];
 
@@ -163,6 +160,6 @@ if (errors.length) {
 } else {
   console.log("Supabase Egress Guard: passed");
   console.log("Scanned " + clientFiles.length + " client source files and " + edgeFiles.length + " checked-in Edge Function source files.");
-  console.log("No browser Supabase Storage downloads, legacy media endpoint calls, or known Edge media-body passthrough patterns found.");
-  console.log("Reviewed exception: one small Zalo reminder JPG sent by URL to Zalo; see EGRESS_POLICY.md.");
+  console.log("No unreviewed Supabase Storage downloads/URLs, new legacy media endpoint calls, or known Edge media-body passthrough patterns found.");
+  console.log("Tracked legacy exceptions: scriptphonetics.js Storage uploads/playback and one Zalo reminder JPG; see EGRESS_POLICY.md.");
 }
