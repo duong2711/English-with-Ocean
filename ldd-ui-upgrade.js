@@ -160,7 +160,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=44a7ab8eb6");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=7b9346e656");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261219-companion-local-preview1&ldd-h=3486c03193");
-            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&ldd-h=409ac3e9f2");
+            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=03776d6bb8");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=d1a954a771");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=6c479bba0c");
