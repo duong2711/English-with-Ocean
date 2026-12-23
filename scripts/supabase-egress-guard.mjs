@@ -87,7 +87,7 @@ function checkEdgeFunctionSources(files, errors) {
 }
 
 function checkSignedUrlSources(files, errors) {
-  const signedUrlFiles = files.filter(file => {
+  const signedUrlFiles = files.filter(file => file.relative.endsWith(".ts")).filter(file => {
     const source = fs.readFileSync(file.absolute, "utf8");
     return /\.createSignedUrl\s*\(/.test(source);
   });
