@@ -112,7 +112,7 @@ function createBootHarness() {
   };
 }
 
-test('flagship boot keeps the splash visible until app, parent shells and saved theme are ready', async () => {
+test('flagship boot keeps the splash visible until app foundation, parent shells and saved theme are ready', async () => {
   const h = createBootHarness();
   const user = { id: 'user-1', email: 'learner@example.com', user_metadata: { display_name: 'Linh' } };
   const run = h.window.LDDAuthBoot.start(user);
@@ -126,7 +126,7 @@ test('flagship boot keeps the splash visible until app, parent shells and saved 
 
   assert.ok(h.calls.includes('app'));
   assert.ok(h.calls.includes('parent-shells'));
-  assert.ok(h.calls.includes('luyen-doc'));
+  assert.equal(h.calls.includes('luyen-doc'), false, 'the active tab data bundle stays lazy until the learner opens it');
   assert.equal(h.overlay.classList.contains('is-running'), true);
 
   h.resolveApp();
