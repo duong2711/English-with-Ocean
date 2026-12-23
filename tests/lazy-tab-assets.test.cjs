@@ -139,10 +139,10 @@ test('auth success starts the covering intro before revealing the home shell', (
     bootCritical.indexOf('body.ldd-booting {'),
     bootCritical.indexOf('body.ldd-booting > :not')
   );
-  assert.doesNotMatch(bootBodyRule, /background\\s*:/,
+  assert.equal(bootBodyRule.includes('background'), false,
     'The page canvas must not snap to black before the intro overlay fades in.');
-  assert.match(bootCritical, /\\.ldd-boot-sequence\\.is-running\\s*\\{[^}]*animation:\\s*lddBootScreenIn/,
-    'The intro background must enter through the existing fade-in animation.');
+  assert.ok(bootCritical.includes('animation: lddBootScreenIn .68s cubic-bezier(.22,1,.36,1) both'),
+    'The dark intro background must use the smooth fade-in animation.');
   assert.ok(indexHtml.includes('body:not(.ldd-authenticated) #header-tabs-nav'));
   assert.ok(indexHtml.indexOf('id="ldd-auth-boot"') < indexHtml.indexOf('id="impersonation-banner"'));
   assert.equal(indexHtml.includes('\\n'), false, 'index.html must not contain a literal backslash-n before the critical intro CSS');
