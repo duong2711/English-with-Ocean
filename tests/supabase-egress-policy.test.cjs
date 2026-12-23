@@ -83,7 +83,7 @@ test('No client uses storage-proxy; get-secure-media remains limited to the revi
   const client = read('scriptphonetics.js');
   const scanFiles = fs.readdirSync(root).filter(file => /\.(?:html|js|mjs|jsx)$/.test(file));
   assert.match(policy, /storage-proxy/);
-  assert.match(policy, /no current client call site/);
+  assert.match(policy, /no current client call site/i);
   assert.match(client, /\/functions\/v1\/get-secure-media/);
   assert.doesNotMatch(client, /\/functions\/v1\/storage-proxy/);
   for (const file of scanFiles) {
