@@ -55,7 +55,7 @@
             metadata.name ||
             (user && user.email ? String(user.email).split('@')[0] : '') ||
             'bạn'
-        ).replace(/\\s+/g, ' ').trim();
+        ).replace(/\s+/g, ' ').trim();
         return Array.from(candidate).slice(0, 34).join('') || 'bạn';
     }
 
