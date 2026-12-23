@@ -148,7 +148,7 @@
     }
 
     function dispatchReady(user) {
-        document.body.classList.remove('ldd-boot-pending', 'ldd-booting');
+        document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending');
         const overlay = get('ldd-auth-boot');
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
@@ -181,7 +181,7 @@
                 overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
                 overlay.setAttribute('aria-hidden', 'true');
             }
-            document.body.classList.remove('ldd-booting');
+            document.body.classList.remove('ldd-booting', 'ldd-auth-pending');
             window.setTimeout(function () {
                 if (inside) inside.classList.remove('ldd-app-wake');
                 if (header) header.classList.remove('ldd-app-wake');
@@ -259,6 +259,7 @@
 
         const overlay = get('ldd-auth-boot');
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting');
+        document.body.classList.add('ldd-auth-pending');
 
         if (resourcesAlreadyReady(user)) {
             introStartedRun = null;
@@ -284,7 +285,7 @@
         introPromise = Promise.resolve(false);
 
         const overlay = get('ldd-auth-boot');
-        document.body.classList.remove('ldd-boot-pending', 'ldd-booting');
+        document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending');
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
             overlay.setAttribute('aria-hidden', 'true');
