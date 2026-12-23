@@ -115,7 +115,7 @@ test('login and boot screens share the eager LDD logo asset', () => {
   assert.match(indexHtml, /id="ldd-auth-boot"/);
   assert.match(indexHtml, /class="ldd-login-brand"/);
   assert.match(indexHtml, /ldd-auth-boot\.js/);
-  assert.ok(indexHtml.indexOf('ldd-auth-boot.js') < indexHtml.indexOf('scriptphonetics.js'), 'The boot controller must exist before the first auth callback.');
+  assert.ok(indexHtml.indexOf('<script src="ldd-auth-boot.js') < indexHtml.indexOf('<script src="scriptphonetics.js'), 'The boot controller must exist before the first auth callback.');
   assert.match(indexHtml, /fetchpriority="high"/);
   assert.match(indexHtml, /Gemini-Generated-Image-2ugr442ugr442ugr\.png/);
 });
