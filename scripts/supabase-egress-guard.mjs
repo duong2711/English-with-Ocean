@@ -57,6 +57,11 @@ function checkClientSources(files, errors) {
       fail(file.relative + ": browser-side Supabase Storage .download() is forbidden; serve media from R2/B2/CDN.", errors);
     }
 
+    if (/\.storage\s*\.\s*from\s*\([^)]{1,180}\)\s*\.upload\s*\(/i.test(source) &&
+        file.relative !== LEGACY_CLIENT_STORAGE_FILE) {
+      fail(file.relative + ": new browser-side Supabase Storage .upload() is forbidden; use the approved R2/B2 upload flow.", errors);
+    }
+
     // Count only URLs whose hostname is a Supabase project host. An unrelated
     // storage domain (e.g. byetoeic.com) is not attributed to this project.
     const directSupabaseStorageUrl =
