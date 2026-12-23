@@ -1,27 +1,47 @@
-/* LDD English — conditional authenticated boot.
-   Keep the app hidden while its foundation and saved theme are prepared.
-   Skip the splash entirely when everything is ready quickly. */
+/* LDD English — immediate conditional authenticated boot.
+   Decide synchronously at auth success: skip only when the app and theme
+   are already ready; otherwise show the intro before revealing the app. */
 (function () {
     'use strict';
 
     if (window.LDDAuthBoot) return;
 
-    const INTRO_DELAY_MS = 240;
     const INTRO_LOGO_PHASE_MS = 2100;
     const INTRO_GREETING_PHASE_MS = 1350;
     const RESOURCE_TIMEOUT_MS = 24000;
     const THEME_TIMEOUT_MS = 16000;
-    const EXIT_MS = 320;
+    const EXIT_MS = 520;
 
     let runId = 0;
+    let introStartedRun = null;
+    let introPromise = Promise.resolve(true);
+    let cancelIntroWait = null;
 
     function get(id) {
         return document.getElementById(id);
     }
 
-    function wait(ms) {
+    function waitIntroPhase(ms) {
         return new Promise(function (resolve) {
-            window.setTimeout(resolve, ms);
+            let settled = false;
+            let timer = null;
+
+            function finish(completed) {
+                if (settled) return;
+                settled = true;
+                if (cancelIntroWait === cancel) cancelIntroWait = null;
+                resolve(completed);
+            }
+
+            function cancel() {
+                if (timer != null) window.clearTimeout(timer);
+                finish(false);
+            }
+
+            cancelIntroWait = cancel;
+            timer = window.setTimeout(function () {
+                finish(true);
+            }, ms);
         });
     }
 
@@ -68,33 +88,52 @@
         return id === runId;
     }
 
+    function resourcesAlreadyReady(user) {
+        const userId = user && user.id;
+        const lazy = window.LDDLazy;
+        const shop = window.LDDRewardShop;
+
+        // Be conservative: skip only when both app bundles and this account's
+        // theme have already completed. Any uncertainty means show the intro.
+        return !!(
+            userId &&
+            lazy &&
+            typeof lazy.isReady === 'function' &&
+            lazy.isReady('app') === true &&
+            lazy.isReady('parent-shells') === true &&
+            shop &&
+            typeof shop.isThemeReadyFor === 'function' &&
+            shop.isThemeReadyFor(userId) === true
+        );
+    }
+
     async function playIntro(user, id) {
         if (!isCurrent(id)) return false;
 
         const overlay = get('ldd-auth-boot');
         const greeting = get('ldd-boot-greeting');
 
-        document.body.classList.remove('ldd-boot-pending');
         document.body.classList.add('ldd-booting');
-
         if (greeting) greeting.textContent = 'Xin chào, ' + displayName(user) + '!';
-        setStatus('Đang hoàn tất chuẩn bị không gian học tập...');
+        setStatus('Đang chuẩn bị không gian học tập...');
 
         if (overlay) {
             overlay.classList.remove('is-greeting', 'is-finishing', 'is-running');
             overlay.setAttribute('aria-hidden', 'false');
+            overlay.setAttribute('aria-label', 'Đang chuẩn bị không gian học tập');
             void overlay.offsetWidth;
-            // Start with the complete logo/title/progress phase. Do not switch to
-            // the greeting phase until the opening animation has fully played.
+            // This runs synchronously inside start(), before the auth callback
+            // can set the app shell to display:block.
             overlay.classList.add('is-running');
         }
 
-        await wait(INTRO_LOGO_PHASE_MS);
-        if (!isCurrent(id)) return false;
+        const logoCompleted = await waitIntroPhase(INTRO_LOGO_PHASE_MS);
+        if (!logoCompleted || !isCurrent(id)) return false;
 
         if (overlay) overlay.classList.add('is-greeting');
-        await wait(INTRO_GREETING_PHASE_MS);
-        return isCurrent(id);
+
+        const greetingCompleted = await waitIntroPhase(INTRO_GREETING_PHASE_MS);
+        return greetingCompleted && isCurrent(id);
     }
 
     async function waitForTheme() {
@@ -127,7 +166,6 @@
         const inside = get('inside');
         const header = get('site-header');
 
-        document.body.classList.remove('ldd-boot-pending');
         if (inside) inside.classList.add('ldd-app-wake');
         if (header) header.classList.add('ldd-app-wake');
 
@@ -136,6 +174,7 @@
             overlay.setAttribute('aria-label', 'Đã sẵn sàng');
         }
 
+        // Match the complete CSS exit transition; never remove the intro mid-fade.
         window.setTimeout(function () {
             if (!isCurrent(id)) return;
             if (overlay) {
@@ -163,8 +202,6 @@
             const lazy = window.LDDLazy;
             let resourceResult = null;
             if (lazy && typeof lazy.load === 'function') {
-                // Load only the shared app foundation and lightweight parent shells.
-                // Lesson datasets, exams and games remain lazy until their tab is opened.
                 const groups = ['app', 'parent-shells'];
                 resourceResult = await withTimeout(
                     Promise.allSettled(groups.map(function (name) {
@@ -197,52 +234,56 @@
             return { resourceResult: resourceResult, theme: theme };
         })();
 
-        // Give fast cached sessions a short grace window. If preparation wins,
-        // reveal the app directly without ever displaying the splash.
-        const first = await Promise.race([
-            preparation.then(function (result) {
-                return { ready: true, result: result };
-            }),
-            wait(INTRO_DELAY_MS).then(function () {
-                return { ready: false };
-            })
-        ]);
+        const hasIntro = introStartedRun === currentRun;
+        const intro = hasIntro ? introPromise : Promise.resolve(true);
 
+        // If intro began, complete every phase even if resources finish early.
+        // If readiness was already confirmed in start(), skip the intro entirely.
+        await Promise.all([preparation, intro]);
         if (!isCurrent(currentRun)) return;
 
-        if (first.ready) {
+        if (!hasIntro) {
             dispatchReady(user);
             return;
         }
 
-        // Once the intro starts, play both phases to completion even if all
-        // resources become ready halfway through. If preparation is slower,
-        // keep the completed greeting visible until it is ready.
-        const intro = playIntro(user, currentRun);
-        await Promise.all([preparation, intro]);
-        if (!isCurrent(currentRun)) return;
         revealApp(user, currentRun);
     }
 
-    function start() {
+    function start(user) {
         runId += 1;
+        const id = runId;
+
+        if (cancelIntroWait) cancelIntroWait();
+        cancelIntroWait = null;
 
         const overlay = get('ldd-auth-boot');
-        document.body.classList.remove('ldd-booting');
-        document.body.classList.add('ldd-boot-pending');
+        document.body.classList.remove('ldd-boot-pending', 'ldd-booting');
 
-        if (overlay) {
-            overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
-            overlay.setAttribute('aria-hidden', 'true');
+        if (resourcesAlreadyReady(user)) {
+            introStartedRun = null;
+            introPromise = Promise.resolve(true);
+            if (overlay) {
+                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+            return id;
         }
 
-        return runId;
+        introStartedRun = id;
+        // playIntro adds the covering class and displays the overlay synchronously.
+        introPromise = playIntro(user, id);
+        return id;
     }
 
     function cancel() {
         runId += 1;
-        const overlay = get('ldd-auth-boot');
+        if (cancelIntroWait) cancelIntroWait();
+        cancelIntroWait = null;
+        introStartedRun = null;
+        introPromise = Promise.resolve(false);
 
+        const overlay = get('ldd-auth-boot');
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting');
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
