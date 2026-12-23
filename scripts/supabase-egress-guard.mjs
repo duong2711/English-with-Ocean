@@ -99,11 +99,11 @@ function checkClientSources(files, errors) {
       }
     }
 
-    const legacyUploadCalls = (source.match(/\\.storage\\s*\\.\\s*from\\s*\\([^)]{1,180}\\)\\s*\\.upload\\s*\\(/g) || []).length;
+    const legacyUploadCalls = (source.match(/\.storage\s*\.\s*from\s*\([^)]{1,180}\)\s*\.upload\s*\(/g) || []).length;
     if (legacyUploadCalls !== 8) {
       fail(LEGACY_CLIENT_STORAGE_FILE + ": legacy Supabase Storage upload-call count changed (expected 8, found " + legacyUploadCalls + "). Review before allowing more uploads.", errors);
     }
-    const legacySecureMediaCallSites = (source.match(/fetch\\s*\\(\\s*`\\$\\{SUPABASE_URL\\}\\/functions\\/v1\\/get-secure-media`/g) || []).length;
+    const legacySecureMediaCallSites = (source.match(/fetch\(\s*\`\$\{SUPABASE_URL\}\/functions\/v1\/get-secure-media\`/g) || []).length;
     if (legacySecureMediaCallSites !== 1) {
       fail(LEGACY_CLIENT_STORAGE_FILE + ": get-secure-media call-site count changed (expected 1, found " + legacySecureMediaCallSites + "). Review before allowing changes.", errors);
     }
