@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="t d">
+<title id="t">Watering plants in a community garden</title><desc id="d">A child uses a watering can to water green plants in a garden bed.</desc>
+<rect width="640" height="420" rx="28" fill="#f1f8ed"/>
+<circle cx="520" cy="78" r="38" fill="#f6c453"/>
+<path d="M0 278q150-55 300 0t340 0v142H0Z" fill="#b4d88f"/>
+<path d="M65 328h510v52H65Z" rx="12" fill="#8a5a3b"/>
+<path d="M95 326q30-80 55-95m-4 95q-18-76 8-112m20 112q35-72 64-84" stroke="#2e8b57" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M165 260q-48-35-56 8 30 27 56-8Zm12-36q-13-48 27-53 20 32-27 53Zm22 46q35-43 63-16-17 39-63 16Z" fill="#52a66a"/>
+<path d="M280 327q17-89 52-113m-43 112q-15-76 15-106m18 106q36-70 64-82" stroke="#2e8b57" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M328 236q-44-37-59 4 25 31 59-4Zm18-33q-6-47 35-48 16 36-35 48Zm27 50q35-39 60-10-21 35-60 10Z" fill="#3f9959"/>
+<circle cx="130" cy="140" r="27" fill="#e9b58d"/><path d="M102 137q3-48 54-37l15 27-69 10" fill="#3b4d63"/>
+<path d="M91 177q39-24 78 1l24 96-105 0Z" fill="#4b83c4"/>
+<path d="M103 270 84 326m88-55 30 55" stroke="#243b53" stroke-width="17" stroke-linecap="round"/>
+<path d="M170 198l73 42" stroke="#e9b58d" stroke-width="17" stroke-linecap="round"/>
+<path d="M228 219l46-6 20 32-47 14Z" fill="#5aa7d5" stroke="#243b53" stroke-width="7" stroke-linejoin="round"/>
+<path d="M273 244q25 12 16 34" stroke="#5aa7d5" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M281 286l-5 13m19-14-2 13m-31-9-4 11" stroke="#36a4d9" stroke-width="6" stroke-linecap="round"/>
+<text x="430" y="385" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#315b3b">COMMUNITY GARDEN</text>
+</svg>
