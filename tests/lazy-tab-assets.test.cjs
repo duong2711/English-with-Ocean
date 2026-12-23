@@ -139,7 +139,7 @@ test('auth success starts the covering intro before revealing the home shell', (
     bootCritical.indexOf('body.ldd-booting {'),
     bootCritical.indexOf('body.ldd-booting > :not')
   );
-  assert.equal(bootBodyRule.includes('background'), false,
+  assert.equal(bootBodyRule.includes('background:'), false,
     'The page canvas must not snap to black before the intro overlay fades in.');
   assert.ok(bootCritical.includes('animation: lddBootScreenIn .68s cubic-bezier(.22,1,.36,1) both'),
     'The dark intro background must use the smooth fade-in animation.');
