@@ -59,29 +59,6 @@
 }
 
 
-/* LDD login brand mark — reuse the preloaded header logo, not a second asset. */
-.ldd-login-brand {
-  display: grid;
-  justify-items: center;
-  gap: 7px;
-  margin: 0 auto 17px;
-  text-align: center;
-}
-.ldd-login-brand img {
-  display: block;
-  width: 84px;
-  height: 84px;
-  object-fit: contain;
-  border-radius: 18px;
-  filter: none;
-}
-.ldd-login-brand span {
-  color: var(--text-muted, #64748b);
-  font-size: .66rem;
-  font-weight: 850;
-  letter-spacing: .18em;
-}
-
 /* Keep the flagship progress bar alive while network resources are loading. */
 body.ldd-booting .ldd-boot-progress > span {
   animation: lddBootProgressSweep 1.25s cubic-bezier(.35,.1,.25,1) infinite !important;
