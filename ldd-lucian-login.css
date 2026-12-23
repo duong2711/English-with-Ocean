@@ -2,6 +2,27 @@
    của Lucian UX/UI Prompt (MIT, © 2026 Seokwoooo).
    https://github.com/Seokwoooo/lucian-uxui-prompt */
 
+/* Brand mark at the top of the login card. Reuses the preloaded header logo URL. */
+#auth-container .ldd-login-brand {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(238,243,255,.92));
+  border: 1px solid var(--border, rgba(100,116,139,.18));
+  box-shadow: 0 10px 28px rgba(30,42,69,.12);
+}
+#auth-container .ldd-login-brand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+
 /* ---- ô mật khẩu có nút con mắt ---- */
 #auth-container .ldd-lx-pw { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 340px; align-self: center; margin-inline: auto; }
 #auth-container .ldd-lx-pw input { width: 100%; padding-right: 52px !important; box-sizing: border-box; }

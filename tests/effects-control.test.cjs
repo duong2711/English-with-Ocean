@@ -33,7 +33,10 @@ test('the preference is applied before page styles and persists only in local br
   const forceMotion = html.indexOf('ldd-force-motion.js');
   const localControl = html.indexOf('ldd-effects-control.js');
   const firstStylesheet = html.indexOf('rel="stylesheet"');
-  assert.ok(forceMotion >= 0 && localControl > forceMotion && localControl < firstStylesheet);
+  const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"core-tabs": function'));
+  assert.ok(forceMotion >= 0 && forceMotion < firstStylesheet);
+  assert.equal(localControl, -1, 'The effects preference helper must not load on the login screen.');
+  assert.match(appGroup, /ldd-effects-control\.js/);
   assert.match(control, /const STORAGE_KEY = 'ldd-effects-mode'/);
   assert.match(control, /localStorage\.setItem\(STORAGE_KEY/);
   assert.match(control, /localStorage\.getItem\(STORAGE_KEY/);

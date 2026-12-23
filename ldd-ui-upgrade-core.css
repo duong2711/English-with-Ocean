@@ -461,6 +461,17 @@ body.ldd-ui-v2 .ctest-loading-msg {
     pointer-events: none;
     transform: translateZ(0);
 }
+/* Keep the progress indicator active while the authenticated app shell warms. */
+.ldd-boot-sequence.is-loading .ldd-boot-progress > span {
+    width: 36%;
+    transform: translateX(-120%);
+    animation: lddBootProgressLoop 1.35s cubic-bezier(.4,0,.2,1) infinite !important;
+}
+@keyframes lddBootProgressLoop {
+    0% { transform: translateX(-120%); }
+    48% { transform: translateX(185%); }
+    100% { transform: translateX(300%); }
+}
 .ldd-boot-sequence.is-running {
     display: grid;
     pointer-events: auto;
