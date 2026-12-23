@@ -51,6 +51,8 @@ function createBootHarness() {
   };
   const calls = [];
   const events = [];
+  const scheduledTimers = new Map();
+  let nextTimerId = 0;
   let resolveApp;
   let resolveParent;
   let resolveTheme;
@@ -69,10 +71,17 @@ function createBootHarness() {
 
   const window = {
     setTimeout(callback, ms) {
-      // Keep the 16s safety timeout real; compress animation/minimum-display waits.
-      return setTimeout(callback, ms >= 16000 ? ms : 0);
+      // Keep safety timeouts real; stage short intro and exit timers explicitly
+      // so the tests can prove neither phase is skipped or cut short.
+      if (ms >= 16000) return setTimeout(callback, ms);
+      const id = ++nextTimerId;
+      scheduledTimers.set(id, { callback, ms });
+      return id;
     },
-    clearTimeout,
+    clearTimeout(id) {
+      if (scheduledTimers.delete(id)) return;
+      clearTimeout(id);
+    },
     LDDLazy: {
       load(name) {
         calls.push(name);
@@ -108,7 +117,14 @@ function createBootHarness() {
 
   return {
     window, document, elements, overlay, auth, inside, header, subtitle, greeting, body,
-    calls, events, resolveApp, resolveParent, resolveTheme
+    calls, events, resolveApp, resolveParent, resolveTheme,
+    scheduledTimers,
+    fireTimer(ms) {
+      const entry = Array.from(scheduledTimers.entries()).find(([, timer]) => timer.ms === ms);
+      if (!entry) throw new Error('No scheduled timer for ' + ms + 'ms');
+      scheduledTimers.delete(entry[0]);
+      entry[1].callback();
+    }
   };
 }
 
@@ -123,15 +139,20 @@ test('flagship boot keeps the splash visible until app foundation, parent shells
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await new Promise(resolve => setImmediate(resolve));
 
+  h.fireTimer(240);
+  await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.overlay.classList.contains('is-running'), true,
     'the splash appears only after preparation exceeds the short grace window');
+  assert.equal(h.overlay.classList.contains('is-greeting'), false,
+    'the logo phase must play before the greeting phase');
   assert.equal(h.body.classList.contains('ldd-boot-pending'), false);
   assert.match(h.greeting.textContent, /Xin chào, Linh!/);
   assert.ok(h.calls.includes('app'));
   assert.ok(h.calls.includes('parent-shells'));
   assert.equal(h.calls.includes('luyen-doc'), false, 'the active tab data bundle stays lazy until the learner opens it');
-  assert.equal(h.overlay.classList.contains('is-running'), true);
 
+  // Even when preparation finishes during the logo phase, the intro must not
+  // jump ahead to the greeting or exit before the opening animation completes.
   h.resolveApp();
   h.resolveParent();
   await new Promise(resolve => setImmediate(resolve));
@@ -139,8 +160,23 @@ test('flagship boot keeps the splash visible until app foundation, parent shells
     'the app must remain covered while the saved theme is still pending');
 
   h.resolveTheme({ success: true, userId: 'user-1' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.overlay.classList.contains('is-running'), true,
+    'resource readiness must not cut the intro short');
+
+  h.fireTimer(2100);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.overlay.classList.contains('is-greeting'), true,
+    'the greeting phase must start after the full logo phase');
+  assert.equal(h.overlay.classList.contains('is-running'), true,
+    'the greeting phase remains inside the same visible intro');
+
+  h.fireTimer(1350);
   await finished;
-  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(h.overlay.classList.contains('is-running'), true,
+    'the completed intro remains visible through its exit animation');
+  h.fireTimer(320);
+  await new Promise(resolve => setImmediate(resolve));
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
@@ -158,7 +194,6 @@ test('fast cached preparation skips the splash completely', async () => {
   const run = h.window.LDDAuthBoot.start(user);
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await finished;
-  await new Promise(resolve => setTimeout(resolve, 10));
 
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
@@ -178,8 +213,8 @@ test('cancelling a boot prevents a late resource completion from revealing the o
   h.resolveApp();
   h.resolveParent();
   h.resolveTheme({ success: true, userId: 'user-2' });
+  h.fireTimer(240);
   await finished;
-  await new Promise(resolve => setTimeout(resolve, 10));
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
