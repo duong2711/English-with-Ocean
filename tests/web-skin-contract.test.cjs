@@ -378,8 +378,8 @@ test('diligence points shop provides live category-aware search', () => {
   assert.ok(shopCss.includes('border:1px solid var(--border-strong,var(--border))!important;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {' + String.fromCharCode(10) + '  position:absolute;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {' + String.fromCharCode(10) + '  position:absolute;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
-  assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
 });
 
 test('Shop search typing stays responsive by deferring card rendering and caching catalog text', () => {
@@ -403,8 +403,8 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(index.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
-  assert.ok(index.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
+  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
   assert.ok(index.includes('ldd-ui-upgrade.js?v='));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
     'Shop admin must be able to open the URL editor for each animated avatar');
@@ -466,14 +466,15 @@ test('All major learning tabs receive a shared dashboard-style section surface',
   assert.match(skins, /var\(--ldd-skin-shadow,0 10px 26px/);
   assert.match(skins, /@media \(max-width:760px\)/);
   assert.match(skins, /@media \(max-width:420px\)/);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261218-dashboard-sections-v1'));
+  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-skin-universal.css?v=20261218-dashboard-sections-v1'));
 });
 
 test('semantic theme contract is loaded and the dynamic exam stylesheet is versioned', () => {
-  const link = index.indexOf('id="ldd-skin-universal-css"');
-  const close = index.lastIndexOf('</body>');
-  assert.ok(link >= 0 && link < close);
-  assert.ok(index.includes('ldd-skin-universal.css?v=20261218-dashboard-sections-v1'));
+  const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+  const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
+  const link = appGroup.indexOf('ldd-skin-universal.css?v=20261218-dashboard-sections-v1');
+  assert.ok(link >= 0);
+  assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1'));
 
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1'));
@@ -507,12 +508,13 @@ test('roadmap theme contract reaches grade tabs, five-part switcher, icons and m
 
 test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () => {
   const pilot = fs.readFileSync(path.join(root, 'ldd-lucian-ui-pilot.css'), 'utf8');
-  const skinLink = index.indexOf('id="ldd-skin-universal-css"');
-  const pilotLink = index.indexOf('id="ldd-lucian-ui-pilot-css"');
-  const bodyEnd = index.lastIndexOf('</body>');
+  const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+  const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
+  const skinLink = appGroup.indexOf('ldd-skin-universal.css?v=20261218-dashboard-sections-v1');
+  const pilotLink = appGroup.indexOf('ldd-lucian-ui-pilot.css?v=20261213-pilot1');
 
-  assert.ok(skinLink >= 0 && pilotLink > skinLink && pilotLink < bodyEnd,
-    'Lucian pilot must load after the universal skin token layer');
+  assert.ok(skinLink >= 0 && pilotLink > skinLink,
+    'Lucian pilot must be injected after the universal skin token layer');
   assert.ok(pilot.includes('Seokwoooo/lucian-uxui-prompt'));
   assert.ok(pilot.includes('var(--primary'));
   assert.ok(pilot.includes(':focus-visible'));
@@ -532,13 +534,14 @@ test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () =
 
 test('Lucian full interaction system maps to LDD skins and is loaded after existing theme layers', () => {
   const system = fs.readFileSync(path.join(root, 'ldd-lucian-ui-system.css'), 'utf8');
-  const skinLink = index.indexOf('id="ldd-skin-universal-css"');
-  const pilotLink = index.indexOf('id="ldd-lucian-ui-pilot-css"');
-  const systemLink = index.indexOf('id="ldd-lucian-ui-system-css"');
-  const bodyEnd = index.lastIndexOf('</body>');
+  const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+  const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
+  const skinLink = appGroup.indexOf('ldd-skin-universal.css?v=20261218-dashboard-sections-v1');
+  const pilotLink = appGroup.indexOf('ldd-lucian-ui-pilot.css?v=20261213-pilot1');
+  const systemLink = appGroup.indexOf('ldd-lucian-ui-system.css?v=20261220-kid-flash-search-borderless1');
 
-  assert.ok(skinLink >= 0 && pilotLink > skinLink && systemLink > pilotLink && systemLink < bodyEnd,
-    'Lucian system must load after the existing theme and interaction layers');
+  assert.ok(skinLink >= 0 && pilotLink > skinLink && systemLink > pilotLink,
+    'Lucian system must be injected after the existing theme and interaction layers');
   for (const token of [
     '--ux-page: var(--bg', '--ux-surface: var(--surface',
     '--ux-ink: var(--text', '--ux-accent: var(--primary',
