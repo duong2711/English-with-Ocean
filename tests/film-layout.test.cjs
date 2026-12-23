@@ -1035,15 +1035,11 @@ test('pasted B2 links are normalized to CDN for new films and verified script up
   assert.match(editor, /info\.url !== normalizeFilmLink\(selectedLesson\.video_url\)/);
 });
 
-test('Gemini EP5 audio alignment is teacher-only and remains a review draft', () => {
-  assert.match(js, /if \(isTeacher\) \{[\s\S]*?alignTimestampsButton = button\(/);
-  assert.match(js, /movie-audio-align-r2-probe/);
-  assert.match(js, /if \(isTeacher && isSavedLesson && Number\(lesson\.id\) === 62\) \{[\s\S]*?runGeminiAudit\?\.\(\)/);
-  assert.match(js, /if \(String\(activeLesson\?\.id\) !== '62'\)/);
-  assert.match(js, /String\(auth\?\.session\?\.user\?\.email \|\| ''\)\.toLowerCase\(\) !== TEACHER/);
-  assert.match(js, /body: JSON\.stringify\(\{ lessonId: 62 \}\)/);
-  assert.match(js, /draft_segments/);
-  assert.match(js, /Timestamp xuất bản chưa thay đổi/);
+test('teacher film tools no longer include the one-off Gemini EP5 audit or the bulk normalize buttons', () => {
+  assert.doesNotMatch(js, /alignTimestampsButton|runGeminiAudit|movie-audio-align-r2-probe/);
+  assert.doesNotMatch(js, /normalizeAllButton|normalizeYoungSheldonButton/);
+  assert.match(js, /const normalizeButton = button\(/);
+  assert.match(js, /const redialogueButton = button\(/);
 });
 
 

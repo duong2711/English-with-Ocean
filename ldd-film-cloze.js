@@ -1253,9 +1253,6 @@
     else primary.prepend(browse);
     let editScriptButton = null;
     let renameVideoButton = null;
-    let alignTimestampsButton = null;
-    let alignTimestampsStatus = null;
-    let runGeminiAudit = null;
     let activeLesson = null;
     let editorController = null;
     const playerWrap = $el('div', 'ldd-film-lesson');
@@ -1280,8 +1277,6 @@
       browse.hidden = true;
       if (editScriptButton) editScriptButton.hidden = true;
       if (renameVideoButton) renameVideoButton.hidden = true;
-      if (alignTimestampsButton) alignTimestampsButton.hidden = true;
-      if (alignTimestampsStatus) alignTimestampsStatus.hidden = true;
       watch.hidden = true;
       library.hidden = false;
       library.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -1329,101 +1324,6 @@
         renameVideoButton.setAttribute('aria-label', 'Đổi tên video đang xem');
         editScriptButton.after(renameVideoButton);
 
-        alignTimestampsButton = button('⏱ Phân tích timestamp bằng Gemini · EP5',
-          'ldd-film-rename-current ldd-film-align-current');
-        alignTimestampsButton.hidden = true;
-        alignTimestampsButton.setAttribute('aria-label', 'Phân tích timestamp Fresh Off the Boat tập 5 bằng Gemini');
-        alignTimestampsButton.title = 'Chạy nhận dạng từ-level trên MP4 R2 và lưu kết quả ở bản nháp kiểm định; không thay đổi timestamp đang xuất bản.';
-        alignTimestampsStatus = $el('p', 'ldd-film-editor-help ldd-film-align-status');
-        alignTimestampsStatus.hidden = true;
-        alignTimestampsStatus.setAttribute('role', 'status');
-        alignTimestampsStatus.setAttribute('aria-live', 'polite');
-        renameVideoButton.after(alignTimestampsButton);
-        alignTimestampsButton.after(alignTimestampsStatus);
-
-        let geminiAuditPromise = null;
-        let geminiAuditDoneInSession = false;
-        runGeminiAudit = () => {
-          if (geminiAuditDoneInSession) return Promise.resolve();
-          if (geminiAuditPromise) return geminiAuditPromise;
-          geminiAuditPromise = (async () => {
-            if (String(activeLesson?.id) !== '62') {
-              alignTimestampsStatus.textContent = 'Chức năng này chỉ áp dụng cho Fresh Off the Boat EP5.';
-              return;
-            }
-            const originalLabel = alignTimestampsButton.textContent;
-            alignTimestampsButton.disabled = true;
-            alignTimestampsButton.hidden = false;
-            alignTimestampsButton.textContent = 'Gemini đang phân tích audio…';
-            alignTimestampsStatus.hidden = false;
-            alignTimestampsStatus.textContent =
-              'Đang tự động đọc MP4 trên R2 và căn từng từ theo 262 câu. Timestamp xuất bản được giữ nguyên.';
-            try {
-              const { data: auth, error: authError } = await client.auth.getSession();
-              const accessToken = auth?.session?.access_token;
-              if (authError || !accessToken) throw Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
-              if (String(auth?.session?.user?.email || '').toLowerCase() !== TEACHER)
-                throw Error('Chỉ tài khoản giáo viên mới được chạy đối chiếu.');
-
-              const timeoutSignal = typeof AbortSignal !== 'undefined' &&
-                typeof AbortSignal.timeout === 'function'
-                ? AbortSignal.timeout(360000) : undefined;
-              const response = await fetch(
-                'https://' + PROJECT + '.supabase.co/functions/v1/movie-audio-align-r2-probe',
-                {
-                  method: 'POST',
-                  headers: {
-                    apikey: KEY,
-                    Authorization: 'Bearer ' + accessToken,
-                    'Content-Type': 'application/json'
-                  },
-                  body: JSON.stringify({ lessonId: 62 }),
-                  signal: timeoutSignal
-                }
-              );
-              const responseText = await response.text();
-              let result = {};
-              try { result = responseText ? JSON.parse(responseText) : {}; } catch (_) {
-                throw Error('Máy chủ trả về dữ liệu không đọc được: ' + responseText.slice(0, 220));
-              }
-              if (!response.ok) {
-                throw Error(result.error || result.message || 'HTTP ' + response.status);
-              }
-              if (!result.run_id || !Array.isArray(result.candidate) || !result.metrics) {
-                throw Error('Gemini chưa trả về đủ dữ liệu kiểm định.');
-              }
-              const metrics = result.metrics;
-              alignTimestampsStatus.textContent =
-                (result.already_completed ? 'Đã có kết quả kiểm định trước đó ' : 'Đã lưu bản nháp kiểm định ') +
-                String(result.run_id).slice(0, 8) +
-                ' · khớp ' + Number(metrics.acceptedCount || 0) + '/' +
-                Number(metrics.cueCount || 262) + ' câu · ' +
-                Number(metrics.unmatchedCount || 0) + ' câu cần xem lại. Timestamp xuất bản chưa thay đổi.';
-              geminiAuditDoneInSession = true;
-              alignTimestampsButton.hidden = true;
-            } catch (error) {
-              alignTimestampsStatus.textContent =
-                'Gemini chưa thể hoàn tất: ' + (error?.message || 'Lỗi kết nối') +
-                '. Có thể bấm nút thử lại; dữ liệu xuất bản vẫn nguyên vẹn.';
-              alignTimestampsButton.disabled = false;
-              alignTimestampsButton.textContent = '↻ Thử lại kiểm định Gemini';
-              alignTimestampsButton.hidden = false;
-            } finally {
-              if (geminiAuditDoneInSession) {
-                alignTimestampsButton.disabled = true;
-                alignTimestampsButton.hidden = true;
-              } else {
-                alignTimestampsButton.disabled = false;
-              }
-              if (!geminiAuditDoneInSession && alignTimestampsButton.textContent === 'Gemini đang phân tích audio…')
-                alignTimestampsButton.textContent = originalLabel;
-            }
-          })().finally(() => {
-            geminiAuditPromise = null;
-          });
-          return geminiAuditPromise;
-        };
-        alignTimestampsButton.addEventListener('click', () => void runGeminiAudit());
       }
       status.textContent = lessons.length
         ? 'Chọn video để xem và luyện nghe. Các video đề xuất nằm bên dưới bài học.'
@@ -1622,13 +1522,6 @@
           renameVideoButton.hidden = !isSavedLesson;
           renameVideoButton.onclick = isSavedLesson
             ? () => editorController?.openFor(lesson.id, true) : null;
-          alignTimestampsButton.hidden = true;
-          alignTimestampsStatus.hidden = Number(lesson.id) !== 62 || !isTeacher;
-          if (Number(lesson.id) !== 62) alignTimestampsStatus.textContent = '';
-          if (isTeacher && isSavedLesson && Number(lesson.id) === 62) {
-            alignTimestampsStatus.textContent = 'Đang tự khởi chạy đối chiếu Gemini cho EP5…';
-            void runGeminiAudit?.();
-          }
         }
         document.getElementById('tab-giai-tri')?.classList.add('ldd-film-is-watching');
         playerWrap.classList.remove('ldd-film-paused');
@@ -4156,13 +4049,6 @@
     const normalizeButton = button('Chuẩn hoá phim này: gộp câu quá ngắn + mỗi câu có ô trống & nghĩa Việt in đậm', 'ldd-film-save ldd-film-normalize');
     normalizeButton.type = 'button';
     normalizeButton.hidden = true;
-    const normalizeAllButton = button('Chuẩn hoá TẤT CẢ phim đã đăng', 'ldd-film-save ldd-film-normalize-all');
-    normalizeAllButton.type = 'button';
-    const normalizeYoungSheldonButton = button(
-      'Chuẩn hoá 43 video Young Sheldon · chia đoạn + đục lỗ + nghĩa Việt',
-      'ldd-film-save ldd-film-normalize-young-sheldon'
-    );
-    normalizeYoungSheldonButton.type = 'button';
     const redialogueButton = button(
       'Làm lại hội thoại: Fresh Off the Boat + Young Sheldon (bỏ xuống dòng, ≥2 câu/≥15 từ, ô trống + nghĩa Việt in đậm)',
       'ldd-film-save ldd-film-redialogue'
@@ -4610,7 +4496,7 @@
         notice.textContent = 'Thiếu mô-đun chuẩn hoá. Hãy tải lại trang (Ctrl+F5).';
         return;
       }
-      normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = redialogueButton.disabled = true;
+      normalizeButton.disabled = redialogueButton.disabled = true;
       save.disabled = true;
       try {
         const { data: auth, error: authError } = await client.auth.getUser();
@@ -4696,7 +4582,7 @@
         notice.textContent = 'Không thể chuẩn hoá: ' + (error.message || 'Lỗi kết nối') +
           ' Không có thay đổi nào được ghi.';
       } finally {
-        normalizeButton.disabled = normalizeAllButton.disabled = normalizeYoungSheldonButton.disabled = redialogueButton.disabled = false;
+        normalizeButton.disabled = redialogueButton.disabled = false;
         save.disabled = false;
       }
     };
@@ -4704,34 +4590,6 @@
       const selected = editable.find(item => Number(item.id) === Number(existing.value));
       if (!selected) { notice.textContent = 'Hãy chọn một video đã đăng.'; return; }
       runNormalize([selected]);
-    });
-    normalizeAllButton.addEventListener('click', () => {
-      const items = editable.filter(item => item?.id && item?.video_url);
-      if (!items.length) { notice.textContent = 'Chưa có phim nào đã đăng.'; return; }
-      if (!window.confirm('Chuẩn hoá ' + items.length + ' phim? File sao lưu sẽ được tải về trước khi ghi.')) return;
-      runNormalize(items);
-    });
-    normalizeYoungSheldonButton.addEventListener('click', () => {
-      const playlist = 'Young Sheldon – Season 1';
-      const items = editable.filter(item =>
-        item?.id && item?.video_url &&
-        String(item.playlist_name || '').trim() === playlist &&
-        Number(item.playlist_position) >= 1 &&
-        Number(item.playlist_position) <= 43
-      ).sort((a, b) => Number(a.playlist_position) - Number(b.playlist_position));
-      if (items.length !== 43) {
-        notice.textContent = 'Danh sách Young Sheldon cần có đúng 43 video ở vị trí 1–43; hiện tìm thấy ' +
-          items.length + '. Không có thay đổi nào được ghi.';
-        return;
-      }
-      if (!window.confirm(
-        'Chuẩn hoá đúng 43 video Young Sheldon (vị trí 1–43)?\n\n' +
-        'Hệ thống sẽ tải bản sao lưu trước khi ghi, giữ nguyên những đoạn học viên đã làm, ' +
-        'gộp đoạn quá ngắn và tạo ô trống kèm nghĩa Việt chính xác.\n\n' +
-        'Mọi timestamp gốc được giữ nguyên; đoạn dài không bị chia và không tạo mốc thời gian ước lượng. ' +
-        'Video nào còn đoạn không thể căn chuẩn sẽ được bỏ qua, không lưu bản dở.'
-      )) return;
-      runNormalize(items, { requireComplete: true });
     });
     redialogueButton.addEventListener('click', () => {
       const series = item => {
@@ -5454,7 +5312,7 @@
       $el('label', '', 'Thời lượng của video'), copiedDuration, importTimestamp,
       $el('label', '', 'Script tiếng Anh (SRT/VTT)'), upload, captions,
       $el('label', '', 'Bản dịch tiếng Việt (mỗi câu một dòng; bọc **nghĩa cần tô đậm** cho mỗi ô trống)'), translationUpload, translations,
-      normalizeButton, normalizeAllButton, normalizeYoungSheldonButton, redialogueButton, autoClozeButton, alignViFocusButton,
+      normalizeButton, redialogueButton, autoClozeButton, alignViFocusButton,
       sample, description, preview, timingConfirmRow, verifiedRow, saveDraft, save, notice
     );
     scriptDetails.append(scriptSummary, scriptFields);
