@@ -23,7 +23,7 @@ test('login keeps only authentication, login UI and safety bootstrap', () => {
   assert.doesNotMatch(indexHtml, /ldd-web-skins\.css/);
   assert.doesNotMatch(indexHtml, /(?:src|href)=["'][^"']*(?:ldd-(?:shop|skill-roadmap|exam-navigation|exam-matching|thcs-writing|listening-curriculum|news-content|facebook-cloud|teacher-accounts|device-approval-admin|vocab-weekly-overlay|web-skins|selective-vfx|live-sky|owl-friend|lucian-menu)|ldd-home-blue-preview|ldd-test-skills|ldd-game-exit|ldd-game-lifecycle)/i);
   assert.doesNotMatch(indexHtml, /https:\/\/esm\.sh\/beautiful-backgrounds/);
-  const appGroup = groups.slice(groups.indexOf('\"app\": function'), groups.indexOf('\"parent-shells\": function'));
+  const appGroup = groups.slice(groups.indexOf('"app": function'), groups.indexOf('"parent-shells": function'));
   assert.ok(appGroup.indexOf('topics-data.js') < appGroup.indexOf('ldd-fast-progress.js'));
   assert.ok(appGroup.indexOf('grade6-data.js') < appGroup.indexOf('ldd-dictionary-speed.js'));
 });
