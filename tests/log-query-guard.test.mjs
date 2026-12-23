@@ -57,13 +57,13 @@ assert.equal(notebook.permissionDecision, "deny");
 
 const selfApprovalAttempt = decision(runHook({
   tool_name: "mcp__GitHub__update_file",
-  tool_input: { path: ".claude/log-query-budget.local.json", content: "{ \\"reservationGb\\": 16 }" }
+  tool_input: { path: ".claude/log-query-budget.local.json", content: "owner-budget-edit" }
 }));
 assert.equal(selfApprovalAttempt.permissionDecision, "deny");
 
 const shellSelfApprovalAttempt = decision(runHook({
   tool_name: "Bash",
-  tool_input: { command: "Set-Content .claude/log-query-budget.local.json '{\\"reservationGb\\":16}'" }
+  tool_input: { command: "Set-Content .claude/log-query-budget.local.json owner-budget-edit" }
 }));
 assert.equal(shellSelfApprovalAttempt.permissionDecision, "deny");
 
