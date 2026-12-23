@@ -10,9 +10,9 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const ui = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
 
 test('news cleaner loads before any news article handlers', () => {
-  const moduleIndex = html.indexOf('src="ldd-news-content.js?');
-  const appIndex = html.indexOf('src="scriptphonetics.js?');
-  assert(moduleIndex > 0 && appIndex > moduleIndex);
+  const readerGroup = ui.slice(ui.indexOf('"luyen-doc": function'), ui.indexOf('"luyen-viet": function'));
+  assert.match(readerGroup, /ldd-news-content\.js\?v=/);
+  assert.equal(html.includes('ldd-news-content.js'), false);
   assert.match(cleaner, /window\.LDDNewsContent=\{clean,toPlainText,listWords\}/);
 });
 test('news articles are sanitized on load, editor save, render and sentence extraction', () => {
