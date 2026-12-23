@@ -817,6 +817,9 @@
       renderMessage('Vui lòng đăng nhập để xem số dư và sử dụng cửa hàng.');
       return;
     }
+    window.__lddShopThemeReadyUser = null;
+    window.__lddShopThemeReadyApplied = false;
+    let themeApplied = false;
     state.loading = true;
     const requestId = ++state.request;
     showLoading();
@@ -835,6 +838,15 @@
       state.equipped = server.equipped && typeof server.equipped === 'object' ? server.equipped : {};
       state.loadedUser = session.user && session.user.id || null;
       loadBackgroundOpacityForUser(state.loadedUser);
+      // Apply the account's Web Skin as soon as equipped state is known.
+      // Companion hydration can continue behind the login intro.
+      applyEquipped();
+      themeApplied = true;
+      window.__lddShopThemeReadyUser = state.loadedUser;
+      window.__lddShopThemeReadyApplied = true;
+      document.dispatchEvent(new CustomEvent('ldd:shop-theme-ready', {
+        detail: { userId: state.loadedUser, applied: true }
+      }));
       await ensureCompanionEquipped(session);
       applyEquipped();
       render();
@@ -842,7 +854,16 @@
     } catch (error) {
       renderError(error && error.message ? error.message : 'Không tải được cửa hàng.');
     } finally {
-      if (requestId === state.request) state.loading = false;
+      if (requestId === state.request) {
+        state.loading = false;
+        if (!themeApplied && session.user && session.user.id) {
+          window.__lddShopThemeReadyUser = session.user.id;
+          window.__lddShopThemeReadyApplied = false;
+          document.dispatchEvent(new CustomEvent('ldd:shop-theme-ready', {
+            detail: { userId: session.user.id, applied: false }
+          }));
+        }
+      }
     }
   }
 
