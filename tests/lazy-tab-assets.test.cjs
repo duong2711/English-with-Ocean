@@ -15,11 +15,13 @@ test('login keeps only authentication, login UI, safety bootstrap and required c
     'ldd-egress-guard.js',
     'ldd-lucian-login.js',
     'ldd-lucian-login.css',
+    'ldd-login-skins.css',
     'topics-data.js',
     'grade6-data.js'
   ]) assert.match(indexHtml, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 
   assert.doesNotMatch(indexHtml, /grade(?:[1-5]|[7-9]|1[0-2])-data\.js/);
+  assert.doesNotMatch(indexHtml, /ldd-web-skins\.css/);
   assert.doesNotMatch(indexHtml, /(?:src|href)=["'][^"']*(?:ldd-(?:shop|skill-roadmap|exam-navigation|exam-matching|thcs-writing|listening-curriculum|news-content|facebook-cloud|teacher-accounts|device-approval-admin|vocab-weekly-overlay|web-skins|selective-vfx|live-sky|owl-friend|lucian-menu)|ldd-home-blue-preview|ldd-test-skills|ldd-game-exit|ldd-game-lifecycle)/i);
   assert.doesNotMatch(indexHtml, /https:\/\/esm\.sh\/beautiful-backgrounds/);
 });
