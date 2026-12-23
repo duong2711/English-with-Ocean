@@ -69,6 +69,15 @@
             : LOGIN_LOGO_FLIGHT_MS;
     }
 
+    function nextAnimationFrame() {
+        return new Promise(function (resolve) {
+            const requestFrame = window.requestAnimationFrame || function (callback) {
+                return window.setTimeout(callback, 16);
+            };
+            requestFrame(resolve);
+        });
+    }
+
     function showIntroOverlay(id) {
         if (!isCurrent(id)) return null;
         const overlay = get('ldd-auth-boot');
@@ -108,6 +117,9 @@
                 card.classList.remove('ldd-login-flipping');
                 card.style.display = 'none';
             }
+            overlay.classList.remove('is-logo-flight');
+            overlay.classList.add('is-logo-arrived');
+            if (targetMark && targetMark.classList) targetMark.classList.add('is-logo-ready');
             loginTransitionStartedRun = null;
             transitionScrimFadeTimer = window.setTimeout(function () {
                 if (!isCurrent(id)) return;
@@ -333,6 +345,8 @@
         if (flipped) {
             const flipCompleted = await waitIntroPhase(loginFlipDuration());
             if (!flipCompleted || !isCurrent(id)) return false;
+            await nextAnimationFrame();
+            if (!isCurrent(id)) return false;
             const handoffCompleted = await animateLoginLogoHandoff(id);
             if (!handoffCompleted || !isCurrent(id)) return false;
         } else {
