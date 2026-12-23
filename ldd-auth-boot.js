@@ -8,10 +8,11 @@
 
     const INTRO_LOGO_PHASE_MS = 2100;
     const INTRO_GREETING_PHASE_MS = 1350;
-    const LOGIN_FLIP_PHASE_MS = 820;
+    const LOGIN_FLIP_PHASE_MS = 760;
     const LOGIN_REDUCED_FLIP_PHASE_MS = 180;
+    const LOGIN_LOGO_FLIGHT_MS = 760;
+    const LOGIN_REDUCED_LOGO_FLIGHT_MS = 190;
     const INTRO_FADE_IN_MS = 680;
-    const LOGIN_CARD_HANDOFF_MS = 920;
     const RESOURCE_TIMEOUT_MS = 24000;
     const THEME_TIMEOUT_MS = 16000;
     const EXIT_MS = 520;
@@ -22,7 +23,8 @@
     let introPromise = Promise.resolve(true);
     let cancelIntroWait = null;
     let transitionScrimFadeTimer = null;
-    let transitionCardHideTimer = null;
+    let transitionFlightImage = null;
+    let transitionFlightAnimation = null;
 
     function get(id) {
         return document.getElementById(id);
@@ -33,17 +35,173 @@
             window.clearTimeout(transitionScrimFadeTimer);
             transitionScrimFadeTimer = null;
         }
-        if (transitionCardHideTimer != null) {
-            window.clearTimeout(transitionCardHideTimer);
-            transitionCardHideTimer = null;
+    }
+
+    function removeLoginFlightImage() {
+        if (transitionFlightAnimation && typeof transitionFlightAnimation.cancel === 'function') {
+            try { transitionFlightAnimation.cancel(); } catch (_) {}
         }
+        transitionFlightAnimation = null;
+        if (transitionFlightImage) {
+            if (typeof transitionFlightImage.remove === 'function') {
+                transitionFlightImage.remove();
+            } else if (transitionFlightImage.parentNode) {
+                transitionFlightImage.parentNode.removeChild(transitionFlightImage);
+            }
+        }
+        transitionFlightImage = null;
+    }
+
+    function prefersReducedMotion() {
+        return !!(window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
 
     function loginFlipDuration() {
-        return window.matchMedia &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        return prefersReducedMotion()
             ? LOGIN_REDUCED_FLIP_PHASE_MS
             : LOGIN_FLIP_PHASE_MS;
+    }
+
+    function loginLogoFlightDuration() {
+        return prefersReducedMotion()
+            ? LOGIN_REDUCED_LOGO_FLIGHT_MS
+            : LOGIN_LOGO_FLIGHT_MS;
+    }
+
+    function showIntroOverlay(id) {
+        if (!isCurrent(id)) return null;
+        const overlay = get('ldd-auth-boot');
+        document.body.classList.remove('ldd-login-transitioning');
+        document.body.classList.add('ldd-booting');
+        if (overlay) {
+            overlay.classList.remove('is-greeting', 'is-finishing', 'is-running', 'is-logo-flight', 'is-logo-arrived');
+            overlay.setAttribute('aria-hidden', 'false');
+            overlay.setAttribute('aria-label', 'Đang chuẩn bị không gian học tập');
+            void overlay.offsetWidth;
+            overlay.classList.add('is-running');
+        }
+        return overlay;
+    }
+
+    async function animateLoginLogoHandoff(id) {
+        if (!isCurrent(id)) return false;
+
+        const card = get('auth-container');
+        const sourceImage = card && card.querySelector
+            ? card.querySelector('.ldd-login-flip-back img')
+            : null;
+        const overlay = showIntroOverlay(id);
+        if (!overlay) return false;
+        overlay.classList.add('is-logo-flight');
+
+        const targetMark = overlay.querySelector
+            ? overlay.querySelector('.ldd-boot-mark')
+            : null;
+        const targetImage = targetMark && targetMark.querySelector
+            ? targetMark.querySelector('img')
+            : null;
+
+        if (!sourceImage || !targetImage || typeof sourceImage.getBoundingClientRect !== 'function' ||
+            typeof targetImage.getBoundingClientRect !== 'function') {
+            if (card) {
+                card.classList.remove('ldd-login-flipping');
+                card.style.display = 'none';
+            }
+            loginTransitionStartedRun = null;
+            return true;
+        }
+
+        const from = sourceImage.getBoundingClientRect();
+        const to = targetImage.getBoundingClientRect();
+        const flight = sourceImage.cloneNode(true);
+        flight.id = 'ldd-login-flight-logo';
+        flight.className = 'ldd-login-flight-logo';
+        if (flight.setAttribute) {
+            flight.setAttribute('aria-hidden', 'true');
+            flight.setAttribute('alt', '');
+        }
+        if (flight.removeAttribute) {
+            flight.removeAttribute('onload');
+            flight.removeAttribute('onerror');
+        }
+        Object.assign(flight.style, {
+            position: 'fixed',
+            left: from.left + 'px',
+            top: from.top + 'px',
+            width: from.width + 'px',
+            height: from.height + 'px',
+            maxWidth: 'none',
+            maxHeight: 'none',
+            margin: '0',
+            padding: '0',
+            objectFit: 'contain',
+            opacity: '1',
+            pointerEvents: 'none',
+            transformOrigin: '0 0',
+            transform: 'translate3d(0px, 0px, 0) scale(1, 1)',
+            willChange: 'transform'
+        });
+        document.body.appendChild(flight);
+        transitionFlightImage = flight;
+
+        const dx = to.left - from.left;
+        const dy = to.top - from.top;
+        const sx = from.width ? to.width / from.width : 1;
+        const sy = from.height ? to.height / from.height : 1;
+        const destinationTransform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(' + sx + ', ' + sy + ')';
+        const duration = loginLogoFlightDuration();
+
+        if (typeof flight.animate === 'function') {
+            transitionFlightAnimation = flight.animate([
+                { transform: 'translate3d(0px, 0px, 0) scale(1, 1)' },
+                { transform: destinationTransform }
+            ], {
+                duration: duration,
+                easing: 'cubic-bezier(.16,1,.3,1)',
+                fill: 'forwards'
+            });
+        } else {
+            flight.style.transition = 'transform ' + duration + 'ms cubic-bezier(.16,1,.3,1)';
+            void flight.offsetWidth;
+            const requestFrame = window.requestAnimationFrame || function (callback) {
+                return window.setTimeout(callback, 16);
+            };
+            requestFrame(function () {
+                if (isCurrent(id)) flight.style.transform = destinationTransform;
+            });
+        }
+
+        if (card) {
+            card.classList.remove('ldd-login-flipping');
+            card.style.display = 'none';
+        }
+        loginTransitionStartedRun = null;
+
+        transitionScrimFadeTimer = window.setTimeout(function () {
+            if (!isCurrent(id)) return;
+            const scrim = get('ldd-login-transition-scrim');
+            if (scrim) scrim.classList.remove('is-active');
+            transitionScrimFadeTimer = null;
+        }, INTRO_FADE_IN_MS);
+
+        const completed = await waitIntroPhase(duration);
+        if (!completed || !isCurrent(id)) {
+            removeLoginFlightImage();
+            return false;
+        }
+
+        removeLoginFlightImage();
+        overlay.classList.remove('is-logo-flight');
+        overlay.classList.add('is-logo-arrived');
+        if (targetMark && targetMark.classList) targetMark.classList.add('is-logo-ready');
+        const scrim = get('ldd-login-transition-scrim');
+        if (scrim) scrim.classList.remove('is-active');
+        if (transitionScrimFadeTimer != null) {
+            window.clearTimeout(transitionScrimFadeTimer);
+            transitionScrimFadeTimer = null;
+        }
+        return true;
     }
 
     function isLoginCardVisible() {
@@ -161,55 +319,20 @@
     async function playIntro(user, id, shouldFlipLoginCard) {
         if (!isCurrent(id)) return false;
 
-        const overlay = get('ldd-auth-boot');
         const greeting = get('ldd-boot-greeting');
-
         if (greeting) greeting.textContent = 'Xin chào, ' + displayName(user) + '!';
         setStatus('Đang chuẩn bị không gian học tập...');
 
-        // The actual login card is the front of the transition. Its reverse face
-        // carries the same logo used by the flagship intro.
         const flipped = !!shouldFlipLoginCard && beginLoginCardTransition(id);
         if (flipped) {
             const flipCompleted = await waitIntroPhase(loginFlipDuration());
             if (!flipCompleted || !isCurrent(id)) return false;
-            document.body.classList.remove('ldd-login-transitioning');
+            const handoffCompleted = await animateLoginLogoHandoff(id);
+            if (!handoffCompleted || !isCurrent(id)) return false;
         } else {
             const loginCard = get('auth-container');
             if (loginCard) loginCard.style.display = 'none';
-        }
-
-        if (!isCurrent(id)) return false;
-        document.body.classList.add('ldd-booting');
-
-        if (overlay) {
-            overlay.classList.remove('is-greeting', 'is-finishing', 'is-running');
-            overlay.setAttribute('aria-hidden', 'false');
-            overlay.setAttribute('aria-label', 'Đang chuẩn bị không gian học tập');
-            void overlay.offsetWidth;
-            // The transition scrim and logo face stay below this overlay during
-            // its fade-in, then hand off to the unchanged intro animation.
-            overlay.classList.add('is-running');
-        }
-
-        if (flipped) {
-            const scrim = get('ldd-login-transition-scrim');
-            transitionScrimFadeTimer = window.setTimeout(function () {
-                if (!isCurrent(id)) return;
-                if (scrim) scrim.classList.remove('is-active');
-                transitionScrimFadeTimer = null;
-            }, INTRO_FADE_IN_MS);
-
-            const loginCard = get('auth-container');
-            transitionCardHideTimer = window.setTimeout(function () {
-                if (!isCurrent(id)) return;
-                if (loginCard) {
-                    loginCard.classList.remove('ldd-login-flipping');
-                    loginCard.style.display = 'none';
-                }
-                loginTransitionStartedRun = null;
-                transitionCardHideTimer = null;
-            }, LOGIN_CARD_HANDOFF_MS);
+            if (!showIntroOverlay(id)) return false;
         }
 
         const logoCompleted = await waitIntroPhase(INTRO_LOGO_PHASE_MS);
@@ -236,7 +359,7 @@
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending', 'ldd-login-transitioning');
         const overlay = get('ldd-auth-boot');
         if (overlay) {
-            overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
+            overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived');
             overlay.setAttribute('aria-hidden', 'true');
         }
         document.dispatchEvent(new CustomEvent('ldd:auth-boot-complete', {
@@ -263,7 +386,7 @@
         window.setTimeout(function () {
             if (!isCurrent(id)) return;
             if (overlay) {
-                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
+                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived');
                 overlay.setAttribute('aria-hidden', 'true');
             }
             document.body.classList.remove('ldd-booting', 'ldd-auth-pending');
@@ -342,12 +465,14 @@
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
         clearLoginTransitionTimers();
+        removeLoginFlightImage();
 
         const overlay = get('ldd-auth-boot');
         const card = get('auth-container');
         const scrim = get('ldd-login-transition-scrim');
         if (card) card.classList.remove('ldd-login-flipping');
         if (scrim) scrim.classList.remove('is-active');
+        if (overlay) overlay.classList.remove('is-logo-flight', 'is-logo-arrived');
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-login-transitioning');
         document.body.classList.add('ldd-auth-pending');
 
@@ -378,6 +503,7 @@
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
         clearLoginTransitionTimers();
+        removeLoginFlightImage();
         introStartedRun = null;
         loginTransitionStartedRun = null;
         introPromise = Promise.resolve(false);
@@ -387,6 +513,7 @@
         const scrim = get('ldd-login-transition-scrim');
         if (card) card.classList.remove('ldd-login-flipping');
         if (scrim) scrim.classList.remove('is-active');
+        if (overlay) overlay.classList.remove('is-logo-flight', 'is-logo-arrived');
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending', 'ldd-login-transitioning');
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');

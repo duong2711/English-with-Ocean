@@ -30,6 +30,31 @@ function makeElement(id) {
   };
 }
 
+function makeImage(rect, animations) {
+  return {
+    id: '',
+    className: '',
+    rect: { ...rect },
+    style: {},
+    attributes: {},
+    parentNode: null,
+    getBoundingClientRect() { return { ...this.rect }; },
+    setAttribute(name, value) { this.attributes[name] = String(value); },
+    cloneNode() {
+      const clone = makeImage(this.rect, animations);
+      clone.animate = function (keyframes, options) {
+        animations.push({ image: clone, keyframes, options });
+        return { cancelled: false, cancel() { this.cancelled = true; } };
+      };
+      return clone;
+    },
+    remove() {
+      if (this.parentNode && this.parentNode.removeChild) this.parentNode.removeChild(this);
+      this.removed = true;
+    }
+  };
+}
+
 function createBootHarness(options = {}) {
   const overlay = makeElement('ldd-auth-boot');
   const inside = makeElement('inside');
@@ -38,7 +63,25 @@ function createBootHarness(options = {}) {
   const greeting = makeElement('ldd-boot-greeting');
   const authContainer = makeElement('auth-container');
   const scrim = makeElement('ldd-login-transition-scrim');
+  const animations = [];
+  const sourceImage = makeImage({ left: 100, top: 200, width: 132, height: 132 }, animations);
+  const targetImage = makeImage({ left: 500, top: 100, width: 156, height: 156 }, animations);
+  const logoMark = makeElement('ldd-boot-mark');
+  authContainer.querySelector = () => sourceImage;
+  overlay.querySelector = selector => selector === '.ldd-boot-mark' ? logoMark : targetImage;
+  logoMark.querySelector = () => targetImage;
   const body = makeElement('body');
+  body.children = [];
+  body.appendChild = function (child) {
+    child.parentNode = this;
+    this.children.push(child);
+    return child;
+  };
+  body.removeChild = function (child) {
+    this.children = this.children.filter(item => item !== child);
+    child.parentNode = null;
+    return child;
+  };
   const elements = {
     'ldd-auth-boot': overlay,
     inside,
@@ -77,6 +120,8 @@ function createBootHarness(options = {}) {
   };
 
   const window = {
+    matchMedia() { return { matches: false }; },
+    requestAnimationFrame(callback) { callback(); return 1; },
     getComputedStyle(element) { return { display: element.style && element.style.display || 'block' }; },
     setTimeout(callback, ms) {
       if (ms >= 16000) return setTimeout(callback, ms);
@@ -125,6 +170,7 @@ function createBootHarness(options = {}) {
 
   return {
     window, document, elements, overlay, inside, header, subtitle, greeting, authContainer, scrim, body,
+    sourceImage, targetImage, logoMark, animations,
     calls, events, resolveApp, resolveParent, resolveTheme,
     scheduledTimers,
     fireTimer(ms) {
@@ -164,23 +210,33 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   await new Promise(resolve => setImmediate(resolve));
 
   // The login-card flip finishes before the original splash takes over.
-  h.fireTimer(820);
+  h.fireTimer(760);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
   assert.equal(h.body.classList.contains('ldd-booting'), true);
   assert.equal(h.overlay.classList.contains('is-running'), true);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), true);
   assert.equal(h.overlay.classList.contains('is-greeting'), false);
-  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), true);
-  assert.equal(h.authContainer.style.display, 'block');
+  assert.equal(h.authContainer.style.display, 'none');
+  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
+
+  const flight = h.body.children.find(node => node.id === 'ldd-login-flight-logo');
+  assert.ok(flight, 'the revealed login logo must travel as one shared visual element');
+  assert.equal(h.animations[0].options.duration, 760);
+  assert.equal(h.animations[0].options.easing, 'cubic-bezier(.16,1,.3,1)');
+  assert.match(h.animations[0].keyframes[1].transform, /translate3d\(400px, -100px, 0\)/);
+  assert.match(h.animations[0].keyframes[1].transform, /scale\(1\.1818/);
 
   h.fireTimer(680);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.scrim.classList.contains('is-active'), false);
 
-  h.fireTimer(920);
+  h.fireTimer(760);
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.authContainer.style.display, 'none');
-  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
+  assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-arrived'), true);
+  assert.equal(h.logoMark.classList.contains('is-logo-ready'), true);
 
   h.fireTimer(2100);
   await new Promise(resolve => setImmediate(resolve));
@@ -215,6 +271,7 @@ test('already-ready app and theme skip the intro completely at auth success', as
   assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
   assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
+  assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
   assert.equal(h.window.LDDAuthBoot.isLoginTransitionPending(run), false);
 
   await h.window.LDDAuthBoot.finish(user, run);
@@ -255,6 +312,8 @@ test('cancelling a boot removes the transition and ignores late resource complet
   assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
   assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
+  assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.events.some(event => event.type === 'ldd:auth-boot-complete'), false);
 });
