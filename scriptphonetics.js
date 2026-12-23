@@ -1729,6 +1729,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function hideDeviceGateUI() {
         stopDeviceGatePolling();
         activeDeviceRequestToken = '';
+        clearDeviceGateInlineAction();
         if (!deviceGateOverlayEl) return;
 
         if (deviceGateCloseTimer) clearTimeout(deviceGateCloseTimer);
@@ -1753,22 +1754,51 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function showDeviceGateChecking(email) {
-        showDeviceGateOverlay();
-        resetDeviceGateActions();
-        const title = document.getElementById('device-gate-title');
-        const emailEl = document.getElementById('device-gate-email');
-        const checking = document.getElementById('device-gate-checking');
-        const waiting = document.getElementById('device-gate-waiting');
-        const status = document.getElementById('device-gate-status');
-        if (title) title.textContent = 'Kiểm tra thiết bị';
-        if (emailEl) emailEl.textContent = email || pendingGateEmail || '';
-        if (checking) checking.style.display = 'block';
-        if (waiting) waiting.style.display = 'none';
-        if (status) { status.style.color = '#555'; status.textContent = ''; }
+    function clearDeviceGateInlineAction() {
+        const action = document.getElementById('device-gate-inline-action');
+        if (!action) return;
+        action.onclick = null;
+        action.disabled = false;
+        action.style.display = 'none';
+    }
+
+    function showDeviceGateInlineStatus(message, actionLabel, onAction) {
+        if (authStatus) authStatus.textContent = message || 'Không thể xác minh thiết bị lúc này.';
+
+        if (!authStatus || !authStatus.parentNode) return;
+        let action = document.getElementById('device-gate-inline-action');
+        if (!action) {
+            action = document.createElement('button');
+            action.id = 'device-gate-inline-action';
+            action.type = 'button';
+            action.className = 'kid-btn kid-btn-primary';
+            action.style.cssText = 'display:none; margin:10px auto 0; align-items:center; justify-content:center;';
+            authStatus.insertAdjacentElement('afterend', action);
+        }
+
+        if (typeof onAction !== 'function') {
+            clearDeviceGateInlineAction();
+            return;
+        }
+
+        action.textContent = actionLabel || 'Thử lại';
+        action.style.display = 'inline-flex';
+        action.onclick = async () => {
+            if (action.disabled) return;
+            action.disabled = true;
+            try {
+                await onAction();
+            } catch (err) {
+                if (authStatus) authStatus.textContent =
+                    'Không thể tiếp tục xác minh thiết bị: ' + (err && err.message ? err.message : 'Vui lòng thử lại.');
+            } finally {
+                action.disabled = false;
+            }
+        };
     }
 
     function showDeviceGatePending(email, message) {
+        clearDeviceGateInlineAction();
         showDeviceGateOverlay();
         resetDeviceGateActions();
         const title = document.getElementById('device-gate-title');
@@ -1786,41 +1816,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showDeviceGateDecision(statusName) {
-        showDeviceGateOverlay();
         stopDeviceGatePolling();
-        resetDeviceGateActions();
-        const title = document.getElementById('device-gate-title');
-        const checking = document.getElementById('device-gate-checking');
-        const waiting = document.getElementById('device-gate-waiting');
-        const status = document.getElementById('device-gate-status');
-        const resend = document.getElementById('device-gate-resend-btn');
-        if (checking) checking.style.display = 'none';
-        if (waiting) waiting.style.display = 'none';
-        if (resend) resend.style.display = '';
-        if (statusName === 'rejected') {
-            if (title) title.textContent = 'Yêu cầu đã bị từ chối';
-            if (status) { status.style.color = '#c0392b'; status.textContent = 'Giáo viên đã từ chối thiết bị này. Nếu cần, bạn có thể gửi một yêu cầu mới.'; }
-        } else {
-            if (title) title.textContent = 'Yêu cầu đã hết hạn';
-            if (status) { status.style.color = '#b26a00'; status.textContent = 'Yêu cầu chờ duyệt đã hết hạn. Hãy gửi yêu cầu mới.'; }
-        }
+        hideDeviceGateUI();
+        const isRejected = statusName === 'rejected';
+        showDeviceGateInlineStatus(
+            isRejected
+                ? 'Giáo viên đã từ chối thiết bị này. Bạn có thể gửi một yêu cầu mới nếu cần.'
+                : 'Yêu cầu chờ duyệt đã hết hạn. Hãy gửi yêu cầu mới để tiếp tục.',
+            'Gửi yêu cầu mới',
+            async () => {
+                if (pendingGateUser) await createOrResumeApprovalRequest(pendingGateUser, null, true);
+            }
+        );
     }
 
     function showDeviceGateCheckError(message) {
-        showDeviceGateOverlay();
         stopDeviceGatePolling();
-        resetDeviceGateActions();
-        const checking = document.getElementById('device-gate-checking');
-        const waiting = document.getElementById('device-gate-waiting');
-        const status = document.getElementById('device-gate-status');
-        const retry = document.getElementById('device-gate-retry-btn');
-        if (checking) checking.style.display = 'none';
-        if (waiting) waiting.style.display = 'none';
-        if (status) {
-            status.style.color = '#c0392b';
-            status.textContent = message || 'Không thể kiểm tra thiết bị lúc này. Chứng nhận trên máy vẫn được giữ; hãy thử lại.';
-        }
-        if (retry) retry.style.display = '';
+        hideDeviceGateUI();
+        showDeviceGateInlineStatus(
+            message || 'Không thể kiểm tra thiết bị lúc này. Chứng nhận trên máy vẫn được giữ; hãy thử lại.',
+            'Thử lại',
+            async () => {
+                const { data } = await sb.auth.getSession();
+                if (data && data.session && data.session.user) {
+                    await gateDeviceOrProceed(data.session.user, data.session);
+                } else if (authStatus) {
+                    authStatus.textContent = 'Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.';
+                }
+            }
+        );
     }
 
     let deviceAuthRefreshPromise = null;
@@ -2113,8 +2137,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        showDeviceGateChecking(pendingGateEmail);
-
         const result = await callVerifyDeviceFunction({
             mode: 'request',
             requestToken,
@@ -2168,8 +2190,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const tokenKey = DEVICE_TOKEN_STORAGE_PREFIX + pendingGateEmail;
         let localToken = null;
         try { localToken = localStorage.getItem(tokenKey); } catch (_) {}
-
-        showDeviceGateChecking(pendingGateEmail);
 
         if (localToken) {
             const result = await callVerifyDeviceFunction({ mode: 'check', deviceToken: localToken }, session);
