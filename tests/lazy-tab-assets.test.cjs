@@ -31,6 +31,8 @@ test('base app resources are deferred until a verified signed-in view is visible
   assert.match(groups, /ensureAppBaseAssets\(\)/);
   assert.match(install, /if \(appVisible\(\)\)\s*\{\s*loadLazyAssets\('app'\)/);
   assert.match(install, /appObserver\.observe\(inside/);
+  assert.match(install, /function loadRestoredActiveRoutes/);
+  assert.match(install, /loadLazyAssets\('app'\)\.then\(loadRestoredActiveRoutes\)/);
   assert.doesNotMatch(install, /localStorage|hasSession/);
   assert.match(loader, /keepLiveSkyStyleLast\(\)/);
 });
