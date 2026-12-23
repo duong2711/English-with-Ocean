@@ -57,7 +57,8 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   assert.match(install, /pointerover/);
   assert.match(install, /pointerdown/);
   assert.match(install, /focusin/);
-  assert.match(loader, /'luyen-nghe': \['tu-vung'\]/);
+  assert.match(groups, /grade7-data\\.js/);
+  assert.match(groups, /grade12-data\\.js/);
 });
 
 test('teacher modules and compact-mode styles wait for the signed-in teacher session', () => {
