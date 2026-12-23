@@ -109,6 +109,12 @@
                 card.style.display = 'none';
             }
             loginTransitionStartedRun = null;
+            transitionScrimFadeTimer = window.setTimeout(function () {
+                if (!isCurrent(id)) return;
+                const fallbackScrim = get('ldd-login-transition-scrim');
+                if (fallbackScrim) fallbackScrim.classList.remove('is-active');
+                transitionScrimFadeTimer = null;
+            }, INTRO_FADE_IN_MS);
             return true;
         }
 

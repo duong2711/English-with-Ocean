@@ -294,6 +294,33 @@ test('missing theme readiness prevents skipping the intro', () => {
   assert.equal(h.overlay.classList.contains('is-running'), false);
 });
 
+test('cancelling during the shared logo flight removes the temporary image and clears the dim layer', async () => {
+  const h = createBootHarness();
+  const user = { id: 'user-flight-cancel', email: 'learner@example.com', user_metadata: {} };
+  const run = h.window.LDDAuthBoot.start(user);
+  const finished = h.window.LDDAuthBoot.finish(user, run);
+  await new Promise(resolve => setImmediate(resolve));
+
+  h.resolveApp();
+  h.resolveParent();
+  await new Promise(resolve => setImmediate(resolve));
+  h.resolveTheme({ success: true, userId: user.id });
+  await new Promise(resolve => setImmediate(resolve));
+
+  h.fireTimer(760);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(h.body.children.some(node => node.id === 'ldd-login-flight-logo'));
+
+  h.window.LDDAuthBoot.cancel();
+  await finished;
+
+  assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
+  assert.equal(h.body.classList.contains('ldd-booting'), false);
+  assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
+  assert.equal(h.scrim.classList.contains('is-active'), false);
+});
+
 test('cancelling a boot removes the transition and ignores late resource completion', async () => {
   const h = createBootHarness();
   const user = { id: 'user-2', email: 'learner@example.com', user_metadata: {} };
