@@ -45,7 +45,7 @@ test('the preference is applied before page styles and persists only in local br
 
 test('the effects stylesheet is loaded after the main UI styles', () => {
   assert.match(html, /ldd-effects-control\.css\?v=20261220-account-effects4/);
-  assert.ok(html.lastIndexOf('ldd-effects-control.css') > html.lastIndexOf('ldd-contrast-fixes.css'));
+  assert.ok(loader.indexOf('ldd-effects-control.css') > loader.indexOf('ldd-contrast-fixes.css'));
   assert.doesNotThrow(() => new vm.Script(runtime, { filename: 'ldd-motion-runtime.js' }));
   assert.doesNotThrow(() => new vm.Script(loader, { filename: 'ldd-ui-upgrade.js' }));
 });
@@ -84,7 +84,7 @@ test('turning effects off removes all equipped shop slots while preserving the d
   assert.match(shop, /EFFECTS_EQUIPMENT_SLOT_ORDER = Object\.freeze\(\[/);
   assert.match(shop, /shop_unequip_item/);
   assert.match(shop, /shop_equip_item/);
-  assert.ok(html.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  assert.ok(loader.includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
   for (const slot of ['web_skin','background_skin','animated_avatar','avatar_decoration','name_frame','nameplate','companion']) {
     assert.ok(shop.includes("'" + slot + "'"), 'Missing effects equipment slot: ' + slot);
   }
