@@ -9,7 +9,7 @@
 - Hard limits: 16 GB per fixed five-day window and 100 GB per Supabase billing cycle. Billing resets on day 7 in Asia/Ho_Chi_Minh.
 - If either usage value is unknown, or a limit has been reached, deny the read. Never guess that budget remains.
 - After one approved read, stop until the actual Usage meter is reconciled.
-- Never batch, loop, parallelize, or split date ranges to work around the one-read gate.
+- Treat Supabase notebook execution as a potential Logs read because a notebook may contain log-query cells. Never batch, loop, parallelize, or split date ranges to work around the one-read gate.
 - Do not disable normal Supabase log ingestion or application services. This policy blocks reading/querying Logs, not normal application logging.
 - Do not remove, bypass, weaken, or disable scripts/log-query-guard.mjs or .claude/settings.json.
 - Repository rules and Claude hooks are agent-side protections. They do not revoke Supabase tokens or block direct Dashboard access; the owner must revoke Logs permission from AI/automation credentials.
