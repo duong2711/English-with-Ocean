@@ -113,6 +113,24 @@ test('login keeps speaking/news helpers and game-only styles out of the first sc
   }
 });
 
+test('auth success starts the covering intro before revealing the home shell', () => {
+  const auth = read('scriptphonetics.js');
+  const start = auth.indexOf('function updateUIForUser(user)');
+  const end = auth.indexOf('LDDAuthBoot.finish(user, authBootToken)', start);
+  const callback = auth.slice(start, end);
+  const introStart = callback.indexOf('LDDAuthBoot.start(user)');
+  const authHide = callback.indexOf("authContainer.style.display = 'none'");
+  const homeShow = callback.indexOf("insideWrapper.style.display = 'block'");
+
+  assert.ok(introStart >= 0);
+  assert.ok(authHide > introStart, 'the auth form is hidden only after the intro has started');
+  assert.ok(homeShow > introStart, 'the home shell is revealed only after the intro has started');
+  assert.ok(indexHtml.includes('id="ldd-auth-boot-critical"'));
+  assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot)'));
+  assert.match(loader, /isReady: function \(name\)/);
+  assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
+});
+
 test('login keeps the intro logo but does not add a second logo above the sign-in title', () => {
   assert.ok(indexHtml.includes('id="ldd-auth-boot"'));
   assert.equal(indexHtml.includes('class="ldd-login-brand"'), false);
