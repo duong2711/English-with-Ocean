@@ -98,6 +98,15 @@ function checkClientSources(files, errors) {
         fail(LEGACY_CLIENT_STORAGE_FILE + ": reviewed legacy Storage bucket marker changed: " + marker, errors);
       }
     }
+
+    const legacyUploadCalls = (source.match(/\\.storage\\s*\\.\\s*from\\s*\\([^)]{1,180}\\)\\s*\\.upload\\s*\\(/g) || []).length;
+    if (legacyUploadCalls !== 8) {
+      fail(LEGACY_CLIENT_STORAGE_FILE + ": legacy Supabase Storage upload-call count changed (expected 8, found " + legacyUploadCalls + "). Review before allowing more uploads.", errors);
+    }
+    const legacySecureMediaCallSites = (source.match(/fetch\\s*\\(\\s*`\\$\\{SUPABASE_URL\\}\\/functions\\/v1\\/get-secure-media`/g) || []).length;
+    if (legacySecureMediaCallSites !== 1) {
+      fail(LEGACY_CLIENT_STORAGE_FILE + ": get-secure-media call-site count changed (expected 1, found " + legacySecureMediaCallSites + "). Review before allowing changes.", errors);
+    }
     if (!source.includes("/functions/v1/get-secure-media") ||
         !source.includes("fetchSecureMediaUrl(publicUrl)")) {
       fail(LEGACY_CLIENT_STORAGE_FILE + ": reviewed get-secure-media audio path changed; re-audit before updating the allowlist.", errors);
