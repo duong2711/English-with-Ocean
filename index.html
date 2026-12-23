@@ -21,6 +21,13 @@ body.ldd-booting #header-tabs-nav {
     opacity: 0 !important;
     pointer-events: none !important;
 }
+body.ldd-auth-pending #site-header,
+body.ldd-auth-pending #inside,
+body.ldd-auth-pending #header-tabs-nav {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
 body:not(.ldd-authenticated) #header-tabs-nav {
     display: none !important;
 }
