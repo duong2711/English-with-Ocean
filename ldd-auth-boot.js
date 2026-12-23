@@ -11,21 +11,7 @@
     const GREETING_MS = 1050;
     const EXIT_MS = 540;
     const THEME_TIMEOUT_MS = 16000;
-    const ACTIVE_GROUP_BY_PANEL = Object.freeze({
-        'tab-tu-vung': 'tu-vung',
-        'tab-ngu-phap': 'tu-vung',
-        'tab-giai-tri': 'giai-tri',
-        'tab-kiem-tra': 'kiem-tra',
-        'tab-luyen-nghe': 'luyen-nghe',
-        'tab-luyen-doc': 'luyen-doc',
-        'tab-luyen-viet': 'luyen-viet',
-        'tab-mat-goc': 'roadmap',
-        'tab-di-lam': 'roadmap',
-        'tab-ielts': 'roadmap',
-        'tab-toeic': 'roadmap',
-        'tab-thi-thpt': 'roadmap',
-        'tab-thi-thcs': 'roadmap'
-    });
+
 
     let runId = 0;
     let startedAt = 0;
@@ -77,11 +63,6 @@
     function setStatus(message) {
         const status = get('ldd-boot-subtitle');
         if (status) status.textContent = message;
-    }
-
-    function activeFeatureGroup() {
-        const active = document.querySelector('#inside > .main-tab-content.active');
-        return active && ACTIVE_GROUP_BY_PANEL[active.id] || null;
     }
 
     function isCurrent(id) {
@@ -166,10 +147,10 @@
         const lazy = window.LDDLazy;
         let resourceResult = null;
         if (lazy && typeof lazy.load === 'function') {
+            // Only wait for the shared application foundation and lightweight
+            // parent-tab styles. Datasets, exam packs, writing banks and game
+            // engines stay lazy until the learner actually opens that tab.
             const groups = ['app', 'parent-shells'];
-            const activeGroup = activeFeatureGroup();
-            if (activeGroup && !groups.includes(activeGroup)) groups.push(activeGroup);
-
             resourceResult = await withTimeout(
                 Promise.allSettled(groups.map(function (name) {
                     return lazy.load(name);
