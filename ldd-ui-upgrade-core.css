@@ -426,25 +426,7 @@ body.ldd-ui-v2 .ctest-loading-msg {
 
 /* ===== FLAGSHIP AUTH BOOT + SMOOTH TAB MOTION v1 ===== */
 
-/* Authentication launch: subtle compression before the app wakes up. */
-#auth-container.ldd-auth-launching {
-    transform: translate3d(0, 1px, 0) scale(.992);
-    box-shadow: 0 12px 42px rgba(30,42,69,.12) !important;
-    transition:
-        transform .32s cubic-bezier(.2,.8,.2,1),
-        box-shadow .32s ease !important;
-}
-#auth-container.ldd-auth-launching #login-btn,
-#auth-container.ldd-auth-launching .google-login-btn {
-    transform: scale(.985) !important;
-    filter: saturate(.92);
-}
-#auth-container.ldd-auth-launching input {
-    opacity: .86;
-    transition: opacity .2s ease !important;
-}
-
-/* Full-screen boot sequence shown only after a real login attempt succeeds. */
+/* Full-screen boot sequence appears only when app preparation takes noticeable time. */
 .ldd-boot-sequence {
     position: fixed;
     inset: 0;
@@ -562,6 +544,12 @@ body.ldd-ui-v2 .ctest-loading-msg {
     transform: translateX(-104%);
     animation: lddBootProgress .58s .52s cubic-bezier(.3,.7,.2,1) forwards;
 }
+/* Prevent the just-authenticated app shell from flashing before its foundation is ready. */
+body.ldd-boot-pending #site-header,
+body.ldd-boot-pending #inside {
+    visibility: hidden !important;
+}
+
 body.ldd-booting {
     overflow: hidden !important;
 }
