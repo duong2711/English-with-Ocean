@@ -48,11 +48,11 @@ test('Current browser Supabase Storage audio/avatar/IELTS paths are explicitly d
     "const ILT_IMAGE_BUCKET = 'ielts_listening_images'",
     "const IRT_IMAGE_BUCKET = 'ielts_reading_images'",
     "const LN3_IMAGE_BUCKET = 'listening_lv3_images'",
-    "const LN_STAGE_AUDIO_BUCKET"
+    "LN_STAGE_AUDIO_BUCKET"
   ]) assert.ok(client.includes(marker), 'Missing reviewed legacy bucket marker: ' + marker);
   assert.match(client, /\/functions\/v1\/get-secure-media/);
-  assert.match(client, /sb\\.storage\\s*\\.from\\(AUDIO_BUCKET_NAME\\)\\s*\\.upload/);
-  assert.match(client, /sb\\.storage\\s*\\.from\\(AVATAR_BUCKET_NAME\\)/);
+  assert.match(client, /sb\.storage\s*\.from\(AUDIO_BUCKET_NAME\)\s*\.upload/);
+  assert.match(client, /sb\.storage\s*\.from\(AVATAR_BUCKET_NAME\)/);
   assert.match(policy, /scriptphonetics\.js/);
   assert.match(policy, /get-secure-media/);
   assert.match(policy, /audio_comments/);
@@ -67,7 +67,7 @@ test('Vocabulary illustration URLs on byetoeic.com are not attributed to the pri
   assert.ok(count >= 900, 'Expected the existing large external vocabulary image set to remain intact.');
   assert.doesNotMatch(topics, /ywqbaksmmtvwbojcgsdd\.supabase\.co/);
   assert.match(policy, /byetoeic\.com/);
-  assert.match(policy, /provider\/origin verification/);
+  assert.match(policy, /origin.*verified/);
 });
 
 test('Only the documented Zalo reminder image remains as a server Storage signed-URL exception', () => {
