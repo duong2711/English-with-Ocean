@@ -3,34 +3,71 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const read = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+const indexHtml = read('index.html');
 const loader = read('ldd-ui-upgrade.js');
-const eager = loader.slice(loader.indexOf('function ensureUpgradeAssets()'), loader.indexOf('function ensureStylesheet('));
-const groups = loader.slice(loader.indexOf('const lazyAssetGroups'), loader.indexOf('window.LDDLazy'));
+const eager = loader.slice(loader.indexOf('function ensureAppBaseAssets()'), loader.indexOf('function installLazyAssetLoading()'));
+const groups = loader.slice(loader.indexOf('const lazyAssetGroups'), loader.indexOf('const lazyAssetDependencies'));
+const install = loader.slice(loader.indexOf('function installLazyAssetLoading()'), loader.indexOf('function ensureStylesheet('));
 
-test('heavy tab bundles are not requested by the eager loader', () => {
-  assert.doesNotMatch(eager, /ldd-grade7-book-tests/);
-  assert.doesNotMatch(eager, /ldd-vocab-race|ldd-vocab-shooter|ldd-word-cloud|ldd-game-grammar|ldd-entertainment\.js/);
-  assert.doesNotMatch(eager, /ensureScript\('ldd-(film-cloze|text-actions|test-annotations|mascot-oci)/);
+test('login keeps only authentication, login UI, safety bootstrap and required core data', () => {
+  for (const asset of [
+    'scriptphonetics.js',
+    'ldd-ui-upgrade.js',
+    'ldd-egress-guard.js',
+    'ldd-lucian-login.js',
+    'ldd-lucian-login.css',
+    'topics-data.js',
+    'grade6-data.js'
+  ]) assert.match(indexHtml, new RegExp(asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+
+  assert.doesNotMatch(indexHtml, /grade(?:[1-5]|[7-9]|1[0-2])-data\.js/);
+  assert.doesNotMatch(indexHtml, /(?:src|href)=["'][^"']*(?:ldd-(?:shop|skill-roadmap|exam-navigation|exam-matching|thcs-writing|listening-curriculum|news-content|facebook-cloud|teacher-accounts|device-approval-admin|vocab-weekly-overlay|web-skins|selective-vfx|live-sky|owl-friend|lucian-menu)|ldd-home-blue-preview|ldd-test-skills|ldd-game-exit|ldd-game-lifecycle)/i);
+  assert.doesNotMatch(indexHtml, /https:\/\/esm\.sh\/beautiful-backgrounds/);
 });
 
-test('each lazy group keeps the original script order and per-file URLs', () => {
-  for (const name of ['app', 'giai-tri', 'kiem-tra']) assert.match(groups, new RegExp("'" + name + "': function"));
-  assert.match(groups, /ensureScript\('ldd-grade7-book-tests-data'[\s\S]*ensureScript\('ldd-grade7-book-tests', /);
-  assert.match(groups, /ensureScript\('ldd-vocab-race-script'/);
-  assert.match(groups, /ensureScript\('ldd-entertainment-script'/);
-  assert.match(groups, /ensureScript\('ldd-film-cloze-script'/);
+test('base app resources are deferred until a verified signed-in view is visible', () => {
+  assert.match(loader, /function ensureAppBaseAssets\(\)/);
+  assert.match(groups, /ensureAppBaseAssets\(\)/);
+  assert.match(install, /if \(appVisible\(\)\)\s*\{\s*loadLazyAssets\('app'\)/);
+  assert.match(install, /appObserver\.observe\(inside/);
+  assert.doesNotMatch(install, /localStorage|hasSession/);
+  assert.match(loader, /keepLiveSkyStyleLast\(\)/);
 });
 
-test('groups load when their panel becomes active, on hover intent, and after sign-in', () => {
-  assert.match(loader, /\['giai-tri', 'tab-giai-tri'\], \['kiem-tra', 'tab-kiem-tra'\]/);
-  assert.match(loader, /panel\.classList\.contains\('active'\)/);
-  assert.match(loader, /pointerover/);
-  assert.match(loader, /sb-ywqbaksmmtvwbojcgsdd-auth-token/);
-  assert.match(loader, /inside\.style\.display === 'block'/);
-  assert.match(loader, /window\.LDDLazy = \{ load: loadLazyAssets \}/);
+test('feature bundles are grouped by destination and loaded once on tab intent', () => {
+  for (const name of ['app', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
+    assert.match(groups, new RegExp("'" + name + "': function"));
+  }
+  assert.match(groups, /grade1-data\.js/);
+  assert.match(groups, /grade12-data\.js/);
+  assert.match(groups, /ldd-vocab-grammar\.js|ldd-ui-vocab-grammar\.js/);
+  assert.match(groups, /ldd-vocab-race\.js/);
+  assert.match(groups, /ldd-game-lifecycle\.js/);
+  assert.match(groups, /ldd-grade7-book-tests-data\.js/);
+  assert.match(groups, /ldd-listening-curriculum\.js/);
+  assert.match(groups, /ldd-news-content\.js/);
+  assert.match(groups, /ldd-thcs-writing\.js/);
+  assert.match(groups, /ldd-skill-roadmap\.js/);
+  assert.match(groups, /ldd-facebook-cloud\.js/);
+  assert.match(install, /\['tu-vung', \['tab-tu-vung', 'tab-ngu-phap'\]\]/);
+  assert.match(install, /\['kiem-tra', \['tab-kiem-tra'\]\]/);
+  assert.match(install, /\['luyen-nghe', \['tab-luyen-nghe'\]\]/);
+  assert.match(install, /\['roadmap', \['tab-mat-goc'/);
+  assert.match(install, /pointerover/);
+  assert.match(install, /pointerdown/);
+  assert.match(install, /focusin/);
+  assert.match(loader, /'luyen-nghe': \['tu-vung'\]/);
 });
 
-test('home deep links wait for the entertainment bundle before clicking its entries', () => {
+test('teacher modules and compact-mode styles wait for the signed-in teacher session', () => {
+  assert.match(loader, /window\.LDDLazy\.load\('teacher'\)/);
+  assert.match(loader, /const activeTeacher = isTeacher && appVisible/);
+  assert.match(groups, /ldd-device-approval-admin\.js/);
+  assert.match(groups, /ldd-teacher-accounts\.js/);
+  assert.match(groups, /ldd-whisper-admin\.js/);
+});
+
+test('deep links still await the entertainment bundle before opening movie content', () => {
   assert.match(read('ldd-ui-today.js'), /LDDLazy\.load\('giai-tri'\)/);
   assert.match(read('ldd-film-cloze.js'), /LDDLazy\?\.load \? window\.LDDLazy\.load\('giai-tri'\)/);
 });
