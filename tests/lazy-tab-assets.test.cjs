@@ -36,7 +36,7 @@ test('base app resources are deferred until a verified signed-in view is visible
 });
 
 test('feature bundles are grouped by destination and loaded once on tab intent', () => {
-  for (const name of ['app', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
+  for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
     assert.match(groups, new RegExp(`["']${name}["']: function`));
   }
   assert.match(groups, /grade1-data\.js/);
@@ -60,6 +60,60 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   assert.match(install, /pointerover/);
   assert.match(install, /pointerdown/);
   assert.match(install, /focusin/);
+});
+
+test('flagship login boot waits for app shell, parent tab styles and the active tab', () => {
+  const boot = read('ldd-auth-boot.js');
+  const auth = read('scriptphonetics.js');
+  const shop = read('ldd-shop.js');
+  const parentGroup = groups.slice(groups.indexOf('"parent-shells": function'), groups.indexOf('"tu-vung": function'));
+
+  for (const asset of [
+    'ldd-ui-vocab-grammar.css',
+    'ldd-entertainment.css',
+    'ldd-grade7-book-tests.css',
+    'ldd-ui-roadmap-news.css',
+    'ldd-thcs-writing.css',
+    'ldd-skill-roadmap.css'
+  ]) assert.ok(parentGroup.includes(asset), 'Missing parent shell stylesheet: ' + asset);
+
+  assert.doesNotMatch(parentGroup, /grade[1-9]-data\.js|ldd-vocab-race\.js|ldd-game-exit\.js|ldd-grade7-book-tests-data\.js/);
+  assert.match(boot, /lazy\.load\('app'\)/);
+  assert.match(boot, /lazy\.load\('parent-shells'\)/);
+  assert.match(boot, /ACTIVE_GROUP_BY_PANEL/);
+  assert.match(boot, /whenThemeReady\(\)/);
+  assert.match(boot, /ldd-boot-sequence.*is-running|is-running/);
+  assert.match(auth, /LDDAuthBoot\.start\(user\)/);
+  assert.match(auth, /LDDAuthBoot\.finish\(user, authBootToken\)/);
+  assert.match(auth, /LDDAuthBoot\.cancel\(\)/);
+  assert.match(shop, /whenThemeReady: function \(\) \{ return initialThemeReady; \}/);
+  assert.match(shop, /ldd:theme-ready/);
+  assert.match(loader, /link\._lddLoaded = new Promise/);
+  assert.match(loader, /lazyScriptCollector\.push\(link\._lddLoaded\)/);
+});
+
+test('login keeps speaking/news helpers and game-only styles out of the first screen', () => {
+  const guard = read('ldd-egress-guard.js');
+  const uiCss = read('ldd-ui-upgrade.css');
+  const listening = loader.slice(loader.indexOf('"luyen-nghe": function'), loader.indexOf('"luyen-doc": function'));
+  const reading = loader.slice(loader.indexOf('"luyen-doc": function'), loader.indexOf('"luyen-viet": function'));
+  const games = loader.slice(loader.indexOf('"giai-tri": function'), loader.indexOf('"kiem-tra": function'));
+
+  assert.doesNotMatch(guard, /ldd-local-pronunciation\.js|ldd-news-translation-score\.js/);
+  assert.match(listening, /ldd-local-pronunciation\.js/);
+  assert.match(reading, /ldd-news-translation-score\.js/);
+  assert.match(games, /ldd-game-cross-platform\.css/);
+  for (const asset of ['ldd-vocab-race-v5.css','ldd-vocab-race-v6.css','ldd-vocab-race-v7.css','ldd-vocab-race-v8.css','ldd-vocab-race-v9.css','ldd-game-cross-platform.css']) {
+    assert.ok(!uiCss.includes(asset), 'Game-only stylesheet still imports at login: ' + asset);
+  }
+});
+
+test('login and boot screens share the eager LDD logo asset', () => {
+  assert.match(indexHtml, /id="ldd-auth-boot"/);
+  assert.match(indexHtml, /class="ldd-login-brand"/);
+  assert.match(indexHtml, /ldd-auth-boot\.js/);
+  assert.match(indexHtml, /fetchpriority="high"/);
+  assert.match(indexHtml, /Gemini-Generated-Image-2ugr442ugr442ugr\.png/);
 });
 
 test('teacher modules and compact-mode styles wait for the signed-in teacher session', () => {
