@@ -80,7 +80,7 @@ test('flagship login boot waits for app shell, parent tab styles and the active 
   assert.doesNotMatch(parentGroup, /grade[1-9]-data\.js|ldd-vocab-race\.js|ldd-game-exit\.js|ldd-grade7-book-tests-data\.js|ldd-game-cross-platform\.css/);
   assert.match(boot, /const groups = \['app', 'parent-shells'\]/);
   assert.match(boot, /lazy\.load\(name\)/);
-  assert.match(boot, /ACTIVE_GROUP_BY_PANEL/);
+  assert.doesNotMatch(boot, /ACTIVE_GROUP_BY_PANEL|activeFeatureGroup/);
   assert.match(boot, /whenThemeReady\(\)/);
   assert.match(boot, /ldd-boot-sequence.*is-running|is-running/);
   assert.match(auth, /LDDAuthBoot\.start\(user\)/);
