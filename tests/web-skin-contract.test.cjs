@@ -476,8 +476,6 @@ test('semantic theme contract is loaded and the dynamic exam stylesheet is versi
   assert.ok(link >= 0);
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1'));
 
-  const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
-  assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1'));
 });
 
 test('roadmap theme contract reaches grade tabs, five-part switcher, icons and mobile rail', () => {
