@@ -54,7 +54,7 @@ small{color:#9daabd}.locked{color:#ffcc7a;font-weight:700}.ok{color:#8de0b2}
 <label>Thời điểm bắt đầu cửa sổ 5 ngày (ISO 8601)<input id="fiveDayStart" placeholder="2026-12-23T00:00:00+07:00"></label>
 <label>Thời điểm bắt đầu billing cycle (ISO 8601)<input id="cycleStart" placeholder="2026-12-07T00:00:00+07:00"></label>
 </div>
-<label><input id="usageChecked" type="checkbox" style="width:auto"> Tôi xác nhận vừa kiểm tra Organization → Usage, không mở Logs Explorer và các con số là mới nhất.</label>\n<label><input id="latestAttemptReflected" type="checkbox" style="width:auto"> Nếu vừa có lần truy vấn trước: mức tiêu thụ của lần đó đã được phản ánh trong Usage.</label>\n<button id="reconcile">Đối soát Usage và mở khóa lần kế tiếp</button>
+<label><input id="usageChecked" type="checkbox" style="width:auto"> Tôi xác nhận vừa kiểm tra Organization → Usage, không mở Logs Explorer và các con số là mới nhất.</label>\n<label><input id="latestAttemptReflected" type="checkbox" style="width:auto"> Nếu vừa có lần truy vấn trước: mức tiêu thụ của lần đó đã được phản ánh trong Usage.</label>\n<button id="reconcile">Ghi nhận Usage và hoàn tất đối soát</button>
 <small id="usageStatus">Chưa có snapshot được xác minh.</small>
 </section>
 <section id="gateStatus" class="card"><h2>Trạng thái cổng</h2><p>Đang kiểm tra điều kiện bảo vệ…</p></section>\n<section><h2>Yêu cầu đang chờ</h2><div id="requests"><p>Đang tải…</p></div></section>
@@ -306,6 +306,15 @@ export function validateUsageSnapshot(snapshot, nowMs = Date.now()) {
   const expectedFiveDayStart = FIVE_DAY_ANCHOR_MS + Math.floor((nowMs - FIVE_DAY_ANCHOR_MS) / FIVE_DAY_WINDOW_MS) * FIVE_DAY_WINDOW_MS;
   if (Math.abs(fiveStart - expectedFiveDayStart) > 60_000) return { ok: false, error: "Five-day window start does not match the fixed 5-day Asia/Ho_Chi_Minh cycle." };
   if (!/^\d{4}-\d{2}-07T00:00:00(?:\.000)?\+07:00$/.test(snapshot.billingCycleStart)) return { ok: false, error: "Billing cycle start must be day 7 at 00:00 Asia/Ho_Chi_Minh." };
+  const localNow = new Date(nowMs + 7 * 60 * 60 * 1000);
+  let cycleYear = localNow.getUTCFullYear();
+  let cycleMonth = localNow.getUTCMonth() + 1;
+  if (localNow.getUTCDate() < 7) {
+    cycleMonth -= 1;
+    if (cycleMonth === 0) { cycleMonth = 12; cycleYear -= 1; }
+  }
+  const expectedCycleStart = Date.parse(String(cycleYear).padStart(4, "0") + "-" + String(cycleMonth).padStart(2, "0") + "-07T00:00:00+07:00");
+  if (cycleStart !== expectedCycleStart) return { ok: false, error: "Billing cycle start is not the current day-7 billing window." };
   if (five >= FIVE_DAY_CAP_GB) return { ok: false, error: "Five-day Logs Query ceiling reached (16 GB). Deny." };
   if (cycle >= BILLING_CYCLE_CAP_GB) return { ok: false, error: "Billing-cycle Logs Query ceiling reached (100 GB). Deny." };
   return { ok: true, value: { fiveDayUsedGb: five, cycleUsedGb: cycle, fiveDayWindowStart: new Date(fiveStart).toISOString(), billingCycleStart: new Date(cycleStart).toISOString(), verifiedAt: new Date(verified).toISOString() } };
