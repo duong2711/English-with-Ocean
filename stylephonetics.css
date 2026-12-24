@@ -6572,6 +6572,22 @@ h3.news-editable:focus,
 .ctest-take-timer.ctest-timer-low { color: var(--danger-dark); background: var(--ldd-dk-bad,#fee2e2); animation: ctestPulse 1s infinite; }
 @keyframes ctestPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
 
+.ctest-preview-banner {
+    margin: 10px 0 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: .86rem;
+    font-weight: 650;
+    line-height: 1.55;
+}
+.ctest-preview-active #ctest-submit-btn,
+.ctest-preview-active #ctest-violation-banner,
+.ctest-preview-active #ctest-take-timer { display: none !important; }
+
 .ctest-take-notes {
     background: var(--warning-light);
     color: var(--ldd-dk-warn-ink,#92400e);
