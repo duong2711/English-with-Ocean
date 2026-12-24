@@ -83,7 +83,7 @@ test('teacher Grade 7 marks are visible to the learner and can be hidden without
 });
 
 test('no-lookup tests disable only translation while preserving Highlight and Note',()=>{
- assert.match(actions,/function blocked\(node\)\{[\s\S]*?return !el \|\| !!el\.closest\(BAD_PARENT\);/);
+ assert.match(actions,/function blocked\(node\)\s*\{[\s\S]*?return !el \|\| !!el\.closest\(BAD_PARENT\);/);
  assert.match(actions,/function translationDisabledFor\(data\)[\s\S]*?closest\('\[data-ldd-no-translation\],#ctest-take-view\.ldd-exam-no-lookup'\)/);
  assert.match(actions,/translateButton\.hidden=translationDisabled/);
  assert.match(actions,/if\(action==='translate'&&translationDisabledFor\(snapshot\)\)return/);
@@ -263,7 +263,7 @@ test('the toolbar only runs on dictionary-enabled learning text and designated t
 test('grade-seven workbook exposes Translate, Highlight and Note without changing other readers',()=>{
  assert.match(actions,/translateButton\.hidden=translationDisabled/);
  assert.match(actions,/translateButton\.disabled=translationDisabled\|\|!english/);
- assert.match(actions,/const translationDisabled=!!elementOf\(data\.range\?\.commonAncestorContainer\)\?\.closest\('\[data-ldd-no-translation\]'\)/);
+ assert.match(actions,/const translationDisabled=translationDisabledFor\(data\)/);
  assert.match(actions,/else if\(action==='translate'\)\{\s*void translate\(snapshot\);\s*\}/);
  assert.doesNotMatch(actions,/translationDisabled=teacherMode/);
  assert.match(annotations,/key:'mlh7:'\+testId/);
