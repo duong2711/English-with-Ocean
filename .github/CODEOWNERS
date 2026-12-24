@@ -18,3 +18,8 @@
 /scripts/check-supabase-security-policy.mjs @duong2711
 /.claude/settings.json @duong2711
 /.github/workflows/supabase-usage-guard.yml @duong2711
+
+/ldd-auth-boot.js @duong2711
+/index.html @duong2711
+/tests/lazy-tab-assets.test.cjs @duong2711
+/.github/workflows/intro-resource-readiness-check.yml @duong2711
