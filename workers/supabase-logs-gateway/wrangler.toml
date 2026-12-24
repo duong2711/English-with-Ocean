@@ -1,7 +1,11 @@
 name = "ldd-supabase-logs-gateway"
 main = "src/index.mjs"
 compatibility_date = "2026-12-24"
-workers_dev = true
+workers_dev = false
+
+[[routes]]
+pattern = "logs-gateway.lddenglish.page"
+custom_domain = true
 
 [[d1_databases]]
 binding = "DB"
