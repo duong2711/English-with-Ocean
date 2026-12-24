@@ -61,8 +61,32 @@ test('vocabulary topic and school modules initialize after their lazy datasets a
   assert.ok(groups.includes('grade6-data.js'));
 });
 
+test('legacy skill stage grids are hidden while their DOM controls remain for compatibility', () => {
+  for (const id of [
+    'ln-stage-folder-grid',
+    'ls-stage-folder-grid',
+    'rd-stage-folder-grid',
+    'wr-stage-folder-grid'
+  ]) {
+    assert.match(indexHtml, new RegExp('<div class="folder-grid" id="' + id + '" hidden aria-hidden="true">'));
+  }
+  for (const heading of [
+    '🎧 Luyện Nghe',
+    '🗣️ Luyện Nói',
+    '📖 Luyện Đọc',
+    '✍️ Luyện Viết'
+  ]) {
+    assert.ok(indexHtml.includes('<h2 hidden>' + heading + '</h2>'), 'Legacy skill heading is still visible: ' + heading);
+  }
+  const skill = read('ldd-skill-roadmap.js');
+  assert.match(skill, /gridId: 'ln-stage-folder-grid'/);
+  assert.match(skill, /gridId: 'ls-stage-folder-grid'/);
+  assert.match(skill, /gridId: 'rd-stage-folder-grid'/);
+  assert.match(skill, /gridId: 'wr-stage-folder-grid'/);
+});
+
 test('feature bundles are grouped by destination and loaded once on tab intent', () => {
-  for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
+  for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-ky-nang', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
     assert.match(groups, new RegExp(`["']${name}["']: function`));
   }
   assert.match(groups, /grade1-data\.js/);
@@ -76,7 +100,18 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   const writingGroup = loader.slice(loader.indexOf('"luyen-viet": function'), loader.indexOf('"roadmap": function'));
   assert.ok(writingGroup.includes('grade7-data.js'));
   assert.ok(writingGroup.includes('grade12-data.js'));
-  assert.match(loader, /const lazyAssetDependencies = \{\};/);
+  assert.match(loader, /const lazyAssetDependencies = \{/);
+  assert.match(loader, /"luyen-nghe": \["luyen-ky-nang"\]/);
+  assert.match(loader, /"luyen-doc": \["luyen-ky-nang"\]/);
+  assert.match(loader, /"luyen-viet": \["luyen-ky-nang"\]/);
+  const skillShell = loader.slice(loader.indexOf('"luyen-ky-nang": function'), loader.indexOf('"luyen-nghe": function'));
+  const roadmap = loader.slice(loader.indexOf('"roadmap": function'), loader.indexOf('"teacher": function'));
+  assert.match(skillShell, /ldd-skill-roadmap\.js\?v=20261224-skill-loader-routing-fix1/);
+  assert.doesNotMatch(roadmap, /ldd-skill-roadmap\.js/);
+  assert.match(install, /\['luyen-ky-nang', \['tab-luyen-nghe', 'tab-luyen-noi', 'tab-luyen-doc', 'tab-luyen-viet'\]\]/);
+  assert.match(loader, /name !== 'app' && name !== 'luyen-ky-nang'/);
+  assert.match(install, /ldd-skill-loading/);
+  assert.match(read('ldd-skill-roadmap.css'), /ldd-skill-loading::after/);
   assert.match(groups, /ldd-skill-roadmap\.js/);
   assert.match(groups, /ldd-facebook-cloud\.js/);
   assert.match(install, /\['tu-vung', \['tab-tu-vung', 'tab-ngu-phap'\]\]/);
