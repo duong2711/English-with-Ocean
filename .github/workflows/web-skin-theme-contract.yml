@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "ldd-ui-upgrade.js"
       - "tests/web-skin-contract.test.cjs"
+      - "tests/site-accessibility-seo.test.cjs"
       - "ldd-shop.js"
       - "ldd-shop.css"
       - "tests/grade7-book-tests.test.cjs"
@@ -19,6 +20,7 @@ on:
       - "index.html"
       - "ldd-ui-upgrade.js"
       - "tests/web-skin-contract.test.cjs"
+      - "tests/site-accessibility-seo.test.cjs"
       - "ldd-shop.js"
       - "ldd-shop.css"
       - "tests/grade7-book-tests.test.cjs"
@@ -41,5 +43,7 @@ jobs:
           node-version: 20
       - name: Verify semantic theme and color contrast
         run: node --test tests/web-skin-contract.test.cjs
+      - name: Verify SEO metadata and keyboard navigation
+        run: node --test tests/site-accessibility-seo.test.cjs
       - name: Verify Grade 7 exam structure
         run: node --test tests/grade7-book-tests.test.cjs
