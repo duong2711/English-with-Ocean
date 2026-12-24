@@ -10,8 +10,8 @@
     const INTRO_GREETING_PHASE_MS = 1350;
     const LOGIN_FLIP_PHASE_MS = 760;
     const LOGIN_REDUCED_FLIP_PHASE_MS = 180;
-    const LOGIN_LOGO_MOVE_MS = 760;
-    const LOGIN_REDUCED_LOGO_MOVE_MS = 190;
+    const LOGIN_LOGO_FLIGHT_MS = 760;
+    const LOGIN_REDUCED_LOGO_FLIGHT_MS = 190;
     const RESOURCE_TIMEOUT_MS = 24000;
     const THEME_TIMEOUT_MS = 16000;
     const EXIT_MS = 520;
@@ -21,38 +21,26 @@
     let loginTransitionStartedRun = null;
     let introPromise = Promise.resolve(true);
     let cancelIntroWait = null;
-    let transitionCardAnimation = null;
-    let transitionCardElement = null;
-    let transitionCardOriginalStyles = null;
-    const LOGIN_CARD_STYLE_PROPERTIES = [
-        'position', 'left', 'top', 'width', 'height', 'maxWidth', 'maxHeight',
-        'margin', 'padding', 'opacity', 'zIndex', 'pointerEvents',
-        'transformOrigin', 'willChange', 'transition'
-    ];
+    let transitionFlightImage = null;
+    let transitionFlightAnimation = null;
 
     function get(id) {
         return document.getElementById(id);
     }
 
-    function restoreLoginCardTransition(hideCard) {
-        if (transitionCardAnimation && typeof transitionCardAnimation.cancel === 'function') {
-            try { transitionCardAnimation.cancel(); } catch (_) {}
+    function removeLoginFlightImage() {
+        if (transitionFlightAnimation && typeof transitionFlightAnimation.cancel === 'function') {
+            try { transitionFlightAnimation.cancel(); } catch (_) {}
         }
-        transitionCardAnimation = null;
-
-        const card = transitionCardElement || get('auth-container');
-        if (card && card.style && transitionCardOriginalStyles) {
-            LOGIN_CARD_STYLE_PROPERTIES.forEach(function (property) {
-                card.style[property] = transitionCardOriginalStyles[property] || '';
-            });
+        transitionFlightAnimation = null;
+        if (transitionFlightImage) {
+            if (typeof transitionFlightImage.remove === 'function') {
+                transitionFlightImage.remove();
+            } else if (transitionFlightImage.parentNode) {
+                transitionFlightImage.parentNode.removeChild(transitionFlightImage);
+            }
         }
-        if (card && card.classList) {
-            card.classList.remove('ldd-login-flipping', 'ldd-login-logo-ready', 'ldd-login-logo-finishing');
-        }
-        if (hideCard && card && card.style) card.style.display = 'none';
-
-        transitionCardElement = null;
-        transitionCardOriginalStyles = null;
+        transitionFlightImage = null;
     }
 
     function prefersReducedMotion() {
@@ -66,10 +54,10 @@
             : LOGIN_FLIP_PHASE_MS;
     }
 
-    function loginLogoMoveDuration() {
+    function loginLogoFlightDuration() {
         return prefersReducedMotion()
-            ? LOGIN_REDUCED_LOGO_MOVE_MS
-            : LOGIN_LOGO_MOVE_MS;
+            ? LOGIN_REDUCED_LOGO_FLIGHT_MS
+            : LOGIN_LOGO_FLIGHT_MS;
     }
 
     function nextAnimationFrame() {
@@ -89,7 +77,7 @@
         document.body.classList.remove('ldd-login-transitioning');
         document.body.classList.add('ldd-booting');
         if (overlay) {
-            overlay.classList.remove('is-greeting', 'is-finishing', 'is-running', 'is-login-logo', 'is-shared-backdrop');
+            overlay.classList.remove('is-greeting', 'is-finishing', 'is-running', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
             if (usesSharedBackdrop) overlay.classList.add('is-shared-backdrop');
             overlay.setAttribute('aria-hidden', 'false');
             overlay.setAttribute('aria-label', 'Đang chuẩn bị không gian học tập');
@@ -99,116 +87,113 @@
         return overlay;
     }
 
-    async function animateLoginCardToLogo(id) {
+    async function animateLoginLogoHandoff(id) {
         if (!isCurrent(id)) return false;
 
         const card = get('auth-container');
-        if (!card) return !!showIntroOverlay(id);
-
+        const sourceImage = card && card.querySelector
+            ? card.querySelector('.ldd-login-flip-back img')
+            : null;
         const overlay = showIntroOverlay(id);
         if (!overlay) return false;
-        overlay.classList.add('is-login-logo');
+        overlay.classList.add('is-logo-flight');
 
         const targetMark = overlay.querySelector
             ? overlay.querySelector('.ldd-boot-mark')
             : null;
-        if (!targetMark || typeof targetMark.getBoundingClientRect !== 'function' ||
-            typeof card.getBoundingClientRect !== 'function') {
-            card.classList.remove('ldd-login-flipping');
-            card.classList.add('ldd-login-logo-ready');
+        const targetImage = targetMark && targetMark.querySelector
+            ? targetMark.querySelector('img')
+            : null;
+
+        if (!sourceImage || !targetImage || typeof sourceImage.getBoundingClientRect !== 'function' ||
+            typeof targetImage.getBoundingClientRect !== 'function') {
+            if (card) {
+                card.classList.remove('ldd-login-flipping');
+                card.style.display = 'none';
+            }
+            overlay.classList.remove('is-logo-flight');
+            overlay.classList.add('is-logo-arrived');
+            if (targetMark && targetMark.classList) targetMark.classList.add('is-logo-ready');
             loginTransitionStartedRun = null;
             return true;
         }
 
-        const from = card.getBoundingClientRect();
-        const to = targetMark.getBoundingClientRect();
-        if (!from || !to || !to.width || !to.height) {
-            card.classList.remove('ldd-login-flipping');
-            card.classList.add('ldd-login-logo-ready');
-            loginTransitionStartedRun = null;
-            return true;
+        const from = sourceImage.getBoundingClientRect();
+        const to = targetImage.getBoundingClientRect();
+        const flight = sourceImage.cloneNode(true);
+        flight.id = 'ldd-login-flight-logo';
+        flight.className = 'ldd-login-flight-logo';
+        if (flight.setAttribute) {
+            flight.setAttribute('aria-hidden', 'true');
+            flight.setAttribute('alt', '');
         }
-
-        transitionCardElement = card;
-        transitionCardOriginalStyles = {};
-        LOGIN_CARD_STYLE_PROPERTIES.forEach(function (property) {
-            transitionCardOriginalStyles[property] = card.style[property] || '';
-        });
-
-        // Move the original login card itself. No cloned logo or extra DOM node is created.
-        const scale = 0.955;
-        const startWidth = from.width / scale;
-        const startHeight = from.height / scale;
-        const endWidth = to.width / scale;
-        const endHeight = to.height / scale;
-        const start = {
-            left: from.left - ((1 - scale) * startWidth / 2),
-            top: from.top - ((1 - scale) * startHeight / 2),
-            width: startWidth,
-            height: startHeight
-        };
-        const end = {
-            left: to.left - ((1 - scale) * endWidth / 2),
-            top: to.top - ((1 - scale) * endHeight / 2),
-            width: endWidth,
-            height: endHeight
-        };
-        const toCss = function (rect) {
-            return {
-                left: rect.left + 'px',
-                top: rect.top + 'px',
-                width: rect.width + 'px',
-                height: rect.height + 'px'
-            };
-        };
-
-        Object.assign(card.style, {
+        if (flight.removeAttribute) {
+            flight.removeAttribute('onload');
+            flight.removeAttribute('onerror');
+        }
+        Object.assign(flight.style, {
             position: 'fixed',
-            left: start.left + 'px',
-            top: start.top + 'px',
-            width: start.width + 'px',
-            height: start.height + 'px',
+            left: from.left + 'px',
+            top: from.top + 'px',
+            width: from.width + 'px',
+            height: from.height + 'px',
             maxWidth: 'none',
             maxHeight: 'none',
             margin: '0',
             padding: '0',
+            objectFit: 'contain',
             opacity: '1',
-            zIndex: '2147483647',
             pointerEvents: 'none',
-            transformOrigin: 'center center',
-            willChange: 'left, top, width, height, opacity'
+            transformOrigin: '0 0',
+            transform: 'translate3d(0px, 0px, 0) scale(1, 1)',
+            willChange: 'transform'
         });
-        card.classList.remove('ldd-login-flipping');
-        card.classList.add('ldd-login-logo-ready');
-        void card.offsetWidth;
+        document.body.appendChild(flight);
+        transitionFlightImage = flight;
 
-        const duration = loginLogoMoveDuration();
-        if (typeof card.animate === 'function') {
-            transitionCardAnimation = card.animate([
-                toCss(start),
-                toCss(end)
+        const dx = to.left - from.left;
+        const dy = to.top - from.top;
+        const sx = from.width ? to.width / from.width : 1;
+        const sy = from.height ? to.height / from.height : 1;
+        const destinationTransform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(' + sx + ', ' + sy + ')';
+        const duration = loginLogoFlightDuration();
+
+        if (typeof flight.animate === 'function') {
+            transitionFlightAnimation = flight.animate([
+                { transform: 'translate3d(0px, 0px, 0) scale(1, 1)' },
+                { transform: destinationTransform }
             ], {
                 duration: duration,
                 easing: 'cubic-bezier(.16,1,.3,1)',
                 fill: 'forwards'
             });
         } else {
-            card.style.transition = 'left ' + duration + 'ms cubic-bezier(.16,1,.3,1), top ' + duration + 'ms cubic-bezier(.16,1,.3,1), width ' + duration + 'ms cubic-bezier(.16,1,.3,1), height ' + duration + 'ms cubic-bezier(.16,1,.3,1)';
-            void card.offsetWidth;
-            Object.assign(card.style, toCss(end));
+            flight.style.transition = 'transform ' + duration + 'ms cubic-bezier(.16,1,.3,1)';
+            void flight.offsetWidth;
+            const requestFrame = window.requestAnimationFrame || function (callback) {
+                return window.setTimeout(callback, 16);
+            };
+            requestFrame(function () {
+                if (isCurrent(id)) flight.style.transform = destinationTransform;
+            });
         }
+
+        if (card) {
+            card.classList.remove('ldd-login-flipping');
+            card.style.display = 'none';
+        }
+        loginTransitionStartedRun = null;
 
         const completed = await waitIntroPhase(duration);
-        if (!completed || !isCurrent(id)) return false;
-
-        Object.assign(card.style, toCss(end));
-        if (transitionCardAnimation && typeof transitionCardAnimation.cancel === 'function') {
-            try { transitionCardAnimation.cancel(); } catch (_) {}
+        if (!completed || !isCurrent(id)) {
+            removeLoginFlightImage();
+            return false;
         }
-        transitionCardAnimation = null;
-        card.style.transition = transitionCardOriginalStyles.transition || '';
-        card.style.willChange = transitionCardOriginalStyles.willChange || '';
-        loginTransitionStartedRun = null;
+
+        removeLoginFlightImage();
+        overlay.classList.remove('is-logo-flight');
+        overlay.classList.add('is-logo-arrived');
+        if (targetMark && targetMark.classList) targetMark.classList.add('is-logo-ready');
         return true;
     }
 
@@ -338,7 +323,7 @@
             if (!flipCompleted || !isCurrent(id)) return false;
             await nextAnimationFrame();
             if (!isCurrent(id)) return false;
-            const handoffCompleted = await animateLoginCardToLogo(id);
+            const handoffCompleted = await animateLoginLogoHandoff(id);
             if (!handoffCompleted || !isCurrent(id)) return false;
         } else {
             const loginCard = get('auth-container');
@@ -372,7 +357,7 @@
         const scrim = get('ldd-login-transition-scrim');
         if (scrim) scrim.classList.remove('is-active', 'is-finishing');
         if (overlay) {
-            overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-login-logo', 'is-shared-backdrop');
+            overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
             overlay.setAttribute('aria-hidden', 'true');
         }
         document.dispatchEvent(new CustomEvent('ldd:auth-boot-complete', {
@@ -386,7 +371,6 @@
         const overlay = get('ldd-auth-boot');
         const inside = get('inside');
         const header = get('site-header');
-        const card = get('auth-container');
 
         if (inside) inside.classList.add('ldd-app-wake');
         if (header) header.classList.add('ldd-app-wake');
@@ -399,19 +383,15 @@
         if (scrim && scrim.classList.contains('is-active')) {
             scrim.classList.add('is-finishing');
         }
-        if (card && card.classList.contains('ldd-login-logo-ready')) {
-            card.classList.add('ldd-login-logo-finishing');
-        }
 
         // Match the complete CSS exit transition; never remove the intro mid-fade.
         window.setTimeout(function () {
             if (!isCurrent(id)) return;
             if (overlay) {
-                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-login-logo', 'is-shared-backdrop');
+                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
                 overlay.setAttribute('aria-hidden', 'true');
             }
             if (scrim) scrim.classList.remove('is-active', 'is-finishing');
-            if (card && card.classList.contains('ldd-login-logo-ready')) restoreLoginCardTransition(true);
             document.body.classList.remove('ldd-booting', 'ldd-auth-pending');
             window.setTimeout(function () {
                 if (inside) inside.classList.remove('ldd-app-wake');
@@ -487,14 +467,14 @@
 
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
-        restoreLoginCardTransition(false);
+        removeLoginFlightImage();
 
         const overlay = get('ldd-auth-boot');
         const card = get('auth-container');
         const scrim = get('ldd-login-transition-scrim');
         if (card) card.classList.remove('ldd-login-flipping');
         if (scrim) scrim.classList.remove('is-active', 'is-finishing');
-        if (overlay) overlay.classList.remove('is-login-logo', 'is-shared-backdrop');
+        if (overlay) overlay.classList.remove('is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-login-transitioning');
         document.body.classList.add('ldd-auth-pending');
 
@@ -503,7 +483,7 @@
             loginTransitionStartedRun = null;
             introPromise = Promise.resolve(true);
             if (overlay) {
-                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-login-logo', 'is-shared-backdrop');
+                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-shared-backdrop');
                 overlay.setAttribute('aria-hidden', 'true');
             }
             return id;
@@ -524,7 +504,7 @@
         runId += 1;
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
-        restoreLoginCardTransition(false);
+        removeLoginFlightImage();
         introStartedRun = null;
         loginTransitionStartedRun = null;
         introPromise = Promise.resolve(false);
@@ -534,7 +514,7 @@
         const scrim = get('ldd-login-transition-scrim');
         if (card) card.classList.remove('ldd-login-flipping');
         if (scrim) scrim.classList.remove('is-active', 'is-finishing');
-        if (overlay) overlay.classList.remove('is-login-logo', 'is-shared-backdrop');
+        if (overlay) overlay.classList.remove('is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-auth-pending', 'ldd-login-transitioning');
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing');
