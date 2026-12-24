@@ -3,24 +3,6 @@ name: Supabase Security Policy Check
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "SUPABASE_SECURITY_POLICY.md"
-      - "LOG_QUERY_POLICY.md"
-      - "AGENTS.md"
-      - "CLAUDE.md"
-      - "GEMINI.md"
-      - ".github/copilot-instructions.md"
-      - ".github/CODEOWNERS"
-      - ".cursor/rules/**"
-      - ".clinerules/**"
-      - ".roo/rules/**"
-      - ".continue/rules/**"
-      - ".amazonq/rules/**"
-      - ".windsurfrules"
-      - ".aider.conf.yml"
-      - "scripts/log-query-guard.mjs"
-      - "scripts/check-supabase-security-policy.mjs"
-      - "docs/SUPABASE_LOG_ACCESS_GATE.md"
   push:
     branches: [main]
   workflow_dispatch:

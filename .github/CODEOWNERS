@@ -18,3 +18,9 @@
 /scripts/check-supabase-security-policy.mjs @duong2711
 /.claude/settings.json @duong2711
 /.github/workflows/supabase-usage-guard.yml @duong2711
+
+/workers/supabase-logs-gateway/** @duong2711
+/.github/workflows/supabase-logs-gateway-check.yml @duong2711
+
+/.github/workflows/log-query-guard.yml @duong2711
+/docs/SUPABASE_LOG_ACCESS_GATE.md @duong2711
