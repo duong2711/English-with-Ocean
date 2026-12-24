@@ -1,6 +1,6 @@
-/* LDD English — immediate conditional authenticated boot.
-   Decide synchronously at auth success: skip only when the app and theme
-   are already ready; otherwise show the intro before revealing the app. */
+/* LDD English — authenticated boot gate.
+   The app is revealed only after every student tab bundle, the teacher bundle
+   when applicable, and the signed-in account theme have finished loading. */
 (function () {
     'use strict';
 
@@ -12,8 +12,26 @@
     const LOGIN_REDUCED_FLIP_PHASE_MS = 180;
     const LOGIN_LOGO_FLIGHT_MS = 760;
     const LOGIN_REDUCED_LOGO_FLIGHT_MS = 190;
-    const RESOURCE_TIMEOUT_MS = 24000;
-    const THEME_TIMEOUT_MS = 16000;
+    const RESOURCE_TIMEOUT_MS = 90000;
+    const THEME_TIMEOUT_MS = 30000;
+    const STUDENT_RESOURCE_GROUPS = Object.freeze([
+        'app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra',
+        'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap'
+    ]);
+    const TEACHER_EMAIL = 'lddbaiu@gmail.com';
+    const TEACHER_USER_ID = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
+    const RESOURCE_LABELS = Object.freeze({
+        'app': 'khung ứng dụng và tài khoản',
+        'parent-shells': 'giao diện các khu vực học tập',
+        'tu-vung': 'từ vựng và ngữ pháp',
+        'giai-tri': 'phim ảnh và trò chơi',
+        'kiem-tra': 'bài kiểm tra và chấm điểm',
+        'luyen-nghe': 'chương trình luyện nghe',
+        'luyen-doc': 'luyện đọc và tin tức',
+        'luyen-viet': 'luyện viết và dữ liệu học tập',
+        'roadmap': 'lộ trình và công cụ học tập',
+        'teacher': 'công cụ quản lý giảng dạy'
+    });
     const EXIT_MS = 520;
 
     let runId = 0;
@@ -23,6 +41,7 @@
     let cancelIntroWait = null;
     let transitionFlightImage = null;
     let transitionFlightAnimation = null;
+    const preparationCancelResolvers = new Map();
 
     function get(id) {
         return document.getElementById(id);
@@ -248,25 +267,34 @@
         });
     }
 
-    function withTimeout(promise, ms, fallback) {
+    function withTimeout(promise, ms, fallback, onTimeout, cancelPromise) {
         return new Promise(function (resolve) {
             let settled = false;
             const timer = window.setTimeout(function () {
                 if (settled) return;
-                settled = true;
-                resolve(fallback);
+                if (typeof onTimeout === 'function') {
+                    try { onTimeout(); } catch (_) {}
+                }
+                finish(fallback);
             }, ms);
-            Promise.resolve(promise).then(function (value) {
+
+            function finish(value) {
                 if (settled) return;
                 settled = true;
                 window.clearTimeout(timer);
                 resolve(value);
-            }, function () {
-                if (settled) return;
-                settled = true;
-                window.clearTimeout(timer);
-                resolve(fallback);
+            }
+
+            Promise.resolve(promise).then(finish, function () {
+                finish(fallback);
             });
+            if (cancelPromise) {
+                Promise.resolve(cancelPromise).then(function (value) {
+                    finish(value || { ok: false, cancelled: true });
+                }, function () {
+                    finish({ ok: false, cancelled: true });
+                });
+            }
         });
     }
 
@@ -285,31 +313,111 @@
     function setStatus(message) {
         const status = get('ldd-boot-subtitle');
         if (status) status.textContent = message;
+        const overlay = get('ldd-auth-boot');
+        if (overlay && overlay.classList.contains('is-greeting')) {
+            let liveStatus = get('ldd-boot-live-status');
+            if (!liveStatus) {
+                liveStatus = document.createElement('div');
+                liveStatus.id = 'ldd-boot-live-status';
+                Object.assign(liveStatus.style, {
+                    position: 'fixed',
+                    left: '50%',
+                    bottom: 'max(84px, calc(env(safe-area-inset-bottom) + 72px))',
+                    width: 'min(88vw, 620px)',
+                    transform: 'translateX(-50%)',
+                    color: 'rgba(255,255,255,.78)',
+                    textAlign: 'center',
+                    font: '500 13px/1.45 system-ui, sans-serif',
+                    letterSpacing: '.01em',
+                    zIndex: '6',
+                    pointerEvents: 'none'
+                });
+                overlay.appendChild(liveStatus);
+            }
+            liveStatus.textContent = message;
+        }
+    }
+
+    function setProgress(value) {
+        const doc = window.document || document;
+        const bar = doc.querySelector('#ldd-auth-boot .ldd-boot-progress > span');
+        if (!bar) return;
+        const progress = Math.max(0, Math.min(100, Number(value) || 0)) / 100;
+        bar.style.animation = 'none';
+        bar.style.transformOrigin = 'left center';
+        bar.style.transform = 'scaleX(' + progress + ')';
     }
 
     function isCurrent(id) {
         return id === runId;
     }
 
+    function requiredResourceGroups(user) {
+        const groups = STUDENT_RESOURCE_GROUPS.slice();
+        const isTeacher = !!(
+            user &&
+            String(user.id || '') === TEACHER_USER_ID &&
+            String(user.email || '').toLowerCase() === TEACHER_EMAIL
+        );
+        if (isTeacher) groups.push('teacher');
+        return groups;
+    }
+
+    function removeBootRetryButton() {
+        const button = get('ldd-boot-retry');
+        if (button) button.remove();
+    }
+
+    function showBootFailure(id, message) {
+        if (!isCurrent(id)) return;
+        setStatus(message);
+        const overlay = get('ldd-auth-boot');
+        const center = overlay && overlay.querySelector('.ldd-boot-center');
+        if (!center) return;
+        let button = get('ldd-boot-retry');
+        if (!button) {
+            button = (window.document || document).createElement('button');
+            button.id = 'ldd-boot-retry';
+            button.type = 'button';
+            button.textContent = 'Tải lại tài nguyên';
+            button.setAttribute('aria-label', 'Tải lại các tài nguyên chưa tải được');
+            Object.assign(button.style, {
+                position: 'fixed',
+                left: '50%',
+                bottom: 'max(28px, env(safe-area-inset-bottom))',
+                transform: 'translateX(-50%)',
+                zIndex: '2147483647',
+                padding: '12px 22px',
+                border: '1px solid rgba(255,255,255,.24)',
+                borderRadius: '999px',
+                background: '#ffffff',
+                color: '#111827',
+                font: '600 14px/1.2 system-ui, sans-serif',
+                boxShadow: '0 12px 36px rgba(0,0,0,.28)',
+                cursor: 'pointer',
+                pointerEvents: 'auto'
+            });
+            button.addEventListener('click', function () {
+                button.disabled = true;
+                button.textContent = 'Đang tải lại...';
+                window.location.reload();
+            });
+            center.appendChild(button);
+        }
+        button.hidden = false;
+        overlay.setAttribute('aria-label', 'Chưa thể vào hệ thống vì còn tài nguyên chưa sẵn sàng');
+    }
+
     function resourcesAlreadyReady(user) {
         const userId = user && user.id;
         const lazy = window.LDDLazy;
         const shop = window.LDDRewardShop;
-
-        // Be conservative: skip only when both app bundles and this account's
-        // theme have already completed. Any uncertainty means show the intro.
-        return !!(
-            userId &&
-            lazy &&
-            typeof lazy.isReady === 'function' &&
-            lazy.isReady('app') === true &&
-            lazy.isReady('parent-shells') === true &&
-            lazy.isReady('roadmap') === true &&
-            lazy.isReady('luyen-nghe') === true &&
-            shop &&
-            typeof shop.isThemeReadyFor === 'function' &&
-            shop.isThemeReadyFor(userId) === true
-        );
+        if (!userId || !lazy || typeof lazy.isReady !== 'function' ||
+            !shop || typeof shop.isThemeReadyFor !== 'function' ||
+            shop.isThemeReadyFor(userId) !== true) return false;
+        return requiredResourceGroups(user).every(function (name) {
+            return lazy.isReady(name) === true;
+        });
     }
 
     async function playIntro(user, id, shouldFlipLoginCard) {
@@ -362,6 +470,9 @@
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
             overlay.setAttribute('aria-hidden', 'true');
+            removeBootRetryButton();
+            const liveStatus = get('ldd-boot-live-status');
+            if (liveStatus) liveStatus.remove();
         }
         document.dispatchEvent(new CustomEvent('ldd:auth-boot-complete', {
             detail: { userId: user && user.id || null }
@@ -396,6 +507,9 @@
                 overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
                 overlay.setAttribute('aria-hidden', 'true');
             }
+            removeBootRetryButton();
+            const liveStatus = get('ldd-boot-live-status');
+            if (liveStatus) liveStatus.remove();
             if (scrim) scrim.classList.remove('is-active', 'is-finishing');
             document.body.classList.remove('ldd-booting', 'ldd-auth-pending');
             window.setTimeout(function () {
@@ -413,54 +527,89 @@
         const currentRun = id == null ? runId : id;
         if (!isCurrent(currentRun)) return;
 
+        let resolvePreparationCancel = null;
+        const preparationCancelled = new Promise(function (resolve) {
+            resolvePreparationCancel = resolve;
+        });
+        preparationCancelResolvers.set(currentRun, resolvePreparationCancel);
+        let preparationTimedOut = false;
         const preparation = (async function () {
-            setStatus('Đang nạp giao diện và khung các mục học tập...');
-
             const lazy = window.LDDLazy;
-            let resourceResult = null;
-            if (lazy && typeof lazy.load === 'function') {
-                // The four skill tabs (Nghe/Noi/Doc/Viet) must already show their roadmap
-                // hub on the first visit, so its script and the listening curriculum are
-                // part of the intro instead of loading when a tab is opened.
-                const groups = ['app', 'parent-shells', 'roadmap', 'luyen-nghe'];
-                resourceResult = await withTimeout(
-                    Promise.allSettled(groups.map(function (name) {
-                        return lazy.load(name);
-                    })),
-                    RESOURCE_TIMEOUT_MS,
-                    { timeout: true }
-                );
+            if (!lazy || typeof lazy.load !== 'function' || typeof lazy.isReady !== 'function') {
+                return { ok: false, reason: 'loader-unavailable' };
             }
 
-            if (!isCurrent(currentRun)) return null;
+            const groups = requiredResourceGroups(user);
+            setProgress(0);
 
-            if (resourceResult && resourceResult.timeout) {
-                setStatus('Một số tài nguyên đang tải chậm; các mục còn lại sẽ tiếp tục nạp khi cần...');
-            } else {
-                setStatus('Đang áp dụng giao diện và trang phục của bạn...');
+            // Load in a deterministic order. Several feature bundles share globals;
+            // sequential group loading preserves their dependency/initialization order.
+            for (let index = 0; index < groups.length; index += 1) {
+                if (!isCurrent(currentRun)) return { ok: false, cancelled: true };
+                const name = groups[index];
+                setStatus('Đang chuẩn bị ' + (index + 1) + '/' + groups.length + ': ' + (RESOURCE_LABELS[name] || 'tài nguyên học tập') + '...');
+                let loaded = false;
+                try {
+                    loaded = await lazy.load(name);
+                } catch (error) {
+                    console.error('[LDD boot] resource group failed:', name, error);
+                }
+                if (!isCurrent(currentRun) || preparationTimedOut) return { ok: false, cancelled: true };
+                if (loaded === false || lazy.isReady(name) !== true) {
+                    return { ok: false, reason: 'resource-failed', group: name };
+                }
+                setProgress(((index + 1) / (groups.length + 1)) * 92);
             }
 
+            setStatus('Đang áp dụng giao diện và trang phục của bạn...');
             const theme = await waitForTheme();
-            if (!isCurrent(currentRun)) return null;
-
-            if (theme && theme.success === false) {
-                setStatus(theme.timeout
-                    ? 'Giao diện sẽ tiếp tục đồng bộ trong nền...'
-                    : 'Đang dùng giao diện mặc định cho phiên học này...');
-            } else {
-                setStatus('Mọi thứ đã sẵn sàng...');
+            if (!isCurrent(currentRun) || preparationTimedOut) return { ok: false, cancelled: true };
+            if (!theme || theme.success !== true ||
+                !window.LDDRewardShop ||
+                typeof window.LDDRewardShop.isThemeReadyFor !== 'function' ||
+                window.LDDRewardShop.isThemeReadyFor(user && user.id) !== true) {
+                return { ok: false, reason: 'theme-not-ready', theme: theme || null };
             }
 
-            return { resourceResult: resourceResult, theme: theme };
+            setProgress(100);
+            setStatus('Mọi tab đã sẵn sàng. Đang mở không gian học tập...');
+            return { ok: true, groups: groups, theme: theme };
         })();
+
+        const guardedPreparation = await withTimeout(preparation, RESOURCE_TIMEOUT_MS, {
+            ok: false,
+            reason: 'resource-timeout'
+        }, function () {
+            preparationTimedOut = true;
+        }, preparationCancelled);
+        preparationCancelResolvers.delete(currentRun);
+        if (!isCurrent(currentRun) || (guardedPreparation && guardedPreparation.cancelled)) return;
 
         const hasIntro = introStartedRun === currentRun;
         const intro = hasIntro ? introPromise : Promise.resolve(true);
 
-        // If intro began, complete every phase even if resources finish early.
-        // If readiness was already confirmed in start(), skip the intro entirely.
-        await Promise.all([preparation, intro]);
+        // The visual intro and resource loading run in parallel. The app is
+        // never revealed merely because a timer expired: every required group
+        // and this user's theme must explicitly report ready.
+        await intro;
         if (!isCurrent(currentRun)) return;
+
+        if (!guardedPreparation || guardedPreparation.ok !== true) {
+            const reason = guardedPreparation && guardedPreparation.reason;
+            const failedGroup = guardedPreparation && guardedPreparation.group;
+            let message = 'Chưa tải đủ tài nguyên để mở hệ thống. Vui lòng kiểm tra kết nối rồi tải lại.';
+            if (reason === 'theme-not-ready') {
+                message = 'Chưa áp dụng được giao diện tài khoản. Hệ thống chưa mở để tránh hiển thị sai theme.';
+            } else if (reason === 'resource-failed') {
+                message = 'Tải chưa thành công nhóm tài nguyên: ' + failedGroup + '. Hãy tải lại trước khi vào học.';
+            } else if (reason === 'resource-timeout') {
+                message = 'Tải tài nguyên mất quá lâu. Hệ thống vẫn đang khóa để tránh tab hoặc nút chưa hoạt động.';
+            } else if (reason === 'loader-unavailable') {
+                message = 'Bộ nạp tài nguyên chưa khởi tạo. Hệ thống vẫn khóa để tránh mở giao diện chưa hoàn chỉnh.';
+            }
+            showBootFailure(currentRun, message);
+            return;
+        }
 
         if (!hasIntro) {
             dispatchReady(user);
@@ -471,12 +620,18 @@
     }
 
     function start(user) {
+        const cancelPreviousPreparation = preparationCancelResolvers.get(runId);
+        if (cancelPreviousPreparation) {
+            preparationCancelResolvers.delete(runId);
+            cancelPreviousPreparation({ ok: false, cancelled: true });
+        }
         runId += 1;
         const id = runId;
 
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
         removeLoginFlightImage();
+        removeBootRetryButton();
 
         const overlay = get('ldd-auth-boot');
         const card = get('auth-container');
@@ -510,10 +665,16 @@
     }
 
     function cancel() {
+        const cancelPreparation = preparationCancelResolvers.get(runId);
+        if (cancelPreparation) {
+            preparationCancelResolvers.delete(runId);
+            cancelPreparation({ ok: false, cancelled: true });
+        }
         runId += 1;
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
         removeLoginFlightImage();
+        removeBootRetryButton();
         introStartedRun = null;
         loginTransitionStartedRun = null;
         introPromise = Promise.resolve(false);

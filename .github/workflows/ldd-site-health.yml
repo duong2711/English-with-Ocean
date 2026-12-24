@@ -53,6 +53,8 @@ jobs:
           node-version: "22"
       - name: Check homepage and local asset references
         run: node scripts/ldd-site-health-check.cjs --local
+      - name: Install pinned jsdom test dependency
+        run: npm install --no-save --no-package-lock jsdom@24
       - name: Run all Node regression contract tests
         run: node --test tests/*.test.cjs
 

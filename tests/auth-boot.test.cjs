@@ -18,16 +18,37 @@ function makeClassList() {
 }
 
 function makeElement(id) {
-  return {
+  const element = {
     id,
     classList: makeClassList(),
     attributes: {},
     textContent: '',
     offsetWidth: 1,
     style: { display: 'block' },
+    hidden: false,
+    children: [],
+    listeners: {},
     setAttribute(name, value) { this.attributes[name] = String(value); },
-    getAttribute(name) { return this.attributes[name] ?? null; }
+    getAttribute(name) { return this.attributes[name] ?? null; },
+    appendChild(child) {
+      child.parentNode = this;
+      this.children.push(child);
+      return child;
+    },
+    removeChild(child) {
+      this.children = this.children.filter(item => item !== child);
+      child.parentNode = null;
+      return child;
+    },
+    addEventListener(type, callback) {
+      (this.listeners[type] ||= []).push(callback);
+    },
+    remove() {
+      if (this.parentNode && this.parentNode.removeChild) this.parentNode.removeChild(this);
+      this.removed = true;
+    }
   };
+  return element;
 }
 
 function makeImage(rect, animations) {
@@ -102,12 +123,31 @@ function createBootHarness(options = {}) {
   let resolveTheme;
   let themeReadyUserId = options.themeReadyUserId || null;
   const readyGroups = new Set(options.readyGroups || []);
-  const appPromise = options.readyGroups?.includes('app')
-    ? Promise.resolve()
-    : new Promise(resolve => { resolveApp = resolve; });
-  const parentPromise = options.readyGroups?.includes('parent-shells')
-    ? Promise.resolve()
-    : new Promise(resolve => { resolveParent = resolve; });
+  const resourceGroupNames = [
+    'app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra',
+    'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher'
+  ];
+  const resourcePromises = Object.create(null);
+  const resourceResolvers = Object.create(null);
+  resourceGroupNames.forEach(name => {
+    if (readyGroups.has(name)) {
+      resourcePromises[name] = Promise.resolve(true);
+    } else {
+      resourcePromises[name] = new Promise(resolve => {
+        resourceResolvers[name] = resolve;
+      });
+    }
+  });
+  function resolveGroup(name) {
+    if (!readyGroups.has(name)) readyGroups.add(name);
+    const resolve = resourceResolvers[name];
+    if (resolve) {
+      delete resourceResolvers[name];
+      resolve(true);
+    }
+  }
+  resolveApp = () => resolveGroup('app');
+  resolveParent = () => resolveGroup('parent-shells');
   const themePromise = themeReadyUserId
     ? Promise.resolve({ success: true, userId: themeReadyUserId })
     : new Promise(resolve => { resolveTheme = value => {
@@ -115,13 +155,25 @@ function createBootHarness(options = {}) {
         resolve(value);
       }; });
 
+  const progressBar = makeElement('ldd-boot-progress-fill');
   const document = {
     body,
     getElementById(id) { return elements[id] || null; },
+    querySelector(selector) {
+      return selector === '#ldd-auth-boot .ldd-boot-progress > span' ? progressBar : null;
+    },
+    createElement(tagName) {
+      const element = makeElement(String(tagName || 'div').toLowerCase());
+      element.tagName = String(tagName || 'div').toUpperCase();
+      element.type = '';
+      element.disabled = false;
+      return element;
+    },
     dispatchEvent(event) { events.push(event); return true; }
   };
 
   const window = {
+    document,
     matchMedia() { return { matches: false }; },
     requestAnimationFrame(callback) { callback(); return 1; },
     getComputedStyle(element) { return { display: element.style && element.style.display || 'block' }; },
@@ -138,9 +190,7 @@ function createBootHarness(options = {}) {
     LDDLazy: {
       load(name) {
         calls.push(name);
-        if (name === 'app') return appPromise;
-        if (name === 'parent-shells') return parentPromise;
-        return Promise.resolve();
+        return resourcePromises[name] || Promise.resolve(true);
       },
       isReady(name) { return readyGroups.has(name); }
     },
@@ -172,8 +222,18 @@ function createBootHarness(options = {}) {
 
   return {
     window, document, elements, overlay, inside, header, footer, subtitle, greeting, authContainer, scrim, body,
-    sourceImage, targetImage, logoMark, animations,
-    calls, events, resolveApp, resolveParent, resolveTheme,
+    sourceImage, targetImage, logoMark, animations, progressBar,
+    calls, events, resolveApp, resolveParent, resolveTheme, resolveGroup,
+    resolveGroups: async function (names) {
+      for (const name of names) {
+        for (let attempt = 0; attempt < 30 && !calls.includes(name); attempt += 1) {
+          await new Promise(resolve => setImmediate(resolve));
+        }
+        if (!calls.includes(name)) throw new Error('Resource group was not requested: ' + name);
+        resolveGroup(name);
+        await new Promise(resolve => setImmediate(resolve));
+      }
+    },
     scheduledTimers,
     fireTimer(ms) {
       const entry = Array.from(scheduledTimers.entries()).find(([, timer]) => timer.ms === ms);
@@ -203,11 +263,11 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   await new Promise(resolve => setImmediate(resolve));
 
   assert.ok(h.calls.includes('app'));
-  assert.ok(h.calls.includes('parent-shells'));
-
-  h.resolveApp();
-  h.resolveParent();
-  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.calls.includes('parent-shells'), false,
+    'the next group waits for the app group to finish');
+  const groups = ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap'];
+  await h.resolveGroups(groups);
+  assert.deepEqual(h.calls, groups, 'all student bundles load once in dependency order');
   h.resolveTheme({ success: true, userId: 'user-1' });
   await new Promise(resolve => setImmediate(resolve));
 
@@ -273,7 +333,7 @@ test('auth success shows intro synchronously before app shell can be revealed', 
 
 test('already-ready app and theme skip the intro completely at auth success', async () => {
   const h = createBootHarness({
-    readyGroups: ['app', 'parent-shells', 'roadmap', 'luyen-nghe'],
+    readyGroups: ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap'],
     themeReadyUserId: 'user-fast'
   });
   const user = { id: 'user-fast', email: 'fast@example.com', user_metadata: {} };
@@ -298,7 +358,7 @@ test('already-ready app and theme skip the intro completely at auth success', as
 });
 
 test('missing theme readiness prevents skipping the intro', () => {
-  const h = createBootHarness({ readyGroups: ['app', 'parent-shells', 'roadmap', 'luyen-nghe'] });
+  const h = createBootHarness({ readyGroups: ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap'] });
   const user = { id: 'user-no-theme', email: 'learner@example.com', user_metadata: {} };
 
   h.window.LDDAuthBoot.start(user);
@@ -316,9 +376,7 @@ test('cancelling during the shared logo flight removes the temporary image and c
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await new Promise(resolve => setImmediate(resolve));
 
-  h.resolveApp();
-  h.resolveParent();
-  await new Promise(resolve => setImmediate(resolve));
+  await h.resolveGroups(['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap']);
   h.resolveTheme({ success: true, userId: user.id });
   await new Promise(resolve => setImmediate(resolve));
 
@@ -338,17 +396,36 @@ test('cancelling during the shared logo flight removes the temporary image and c
   assert.equal(h.scrim.classList.contains('is-active'), false);
 });
 
-test('cancelling a boot removes the transition and ignores late resource completion', async () => {
+test('teacher account also preloads its teacher tools before entering', async () => {
+  const h = createBootHarness();
+  const user = {
+    id: 'b30200bf-9cb9-4d95-93c7-d710545946cd',
+    email: 'lddbaiu@gmail.com',
+    user_metadata: {}
+  };
+  const run = h.window.LDDAuthBoot.start(user);
+  const finished = h.window.LDDAuthBoot.finish(user, run);
+  await new Promise(resolve => setImmediate(resolve));
+
+  const groups = ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher'];
+  await h.resolveGroups(groups);
+  assert.deepEqual(h.calls, groups, 'the teacher bundle must be loaded after all student bundles');
+  h.resolveTheme({ success: true, userId: user.id });
+  h.window.LDDAuthBoot.cancel();
+  await finished;
+});
+
+test('cancelling a boot removes the transition and stops waiting on pending resource fetches', async () => {
   const h = createBootHarness();
   const user = { id: 'user-2', email: 'learner@example.com', user_metadata: {} };
   const run = h.window.LDDAuthBoot.start(user);
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await new Promise(resolve => setImmediate(resolve));
 
+  assert.deepEqual(h.calls, ['app']);
   h.window.LDDAuthBoot.cancel();
-  h.resolveApp();
-  h.resolveParent();
-  h.resolveTheme({ success: true, userId: 'user-2' });
+  // Do not resolve the pending app request: cancellation must settle finish()
+  // immediately and clear its 90-second resource timeout.
   await finished;
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);

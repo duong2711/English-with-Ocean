@@ -220,7 +220,7 @@ test('Vocabulary exit controls use the requested desktop label and mobile arrow'
   assert.ok(vocabCss.includes('#thcs-back-btn::before'));
   assert.ok(vocabCss.includes('#conj-back-btn::before'));
   assert.ok(vocabCss.includes('content: "<-"'));
-  assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261221-vocab-back-labels1-sticky2-cards1-stuck4'));
+  assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1'));
   assert.ok(upgradeJs.includes('ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4'));
   assert.ok(upgradeJs.includes('loto-parent-radius=20261222-v1'));
 });
