@@ -20,6 +20,8 @@ on:
       - ".aider.conf.yml"
       - "scripts/log-query-guard.mjs"
       - "scripts/check-supabase-security-policy.mjs"
+      - "workers/supabase-logs-gateway/**"
+      - ".github/workflows/supabase-logs-gateway-check.yml"
       - "docs/SUPABASE_LOG_ACCESS_GATE.md"
   push:
     branches: [main]
