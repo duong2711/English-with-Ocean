@@ -92,6 +92,7 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
  for(const prefix of ['ilt','irt']){
    const ieltsTest=makeIeltsTest(prefix);
    await p.evaluate(({prefix,test})=>{document.getElementById(prefix+'-panel').style.display='block';window[prefix+'Fixture'].open(test);},{prefix,test:ieltsTest});await p.waitForTimeout(100);
+   if(prefix==='irt') await p.locator('#irt-take-view #irt-focus-toggle-btn').click({force:true});
    if(prefix==='irt'){
     const passageAlign=await p.locator('#irt-take-view .irt-render-passage-text').first().evaluate(el=>getComputedStyle(el).textAlign);
     assert.equal(passageAlign,'justify');
