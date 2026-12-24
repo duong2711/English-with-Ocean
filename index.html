@@ -30,6 +30,13 @@ body.ldd-login-transitioning { overflow: hidden !important; }
     display: block;
     animation: lddLoginBackdropIn .76s cubic-bezier(.42,0,.2,1) both;
 }
+#ldd-login-transition-scrim.is-active.is-finishing {
+    animation: lddLoginBackdropOut .50s cubic-bezier(.4,0,.2,1) both;
+}
+/* The transition scrim stays as the only dark canvas during the shared-logo intro. */
+body.ldd-booting > #ldd-auth-boot.is-shared-backdrop {
+    background: transparent !important;
+}
 #auth-container.ldd-login-flipping {
     position: relative !important; z-index: 2147483646 !important;
     transform-style: preserve-3d !important; transform-origin: center center !important;
@@ -72,12 +79,14 @@ body.ldd-login-transitioning { overflow: hidden !important; }
     transform-origin: 0 0 !important; will-change: transform;
 }
 @keyframes lddLoginBackdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lddLoginBackdropOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes lddLoginCardFlip {
     from { transform: perspective(1600px) rotateY(0deg) scale(1); }
     to { transform: perspective(1600px) rotateY(-180deg) scale(.955); }
 }
 @media (prefers-reduced-motion: reduce) {
     #ldd-login-transition-scrim.is-active { animation-duration: .18s; }
+    #ldd-login-transition-scrim.is-active.is-finishing { animation-duration: .18s; }
     #auth-container.ldd-login-flipping { animation-duration: .18s !important; }
 }
 body.ldd-booting #site-header,
