@@ -158,3 +158,28 @@ body.ldd-exam-active .main-tab-content.active {
 @media (max-width: 1100px) {
     #irt-take-view.ldd-exam-mounted .irt-render-split { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Phones: a fixed countdown overlaps the paper while scrolling.
+   Keep it in normal flow; when the exam shell is mounted it stays in the
+   dedicated toolbar row, and before mounting it sits below the exam heading. */
+@media (max-width: 800px) {
+    .ctest-take-timer {
+        position: static !important;
+        inset: auto !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        transform: none !important;
+        z-index: auto !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: max-content;
+        max-width: calc(100% - 24px);
+        margin: 8px 12px 8px auto;
+        white-space: nowrap;
+        box-shadow: none;
+    }
+}
