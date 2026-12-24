@@ -118,9 +118,13 @@ test('Roadmap pagers resize to the active page content without a fixed CSS heigh
   assert.match(styleCss, /\.roadmap-pager\s*\{[^}]*min-height:\s*0;[^}]*transition:\s*height/);
 });
 
-test('Kid flashcard search wrapper has no border while idle or focused', () => {
+test('Kid flashcard search wrapper keeps its border while the search input stays borderless', () => {
   assert.match(
     systemCss,
-    /body #inside \.kid-flash-search-wrap,[\s\S]*?body #inside \.kid-flash-search-wrap:focus-within\s*\{\s*border: 0 !important;/
+    /body #inside \.kid-flash-search\s*\{\s*border: 0 !important;/
+  );
+  assert.doesNotMatch(
+    systemCss,
+    /body #inside \.kid-flash-search-wrap(?:,[\s\S]*?)?\s*\{[^}]*border: 0 !important;/
   );
 });
