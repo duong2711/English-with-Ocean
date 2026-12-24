@@ -10,6 +10,7 @@ on:
       - "ldd-shop.js"
       - "tests/lazy-tab-assets.test.cjs"
       - "tests/auth-boot.test.cjs"
+      - "tests/listening-roadmap-lazy-load.test.cjs"
       - ".github/workflows/intro-resource-readiness-check.yml"
   push:
     branches: [main]
@@ -36,4 +37,4 @@ jobs:
       - name: Syntax check boot controller
         run: node --check ldd-auth-boot.js
       - name: Test tab asset groups and fail-closed intro
-        run: node --test tests/lazy-tab-assets.test.cjs tests/auth-boot.test.cjs
+        run: node --test tests/lazy-tab-assets.test.cjs tests/auth-boot.test.cjs tests/listening-roadmap-lazy-load.test.cjs
