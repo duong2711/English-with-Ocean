@@ -128,3 +128,9 @@ test('Kid flashcard search wrapper keeps its border while the search input stays
     /body #inside \.kid-flash-search-wrap(?:,[\s\S]*?)?\s*\{[^}]*border: 0 !important;/
   );
 });
+
+test('mobile vocabulary progress uses full card width and numeric folder badges share one size', () => {
+  assert.match(vocabCss, /@media \(max-width: 480px\)[\s\S]*?#vocab-folder-grid > #myvocab-folder-card \.ldd-vocab-card-progress\s*\{[^}]*grid-column: 1 \/ -1;[^}]*width: 100%;/);
+  assert.match(vocabCss, /#vocab-folder-grid > \.folder-card :is\(\.tab-badge-count-corner, \.ldd-incomplete-number-badge\)\s*\{[^}]*min-width: 36px !important;[^}]*height: 36px !important;/);
+  assert.equal((loader.match(/ldd-ui-vocab-grammar\.css\?v=20261224-mobile-progress-badge-unify1/g) || []).length, 2);
+});
