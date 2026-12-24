@@ -88,7 +88,7 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   assert.match(install, /focusin/);
 });
 
-test('flagship login boot waits for app shell, parent tab styles and the active tab', () => {
+test('flagship login boot waits for every student tab bundle and the active theme', () => {
   const boot = read('ldd-auth-boot.js');
   const auth = read('scriptphonetics.js');
   const shop = read('ldd-shop.js');
@@ -104,7 +104,20 @@ test('flagship login boot waits for app shell, parent tab styles and the active 
   ]) assert.ok(parentGroup.includes(asset), 'Missing parent shell stylesheet: ' + asset);
 
   assert.doesNotMatch(parentGroup, /grade[1-9]-data\.js|ldd-vocab-race\.js|ldd-game-exit\.js|ldd-grade7-book-tests-data\.js|ldd-game-cross-platform\.css/);
-  assert.match(boot, /const groups = \['app', 'parent-shells', 'roadmap', 'luyen-nghe'\]/);
+  assert.match(boot, /const STUDENT_RESOURCE_GROUPS = Object\\.freeze\\(\\[/);
+  for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap']) {
+    assert.ok(boot.includes("'" + name + "'"), 'Intro must preload the ' + name + ' bundle.');
+  }
+  assert.match(boot, /requiredResourceGroups\\(user\\)/);
+  assert.match(boot, /lazy\\.isReady\\(name\\) !== true/);
+  assert.match(boot, /guardedPreparation\\.ok !== true/);
+  assert.match(boot, /showBootFailure\\(currentRun/);
+  assert.match(boot, /TEACHER_USER_ID/);
+  assert.match(boot, /TEACHER_EMAIL/);
+  assert.match(boot, /RESOURCE_TIMEOUT_MS = 90000/);
+  assert.match(boot, /THEME_TIMEOUT_MS = 30000/);
+  assert.match(boot, /setProgress\\(100\\)/);
+  assert.match(boot, /Tải lại tài nguyên/);
   assert.match(boot, /lazy\.load\(name\)/);
   assert.doesNotMatch(boot, /ACTIVE_GROUP_BY_PANEL|activeFeatureGroup/);
   assert.match(boot, /whenThemeReady\(\)/);
@@ -117,6 +130,18 @@ test('flagship login boot waits for app shell, parent tab styles and the active 
   assert.match(shop, /beginInitialThemeReady\(session\.user && session\.user\.id/);
   assert.match(loader, /link\._lddLoaded = new Promise/);
   assert.match(loader, /lazyScriptCollector\.push\(link\._lddLoaded\)/);
+});
+
+test('intro cannot reveal the app after a resource or theme timeout/failure', () => {
+  const boot = read('ldd-auth-boot.js');
+  assert.match(boot, /reason: 'resource-timeout'/);
+  assert.match(boot, /reason: 'resource-failed'/);
+  assert.match(boot, /reason: 'theme-not-ready'/);
+  assert.match(boot, /guardedPreparation\\.ok !== true/);
+  assert.match(boot, /showBootFailure\\(currentRun, message\\)/);
+  assert.match(boot, /button\\.addEventListener\\('click'/);
+  assert.match(boot, /window\\.location\\.reload\\(\\)/);
+  assert.doesNotMatch(boot, /các mục còn lại sẽ tiếp tục nạp khi cần/);
 });
 
 test('login keeps speaking/news helpers and game-only styles out of the first screen', () => {
@@ -203,7 +228,7 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
   assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
-  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash2'));
+  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-full-tabs-resource-gate1'));
   assert.ok(indexHtml.includes('scriptphonetics.js?v=20261224-login-card-flip1'));
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
   assert.ok(indexHtml.includes('ldd-ui-upgrade.css?v=20261224-header-footer-sync1'));
