@@ -104,19 +104,19 @@ test('flagship login boot waits for every student tab bundle and the active them
   ]) assert.ok(parentGroup.includes(asset), 'Missing parent shell stylesheet: ' + asset);
 
   assert.doesNotMatch(parentGroup, /grade[1-9]-data\.js|ldd-vocab-race\.js|ldd-game-exit\.js|ldd-grade7-book-tests-data\.js|ldd-game-cross-platform\.css/);
-  assert.match(boot, /const STUDENT_RESOURCE_GROUPS = Object\\.freeze\\(\\[/);
+  assert.ok(boot.includes('const STUDENT_RESOURCE_GROUPS = Object.freeze(['));
   for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap']) {
     assert.ok(boot.includes("'" + name + "'"), 'Intro must preload the ' + name + ' bundle.');
   }
-  assert.match(boot, /requiredResourceGroups\\(user\\)/);
-  assert.match(boot, /lazy\\.isReady\\(name\\) !== true/);
-  assert.match(boot, /guardedPreparation\\.ok !== true/);
-  assert.match(boot, /showBootFailure\\(currentRun/);
+  assert.ok(boot.includes('requiredResourceGroups(user)'));
+  assert.ok(boot.includes('lazy.isReady(name) !== true'));
+  assert.ok(boot.includes('guardedPreparation.ok !== true'));
+  assert.ok(boot.includes('showBootFailure(currentRun'));
   assert.match(boot, /TEACHER_USER_ID/);
   assert.match(boot, /TEACHER_EMAIL/);
   assert.match(boot, /RESOURCE_TIMEOUT_MS = 90000/);
   assert.match(boot, /THEME_TIMEOUT_MS = 30000/);
-  assert.match(boot, /setProgress\\(100\\)/);
+  assert.ok(boot.includes('setProgress(100)'));
   assert.match(boot, /Tải lại tài nguyên/);
   assert.match(boot, /lazy\.load\(name\)/);
   assert.doesNotMatch(boot, /ACTIVE_GROUP_BY_PANEL|activeFeatureGroup/);
@@ -137,11 +137,11 @@ test('intro cannot reveal the app after a resource or theme timeout/failure', ()
   assert.match(boot, /reason: 'resource-timeout'/);
   assert.match(boot, /reason: 'resource-failed'/);
   assert.match(boot, /reason: 'theme-not-ready'/);
-  assert.match(boot, /guardedPreparation\\.ok !== true/);
-  assert.match(boot, /showBootFailure\\(currentRun, message\\)/);
-  assert.match(boot, /button\\.addEventListener\\('click'/);
-  assert.match(boot, /window\\.location\\.reload\\(\\)/);
-  assert.doesNotMatch(boot, /các mục còn lại sẽ tiếp tục nạp khi cần/);
+  assert.ok(boot.includes('guardedPreparation.ok !== true'));
+  assert.ok(boot.includes('showBootFailure(currentRun, message)'));
+  assert.ok(boot.includes("button.addEventListener('click'"));
+  assert.ok(boot.includes('window.location.reload()'));
+  assert.equal(boot.includes('các mục còn lại sẽ tiếp tục nạp khi cần'), false);
 });
 
 test('login keeps speaking/news helpers and game-only styles out of the first screen', () => {
