@@ -76,6 +76,7 @@ async function api(path,body){
  if(!r.ok)throw new Error((j.error||"HTTP "+r.status)+(j.blockers?": "+j.blockers.join("; "):""));
  return j;
 }
+function vnTime(iso){const p={};for(const x of new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(iso)))p[x.type]=x.value;return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute+":00+07:00";}
 function render(){
  const root=$("requests");root.replaceChildren();
  if(!pending.length){root.textContent="Không có yêu cầu đang chờ.";return;}
@@ -84,16 +85,19 @@ function render(){
   const title=document.createElement("h3");title.textContent=item.purpose;card.append(title);
   const meta=document.createElement("pre");meta.textContent=[
    "Request ID: "+item.id,
-   "Project: "+item.projectRef,
-   "Nguồn: "+item.source,
-   "Bắt đầu: "+item.startUtc,
-   "Kết thúc: "+item.endUtc,
-   "Bộ lọc: "+JSON.stringify(item.filters),
-   "Số dòng tối đa: "+item.rowLimit,
-   "Hết hạn: "+item.expiresAt,
+   "Organization: "+item.organizationSlug,
+   "Project ref: "+item.projectRef,
+   "Nguồn Logs: "+item.source,
+   "Bắt đầu (Asia/Ho_Chi_Minh): "+vnTime(item.startUtc)+" | UTC: "+item.startUtc,
+   "Kết thúc (Asia/Ho_Chi_Minh): "+vnTime(item.endUtc)+" | UTC: "+item.endUtc,
+   "Thời lượng: "+item.durationMinutes+" phút",
+   "Bộ lọc đã khóa: "+JSON.stringify(item.filters),
+   "Số dòng trả về tối đa: "+item.rowLimit,
+   "Dung lượng quét dự kiến: CHƯA XÁC ĐỊNH — không có preflight an toàn; cổng phải từ chối truy vấn.",
+   "Hết hạn yêu cầu: "+item.expiresAt,
    "SHA-256 truy vấn: "+item.querySha256,
    "",
-   "SQL do gateway tự dựng:",
+   "SQL do gateway tự dựng (chỉ xem, không cho AI sửa):",
    item.sql
   ].join("\n");card.append(meta);
   const approve=document.createElement("button");approve.textContent="Duyệt và chạy đúng một lần";approve.disabled=blockers.length>0;
@@ -327,6 +331,7 @@ export function getExecutionBlockers(env, state, nowMs = Date.now()) {
   if (env.LOGS_SCAN_CEILING_VERIFIED !== "true") blockers.push("A strict provider-side scanned-bytes ceiling has not been verified. LIMIT only bounds returned rows.");
   if (!env.SUPABASE_ACCESS_TOKEN) blockers.push("Missing server-side fine-grained Supabase Logs token.");
   if (!env.SUPABASE_PROJECT_REF || !/^[a-z0-9]{20}$/.test(env.SUPABASE_PROJECT_REF)) blockers.push("Missing or invalid fixed Supabase project ref.");
+  if (!env.SUPABASE_ORG_SLUG) blockers.push("Missing fixed Supabase organization identifier.");
   if (!env.OWNER_EMAIL || !env.CF_ACCESS_AUD || !env.CF_ACCESS_TEAM_DOMAIN) blockers.push("Owner-only Cloudflare Access is not configured.");
   if (env.LOGS_LOCKED_UNTIL && Number.isFinite(Date.parse(env.LOGS_LOCKED_UNTIL)) && nowMs < Date.parse(env.LOGS_LOCKED_UNTIL)) {
     blockers.push("Existing billing-cycle Logs lock remains active until " + env.LOGS_LOCKED_UNTIL + ".");
@@ -422,8 +427,9 @@ async function ownerRoute(request, env, url, ownerEmail) {
     const blockers = getExecutionBlockers(env, gate);
     return json({
       requests: (result.results || []).map(row => ({
-        id: row.id, purpose: row.purpose, projectRef: env.SUPABASE_PROJECT_REF || "(not configured)",
+        id: row.id, purpose: row.purpose, organizationSlug: env.SUPABASE_ORG_SLUG || "(not configured)", projectRef: env.SUPABASE_PROJECT_REF || "(not configured)",
         source: row.source, startUtc: row.start_utc, endUtc: row.end_utc,
+        durationMinutes: Math.round((Date.parse(row.end_utc) - Date.parse(row.start_utc)) / 60_000),
         filters: JSON.parse(row.filters_json), rowLimit: row.row_limit,
         sql: row.sql_text, querySha256: row.query_sha256, expiresAt: row.expires_at,
       })),
