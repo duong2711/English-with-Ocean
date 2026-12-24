@@ -176,9 +176,17 @@
             : { tracks: {}, exercises: [] };
     }
 
+    function isListeningCurriculumReady() {
+        const current = getListeningCurriculum();
+        const hasTracks = !!(current.tracks.foundation && current.tracks.thcs);
+        const lazy = window.LDDLazy;
+        const groupReady = !lazy || typeof lazy.isReady !== 'function' || lazy.isReady('luyen-nghe');
+        return hasTracks && groupReady;
+    }
+
     function ensureListeningCurriculumLoaded() {
         const current = getListeningCurriculum();
-        if (current.tracks.foundation && current.tracks.thcs) return Promise.resolve(current);
+        if (isListeningCurriculumReady()) return Promise.resolve(current);
         if (!window.LDDLazy || typeof window.LDDLazy.load !== 'function') return Promise.resolve(current);
 
         if (!listeningCurriculumLoadPromise) {
@@ -1271,7 +1279,7 @@
         if (state.audience !== 'foundation' && state.audience !== 'thcs') state.audience = 'foundation';
         const trackId = listeningTrackId();
         const track = getListeningCurriculum().tracks[trackId];
-        if (!track) {
+        if (!track || !isListeningCurriculumReady()) {
             const tab = document.getElementById(SKILLS.listening.tabId);
             if (!tab || !tab.classList.contains('active')) {
                 hub.innerHTML = '<div class="ldd-lab-feedback is-review" role="status">Mở mục Luyện Nghe để tải chương trình học.</div>';
@@ -1281,7 +1289,7 @@
             hub.innerHTML = '<div class="ldd-lab-feedback is-review" role="status">Đang tải chương trình Luyện Nghe… Hệ thống sẽ tự hiển thị khi hoàn tất.</div>';
             ensureListeningCurriculumLoaded().then(() => {
                 if (hubs.listening !== hub || !tab.classList.contains('active')) return;
-                if (getListeningCurriculum().tracks[listeningTrackId()]) {
+                if (getListeningCurriculum().tracks[listeningTrackId()] && isListeningCurriculumReady()) {
                     renderListeningHub();
                 } else {
                     hub.innerHTML = '<div class="ldd-lab-feedback is-review" role="alert">Chưa thể tải dữ liệu Luyện Nghe. Vui lòng kiểm tra kết nối mạng.</div>';
