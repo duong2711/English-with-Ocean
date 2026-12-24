@@ -273,7 +273,7 @@ test('auth success shows intro synchronously before app shell can be revealed', 
 
 test('already-ready app and theme skip the intro completely at auth success', async () => {
   const h = createBootHarness({
-    readyGroups: ['app', 'parent-shells'],
+    readyGroups: ['app', 'parent-shells', 'roadmap', 'luyen-nghe'],
     themeReadyUserId: 'user-fast'
   });
   const user = { id: 'user-fast', email: 'fast@example.com', user_metadata: {} };
@@ -298,7 +298,7 @@ test('already-ready app and theme skip the intro completely at auth success', as
 });
 
 test('missing theme readiness prevents skipping the intro', () => {
-  const h = createBootHarness({ readyGroups: ['app', 'parent-shells'] });
+  const h = createBootHarness({ readyGroups: ['app', 'parent-shells', 'roadmap', 'luyen-nghe'] });
   const user = { id: 'user-no-theme', email: 'learner@example.com', user_metadata: {} };
 
   h.window.LDDAuthBoot.start(user);
