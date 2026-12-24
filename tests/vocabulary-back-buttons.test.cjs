@@ -90,5 +90,5 @@ test('my-vocabulary outer frame keeps rounded top corners while its header is st
 
 test('vocabulary back-button CSS cache is refreshed by the UI loader', () => {
   assert.match(indexHtml, /ldd-ui-upgrade\.js\?v=20261224-listening-load-race-fix1/);
-  assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261221-vocab-back-labels1/);
+  assert.match(loader, /ldd-ui-vocab-grammar\.css\?v=20261224-mobile-progress-badge-unify1/);
 });
