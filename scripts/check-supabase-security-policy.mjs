@@ -33,7 +33,7 @@ const codeowners = fs.readFileSync(path.join(root, ".github/CODEOWNERS"), "utf8"
 const docs = fs.readFileSync(path.join(root, "docs/SUPABASE_LOG_ACCESS_GATE.md"), "utf8");
 
 const policyChecks = [
-  ["deny by default", /Default:\s*DENY/i.test(policy)],
+  ["deny by default", policy.includes("**Default:** DENY")],
   ["credential permission is not approval", /Permission is not approval/i.test(policy)],
   ["exact owner approval required", /explicit approval from the project owner/i.test(policy)],
   ["24-hour hard boundary", /24 consecutive hours/i.test(policy)],
