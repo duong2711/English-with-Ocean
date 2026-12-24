@@ -20,6 +20,18 @@
     ]);
     const TEACHER_EMAIL = 'lddbaiu@gmail.com';
     const TEACHER_USER_ID = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
+    const RESOURCE_LABELS = Object.freeze({
+        'app': 'khung ứng dụng và tài khoản',
+        'parent-shells': 'giao diện các khu vực học tập',
+        'tu-vung': 'từ vựng và ngữ pháp',
+        'giai-tri': 'phim ảnh và trò chơi',
+        'kiem-tra': 'bài kiểm tra và chấm điểm',
+        'luyen-nghe': 'chương trình luyện nghe',
+        'luyen-doc': 'luyện đọc và tin tức',
+        'luyen-viet': 'luyện viết và dữ liệu học tập',
+        'roadmap': 'lộ trình và công cụ học tập',
+        'teacher': 'công cụ quản lý giảng dạy'
+    });
     const EXIT_MS = 520;
 
     let runId = 0;
@@ -535,7 +547,7 @@
             for (let index = 0; index < groups.length; index += 1) {
                 if (!isCurrent(currentRun)) return { ok: false, cancelled: true };
                 const name = groups[index];
-                setStatus('Đang tải tài nguyên ' + (index + 1) + '/' + groups.length + ': ' + name + '...');
+                setStatus('Đang chuẩn bị ' + (index + 1) + '/' + groups.length + ': ' + (RESOURCE_LABELS[name] || 'tài nguyên học tập') + '...');
                 let loaded = false;
                 try {
                     loaded = await lazy.load(name);
