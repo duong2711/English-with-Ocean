@@ -61,6 +61,30 @@ test('vocabulary topic and school modules initialize after their lazy datasets a
   assert.ok(groups.includes('grade6-data.js'));
 });
 
+test('legacy skill stage grids are hidden while their DOM controls remain for compatibility', () => {
+  for (const id of [
+    'ln-stage-folder-grid',
+    'ls-stage-folder-grid',
+    'rd-stage-folder-grid',
+    'wr-stage-folder-grid'
+  ]) {
+    assert.match(indexHtml, new RegExp('<div class="folder-grid" id="' + id + '" hidden aria-hidden="true">'));
+  }
+  for (const heading of [
+    '🎧 Luyện Nghe',
+    '🗣️ Luyện Nói',
+    '📖 Luyện Đọc',
+    '✍️ Luyện Viết'
+  ]) {
+    assert.ok(indexHtml.includes('<h2 hidden>' + heading + '</h2>'), 'Legacy skill heading is still visible: ' + heading);
+  }
+  const skill = read('ldd-skill-roadmap.js');
+  assert.match(skill, /gridId: 'ln-stage-folder-grid'/);
+  assert.match(skill, /gridId: 'ls-stage-folder-grid'/);
+  assert.match(skill, /gridId: 'rd-stage-folder-grid'/);
+  assert.match(skill, /gridId: 'wr-stage-folder-grid'/);
+});
+
 test('feature bundles are grouped by destination and loaded once on tab intent', () => {
   for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-ky-nang', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
     assert.match(groups, new RegExp(`["']${name}["']: function`));
