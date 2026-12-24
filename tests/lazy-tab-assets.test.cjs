@@ -128,6 +128,9 @@ test('flagship login boot waits for every student tab bundle and the active them
   assert.match(shop, /whenThemeReady: function \(\) \{ return initialThemeReadyPromise; \}/);
   assert.match(shop, /ldd:theme-ready/);
   assert.match(shop, /beginInitialThemeReady\(session\.user && session\.user\.id/);
+  assert.match(loader, /let groupInitializationSucceeded = true/);
+  assert.match(loader, /lazyAssetReady\[name\] = groupInitializationSucceeded/);
+  assert.match(loader, /lazyAssetReady\[name\] = false/);
   assert.match(loader, /link\._lddLoaded = new Promise/);
   assert.match(loader, /lazyScriptCollector\.push\(link\._lddLoaded\)/);
 });
