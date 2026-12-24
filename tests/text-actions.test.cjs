@@ -82,8 +82,13 @@ test('teacher Grade 7 marks are visible to the learner and can be hidden without
  assert.match(sql,/revoke all on public\.grade7_book_test_teacher_annotation_dismissals from public,anon,authenticated/);
 });
 
-test('no-lookup tests remain excluded, and phrase translation never invokes pronunciation',()=>{
- assert.match(actions,/#ctest-take-view\.ldd-exam-no-lookup/);
+test('no-lookup tests disable only translation while preserving Highlight and Note',()=>{
+ assert.match(actions,/function blocked\(node\)\{[\s\S]*?return !el \|\| !!el\.closest\(BAD_PARENT\);/);
+ assert.match(actions,/function translationDisabledFor\(data\)[\s\S]*?closest\('\[data-ldd-no-translation\],#ctest-take-view\.ldd-exam-no-lookup'\)/);
+ assert.match(actions,/translateButton\.hidden=translationDisabled/);
+ assert.match(actions,/if\(action==='translate'&&translationDisabledFor\(snapshot\)\)return/);
+ assert.doesNotMatch(annotations,/if\(view\.classList\.contains\('ldd-exam-no-lookup'\)\)return null/);
+ assert.match(actions,/menu\.innerHTML='[^']*data-action="highlight"[^']*data-action="note"/);
  assert.match(actions,/const res=await fetch\(ROOT\+'\/functions\/v1\/collocation-lookup'/);
  assert.match(actions,/const auth=await client\.auth\.getSession\(\)/);
  const phrase = actions.slice(actions.indexOf('async function translate(data)'),actions.indexOf('// Public helper'));
@@ -92,8 +97,8 @@ test('no-lookup tests remain excluded, and phrase translation never invokes pron
 test('shared collocations render in existing vocabulary category and assets load globally',()=>{
  assert.match(grammar,/from\('collocation_bank'\)/);
  assert.match(grammar,/select\('phrase,meaning_vi'\)/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261224-exam-selection-lookup-only1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261224-exam-annotations-lookup-only1/);
  assert.match(boot,/ldd-text-actions\.css\?v=20261212-exam-visuals-guard5-dk1/);
  assert.match(boot,/ldd-ui-vocab-grammar\.js\?v=20261221-mobile-responsive-audit1/);
  assert.match(page,/ldd-ui-upgrade\.js\?v=/);
@@ -129,7 +134,7 @@ test('news annotations retain their account-specific identity and text anchors',
  assert.match(annotations,/function resolveRange\(root,entry\)/);
  assert.match(annotations,/normalized\.indexOf\(expected/);
  assert.match(annotations,/if\(currentRoot!==root\|\|state\(info\)\?\.key!==info\.key\)/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261224-exam-annotations-lookup-only1/);
  assert.match(page,/ldd-ui-upgrade\.js\?v=/);
 });
 
@@ -264,7 +269,7 @@ test('grade-seven workbook exposes Translate, Highlight and Note without changin
  assert.match(annotations,/key:'mlh7:'\+testId/);
  assert.match(annotations,/view\.dataset\.annotationTestId/);
  assert.match(annotations,/'ldd-mlh7-text'/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261224-exam-annotations-lookup-only1/);
 });
 
 test('teacher grading merges student notes with matching highlights and supports teacher-owned green annotations',()=>{
@@ -284,8 +289,8 @@ test('teacher grading merges student notes with matching highlights and supports
  assert.match(actions,/teacherNote\(snapshot\)/);
  assert.match(actions,/🟢 Highlight xanh/);
  assert.match(actions,/📝 Ghi chú GV/);
- assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
- assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
+ assert.match(boot,/ldd-text-actions\.js\?v=20261224-exam-selection-lookup-only1/);
+ assert.match(boot,/ldd-test-annotations\.js\?v=20261224-exam-annotations-lookup-only1/);
  assert.match(page,/scriptphonetics\.js\?v=/);
 });
 
@@ -299,7 +304,7 @@ test('saved student notes are visually distinct and open directly when tapped',(
  assert.ok(annotations.includes('Sửa ghi chú'));
  assert.ok(actions.includes('openNoteAtPoint?.(e)'));
  assert.ok(styles.includes('text-decoration-thickness:2px'));
- assert.ok(boot.includes('ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1'));
+ assert.ok(boot.includes('ldd-test-annotations.js?v=20261224-exam-annotations-lookup-only1'));
 });
 
 test('teacher inline exam marks apply their own visible color and underline',()=>{
