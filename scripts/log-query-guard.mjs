@@ -203,19 +203,20 @@ if (monthlyUsed + reservation > monthlyLimit || fiveDayUsed + reservation > five
   decide("deny", "LDD Log Query Guard: reservation would exceed a limit. Monthly remaining: " + (monthlyLimit - monthlyUsed).toFixed(2) + " GB; five-day remaining: " + (fiveDayLimit - fiveDayUsed).toFixed(2) + " GB.");
 }
 
-// The Supabase unified query_logs tool must use a strictly narrow and filtered window.
-if (toolName.includes("query_logs")) {
-  const start = new Date(input.iso_timestamp_start || "");
-  const end = new Date(input.iso_timestamp_end || "");
-  const sql = String(input.sql || "");
-  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
-      end <= start || end.getTime() - start.getTime() > 24 * 60 * 60 * 1000) {
-    decide("deny", "LDD Log Query Guard: explicit start/end timestamps covering at most 24 consecutive hours are required. Wider or implicit scans are blocked.");
-  }
-  if (!/\bwhere\b/i.test(sql) || !/\bsource\s*=/i.test(sql)) {
-    decide("deny", "LDD Log Query Guard: query_logs requires a WHERE clause filtering source. Unfiltered scans are blocked.");
-  }
+// The one permitted tool route must supply an exact, filtered scope of at most 24 hours.
+const start = new Date(input.iso_timestamp_start || "");
+const end = new Date(input.iso_timestamp_end || "");
+const sql = String(input.sql || "");
+if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
+    end <= start || end.getTime() - start.getTime() > 24 * 60 * 60 * 1000) {
+  decide("deny", "LDD Supabase Logs Guard: explicit start/end timestamps covering at most 24 consecutive hours are required. Wider or implicit scans are blocked.");
 }
+if (!/\bwhere\b/i.test(sql) || !/\bsource\s*=/i.test(sql)) {
+  decide("deny", "LDD Supabase Logs Guard: query_logs requires a WHERE clause filtering source. Unfiltered scans are blocked.");
+}
+const sourceMatch = sql.match(/\bsource\s*=\s*['"]?([a-zA-Z0-9_.-]+)/i);
+const sourceLabel = sourceMatch ? sourceMatch[1] : "not-resolved";
+const requestedDurationHours = (end.getTime() - start.getTime()) / 3600000;
 
 // Consume the one-call ticket before prompting. If declined, the budget stays locked
 // until the owner refreshes the Usage snapshot, which is intentionally fail-closed.
@@ -230,9 +231,15 @@ fs.renameSync(temp, localPath);
 
 decide(
   "ask",
-  "LDD Log Query Guard: confirm this exact Logs read. Usage snapshot: " +
-    monthlyUsed.toFixed(2) + "/" + monthlyLimit + " GB this billing cycle; " +
+  "LDD Supabase Logs Guard — confirm this exact one-time read. " +
+    "Source filter: " + sourceLabel + ". " +
+    "Exact start: " + start.toISOString() + ". " +
+    "Exact end: " + end.toISOString() + ". " +
+    "Duration: " + requestedDurationHours.toFixed(2) + " hour(s), hard maximum 24. " +
+    "SQL/filter: " + sql + ". " +
+    "Usage snapshot: " + monthlyUsed.toFixed(2) + "/" + monthlyLimit + " GB this billing cycle; " +
     fiveDayUsed.toFixed(2) + "/" + fiveDayLimit + " GB in this five-day window. " +
-    "Owner-entered reservation: " + reservation.toFixed(2) + " GB. This is not a provider-guaranteed preflight estimate. " +
+    "Owner-entered reservation: " + reservation.toFixed(2) + " GB; this is not a provider-guaranteed preflight estimate. " +
+    "This approval is single-use and does not authorize retries, splitting, chaining, wider ranges, or another source. " +
     "After this one attempt, further Logs reads are blocked until Usage is checked and reconciled."
 );
