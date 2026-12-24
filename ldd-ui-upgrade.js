@@ -188,7 +188,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
             ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=2831c236eb");
-            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
+            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261224-skill-shell-priority1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
         },
         "tu-vung": function () {
             ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8177f050fb");
@@ -310,7 +310,9 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         lazyAssetDone[name] = true;
 
         const dependencies = (lazyAssetDependencies[name] || []).slice();
-        if (name !== 'app') dependencies.unshift('app');
+        // The skill shell only enhances existing HTML and has no app-bundle startup dependency.
+        // Let it render immediately; activity data remains in the individual lazy groups.
+        if (name !== 'app' && name !== 'luyen-ky-nang') dependencies.unshift('app');
         const dependencyPromises = dependencies.map(loadLazyAssets);
 
         lazyAssetPromise[name] = Promise.all(dependencyPromises).then(function () {
@@ -409,7 +411,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ['tu-vung', ['tab-tu-vung', 'tab-ngu-phap']],
             ['giai-tri', ['tab-giai-tri']],
             ['kiem-tra', ['tab-kiem-tra']],
-            ['luyen-ky-nang', ['tab-luyen-noi']],
+            ['luyen-ky-nang', ['tab-luyen-nghe', 'tab-luyen-noi', 'tab-luyen-doc', 'tab-luyen-viet']],
             ['luyen-nghe', ['tab-luyen-nghe']],
             ['luyen-doc', ['tab-luyen-doc']],
             ['luyen-viet', ['tab-luyen-viet']],
@@ -453,8 +455,26 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                 const panel = document.getElementById(id);
                 if (!panel) return;
 
+                const requestRoute = function (showLoading) {
+                    if (!appVisible() || !panel.classList.contains('active')) return;
+                    if (name === 'luyen-ky-nang' && showLoading) {
+                        panel.classList.add('ldd-skill-loading');
+                        panel.setAttribute('aria-busy', 'true');
+                    }
+                    const pending = loadLazyAssets(name);
+                    if (name === 'luyen-ky-nang') {
+                        pending.then(function () {
+                            panel.classList.remove('ldd-skill-loading');
+                            panel.removeAttribute('aria-busy');
+                        }, function () {
+                            panel.classList.remove('ldd-skill-loading');
+                            panel.removeAttribute('aria-busy');
+                        });
+                    }
+                    return pending;
+                };
                 const check = function () {
-                    if (appVisible() && panel.classList.contains('active')) loadLazyAssets(name);
+                    requestRoute(true);
                 };
                 new MutationObserver(check).observe(panel, {
                     attributes: true,
@@ -466,7 +486,25 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             const warm = function (event) {
                 if (!appVisible()) return;
                 const trigger = event.target && event.target.closest && event.target.closest(selector);
-                if (trigger) loadLazyAssets(name);
+                if (!trigger) return;
+                if (name === 'luyen-ky-nang' && event.type !== 'pointerover') {
+                    const targetId = trigger.getAttribute('data-main-target');
+                    const targetPanel = targetId && document.getElementById(targetId);
+                    if (targetPanel) {
+                        targetPanel.classList.add('ldd-skill-loading');
+                        targetPanel.setAttribute('aria-busy', 'true');
+                    }
+                }
+                loadLazyAssets(name).then(function () {
+                    if (name === 'luyen-ky-nang') {
+                        const targetId = trigger.getAttribute('data-main-target');
+                        const targetPanel = targetId && document.getElementById(targetId);
+                        if (targetPanel) {
+                            targetPanel.classList.remove('ldd-skill-loading');
+                            targetPanel.removeAttribute('aria-busy');
+                        }
+                    }
+                });
             };
             document.addEventListener('pointerover', warm, { passive: true });
             document.addEventListener('pointerdown', warm, { passive: true, capture: true });
