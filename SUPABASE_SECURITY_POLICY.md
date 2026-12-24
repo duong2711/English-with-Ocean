@@ -127,6 +127,8 @@ The following files define or enforce this policy and must not be modified, dele
 - `.github/CODEOWNERS`
 - `.github/workflows/supabase-security-policy.yml`
 - `.github/workflows/supabase-logs-gateway-check.yml`
+- `.github/workflows/log-query-guard.yml`
+- `docs/SUPABASE_LOG_ACCESS_GATE.md`
 - `workers/supabase-logs-gateway/**`
 - `scripts/check-supabase-security-policy.mjs`
 
