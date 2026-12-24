@@ -254,6 +254,11 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-grade7-book-tests-source-links', 'ldd-grade7-book-tests-source-links.js?v=20261124-mlh7-full1');
             ensureScript('ldd-grade7-book-tests', 'ldd-grade7-book-tests.js?v=20261212-test-doubleclick-guidance1');
         },
+        "luyen-ky-nang": function () {
+            // Shared roadmap UI for Nghe / Noi / Doc / Viet. Keep this bundle lazy:
+            // load it on the first skill tab instead of waiting for an unrelated roadmap page.
+            ensureScript("ldd-lazy-ldd-skill-roadmap-js-script", "ldd-skill-roadmap.js?v=20261224-skill-loader-routing-fix1&placement-modal-open-top-layer=20261222-v1&ldd-h=fe1dc3f6ca");
+        },
         "luyen-nghe": function () {
             ensureScript("ldd-local-pronunciation-script", "ldd-local-pronunciation.js?v=20260917-1");
             ensureScript("ldd-lazy-ldd-listening-curriculum-js-script", "ldd-listening-curriculum.js?v=20261001-thcs-unit1&ldd-h=e614bef752");
@@ -280,7 +285,6 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         "roadmap": function () {
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
             ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
-            ensureScript("ldd-lazy-ldd-skill-roadmap-js-script", "ldd-skill-roadmap.js?v=20261224-listening-load-race-fix1&placement-modal-open-top-layer=20261222-v1&ldd-h=64a0157dcf");
         },
         "teacher": function () {
             ensureScript("ldd-lazy-ldd-whisper-admin-js-script", "ldd-whisper-admin.js?v=20261128-report-admin1&ldd-h=c000de9e29");
@@ -291,7 +295,11 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-facebook-lead-finder-js-script", "ldd-facebook-lead-finder.js?v=20261127-b3-queue1-dk1&ldd-h=04bfa11398");
         }
     };
-    const lazyAssetDependencies = {};
+    const lazyAssetDependencies = {
+        "luyen-nghe": ["luyen-ky-nang"],
+        "luyen-doc": ["luyen-ky-nang"],
+        "luyen-viet": ["luyen-ky-nang"]
+    };
     const lazyAssetDone = {};
     const lazyAssetReady = Object.create(null);
     const lazyAssetPromise = {};
@@ -401,6 +409,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ['tu-vung', ['tab-tu-vung', 'tab-ngu-phap']],
             ['giai-tri', ['tab-giai-tri']],
             ['kiem-tra', ['tab-kiem-tra']],
+            ['luyen-ky-nang', ['tab-luyen-noi']],
             ['luyen-nghe', ['tab-luyen-nghe']],
             ['luyen-doc', ['tab-luyen-doc']],
             ['luyen-viet', ['tab-luyen-viet']],
