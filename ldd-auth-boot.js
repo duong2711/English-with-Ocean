@@ -372,7 +372,7 @@
         const scrim = get('ldd-login-transition-scrim');
         if (scrim) scrim.classList.remove('is-active', 'is-finishing');
         if (overlay) {
-            overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-shared-backdrop');
+            overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-login-logo', 'is-shared-backdrop');
             overlay.setAttribute('aria-hidden', 'true');
         }
         document.dispatchEvent(new CustomEvent('ldd:auth-boot-complete', {
@@ -407,7 +407,7 @@
         window.setTimeout(function () {
             if (!isCurrent(id)) return;
             if (overlay) {
-                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-shared-backdrop');
+                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-login-logo', 'is-shared-backdrop');
                 overlay.setAttribute('aria-hidden', 'true');
             }
             if (scrim) scrim.classList.remove('is-active', 'is-finishing');
@@ -503,7 +503,7 @@
             loginTransitionStartedRun = null;
             introPromise = Promise.resolve(true);
             if (overlay) {
-                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-shared-backdrop');
+                overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-login-logo', 'is-shared-backdrop');
                 overlay.setAttribute('aria-hidden', 'true');
             }
             return id;
