@@ -74,8 +74,9 @@
         const overlay = get('ldd-auth-boot');
         const scrim = get('ldd-login-transition-scrim');
         const usesSharedBackdrop = !!(scrim && scrim.classList.contains('is-active'));
-        document.body.classList.remove('ldd-login-transitioning');
+        // Enter booting before leaving login-transitioning so the dark canvas is continuous.
         document.body.classList.add('ldd-booting');
+        document.body.classList.remove('ldd-login-transitioning');
         if (overlay) {
             overlay.classList.remove('is-greeting', 'is-finishing', 'is-running', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
             if (usesSharedBackdrop) overlay.classList.add('is-shared-backdrop');
