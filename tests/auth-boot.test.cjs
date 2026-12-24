@@ -173,6 +173,7 @@ function createBootHarness(options = {}) {
   };
 
   const window = {
+    document,
     matchMedia() { return { matches: false }; },
     requestAnimationFrame(callback) { callback(); return 1; },
     getComputedStyle(element) { return { display: element.style && element.style.display || 'block' }; },
