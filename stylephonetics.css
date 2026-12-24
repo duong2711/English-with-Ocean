@@ -6603,13 +6603,22 @@ h3.news-editable:focus,
     border-radius: 6px;
     margin-bottom: 14px;
 }
-/* Đoạn văn đọc hiểu (reading passage) dùng chung khung với .ctest-take-instructions
-   nhưng cần chữ to, rõ, dễ đọc — không nhỏ/mờ như một dòng hướng dẫn ngắn. */
+/* Khung và căn đều chỉ áp dụng cho nội dung bài đọc.
+   Dòng yêu cầu ở .ctest-take-qprompt vẫn đứng riêng, không nhận khung này. */
 .ctest-take-passage {
     font-size: 1rem;
     color: var(--text);
     line-height: 1.7;
     padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    background: var(--surface);
+    text-align: justify;
+    text-justify: inter-word;
+}
+.ctest-take-passage :is(h1, h2, h3, h4, h5, h6) {
+    text-align: left;
 }
 
 .ctest-take-qblock {
@@ -7462,6 +7471,13 @@ body.irt-focus-body-lock { overflow: hidden; }
 }
 .irt-render-passage-image { max-width: 100%; border-radius: 8px; margin-bottom: 10px; display: block; }
 .irt-render-passage-text { line-height: 1.85; color: var(--text); }
+#irt-take-view .irt-render-passage-text {
+    text-align: justify;
+    text-justify: inter-word;
+}
+#irt-take-view .irt-render-passage-text :is(h1, h2, h3, h4, h5, h6) {
+    text-align: left;
+}
 
 /* [MỚI] .irt-render-part giờ được JS bật/tắt bằng display:flex (thay vì
    block trước đây) để dùng chung được với bố cục 2 khung cuộn riêng ở chế độ
@@ -9758,6 +9774,10 @@ body.about-me-open { overflow: hidden; }
 }
 .ctest-paper-mode .ctest-paper-passage p {
     margin: 0 0 10px;
+    text-align: justify;
+    text-justify: inter-word;
+}
+.ctest-paper-mode .ctest-paper-passage :is(h1, h2, h3, h4, h5, h6) {
     text-align: left;
 }
 .ctest-paper-mode .ctest-paper-passage p:last-child { margin-bottom: 0; }
