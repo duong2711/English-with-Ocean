@@ -487,6 +487,9 @@
                 overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
                 overlay.setAttribute('aria-hidden', 'true');
             }
+            removeBootRetryButton();
+            const liveStatus = get('ldd-boot-live-status');
+            if (liveStatus) liveStatus.remove();
             if (scrim) scrim.classList.remove('is-active', 'is-finishing');
             document.body.classList.remove('ldd-booting', 'ldd-auth-pending');
             window.setTimeout(function () {
