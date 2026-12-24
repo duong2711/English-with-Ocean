@@ -8,6 +8,8 @@
 
 This policy applies to every human operator, AI model, coding assistant, agent, MCP server, plugin, automation, cron job, shell, script, notebook, browser session, API client, and future tool that can interact with LDD English or its Supabase organization.
 
+Existing long-running AI sessions must reload this canonical policy before any Supabase task. A repository update cannot retroactively change a session that has already loaded old context or an external AI that does not load this repository.
+
 ## 1. Permission is not approval
 
 Having a credential, role, token, API key, browser session, database permission, repository permission, or technical ability to read logs does **not** authorize a Logs Query.
