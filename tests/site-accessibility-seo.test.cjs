@@ -60,3 +60,10 @@ test('account menu triggers expose and synchronize their expanded state', () => 
   assert.match(app, /function closeAccountMenu\(\)[\s\S]*?syncAccountMenuOpenState\(\)/);
   assert.match(app, /accountMenu\.classList\.add\('open'\)[\s\S]*?syncAccountMenuOpenState\(\)/);
 });
+
+test('Escape closes the account menu and restores focus to its opener', () => {
+  assert.match(app, /let accountMenuOpener = null/);
+  assert.match(app, /accountMenuOpener = e\.currentTarget \|\| null/);
+  assert.match(app, /event\.key !== 'Escape'[\s\S]*?closeAccountMenu\(\)[\s\S]*?opener\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(app, /syncAccountMenuOpenState\(\)[\s\S]*?trigger\.setAttribute\('aria-expanded', String\(open\)\)/);
+});
