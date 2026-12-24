@@ -124,9 +124,12 @@ body :is(
   border-color: var(--ldd-lucian-focus);
 }
 
-/* Kid flashcard search stays borderless, including while its input is focused. */
-body #inside .kid-flash-search-wrap,
-body #inside .kid-flash-search-wrap:focus-within {
+/* The search group owns the outline; only the input itself is borderless. */
+body #inside .kid-flash-search {
+  border: 0 !important;
+}
+body #inside .kid-flash-search:focus,
+body #inside .kid-flash-search:focus-visible {
   border: 0 !important;
 }
 
