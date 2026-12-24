@@ -52,21 +52,21 @@ small{color:#9daabd}.locked{color:#ffcc7a;font-weight:700}.ok{color:#8de0b2}
 <label>Thời điểm bắt đầu cửa sổ 5 ngày (ISO 8601)<input id="fiveDayStart" placeholder="2026-12-23T00:00:00+07:00"></label>
 <label>Thời điểm bắt đầu billing cycle (ISO 8601)<input id="cycleStart" placeholder="2026-12-07T00:00:00+07:00"></label>
 </div>
-<button id="reconcile">Đối soát Usage và mở khóa lần kế tiếp</button>
+<label><input id="usageChecked" type="checkbox" style="width:auto"> Tôi xác nhận vừa kiểm tra Organization → Usage, không mở Logs Explorer và các con số trên là số liệu mới nhất.</label>\n<button id="reconcile">Đối soát Usage và mở khóa lần kế tiếp</button>
 <small id="usageStatus">Chưa có snapshot được xác minh.</small>
 </section>
-<section><h2>Yêu cầu đang chờ</h2><div id="requests"><p>Đang tải…</p></div></section>
+<section id="gateStatus" class="card"><h2>Trạng thái cổng</h2><p>Đang kiểm tra điều kiện bảo vệ…</p></section>\n<section><h2>Yêu cầu đang chờ</h2><div id="requests"><p>Đang tải…</p></div></section>
 <section class="card"><h2>Kết quả vừa chạy</h2><pre id="result">Chưa có truy vấn nào được chạy.</pre></section>
 <script>
 const $=id=>document.getElementById(id);
-let pending=[];
+let pending=[];\nlet blockers=[];
 function snapshot(){return {
   fiveDayUsedGb:Number($("fiveDay").value),
   cycleUsedGb:Number($("cycle").value),
   fiveDayWindowStart:$("fiveDayStart").value.trim(),
   billingCycleStart:$("cycleStart").value.trim(),
   verifiedAt:new Date().toISOString(),
-  usagePageChecked:true
+  usagePageChecked:$("usageChecked").checked
 };}
 async function api(path,body){
  const r=await fetch(path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
@@ -94,7 +94,7 @@ function render(){
    "SQL do gateway tự dựng:",
    item.sql
   ].join("\n");card.append(meta);
-  const approve=document.createElement("button");approve.textContent="Duyệt và chạy đúng một lần";
+  const approve=document.createElement("button");approve.textContent="Duyệt và chạy đúng một lần";approve.disabled=blockers.length>0;
   approve.onclick=async()=>{approve.disabled=true;try{
    const j=await api("/owner/api/requests/"+encodeURIComponent(item.id)+"/approve",snapshot());
    $("result").textContent=JSON.stringify(j.result,null,2);
@@ -106,7 +106,7 @@ function render(){
   card.append(approve,reject);root.append(card);
  }
 }
-async function load(){try{const j=await api("/owner/api/requests");pending=j.requests||[];render();}catch(e){$("requests").textContent=e.message;}}
+async function load(){try{const j=await api("/owner/api/requests");pending=j.requests||[];blockers=j.blockers||[];const s=$("gateStatus");s.replaceChildren();const h=document.createElement("strong");h.textContent=blockers.length?"ĐANG KHÓA — chưa được phép chạy Logs":"ĐỦ ĐIỀU KIỆN KỸ THUẬT";s.append(h);if(blockers.length){const ul=document.createElement("ul");for(const reason of blockers){const li=document.createElement("li");li.textContent=reason;ul.append(li);}s.append(ul);}else{s.append(document.createTextNode(" Quyền truy vấn chỉ mở cho một yêu cầu sau phê duyệt."));}render();}catch(e){$("requests").textContent=e.message;$("gateStatus").textContent=e.message;}}
 $("reconcile").onclick=async()=>{const b=$("reconcile");b.disabled=true;try{
  const j=await api("/owner/api/reconcile",snapshot());
  $("usageStatus").textContent=j.message||"Đối soát thành công.";
