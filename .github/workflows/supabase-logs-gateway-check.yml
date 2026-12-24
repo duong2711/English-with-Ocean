@@ -1,0 +1,32 @@
+name: Supabase Logs Gateway Check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "workers/supabase-logs-gateway/**"
+      - "docs/SUPABASE_LOG_ACCESS_GATE.md"
+      - "SUPABASE_SECURITY_POLICY.md"
+  push:
+    branches: [main]
+    paths:
+      - "workers/supabase-logs-gateway/**"
+      - "docs/SUPABASE_LOG_ACCESS_GATE.md"
+      - "SUPABASE_SECURITY_POLICY.md"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax check
+        run: node --check workers/supabase-logs-gateway/src/index.mjs
+      - name: Unit tests (no Supabase API calls)
+        run: node --test workers/supabase-logs-gateway/test/*.test.mjs
