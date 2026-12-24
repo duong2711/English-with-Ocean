@@ -304,6 +304,8 @@
             typeof lazy.isReady === 'function' &&
             lazy.isReady('app') === true &&
             lazy.isReady('parent-shells') === true &&
+            lazy.isReady('roadmap') === true &&
+            lazy.isReady('luyen-nghe') === true &&
             shop &&
             typeof shop.isThemeReadyFor === 'function' &&
             shop.isThemeReadyFor(userId) === true
@@ -417,7 +419,10 @@
             const lazy = window.LDDLazy;
             let resourceResult = null;
             if (lazy && typeof lazy.load === 'function') {
-                const groups = ['app', 'parent-shells'];
+                // The four skill tabs (Nghe/Noi/Doc/Viet) must already show their roadmap
+                // hub on the first visit, so its script and the listening curriculum are
+                // part of the intro instead of loading when a tab is opened.
+                const groups = ['app', 'parent-shells', 'roadmap', 'luyen-nghe'];
                 resourceResult = await withTimeout(
                     Promise.allSettled(groups.map(function (name) {
                         return lazy.load(name);

@@ -423,6 +423,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         };
         const loadRestoredActiveRoutes = function () {
             if (!appVisible()) return;
+            // Quietly prepare the writing workshop so the Viet hub is complete on first open.
+            window.setTimeout(function () { loadRoute('roadmap', ['luyen-viet']); }, 4000);
             routes.forEach(function (route) {
                 const group = route[0];
                 route[1].forEach(function (id) {

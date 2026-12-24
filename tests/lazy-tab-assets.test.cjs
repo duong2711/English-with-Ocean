@@ -104,7 +104,7 @@ test('flagship login boot waits for app shell, parent tab styles and the active 
   ]) assert.ok(parentGroup.includes(asset), 'Missing parent shell stylesheet: ' + asset);
 
   assert.doesNotMatch(parentGroup, /grade[1-9]-data\.js|ldd-vocab-race\.js|ldd-game-exit\.js|ldd-grade7-book-tests-data\.js|ldd-game-cross-platform\.css/);
-  assert.match(boot, /const groups = \['app', 'parent-shells'\]/);
+  assert.match(boot, /const groups = \['app', 'parent-shells', 'roadmap', 'luyen-nghe'\]/);
   assert.match(boot, /lazy\.load\(name\)/);
   assert.doesNotMatch(boot, /ACTIVE_GROUP_BY_PANEL|activeFeatureGroup/);
   assert.match(boot, /whenThemeReady\(\)/);
