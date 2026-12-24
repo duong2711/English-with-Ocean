@@ -58,8 +58,8 @@ test('assets for exam, three-action double-click menu and persisted annotations 
   assert.doesNotMatch(boot,/ensureScript\('ldd-grade7-book-tests-rest'/);
   assert.match(boot,/ldd-grade7-book-tests\.js\?v=20261212-test-doubleclick-guidance1/);
   assert.match(boot,/ldd-grade7-book-tests\.css\?v=20261203-theme-contract1-dk1/);
-  assert.match(boot,/ldd-text-actions\.js\?v=20261212-fullscreen-film-selection1/);
-  assert.match(boot,/ldd-test-annotations\.js\?v=20261212-fullscreen-film-notes1-dk1/);
+  assert.match(boot,/ldd-text-actions\.js\?v=20261224-exam-selection-lookup-only1/);
+  assert.match(boot,/ldd-test-annotations\.js\?v=20261224-exam-annotations-lookup-only1/);
   assert.match(page,/ldd-ui-upgrade\.js\?v=/);
   assert.match(boot,/ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
 });
