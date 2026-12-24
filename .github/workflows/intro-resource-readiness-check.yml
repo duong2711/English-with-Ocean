@@ -36,5 +36,7 @@ jobs:
           node-version: "22"
       - name: Syntax check boot controller
         run: node --check ldd-auth-boot.js
+      - name: Install pinned jsdom test dependency
+        run: npm install --no-save --no-package-lock jsdom@24
       - name: Test tab asset groups and fail-closed intro
         run: node --test tests/lazy-tab-assets.test.cjs tests/auth-boot.test.cjs tests/listening-roadmap-lazy-load.test.cjs
