@@ -174,11 +174,13 @@ test('auth success starts the covering intro before revealing the home shell', (
     indexHtml.indexOf('<style id="ldd-auth-boot-critical">'),
     indexHtml.indexOf('</style>', indexHtml.indexOf('<style id="ldd-auth-boot-critical">'))
   );
-  const bootBodyRule = bootCritical.match(/body\\.ldd-booting \\{([\\s\\S]*?)\\n\\}/);
-  assert.ok(bootBodyRule, 'The booting body rule must remain present.');
-  assert.equal(bootBodyRule[1].includes('background:'), false,
+  const bootBodyRuleStart = bootCritical.indexOf('body.ldd-booting {');
+  const bootBodyRuleEnd = bootCritical.indexOf('\\n}', bootBodyRuleStart);
+  const bootBodyRule = bootCritical.slice(bootBodyRuleStart, bootBodyRuleEnd);
+  assert.ok(bootBodyRuleStart >= 0 && bootBodyRuleEnd > bootBodyRuleStart, 'The booting body rule must remain present.');
+  assert.equal(bootBodyRule.includes('background:'), false,
     'The booting layout rule itself must not add a second background layer.');
-  assert.ok(bootCritical.includes('body.ldd-login-transitioning,\\nbody.ldd-booting {\\n    background: #06080d !important;'),
+  assert.ok(bootCritical.includes('body.ldd-login-transitioning,' + String.fromCharCode(10) + 'body.ldd-booting {' + String.fromCharCode(10) + '    background: #06080d !important;'),
     'A separate dark fallback canvas must remain active throughout the handoff.');
   assert.ok(bootCritical.includes('animation: lddBootScreenIn .68s cubic-bezier(.22,1,.36,1) both'),
     'The dark intro background must use the smooth fade-in animation.');
