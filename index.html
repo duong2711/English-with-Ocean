@@ -2715,12 +2715,12 @@ body.ldd-booting > #ldd-auth-boot {
     </div>
     <!-- ===== KẾT THÚC TAB HƯỚNG DẪN ===== -->
 
-    <!-- ===== TAB MẸ "LUYỆN KỸ NĂNG" — Nghe/Nói/Đọc/Viết (nội dung sẽ cập nhật sau) ===== -->
+    <!-- ===== LỘ TRÌNH LUYỆN KỸ NĂNG MỚI — Nghe/Nói/Đọc/Viết ===== -->
     <div id="tab-luyen-nghe" class="main-tab-content">
-        <h2>🎧 Luyện Nghe</h2>
+        <h2 hidden>🎧 Luyện Nghe</h2>
 
         <!-- ===== Danh sách giai đoạn luyện nghe ===== -->
-        <div class="folder-grid" id="ln-stage-folder-grid">
+        <div class="folder-grid" id="ln-stage-folder-grid" hidden aria-hidden="true">
             <div class="folder-card" id="ln-stage1-folder-card">🎯 Luyện nghe giai đoạn 1</div>
             <div class="folder-card" id="ln-stage2-folder-card">🎧 Luyện nghe giai đoạn 2</div>
             <div class="folder-card" id="ln-stage3-folder-card">📊 Luyện nghe giai đoạn 3</div>
@@ -3158,7 +3158,7 @@ body.ldd-booting > #ldd-auth-boot {
 
 
     <div id="tab-luyen-noi" class="main-tab-content">
-        <h2>🗣️ Luyện Nói</h2>
+        <h2 hidden>🗣️ Luyện Nói</h2>
 
         <!-- [MỚI] Bảng thông báo "ghi âm luyện nói đang chờ chấm" — CHỈ hiện với tài khoản
              giảng viên, gộp chung cả 5 dạng bài (Hỏi-đáp / Tình huống / Shadowing / Kể chuyện /
@@ -3173,7 +3173,7 @@ body.ldd-booting > #ldd-auth-boot {
         </div>
 
         <!-- ===== Danh sách giai đoạn luyện nói (hiện tại có Giai đoạn 2 & 3) ===== -->
-        <div class="folder-grid" id="ls-stage-folder-grid">
+        <div class="folder-grid" id="ls-stage-folder-grid" hidden aria-hidden="true">
             <div class="folder-card" id="ls-stage1-folder-card">🎯 Luyện nói giai đoạn 1</div>
             <div class="folder-card" id="ls-stage2-folder-card">🌊 Luyện nói giai đoạn 2</div>
             <div class="folder-card" id="ls-stage3-folder-card">🎓 Luyện nói giai đoạn 3</div>
@@ -3607,11 +3607,11 @@ body.ldd-booting > #ldd-auth-boot {
     </div>
 
     <div id="tab-luyen-doc" class="main-tab-content">
-        <h2>📖 Luyện Đọc</h2>
+        <h2 hidden>📖 Luyện Đọc</h2>
 
 
         <!-- ===== Danh sách giai đoạn luyện đọc ===== -->
-        <div class="folder-grid" id="rd-stage-folder-grid">
+        <div class="folder-grid" id="rd-stage-folder-grid" hidden aria-hidden="true">
             <div class="folder-card" id="rd-stage1-folder-card">🔤 Luyện đọc giai đoạn 1</div>
             <div class="folder-card" id="rd-stage2-folder-card">📝 Luyện đọc giai đoạn 2</div>
             <div class="folder-card" id="rd-stage3-folder-card">💼 Luyện đọc giai đoạn 3</div>
@@ -3757,11 +3757,11 @@ body.ldd-booting > #ldd-auth-boot {
     </div>
 
     <div id="tab-luyen-viet" class="main-tab-content">
-        <h2>✍️ Luyện Viết</h2>
+        <h2 hidden>✍️ Luyện Viết</h2>
 
 
         <!-- ===== Danh sách 3 giai đoạn luyện viết ===== -->
-        <div class="folder-grid" id="wr-stage-folder-grid">
+        <div class="folder-grid" id="wr-stage-folder-grid" hidden aria-hidden="true">
             <div class="folder-card" id="wr1-folder-card">🧩 Giai đoạn 1<br><span style="font-weight:400;font-size:12.5px;opacity:.75;">Dịch câu theo từ khoá</span></div>
             <div class="folder-card" id="wr2-folder-card">✉️ Giai đoạn 2<br><span style="font-weight:400;font-size:12.5px;opacity:.75;">Email &amp; nhắn tin</span></div>
             <div class="folder-card" id="wr3-folder-card">🎓 Giai đoạn 3<br><span style="font-weight:400;font-size:12.5px;opacity:.75;">IELTS Writing</span></div>
