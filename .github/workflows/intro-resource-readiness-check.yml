@@ -8,9 +8,13 @@ on:
       - "index.html"
       - "ldd-ui-upgrade.js"
       - "ldd-shop.js"
+      - "ldd-skill-roadmap.js"
       - "tests/lazy-tab-assets.test.cjs"
       - "tests/auth-boot.test.cjs"
       - "tests/listening-roadmap-lazy-load.test.cjs"
+      - "tests/grammar-search-padding.test.cjs"
+      - "tests/quick-lookup-responsive.test.cjs"
+      - "tests/vocabulary-back-buttons.test.cjs"
       - ".github/workflows/intro-resource-readiness-check.yml"
   push:
     branches: [main]
@@ -19,6 +23,7 @@ on:
       - "index.html"
       - "ldd-ui-upgrade.js"
       - "ldd-shop.js"
+      - "ldd-skill-roadmap.js"
       - "tests/lazy-tab-assets.test.cjs"
       - ".github/workflows/intro-resource-readiness-check.yml"
 
