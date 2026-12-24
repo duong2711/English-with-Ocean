@@ -53,6 +53,34 @@ The only supported AI path for Logs should be a dedicated approval gateway. The 
 
 The gateway is not deployed by this repository change. It requires owner-controlled hosting, secret provisioning, Supabase credential configuration, and end-to-end security testing. Until that exists, the safe setting is no AI Logs access.
 
+
+## Gateway implementation staged in this repository
+
+The Cloudflare Worker implementation now lives in `workers/supabase-logs-gateway/` on the deployment branch. It is **not deployed** and does not yet grant or exercise Logs access.
+
+Implemented source controls:
+- Agent request API accepts only structured fields; arbitrary SQL, project refs, URLs and custom endpoints are rejected.
+- Fixed allowlisted source names, explicit minute-aligned UTC timestamps, at least one narrow filter, a maximum 24-hour range and at most 100 returned rows.
+- Worker constructs SQL against the unified `logs` stream and pins the source/time predicates server-side.
+- Owner panel validates the Cloudflare Access JWT signature, issuer, audience, expiry and exact owner email.
+- The worker has no agent result-download route. Raw query response is returned only to the authenticated owner page and is not persisted in D1.
+- Each attempted owner execution atomically claims the global one-use lock before one upstream POST. An upstream error or timeout consumes the ticket; no retry is allowed.
+- D1 records request metadata, query hash, state and audit metadata, not raw log payloads.
+- CI includes offline syntax and unit tests. Tests do not contact Supabase.
+
+### Fail-closed activation
+
+The Wrangler configuration intentionally sets these to false:
+- `LOGS_QUERY_EXECUTION_ENABLED`
+- `DIRECT_LOGS_CREDENTIALS_REVOKED`
+- `LOGS_SCAN_CEILING_VERIFIED`
+
+The initial D1 state is locked and `LOGS_LOCKED_UNTIL` remains set to 2027-01-07 00:00 Asia/Ho_Chi_Minh, based on the last recorded over-budget cycle figure. After that date, the owner still must independently inspect Usage and reconcile.
+
+**Do not enable the gateway just because Cloudflare deployment succeeds.** A SQL `LIMIT` bounds returned rows, not bytes scanned. The Worker intentionally refuses all upstream calls unless the owner has separately established a real provider-side scanned-bytes ceiling. The currently available evidence does not establish such a ceiling. Therefore the correct safe state is deny-only until that gap is resolved.
+
+Deployment instructions, D1 schema, Access setup, secret provisioning, and test requirements are in `workers/supabase-logs-gateway/README.md`. Cloudflare and Supabase account-side actions are still outstanding. No Logs were read to build or test this gateway.
+
 ## What cannot be guaranteed by repository files
 
 If an AI is given a Supabase Owner credential, a usable owner Dashboard session, administrator access that can create another credential, or direct access to the provider-side gateway secret, it can bypass every repository prompt and local hook. No `AGENTS.md`, system prompt, CODEOWNERS file, or CI script can prevent a fully privileged identity from calling the provider directly.
