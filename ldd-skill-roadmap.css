@@ -762,12 +762,18 @@ html body > .ldd-placement-overlay {
 .ldd-reading-passage {
     margin-bottom: 22px;
     padding: 20px;
-    border-left: 4px solid #0f9f6e;
-    border-radius: 4px 16px 16px 4px;
+    border: 1px solid var(--ldd-skill-line);
+    border-left: 4px solid var(--skill-accent);
+    border-radius: 12px;
     color: var(--ldd-dk-ink,#2f3a52);
     background: rgba(15, 159, 110, .06);
     font-size: 15px;
     line-height: 1.8;
+    text-align: justify;
+    text-justify: inter-word;
+}
+.ldd-reading-passage :is(h1, h2, h3, h4, h5, h6) {
+    text-align: left;
 }
 
 .ldd-reading-question {
