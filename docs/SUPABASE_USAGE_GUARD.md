@@ -41,3 +41,13 @@ The workflow runs daily at 08:17 Asia/Ho_Chi_Minh. If a meter crosses the daily 
 - Supabase Free does not provide a configurable per-meter kill switch. This monitor cannot forcibly stop all Supabase usage at the 80% threshold.
 - The separate media-proxy code change in this branch disables the known MP4 streaming path through `movie-thumbnail-service`. MP4 frames are read directly from the R2/CDN domain in the teacher's browser; the browser requires the R2/CDN CORS configuration to allow `https://lddenglish.page` and `https://www.lddenglish.page`.
 - The MP4 proxy shutdown must be deployed only after the updated frontend is published. The branch does not change the live website or the deployed Supabase function until it is merged/deployed.
+
+## Egress owner guardrails
+
+The two Egress variants remain separate: 5 GB uncached and 5 GB cached per organization billing cycle. The existing script uses an 80% safety ceiling (4 GB for each variant) and a normalized 31-day daily budget (0.129 GB per variant per day). The billing cycle reset is configured as day 7 in Asia/Ho_Chi_Minh.
+
+The scheduled monitor is **alert-only**. It does not stop requests in real time and does not create a provider-side hard cap. The browser-side `ldd-egress-guard.js` only caches/deduplicates selected browser REST GET requests; it is not a firewall and does not cover every direct client, Auth, Storage, Realtime, Edge Function, or other public API path.
+
+AI agents and automations must not change the Egress thresholds, cadence, guard code, or workflow, and must not start bulk exports/backfills/media proxying/high-volume downloads without explicit owner approval. When usage is unknown or the monitor fails, do not start new bulk/high-Egress work. At a threshold breach, defer nonessential bulk work while preserving normal essential student operations.
+
+A true organization-wide byte-level hard stop cannot be implemented by this repository code alone on the Free plan. It requires provider-side enforcement or removing/restricting direct public access paths; do not claim that this monitor or the browser wrapper provides that guarantee.
