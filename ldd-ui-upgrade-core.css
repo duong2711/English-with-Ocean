@@ -546,7 +546,8 @@ body.ldd-ui-v2 .ctest-loading-msg {
 }
 /* Prevent the just-authenticated app shell from flashing before its foundation is ready. */
 body.ldd-boot-pending #site-header,
-body.ldd-boot-pending #inside {
+body.ldd-boot-pending #inside,
+body.ldd-boot-pending #site-footer {
     visibility: hidden !important;
 }
 
@@ -564,6 +565,9 @@ body.ldd-booting > *:not(.ldd-boot-sequence) {
 }
 header.ldd-app-wake {
     animation: lddHeaderWake .48s cubic-bezier(.16,1,.3,1) both;
+}
+footer.ldd-app-wake {
+    animation: lddFooterWake .48s cubic-bezier(.16,1,.3,1) both;
 }
 
 /* Each newly active top-level tab gets a short GPU-friendly entrance. */
@@ -637,6 +641,10 @@ body.ldd-motion-ready .main-tab-dropdown-btn.active {
     from { opacity: 0; transform: translate3d(0,-8px,0); }
     to { opacity: 1; transform: translate3d(0,0,0); }
 }
+@keyframes lddFooterWake {
+    from { opacity: 0; transform: translate3d(0,8px,0); }
+    to { opacity: 1; transform: translate3d(0,0,0); }
+}
 @keyframes lddTabEnter {
     0% { opacity: .12; transform: translate3d(0,14px,0) scale(.992); }
     68% { opacity: 1; }
@@ -673,6 +681,7 @@ body.ldd-motion-ready .main-tab-dropdown-btn.active {
     body:not(.ldd-force-motion) .ldd-boot-progress > span,
     body:not(.ldd-force-motion) #inside.ldd-app-wake,
     body:not(.ldd-force-motion) header.ldd-app-wake,
+    body:not(.ldd-force-motion) footer.ldd-app-wake,
     body.ldd-motion-ready:not(.ldd-force-motion) .main-tab-content.active,
     body.ldd-motion-ready:not(.ldd-force-motion) .main-tab-btn.active,
     body.ldd-motion-ready:not(.ldd-force-motion) .header-tab-btn.active,
