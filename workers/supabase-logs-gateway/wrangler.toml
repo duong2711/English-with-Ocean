@@ -1,0 +1,26 @@
+name = "ldd-supabase-logs-gateway"
+main = "src/index.mjs"
+compatibility_date = "2026-12-24"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ldd-supabase-logs-gateway"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+
+[vars]
+# Replace every placeholder before deploying. No secrets belong in this file.
+SUPABASE_PROJECT_REF = "REPLACE_WITH_20_CHARACTER_PROJECT_REF"
+OWNER_EMAIL = "REPLACE_WITH_OWNER_EMAIL"
+CF_ACCESS_TEAM_DOMAIN = "REPLACE_WITH_TEAM.cloudflareaccess.com"
+CF_ACCESS_AUD = "REPLACE_WITH_CLOUDFLARE_ACCESS_APPLICATION_AUD"
+
+# FAIL-CLOSED DEFAULTS. Do not change these to true until the owner has
+# revoked all direct AI Logs credentials and verified a provider-side scan cap.
+LOGS_QUERY_EXECUTION_ENABLED = "false"
+DIRECT_LOGS_CREDENTIALS_REVOKED = "false"
+LOGS_SCAN_CEILING_VERIFIED = "false"
+
+# Previously reconciled internal usage was above the 100 GB cycle ceiling.
+# This initial lock must remain until the next billing reset and owner review.
+LOGS_LOCKED_UNTIL = "2027-01-07T00:00:00+07:00"
