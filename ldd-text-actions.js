@@ -31,7 +31,13 @@
  function isExamText(node){return !!examActionRoot(node);}
  function blocked(node) {
    const el=elementOf(node);
-   return !el || !!el.closest(BAD_PARENT+',#ctest-take-view.ldd-exam-no-lookup,body.ldd-exam-no-lookup-active #ctest-take-view');
+   // A no-dictionary exam still allows selecting text for Highlight and Note.
+   // Keep this guard limited to actual interactive/editable UI elements.
+   return !el || !!el.closest(BAD_PARENT);
+ }
+ function translationDisabledFor(data) {
+   const el=elementOf(data?.range?.commonAncestorContainer);
+   return !!el?.closest('[data-ldd-no-translation],#ctest-take-view.ldd-exam-no-lookup');
  }
  function inArticleText(node){return !!elementOf(node)?.closest('#news-article-text');}
  function inNonStudyUI(node){return !!elementOf(node)?.closest(NON_STUDY_UI);}
@@ -141,6 +147,8 @@
      const action=e.target.closest('[data-action]')?.dataset.action;
      if(!action||!active)return;
      const snapshot=active;hideMenu();
+     // Never let a stale/keyboard-triggered menu bypass a test's no-lookup rule.
+     if(action==='translate'&&translationDisabledFor(snapshot))return;
      if(action==='translate'&&snapshot.partial){
        showToast('Quét chưa trọn một từ hoặc cụm tiếng Anh. Hãy chọn lại đầy đủ, không cắt giữa từ/cụm.');
        return;
@@ -165,7 +173,7 @@
      }else if(action==='note'){
        if(window.LDDTestAnnotations?.note)window.LDDTestAnnotations.note(snapshot);
        else showToast('Ghi chú đang khởi tạo. Hãy thử lại.');
-     }else if(!elementOf(snapshot.range?.commonAncestorContainer)?.closest('[data-ldd-no-translation]')) void translate(snapshot);
+     }else if(action==='translate'&&!translationDisabledFor(snapshot)) void translate(snapshot);
    });
  }
  function hideMenu(){menuVersion++;if(menu)menu.hidden=true;}
@@ -201,7 +209,7 @@
    // Test passages expose the same three actions as other learning text.
    // Teacher mode changes annotation ownership/labels, not translation access.
    const teacherMode=!!window.LDDTestAnnotations?.isTeacherReview?.(data);
-   const translationDisabled=!!elementOf(data.range?.commonAncestorContainer)?.closest('[data-ldd-no-translation]');
+   const translationDisabled=translationDisabledFor(data);
    const translateButton=menu.querySelector('[data-action="translate"]');
    const highlightButton=menu.querySelector('[data-action="highlight"]');
    const noteButton=menu.querySelector('[data-action="note"]');
