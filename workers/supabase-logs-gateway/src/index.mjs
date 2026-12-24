@@ -54,7 +54,7 @@ small{color:#9daabd}.locked{color:#ffcc7a;font-weight:700}.ok{color:#8de0b2}
 <label>Thời điểm bắt đầu cửa sổ 5 ngày (ISO 8601)<input id="fiveDayStart" placeholder="2026-12-23T00:00:00+07:00"></label>
 <label>Thời điểm bắt đầu billing cycle (ISO 8601)<input id="cycleStart" placeholder="2026-12-07T00:00:00+07:00"></label>
 </div>
-<label><input id="usageChecked" type="checkbox" style="width:auto"> Tôi xác nhận vừa kiểm tra Organization → Usage, không mở Logs Explorer và các con số trên là số liệu mới nhất.</label>\n<button id="reconcile">Đối soát Usage và mở khóa lần kế tiếp</button>
+<label><input id="usageChecked" type="checkbox" style="width:auto"> Tôi xác nhận vừa kiểm tra Organization → Usage, không mở Logs Explorer và các con số là mới nhất.</label>\n<label><input id="latestAttemptReflected" type="checkbox" style="width:auto"> Nếu vừa có lần truy vấn trước: mức tiêu thụ của lần đó đã được phản ánh trong Usage.</label>\n<button id="reconcile">Đối soát Usage và mở khóa lần kế tiếp</button>
 <small id="usageStatus">Chưa có snapshot được xác minh.</small>
 </section>
 <section id="gateStatus" class="card"><h2>Trạng thái cổng</h2><p>Đang kiểm tra điều kiện bảo vệ…</p></section>\n<section><h2>Yêu cầu đang chờ</h2><div id="requests"><p>Đang tải…</p></div></section>
@@ -68,7 +68,7 @@ function snapshot(){return {
   fiveDayWindowStart:$("fiveDayStart").value.trim(),
   billingCycleStart:$("cycleStart").value.trim(),
   verifiedAt:new Date().toISOString(),
-  usagePageChecked:$("usageChecked").checked
+  usagePageChecked:$("usageChecked").checked,\n  latestAttemptReflected:$("latestAttemptReflected").checked
 };}
 async function api(path,body){
  const r=await fetch(path,{method:body?"POST":"GET",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined,cache:"no-store"});
@@ -152,7 +152,7 @@ function parseJwtPart(value) {
 
 async function verifyOwner(request, env) {
   const token = request.headers.get("cf-access-jwt-assertion");
-  if (!token || !env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD || !env.OWNER_EMAIL) {
+  if (!token || token.length > 20_000 || !env.CF_ACCESS_TEAM_DOMAIN || !env.CF_ACCESS_AUD || !env.OWNER_EMAIL) {
     throw new Error("OWNER_ACCESS_REQUIRED");
   }
   const parts = token.split(".");
