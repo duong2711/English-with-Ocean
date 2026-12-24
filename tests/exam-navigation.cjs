@@ -131,7 +131,8 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
 
  // Sequential vocabulary navigation: drafts survive a jump; revisiting submitted
  // items cannot double-count an attempt or bypass a pending pronunciation step.
- function fn(name,next){const start=source.indexOf('        function '+name+'(');const end=source.indexOf('        function '+next+'(',start);assert(start>0&&end>start);return source.slice(start,end);}
+ function declarationIndex(name,from=0){const candidates=['        function '+name+'(','        async function '+name+'('].map(token=>source.indexOf(token,from)).filter(index=>index>=0);return candidates.length?Math.min(...candidates):-1;}
+ function fn(name,next){const start=declarationIndex(name);const end=declarationIndex(next,start+1);assert(start>0&&end>start,`Missing function fixture source: ${name} -> ${next}`);return source.slice(start,end);}
  const weekly= `let currentWeeklyTest=null,currentWeeklyTestIndex=0,weeklyNavigationSheet=null;
  const vocabWeeklyBodyEl=document.getElementById('vocab-weekly-question-body'),vocabWeeklyProgressEl=document.getElementById('vocab-weekly-progress');
  let saved=0;const vocabWordProgressMap={};const canFillBlankForVocab=()=>false,escapeHtmlNews=x=>x,checkMeaningAnswer=()=>true,normalizeWord=x=>x;
