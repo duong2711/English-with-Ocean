@@ -17,3 +17,4 @@
 /scripts/log-query-guard.mjs @duong2711
 /scripts/check-supabase-security-policy.mjs @duong2711
 /.claude/settings.json @duong2711
+/.github/workflows/supabase-usage-guard.yml @duong2711
