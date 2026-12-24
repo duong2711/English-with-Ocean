@@ -167,7 +167,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261220-about-gallery-top-layer2&ldd-h=d1d907db91");
             ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261218-dashboard-sections-v1&ldd-h=e8121f3d9f");
             ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=99fd18adf4");
-            ensureStylesheet("ldd-lucian-ui-system-css", "ldd-lucian-ui-system.css?v=20261220-kid-flash-search-borderless1&ldd-h=beed4161d0");
+            ensureStylesheet("ldd-lucian-ui-system-css", "ldd-lucian-ui-system.css?v=20261224-kid-flash-search-wrapper-border1&ldd-h=beed4161d0");
             ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=6d48c9e491");
             ensureScript("ldd-lazy-ldd-lucian-home-js-script", "ldd-lucian-home.js?v=1&ldd-h=c89c93fea4");
             ensureStylesheet("ldd-lazy-ldd-owl-friend-css-style", "ldd-owl-friend.css?v=20261214-home-only2-dk1-comp2&ldd-h=0c25f3ca18");
