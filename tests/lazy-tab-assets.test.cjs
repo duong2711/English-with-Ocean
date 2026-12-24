@@ -174,12 +174,12 @@ test('auth success starts the covering intro before revealing the home shell', (
     indexHtml.indexOf('<style id="ldd-auth-boot-critical">'),
     indexHtml.indexOf('</style>', indexHtml.indexOf('<style id="ldd-auth-boot-critical">'))
   );
-  const bootBodyRule = bootCritical.slice(
-    bootCritical.indexOf('body.ldd-booting {'),
-    bootCritical.indexOf('body.ldd-booting > :not')
-  );
-  assert.equal(bootBodyRule.includes('background:'), false,
-    'The page canvas must not snap to black before the intro overlay fades in.');
+  const bootBodyRule = bootCritical.match(/body\\.ldd-booting \\{([\\s\\S]*?)\\n\\}/);
+  assert.ok(bootBodyRule, 'The booting body rule must remain present.');
+  assert.equal(bootBodyRule[1].includes('background:'), false,
+    'The booting layout rule itself must not add a second background layer.');
+  assert.ok(bootCritical.includes('body.ldd-login-transitioning,\\nbody.ldd-booting {\\n    background: #06080d !important;'),
+    'A separate dark fallback canvas must remain active throughout the handoff.');
   assert.ok(bootCritical.includes('animation: lddBootScreenIn .68s cubic-bezier(.22,1,.36,1) both'),
     'The dark intro background must use the smooth fade-in animation.');
   assert.ok(indexHtml.includes('body:not(.ldd-authenticated) #header-tabs-nav'));
