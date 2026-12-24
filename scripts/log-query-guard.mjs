@@ -188,8 +188,8 @@ if (toolName.includes("query_logs")) {
   const end = new Date(input.iso_timestamp_end || "");
   const sql = String(input.sql || "");
   if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
-      end <= start || end.getTime() - start.getTime() > 60 * 60 * 1000) {
-    decide("deny", "LDD Log Query Guard: explicit start/end timestamps covering at most 1 hour are required. Wide or implicit scans are blocked.");
+      end <= start || end.getTime() - start.getTime() > 24 * 60 * 60 * 1000) {
+    decide("deny", "LDD Log Query Guard: explicit start/end timestamps covering at most 24 consecutive hours are required. Wider or implicit scans are blocked.");
   }
   if (!/\bwhere\b/i.test(sql) || !/\bsource\s*=/i.test(sql)) {
     decide("deny", "LDD Log Query Guard: query_logs requires a WHERE clause filtering source. Unfiltered scans are blocked.");
