@@ -186,6 +186,17 @@ async function main() {
               failures.push(viewport.name + ': navigation wins hit-testing where it overlaps the account menu.');
             }
 
+            // Keyboard users can close the account menu and return to the opener.
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => {
+              const menu = document.getElementById('account-menu');
+              return !!menu && !menu.classList.contains('open');
+            }, null, { timeout: 5000 });
+            const escapeFocusId = await page.evaluate(() => document.activeElement && document.activeElement.id);
+            if (escapeFocusId !== 'account-burger') {
+              failures.push(viewport.name + ': Escape did not restore focus to the account menu opener.');
+            }
+
             // Quick lookup now belongs to the signed-in app bundle. The public
             // smoke page is intentionally logged out, so reveal #inside as the
             // authenticated view would after successful login and let the real
