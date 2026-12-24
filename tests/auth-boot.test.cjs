@@ -363,17 +363,36 @@ test('cancelling during the shared logo flight removes the temporary image and c
   assert.equal(h.scrim.classList.contains('is-active'), false);
 });
 
-test('cancelling a boot removes the transition and ignores late resource completion', async () => {
+test('teacher account also preloads its teacher tools before entering', async () => {
+  const h = createBootHarness();
+  const user = {
+    id: 'b30200bf-9cb9-4d95-93c7-d710545946cd',
+    email: 'lddbaiu@gmail.com',
+    user_metadata: {}
+  };
+  const run = h.window.LDDAuthBoot.start(user);
+  const finished = h.window.LDDAuthBoot.finish(user, run);
+  await new Promise(resolve => setImmediate(resolve));
+
+  const groups = ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher'];
+  await h.resolveGroups(groups);
+  assert.deepEqual(h.calls, groups, 'the teacher bundle must be loaded after all student bundles');
+  h.resolveTheme({ success: true, userId: user.id });
+  h.window.LDDAuthBoot.cancel();
+  await finished;
+});
+
+test('cancelling a boot removes the transition and stops waiting on pending resource fetches', async () => {
   const h = createBootHarness();
   const user = { id: 'user-2', email: 'learner@example.com', user_metadata: {} };
   const run = h.window.LDDAuthBoot.start(user);
   const finished = h.window.LDDAuthBoot.finish(user, run);
   await new Promise(resolve => setImmediate(resolve));
 
+  assert.deepEqual(h.calls, ['app']);
   h.window.LDDAuthBoot.cancel();
-  h.resolveApp();
-  h.resolveParent();
-  h.resolveTheme({ success: true, userId: 'user-2' });
+  // Do not resolve the pending app request: cancellation must settle finish()
+  // immediately and clear its 90-second resource timeout.
   await finished;
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
