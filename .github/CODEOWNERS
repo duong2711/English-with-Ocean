@@ -1,0 +1,19 @@
+# Require the repository owner to review all changes to Supabase security controls.
+/AGENTS.md @duong2711
+/CLAUDE.md @duong2711
+/GEMINI.md @duong2711
+/SUPABASE_SECURITY_POLICY.md @duong2711
+/LOG_QUERY_POLICY.md @duong2711
+/.github/copilot-instructions.md @duong2711
+/.github/CODEOWNERS @duong2711
+/.github/workflows/supabase-security-policy.yml @duong2711
+/.cursor/rules/supabase-logs.mdc @duong2711
+/.clinerules/supabase-logs.md @duong2711
+/.roo/rules/supabase-logs.md @duong2711
+/.continue/rules/supabase-logs.md @duong2711
+/.amazonq/rules/supabase-logs.md @duong2711
+/.windsurfrules @duong2711
+/.aider.conf.yml @duong2711
+/scripts/log-query-guard.mjs @duong2711
+/scripts/check-supabase-security-policy.mjs @duong2711
+/.claude/settings.json @duong2711
