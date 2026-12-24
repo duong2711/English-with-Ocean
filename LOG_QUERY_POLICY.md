@@ -9,6 +9,7 @@
 | Billing cycle reset | Day 7, Asia/Ho_Chi_Minh |
 | Default access | Deny |
 | Approval | Explicit confirmation for each individual read |
+| Maximum approved time window | 24 consecutive hours |
 | After one read | Lock until Usage is reconciled |
 
 Five-day windows are consecutive fixed windows anchored at 2026-12-23 00:00 Asia/Ho_Chi_Minh. They reset every five days. The monthly allowance follows the Supabase billing cycle, which resets on day 7.
@@ -22,7 +23,7 @@ The latest Usage figure supplied for this organization was 144.73 GB in the curr
 - AGENTS.md gives the deny-by-default rule to repository-aware AI agents.
 - CLAUDE.md makes the rule explicit for Claude Code.
 - .claude/settings.json runs a PreToolUse hook before Claude Code tool calls.
-- scripts/log-query-guard.mjs detects Supabase Logs-reading calls and Supabase notebook runs (which may contain log cells), denies by default, requires a recent owner-verified budget snapshot and a GB reservation, restricts the query_logs MCP tool to explicit filtered windows of at most one hour, consumes the one-call ticket before asking the user, and blocks subsequent reads until reconciliation.
+- scripts/log-query-guard.mjs detects Supabase Logs-reading calls and Supabase notebook runs (which may contain log cells), denies by default, requires a recent owner-verified budget snapshot and a GB reservation, restricts the query_logs MCP tool to explicit filtered windows of at most 24 consecutive hours, consumes the one-call ticket before asking the user, and blocks subsequent reads until reconciliation.
 - The owner-only local state file is .claude/log-query-budget.local.json. It is ignored by Git and must never contain API tokens.
 
 ## Owner workflow when a read is genuinely necessary

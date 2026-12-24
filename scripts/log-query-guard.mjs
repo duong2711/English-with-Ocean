@@ -32,11 +32,32 @@ function pretoolDecision(decision, reason) {
   process.exit(0);
 }
 
-// AI agents may not edit the policy, guard, or owner-only budget snapshot themselves.
+// AI agents may not edit the policy, guard, or owner-only budget snapshots themselves.
+// This also protects the Egress budget/guard files; the hook is an agent-side control,
+// not a provider-side Egress firewall.
 const protectedStateFiles = [
   "AGENTS.md",
   "CLAUDE.md",
+  "GEMINI.md",
+  "SUPABASE_SECURITY_POLICY.md",
   "LOG_QUERY_POLICY.md",
+  "EGRESS_POLICY.md",
+  ".github/copilot-instructions.md",
+  ".github/CODEOWNERS",
+  ".cursor/rules/supabase-logs.mdc",
+  ".clinerules/supabase-logs.md",
+  ".roo/rules/supabase-logs.md",
+  ".continue/rules/supabase-logs.md",
+  ".amazonq/rules/supabase-logs.md",
+  ".windsurfrules",
+  ".aider.conf.yml",
+  "docs/SUPABASE_LOG_ACCESS_GATE.md",
+  "scripts/check-supabase-security-policy.mjs",
+  ".github/workflows/supabase-security-policy.yml",
+  "docs/SUPABASE_USAGE_GUARD.md",
+  "ldd-egress-guard.js",
+  "scripts/supabase-usage-guard.mjs",
+  ".github/workflows/supabase-usage-guard.yml",
   "log-query-budget.json",
   ".claude/settings.json",
   ".claude/log-query-budget.local.json",
@@ -44,11 +65,11 @@ const protectedStateFiles = [
 ];
 const normalizedToolInput = serialized.replace(/\\\\/g, "/");
 const protectedPathTouched = protectedStateFiles.some((name) => normalizedToolInput.includes(name));
-const fileMutationTool = /(?:^|__)(?:write|edit|create_file|update_file|delete_file|apply_patch)$/i.test(toolName);
-const shellMutation = /(?:bash|powershell)/i.test(toolName) &&
-  /(?:>>?|\b(?:set-content|out-file|remove-item|del|erase|rm|mv|move-item|copy-item|writefilesync|writefile|appendfile|writealltext|writeallbytes)\b)/i.test(serialized);
+const fileMutationTool = /(?:^|__)(?:write|write_file|edit|edit_file|create_file|update_file|delete_file|apply_patch)$/i.test(toolName);
+const shellMutation = /(?:bash|powershell|terminal|shell)/i.test(toolName) &&
+  /(?:>>?|\b(?:set-content|out-file|remove-item|del|erase|rm|mv|move-item|copy-item|tee|sed\s+-i|perl\s+-pi|git\s+apply|patch|writefilesync|writefile|appendfile|write_text|write_bytes|writealltext|writeallbytes)\b)/i.test(serialized);
 if (protectedPathTouched && (fileMutationTool || shellMutation)) {
-  pretoolDecision("deny", "LDD Log Query Guard: AI agents cannot modify the Logs guard or owner-only budget file. Only the owner may change these files outside the agent session.");
+  pretoolDecision("deny", "LDD Supabase Guard: AI agents cannot modify protected Logs/Egress policies, guards, workflows, or owner-only budget state. Only the owner may change these files outside the agent session.");
 }
 
 const usageMeterOnly =
@@ -82,6 +103,13 @@ function decide(decision, reason) {
     }
   }));
   process.exit(0);
+}
+
+// Claude Code hook defense-in-depth: block detected log-reading routes other than
+// the one explicit query_logs operation whose exact scope can be validated below.
+// Other AI clients must not receive direct Logs credentials; see SUPABASE_SECURITY_POLICY.md.
+if (!toolName.includes("query_logs")) {
+  decide("deny", "LDD Supabase Logs Guard: this Logs-reading route is not approved. Only the exact filtered query_logs operation can be considered, after owner approval. Do not switch tools or routes to bypass this denial.");
 }
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
@@ -175,19 +203,20 @@ if (monthlyUsed + reservation > monthlyLimit || fiveDayUsed + reservation > five
   decide("deny", "LDD Log Query Guard: reservation would exceed a limit. Monthly remaining: " + (monthlyLimit - monthlyUsed).toFixed(2) + " GB; five-day remaining: " + (fiveDayLimit - fiveDayUsed).toFixed(2) + " GB.");
 }
 
-// The Supabase unified query_logs tool must use a strictly narrow and filtered window.
-if (toolName.includes("query_logs")) {
-  const start = new Date(input.iso_timestamp_start || "");
-  const end = new Date(input.iso_timestamp_end || "");
-  const sql = String(input.sql || "");
-  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
-      end <= start || end.getTime() - start.getTime() > 60 * 60 * 1000) {
-    decide("deny", "LDD Log Query Guard: explicit start/end timestamps covering at most 1 hour are required. Wide or implicit scans are blocked.");
-  }
-  if (!/\bwhere\b/i.test(sql) || !/\bsource\s*=/i.test(sql)) {
-    decide("deny", "LDD Log Query Guard: query_logs requires a WHERE clause filtering source. Unfiltered scans are blocked.");
-  }
+// The one permitted tool route must supply an exact, filtered scope of at most 24 hours.
+const start = new Date(input.iso_timestamp_start || "");
+const end = new Date(input.iso_timestamp_end || "");
+const sql = String(input.sql || "");
+if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
+    end <= start || end.getTime() - start.getTime() > 24 * 60 * 60 * 1000) {
+  decide("deny", "LDD Supabase Logs Guard: explicit start/end timestamps covering at most 24 consecutive hours are required. Wider or implicit scans are blocked.");
 }
+if (!/\bwhere\b/i.test(sql) || !/\bsource\s*=/i.test(sql)) {
+  decide("deny", "LDD Supabase Logs Guard: query_logs requires a WHERE clause filtering source. Unfiltered scans are blocked.");
+}
+const sourceMatch = sql.match(/\bsource\s*=\s*['"]?([a-zA-Z0-9_.-]+)/i);
+const sourceLabel = sourceMatch ? sourceMatch[1] : "not-resolved";
+const requestedDurationHours = (end.getTime() - start.getTime()) / 3600000;
 
 // Consume the one-call ticket before prompting. If declined, the budget stays locked
 // until the owner refreshes the Usage snapshot, which is intentionally fail-closed.
@@ -202,9 +231,15 @@ fs.renameSync(temp, localPath);
 
 decide(
   "ask",
-  "LDD Log Query Guard: confirm this exact Logs read. Usage snapshot: " +
-    monthlyUsed.toFixed(2) + "/" + monthlyLimit + " GB this billing cycle; " +
+  "LDD Supabase Logs Guard — confirm this exact one-time read. " +
+    "Source filter: " + sourceLabel + ". " +
+    "Exact start: " + start.toISOString() + ". " +
+    "Exact end: " + end.toISOString() + ". " +
+    "Duration: " + requestedDurationHours.toFixed(2) + " hour(s), hard maximum 24. " +
+    "SQL/filter: " + sql + ". " +
+    "Usage snapshot: " + monthlyUsed.toFixed(2) + "/" + monthlyLimit + " GB this billing cycle; " +
     fiveDayUsed.toFixed(2) + "/" + fiveDayLimit + " GB in this five-day window. " +
-    "Owner-entered reservation: " + reservation.toFixed(2) + " GB. This is not a provider-guaranteed preflight estimate. " +
+    "Owner-entered reservation: " + reservation.toFixed(2) + " GB; this is not a provider-guaranteed preflight estimate. " +
+    "This approval is single-use and does not authorize retries, splitting, chaining, wider ranges, or another source. " +
     "After this one attempt, further Logs reads are blocked until Usage is checked and reconciled."
 );

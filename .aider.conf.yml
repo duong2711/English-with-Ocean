@@ -1,0 +1,5 @@
+# Load the security policy into Aider's read-only context for every session.
+read:
+  - AGENTS.md
+  - SUPABASE_SECURITY_POLICY.md
+  - LOG_QUERY_POLICY.md
