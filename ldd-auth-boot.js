@@ -255,28 +255,34 @@
         });
     }
 
-    function withTimeout(promise, ms, fallback, onTimeout) {
+    function withTimeout(promise, ms, fallback, onTimeout, cancelPromise) {
         return new Promise(function (resolve) {
             let settled = false;
             const timer = window.setTimeout(function () {
                 if (settled) return;
-                settled = true;
                 if (typeof onTimeout === 'function') {
                     try { onTimeout(); } catch (_) {}
                 }
-                resolve(fallback);
+                finish(fallback);
             }, ms);
-            Promise.resolve(promise).then(function (value) {
+
+            function finish(value) {
                 if (settled) return;
                 settled = true;
                 window.clearTimeout(timer);
                 resolve(value);
-            }, function () {
-                if (settled) return;
-                settled = true;
-                window.clearTimeout(timer);
-                resolve(fallback);
+            }
+
+            Promise.resolve(promise).then(finish, function () {
+                finish(fallback);
             });
+            if (cancelPromise) {
+                Promise.resolve(cancelPromise).then(function (value) {
+                    finish(value || { ok: false, cancelled: true });
+                }, function () {
+                    finish({ ok: false, cancelled: true });
+                });
+            }
         });
     }
 
@@ -557,15 +563,12 @@
             return { ok: true, groups: groups, theme: theme };
         })();
 
-        const guardedPreparation = await Promise.race([
-            withTimeout(preparation, RESOURCE_TIMEOUT_MS, {
-                ok: false,
-                reason: 'resource-timeout'
-            }, function () {
-                preparationTimedOut = true;
-            }),
-            preparationCancelled
-        ]);
+        const guardedPreparation = await withTimeout(preparation, RESOURCE_TIMEOUT_MS, {
+            ok: false,
+            reason: 'resource-timeout'
+        }, function () {
+            preparationTimedOut = true;
+        }, preparationCancelled);
         preparationCancelResolvers.delete(currentRun);
         if (!isCurrent(currentRun) || (guardedPreparation && guardedPreparation.cancelled)) return;
 
