@@ -1,6 +1,6 @@
 /* LDD English UI upgrade loader */
 @import url('./ldd-ui-upgrade-core.css?v=16-bigger-boot-logo');
-@import url('./ldd-ui-auth.css?v=4');
+@import url('./ldd-ui-auth.css?v=5');
 @import url('./ldd-responsive-foundation.css?v=20261025-calm-nav1');
 
 /* Keep teacher editor navigation visible in the document scroll flow. */

@@ -210,3 +210,11 @@
 #auth-container .login-zalo-contact a:hover {
     text-decoration: underline !important;
 }
+
+/* Màn đăng nhập không có hàng tab, nên không chừa chỗ cho --tabbar-h. */
+body:has(> #auth-container:not([style*="display: none"])) {
+    padding-top: calc(var(--header-h) + var(--banner-h)) !important;
+}
+body > #auth-container:not([style*="display: none"]) {
+    margin-top: 16px !important;
+}
