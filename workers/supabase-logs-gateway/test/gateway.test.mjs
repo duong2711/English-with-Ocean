@@ -86,6 +86,7 @@ test("usage snapshot must be recent, owner-checked and below both internal caps"
   assert.equal(validateUsageSnapshot({ ...snapshot, usagePageChecked: false }, NOW).ok, false);
   assert.equal(validateUsageSnapshot({ ...snapshot, fiveDayWindowStart: "2026-12-22T00:00:00+07:00" }, NOW).ok, false);
   assert.equal(validateUsageSnapshot({ ...snapshot, billingCycleStart: "2026-12-08T00:00:00+07:00" }, NOW).ok, false);
+  assert.equal(validateUsageSnapshot({ ...snapshot, billingCycleStart: "2026-11-07T00:00:00+07:00" }, NOW).ok, false);
 });
 
 test("execution is fail-closed unless every infrastructure condition is satisfied", () => {
