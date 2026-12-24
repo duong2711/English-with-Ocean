@@ -18,16 +18,37 @@ function makeClassList() {
 }
 
 function makeElement(id) {
-  return {
+  const element = {
     id,
     classList: makeClassList(),
     attributes: {},
     textContent: '',
     offsetWidth: 1,
     style: { display: 'block' },
+    hidden: false,
+    children: [],
+    listeners: {},
     setAttribute(name, value) { this.attributes[name] = String(value); },
-    getAttribute(name) { return this.attributes[name] ?? null; }
+    getAttribute(name) { return this.attributes[name] ?? null; },
+    appendChild(child) {
+      child.parentNode = this;
+      this.children.push(child);
+      return child;
+    },
+    removeChild(child) {
+      this.children = this.children.filter(item => item !== child);
+      child.parentNode = null;
+      return child;
+    },
+    addEventListener(type, callback) {
+      (this.listeners[type] ||= []).push(callback);
+    },
+    remove() {
+      if (this.parentNode && this.parentNode.removeChild) this.parentNode.removeChild(this);
+      this.removed = true;
+    }
   };
+  return element;
 }
 
 function makeImage(rect, animations) {
@@ -134,9 +155,20 @@ function createBootHarness(options = {}) {
         resolve(value);
       }; });
 
+  const progressBar = makeElement('ldd-boot-progress-fill');
   const document = {
     body,
     getElementById(id) { return elements[id] || null; },
+    querySelector(selector) {
+      return selector === '#ldd-auth-boot .ldd-boot-progress > span' ? progressBar : null;
+    },
+    createElement(tagName) {
+      const element = makeElement(String(tagName || 'div').toLowerCase());
+      element.tagName = String(tagName || 'div').toUpperCase();
+      element.type = '';
+      element.disabled = false;
+      return element;
+    },
     dispatchEvent(event) { events.push(event); return true; }
   };
 
@@ -189,7 +221,7 @@ function createBootHarness(options = {}) {
 
   return {
     window, document, elements, overlay, inside, header, footer, subtitle, greeting, authContainer, scrim, body,
-    sourceImage, targetImage, logoMark, animations,
+    sourceImage, targetImage, logoMark, animations, progressBar,
     calls, events, resolveApp, resolveParent, resolveTheme, resolveGroup,
     resolveGroups: async function (names) {
       for (const name of names) {
