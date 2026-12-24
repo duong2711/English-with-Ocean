@@ -1,9 +1,12 @@
 # Claude Code Rules
 
-Read and follow AGENTS.md and LOG_QUERY_POLICY.md before Supabase work.
+Read and follow AGENTS.md, LOG_QUERY_POLICY.md, and EGRESS_POLICY.md before any Supabase-related work.
 
 The project PreToolUse hook in .claude/settings.json is mandatory:
 - Never bypass it with Bash, PowerShell, curl, a browser, another MCP server, or another API.
-- Every Supabase Logs read must pass the hook and receive a separate per-call user confirmation.
+- Every Supabase Logs read must pass the hook and receive separate per-call owner confirmation for the exact source and exact interval (maximum 24 consecutive hours).
 - Do not edit the hook, policy, or local budget file to approve your own access.
-- After one approved attempt, stop until the owner reconciles the Usage meter.
+- After one approved Logs read, stop until the owner reconciles the Usage meter.
+- Do not edit or disable the Egress policies, browser guard, Usage Meter monitor, or their workflow without explicit owner approval.
+- Do not add or run Egress-intensive workloads without stating the service/source, endpoint, estimated bytes, duration, and daily/monthly budget impact, then receiving explicit owner approval.
+- Treat the existing Egress Usage Meter workflow as an alerting monitor, not a real-time hard cap. Never claim that it blocks every Supabase data path.
