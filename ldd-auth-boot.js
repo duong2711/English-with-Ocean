@@ -327,7 +327,8 @@
     }
 
     function setProgress(value) {
-        const bar = document.querySelector('#ldd-auth-boot .ldd-boot-progress > span');
+        const doc = window.document || document;
+        const bar = doc.querySelector('#ldd-auth-boot .ldd-boot-progress > span');
         if (!bar) return;
         const progress = Math.max(0, Math.min(100, Number(value) || 0)) / 100;
         bar.style.animation = 'none';
@@ -363,7 +364,7 @@
         if (!center) return;
         let button = get('ldd-boot-retry');
         if (!button) {
-            button = document.createElement('button');
+            button = (window.document || document).createElement('button');
             button.id = 'ldd-boot-retry';
             button.type = 'button';
             button.textContent = 'Tải lại tài nguyên';
