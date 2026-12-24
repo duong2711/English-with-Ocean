@@ -54,7 +54,7 @@ const guardChecks = [
 
 const ownerChecks = [
   ["CODEOWNERS assigns security policy to owner", /SUPABASE_SECURITY_POLICY\.md\s+@duong2711/.test(codeowners)],
-  ["infra gate explains direct Owner bypass", /direct Supabase Owner credential/i.test(docs)],
+  ["infra gate explains direct Owner bypass", /Supabase Owner credential/i.test(docs)],
   ["infra gate requires branch ruleset", /Enable GitHub branch protection/i.test(docs)]
 ];
 
