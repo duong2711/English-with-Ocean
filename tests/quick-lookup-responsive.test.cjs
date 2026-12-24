@@ -82,7 +82,7 @@ test('Main header navigation preserves breakpoint geometry while Nameplates over
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > \.ldd-shop-nameplate-bg\s*\{[^}]*z-index:2!important;/);
   assert.match(shopCss, /#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-btn,[\s\S]*?#site-header\.ldd-shop-nameplate-host > #header-tabs-nav > \.header-tab-dropdown\s*\{[^}]*z-index:3!important;/);
   assert.ok(upgradeJs.includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
-  assert.ok(indexHtml.includes('<nav class="header-tabs" id="header-tabs-nav">'));
+  assert.match(indexHtml, /<nav class="header-tabs" id="header-tabs-nav" aria-label="Điều hướng chính">/);
 });
 
 test('All skins use the tablet two-row navigation from 768px through 1024px', () => {
