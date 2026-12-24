@@ -662,7 +662,7 @@ body.ldd-booting > #ldd-auth-boot {
         </nav>
 
         <div id="account-area" class="account-area" style="display: none;">
-            <button type="button" id="account-trigger" class="account-trigger">
+            <button type="button" id="account-trigger" class="account-trigger" aria-controls="account-menu" aria-expanded="false">
                 <span class="account-avatar">
                     <img id="account-avatar-img" src="" alt="" style="display:none;">
                     <span id="account-avatar-fallback">?</span>
@@ -671,7 +671,7 @@ body.ldd-booting > #ldd-auth-boot {
                 <span class="dropdown-arrow account-caret">▾</span>
             </button>
 
-            <button type="button" id="account-burger" class="account-burger" aria-label="Menu tài khoản">
+            <button type="button" id="account-burger" class="account-burger" aria-label="Menu tài khoản" aria-controls="account-menu" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
 
@@ -680,7 +680,7 @@ body.ldd-booting > #ldd-auth-boot {
     </header>
 
     <!-- Account menu is a body-level overlay, not a child of the fixed header. -->
-    <div id="account-menu" class="account-menu">
+    <div id="account-menu" class="account-menu" aria-hidden="true">
         <div class="account-menu-identity">
             <span class="account-avatar avatar-lg">
                 <img id="account-avatar-img-menu" src="" alt="" style="display:none;">
