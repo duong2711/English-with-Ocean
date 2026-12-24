@@ -216,6 +216,8 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   assert.equal(h.body.classList.contains('ldd-booting'), true);
   assert.equal(h.overlay.classList.contains('is-running'), true);
   assert.equal(h.overlay.classList.contains('is-logo-flight'), true);
+  assert.equal(h.overlay.classList.contains('is-shared-backdrop'), true);
+  assert.equal(h.scrim.classList.contains('is-active'), true);
   assert.equal(h.overlay.classList.contains('is-greeting'), false);
   assert.equal(h.authContainer.style.display, 'none');
   assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
@@ -227,15 +229,14 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   assert.match(h.animations[0].keyframes[1].transform, /translate3d\(400px, -100px, 0\)/);
   assert.match(h.animations[0].keyframes[1].transform, /scale\(1\.1818/);
 
-  h.fireTimer(680);
-  await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.scrim.classList.contains('is-active'), false);
-
   h.fireTimer(760);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
   assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
   assert.equal(h.overlay.classList.contains('is-logo-arrived'), true);
+  assert.equal(h.overlay.classList.contains('is-shared-backdrop'), true);
+  assert.equal(h.scrim.classList.contains('is-active'), true,
+    'the shared backdrop remains the only dark canvas throughout intro');
   assert.equal(h.logoMark.classList.contains('is-logo-ready'), true);
 
   h.fireTimer(2100);
@@ -247,12 +248,17 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   await finished;
   assert.equal(h.overlay.classList.contains('is-finishing'), true);
   assert.equal(h.overlay.classList.contains('is-running'), true);
+  assert.equal(h.scrim.classList.contains('is-active'), true);
+  assert.equal(h.scrim.classList.contains('is-finishing'), true);
 
   h.fireTimer(520);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
+  assert.equal(h.overlay.classList.contains('is-shared-backdrop'), false);
+  assert.equal(h.scrim.classList.contains('is-active'), false);
+  assert.equal(h.scrim.classList.contains('is-finishing'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
   assert.ok(h.events.some(event => event.type === 'ldd:auth-boot-complete'));
 });
@@ -310,12 +316,14 @@ test('cancelling during the shared logo flight removes the temporary image and c
   h.fireTimer(760);
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(h.body.children.some(node => node.id === 'ldd-login-flight-logo'));
+  assert.equal(h.overlay.classList.contains('is-shared-backdrop'), true);
 
   h.window.LDDAuthBoot.cancel();
   await finished;
 
   assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
   assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
+  assert.equal(h.overlay.classList.contains('is-shared-backdrop'), false);
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
