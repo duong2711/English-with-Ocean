@@ -206,6 +206,7 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash2&ldd-h=header-footer-pair1'));
   assert.ok(indexHtml.includes('scriptphonetics.js?v=20261224-login-card-flip1'));
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
+  assert.ok(indexHtml.includes('ldd-ui-upgrade.css?v=20261224-header-footer-sync1&ldd-h=header-footer-pair1'));
   assert.ok(read('ldd-ui-upgrade.css').includes('ldd-ui-upgrade-core.css?v=17-header-footer-sync1'));
 });
 
