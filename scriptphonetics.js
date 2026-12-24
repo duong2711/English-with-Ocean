@@ -21267,6 +21267,7 @@ function toggleCompletion(symbolElement) {
     const addSectionBtn     = document.getElementById('ctest-add-section-btn');
     const saveStatusEl      = document.getElementById('ctest-save-status');
     const publishBtn        = document.getElementById('ctest-publish-btn');
+    const previewBtn        = document.getElementById('ctest-preview-btn');
     const deleteBtn         = document.getElementById('ctest-delete-btn');
 
     const takeTitleEl     = document.getElementById('ctest-take-title');
@@ -21275,12 +21276,14 @@ function toggleCompletion(symbolElement) {
     const violationBanner = document.getElementById('ctest-violation-banner');
     const takeSectionsEl  = document.getElementById('ctest-take-sections');
     const submitBtn       = document.getElementById('ctest-submit-btn');
+    const previewBanner   = document.getElementById('ctest-preview-banner');
 
     const resultTitleEl    = document.getElementById('ctest-result-title');
     const resultScoreEl    = document.getElementById('ctest-result-score');
     const resultSectionsEl = document.getElementById('ctest-result-sections');
 
     let notesEditor = null;
+    let ctestPreviewActive = false;
 
     // =========================== TIỆN ÍCH CHUNG ===========================
     function ctestUid(prefix) {
@@ -22354,6 +22357,40 @@ function toggleCompletion(symbolElement) {
         };
     }
 
+    function openTeacherPreview() {
+        if (!isTeacher || !currentEditingTestId) return;
+        const payload = collectEditorPayload();
+        const questionCount = (payload.sections || []).reduce(
+            (sum, section) => sum + ((section.questions || []).length), 0
+        );
+        if (!questionCount) {
+            alert('Hãy thêm ít nhất một câu hỏi trước khi xem thử đề.');
+            return;
+        }
+
+        // Preview current editor state without saving or creating a learner submission.
+        currentTest = Object.assign({ id: currentEditingTestId }, payload);
+        currentSubmission = null;
+        currentAnswers = {};
+        violationCount = 0;
+        clearInterval(testTimerInterval);
+        testTimerInterval = null;
+        ctestPreviewActive = true;
+
+        renderTakeSections(currentTest);
+        takeTitleEl.textContent = '👁️ Xem thử: ' + (payload.title || 'Bài kiểm tra');
+        takeTimerEl.style.display = 'none';
+        violationBanner.style.display = 'none';
+        submitBtn.style.display = 'none';
+        takeView.classList.add('ctest-preview-active');
+        if (previewBanner) {
+            previewBanner.textContent = 'BẢN XEM THỬ · Nội dung hiển thị như phía học viên. Mọi lựa chọn chỉ để kiểm tra giao diện, không được lưu hoặc tính điểm.';
+            previewBanner.style.display = 'block';
+        }
+        showView('take');
+    }
+    if (previewBtn) previewBtn.addEventListener('click', openTeacherPreview);
+
     function scheduleAutosave() {
         if (!currentEditingTestId) return;
         saveStatusEl.textContent = 'Đang gõ...';
@@ -22505,6 +22542,20 @@ function toggleCompletion(symbolElement) {
     if (editorBackBtn) editorBackBtn.addEventListener('click', () => { showView('list'); loadAndRenderList(); });
     const takeBackBtn = document.getElementById('ctest-take-back-btn');
     if (takeBackBtn) takeBackBtn.addEventListener('click', () => {
+        if (ctestPreviewActive) {
+            ctestPreviewActive = false;
+            takeView.classList.remove('ctest-preview-active');
+            if (previewBanner) previewBanner.style.display = 'none';
+            takeTimerEl.style.display = 'none';
+            violationBanner.style.display = 'none';
+            submitBtn.style.display = '';
+            takeSectionsEl.innerHTML = '';
+            takeNotesEl.style.display = 'none';
+            currentSubmission = null;
+            currentAnswers = {};
+            showView('editor');
+            return;
+        }
         if (!confirm('Thoát khỏi bài làm? Tiến độ hiện tại đã được lưu, nhưng ĐỒNG HỒ ĐẾM GIỜ VẪN TIẾP TỤC CHẠY dù bạn không ở trong bài — hãy quay lại sớm để không bị hết giờ.')) return;
         showView('list'); loadAndRenderList();
     });
