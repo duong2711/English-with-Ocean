@@ -49,6 +49,24 @@ Supabase does not expose a reliable per-query scan-size preflight to this organi
 
 For a mathematically strict 16 GB cap, all direct Supabase Logs permissions must remain revoked and reads must pass only through a provider-side gateway that owns the sole Logs-capable credential and enforces admission. The current connected tools cannot revoke existing PATs, disable owner Dashboard access, or install that gateway without additional account-side credential and permission changes. Until provider-side access is locked, the only absolute guarantee is to keep all Logs reads denied.
 
+
+## Infrastructure gateway — staged, fail-closed
+
+The Cloudflare Worker source is in `workers/supabase-logs-gateway/`. It is not yet deployed. It does not read Logs during build or test.
+
+- Agents submit only structured request metadata; raw SQL, project refs, URLs and arbitrary endpoints are rejected.
+- The Worker constructs the ClickHouse SQL with a fixed `source`, exact timestamp bounds, a required narrow filter and a maximum of 100 returned rows.
+- The only approver is the exact owner email verified through the Cloudflare Access JWT.
+- The Worker consumes a global one-use lock before its single upstream POST. Timeouts and errors consume the same approval. No retries or additional windows.
+- The response is shown only in the owner page; there is no API for an AI to fetch raw Logs results.
+- D1 stores metadata and audit events, never raw log content.
+- The owner must manually confirm fresh Usage figures. Five-day windows are anchored at 2026-12-23 00:00 Asia/Ho_Chi_Minh and repeat every five days; billing-cycle starts must be day 7 at 00:00 Asia/Ho_Chi_Minh.
+- The gateway starts with a locked D1 state and a billing lock through 2027-01-07 00:00 Asia/Ho_Chi_Minh.
+
+The Worker defaults to deny-only. It requires three separate owner-controlled flags before any query can run: `LOGS_QUERY_EXECUTION_ENABLED`, `DIRECT_LOGS_CREDENTIALS_REVOKED`, and `LOGS_SCAN_CEILING_VERIFIED`. These must remain false until every AI's direct Logs credential/session has been revoked and an actual provider-side scanned-bytes ceiling has been verified. A SQL row `LIMIT` is not such a ceiling. If no enforceable scan-byte cap is available, do not activate the gateway; all Logs reads remain denied.
+
+Cloudflare D1, Cloudflare Access, the custom domain, secrets and Worker deployment are not configured by repository changes alone. See `workers/supabase-logs-gateway/README.md` and `docs/SUPABASE_LOG_ACCESS_GATE.md`.
+
 ## What this policy does not disable
 
 This policy blocks reading/querying Logs. It does not disable normal log generation (Logs Ingest), Edge Functions, Auth, database operations, student learning flows, or website functionality.
