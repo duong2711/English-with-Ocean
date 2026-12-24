@@ -263,6 +263,7 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.overlay.classList.contains('is-shared-backdrop'), false);
+  assert.equal(h.overlay.classList.contains('is-login-logo'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
   assert.equal(h.authContainer.style.display, 'none');
   assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), false);
