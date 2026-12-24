@@ -60,7 +60,8 @@
    const prefix=id==='ctest-take-sections'?'ctest':id==='ilt-take-body'?'ilt':'irt';
    const view=document.getElementById(prefix+'-take-view');
    if(!view||view.style.display==='none'||!view.getClientRects().length)return null;
-   if(view.classList.contains('ldd-exam-no-lookup'))return null;
+   // Disabling dictionary lookup must not disable the separate annotation scope.
+   // Students can still save and restore highlights/notes in these exams.
    const title=norm(document.getElementById(prefix+'-take-title')?.textContent);
    if(!title)return null;
    // The first question and title distinguish tests with identical names.
