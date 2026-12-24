@@ -14,15 +14,7 @@ on:
       - tests/log-query-guard.test.mjs
       - .github/workflows/log-query-guard.yml
   pull_request:
-    paths:
-      - AGENTS.md
-      - CLAUDE.md
-      - LOG_QUERY_POLICY.md
-      - log-query-budget.json
-      - .claude/**
-      - scripts/log-query-guard.mjs
-      - tests/log-query-guard.test.mjs
-      - .github/workflows/log-query-guard.yml
+    branches: [main]
 
 permissions:
   contents: read
