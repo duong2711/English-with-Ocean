@@ -175,7 +175,7 @@ test('auth success starts the covering intro before revealing the home shell', (
     indexHtml.indexOf('</style>', indexHtml.indexOf('<style id="ldd-auth-boot-critical">'))
   );
   const bootBodyRuleStart = bootCritical.indexOf('body.ldd-booting {');
-  const bootBodyRuleEnd = bootCritical.indexOf('\\n}', bootBodyRuleStart);
+  const bootBodyRuleEnd = bootCritical.indexOf('\n}', bootBodyRuleStart);
   const bootBodyRule = bootCritical.slice(bootBodyRuleStart, bootBodyRuleEnd);
   assert.ok(bootBodyRuleStart >= 0 && bootBodyRuleEnd > bootBodyRuleStart, 'The booting body rule must remain present.');
   assert.equal(bootBodyRule.includes('background:'), false,
