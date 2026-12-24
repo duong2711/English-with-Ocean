@@ -98,6 +98,8 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.65.2
       - name: Install Chromium Firefox and WebKit dependencies
         run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run exam navigation geometry and mobile offset regression in Chromium
+        run: node tests/exam-navigation.cjs
       - name: Check production R2 CORS and byte-range playback
         env:
           LDD_R2_SMOKE_URL: https://r2test.lddenglish.page/Fresh%20off%20boat%20ep%201%20s1.mp4
