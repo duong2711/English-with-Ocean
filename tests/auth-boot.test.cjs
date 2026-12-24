@@ -68,14 +68,7 @@ function createBootHarness(options = {}) {
   const targetImage = makeImage({ left: 500, top: 100, width: 156, height: 156 }, animations);
   const logoMark = makeElement('ldd-boot-mark');
   authContainer.querySelector = () => sourceImage;
-  authContainer.getBoundingClientRect = () => ({ left: 100, top: 200, width: 420, height: 300 });
-  authContainer.animate = function (keyframes, options) {
-    const animation = { element: authContainer, keyframes, options, cancelled: false, cancel() { this.cancelled = true; } };
-    animations.push(animation);
-    return animation;
-  };
   overlay.querySelector = selector => selector === '.ldd-boot-mark' ? logoMark : targetImage;
-  logoMark.getBoundingClientRect = () => ({ left: 500, top: 100, width: 156, height: 156 });
   logoMark.querySelector = () => targetImage;
   const body = makeElement('body');
   body.children = [];
@@ -216,34 +209,35 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   h.resolveTheme({ success: true, userId: 'user-1' });
   await new Promise(resolve => setImmediate(resolve));
 
-  // The login card flips, then the very same card moves into the existing intro logo position.
+  // The login-card flip finishes before the original splash takes over.
   h.fireTimer(760);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
   assert.equal(h.body.classList.contains('ldd-booting'), true);
   assert.equal(h.overlay.classList.contains('is-running'), true);
-  assert.equal(h.overlay.classList.contains('is-login-logo'), true);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), true);
   assert.equal(h.overlay.classList.contains('is-shared-backdrop'), true);
   assert.equal(h.scrim.classList.contains('is-active'), true);
   assert.equal(h.overlay.classList.contains('is-greeting'), false);
-  assert.equal(h.authContainer.style.display, 'block');
+  assert.equal(h.authContainer.style.display, 'none');
   assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
-  assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), true);
-  assert.equal(h.body.children.length, 0, 'the transition must not inject a cloned logo or extra node');
 
-  assert.equal(h.animations[0].element, h.authContainer, 'the original login card itself is animated');
+  const flight = h.body.children.find(node => node.id === 'ldd-login-flight-logo');
+  assert.ok(flight, 'the revealed login logo must travel as one shared visual element');
   assert.equal(h.animations[0].options.duration, 760);
   assert.equal(h.animations[0].options.easing, 'cubic-bezier(.16,1,.3,1)');
-  assert.match(h.animations[0].keyframes[1].left, /px$/);
-  assert.match(h.animations[0].keyframes[1].top, /px$/);
+  assert.match(h.animations[0].keyframes[1].transform, /translate3d\(400px, -100px, 0\)/);
+  assert.match(h.animations[0].keyframes[1].transform, /scale\(1\.1818/);
 
   h.fireTimer(760);
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), true);
-  assert.equal(h.overlay.classList.contains('is-login-logo'), true);
+  assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-arrived'), true);
   assert.equal(h.overlay.classList.contains('is-shared-backdrop'), true);
   assert.equal(h.scrim.classList.contains('is-active'), true,
-    'the shared scrim remains the only dark canvas throughout intro');
+    'the shared backdrop remains the only dark canvas throughout intro');
+  assert.equal(h.logoMark.classList.contains('is-logo-ready'), true);
 
   h.fireTimer(2100);
   await new Promise(resolve => setImmediate(resolve));
@@ -263,10 +257,7 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.overlay.classList.contains('is-shared-backdrop'), false);
-  assert.equal(h.overlay.classList.contains('is-login-logo'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
-  assert.equal(h.authContainer.style.display, 'none');
-  assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), false);
   assert.equal(h.scrim.classList.contains('is-finishing'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
   assert.ok(h.events.some(event => event.type === 'ldd:auth-boot-complete'));
@@ -287,7 +278,6 @@ test('already-ready app and theme skip the intro completely at auth success', as
   assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
   assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
-  assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), false);
   assert.equal(h.window.LDDAuthBoot.isLoginTransitionPending(run), false);
 
   await h.window.LDDAuthBoot.finish(user, run);
@@ -310,7 +300,7 @@ test('missing theme readiness prevents skipping the intro', () => {
   assert.equal(h.overlay.classList.contains('is-running'), false);
 });
 
-test('cancelling during the original-card logo move restores the login card and clears the dim layer', async () => {
+test('cancelling during the shared logo flight removes the temporary image and clears the dim layer', async () => {
   const h = createBootHarness();
   const user = { id: 'user-flight-cancel', email: 'learner@example.com', user_metadata: {} };
   const run = h.window.LDDAuthBoot.start(user);
@@ -325,17 +315,14 @@ test('cancelling during the original-card logo move restores the login card and 
 
   h.fireTimer(760);
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), true);
-  assert.equal(h.body.children.length, 0);
+  assert.ok(h.body.children.some(node => node.id === 'ldd-login-flight-logo'));
   assert.equal(h.overlay.classList.contains('is-shared-backdrop'), true);
 
   h.window.LDDAuthBoot.cancel();
   await finished;
 
-  assert.equal(h.body.children.length, 0, 'no cloned logo element was inserted');
-  assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), false);
-  assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
-  assert.equal(h.overlay.classList.contains('is-login-logo'), false);
+  assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
   assert.equal(h.overlay.classList.contains('is-shared-backdrop'), false);
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
@@ -361,8 +348,7 @@ test('cancelling a boot removes the transition and ignores late resource complet
   assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
   assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
-  assert.equal(h.authContainer.classList.contains('ldd-login-logo-ready'), false);
-  assert.equal(h.overlay.classList.contains('is-login-logo'), false);
+  assert.equal(h.overlay.classList.contains('is-logo-flight'), false);
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.events.some(event => event.type === 'ldd:auth-boot-complete'), false);
 });
