@@ -11,6 +11,8 @@ Chỉ áp dụng trong **nội dung học thực tế đã có quyền tra từ 
 
 ## Ba lựa chọn
 
+**Ngoại lệ bài kiểm tra tắt từ điển:** chỉ khóa chức năng Dịch/tra từ. Học viên vẫn được chọn văn bản, dùng Highlight và Ghi chú; các đánh dấu và ghi chú vẫn lưu theo tài khoản nếu bài kiểm tra có annotation scope ổn định.
+
 1. **Dịch:** Từ đơn sử dụng popup từ điển hiện có; cụm từ ngắn dùng công cụ collocation; câu/đoạn/bài báo dài được dịch qua AI proxy đã xác thực. Cụm từ không bắt phát âm.
 2. **Highlight:** Đánh dấu đúng đoạn được quét. Nếu phần được chọn đã được highlight, cùng vị trí nút này chuyển thành **Bỏ highlight**; thao tác bỏ chỉ xóa đánh dấu ở phần được chọn (giữ các từ bên cạnh nếu chúng vẫn còn được highlight). Đối với bài báo và bài kiểm tra, việc bỏ đánh dấu phải được lưu vào Supabase và vẫn có hiệu lực sau khi mở lại bài.
 3. **Ghi chú:** Cho phép viết lại suy nghĩ gắn với đoạn được chọn.
