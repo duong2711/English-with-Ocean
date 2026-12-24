@@ -3,10 +3,6 @@ name: Supabase Logs Gateway Check
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "workers/supabase-logs-gateway/**"
-      - "docs/SUPABASE_LOG_ACCESS_GATE.md"
-      - "SUPABASE_SECURITY_POLICY.md"
   push:
     branches: [main]
     paths:
