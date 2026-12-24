@@ -591,8 +591,19 @@
         return 'device';
     }
 
-    function defaultSkillState() {
-        return { audience: 'thcs', recommended: 2, current: 0, completed: [], assessed: false, weakStages: [], assessmentScore: null };
+    function defaultSkillState(skill) {
+        // New learners should enter Listening through the beginner foundation
+        // track; preserve the existing THCS default for the other skill roadmaps.
+        const isListening = skill === 'listening';
+        return {
+            audience: isListening ? 'foundation' : 'thcs',
+            recommended: isListening ? 1 : 2,
+            current: 0,
+            completed: [],
+            assessed: false,
+            weakStages: [],
+            assessmentScore: null
+        };
     }
 
     function loadState() {
@@ -610,7 +621,7 @@
 
     function getSkillState(skill) {
         if (!appState.skills) appState.skills = {};
-        if (!appState.skills[skill]) appState.skills[skill] = defaultSkillState();
+        if (!appState.skills[skill]) appState.skills[skill] = defaultSkillState(skill);
         const state = appState.skills[skill];
         if (!AUDIENCES.some(item => item.id === state.audience)) state.audience = 'thcs';
         if (!Array.isArray(state.completed)) state.completed = [];
