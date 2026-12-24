@@ -59,6 +59,7 @@ function createBootHarness(options = {}) {
   const overlay = makeElement('ldd-auth-boot');
   const inside = makeElement('inside');
   const header = makeElement('site-header');
+  const footer = makeElement('site-footer');
   const subtitle = makeElement('ldd-boot-subtitle');
   const greeting = makeElement('ldd-boot-greeting');
   const authContainer = makeElement('auth-container');
@@ -86,6 +87,7 @@ function createBootHarness(options = {}) {
     'ldd-auth-boot': overlay,
     inside,
     'site-header': header,
+    'site-footer': footer,
     'ldd-boot-subtitle': subtitle,
     'ldd-boot-greeting': greeting,
     'auth-container': authContainer,
@@ -169,7 +171,7 @@ function createBootHarness(options = {}) {
   }, { filename: 'ldd-auth-boot.js' });
 
   return {
-    window, document, elements, overlay, inside, header, subtitle, greeting, authContainer, scrim, body,
+    window, document, elements, overlay, inside, header, footer, subtitle, greeting, authContainer, scrim, body,
     sourceImage, targetImage, logoMark, animations,
     calls, events, resolveApp, resolveParent, resolveTheme,
     scheduledTimers,
@@ -260,6 +262,12 @@ test('auth success shows intro synchronously before app shell can be revealed', 
   assert.equal(h.scrim.classList.contains('is-active'), false);
   assert.equal(h.scrim.classList.contains('is-finishing'), false);
   assert.equal(h.overlay.getAttribute('aria-hidden'), 'true');
+  assert.equal(h.header.classList.contains('ldd-app-wake'), true);
+  assert.equal(h.footer.classList.contains('ldd-app-wake'), true,
+    'the footer must wake with the header during the same reveal phase');
+  h.fireTimer(650);
+  assert.equal(h.header.classList.contains('ldd-app-wake'), false);
+  assert.equal(h.footer.classList.contains('ldd-app-wake'), false);
   assert.ok(h.events.some(event => event.type === 'ldd:auth-boot-complete'));
 });
 
@@ -277,6 +285,7 @@ test('already-ready app and theme skip the intro completely at auth success', as
   assert.equal(h.body.classList.contains('ldd-login-transitioning'), false);
   assert.equal(h.authContainer.classList.contains('ldd-login-flipping'), false);
   assert.equal(h.scrim.classList.contains('is-active'), false);
+  assert.equal(h.footer.classList.contains('ldd-app-wake'), false);
   assert.equal(h.body.children.some(node => node.id === 'ldd-login-flight-logo'), false);
   assert.equal(h.window.LDDAuthBoot.isLoginTransitionPending(run), false);
 
