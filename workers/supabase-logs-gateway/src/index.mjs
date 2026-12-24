@@ -541,6 +541,12 @@ export default {
       catch (error) { return json({ error: String(error.message || error) }, 400); }
     }
     if (url.pathname === "/owner" || url.pathname.startsWith("/owner/api/")) {
+      if (request.method === "POST" && request.headers.get("origin") !== url.origin) {
+        return json({ error: "CSRF_ORIGIN_REJECTED" }, 403);
+      }
+      if (request.method === "POST" && !String(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+        return json({ error: "JSON_REQUIRED" }, 415);
+      }
       try {
         const owner = await verifyOwner(request, env);
         return await ownerRoute(request, env, url, owner);
