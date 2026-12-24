@@ -153,8 +153,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-account-ui-guard-js-script", "ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2&ldd-h=a55314e453");
             ensureStylesheet("ldd-lazy-ldd-whisper-annotations-css-style", "ldd-whisper-annotations.css?v=20261128-2-dk1&ldd-h=6f48033673");
             ensureStylesheet("ldd-text-actions-style", "ldd-text-actions.css?v=20261212-exam-visuals-guard5-dk1&ldd-h=6af2b06577");
-            ensureScript("ldd-test-annotations-script", "ldd-test-annotations.js?v=20261212-fullscreen-film-notes1-dk1&ldd-h=643da5a100");
-            ensureScript("ldd-text-actions-script", "ldd-text-actions.js?v=20261212-fullscreen-film-selection1&ldd-h=3fb2802a94");
+            ensureScript("ldd-test-annotations-script", "ldd-test-annotations.js?v=20261224-exam-annotations-lookup-only1&ldd-h=643da5a100");
+            ensureScript("ldd-text-actions-script", "ldd-text-actions.js?v=20261224-exam-selection-lookup-only1&ldd-h=3fb2802a94");
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=374d4fab56");
             ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=1a29117222");
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=44a7ab8eb6");
