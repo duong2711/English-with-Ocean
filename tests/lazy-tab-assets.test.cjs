@@ -84,7 +84,10 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   const roadmap = loader.slice(loader.indexOf('"roadmap": function'), loader.indexOf('"teacher": function'));
   assert.match(skillShell, /ldd-skill-roadmap\.js\?v=20261224-skill-loader-routing-fix1/);
   assert.doesNotMatch(roadmap, /ldd-skill-roadmap\.js/);
-  assert.match(install, /\['luyen-ky-nang', \['tab-luyen-noi'\]\]/);
+  assert.match(install, /\['luyen-ky-nang', \['tab-luyen-nghe', 'tab-luyen-noi', 'tab-luyen-doc', 'tab-luyen-viet'\]\]/);
+  assert.match(loader, /name !== 'app' && name !== 'luyen-ky-nang'/);
+  assert.match(install, /ldd-skill-loading/);
+  assert.match(read('ldd-skill-roadmap.css'), /ldd-skill-loading::after/);
   assert.match(groups, /ldd-skill-roadmap\.js/);
   assert.match(groups, /ldd-facebook-cloud\.js/);
   assert.match(install, /\['tu-vung', \['tab-tu-vung', 'tab-ngu-phap'\]\]/);
