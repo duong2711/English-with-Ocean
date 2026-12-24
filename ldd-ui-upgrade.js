@@ -308,38 +308,47 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         lazyAssetPromise[name] = Promise.all(dependencyPromises).then(function () {
             const waits = [];
             const previous = lazyScriptCollector;
+            let groupInitializationSucceeded = true;
             lazyScriptCollector = waits;
             try {
                 lazyAssetGroups[name]();
             } catch (error) {
+                groupInitializationSucceeded = false;
                 console.error('[LDD UI] lazy ' + name, error);
             } finally {
                 lazyScriptCollector = previous;
                 keepLiveSkyStyleLast();
             }
             return Promise.all(waits).then(function (results) {
-                lazyAssetReady[name] = dependencies.every(function (dependency) {
-                    return lazyAssetReady[dependency] === true;
-                }) && results.every(function (result) {
-                    return result !== false;
-                });
+                lazyAssetReady[name] = groupInitializationSucceeded &&
+                    dependencies.every(function (dependency) {
+                        return lazyAssetReady[dependency] === true;
+                    }) && results.every(function (result) {
+                        return result !== false;
+                    });
 
                 // scriptphonetics.js is part of the lightweight base shell, so its
                 // data-driven vocabulary modules may have started before these lazy
-                // datasets existed. Retry their initialization after the app data arrives.
+                // datasets existed. Initialization is part of readiness, not a best-effort
+                // side effect: an exception keeps the group locked behind the intro.
                 if (name === 'app' || name === 'tu-vung') {
                     try {
-                        if (typeof window.LDDInitializeVocabularyDataModules === 'function') {
-                            window.LDDInitializeVocabularyDataModules();
+                        if (typeof window.LDDInitializeVocabularyDataModules !== 'function') {
+                            throw new Error('Vocabulary data initializer is unavailable.');
                         }
+                        window.LDDInitializeVocabularyDataModules();
+
                         // The app group provides Grade 6 so the THCS module can initialize.
-                        // The vocabulary group later provides the remaining grades, so refresh
+                        // The vocabulary group later provides remaining grades, so refresh
                         // the grade picker once those datasets are all available.
-                        if (name === 'tu-vung' &&
-                            typeof window.LDDRefreshThcsGradeGrid === 'function') {
+                        if (name === 'tu-vung') {
+                            if (typeof window.LDDRefreshThcsGradeGrid !== 'function') {
+                                throw new Error('THCS grade-grid refresher is unavailable.');
+                            }
                             window.LDDRefreshThcsGradeGrid();
                         }
                     } catch (error) {
+                        lazyAssetReady[name] = false;
                         console.error('[LDD UI] vocabulary data initialization', error);
                     }
                 }
