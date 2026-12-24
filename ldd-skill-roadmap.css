@@ -20,6 +20,37 @@
     display: none !important;
 }
 
+/* Mask the legacy stage folders while the replacement skill shell is arriving. */
+#tab-luyen-nghe.ldd-skill-loading > h2,
+#tab-luyen-noi.ldd-skill-loading > h2,
+#tab-luyen-doc.ldd-skill-loading > h2,
+#tab-luyen-viet.ldd-skill-loading > h2,
+#tab-luyen-nghe.ldd-skill-loading > .folder-grid,
+#tab-luyen-noi.ldd-skill-loading > .folder-grid,
+#tab-luyen-doc.ldd-skill-loading > .folder-grid,
+#tab-luyen-viet.ldd-skill-loading > .folder-grid {
+    display: none !important;
+}
+
+#tab-luyen-nghe.ldd-skill-loading::after,
+#tab-luyen-noi.ldd-skill-loading::after,
+#tab-luyen-doc.ldd-skill-loading::after,
+#tab-luyen-viet.ldd-skill-loading::after {
+    content: "Đang mở giao diện Luyện kỹ năng…";
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 136px;
+    margin: 12px 0 24px;
+    padding: 20px;
+    border: 1px solid var(--ldd-skill-line);
+    border-radius: 18px;
+    color: inherit;
+    background: var(--ldd-skill-surface);
+    font-weight: 650;
+    text-align: center;
+}
+
 .ldd-skill-roadmap[hidden],
 .ldd-placement-overlay[hidden],
 .ldd-stage-lab[hidden] {
