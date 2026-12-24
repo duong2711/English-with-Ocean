@@ -126,6 +126,8 @@ The following files define or enforce this policy and must not be modified, dele
 - `.claude/settings.json`
 - `.github/CODEOWNERS`
 - `.github/workflows/supabase-security-policy.yml`
+- `.github/workflows/supabase-logs-gateway-check.yml`
+- `workers/supabase-logs-gateway/**`
 - `scripts/check-supabase-security-policy.mjs`
 
 This list is also protected by CODEOWNERS where supported. GitHub branch protection / a ruleset must require owner review for these paths. See `docs/SUPABASE_LOG_ACCESS_GATE.md`.
