@@ -8,15 +8,13 @@
 
 body.ldd-booting {
     overflow: hidden !important;
-    /* Keep the page's existing canvas underneath; the intro overlay itself
-       owns the dark background and fades it in with lddBootScreenIn. */
 }
-body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#ldd-login-flight-logo) {
+body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#auth-container.ldd-login-logo-ready) {
     visibility: hidden !important;
     pointer-events: none !important;
 }
 
-/* Login-to-intro handoff: dim the page while the login card flips to its logo face. */
+/* The existing login card flips and then moves as one object into the intro logo position. */
 body.ldd-login-transitioning { overflow: hidden !important; }
 #ldd-login-transition-scrim {
     display: none; position: fixed !important; inset: 0 !important;
@@ -33,7 +31,7 @@ body.ldd-login-transitioning { overflow: hidden !important; }
 #ldd-login-transition-scrim.is-active.is-finishing {
     animation: lddLoginBackdropOut .50s cubic-bezier(.4,0,.2,1) both;
 }
-/* The transition scrim stays as the only dark canvas during the shared-logo intro. */
+/* One dark canvas only: the scrim remains under the intro while the card becomes its logo. */
 body.ldd-booting > #ldd-auth-boot.is-shared-backdrop {
     background: transparent !important;
 }
@@ -47,36 +45,43 @@ body.ldd-booting > #ldd-auth-boot.is-shared-backdrop {
 #auth-container.ldd-login-flipping::before {
     backface-visibility: hidden !important; -webkit-backface-visibility: hidden !important;
 }
+#auth-container.ldd-login-logo-ready {
+    position: fixed !important; z-index: 2147483647 !important;
+    display: block !important; max-width: none !important; max-height: none !important;
+    overflow: visible !important; pointer-events: none !important;
+    background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    outline: 0 !important; box-shadow: none !important;
+    transform: perspective(1600px) rotateY(-180deg) scale(.955) !important;
+    transform-style: preserve-3d !important; transform-origin: center center !important;
+    animation: none !important; will-change: left, top, width, height, opacity !important;
+}
+#auth-container.ldd-login-logo-ready > :not(.ldd-login-flip-back),
+#auth-container.ldd-login-logo-ready::before {
+    visibility: hidden !important; backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+}
 #auth-container .ldd-login-flip-back {
-    position: absolute; inset: -1px; z-index: 20; display: grid; place-items: center;
-    border: 1px solid rgba(255,255,255,.16); border-radius: inherit;
-    background:
-        radial-gradient(circle at 50% 42%, rgba(102,126,255,.20), transparent 54%),
-        linear-gradient(145deg, #101725, #06080d 72%);
+    position: absolute !important; inset: 0 !important; z-index: 20 !important;
+    display: grid !important; place-items: center !important;
+    border: 0 !important; outline: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; background: transparent !important;
     transform: rotateY(180deg) translateZ(1px);
     backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none;
 }
+#auth-container.ldd-login-logo-ready .ldd-login-flip-back {
+    border: 0 !important; outline: 0 !important; box-shadow: none !important;
+    border-radius: 0 !important; background: transparent !important;
+}
 #auth-container .ldd-login-flip-back img {
-    display: block; width: 132px; height: 132px; max-width: 48%;
-    object-fit: contain; filter: none; opacity: 1;
+    display: block; width: 156px; height: 156px; max-width: 100%; max-height: 100%;
+    object-fit: contain; filter: none; opacity: 1; border: 0 !important;
+    outline: 0 !important; box-shadow: none !important;
 }
-#ldd-auth-boot.is-logo-flight { z-index: 2147483646 !important; }
-#ldd-auth-boot.is-logo-flight .ldd-boot-mark {
-    animation: none !important; opacity: 1 !important;
-    transform: none !important; filter: none !important;
+#auth-container.ldd-login-logo-finishing {
+    animation: lddLoginLogoOut .52s ease both !important;
 }
-#ldd-auth-boot.is-logo-flight .ldd-boot-mark img { opacity: 0 !important; }
-#ldd-auth-boot.is-logo-arrived:not(.is-greeting) .ldd-boot-mark {
-    animation: none !important; opacity: 1 !important;
-    transform: none !important; filter: none !important;
-}
-#ldd-login-flight-logo {
-    position: fixed !important; z-index: 2147483647 !important;
-    display: block !important; margin: 0 !important; padding: 0 !important;
-    max-width: none !important; max-height: none !important;
-    object-fit: contain !important; border: 0 !important; border-radius: 0 !important;
-    box-shadow: none !important; opacity: 1 !important; pointer-events: none !important;
-    transform-origin: 0 0 !important; will-change: transform;
+#ldd-auth-boot.is-login-logo .ldd-boot-mark {
+    visibility: hidden !important; opacity: 0 !important;
 }
 @keyframes lddLoginBackdropIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lddLoginBackdropOut { from { opacity: 1; } to { opacity: 0; } }
@@ -84,6 +89,7 @@ body.ldd-booting > #ldd-auth-boot.is-shared-backdrop {
     from { transform: perspective(1600px) rotateY(0deg) scale(1); }
     to { transform: perspective(1600px) rotateY(-180deg) scale(.955); }
 }
+@keyframes lddLoginLogoOut { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
     #ldd-login-transition-scrim.is-active { animation-duration: .18s; }
     #ldd-login-transition-scrim.is-active.is-finishing { animation-duration: .18s; }
@@ -9182,7 +9188,7 @@ body.ldd-booting > #ldd-auth-boot {
     </script>
     </script>
     <script id="ldd-egress-guard-script" src="ldd-egress-guard.js?v=20261025-shooter-no-cache1-cloud1&ldd-h=0312b7c703" defer></script>
-    <script src="ldd-auth-boot.js?v=20261224-shared-logo-flight1&ldd-h=4fa575e086" defer></script>
+    <script src="ldd-auth-boot.js?v=20261224-single-card-logo1&ldd-h=4fa575e086" defer></script>
     </script>
     </script>
     </script>
