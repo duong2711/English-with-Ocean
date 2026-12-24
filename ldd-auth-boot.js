@@ -254,12 +254,15 @@
         });
     }
 
-    function withTimeout(promise, ms, fallback) {
+    function withTimeout(promise, ms, fallback, onTimeout) {
         return new Promise(function (resolve) {
             let settled = false;
             const timer = window.setTimeout(function () {
                 if (settled) return;
                 settled = true;
+                if (typeof onTimeout === 'function') {
+                    try { onTimeout(); } catch (_) {}
+                }
                 resolve(fallback);
             }, ms);
             Promise.resolve(promise).then(function (value) {
@@ -291,6 +294,29 @@
     function setStatus(message) {
         const status = get('ldd-boot-subtitle');
         if (status) status.textContent = message;
+        const overlay = get('ldd-auth-boot');
+        if (overlay && overlay.classList.contains('is-greeting')) {
+            let liveStatus = get('ldd-boot-live-status');
+            if (!liveStatus) {
+                liveStatus = document.createElement('div');
+                liveStatus.id = 'ldd-boot-live-status';
+                Object.assign(liveStatus.style, {
+                    position: 'fixed',
+                    left: '50%',
+                    bottom: 'max(84px, calc(env(safe-area-inset-bottom) + 72px))',
+                    width: 'min(88vw, 620px)',
+                    transform: 'translateX(-50%)',
+                    color: 'rgba(255,255,255,.78)',
+                    textAlign: 'center',
+                    font: '500 13px/1.45 system-ui, sans-serif',
+                    letterSpacing: '.01em',
+                    zIndex: '6',
+                    pointerEvents: 'none'
+                });
+                overlay.appendChild(liveStatus);
+            }
+            liveStatus.textContent = message;
+        }
     }
 
     function setProgress(value) {
@@ -424,6 +450,9 @@
         if (overlay) {
             overlay.classList.remove('is-running', 'is-greeting', 'is-finishing', 'is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
             overlay.setAttribute('aria-hidden', 'true');
+            removeBootRetryButton();
+            const liveStatus = get('ldd-boot-live-status');
+            if (liveStatus) liveStatus.remove();
         }
         document.dispatchEvent(new CustomEvent('ldd:auth-boot-complete', {
             detail: { userId: user && user.id || null }
@@ -475,6 +504,7 @@
         const currentRun = id == null ? runId : id;
         if (!isCurrent(currentRun)) return;
 
+        let preparationTimedOut = false;
         const preparation = (async function () {
             const lazy = window.LDDLazy;
             if (!lazy || typeof lazy.load !== 'function' || typeof lazy.isReady !== 'function') {
@@ -496,7 +526,7 @@
                 } catch (error) {
                     console.error('[LDD boot] resource group failed:', name, error);
                 }
-                if (!isCurrent(currentRun)) return { ok: false, cancelled: true };
+                if (!isCurrent(currentRun) || preparationTimedOut) return { ok: false, cancelled: true };
                 if (loaded === false || lazy.isReady(name) !== true) {
                     return { ok: false, reason: 'resource-failed', group: name };
                 }
@@ -505,7 +535,7 @@
 
             setStatus('Đang áp dụng giao diện và trang phục của bạn...');
             const theme = await waitForTheme();
-            if (!isCurrent(currentRun)) return { ok: false, cancelled: true };
+            if (!isCurrent(currentRun) || preparationTimedOut) return { ok: false, cancelled: true };
             if (!theme || theme.success !== true ||
                 !window.LDDRewardShop ||
                 typeof window.LDDRewardShop.isThemeReadyFor !== 'function' ||
@@ -521,6 +551,8 @@
         const guardedPreparation = await withTimeout(preparation, RESOURCE_TIMEOUT_MS, {
             ok: false,
             reason: 'resource-timeout'
+        }, function () {
+            preparationTimedOut = true;
         });
 
         const hasIntro = introStartedRun === currentRun;
