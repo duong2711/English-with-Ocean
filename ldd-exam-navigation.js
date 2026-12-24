@@ -81,9 +81,24 @@
 
     function measure(instance) {
         const header = document.getElementById('site-header');
+        const nav = document.getElementById('header-tabs-nav');
         const viewport = window.visualViewport;
         const full = instance.view.classList.contains('irt-focus-active');
-        const top = full ? 0 : Math.max(0, header ? header.getBoundingClientRect().bottom : 0);
+        // Some mobile skins place the main tab navigation in its own fixed row
+        // below the header. The exam must start below BOTH rows, not just below
+        // #site-header, otherwise its toolbar is covered by #header-tabs-nav.
+        let chromeBottom = 0;
+        if (!full) {
+            [header, nav].forEach(element => {
+                if (!element || !element.getClientRects().length) return;
+                const style = getComputedStyle(element);
+                if (style.display === 'none' || style.visibility === 'hidden') return;
+                const rect = element.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+                chromeBottom = Math.max(chromeBottom, rect.bottom);
+            });
+        }
+        const top = Math.max(0, full ? 0 : chromeBottom);
         const height = Math.max(120, (viewport ? viewport.height : window.innerHeight) - top);
         if (instance.view.style.getPropertyValue('--ldd-exam-top') !== top + 'px') instance.view.style.setProperty('--ldd-exam-top', top + 'px');
         if (instance.view.style.getPropertyValue('--ldd-exam-height') !== height + 'px') instance.view.style.setProperty('--ldd-exam-height', height + 'px');
@@ -215,8 +230,12 @@
 
     function boot() {
         ['ctest', 'ilt', 'irt'].forEach(mount);
-        if (document.getElementById('site-header') && window.ResizeObserver) {
-            new ResizeObserver(scheduleVisibility).observe(document.getElementById('site-header'));
+        if (window.ResizeObserver) {
+            const chromeObserver = new ResizeObserver(scheduleVisibility);
+            ['site-header', 'header-tabs-nav'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) chromeObserver.observe(element);
+            });
         }
         window.addEventListener('resize', scheduleVisibility);
         if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleVisibility);
