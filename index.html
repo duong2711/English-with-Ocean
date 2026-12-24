@@ -14,7 +14,7 @@ body.ldd-login-transitioning,
 body.ldd-booting {
     background: #06080d !important;
 }
-body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#ldd-login-flight-logo):not(#site-header.ldd-app-wake):not(#inside.ldd-app-wake) {
+body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#ldd-login-flight-logo):not(#site-header.ldd-app-wake):not(#inside.ldd-app-wake):not(#site-footer.ldd-app-wake) {
     visibility: hidden !important;
     pointer-events: none !important;
 }
@@ -92,11 +92,14 @@ body.ldd-booting > #ldd-auth-boot.is-shared-backdrop {
     #ldd-login-transition-scrim.is-active.is-finishing { animation-duration: .18s; }
     #auth-container.ldd-login-flipping { animation-duration: .18s !important; }
 }
+/* Header and footer are one chrome pair: hide/reveal them in the same auth phase. */
 body.ldd-booting #site-header:not(.ldd-app-wake),
 body.ldd-booting #inside:not(.ldd-app-wake),
+body.ldd-booting #site-footer:not(.ldd-app-wake),
 body.ldd-booting #header-tabs-nav,
 body.ldd-auth-pending #site-header:not(.ldd-app-wake),
 body.ldd-auth-pending #inside:not(.ldd-app-wake),
+body.ldd-auth-pending #site-footer:not(.ldd-app-wake),
 body.ldd-auth-pending #header-tabs-nav {
     visibility: hidden !important;
     opacity: 0 !important;
@@ -9181,7 +9184,7 @@ body.ldd-booting > #ldd-auth-boot {
     </script>
     </script>
     <script id="ldd-egress-guard-script" src="ldd-egress-guard.js?v=20261025-shooter-no-cache1-cloud1&ldd-h=0312b7c703" defer></script>
-    <script src="ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash1&ldd-h=07defec645" defer></script>
+    <script src="ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash2&ldd-h=header-footer-pair1" defer></script>
     </script>
     </script>
     </script>
