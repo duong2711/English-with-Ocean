@@ -8,7 +8,8 @@
 | Supabase billing cycle | 100 GB |
 | Billing cycle reset | Day 7, Asia/Ho_Chi_Minh |
 | Default access | Deny |
-| Approval | Explicit confirmation for each individual read |\n| Maximum approved time window | 24 consecutive hours |
+| Approval | Explicit confirmation for each individual read |
+| Maximum approved time window | 24 consecutive hours |
 | After one read | Lock until Usage is reconciled |
 
 Five-day windows are consecutive fixed windows anchored at 2026-12-23 00:00 Asia/Ho_Chi_Minh. They reset every five days. The monthly allowance follows the Supabase billing cycle, which resets on day 7.
