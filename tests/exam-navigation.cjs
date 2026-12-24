@@ -40,13 +40,40 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
  // Preserve values, listeners and focus across timer ticks.
  await fill.first().fill('saved');const inputHandle=await fill.first().elementHandle();await p.waitForTimeout(1100);assert(await inputHandle.evaluate(el=>el===document.querySelector('.ctest-blank-input')));assert.equal(await fill.first().inputValue(),'saved');
  for(const [width,height] of [[320,568],[360,800],[390,844],[600,800],[800,600],[801,600],[1024,768],[1366,900],[1920,1080],[667,375]]){
-  await p.setViewportSize({width,height});await p.waitForTimeout(60);
+  await p.setViewportSize({width,height});
+  if(width<=800){
+   // Reproduce mobile skins where the page tabs are a second fixed row
+   // below the site header. The exam toolbar must begin below this row too.
+   await p.evaluate(()=>{
+    const header=document.getElementById('site-header');
+    const nav=document.getElementById('header-tabs-nav');
+    header.style.setProperty('position','fixed','important');
+    header.style.setProperty('top','0px','important');
+    header.style.setProperty('height','60px','important');
+    header.style.setProperty('min-height','60px','important');
+    nav.style.setProperty('display','flex','important');
+    nav.style.setProperty('position','fixed','important');
+    nav.style.setProperty('top','60px','important');
+    nav.style.setProperty('left','0','important');
+    nav.style.setProperty('right','0','important');
+    nav.style.setProperty('height','56px','important');
+    nav.style.setProperty('min-height','56px','important');
+   });
+  }else{
+   await p.evaluate(()=>{
+    const header=document.getElementById('site-header');
+    const nav=document.getElementById('header-tabs-nav');
+    ['position','top','height','min-height'].forEach(name=>header.style.removeProperty(name));
+    ['display','position','top','left','right','height','min-height'].forEach(name=>nav.style.removeProperty(name));
+   });
+  }
+  await p.waitForTimeout(80);
   if(width<=800){await p.locator('#ctest-take-view .ldd-exam-sheet-toggle').click({force:true});
    const expanded=await p.evaluate(()=>{const v=document.querySelector('#ctest-take-view');return {nav:v.querySelector('.ldd-exam-sheet').getBoundingClientRect().bottom,paper:v.querySelector('.ldd-exam-paper').getBoundingClientRect().top};});assert(expanded.nav<=expanded.paper+1);
    await p.locator('#ctest-question-navigation button').last().click({force:true});}else await p.locator('#ctest-question-navigation button').last().click({force:true});
   await p.waitForTimeout(350);
-  const box=await p.evaluate(()=>{const v=document.querySelector('#ctest-take-view'),paper=v.querySelector('.ldd-exam-paper'),timer=v.querySelector('.ldd-exam-clock'),nav=v.querySelector('.ldd-exam-sheet'),toolbar=v.querySelector('.ldd-exam-toolbar');const rect=e=>{if(!e)throw new Error("Missing element "+v.innerHTML.slice(0,800));let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right}};return {paper:rect(paper),timer:rect(timer),timerPosition:getComputedStyle(timer).position,timerInsideToolbar:timer.parentElement===toolbar,toolbar:rect(toolbar),nav:rect(nav),scroll:paper.scrollTop,overflow:paper.scrollWidth>paper.clientWidth+1,active:v.classList.contains('ldd-exam-open')};});
-  assert(box.active);assert(box.timer.b<=box.paper.y+1,JSON.stringify({width,box}));assert(box.timer.x>=0&&box.timer.r<=width+1);if(width<=800){assert.notEqual(box.timerPosition,'fixed',JSON.stringify({width,box}));assert(box.timerInsideToolbar,JSON.stringify({width,box}));assert(box.timer.y>=box.toolbar.y-1&&box.timer.b<=box.toolbar.b+1,JSON.stringify({width,box}));}assert(box.paper.b<=height+1);assert(box.scroll>0);assert(!box.overflow,JSON.stringify({width,box}));
+  const box=await p.evaluate(()=>{const v=document.querySelector('#ctest-take-view'),paper=v.querySelector('.ldd-exam-paper'),timer=v.querySelector('.ldd-exam-clock'),nav=v.querySelector('.ldd-exam-sheet'),toolbar=v.querySelector('.ldd-exam-toolbar');const rect=e=>{if(!e)throw new Error("Missing element "+v.innerHTML.slice(0,800));let r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom,r:r.right}};const pageNav=document.getElementById('header-tabs-nav');return {paper:rect(paper),timer:rect(timer),timerPosition:getComputedStyle(timer).position,timerInsideToolbar:timer.parentElement===toolbar,toolbar:rect(toolbar),nav:rect(nav),pageNav:rect(pageNav),topOffset:parseFloat(getComputedStyle(v).getPropertyValue('--ldd-exam-top'))||0,scroll:paper.scrollTop,overflow:paper.scrollWidth>paper.clientWidth+1,active:v.classList.contains('ldd-exam-open')};});
+  assert(box.active);assert(box.timer.b<=box.paper.y+1,JSON.stringify({width,box}));assert(box.timer.x>=0&&box.timer.r<=width+1);if(width<=800){assert.notEqual(box.timerPosition,'fixed',JSON.stringify({width,box}));assert(box.timerInsideToolbar,JSON.stringify({width,box}));assert(box.timer.y>=box.toolbar.y-1&&box.timer.b<=box.toolbar.b+1,JSON.stringify({width,box}));assert(box.toolbar.y>=box.pageNav.b-1,JSON.stringify({width,box}));assert(box.topOffset>=box.pageNav.b-1,JSON.stringify({width,box}));}assert(box.paper.b<=height+1);assert(box.scroll>0);assert(!box.overflow,JSON.stringify({width,box}));
   if(width>800)assert(box.paper.r<=box.nav.x+1);
   await p.screenshot({path:`/tmp/exam-${width}.png`});
   console.log('PASS custom viewport',width,height);
