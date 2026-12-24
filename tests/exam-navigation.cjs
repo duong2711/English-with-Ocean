@@ -91,9 +91,12 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
  const ieltsTest={title:'IELTS fixture',parts:Array.from({length:3},(_,part)=>({passage_html:'<p>'+('Reading passage. '.repeat(250))+'</p>',sections:[{id:'s'+part,blocks:[{id:'p',type:'paragraph',html:'A <u>blank</u> in a sentence.'},...Array.from({length:12},(_,i)=>({id:'mc'+i,type:'mcq',prompt_html:'Question '+(i+1),options:['Option A','Option B'],correct:0})),...(part===2?[{id:'match',type:'matching',bank:[{key:'A',text:'First choice'},{key:'B',text:'Second choice'},{key:'C',text:'Third choice'}],questions:[{id:'mq',prompt_html:'Match this statement',correct:'B'}]}]:[])]}]}))};
  for(const prefix of ['ilt','irt']){
   await p.evaluate(({prefix,test})=>{document.getElementById(prefix+'-panel').style.display='block';window[prefix+'Fixture'].open(test);},{prefix,test:ieltsTest});await p.waitForTimeout(100);
-   const passageClass=prefix==='irt'?'.irt-render-passage-text':'.ilt-render-passage-text';
-   const passageAlign=await p.locator(`#${prefix}-take-view ${passageClass}`).first().evaluate(el=>getComputedStyle(el).textAlign);
-  if(prefix==='irt')assert.equal(passageAlign,'justify');else assert.notEqual(passageAlign,'justify');
+   if(prefix==='irt'){
+    const passageAlign=await p.locator('#irt-take-view .irt-render-passage-text').first().evaluate(el=>getComputedStyle(el).textAlign);
+    assert.equal(passageAlign,'justify');
+   }else{
+    assert.equal(await p.locator('#ilt-take-view .irt-render-passage-text').count(),0,'Listening must not render Reading-only passage markup');
+   }
   assert.equal(await p.locator(`#${prefix}-question-navigation button`).count(),40);
   const matchingRow=p.locator(`#${prefix}-take-view .irt-view-matching-question`).last();
   const matchTrigger=matchingRow.locator('.ldd-exam-match-trigger');
