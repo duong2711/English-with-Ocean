@@ -372,9 +372,11 @@
         const overlay = get('ldd-auth-boot');
         const inside = get('inside');
         const header = get('site-header');
+        const footer = get('site-footer');
 
         if (inside) inside.classList.add('ldd-app-wake');
         if (header) header.classList.add('ldd-app-wake');
+        if (footer) footer.classList.add('ldd-app-wake');
 
         if (overlay) {
             overlay.classList.add('is-finishing');
@@ -397,6 +399,7 @@
             window.setTimeout(function () {
                 if (inside) inside.classList.remove('ldd-app-wake');
                 if (header) header.classList.remove('ldd-app-wake');
+                if (footer) footer.classList.remove('ldd-app-wake');
             }, 650);
             document.dispatchEvent(new CustomEvent('ldd:auth-boot-complete', {
                 detail: { userId: user && user.id || null }
@@ -523,8 +526,10 @@
         }
         const inside = get('inside');
         const header = get('site-header');
+        const footer = get('site-footer');
         if (inside) inside.classList.remove('ldd-app-wake');
         if (header) header.classList.remove('ldd-app-wake');
+        if (footer) footer.classList.remove('ldd-app-wake');
     }
 
     window.LDDAuthBoot = Object.freeze({
