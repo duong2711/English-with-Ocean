@@ -165,7 +165,38 @@
 
 
 
-    const LISTENING_CURRICULUM = window.LDD_LISTENING_CURRICULUM || { tracks: {}, exercises: [] };
+    // Read listening data on demand: the curriculum and question bank are lazy-loaded
+    // only after the learner opens the Listening tab.
+    let listeningCurriculumLoadPromise = null;
+
+    function getListeningCurriculum() {
+        const curriculum = window.LDD_LISTENING_CURRICULUM;
+        return curriculum && curriculum.tracks && typeof curriculum.tracks === 'object'
+            ? curriculum
+            : { tracks: {}, exercises: [] };
+    }
+
+    function ensureListeningCurriculumLoaded() {
+        const current = getListeningCurriculum();
+        if (current.tracks.foundation && current.tracks.thcs) return Promise.resolve(current);
+        if (!window.LDDLazy || typeof window.LDDLazy.load !== 'function') return Promise.resolve(current);
+
+        if (!listeningCurriculumLoadPromise) {
+            try {
+                listeningCurriculumLoadPromise = Promise.resolve(window.LDDLazy.load('luyen-nghe'))
+                    .then(() => getListeningCurriculum())
+                    .catch(error => {
+                        console.warn('[LDD Listening] curriculum load failed:', error);
+                        return getListeningCurriculum();
+                    })
+                    .finally(() => { listeningCurriculumLoadPromise = null; });
+            } catch (error) {
+                console.warn('[LDD Listening] curriculum loader unavailable:', error);
+                return Promise.resolve(getListeningCurriculum());
+            }
+        }
+        return listeningCurriculumLoadPromise;
+    }
 
     const PLACEMENT_TESTS = {
         listening: [],
@@ -877,7 +908,7 @@
     function placementTestItems() {
         if (placementSkill === 'listening') {
             const trackId = listeningTrackId();
-            const track = LISTENING_CURRICULUM.tracks[trackId];
+            const track = getListeningCurriculum().tracks[trackId];
             return (track ? track.stages : []).map(stage => {
                 if (trackId === 'foundation' && stage.stage === 1) {
                     return { type: 'listening', stage: 1, speech: 'C, A, T.', question: 'Chọn từ được đánh vần.', options: ['cat', 'cap', 'can', 'car'], answer: 0 };
@@ -1137,7 +1168,7 @@
         const config = SKILLS[placementSkill];
         const items = placementTestItems();
         if (!config || !items.length) return;
-        const stages = placementSkill === 'listening' ? LISTENING_CURRICULUM.tracks[listeningTrackId()].stages : config.stages;
+        const stages = placementSkill === 'listening' ? getListeningCurriculum().tracks[listeningTrackId()].stages : config.stages;
 
         const scores = items.map((_, index) => placementAnswerScore(index) === null ? 0 : placementAnswerScore(index));
         let recommended = scores.findIndex(score => score < 2) + 1;
@@ -1216,7 +1247,7 @@
         }
         const progress = state.listeningTracks[trackId];
         if (!Array.isArray(progress.completed)) progress.completed = [];
-        const track = LISTENING_CURRICULUM.tracks[trackId];
+        const track = getListeningCurriculum().tracks[trackId];
         const maxStage = track && track.stages ? track.stages.length : 1;
         progress.current = Math.min(maxStage, Math.max(1, Number(progress.current) || 1));
         progress.completed = progress.completed
@@ -1228,7 +1259,7 @@
     }
 
     function listeningStageExercises(trackId, stageNumber) {
-        return (LISTENING_CURRICULUM.exercises || []).filter(item =>
+        return (getListeningCurriculum().exercises || []).filter(item =>
             item.track === trackId && Number(item.stage) === Number(stageNumber)
         );
     }
@@ -1239,9 +1270,23 @@
         const state = getSkillState('listening');
         if (state.audience !== 'foundation' && state.audience !== 'thcs') state.audience = 'foundation';
         const trackId = listeningTrackId();
-        const track = LISTENING_CURRICULUM.tracks[trackId];
+        const track = getListeningCurriculum().tracks[trackId];
         if (!track) {
-            hub.innerHTML = '<div class="ldd-lab-feedback is-review">Chưa tải được chương trình Luyện Nghe. Hãy tải lại trang.</div>';
+            const tab = document.getElementById(SKILLS.listening.tabId);
+            if (!tab || !tab.classList.contains('active')) {
+                hub.innerHTML = '<div class="ldd-lab-feedback is-review" role="status">Mở mục Luyện Nghe để tải chương trình học.</div>';
+                return;
+            }
+
+            hub.innerHTML = '<div class="ldd-lab-feedback is-review" role="status">Đang tải chương trình Luyện Nghe… Hệ thống sẽ tự hiển thị khi hoàn tất.</div>';
+            ensureListeningCurriculumLoaded().then(() => {
+                if (hubs.listening !== hub || !tab.classList.contains('active')) return;
+                if (getListeningCurriculum().tracks[listeningTrackId()]) {
+                    renderListeningHub();
+                } else {
+                    hub.innerHTML = '<div class="ldd-lab-feedback is-review" role="alert">Chưa thể tải dữ liệu Luyện Nghe. Vui lòng kiểm tra kết nối mạng.</div>';
+                }
+            });
             return;
         }
         const progress = ensureListeningTrackProgress(trackId);
@@ -1295,7 +1340,7 @@
         hub.querySelectorAll('[data-listening-track]').forEach(button => {
             button.addEventListener('click', function () {
                 const nextTrack = this.dataset.listeningTrack;
-                if (!LISTENING_CURRICULUM.tracks[nextTrack]) return;
+                if (!getListeningCurriculum().tracks[nextTrack]) return;
                 state.audience = nextTrack;
                 ensureListeningTrackProgress(nextTrack);
                 saveState();
@@ -1749,7 +1794,7 @@
 
     async function openListeningLab(trackId, stageNumber) {
         const panel = labs.listening;
-        const track = LISTENING_CURRICULUM.tracks[trackId];
+        const track = getListeningCurriculum().tracks[trackId];
         const stage = track && track.stages ? track.stages.find(item => Number(item.stage) === Number(stageNumber)) : null;
         const audioBank = listeningStageExercises(trackId, stageNumber);
         if (!panel || !track || !stage || !audioBank.length) {
@@ -1767,7 +1812,7 @@
         const useStudentVocab = trackId === 'foundation' && stageNumber === 1;
         const useAudioBank = trackId === 'thcs' || (trackId === 'foundation' && stageNumber >= 2);
         const lessonCount = audioBank.length;
-        const bankVersion = trackId === 'thcs' ? LISTENING_CURRICULUM.thcsBankVersion : '';
+        const bankVersion = trackId === 'thcs' ? getListeningCurriculum().thcsBankVersion : '';
         // Only class 9 Units 1–2 changed; keep other grades and units' listening scores.
         const questionRevision = trackId === 'thcs' && stageNumber === 4 ? '2026-11-09-g9-u1-u2-tf-mcq' : '';
         let selectedUnit = trackId === 'thcs' ? 1 : null;
@@ -2357,6 +2402,21 @@
         window.setTimeout(() => item.remove(), 3200);
     }
 
+    function installListeningTabObserver() {
+        const tab = document.getElementById(SKILLS.listening.tabId);
+        if (!tab || tab.dataset.lddListeningLoadObserver === '1') return;
+        tab.dataset.lddListeningLoadObserver = '1';
+
+        const refreshWhenActive = function () {
+            if (tab.classList.contains('active')) renderListeningHub();
+        };
+        new MutationObserver(refreshWhenActive).observe(tab, {
+            attributes: true,
+            attributeFilter: ['class']
+        });
+        refreshWhenActive();
+    }
+
     function init() {
         replaceMenuIcons();
         buildPlacementModal();
@@ -2364,6 +2424,7 @@
         buildReadingLab();
         buildWritingLab();
         Object.keys(SKILLS).forEach(buildHub);
+        installListeningTabObserver();
         installResultBridge();
     }
 
