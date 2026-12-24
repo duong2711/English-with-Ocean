@@ -38,8 +38,22 @@ function pretoolDecision(decision, reason) {
 const protectedStateFiles = [
   "AGENTS.md",
   "CLAUDE.md",
+  "GEMINI.md",
+  "SUPABASE_SECURITY_POLICY.md",
   "LOG_QUERY_POLICY.md",
   "EGRESS_POLICY.md",
+  ".github/copilot-instructions.md",
+  ".github/CODEOWNERS",
+  ".cursor/rules/supabase-logs.mdc",
+  ".clinerules/supabase-logs.md",
+  ".roo/rules/supabase-logs.md",
+  ".continue/rules/supabase-logs.md",
+  ".amazonq/rules/supabase-logs.md",
+  ".windsurfrules",
+  ".aider.conf.yml",
+  "docs/SUPABASE_LOG_ACCESS_GATE.md",
+  "scripts/check-supabase-security-policy.mjs",
+  ".github/workflows/supabase-security-policy.yml",
   "docs/SUPABASE_USAGE_GUARD.md",
   "ldd-egress-guard.js",
   "scripts/supabase-usage-guard.mjs",
@@ -89,6 +103,13 @@ function decide(decision, reason) {
     }
   }));
   process.exit(0);
+}
+
+// Claude Code hook defense-in-depth: block detected log-reading routes other than
+// the one explicit query_logs operation whose exact scope can be validated below.
+// Other AI clients must not receive direct Logs credentials; see SUPABASE_SECURITY_POLICY.md.
+if (!toolName.includes("query_logs")) {
+  decide("deny", "LDD Supabase Logs Guard: this Logs-reading route is not approved. Only the exact filtered query_logs operation can be considered, after owner approval. Do not switch tools or routes to bypass this denial.");
 }
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
