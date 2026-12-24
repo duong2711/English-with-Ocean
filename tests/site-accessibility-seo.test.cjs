@@ -8,6 +8,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.css'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
 
 test('homepage exposes descriptive search and social metadata', () => {
   assert.match(html, /<title>LDD English \| Nền tảng tự học tiếng Anh<\/title>/);
@@ -48,4 +49,14 @@ test('skip links are visually hidden until focused, theme-aware and motion-safe'
   assert.match(css, /\.ldd-skip-link:focus-visible\s*\{[\s\S]*?opacity:\s*1;[\s\S]*?pointer-events:\s*auto;/);
   assert.match(css, /body:not\(\.ldd-authenticated\) \.ldd-skip-link-app,[\s\S]*?body\.ldd-authenticated \.ldd-skip-link-login\s*\{\s*display:\s*none;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.ldd-skip-link\s*\{\s*transition:\s*none;/);
+});
+
+
+test('account menu triggers expose and synchronize their expanded state', () => {
+  assert.match(html, /id="account-trigger" class="account-trigger" aria-controls="account-menu" aria-expanded="false"/);
+  assert.match(html, /id="account-burger" class="account-burger" aria-label="Menu tài khoản" aria-controls="account-menu" aria-expanded="false"/);
+  assert.match(html, /id="account-menu" class="account-menu" aria-hidden="true"/);
+  assert.match(app, /function syncAccountMenuOpenState\(\)[\s\S]*?accountMenu\.setAttribute\('aria-hidden', open \? 'false' : 'true'\)[\s\S]*?trigger\.setAttribute\('aria-expanded', String\(open\)\)/);
+  assert.match(app, /function closeAccountMenu\(\)[\s\S]*?syncAccountMenuOpenState\(\)/);
+  assert.match(app, /accountMenu\.classList\.add\('open'\)[\s\S]*?syncAccountMenuOpenState\(\)/);
 });
