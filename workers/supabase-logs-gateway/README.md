@@ -34,7 +34,7 @@ You need owner/admin access to the Cloudflare account and Supabase project. This
 
 1. Confirm the Supabase project ref. Do not assume the organization slug is the project ref.
 2. In Cloudflare, create a D1 database named `ldd-supabase-logs-gateway`.
-3. Edit `wrangler.toml`: set the D1 database ID, the 20-character Supabase project ref, owner email, Cloudflare Access team domain, and Access application audience.
+3. Edit `wrangler.toml`: set the D1 database ID, the fixed Supabase organization slug, the 20-character Supabase project ref, owner email, Cloudflare Access team domain, and Access application audience.
 4. Create a Cloudflare Access self-hosted application for `logs-gateway.lddenglish.page/owner*`. Its only Allow policy must identify the owner email. Do not add AI identities, service tokens, or other people.
 5. Confirm that `logs-gateway.lddenglish.page` is not already assigned to another DNS record/Worker. The Wrangler config attaches it as a Custom Domain. Cloudflare must own the active `lddenglish.page` zone.
 6. Create a long random agent request secret and set it only as a Worker secret:
@@ -99,7 +99,7 @@ Only status and scope metadata are returned. No log content is returned to the A
 
 `https://logs-gateway.lddenglish.page/owner`
 
-Cloudflare Access protects this path. Owner reviews exact purpose, source, timestamps, filters, generated SQL and query hash. The owner supplies a fresh Usage snapshot before approve or reconcile.
+Cloudflare Access protects this path. Owner reviews exact organization, project, purpose, source, Vietnamese-time and UTC timestamps, duration, filters, generated SQL, query hash, and the explicitly unknown scan-byte estimate. The owner supplies a fresh Usage snapshot before approve or reconcile.
 
 ## Important limitation
 
