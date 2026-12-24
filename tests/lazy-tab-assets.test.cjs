@@ -230,7 +230,7 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.match(loader, /isReady: function \(name\)/);
   assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
-  assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
+  assert.match(loader, /lazyAssetReady\[name\] = groupInitializationSucceeded/);
   assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-full-tabs-resource-gate1'));
   assert.ok(indexHtml.includes('scriptphonetics.js?v=20261224-login-card-flip1'));
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
