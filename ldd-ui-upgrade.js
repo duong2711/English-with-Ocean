@@ -188,7 +188,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
             ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=2831c236eb");
-            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
+            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261225-reading-passage-frame-justify1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
         },
         "tu-vung": function () {
             ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8177f050fb");
@@ -279,7 +279,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         },
         "roadmap": function () {
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden');
-            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261109-thcs-long-answer-dk1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
+            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261225-reading-passage-frame-justify1&placement-modal-top-layer=20261222-v1&ldd-h=08098843bc");
             ensureScript("ldd-lazy-ldd-skill-roadmap-js-script", "ldd-skill-roadmap.js?v=20261224-listening-load-race-fix1&placement-modal-open-top-layer=20261222-v1&ldd-h=64a0157dcf");
         },
         "teacher": function () {
