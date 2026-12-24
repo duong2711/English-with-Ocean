@@ -85,3 +85,26 @@
   }
   html body #account-menu.account-menu > * { flex-shrink: 0; }
 }
+
+/* Skill tabs: the roadmap hub replaces the legacy stage cards. Hide the legacy
+   cards from the first paint so they never flash before the hub script arrives. */
+#ln-stage-folder-grid,
+#ls-stage-folder-grid,
+#rd-stage-folder-grid,
+#wr-stage-folder-grid,
+#tab-luyen-nghe:not(.ldd-roadmap-enabled) > h2,
+#tab-luyen-noi:not(.ldd-roadmap-enabled) > h2,
+#tab-luyen-doc:not(.ldd-roadmap-enabled) > h2,
+#tab-luyen-viet:not(.ldd-roadmap-enabled) > h2 {
+  display: none !important;
+}
+#tab-luyen-nghe:not(.ldd-roadmap-enabled)::before,
+#tab-luyen-noi:not(.ldd-roadmap-enabled)::before,
+#tab-luyen-doc:not(.ldd-roadmap-enabled)::before,
+#tab-luyen-viet:not(.ldd-roadmap-enabled)::before {
+  content: "Đang tải lộ trình luyện tập...";
+  display: block;
+  padding: 28px 8px;
+  font-weight: 700;
+  color: #65708a;
+}

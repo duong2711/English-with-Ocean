@@ -404,15 +404,30 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ['luyen-nghe', ['tab-luyen-nghe']],
             ['luyen-doc', ['tab-luyen-doc']],
             ['luyen-viet', ['tab-luyen-viet']],
-            ['roadmap', ['tab-mat-goc', 'tab-di-lam', 'tab-ielts', 'tab-toeic', 'tab-thi-thpt', 'tab-thi-thcs']]
+            ['roadmap', ['tab-mat-goc', 'tab-di-lam', 'tab-ielts', 'tab-toeic', 'tab-thi-thpt', 'tab-thi-thcs']],
+            // The four skill tabs replace their legacy stage cards with the roadmap hub,
+            // so the hub script must start with the tab instead of waiting for another one.
+            ['roadmap', ['tab-luyen-nghe', 'tab-luyen-noi', 'tab-luyen-doc']],
+            // Writing mounts its THCS/THPT workshop only when the writing bundle exists.
+            ['roadmap', ['tab-luyen-viet'], ['luyen-viet']]
         ];
+        const loadRoute = function (name, before) {
+            return Promise.all((before || []).map(loadLazyAssets)).then(function () {
+                return loadLazyAssets(name);
+            }).then(function (result) {
+                if (before && before.length && window.LDDSkillRoadmap && typeof window.LDDSkillRoadmap.refresh === 'function') {
+                    window.LDDSkillRoadmap.refresh('writing');
+                }
+                return result;
+            });
+        };
         const loadRestoredActiveRoutes = function () {
             if (!appVisible()) return;
             routes.forEach(function (route) {
                 const group = route[0];
                 route[1].forEach(function (id) {
                     const panel = document.getElementById(id);
-                    if (panel && panel.classList.contains('active')) loadLazyAssets(group);
+                    if (panel && panel.classList.contains('active')) loadRoute(group, route[2]);
                 });
             });
         };
@@ -436,6 +451,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         routes.forEach(function (route) {
             const name = route[0];
             const ids = route[1];
+            const before = route[2];
             const selector = ids.map(function (id) {
                 return '[data-main-target="' + id + '"]';
             }).join(',');
@@ -445,7 +461,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                 if (!panel) return;
 
                 const check = function () {
-                    if (appVisible() && panel.classList.contains('active')) loadLazyAssets(name);
+                    if (appVisible() && panel.classList.contains('active')) loadRoute(name, before);
                 };
                 new MutationObserver(check).observe(panel, {
                     attributes: true,
@@ -457,7 +473,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             const warm = function (event) {
                 if (!appVisible()) return;
                 const trigger = event.target && event.target.closest && event.target.closest(selector);
-                if (trigger) loadLazyAssets(name);
+                if (trigger) loadRoute(name, before);
             };
             document.addEventListener('pointerover', warm, { passive: true });
             document.addEventListener('pointerdown', warm, { passive: true, capture: true });

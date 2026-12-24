@@ -866,7 +866,10 @@
             reportResult: function (skill, stage, score) {
                 if (SKILLS[skill]) markComplete(skill, Number(stage), Number(score));
             },
-            show: showHub
+            show: showHub,
+            refresh: function (skill) {
+                if (SKILLS[skill] && hubs[skill] && !hubs[skill].hidden) renderHub(skill);
+            }
         };
     }
 
