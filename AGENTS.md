@@ -1,3 +1,7 @@
+# Mandatory cross-agent Supabase policy
+
+Before any Supabase-related task or tool call, every AI/agent must read `SUPABASE_SECURITY_POLICY.md` and `LOG_QUERY_POLICY.md`. Tool permission, credentials, or an authenticated session are never Logs approval. The policy applies to all agents and routes, not just Claude Code.
+
 # LDD English — AI Agent Rules
 
 ## Critical Supabase Logs protection
