@@ -1236,3 +1236,40 @@ body.ldd-ui-v2 #myvocab-panel > .ldd-myvocab-filters.is-stuck {
     margin-top: 0;
     margin-bottom: 12px;
 }
+
+
+/* Mobile vocabulary hub: the learned-progress line spans the full card,
+   instead of auto-placing into the narrow icon column. */
+@media (max-width: 480px) {
+    body.ldd-ui-v2 #vocab-folder-grid > #myvocab-folder-card .ldd-vocab-card-progress {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        white-space: normal;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+}
+
+/* Numeric notification badges on vocabulary cards share one geometry,
+   regardless of whether they are legacy tab badges or progress badges. */
+body.ldd-ui-v2 #vocab-folder-grid > .folder-card :is(.tab-badge-count-corner, .ldd-incomplete-number-badge) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 36px !important;
+    width: max-content !important;
+    height: 36px !important;
+    padding: 0 9px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    top: 12px !important;
+    right: 12px !important;
+}
