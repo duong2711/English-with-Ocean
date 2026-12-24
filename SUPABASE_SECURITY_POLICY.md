@@ -92,7 +92,7 @@ The safest enforcement is to **not give AI agents direct Logs-capable credential
 
 - Keep Supabase Owner credentials, Management API tokens, and owner browser sessions under owner control.
 - Revoke any Logs-capable credential or connection previously supplied to an AI/agent if it is not strictly required.
-- AI agents must use only a future owner-controlled approval gateway, if one is deployed. That gateway must enforce a one-time approval ticket containing the exact source, filters, start, end, project, expiry, and nonce; it must reject wider or replayed requests.
+- AI agents may only submit structured requests to the staged gateway; they cannot approve requests or retrieve raw result payloads. The Cloudflare Worker remains deny-only until direct credentials are revoked, a strict provider-side scanned-bytes ceiling is verified, owner-controlled Cloudflare Access is configured, current Usage is reconciled, and the owner deploys/activates it. No agent may receive the gateway's Supabase credential.
 - Do not treat a prompt, AGENTS.md, CODEOWNERS, or a Claude hook as a security boundary against an agent that has direct Owner credentials or can change repository/organization settings.
 
 **Important limitation:** No repository instruction can technically force an arbitrary AI to obey when that AI is given direct Supabase Owner credentials, an owner Dashboard session, or equivalent unrestricted access. Such an identity can bypass any repository-side rule, create new credentials, or disable a local hook. To make the rule mandatory even for a noncompliant AI, the owner must not grant it those direct credentials; all AI access must be mediated by a restricted gateway, and GitHub/Supabase admin access must remain owner-only.
