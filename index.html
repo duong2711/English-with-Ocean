@@ -531,6 +531,13 @@ body.ldd-booting > #ldd-auth-boot {
 }
 
 
+/* Legacy skill stage cards are never shown: the roadmap hub replaces them.
+   Kept in the first inline stylesheet so no JS or late CSS can reveal them. */
+#ln-stage-folder-grid, #ls-stage-folder-grid, #rd-stage-folder-grid, #wr-stage-folder-grid,
+#tab-luyen-nghe:not(.ldd-roadmap-enabled) > h2,
+#tab-luyen-noi:not(.ldd-roadmap-enabled) > h2,
+#tab-luyen-doc:not(.ldd-roadmap-enabled) > h2,
+#tab-luyen-viet:not(.ldd-roadmap-enabled) > h2 { display: none !important; }
 </style>
     <script src="ldd-force-motion.js?v=1&ldd-h=97fce72b5b"></script>
     <script src="ldd-effects-control.js?v=20261220-account-effects2&ldd-h=c8f79efc1d"></script>
