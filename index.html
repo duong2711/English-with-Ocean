@@ -8,10 +8,13 @@
 
 body.ldd-booting {
     overflow: hidden !important;
-    /* Keep the page's existing canvas underneath; the intro overlay itself
-       owns the dark background and fades it in with lddBootScreenIn. */
 }
-body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#ldd-login-flight-logo) {
+/* Keep the document canvas dark across login-to-intro handoff. */
+body.ldd-login-transitioning,
+body.ldd-booting {
+    background: #06080d !important;
+}
+body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#ldd-login-flight-logo):not(#site-header.ldd-app-wake):not(#inside.ldd-app-wake) {
     visibility: hidden !important;
     pointer-events: none !important;
 }
@@ -89,15 +92,11 @@ body.ldd-booting > #ldd-auth-boot.is-shared-backdrop {
     #ldd-login-transition-scrim.is-active.is-finishing { animation-duration: .18s; }
     #auth-container.ldd-login-flipping { animation-duration: .18s !important; }
 }
-body.ldd-booting #site-header,
-body.ldd-booting #inside,
-body.ldd-booting #header-tabs-nav {
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-}
-body.ldd-auth-pending #site-header,
-body.ldd-auth-pending #inside,
+body.ldd-booting #site-header:not(.ldd-app-wake),
+body.ldd-booting #inside:not(.ldd-app-wake),
+body.ldd-booting #header-tabs-nav,
+body.ldd-auth-pending #site-header:not(.ldd-app-wake),
+body.ldd-auth-pending #inside:not(.ldd-app-wake),
 body.ldd-auth-pending #header-tabs-nav {
     visibility: hidden !important;
     opacity: 0 !important;
@@ -9182,7 +9181,7 @@ body.ldd-booting > #ldd-auth-boot {
     </script>
     </script>
     <script id="ldd-egress-guard-script" src="ldd-egress-guard.js?v=20261025-shooter-no-cache1-cloud1&ldd-h=0312b7c703" defer></script>
-    <script src="ldd-auth-boot.js?v=20261224-shared-logo-flight2&ldd-h=4fa575e086" defer></script>
+    <script src="ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash1&ldd-h=4fa575e086" defer></script>
     </script>
     </script>
     </script>
