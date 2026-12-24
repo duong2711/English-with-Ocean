@@ -29,6 +29,7 @@
     let cancelIntroWait = null;
     let transitionFlightImage = null;
     let transitionFlightAnimation = null;
+    const preparationCancelResolvers = new Map();
 
     function get(id) {
         return document.getElementById(id);
@@ -507,6 +508,11 @@
         const currentRun = id == null ? runId : id;
         if (!isCurrent(currentRun)) return;
 
+        let resolvePreparationCancel = null;
+        const preparationCancelled = new Promise(function (resolve) {
+            resolvePreparationCancel = resolve;
+        });
+        preparationCancelResolvers.set(currentRun, resolvePreparationCancel);
         let preparationTimedOut = false;
         const preparation = (async function () {
             const lazy = window.LDDLazy;
@@ -551,12 +557,17 @@
             return { ok: true, groups: groups, theme: theme };
         })();
 
-        const guardedPreparation = await withTimeout(preparation, RESOURCE_TIMEOUT_MS, {
-            ok: false,
-            reason: 'resource-timeout'
-        }, function () {
-            preparationTimedOut = true;
-        });
+        const guardedPreparation = await Promise.race([
+            withTimeout(preparation, RESOURCE_TIMEOUT_MS, {
+                ok: false,
+                reason: 'resource-timeout'
+            }, function () {
+                preparationTimedOut = true;
+            }),
+            preparationCancelled
+        ]);
+        preparationCancelResolvers.delete(currentRun);
+        if (!isCurrent(currentRun) || (guardedPreparation && guardedPreparation.cancelled)) return;
 
         const hasIntro = introStartedRun === currentRun;
         const intro = hasIntro ? introPromise : Promise.resolve(true);
@@ -593,6 +604,11 @@
     }
 
     function start(user) {
+        const cancelPreviousPreparation = preparationCancelResolvers.get(runId);
+        if (cancelPreviousPreparation) {
+            preparationCancelResolvers.delete(runId);
+            cancelPreviousPreparation({ ok: false, cancelled: true });
+        }
         runId += 1;
         const id = runId;
 
@@ -633,6 +649,11 @@
     }
 
     function cancel() {
+        const cancelPreparation = preparationCancelResolvers.get(runId);
+        if (cancelPreparation) {
+            preparationCancelResolvers.delete(runId);
+            cancelPreparation({ ok: false, cancelled: true });
+        }
         runId += 1;
         if (cancelIntroWait) cancelIntroWait();
         cancelIntroWait = null;
