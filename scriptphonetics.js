@@ -2406,6 +2406,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    let accountMenuOpener = null;
+
     function toggleAccountMenu(e) {
         e.stopPropagation();
         if (!accountMenu) return;
@@ -2414,6 +2416,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isOpen) {
             closeAccountMenu();
         } else {
+            accountMenuOpener = e.currentTarget || null;
             accountMenu.classList.add('open');
             accountMenu.setAttribute('aria-hidden', 'false');
             if (document.body) document.body.classList.add('ldd-account-menu-open');
@@ -2439,6 +2442,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const clickedTrigger = (accountTrigger && accountTrigger.contains(e.target)) || (accountBurger && accountBurger.contains(e.target));
         if (!clickedInsideMenu && !clickedTrigger) closeAccountMenu();
     });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !accountMenu || !accountMenu.classList.contains('open')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const opener = accountMenuOpener;
+        closeAccountMenu();
+        if (opener && opener.isConnected) {
+            try { opener.focus({ preventScroll: true }); }
+            catch (_) { opener.focus(); }
+        }
+    }, true);
     const repositionOpenAccountMenu = () => {
         if (accountMenu && accountMenu.classList.contains('open')) positionAccountMenu();
     };
