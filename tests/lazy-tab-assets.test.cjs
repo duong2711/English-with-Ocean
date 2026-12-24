@@ -151,7 +151,7 @@ test('auth success starts the covering intro before revealing the home shell', (
     'Keep the login card visible until its flip-to-logo transition finishes.');
   assert.ok(homeShow > introStart, 'the home shell is revealed only after the intro has started');
   assert.ok(indexHtml.includes('id="ldd-auth-boot-critical"'));
-  assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#auth-container.ldd-login-logo-ready)'));
+  assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#ldd-login-flight-logo)'));
   assert.ok(indexHtml.includes('body.ldd-login-transitioning'));
   assert.ok(indexHtml.includes('#ldd-login-transition-scrim.is-active'));
   assert.ok(indexHtml.includes('#ldd-login-transition-scrim.is-active.is-finishing'));
@@ -160,10 +160,8 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(boot.includes("scrim.classList.add('is-finishing')"));
   assert.ok(indexHtml.includes('#auth-container.ldd-login-flipping'));
   assert.ok(indexHtml.includes('.ldd-login-flip-back'));
-  assert.ok(indexHtml.includes('#ldd-auth-boot.is-login-logo .ldd-boot-mark'));
-  assert.ok(indexHtml.includes('#auth-container.ldd-login-logo-ready'));
-  assert.ok(indexHtml.includes('#auth-container .ldd-login-flip-back'));
-  assert.doesNotMatch(indexHtml, /ldd-login-flight-logo/);
+  assert.ok(indexHtml.includes('#ldd-auth-boot.is-logo-flight .ldd-boot-mark img'));
+  assert.ok(indexHtml.includes('#ldd-login-flight-logo'));
   assert.ok(indexHtml.includes('body.ldd-auth-pending #site-header'));
   assert.ok(indexHtml.includes('.ldd-boot-sequence.is-running'));
   assert.ok(indexHtml.includes('@keyframes lddBootGreetingIn'));
@@ -193,7 +191,7 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
   assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
-  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-single-card-logo1'));
+  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-shared-logo-flight2'));
   assert.ok(indexHtml.includes('scriptphonetics.js?v=20261224-login-card-flip1'));
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
 });
