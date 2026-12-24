@@ -1,6 +1,6 @@
 # Claude Code Rules
 
-Read and follow AGENTS.md, LOG_QUERY_POLICY.md, and EGRESS_POLICY.md before any Supabase-related work.
+Before any Supabase-related work, read and follow AGENTS.md, SUPABASE_SECURITY_POLICY.md, LOG_QUERY_POLICY.md, and EGRESS_POLICY.md. Tool permissions or credentials never count as Logs approval.
 
 The project PreToolUse hook in .claude/settings.json is mandatory:
 - Never bypass it with Bash, PowerShell, curl, a browser, another MCP server, or another API.
