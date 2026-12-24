@@ -136,6 +136,7 @@ test('login keeps speaking/news helpers and game-only styles out of the first sc
 });
 
 test('auth success starts the covering intro before revealing the home shell', () => {
+  const boot = read('ldd-auth-boot.js');
   const auth = read('scriptphonetics.js');
   const start = auth.indexOf('function updateUIForUser(user)');
   const end = auth.indexOf('LDDAuthBoot.finish(user, authBootToken)', start);
