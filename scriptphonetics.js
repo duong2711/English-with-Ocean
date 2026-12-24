@@ -2335,6 +2335,7 @@ document.addEventListener('DOMContentLoaded', () => {
             accountMenu.setAttribute('aria-hidden', 'true');
         }
         if (document.body) document.body.classList.remove('ldd-account-menu-open');
+        syncAccountMenuOpenState();
     }
 
     // Other teacher/admin modules also close the menu directly by removing
@@ -2345,6 +2346,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const open = accountMenu.classList.contains('open');
         document.body.classList.toggle('ldd-account-menu-open', open);
         accountMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        [accountTrigger, accountBurger].forEach(trigger => {
+            if (trigger) trigger.setAttribute('aria-expanded', String(open));
+        });
     }
     if (accountMenu && typeof MutationObserver === 'function') {
         const accountMenuStateObserver = new MutationObserver(syncAccountMenuOpenState);
@@ -2413,6 +2417,7 @@ document.addEventListener('DOMContentLoaded', () => {
             accountMenu.classList.add('open');
             accountMenu.setAttribute('aria-hidden', 'false');
             if (document.body) document.body.classList.add('ldd-account-menu-open');
+            syncAccountMenuOpenState();
             positionAccountMenu();
         }
     }
