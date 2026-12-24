@@ -79,9 +79,11 @@
   function syncLoggedOutVisibility(isLoggedIn) {
     document.body.classList.toggle('ldd-auth-logged-out', !isLoggedIn);
     const inside = document.getElementById('inside');
+    const header = document.getElementById('site-header');
+    const footer = document.getElementById('site-footer');
     const nav = document.getElementById('header-tabs-nav');
     const previewSidebar = document.getElementById('ldd-home-preview-sidebar');
-    [inside, nav, previewSidebar].forEach(function (node) {
+    [inside, header, footer, nav, previewSidebar].forEach(function (node) {
       if (!node) return;
       node.setAttribute('aria-hidden', isLoggedIn ? 'false' : 'true');
       node.inert = !isLoggedIn;
@@ -94,6 +96,8 @@
     const style = document.createElement('style');
     style.id = 'ldd-logout-visibility-guard';
     style.textContent = [
+      'body.ldd-auth-logged-out #site-header,',
+      'body.ldd-auth-logged-out #site-footer,',
       'body.ldd-auth-logged-out #inside,',
       'body.ldd-auth-logged-out #inside > .main-tab-content,',
       'body.ldd-auth-logged-out #site-header #header-tabs-nav,',
