@@ -153,6 +153,10 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(indexHtml.includes('body.ldd-booting > :not(#ldd-auth-boot):not(#ldd-login-transition-scrim):not(#auth-container.ldd-login-flipping):not(#ldd-login-flight-logo)'));
   assert.ok(indexHtml.includes('body.ldd-login-transitioning'));
   assert.ok(indexHtml.includes('#ldd-login-transition-scrim.is-active'));
+  assert.ok(indexHtml.includes('#ldd-login-transition-scrim.is-active.is-finishing'));
+  assert.ok(indexHtml.includes('body.ldd-booting > #ldd-auth-boot.is-shared-backdrop'));
+  assert.ok(boot.includes("overlay.classList.add('is-shared-backdrop')"));
+  assert.ok(boot.includes("scrim.classList.add('is-finishing')"));
   assert.ok(indexHtml.includes('#auth-container.ldd-login-flipping'));
   assert.ok(indexHtml.includes('.ldd-login-flip-back'));
   assert.ok(indexHtml.includes('#ldd-auth-boot.is-logo-flight .ldd-boot-mark img'));
