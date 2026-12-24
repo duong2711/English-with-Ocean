@@ -305,7 +305,7 @@ export function validateUsageSnapshot(snapshot, nowMs = Date.now()) {
   if (nowMs < FIVE_DAY_ANCHOR_MS) return { ok: false, error: "Five-day usage anchor has not started; deny until a valid window exists." };
   const expectedFiveDayStart = FIVE_DAY_ANCHOR_MS + Math.floor((nowMs - FIVE_DAY_ANCHOR_MS) / FIVE_DAY_WINDOW_MS) * FIVE_DAY_WINDOW_MS;
   if (Math.abs(fiveStart - expectedFiveDayStart) > 60_000) return { ok: false, error: "Five-day window start does not match the fixed 5-day Asia/Ho_Chi_Minh cycle." };
-  if (!/^\\d{4}-\\d{2}-07T00:00:00(?:\\.000)?\\+07:00$/.test(snapshot.billingCycleStart)) return { ok: false, error: "Billing cycle start must be day 7 at 00:00 Asia/Ho_Chi_Minh." };
+  if (!/^\d{4}-\d{2}-07T00:00:00(?:\.000)?\+07:00$/.test(snapshot.billingCycleStart)) return { ok: false, error: "Billing cycle start must be day 7 at 00:00 Asia/Ho_Chi_Minh." };
   if (five >= FIVE_DAY_CAP_GB) return { ok: false, error: "Five-day Logs Query ceiling reached (16 GB). Deny." };
   if (cycle >= BILLING_CYCLE_CAP_GB) return { ok: false, error: "Billing-cycle Logs Query ceiling reached (100 GB). Deny." };
   return { ok: true, value: { fiveDayUsedGb: five, cycleUsedGb: cycle, fiveDayWindowStart: new Date(fiveStart).toISOString(), billingCycleStart: new Date(cycleStart).toISOString(), verifiedAt: new Date(verified).toISOString() } };
