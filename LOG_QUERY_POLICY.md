@@ -18,6 +18,14 @@ Five-day windows are consecutive fixed windows anchored at 2026-12-23 00:00 Asia
 
 The latest Usage figure supplied for this organization was 144.73 GB in the current billing period, above the 100 GB monthly ceiling. The guard therefore starts locked for the current cycle. The next billing reset is 2027-01-07. With the chosen five-day anchor, a new five-day window also starts on that date.
 
+## Cross-agent policy
+
+- `SUPABASE_SECURITY_POLICY.md` is the canonical policy for every AI/agent and access route.
+- Agent-specific instructions are provided for Codex/AGENTS, Claude, Gemini, GitHub Copilot, Cursor, Cline, Roo, Continue, Amazon Q, Windsurf, and Aider.
+- Permission or possession of a token is not authorization.
+- Each read requires an exact owner-approved source, filters, start timestamp, end timestamp, and duration; the absolute maximum is 24 consecutive hours.
+- Existing long-running AI sessions must reload the canonical policy before any Supabase work. A repository update cannot retroactively update an already-running external session.
+
 ## Guard components
 
 - AGENTS.md gives the deny-by-default rule to repository-aware AI agents.
