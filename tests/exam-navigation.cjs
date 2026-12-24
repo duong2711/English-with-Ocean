@@ -100,6 +100,7 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
    }
   assert.equal(await p.locator(`#${prefix}-question-navigation button`).count(),40);
    if(prefix==='irt'){
+    await p.locator('#irt-part-nav button').nth(2).click({force:true});await p.waitForTimeout(60);
    const matchingRow=p.locator(`#${prefix}-take-view .irt-view-matching-question`).last();
    const matchTrigger=matchingRow.locator('.ldd-exam-match-trigger');
    await matchTrigger.click();
