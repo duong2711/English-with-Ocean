@@ -51,11 +51,11 @@ const protectedStateFiles = [
 ];
 const normalizedToolInput = serialized.replace(/\\\\/g, "/");
 const protectedPathTouched = protectedStateFiles.some((name) => normalizedToolInput.includes(name));
-const fileMutationTool = /(?:^|__)(?:write|edit|create_file|update_file|delete_file|apply_patch)$/i.test(toolName);
+const fileMutationTool = /(?:^|__)(?:write|write_file|edit|edit_file|create_file|update_file|delete_file|apply_patch)$/i.test(toolName);
 const shellMutation = /(?:bash|powershell|terminal|shell)/i.test(toolName) &&
   /(?:>>?|\b(?:set-content|out-file|remove-item|del|erase|rm|mv|move-item|copy-item|tee|sed\s+-i|perl\s+-pi|git\s+apply|patch|writefilesync|writefile|appendfile|write_text|write_bytes|writealltext|writeallbytes)\b)/i.test(serialized);
 if (protectedPathTouched && (fileMutationTool || shellMutation)) {
-  pretoolDecision("deny", "LDD Log Query Guard: AI agents cannot modify the Logs guard or owner-only budget file. Only the owner may change these files outside the agent session.");
+  pretoolDecision("deny", "LDD Supabase Guard: AI agents cannot modify protected Logs/Egress policies, guards, workflows, or owner-only budget state. Only the owner may change these files outside the agent session.");
 }
 
 const usageMeterOnly =
