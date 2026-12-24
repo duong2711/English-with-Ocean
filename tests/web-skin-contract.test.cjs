@@ -536,7 +536,7 @@ test('Lucian full interaction system maps to LDD skins and is loaded after exist
   const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
   const skinLink = appGroup.indexOf('ldd-skin-universal.css?v=20261218-dashboard-sections-v1');
   const pilotLink = appGroup.indexOf('ldd-lucian-ui-pilot.css?v=20261213-pilot1');
-  const systemLink = appGroup.indexOf('ldd-lucian-ui-system.css?v=20261220-kid-flash-search-borderless1');
+  const systemLink = appGroup.indexOf('ldd-lucian-ui-system.css?v=20261224-kid-flash-search-wrapper-border1');
 
   assert.ok(skinLink >= 0 && pilotLink > skinLink && systemLink > pilotLink,
     'Lucian system must be injected after the existing theme and interaction layers');
