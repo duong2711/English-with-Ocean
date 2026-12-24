@@ -156,7 +156,13 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.ok(indexHtml.includes('body.ldd-login-transitioning,\nbody.ldd-booting {\n    background: #06080d !important;'));
   assert.ok(indexHtml.includes('body.ldd-booting #inside:not(.ldd-app-wake)'));
   assert.ok(indexHtml.includes('body.ldd-auth-pending #inside:not(.ldd-app-wake)'));
+  assert.ok(indexHtml.includes('body.ldd-booting #site-footer:not(.ldd-app-wake)'));
+  assert.ok(indexHtml.includes('body.ldd-auth-pending #site-footer:not(.ldd-app-wake)'));
   assert.ok(indexHtml.includes(':not(#inside.ldd-app-wake)'));
+  assert.ok(indexHtml.includes(':not(#site-footer.ldd-app-wake)'));
+  assert.ok(read('ldd-ui-upgrade-core.css').includes('body.ldd-boot-pending #site-footer'));
+  assert.ok(read('ldd-ui-upgrade-core.css').includes('footer.ldd-app-wake'));
+  assert.ok(boot.includes("const footer = get('site-footer')"));
   assert.ok(indexHtml.includes('#ldd-login-transition-scrim.is-active'));
   assert.ok(indexHtml.includes('#ldd-login-transition-scrim.is-active.is-finishing'));
   assert.ok(indexHtml.includes('body.ldd-booting > #ldd-auth-boot.is-shared-backdrop'));
@@ -197,9 +203,10 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
   assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
-  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash1'));
+  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash2&ldd-h=header-footer-pair1'));
   assert.ok(indexHtml.includes('scriptphonetics.js?v=20261224-login-card-flip1'));
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
+  assert.ok(read('ldd-ui-upgrade.css').includes('ldd-ui-upgrade-core.css?v=17-header-footer-sync1'));
 });
 
 test('login keeps the intro logo but does not add a second logo above the sign-in title', () => {
