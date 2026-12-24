@@ -23,37 +23,45 @@ test('listening roadmap waits for its lazy curriculum and renders without a page
   });
   const w = dom.window;
   let loadCalls = 0;
+  let lazyReady = false;
+  const curriculum = {
+    tracks: {
+      foundation: {
+        stages: [{
+          stage: 1,
+          grade: 'Nền tảng lớp 1',
+          title: 'Bài nghe nền tảng',
+          description: 'Bài kiểm tra tải trễ.'
+        }]
+      },
+      thcs: {
+        stages: [{
+          stage: 1,
+          grade: 'Lớp 6',
+          title: 'Bài nghe THCS',
+          description: 'Bài nghe theo chương trình lớp 6.'
+        }]
+      }
+    },
+    exercises: []
+  };
 
   w.LDDWritingAPI = { session: async () => null };
   w.LDDLazy = {
+    isReady(name) {
+      assert.equal(name, 'luyen-nghe');
+      return lazyReady;
+    },
     load(name) {
       assert.equal(name, 'luyen-nghe');
       loadCalls += 1;
       return new Promise(resolve => {
+        // The curriculum script can execute before the question-bank script.
+        w.setTimeout(() => { w.LDD_LISTENING_CURRICULUM = curriculum; }, 5);
         w.setTimeout(() => {
-          w.LDD_LISTENING_CURRICULUM = {
-            tracks: {
-              foundation: {
-                stages: [{
-                  stage: 1,
-                  grade: 'Nền tảng lớp 1',
-                  title: 'Bài nghe nền tảng',
-                  description: 'Bài kiểm tra tải trễ.'
-                }]
-              },
-              thcs: {
-                stages: [{
-                  stage: 1,
-                  grade: 'Lớp 6',
-                  title: 'Bài nghe THCS',
-                  description: 'Bài nghe theo chương trình lớp 6.'
-                }]
-              }
-            },
-            exercises: []
-          };
+          lazyReady = true;
           resolve(true);
-        }, 15);
+        }, 30);
       });
     }
   };
@@ -70,8 +78,17 @@ test('listening roadmap waits for its lazy curriculum and renders without a page
     assert.equal(loadCalls, 0, 'listening data should remain lazy while its tab is inactive');
 
     tab.classList.add('active');
-    await tick(80);
+    await tick(12);
 
+    // A partially loaded curriculum must not be rendered before the full lazy group is ready.
+    tab.classList.remove('active');
+    await tick(2);
+    tab.classList.add('active');
+    await tick(5);
+    assert.equal(hub.querySelectorAll('.ldd-stage-card').length, 0);
+    assert.match(hub.textContent, /Đang tải chương trình Luyện Nghe/);
+
+    await tick(60);
     assert.equal(loadCalls, 1, 'opening Listening should start one shared lazy load');
     assert.equal(hub.querySelectorAll('.ldd-stage-card').length, 1);
     assert.match(hub.textContent, /Bài nghe nền tảng/);
