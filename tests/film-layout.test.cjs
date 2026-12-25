@@ -64,7 +64,7 @@ test('movie navigation preserves the matching playback position in session stora
   assert.ok(movieBuilder.indexOf('window.LDDFilmCloze?.close?.();') <
     movieBuilder.indexOf('body.replaceChildren();'));
   assert.match(js, /const PLAYBACK_RESUME_KEY = 'ldd:film:playback-resume:v1'/);
-  assert.match(js, /const PLAYBACK_RESUME_TTL_MS = 10 * 60 * 1000/);
+  assert.ok(js.includes('const PLAYBACK_RESUME_TTL_MS = 10 * 60 * 1000;'));
   assert.ok(js.includes('sessionStorage.setItem(PLAYBACK_RESUME_KEY'));
   assert.ok(js.includes("String(saved.userId || '') !== String(userId)"));
   assert.ok(js.includes('playbackResumeMatches(saved, lesson)'));
@@ -215,7 +215,8 @@ test('film pauses at every dialogue end without gating playback on cloze complet
   assert.match(exercise, /const resetAllSessionHints = \(\) => \{/);
   assert.match(exercise, /resetSessionHintCue\(idx\)/);
   assert.match(exercise, /hintReveals\.clear\(\)/);
-  assert.match(exercise, /try \{ adapter\.seek\(0\); adapter\.play\(\); \}/);
+  assert.ok(exercise.includes('adapter.seek(resumeAt);'));
+  assert.ok(exercise.includes('if (isRestoringPosition && resumePaused)'));
   assert.match(exercise, /if \(askHint\) \{[\s\S]*?adapter\.pause\(\)[\s\S]*?waitingForNext = true;/);
   assert.doesNotMatch(exercise, /Hãy nghe hết câu này trước khi kiểm tra hoặc dùng Gợi ý/);
   assert.doesNotMatch(exercise, /list\.scrollIntoView/);
@@ -467,7 +468,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261222-server-queued-ai2/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261226-playback-resume1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-dialogue-no-focus1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=/);
 });
