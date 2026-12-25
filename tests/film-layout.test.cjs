@@ -74,6 +74,9 @@ test('movie navigation preserves the matching playback position in session stora
   assert.ok(js.includes('adapter.seek(resumeAt)'));
   assert.ok(js.includes('rebuildBlankStopOrder(replayStartTime)'));
   assert.ok(js.includes('load: () => {'));
+  assert.ok(js.includes("subscribe('startedPlaying'"));
+  assert.ok(js.includes("subscribe('paused'"));
+  assert.ok(js.includes('isPlaying: () => facebookPlaying'));
 });
 
 test('opening Phim ảnh first shows all videos and never automatically selects the first', () => {
