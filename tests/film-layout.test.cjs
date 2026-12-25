@@ -65,15 +65,15 @@ test('movie navigation preserves the matching playback position in session stora
     movieBuilder.indexOf('body.replaceChildren();'));
   assert.match(js, /const PLAYBACK_RESUME_KEY = 'ldd:film:playback-resume:v1'/);
   assert.match(js, /const PLAYBACK_RESUME_TTL_MS = 10 * 60 * 1000/);
-  assert.match(js, /sessionStorage.setItem(PLAYBACK_RESUME_KEY/);
-  assert.match(js, /String(saved.userId || '') !== String(userId)/);
-  assert.match(js, /playbackResumeMatches(saved, lesson)/);
-  assert.match(js, /const savedPlayback = readPlaybackResume(user.id)/);
-  assert.match(js, /catalog.find(item => playbackResumeMatches(savedPlayback, item))/);
-  assert.match(js, /startPlaybackResumeTracking(lesson, adapter, userId)/);
-  assert.match(js, /adapter.seek(resumeAt)/);
-  assert.match(js, /rebuildBlankStopOrder(replayStartTime)/);
-  assert.match(js, /load: () => {/);
+  assert.ok(js.includes('sessionStorage.setItem(PLAYBACK_RESUME_KEY'));
+  assert.ok(js.includes("String(saved.userId || '') !== String(userId)"));
+  assert.ok(js.includes('playbackResumeMatches(saved, lesson)'));
+  assert.ok(js.includes('const savedPlayback = readPlaybackResume(user.id)'));
+  assert.ok(js.includes('catalog.find(item => playbackResumeMatches(savedPlayback, item))'));
+  assert.ok(js.includes('startPlaybackResumeTracking(lesson, adapter, userId)'));
+  assert.ok(js.includes('adapter.seek(resumeAt)'));
+  assert.ok(js.includes('rebuildBlankStopOrder(replayStartTime)'));
+  assert.ok(js.includes('load: () => {'));
 });
 
 test('opening Phim ảnh first shows all videos and never automatically selects the first', () => {
