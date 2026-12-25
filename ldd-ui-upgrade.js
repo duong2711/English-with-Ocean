@@ -117,9 +117,26 @@
                 document.head.appendChild(stylesheet);
             }
 
-            if (activeTeacher && !teacherAssetsRequested && window.LDDLazy && typeof window.LDDLazy.load === 'function') {
+            if (activeTeacher && !teacherAssetsRequested) {
                 teacherAssetsRequested = true;
-                window.LDDLazy.load('teacher');
+                // These two tools are account-menu controls, not app features.
+                // Load them directly so a slow or unresolved full app bundle cannot
+                // keep device approval and student management out of the menu.
+                const teacherMenuLoads = [
+                    ensureScript(
+                        'ldd-lazy-ldd-device-approval-admin-js-script',
+                        'ldd-device-approval-admin.js?v=20261225-independent-menu-load1&ldd-h=62aeb6eea1'
+                    ),
+                    ensureScript(
+                        'ldd-lazy-ldd-teacher-accounts-js-script',
+                        'ldd-teacher-accounts.js?v=20261225-independent-menu-load1&ldd-h=dd9918c531'
+                    )
+                ];
+                Promise.all(teacherMenuLoads).then(function (results) {
+                    if (results.some(function (loaded) { return loaded === false; })) {
+                        console.error('[LDD UI] Could not load one or more teacher account menu tools.');
+                    }
+                });
             } else if (!activeTeacher) {
                 teacherAssetsRequested = false;
             }
