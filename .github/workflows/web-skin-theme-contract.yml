@@ -10,7 +10,7 @@ on:
       - "grade*-data.js"
       - "topics-data.js"
       - "tu-vung/**"
-      - "scripts/generate-seo-pages.mjs"
+      - "scripts/generate-seo-pages.cjs"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
       - "tests/sitemap-seo.test.cjs"
@@ -31,7 +31,7 @@ on:
       - "grade*-data.js"
       - "topics-data.js"
       - "tu-vung/**"
-      - "scripts/generate-seo-pages.mjs"
+      - "scripts/generate-seo-pages.cjs"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
       - "tests/sitemap-seo.test.cjs"
@@ -66,6 +66,6 @@ jobs:
       - name: Verify sitemap and robots directives
         run: node --test tests/sitemap-seo.test.cjs tests/seo-pages.test.cjs
       - name: Verify generated SEO pages match source data
-        run: node scripts/generate-seo-pages.mjs --check
+        run: node scripts/generate-seo-pages.cjs --check
       - name: Verify Grade 7 exam structure
         run: node --test tests/grade7-book-tests.test.cjs
