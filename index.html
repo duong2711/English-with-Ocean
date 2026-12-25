@@ -3,7 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LDD English</title>
+    <title>LDD English | Nền tảng tự học tiếng Anh</title>
+    <meta name="description" content="Tự học tiếng Anh cùng LDD English: từ vựng, ngữ pháp, luyện nghe – nói – đọc – viết, bài kiểm tra và lộ trình dành cho học sinh, người mất gốc và người đi làm.">
+    <link rel="canonical" href="https://lddenglish.page/">
+    <meta property="og:site_name" content="LDD English">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="LDD English | Nền tảng tự học tiếng Anh">
+    <meta property="og:description" content="Từ vựng, ngữ pháp, luyện nghe – nói – đọc – viết, bài kiểm tra và lộ trình tự học tiếng Anh.">
+    <meta property="og:url" content="https://lddenglish.page/">
+    <meta property="og:locale" content="vi_VN">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="LDD English | Nền tảng tự học tiếng Anh">
+    <meta name="twitter:description" content="Từ vựng, ngữ pháp, luyện nghe – nói – đọc – viết, bài kiểm tra và lộ trình tự học tiếng Anh.">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "LDD English",
+      "url": "https://lddenglish.page/",
+      "inLanguage": "vi",
+      "description": "Nền tảng tự học tiếng Anh với từ vựng, ngữ pháp, các kỹ năng và bài kiểm tra."
+    }
+    </script>
     <style id="ldd-auth-boot-critical">
 
 body.ldd-booting {
@@ -552,7 +573,7 @@ body.ldd-booting > #ldd-auth-boot {
     <script src="ldd-supabase-shared.js?v=20261215-shared1&ldd-h=1da3c92e91"></script>
     <link rel="stylesheet" href="stylephonetics.css?v=20261225-reading-passage-frame-justify1&roadmap-pager-auto-height=20261222-v1&vocab-exit-label=20261222-v1&ldd-h=ead583c793">
     <link rel="stylesheet" href="ldd-login-skins.css?v=20261224-login-skins1&ldd-h=4a46bdd18d">
-    <link rel="stylesheet" href="ldd-ui-upgrade.css?v=20261224-header-footer-sync1&ldd-h=3d38786ff3">
+    <link rel="stylesheet" href="ldd-ui-upgrade.css?v=20261225-seo-accessibility1&ldd-h=3d38786ff3">
     
     
     
@@ -565,6 +586,8 @@ body.ldd-booting > #ldd-auth-boot {
 
 </head>
     <body>
+    <a class="ldd-skip-link ldd-skip-link-login" href="#auth-container">Bỏ qua điều hướng, đến biểu mẫu đăng nhập</a>
+    <a class="ldd-skip-link ldd-skip-link-app" href="#inside">Bỏ qua điều hướng, đến nội dung học tập</a>
 
     <div id="ldd-auth-boot" class="ldd-boot-sequence" aria-hidden="true" role="status">
         <div class="ldd-boot-orbit" aria-hidden="true"></div>
@@ -595,7 +618,7 @@ body.ldd-booting > #ldd-auth-boot {
             <img class="logo-badge" src="https://i.ibb.co/tpn1BxYv/Gemini-Generated-Image-2ugr442ugr442ugr.png" alt="LDD English" loading="eager" decoding="async" fetchpriority="high" onload="this.style.opacity='1'" onerror="this.style.display='none'">
         </a>
 
-        <nav class="header-tabs" id="header-tabs-nav">
+        <nav class="header-tabs" id="header-tabs-nav" aria-label="Điều hướng chính">
             <div class="header-tab-dropdown" id="dropdown-nen-tang">
                 <button type="button" class="header-tab-btn main-tab-dropdown-btn active">
                     Nền tảng <span class="dropdown-arrow">▾</span><span id="nen-tang-dropdown-badge" class="tab-badge-count tab-badge-dot" style="display:none;"></span>
@@ -639,7 +662,7 @@ body.ldd-booting > #ldd-auth-boot {
         </nav>
 
         <div id="account-area" class="account-area" style="display: none;">
-            <button type="button" id="account-trigger" class="account-trigger">
+            <button type="button" id="account-trigger" class="account-trigger" aria-controls="account-menu" aria-expanded="false">
                 <span class="account-avatar">
                     <img id="account-avatar-img" src="" alt="" style="display:none;">
                     <span id="account-avatar-fallback">?</span>
@@ -648,7 +671,7 @@ body.ldd-booting > #ldd-auth-boot {
                 <span class="dropdown-arrow account-caret">▾</span>
             </button>
 
-            <button type="button" id="account-burger" class="account-burger" aria-label="Menu tài khoản">
+            <button type="button" id="account-burger" class="account-burger" aria-label="Menu tài khoản" aria-controls="account-menu" aria-expanded="false">
                 <span></span><span></span><span></span>
             </button>
 
@@ -657,7 +680,7 @@ body.ldd-booting > #ldd-auth-boot {
     </header>
 
     <!-- Account menu is a body-level overlay, not a child of the fixed header. -->
-    <div id="account-menu" class="account-menu">
+    <div id="account-menu" class="account-menu" aria-hidden="true">
         <div class="account-menu-identity">
             <span class="account-avatar avatar-lg">
                 <img id="account-avatar-img-menu" src="" alt="" style="display:none;">
@@ -790,7 +813,7 @@ body.ldd-booting > #ldd-auth-boot {
 
 
     <h1></h1>
-    <div id="auth-container">
+    <div id="auth-container" tabindex="-1">
         <h2>Đăng nhập Hệ thống</h2>
         <div id="auth-status">Đang kiểm tra trạng thái...</div>
 
@@ -820,7 +843,7 @@ body.ldd-booting > #ldd-auth-boot {
         </div>
     </div>
 <div id="ldd-login-transition-scrim" aria-hidden="true"></div>
-<div id="inside">
+<div id="inside" role="main" aria-label="Nội dung chính" tabindex="-1">
     <!-- menu gốc giữ lại cho JS, CSS đã ẩn bằng display:none -->
     <div id="tab-phien-am" class="main-tab-content active">
         <!-- [MỚI] Bảng thông báo "ghi âm đang chờ chấm" — CHỈ hiện với tài khoản giảng viên,

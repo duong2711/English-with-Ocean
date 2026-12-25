@@ -51,6 +51,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install pinned jsdom for DOM-based regression tests
+        run: npm install --no-save --no-package-lock jsdom@26.1.0
       - name: Check homepage and local asset references
         run: node scripts/ldd-site-health-check.cjs --local
       - name: Run all Node regression contract tests

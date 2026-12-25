@@ -211,8 +211,9 @@
     text-decoration: underline !important;
 }
 
-/* Màn đăng nhập không có hàng tab, nên không chừa chỗ cho --tabbar-h. */
-body:has(> #auth-container:not([style*="display: none"])) {
+/* Màn đăng nhập không có hàng tab. Auth state is tracked on body;
+   use that explicit state class instead of re-scanning the DOM with :has(). */
+body:not(.ldd-authenticated) {
     padding-top: calc(var(--header-h) + var(--banner-h)) !important;
 }
 body > #auth-container:not([style*="display: none"]) {

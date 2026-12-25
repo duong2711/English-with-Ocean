@@ -47,6 +47,8 @@ test('listening roadmap waits for its lazy curriculum and renders without a page
   };
 
   w.LDDWritingAPI = { session: async () => null };
+  // Exercise the foundation track explicitly; production defaults new accounts to THCS.
+  w.localStorage.setItem('ldd_skill_roadmap_v1::device', JSON.stringify({ skills: { listening: { audience: 'foundation' } } }));
   w.LDDLazy = {
     isReady(name) {
       assert.equal(name, 'luyen-nghe');

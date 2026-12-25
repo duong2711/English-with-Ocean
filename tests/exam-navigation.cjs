@@ -88,23 +88,34 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
  // Restored answers are green immediately; question navigation doesn't reset them.
  await p.evaluate(test=>customFixture.open(test,{'s:q0-0':0,'s:q0-6':'Restored essay'}),test);await p.waitForTimeout(60);assert.equal(await p.locator('#ctest-question-navigation button.is-answered').count(),2);await p.evaluate(()=>customFixture.close());
  await p.addScriptTag({content:ielts('initIeltsListeningModule','ilt')});await p.addScriptTag({content:ielts('initIeltsReadingModule','irt')});
- const ieltsTest={title:'IELTS fixture',parts:Array.from({length:3},(_,part)=>({passage_html:'<p>'+('Reading passage. '.repeat(250))+'</p>',sections:[{id:'s'+part,blocks:[{id:'p',type:'paragraph',html:'A <u>blank</u> in a sentence.'},...Array.from({length:12},(_,i)=>({id:'mc'+i,type:'mcq',prompt_html:'Question '+(i+1),options:['Option A','Option B'],correct:0})),...(part===2?[{id:'match',type:'matching',bank:[{key:'A',text:'First choice'},{key:'B',text:'Second choice'},{key:'C',text:'Third choice'}],questions:[{id:'mq',prompt_html:'Match this statement',correct:'B'}]}]:[])]}]}))};
+  const makeIeltsTest=prefix=>({title:'IELTS fixture',parts:Array.from({length:3},(_,part)=>({passage_html:'<p>'+('Reading passage. '.repeat(250))+'</p>',sections:[{id:'s'+part,blocks:[{id:'p',type:'paragraph',html:'A <u>blank</u> in a sentence.'},...Array.from({length:part===2&&prefix==='ilt'?13:12},(_,i)=>({id:'mc'+i,type:'mcq',prompt_html:'Question '+(i+1),options:['Option A','Option B'],correct:0})),...(part===2?[{id:'match',type:'matching',bank:[{key:'A',text:'First choice'},{key:'B',text:'Second choice'},{key:'C',text:'Third choice'}],questions:[{id:'mq',prompt_html:'Match this statement',correct:'B'}]}]:[])]}]}))});
  for(const prefix of ['ilt','irt']){
-  await p.evaluate(({prefix,test})=>{document.getElementById(prefix+'-panel').style.display='block';window[prefix+'Fixture'].open(test);},{prefix,test:ieltsTest});await p.waitForTimeout(100);
-  const passageAlign=await p.locator(`#${prefix}-take-view .irt-render-passage-text`).first().evaluate(el=>getComputedStyle(el).textAlign);
-  if(prefix==='irt')assert.equal(passageAlign,'justify');else assert.notEqual(passageAlign,'justify');
+   const ieltsTest=makeIeltsTest(prefix);
+   await p.evaluate(({prefix,test})=>{document.getElementById(prefix+'-panel').style.display='block';window[prefix+'Fixture'].open(test);},{prefix,test:ieltsTest});await p.waitForTimeout(100);
+   if(prefix==='irt') await p.locator('#irt-take-view #irt-focus-toggle-btn').click({force:true});
+   if(prefix==='irt'){
+    const passageAlign=await p.locator('#irt-take-view .irt-render-passage-text').first().evaluate(el=>getComputedStyle(el).textAlign);
+    assert.equal(passageAlign,'justify');
+   }else{
+    assert.equal(await p.locator('#ilt-take-view .irt-render-passage-text').count(),0,'Listening must not render Reading-only passage markup');
+   }
   assert.equal(await p.locator(`#${prefix}-question-navigation button`).count(),40);
-  const matchingRow=p.locator(`#${prefix}-take-view .irt-view-matching-question`).last();
-  const matchTrigger=matchingRow.locator('.ldd-exam-match-trigger');
-  await matchTrigger.click();
-  assert(await matchTrigger.evaluate(x=>x.closest('.ldd-exam-match-picker').classList.contains('is-active')));
-  assert(!(await matchingRow.locator('.ldd-exam-match-menu').isVisible()));
-  await matchTrigger.dblclick();
-  assert(await matchingRow.locator('.ldd-exam-match-menu').isVisible());
-  assert.equal(await matchingRow.locator('.ldd-exam-match-option').count(),3);
-  await matchingRow.locator('.ldd-exam-match-option').nth(1).click();
-  assert.equal((await matchTrigger.textContent()).trim(),'B. Second choice');
-  assert.equal(await p.evaluate(prefix=>window[prefix+'Fixture'].getAnswers()['2:s2:match:0'],prefix),'B');
+   if(prefix==='irt'){
+    await p.locator('#irt-part-nav button').nth(2).click({force:true});await p.waitForTimeout(60);
+   const matchingRow=p.locator(`#${prefix}-take-view .irt-view-matching-question`).last();
+   const matchTrigger=matchingRow.locator('.ldd-exam-match-trigger');
+   await matchTrigger.click();
+   assert(await matchTrigger.evaluate(x=>x.closest('.ldd-exam-match-picker').classList.contains('is-active')));
+   assert(!(await matchingRow.locator('.ldd-exam-match-menu').isVisible()));
+   await matchTrigger.dblclick();
+   assert(await matchingRow.locator('.ldd-exam-match-menu').isVisible());
+   assert.equal(await matchingRow.locator('.ldd-exam-match-option').count(),3);
+   await matchingRow.locator('.ldd-exam-match-option').nth(1).click();
+   assert.equal((await matchTrigger.textContent()).trim(),'B. Second choice');
+   assert.equal(await p.evaluate(prefix=>window[prefix+'Fixture'].getAnswers()['2:s2:match:0'],prefix),'B');
+   }else{
+    assert.equal(await p.locator('#ilt-take-view .irt-view-matching-question').count(),0,'Listening must not render Reading matching controls');
+   }
   for(const width of [320,390,800,1024,1366]){
    await p.setViewportSize({width,height:800});await p.waitForTimeout(80);
    if(width<=800)await p.locator(`#${prefix}-take-view .ldd-exam-sheet-toggle`).click({force:true});
@@ -120,7 +131,8 @@ const test={title:'Kiểm tra responsive',sections:[{id:'s',title:'Phần I',que
 
  // Sequential vocabulary navigation: drafts survive a jump; revisiting submitted
  // items cannot double-count an attempt or bypass a pending pronunciation step.
- function fn(name,next){const start=source.indexOf('        function '+name+'(');const end=source.indexOf('        function '+next+'(',start);assert(start>0&&end>start);return source.slice(start,end);}
+ function declarationIndex(name,from=0){const candidates=['        function '+name+'(','        async function '+name+'('].map(token=>source.indexOf(token,from)).filter(index=>index>=0);return candidates.length?Math.min(...candidates):-1;}
+ function fn(name,next){const start=declarationIndex(name);const end=declarationIndex(next,start+1);assert(start>0&&end>start,`Missing function fixture source: ${name} -> ${next}`);return source.slice(start,end);}
  const weekly= `let currentWeeklyTest=null,currentWeeklyTestIndex=0,weeklyNavigationSheet=null;
  const vocabWeeklyBodyEl=document.getElementById('vocab-weekly-question-body'),vocabWeeklyProgressEl=document.getElementById('vocab-weekly-progress');
  let saved=0;const vocabWordProgressMap={};const canFillBlankForVocab=()=>false,escapeHtmlNews=x=>x,checkMeaningAnswer=()=>true,normalizeWord=x=>x;

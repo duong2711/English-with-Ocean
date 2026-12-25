@@ -186,6 +186,17 @@ async function main() {
               failures.push(viewport.name + ': navigation wins hit-testing where it overlaps the account menu.');
             }
 
+            // Keyboard users can close the account menu and return to the opener.
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => {
+              const menu = document.getElementById('account-menu');
+              return !!menu && !menu.classList.contains('open');
+            }, null, { timeout: 5000 });
+            const escapeFocusId = await page.evaluate(() => document.activeElement && document.activeElement.id);
+            if (escapeFocusId !== 'account-burger') {
+              failures.push(viewport.name + ': Escape did not restore focus to the account menu opener.');
+            }
+
             // Quick lookup now belongs to the signed-in app bundle. The public
             // smoke page is intentionally logged out, so reveal #inside as the
             // authenticated view would after successful login and let the real
@@ -194,6 +205,14 @@ async function main() {
               const inside = document.getElementById('inside');
               if (!inside) throw new Error('Signed-in app container #inside is missing.');
               inside.style.setProperty('display', 'block', 'important');
+              // This smoke flow simulates a signed-in session. The logout safety
+              // guard marks the whole header inert; exposing only its child buttons
+              // is insufficient because inert suppresses hit-testing for descendants.
+              const header = document.getElementById('site-header');
+              if (header) {
+                header.inert = false;
+                header.setAttribute('aria-hidden', 'false');
+              }
             });
             await page.evaluate(async () => {
               if (!window.LDDLazy || typeof window.LDDLazy.load !== 'function') {
@@ -214,7 +233,7 @@ async function main() {
             await page.waitForFunction(() => {
               const overlay = document.getElementById('ldd-quick-lookup-overlay');
               return overlay && !overlay.hidden;
-            }, { timeout: 8000 });
+            }, null, { timeout: 8000 });
 
             const quickLookupState = await page.evaluate(() => {
               const overlay = document.getElementById('ldd-quick-lookup-overlay');
@@ -249,8 +268,34 @@ async function main() {
             const closeLookup = page.locator('.ldd-quick-lookup-close');
             if (await closeLookup.count()) await closeLookup.click({ force: true });
           } catch (error) {
+            let diagnostics = null;
+            try {
+              diagnostics = await page.evaluate(() => {
+                const trigger = document.getElementById('ldd-quick-lookup-trigger');
+                const overlay = document.getElementById('ldd-quick-lookup-overlay');
+                if (!trigger) return { triggerPresent: false, overlayPresent: !!overlay };
+                const rect = trigger.getBoundingClientRect();
+                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                const triggerStyle = getComputedStyle(trigger);
+                return {
+                  triggerPresent: true,
+                  triggerConnected: trigger.isConnected,
+                  triggerDisplay: triggerStyle.display,
+                  triggerVisibility: triggerStyle.visibility,
+                  triggerPointerEvents: triggerStyle.pointerEvents,
+                  triggerRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+                  hitTarget: hit ? { tag: hit.tagName, id: hit.id, className: String(hit.className || '') } : null,
+                  hitIsTrigger: hit === trigger || !!(hit && trigger.contains(hit)),
+                  overlayPresent: !!overlay,
+                  overlayHidden: overlay ? overlay.hidden : null,
+                  bodyClasses: document.body.className
+                };
+              });
+            } catch (diagnosticError) {
+              diagnostics = { diagnosticError: diagnosticError.message || String(diagnosticError) };
+            }
             failures.push(viewport.name + ': mobile overlay interaction failed — ' +
-              (error.stack || error.message || String(error)));
+              (error.stack || error.message || String(error)) + ' | diagnostics=' + JSON.stringify(diagnostics));
           }
         }
 

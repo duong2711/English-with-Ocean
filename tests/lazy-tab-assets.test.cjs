@@ -204,9 +204,9 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
   assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
   assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash2'));
-  assert.ok(indexHtml.includes('scriptphonetics.js?v=20261224-login-card-flip1'));
+  assert.match(indexHtml, /scriptphonetics\.js\?v=[^"]+&ldd-h=[^"]+/);
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
-  assert.ok(indexHtml.includes('ldd-ui-upgrade.css?v=20261224-header-footer-sync1'));
+  assert.match(indexHtml, /ldd-ui-upgrade\.css\?v=[^"]+&ldd-h=[^"]+/);
   assert.ok(read('ldd-ui-upgrade.css').includes('ldd-ui-upgrade-core.css?v=17-header-footer-sync1'));
 });
 

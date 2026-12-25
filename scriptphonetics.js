@@ -2335,6 +2335,7 @@ document.addEventListener('DOMContentLoaded', () => {
             accountMenu.setAttribute('aria-hidden', 'true');
         }
         if (document.body) document.body.classList.remove('ldd-account-menu-open');
+        syncAccountMenuOpenState();
     }
 
     // Other teacher/admin modules also close the menu directly by removing
@@ -2345,6 +2346,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const open = accountMenu.classList.contains('open');
         document.body.classList.toggle('ldd-account-menu-open', open);
         accountMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        [accountTrigger, accountBurger].forEach(trigger => {
+            if (trigger) trigger.setAttribute('aria-expanded', String(open));
+        });
     }
     if (accountMenu && typeof MutationObserver === 'function') {
         const accountMenuStateObserver = new MutationObserver(syncAccountMenuOpenState);
@@ -2402,6 +2406,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    let accountMenuOpener = null;
+
     function toggleAccountMenu(e) {
         e.stopPropagation();
         if (!accountMenu) return;
@@ -2410,9 +2416,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isOpen) {
             closeAccountMenu();
         } else {
+            accountMenuOpener = e.currentTarget || null;
             accountMenu.classList.add('open');
             accountMenu.setAttribute('aria-hidden', 'false');
             if (document.body) document.body.classList.add('ldd-account-menu-open');
+            syncAccountMenuOpenState();
             positionAccountMenu();
         }
     }
@@ -2434,6 +2442,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const clickedTrigger = (accountTrigger && accountTrigger.contains(e.target)) || (accountBurger && accountBurger.contains(e.target));
         if (!clickedInsideMenu && !clickedTrigger) closeAccountMenu();
     });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !accountMenu || !accountMenu.classList.contains('open')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const opener = accountMenuOpener;
+        closeAccountMenu();
+        if (opener && opener.isConnected) {
+            try { opener.focus({ preventScroll: true }); }
+            catch (_) { opener.focus(); }
+        }
+    }, true);
     const repositionOpenAccountMenu = () => {
         if (accountMenu && accountMenu.classList.contains('open')) positionAccountMenu();
     };
