@@ -1,0 +1,314 @@
+[
+  {
+    "path": "kham-pha/index.html",
+    "title": "Khám phá các khu vực học tập | LDD English",
+    "description": "Khám phá các khu vực học tiếng Anh tại LDD English: từ vựng, ngữ pháp, phát âm, bốn kỹ năng, bài kiểm tra và giải trí.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      }
+    ],
+    "bodyHtml": "<h1>Khám phá các khu vực học tập</h1><p class=\"intro\">LDD English tổ chức các khu vực học tiếng Anh từ kiến thức nền tảng đến luyện bốn kỹ năng, kiểm tra và hoạt động giải trí. Trang này giúp bạn tìm hiểu mục đích của từng khu vực trước khi đăng nhập vào nền tảng.</p><h2>Các khu vực trên LDD English</h2><ul class=\"intro-grid\"><li><a class=\"intro-card\" href=\"https://lddenglish.page/tu-vung/\"><strong>Từ vựng</strong><span>Tra cứu từ vựng theo lớp, Unit và chủ đề.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/ngu-phap-phat-am/\"><strong>Ngữ pháp và phát âm</strong><span>Tìm hiểu kiến thức ngữ pháp và hệ thống âm tiếng Anh.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/luyen-ky-nang/\"><strong>Luyện bốn kỹ năng</strong><span>Khám phá các lộ trình Nghe, Nói, Đọc và Viết.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/bai-kiem-tra/\"><strong>Bài kiểm tra</strong><span>Tìm hiểu các dạng kiểm tra và đề đang được mở công khai.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/giai-tri/\"><strong>Giải trí</strong><span>Học tiếng Anh qua phim ảnh, truyện tranh và trò chơi.</span></a></li></ul><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "ngu-phap-phat-am/index.html",
+    "title": "Ngữ pháp và phát âm tiếng Anh | LDD English",
+    "description": "Giới thiệu hai khu vực học ngữ pháp và luyện phát âm tiếng Anh trên LDD English, từ chủ điểm kiến thức đến thực hành có hướng dẫn.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Ngữ pháp và Phát âm",
+        "url": "https://lddenglish.page/ngu-phap-phat-am/"
+      }
+    ],
+    "bodyHtml": "<h1>Ngữ pháp và phát âm tiếng Anh</h1><p class=\"intro\">Hai khu vực nền tảng giúp người học củng cố cách xây dựng câu và nhận biết, tạo ra các âm trong tiếng Anh. Mỗi khu vực có cách học riêng và được truy cập trong nền tảng LDD English.</p><h2>Chọn nội dung muốn tìm hiểu</h2><ul class=\"intro-grid\"><li><a class=\"intro-card\" href=\"https://lddenglish.page/ngu-phap/\"><strong>Ngữ pháp tiếng Anh</strong><span>Tìm kiếm chủ điểm, xem hướng dẫn và luyện tập theo từng nội dung.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/phat-am/\"><strong>Phát âm tiếng Anh</strong><span>Làm quen bảng IPA, ví dụ âm và hướng dẫn phát âm.</span></a></li></ul><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "ngu-phap/index.html",
+    "title": "Học ngữ pháp tiếng Anh | LDD English",
+    "description": "Tìm hiểu khu vực ngữ pháp LDD English với các chủ điểm có thể tìm kiếm, tài liệu hướng dẫn và phần luyện tập trong tài khoản.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Ngữ pháp và Phát âm",
+        "url": "https://lddenglish.page/ngu-phap-phat-am/"
+      },
+      {
+        "name": "Ngữ pháp",
+        "url": "https://lddenglish.page/ngu-phap/"
+      }
+    ],
+    "bodyHtml": "<h1>Học ngữ pháp tiếng Anh</h1><p class=\"intro\">Khu vực Ngữ pháp giúp người học tìm và ôn các chủ điểm tiếng Anh theo nội dung cần học. Giao diện trong nền tảng có ô tìm kiếm, danh sách chuyên đề và khu vực xem nội dung từng bài.</p><h2>Cách học trong khu vực Ngữ pháp</h2><ul class=\"feature-list\"><li>Tìm chủ điểm cần ôn bằng chức năng tìm kiếm ngữ pháp.</li><li>Chọn từng chuyên đề để xem phần hướng dẫn và nội dung tương ứng.</li><li>Tiếp tục luyện tập trong hệ thống sau khi đăng nhập.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/ngu-phap-phat-am/\">Quay lại Ngữ pháp và Phát âm</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "phat-am/index.html",
+    "title": "Luyện phát âm tiếng Anh và bảng IPA | LDD English",
+    "description": "Giới thiệu khu vực phát âm LDD English với bảng IPA tương tác, ví dụ âm, video hướng dẫn và hoạt động ghi âm luyện đọc.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Ngữ pháp và Phát âm",
+        "url": "https://lddenglish.page/ngu-phap-phat-am/"
+      },
+      {
+        "name": "Phát âm",
+        "url": "https://lddenglish.page/phat-am/"
+      }
+    ],
+    "bodyHtml": "<h1>Luyện phát âm tiếng Anh</h1><p class=\"intro\">Khu vực Phát âm giúp người học làm quen với các âm tiếng Anh và cách thể hiện chúng trong từ. Người học có thể chọn ký hiệu âm để xem ví dụ và hướng dẫn, sau đó thực hành bằng cách ghi âm.</p><h2>Các hoạt động chính</h2><ul class=\"feature-list\"><li>Tra cứu bảng IPA với các nhóm nguyên âm, nguyên âm đôi và phụ âm.</li><li>Chọn ký hiệu để xem từ ví dụ và hướng dẫn phát âm bằng video.</li><li>Ghi âm phần luyện đọc ngay trong nền tảng.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/ngu-phap-phat-am/\">Quay lại Ngữ pháp và Phát âm</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "luyen-ky-nang/index.html",
+    "title": "Luyện Nghe Nói Đọc Viết tiếng Anh | LDD English",
+    "description": "Khám phá các lộ trình luyện nghe, nói, đọc và viết tiếng Anh trên LDD English dành cho nhiều trình độ và mục tiêu học tập.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Luyện kỹ năng",
+        "url": "https://lddenglish.page/luyen-ky-nang/"
+      }
+    ],
+    "bodyHtml": "<h1>Luyện bốn kỹ năng tiếng Anh</h1><p class=\"intro\">LDD English có các khu vực riêng cho Nghe, Nói, Đọc và Viết. Mỗi kỹ năng được tổ chức theo hoạt động và cấp độ, giúp người học tập trung rèn một nhóm năng lực cụ thể.</p><h2>Chọn kỹ năng muốn luyện</h2><ul class=\"intro-grid\"><li><a class=\"intro-card\" href=\"https://lddenglish.page/luyen-nghe/\"><strong>Luyện Nghe</strong><span>Các lộ trình nghe dành cho người mới bắt đầu và học sinh THCS.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/luyen-noi/\"><strong>Luyện Nói</strong><span>Rèn phản xạ hỏi đáp, hội thoại, shadowing và trình bày.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/luyen-doc/\"><strong>Luyện Đọc</strong><span>Đọc câu, đoạn văn, tìm ý chính và phát triển kỹ năng suy luận.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/luyen-viet/\"><strong>Luyện Viết</strong><span>Từ viết câu, đoạn văn đến email, báo cáo và bài nghị luận.</span></a></li></ul><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "luyen-nghe/index.html",
+    "title": "Luyện nghe tiếng Anh theo lộ trình | LDD English",
+    "description": "Tìm hiểu khu vực luyện nghe LDD English với lộ trình nền tảng cho người mới và lộ trình dành cho học sinh THCS.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Luyện kỹ năng",
+        "url": "https://lddenglish.page/luyen-ky-nang/"
+      },
+      {
+        "name": "Luyện Nghe",
+        "url": "https://lddenglish.page/luyen-nghe/"
+      }
+    ],
+    "bodyHtml": "<h1>Luyện nghe tiếng Anh</h1><p class=\"intro\">Khu vực Luyện Nghe được chia thành hai hướng học riêng: lộ trình nền tảng cho người mới bắt đầu hoặc người mất gốc, và lộ trình dành cho học sinh THCS. Hai hướng được tổ chức tách biệt để phù hợp với nền tảng người học.</p><h2>Định hướng luyện nghe</h2><ul class=\"feature-list\"><li>Bắt đầu từ lộ trình nền tảng dành cho người mới học.</li><li>Chọn lộ trình THCS khi cần luyện nghe theo cấp học.</li><li>Mở nội dung nghe và hoạt động thực hành trong nền tảng sau khi đăng nhập.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/luyen-ky-nang/\">Quay lại Luyện kỹ năng</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "luyen-noi/index.html",
+    "title": "Luyện nói tiếng Anh và phản xạ giao tiếp | LDD English",
+    "description": "Giới thiệu khu vực luyện nói tiếng Anh tại LDD English: hỏi đáp, hội thoại, shadowing, kể chuyện và trình bày quan điểm.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Luyện kỹ năng",
+        "url": "https://lddenglish.page/luyen-ky-nang/"
+      },
+      {
+        "name": "Luyện Nói",
+        "url": "https://lddenglish.page/luyen-noi/"
+      }
+    ],
+    "bodyHtml": "<h1>Luyện nói tiếng Anh</h1><p class=\"intro\">Khu vực Luyện Nói hướng người học từ việc tạo câu trả lời ngắn đến giao tiếp và trình bày dài hơn. Các hoạt động được chia theo từng giai đoạn để người học luyện phản xạ từng bước.</p><h2>Các hướng luyện tập</h2><ul class=\"feature-list\"><li>Phản xạ hỏi – đáp và trả lời câu hỏi quen thuộc.</li><li>Mở lời và duy trì hội thoại trong các tình huống thường ngày.</li><li>Shadowing để luyện nhịp điệu, nối âm, trọng âm và ngữ điệu.</li><li>Kể chuyện, trình bày và nêu quan điểm.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/luyen-ky-nang/\">Quay lại Luyện kỹ năng</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "luyen-doc/index.html",
+    "title": "Luyện đọc hiểu tiếng Anh | LDD English",
+    "description": "Khám phá lộ trình đọc hiểu tiếng Anh LDD English từ câu ngắn, đoạn văn đến tìm ý chính, suy luận và văn bản thực tế.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Luyện kỹ năng",
+        "url": "https://lddenglish.page/luyen-ky-nang/"
+      },
+      {
+        "name": "Luyện Đọc",
+        "url": "https://lddenglish.page/luyen-doc/"
+      }
+    ],
+    "bodyHtml": "<h1>Luyện đọc hiểu tiếng Anh</h1><p class=\"intro\">Khu vực Luyện Đọc phát triển kỹ năng đọc theo từng nấc: nhận biết từ và cấu trúc trong câu, đọc đoạn văn, nắm ý chính, suy luận và xử lý văn bản học thuật hoặc thực tế.</p><h2>Các năng lực được rèn luyện</h2><ul class=\"feature-list\"><li>Nhận biết từ loại, cấu trúc và ý nghĩa trong câu.</li><li>Tìm thông tin trực tiếp trong đoạn văn ngắn.</li><li>Xác định ý chính và đoán nghĩa từ trong ngữ cảnh.</li><li>Phân tích hàm ý, thái độ, mục đích và quan hệ giữa các ý.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/luyen-ky-nang/\">Quay lại Luyện kỹ năng</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "luyen-viet/index.html",
+    "title": "Luyện viết tiếng Anh từ câu đến bài luận | LDD English",
+    "description": "Giới thiệu khu vực luyện viết LDD English với các hoạt động viết câu, đoạn văn, email, báo cáo dữ liệu và bài nghị luận.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Luyện kỹ năng",
+        "url": "https://lddenglish.page/luyen-ky-nang/"
+      },
+      {
+        "name": "Luyện Viết",
+        "url": "https://lddenglish.page/luyen-viet/"
+      }
+    ],
+    "bodyHtml": "<h1>Luyện viết tiếng Anh</h1><p class=\"intro\">Khu vực Luyện Viết giúp người học phát triển từ câu hoàn chỉnh đến đoạn văn và các dạng bài viết theo tình huống. Lộ trình cũng giới thiệu cách trình bày báo cáo dữ liệu và xây dựng bài nghị luận.</p><h2>Các dạng bài viết</h2><ul class=\"feature-list\"><li>Xây dựng câu đúng từ ý và từ khóa cho trước.</li><li>Liên kết câu thành đoạn có câu chủ đề và ý hỗ trợ.</li><li>Viết email, lời nhắn và phản hồi theo văn phong phù hợp.</li><li>Mô tả dữ liệu, báo cáo xu hướng và viết bài nghị luận.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/luyen-ky-nang/\">Quay lại Luyện kỹ năng</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "bai-kiem-tra/index.html",
+    "title": "Bài kiểm tra tiếng Anh công khai | LDD English",
+    "description": "Tìm hiểu khu vực kiểm tra LDD English và xem đề mẫu đang được mở công khai; bài được giao và kết quả cá nhân vẫn nằm trong tài khoản.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Bài kiểm tra",
+        "url": "https://lddenglish.page/bai-kiem-tra/"
+      }
+    ],
+    "bodyHtml": "<h1>Bài kiểm tra tiếng Anh</h1><p class=\"intro\">Khu vực Kiểm tra tập hợp các dạng bài để người học ôn tập và tự đánh giá kiến thức. Trang giới thiệu này chỉ cung cấp thông tin về khu vực; không công khai danh sách bài được giao, lịch kiểm tra hoặc kết quả của từng học viên.</p><h2>Đề kiểm tra đang được mở công khai</h2><p>Tham khảo <a href=\"https://lddenglish.page/kiem-tra-unit-3-lop-9.html\">đề kiểm tra Unit 3 lớp 9</a> được xuất bản riêng trên website.</p><h2>Phần kiểm tra trong tài khoản</h2><ul class=\"feature-list\"><li>Các bài kiểm tra theo nội dung và cấp học.</li><li>Bài được giáo viên giao cho từng học viên hoặc nhóm học viên.</li><li>Thông tin lần làm bài và kết quả cá nhân được giữ trong hệ thống đăng nhập.</li></ul><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "giai-tri/index.html",
+    "title": "Giải trí học tiếng Anh: phim, truyện và trò chơi | LDD English",
+    "description": "Khám phá khu vực giải trí học tiếng Anh trên LDD English qua thư viện phim ảnh, truyện tranh học đường và trò chơi tương tác.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Giải trí",
+        "url": "https://lddenglish.page/giai-tri/"
+      }
+    ],
+    "bodyHtml": "<h1>Giải trí và học tiếng Anh</h1><p class=\"intro\">Khu vực Giải trí kết hợp trải nghiệm xem, đọc và chơi để người học tiếp xúc với tiếng Anh qua nhiều hình thức. Trang này giới thiệu các nhóm hoạt động, không phát hành công khai thư viện media hay dữ liệu trò chơi.</p><h2>Khám phá từng nhóm hoạt động</h2><ul class=\"intro-grid\"><li><a class=\"intro-card\" href=\"https://lddenglish.page/giai-tri/phim-anh/\"><strong>Phim ảnh</strong><span>Thư viện video được tổ chức theo danh mục để người học lựa chọn.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/giai-tri/truyen-tranh/\"><strong>Truyện tranh</strong><span>Truyện học đường và các chương gắn với nội dung học tập.</span></a></li><li><a class=\"intro-card\" href=\"https://lddenglish.page/giai-tri/tro-choi/\"><strong>Trò chơi</strong><span>Các trò chơi tương tác giúp ôn và vận dụng từ vựng.</span></a></li></ul><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "giai-tri/phim-anh/index.html",
+    "title": "Phim tiếng Anh và thư viện video | LDD English",
+    "description": "Giới thiệu khu vực phim ảnh LDD English, nơi người học khám phá danh mục video và lựa chọn nội dung xem trong nền tảng.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Giải trí",
+        "url": "https://lddenglish.page/giai-tri/"
+      },
+      {
+        "name": "Phim ảnh",
+        "url": "https://lddenglish.page/giai-tri/phim-anh/"
+      }
+    ],
+    "bodyHtml": "<h1>Phim ảnh tiếng Anh</h1><p class=\"intro\">Khu vực Phim ảnh tổ chức video thành danh mục để người học xem thông tin nhận diện và chọn nội dung muốn xem. Media chỉ được mở khi người học lựa chọn trong thư viện của nền tảng.</p><h2>Cách sử dụng</h2><ul class=\"feature-list\"><li>Khám phá danh mục phim qua tên và hình đại diện.</li><li>Chọn một nội dung trong nền tảng để mở trình phát tương ứng.</li><li>Tiếp tục học và xem nội dung sau khi đăng nhập.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/giai-tri/\">Quay lại Giải trí</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "giai-tri/truyen-tranh/index.html",
+    "title": "Truyện tranh tiếng Anh học đường | LDD English",
+    "description": "Tìm hiểu khu vực truyện tranh LDD English với các câu chuyện học đường và chương truyện gắn với Unit trong chương trình.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Giải trí",
+        "url": "https://lddenglish.page/giai-tri/"
+      },
+      {
+        "name": "Truyện tranh",
+        "url": "https://lddenglish.page/giai-tri/truyen-tranh/"
+      }
+    ],
+    "bodyHtml": "<h1>Truyện tranh tiếng Anh</h1><p class=\"intro\">Khu vực Truyện tranh mang đến các câu chuyện học đường và chương truyện gắn với bài học. Người học theo dõi phần minh họa và lời thoại trong giao diện học tập để tiếp xúc với tiếng Anh qua ngữ cảnh.</p><h2>Trải nghiệm đọc truyện</h2><ul class=\"feature-list\"><li>Khám phá truyện theo bộ và theo chương.</li><li>Theo dõi hình minh họa cùng phần lời thoại của câu chuyện.</li><li>Mở nội dung truyện trong nền tảng sau khi đăng nhập; trang này không sao chép khung truyện hoặc lời thoại.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/giai-tri/\">Quay lại Giải trí</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  },
+  {
+    "path": "giai-tri/tro-choi/index.html",
+    "title": "Trò chơi học tiếng Anh và từ vựng | LDD English",
+    "description": "Khám phá các trò chơi tương tác của LDD English như Lô tô, Bắn từ vựng và Đua xe từ vựng để ôn tập tiếng Anh.",
+    "breadcrumbs": [
+      {
+        "name": "Trang chủ",
+        "url": "https://lddenglish.page/"
+      },
+      {
+        "name": "Khám phá",
+        "url": "https://lddenglish.page/kham-pha/"
+      },
+      {
+        "name": "Giải trí",
+        "url": "https://lddenglish.page/giai-tri/"
+      },
+      {
+        "name": "Trò chơi",
+        "url": "https://lddenglish.page/giai-tri/tro-choi/"
+      }
+    ],
+    "bodyHtml": "<h1>Trò chơi học tiếng Anh</h1><p class=\"intro\">Khu vực Trò chơi đưa hoạt động ôn tập vào hình thức tương tác. Người học có thể tham gia các trò chơi gắn với từ vựng thay vì chỉ xem lại danh sách từ.</p><h2>Các trò chơi trong khu vực</h2><ul class=\"feature-list\"><li>Lô tô: hoạt động nhận diện và ôn luyện từ vựng theo lượt.</li><li>Bắn từ vựng: trò chơi tương tác để nhận biết từ.</li><li>Đua xe từ vựng: vận dụng kiến thức từ vựng trong một hoạt động thi đua.</li></ul><p class=\"muted\"><a href=\"https://lddenglish.page/giai-tri/\">Quay lại Giải trí</a> · <a href=\"https://lddenglish.page/kham-pha/\">Xem tất cả khu vực</a></p><p class=\"access-note\"><strong>Phạm vi công khai:</strong> Đây là trang giới thiệu tính năng. Bài học, nội dung luyện tập, nội dung phim/truyện/trò chơi và tiến độ cá nhân vẫn nằm trong nền tảng; trang này không sao chép các nội dung đó ra công khai.</p>"
+  }
+]
