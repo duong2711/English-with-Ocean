@@ -142,8 +142,8 @@ function renderPage(options) {
     '    .cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:22px;padding:10px 17px;border-radius:10px;background:#2457a7;color:#fff;font-weight:700}.site-foot{padding:10px 0 36px;text-align:center;color:var(--muted);font-size:13px}\n' +
     (options.publicIntro ?
       '    .intro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;list-style:none}.intro-card{display:block;height:100%;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}.intro-card strong{display:block}.intro-card span{display:block;margin-top:5px;color:var(--muted);font-size:14px}.feature-list{padding-left:1.25rem}.feature-list li+li{margin-top:8px}.access-note{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--muted)}\n' +
-      '    @media(max-width:680px){.word-list,.unit-list,.topic-list,.intro-grid{grid-template-columns:1fr}.content{border-radius:14px}.head-inner{min-height:56px}}\\n' :
-      '    @media(max-width:680px){.word-list,.unit-list,.topic-list{grid-template-columns:1fr}.content{border-radius:14px}.head-inner{min-height:56px}}\\n') +
+      '    @media(max-width:680px){.word-list,.unit-list,.topic-list,.intro-grid{grid-template-columns:1fr}.content{border-radius:14px}.head-inner{min-height:56px}}\n' :
+      '    @media(max-width:680px){.word-list,.unit-list,.topic-list{grid-template-columns:1fr}.content{border-radius:14px}.head-inner{min-height:56px}}\n') +
     '  </style>\n</head>\n<body>\n' +
     '  <header class="site-head"><div class="shell head-inner"><a class="brand" href="' + BASE_URL + '/">LDD English</a><a class="home-link" href="' + BASE_URL + '/">Vào nền tảng học tập ↗</a></div></header>\n' +
     '  <div class="shell"><nav class="breadcrumbs" aria-label="Đường dẫn">' + breadcrumbHtml + '</nav></div>\n' +
