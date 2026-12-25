@@ -65,7 +65,7 @@ test('robots.txt advertises the sitemap without blocking public crawling', () =>
 
 test('public introduction pages are indexable descriptions, not copies of private app content', () => {
   const introPages = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'public-intro-pages.json'), 'utf8'));
-  assert.equal(introPages.length, 14);
+  assert.equal(introPages.length, 16);
   for (const page of introPages) {
     const html = fs.readFileSync(path.join(root, page.path), 'utf8');
     const canonical = baseUrl + '/' + page.path.replace(/index\.html$/, '');
@@ -84,4 +84,54 @@ test('the logged-out homepage links to the public discovery directory', () => {
   assert.match(homepage, /href="\/kham-pha\/">Khám phá các khu vực học tập công khai/);
   const testsIntro = fs.readFileSync(path.join(root, 'bai-kiem-tra', 'index.html'), 'utf8');
   assert.ok(testsIntro.includes('/kiem-tra-unit-3-lop-9.html'));
+});
+
+
+test('teacher identity and LDD English brand pages connect the person, aliases and platform', () => {
+  function schemas(html) {
+    return Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g), match => {
+      const value = JSON.parse(match[1]);
+      return Array.isArray(value) ? value : [value];
+    }).flat();
+  }
+
+  const profilePath = path.join(root, 'le-dai-duong', 'index.html');
+  const profileHtml = fs.readFileSync(profilePath, 'utf8');
+  const profileUrl = baseUrl + '/le-dai-duong/';
+  assert.ok(profileHtml.includes('<link rel="canonical" href="' + profileUrl + '">'));
+  assert.match(profileHtml, /Thầy Lê Đại Dương/);
+  assert.match(profileHtml, /Jerry Lê/);
+  assert.match(profileHtml, /Jerry Lee/);
+  assert.match(profileHtml, /người mất gốc/);
+  assert.match(profileHtml, /người đi làm/);
+  assert.match(profileHtml, /THCS/);
+  assert.match(profileHtml, /THPT/);
+  assert.match(profileHtml, /IELTS/);
+  assert.match(profileHtml, /0988007529/);
+  assert.match(profileHtml, /kiểm tra trình độ đầu vào miễn phí/);
+
+  const profileSchema = schemas(profileHtml).find(item => item['@type'] === 'ProfilePage');
+  assert.ok(profileSchema, 'Teacher page should expose ProfilePage structured data');
+  assert.equal(profileSchema.mainEntity['@type'], 'Person');
+  assert.equal(profileSchema.mainEntity.name, 'Lê Đại Dương');
+  assert.deepEqual(profileSchema.mainEntity.alternateName, ['Jerry Lê', 'Jerry Lee']);
+  assert.ok(profileSchema.mainEntity.sameAs.includes('https://www.facebook.com/le.jerry.271105'));
+  assert.ok(profileSchema.mainEntity.sameAs.includes('https://www.tiktok.com/@ldd.english'));
+  assert.ok(profileSchema.mainEntity.sameAs.includes('https://www.youtube.com/@ldd_english'));
+  assert.equal(profileSchema.mainEntity.worksFor['@id'], baseUrl + '/#organization');
+
+  const brandPath = path.join(root, 'ldd-english', 'index.html');
+  const brandHtml = fs.readFileSync(brandPath, 'utf8');
+  const brandUrl = baseUrl + '/ldd-english/';
+  assert.ok(brandHtml.includes('<link rel="canonical" href="' + brandUrl + '">'));
+  assert.match(brandHtml, /LDD English/);
+  assert.match(brandHtml, /lddenglish/);
+  assert.match(brandHtml, /thầy Lê Đại Dương/);
+  assert.match(brandHtml, /0988007529/);
+  const brandSchema = schemas(brandHtml).find(item => item['@type'] === 'EducationalOrganization');
+  assert.ok(brandSchema, 'LDD English page should expose organization structured data');
+  assert.equal(brandSchema.name, 'LDD English');
+  assert.deepEqual(brandSchema.alternateName, ['LDD', 'lddenglish', 'ldd english']);
+  assert.equal(brandSchema.founder['@id'], baseUrl + '/#person');
+  assert.equal(brandSchema.telephone, '+84988007529');
 });
