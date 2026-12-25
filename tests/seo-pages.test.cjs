@@ -61,3 +61,27 @@ test('robots.txt advertises the sitemap without blocking public crawling', () =>
   assert.match(robots, /^User-agent: \*\s*Allow: \/\s*$/m);
   assert.match(robots, /Sitemap: https:\/\/lddenglish\.page\/sitemap\.xml/);
 });
+
+
+test('public introduction pages are indexable descriptions, not copies of private app content', () => {
+  const introPages = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'public-intro-pages.json'), 'utf8'));
+  assert.equal(introPages.length, 14);
+  for (const page of introPages) {
+    const html = fs.readFileSync(path.join(root, page.path), 'utf8');
+    const canonical = baseUrl + '/' + page.path.replace(/index\.html$/, '');
+    assert.ok(html.includes('<link rel="canonical" href="' + canonical + '">'), 'Missing canonical: ' + page.path);
+    assert.match(html, /<meta name="robots" content="index,follow">/, 'Page should be indexable: ' + page.path);
+    assert.match(html, /<h1>/, 'Missing H1: ' + page.path);
+    assert.match(html, /Đăng nhập để học và luyện tập/, 'Missing login CTA: ' + page.path);
+    assert.match(html, /Phạm vi công khai/, 'Missing disclosure about public scope: ' + page.path);
+    assert.doesNotMatch(html, /<script\s+src=/i, 'Introduction must not load app scripts: ' + page.path);
+    assert.doesNotMatch(html, /<form\b|<input\b|supabase\.co|sb_publishable_[A-Za-z0-9_-]+/i, 'Introduction must not expose login/backend payloads: ' + page.path);
+  }
+});
+
+test('the logged-out homepage links to the public discovery directory', () => {
+  const homepage = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(homepage, /href="\/kham-pha\/">Khám phá các khu vực học tập công khai/);
+  const testsIntro = fs.readFileSync(path.join(root, 'bai-kiem-tra', 'index.html'), 'utf8');
+  assert.ok(testsIntro.includes('/kiem-tra-unit-3-lop-9.html'));
+});
