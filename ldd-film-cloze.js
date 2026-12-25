@@ -857,10 +857,13 @@
     playbackResumeTimer = setInterval(persistPlaybackResume, 2500);
   }
 
-  window.addEventListener('pagehide', persistPlaybackResume);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) persistPlaybackResume();
-  });
+  if (typeof window.addEventListener === 'function')
+    window.addEventListener('pagehide', persistPlaybackResume);
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) persistPlaybackResume();
+    });
+  }
 
   function stopPlayer() {
     if (timer) { clearInterval(timer); timer = null; }
