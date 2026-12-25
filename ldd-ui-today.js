@@ -768,6 +768,15 @@
         if (homeDiscoveryPromise) return homeDiscoveryPromise;
         homeDiscoveryPromise = (async function () {
             let videos = [];
+            // Films, comics and games are provided by the Entertainment bundle, which is
+            // lazy. The home cards need that data on the first visit, so request it here.
+            try {
+                if (window.LDDLazy && typeof window.LDDLazy.load === 'function') {
+                    await window.LDDLazy.load('giai-tri');
+                }
+            } catch (error) {
+                console.warn('[LDD home recommendations] Chưa nạp được gói giải trí', error);
+            }
             try {
                 // The home module may initialise just before the film module's
                 // deferred script. Wait briefly for its public recommendation API.
