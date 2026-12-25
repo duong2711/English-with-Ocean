@@ -225,7 +225,7 @@ async function main() {
             await page.waitForFunction(() => {
               const overlay = document.getElementById('ldd-quick-lookup-overlay');
               return overlay && !overlay.hidden;
-            }, { timeout: 8000 });
+            }, null, { timeout: 8000 });
 
             const quickLookupState = await page.evaluate(() => {
               const overlay = document.getElementById('ldd-quick-lookup-overlay');
@@ -260,8 +260,34 @@ async function main() {
             const closeLookup = page.locator('.ldd-quick-lookup-close');
             if (await closeLookup.count()) await closeLookup.click({ force: true });
           } catch (error) {
+            let diagnostics = null;
+            try {
+              diagnostics = await page.evaluate(() => {
+                const trigger = document.getElementById('ldd-quick-lookup-trigger');
+                const overlay = document.getElementById('ldd-quick-lookup-overlay');
+                if (!trigger) return { triggerPresent: false, overlayPresent: !!overlay };
+                const rect = trigger.getBoundingClientRect();
+                const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                const triggerStyle = getComputedStyle(trigger);
+                return {
+                  triggerPresent: true,
+                  triggerConnected: trigger.isConnected,
+                  triggerDisplay: triggerStyle.display,
+                  triggerVisibility: triggerStyle.visibility,
+                  triggerPointerEvents: triggerStyle.pointerEvents,
+                  triggerRect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+                  hitTarget: hit ? { tag: hit.tagName, id: hit.id, className: String(hit.className || '') } : null,
+                  hitIsTrigger: hit === trigger || !!(hit && trigger.contains(hit)),
+                  overlayPresent: !!overlay,
+                  overlayHidden: overlay ? overlay.hidden : null,
+                  bodyClasses: document.body.className
+                };
+              });
+            } catch (diagnosticError) {
+              diagnostics = { diagnosticError: diagnosticError.message || String(diagnosticError) };
+            }
             failures.push(viewport.name + ': mobile overlay interaction failed — ' +
-              (error.stack || error.message || String(error)));
+              (error.stack || error.message || String(error)) + ' | diagnostics=' + JSON.stringify(diagnostics));
           }
         }
 
