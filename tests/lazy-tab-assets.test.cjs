@@ -221,12 +221,16 @@ test('login keeps the intro logo but does not add a second logo above the sign-i
   assert.equal(indexHtml.includes('accounts.google.com/gsi/client'), false);
 });
 
-test('teacher modules and compact-mode styles wait for the signed-in teacher session', () => {
-  assert.match(loader, /window\.LDDLazy\.load\('teacher'\)/);
-  assert.match(loader, /const activeTeacher = isTeacher && appVisible/);
-  assert.match(groups, /ldd-device-approval-admin\.js/);
-  assert.match(groups, /ldd-teacher-accounts\.js/);
-  assert.match(groups, /ldd-whisper-admin\.js/);
+test('teacher account-menu modules load after teacher authentication without waiting for the full app bundle', () => {
+  const start = loader.indexOf('function installTeacherCompactMode');
+  const end = loader.indexOf('// Heavy feature bundles load only when their tab is opened', start);
+  assert.ok(start >= 0 && end > start);
+  const bootstrap = loader.slice(start, end);
+  assert.match(bootstrap, /const activeTeacher = hasTeacherSession\(\)/);
+  assert.match(bootstrap, /ensureScript\([\s\S]*?ldd-lazy-ldd-device-approval-admin-js-script[\s\S]*?ldd-device-approval-admin\.js/);
+  assert.match(bootstrap, /ensureScript\([\s\S]*?ldd-lazy-ldd-teacher-accounts-js-script[\s\S]*?ldd-teacher-accounts\.js/);
+  assert.doesNotMatch(bootstrap, /LDDLazy\.load\(['"]teacher['"]\)/);
+  assert.match(loader, /ldd-teacher-compact-mode/);
 });
 
 test('deep links still await the entertainment bundle before opening movie content', () => {
