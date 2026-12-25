@@ -7,9 +7,14 @@ on:
       - "**/*.css"
       - "index.html"
       - "ldd-ui-upgrade.js"
+      - "grade*-data.js"
+      - "topics-data.js"
+      - "tu-vung/**"
+      - "scripts/generate-seo-pages.mjs"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
       - "tests/sitemap-seo.test.cjs"
+      - "tests/seo-pages.test.cjs"
       - "sitemap.xml"
       - "robots.txt"
       - "kiem-tra-unit-3-lop-9.html"
@@ -23,9 +28,14 @@ on:
       - "**/*.css"
       - "index.html"
       - "ldd-ui-upgrade.js"
+      - "grade*-data.js"
+      - "topics-data.js"
+      - "tu-vung/**"
+      - "scripts/generate-seo-pages.mjs"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
       - "tests/sitemap-seo.test.cjs"
+      - "tests/seo-pages.test.cjs"
       - "sitemap.xml"
       - "robots.txt"
       - "kiem-tra-unit-3-lop-9.html"
@@ -54,6 +64,8 @@ jobs:
       - name: Verify SEO metadata and keyboard navigation
         run: node --test tests/site-accessibility-seo.test.cjs
       - name: Verify sitemap and robots directives
-        run: node --test tests/sitemap-seo.test.cjs
+        run: node --test tests/sitemap-seo.test.cjs tests/seo-pages.test.cjs
+      - name: Verify generated SEO pages match source data
+        run: node scripts/generate-seo-pages.mjs --check
       - name: Verify Grade 7 exam structure
         run: node --test tests/grade7-book-tests.test.cjs
