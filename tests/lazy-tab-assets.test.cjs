@@ -21,7 +21,7 @@ test('login keeps only authentication, login UI and safety bootstrap', () => {
   assert.doesNotMatch(indexHtml, /(?:topics-data|grade6-data)\.js/);
   assert.doesNotMatch(indexHtml, /grade(?:[1-5]|[7-9]|1[0-2])-data\.js/);
   assert.doesNotMatch(indexHtml, /ldd-web-skins\.css/);
-  assert.doesNotMatch(indexHtml, /(?:src|href)=["'][^"']*(?:ldd-(?:shop|skill-roadmap|exam-navigation|exam-matching|thcs-writing|listening-curriculum|news-content|facebook-cloud|teacher-accounts|device-approval-admin|vocab-weekly-overlay|web-skins|selective-vfx|live-sky|owl-friend|lucian-menu)|ldd-home-blue-preview|ldd-test-skills|ldd-game-exit|ldd-game-lifecycle)/i);
+  assert.doesNotMatch(indexHtml, /(?:src|href)=["'][^"']*(?:ldd-(?:shop|skill-roadmap|exam-navigation|exam-matching|thcs-writing|listening-curriculum|news-content|facebook-cloud|vocab-weekly-overlay|web-skins|selective-vfx|live-sky|owl-friend|lucian-menu)|ldd-home-blue-preview|ldd-test-skills|ldd-game-exit|ldd-game-lifecycle)/i);
   assert.doesNotMatch(indexHtml, /https:\/\/esm\.sh\/beautiful-backgrounds/);
   const appGroup = groups.slice(groups.indexOf('"app": function'), groups.indexOf('"parent-shells": function'));
   assert.ok(appGroup.indexOf('topics-data.js') < appGroup.indexOf('ldd-fast-progress.js'));
@@ -236,4 +236,10 @@ test('teacher account-menu modules load after teacher authentication without wai
 test('deep links still await the entertainment bundle before opening movie content', () => {
   assert.match(read('ldd-ui-today.js'), /LDDLazy\.load\('giai-tri'\)/);
   assert.match(read('ldd-film-cloze.js'), /LDDLazy\?\.load \? window\.LDDLazy\.load\('giai-tri'\)/);
+});
+
+test('teacher account-menu tools are plain deferred tags that the lazy loader reuses by id', () => {
+  const indexHtml = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(indexHtml, /<script id="ldd-lazy-ldd-device-approval-admin-js-script" src="ldd-device-approval-admin\.js\?[^"]*" defer>/);
+  assert.match(indexHtml, /<script id="ldd-lazy-ldd-teacher-accounts-js-script" src="ldd-teacher-accounts\.js\?[^"]*" defer>/);
 });
