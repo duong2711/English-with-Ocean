@@ -819,7 +819,12 @@
         active.adapter.isBuffering?.() === true;
     } catch (_) { return; }
     if (!Number.isFinite(time)) return;
-    if (time < 1.5 || (Number.isFinite(duration) && duration > 0 && time >= duration - 0.5)) {
+    if (time < 1.5) {
+      if (active.adapter.isReady?.() === false) return;
+      clearPlaybackResume();
+      return;
+    }
+    if (Number.isFinite(duration) && duration > 0 && time >= duration - 0.5) {
       clearPlaybackResume();
       return;
     }
@@ -1033,6 +1038,7 @@
         start();
       });
       return {
+        isReady: () => !!player,
         load: () => {
           wantsPlay = false;
           if (player) { player.pauseVideo(); return Promise.resolve(); }
@@ -1188,6 +1194,7 @@
       }
 
       return {
+        isReady: () => ready,
         getTime: () => Number(video.currentTime),
         getDuration: () => Number(video.duration) || duration,
         isPlaying: () => !video.paused && !video.ended,
@@ -1276,6 +1283,7 @@
       video.src = parsed.url;
       container.append(video);
       return { getTime: () => video.currentTime, getDuration: () => video.duration,
+        isReady: () => video.readyState >= 1,
         isPlaying: () => !video.paused, load: () => Promise.resolve(), pause: () => { loading.hide(); video.pause(); },
         play: () => {
           loading.show('Đang tải video…', 'Đang bắt đầu phát');
@@ -3132,6 +3140,7 @@
         : requestedStart)
       : 0;
     const isRestoringPosition = resumeAt > 1.5;
+    const resumePaused = isRestoringPosition && resumeState?.wasPlaying === false;
     const activeResumeCue = isRestoringPosition
       ? items.findIndex(item => resumeAt >= Number(item.start) - 0.2 && resumeAt <= Number(item.end) + 0.2)
       : 0;
