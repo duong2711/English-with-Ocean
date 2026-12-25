@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "positive": [
+    {
+      "id": "responsive",
+      "prompt": "Fix lesson panel overflow on iPhone.",
+      "expect": [
+        "ldd-website-workflow",
+        "ui-ux-pro-max",
+        "design-taste-frontend"
+      ]
+    },
+    {
+      "id": "theme",
+      "prompt": "Improve contrast across Pink and Forest themes.",
+      "expect": [
+        "ldd-website-workflow",
+        "ui-ux-pro-max"
+      ]
+    },
+    {
+      "id": "art-direction",
+      "prompt": "Redesign public LDD page to feel distinctive, not generic.",
+      "expect": [
+        "ldd-website-workflow",
+        "design-taste-frontend",
+        "ui-ux-pro-max"
+      ]
+    },
+    {
+      "id": "teacher-ui",
+      "prompt": "Teacher controls overlap and there is excessive blank space; fix layout.",
+      "expect": [
+        "ldd-website-workflow",
+        "ui-ux-pro-max"
+      ]
+    },
+    {
+      "id": "film-ui",
+      "prompt": "Make film subtitles concise and keep playback position on return.",
+      "expect": [
+        "ldd-website-workflow",
+        "ui-ux-pro-max"
+      ]
+    },
+    {
+      "id": "skill-authoring",
+      "prompt": "Create an agent skill with progressive references and near-miss evals.",
+      "expect": [
+        "agent-skills-authoring"
+      ]
+    },
+    {
+      "id": "seo-audit",
+      "prompt": "Check if identity SEO pages were merged before changing SEO.",
+      "expect": [
+        "ldd-website-workflow"
+      ]
+    },
+    {
+      "id": "rls-review",
+      "prompt": "Review a Supabase RLS policy without reading Logs.",
+      "expect": [
+        "ldd-website-workflow"
+      ]
+    }
+  ],
+  "near_miss": [
+    {
+      "id": "translation",
+      "prompt": "Translate a Chinese sentence into Vietnamese.",
+      "must_not_activate": [
+        "ui-ux-pro-max",
+        "design-taste-frontend",
+        "ldd-website-workflow",
+        "agent-skills-authoring"
+      ]
+    },
+    {
+      "id": "grammar",
+      "prompt": "Explain present perfect versus past simple.",
+      "must_not_activate": [
+        "ui-ux-pro-max",
+        "design-taste-frontend",
+        "ldd-website-workflow",
+        "agent-skills-authoring"
+      ]
+    },
+    {
+      "id": "proofread",
+      "prompt": "Correct grammar only, do not change layout.",
+      "must_not_activate": [
+        "ui-ux-pro-max",
+        "design-taste-frontend",
+        "ldd-website-workflow"
+      ]
+    },
+    {
+      "id": "unrelated-budget",
+      "prompt": "Create a household spreadsheet unrelated to LDD.",
+      "must_not_activate": [
+        "ui-ux-pro-max",
+        "design-taste-frontend",
+        "ldd-website-workflow"
+      ]
+    }
+  ]
+}
