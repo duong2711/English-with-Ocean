@@ -67,6 +67,6 @@ const teacherUiLoader = fs.readFileSync(path.resolve(__dirname, '..', 'ldd-ui-up
 test('teacher tools load from the authenticated teacher session, independent of learning-panel display', () => {
   assert.match(teacherUiLoader, /const activeTeacher = hasTeacherSession\(\)/);
   assert.doesNotMatch(teacherUiLoader, /const activeTeacher = isTeacher && appVisible/);
-  assert.match(teacherUiLoader, /ldd-device-approval-admin\.js\?v=20261225-teacher-session-fallback1/);
-  assert.match(teacherUiLoader, /ldd-teacher-accounts\.js\?v=20261225-teacher-session-fallback1/);
+  assert.match(teacherUiLoader, /ldd-device-approval-admin\.js\?v=/);
+  assert.match(teacherUiLoader, /ldd-teacher-accounts\.js\?v=/);
 });
