@@ -647,7 +647,8 @@ test('learner transcript keeps every dialogue cue visible and pauses only on clo
   assert.match(exercise, /if \(!teacherPreview && nextBlankCue &&\s*t >= nextBlankCue\.end - 0\.055\)/);
   assert.match(exercise, /if \(spokenIndex >= 0\) currentPlaybackCueIndex = spokenIndex/);
   assert.match(exercise, /waitingForNext = true/);
-  assert.match(exercise, /if \(items\.length\) \{\s*showCue\(0\);\s*playbackIndex = 0;/);
+  assert.match(exercise, /if \(items\.length\) \{\s*showCue\(initialCueIndex\);[\s\S]*?playbackIndex = isRestoringPosition && resumePaused \? -1 : initialCueIndex;/);
+  assert.match(exercise, /const resumeAt = Number\.isFinite\(requestedStart\)[\s\S]*?const initialCueIndex = activeResumeCue/);
   assert.doesNotMatch(exercise, /!gradedIndices\.includes\(idx\)/);
   const standalone = js.slice(js.indexOf('async function openLesson('));
   assert.ok(standalone.includes('if (idx !== -1 && blanksIn(segments[idx]?.text).length > 0) questionAt(idx);'));
