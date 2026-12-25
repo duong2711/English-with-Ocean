@@ -238,7 +238,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
             ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
             ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261220-whisper-boundary-guard1');
-            ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261222-server-queued-ai2');
+            ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261226-playback-resume1');
             ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
             ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261220-dialogue-no-focus1');
             ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
