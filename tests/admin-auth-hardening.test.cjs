@@ -70,3 +70,18 @@ test('teacher tools load from the authenticated teacher session, independent of 
   assert.match(teacherUiLoader, /ldd-device-approval-admin\.js\?v=/);
   assert.match(teacherUiLoader, /ldd-teacher-accounts\.js\?v=/);
 });
+
+
+test('device approval and student management scripts load independently of the full app bundle', () => {
+  const loader = fs.readFileSync(path.resolve(__dirname, '..', 'ldd-ui-upgrade.js'), 'utf8');
+  const start = loader.indexOf('function installTeacherCompactMode');
+  const end = loader.indexOf('// Heavy feature bundles load only when their tab is opened', start);
+  assert.ok(start >= 0 && end > start, 'Teacher bootstrap section must exist');
+  const bootstrap = loader.slice(start, end);
+  assert.match(bootstrap, /ensureScript\([\s\S]*?ldd-lazy-ldd-device-approval-admin-js-script[\s\S]*?ldd-device-approval-admin\.js/);
+  assert.match(bootstrap, /ensureScript\([\s\S]*?ldd-lazy-ldd-teacher-accounts-js-script[\s\S]*?ldd-teacher-accounts\.js/);
+  assert.doesNotMatch(bootstrap, /LDDLazy\.load\(['"]teacher['"]\)/,
+    'Teacher menu tools must not wait for the full app lazy-load dependency');
+  assert.match(loader, /function ensureScript\(id, src\)/);
+  assert.match(html, /ldd-ui-upgrade\.js\?v=20261225-teacher-menu-independent-load1/);
+});
