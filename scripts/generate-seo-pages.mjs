@@ -307,7 +307,7 @@ function buildArtifacts() {
     '<p class="intro">Học từ vựng qua các chủ đề gần gũi như gia đình, trường học, nghề nghiệp, sức khỏe, du lịch và đời sống hằng ngày. Mỗi chủ đề có danh sách từ, phiên âm, nghĩa và ví dụ.</p>' +
     '<ul class="topic-list">' + topicCards + '</ul>';
   add('tu-vung/chu-de/index.html', renderPage({
-    title: '50 từ vựng tiếng Anh theo 20 chủ đề quen thuộc | LDD English',
+    title: 'Từ vựng tiếng Anh theo 20 chủ đề quen thuộc | LDD English',
     description: 'Học từ vựng tiếng Anh theo 20 chủ đề quen thuộc, mỗi chủ đề khoảng 50 từ kèm phiên âm IPA, nghĩa tiếng Việt và câu ví dụ.',
     canonical: canonicalFor('tu-vung/chu-de/index.html'),
     breadcrumbs: [
