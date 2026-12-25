@@ -84,5 +84,5 @@ test('device approval and student management scripts load independently of the f
     'Teacher menu tools must not wait for the full app lazy-load dependency');
   assert.match(loader, /function ensureScript\(id, src\)/);
   const indexHtml = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
-  assert.match(indexHtml, /ldd-ui-upgrade\\.js\\?v=20261225-teacher-menu-independent-load1/);
+  assert.ok(indexHtml.includes('ldd-ui-upgrade.js?v=20261225-teacher-menu-independent-load1'));
 });
