@@ -60,3 +60,13 @@ test('teacher-created student passwords are teacher-defined without forced 12-ch
   assert.doesNotMatch(verifyDeviceEdge, /\\p\{P\}/);
   assert.match(verifyDeviceEdge, /validateTeacherStudentPassword\(password\)/);
 });
+
+
+const teacherUiLoader = fs.readFileSync(path.resolve(__dirname, '..', 'ldd-ui-upgrade.js'), 'utf8');
+
+test('teacher tools load from the authenticated teacher session, independent of learning-panel display', () => {
+  assert.match(teacherUiLoader, /const activeTeacher = hasTeacherSession\(\)/);
+  assert.doesNotMatch(teacherUiLoader, /const activeTeacher = isTeacher && appVisible/);
+  assert.match(teacherUiLoader, /ldd-device-approval-admin\.js\?v=/);
+  assert.match(teacherUiLoader, /ldd-teacher-accounts\.js\?v=/);
+});

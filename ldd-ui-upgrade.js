@@ -43,21 +43,29 @@
         let teacherAssetsRequested = false;
 
         function hasTeacherSession() {
-            try {
-                const stored = JSON.parse(localStorage.getItem('sb-' + projectRef + '-auth-token') || 'null');
-                const session = stored && stored.access_token ? stored :
-                    stored && stored.currentSession && stored.currentSession.access_token ? stored.currentSession :
-                    stored && stored.session && stored.session.access_token ? stored.session : null;
-                if (!session || !session.access_token) return false;
+            const key = 'sb-' + projectRef + '-auth-token';
+            // Supabase normally uses localStorage. Also inspect sessionStorage so
+            // a valid teacher session is not missed when the auth client uses it.
+            for (const storageName of ['localStorage', 'sessionStorage']) {
+                try {
+                    const storage = window[storageName];
+                    const stored = JSON.parse(storage.getItem(key) || 'null');
+                    const session = stored && stored.access_token ? stored :
+                        stored && stored.currentSession && stored.currentSession.access_token ? stored.currentSession :
+                        stored && stored.session && stored.session.access_token ? stored.session :
+                        Array.isArray(stored) && stored[0] && stored[0].access_token ? stored[0] : null;
+                    if (!session || !session.access_token) continue;
 
-                const payloadPart = session.access_token.split('.')[1]
-                    .replace(/-/g, '+').replace(/_/g, '/');
-                const payload = JSON.parse(payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '='));
-                const email = String((session.user && session.user.email) || payload.email || '').toLowerCase();
-                return email === teacherEmail && payload.sub === teacherId;
-            } catch (_) {
-                return false;
+                    const payloadPart = session.access_token.split('.')[1]
+                        .replace(/-/g, '+').replace(/_/g, '/');
+                    const payload = JSON.parse(payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '='));
+                    const email = String((session.user && session.user.email) || payload.email || '').toLowerCase();
+                    if (email === teacherEmail && payload.sub === teacherId) return true;
+                } catch (_) {
+                    // Try the next storage area; never block the remaining page.
+                }
             }
+            return false;
         }
 
         function ensureDock() {
@@ -95,10 +103,10 @@
         }
 
         function sync() {
-            const isTeacher = hasTeacherSession();
-            const inside = document.getElementById('inside');
-            const appVisible = !!inside && inside.style.display === 'block';
-            const activeTeacher = isTeacher && appVisible;
+            const activeTeacher = hasTeacherSession();
+            // Teacher tools belong to the account menu, not to the learning panel.
+            // Load them as soon as the authenticated teacher session is known;
+            // do not couple their availability to #inside's inline display value.
             document.body.classList.toggle('ldd-teacher-compact-mode', activeTeacher);
 
             if (activeTeacher && !stylesheet) {
