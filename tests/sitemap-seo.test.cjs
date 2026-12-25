@@ -31,7 +31,7 @@ test('robots.txt advertises the public sitemap without blocking crawling', () =>
 
 test('sitemap includes all selected public introduction pages', () => {
   const introPages = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'public-intro-pages.json'), 'utf8'));
-  assert.equal(introPages.length, 14, 'Expected one discovery page and 13 section introductions');
+  assert.equal(introPages.length, 16, 'Expected the discovery pages, section introductions and teacher/brand identity pages');
   for (const page of introPages) {
     const url = 'https://lddenglish.page/' + page.path.replace(/index\.html$/, '');
     assert.ok(urls.includes(url), 'Missing public introduction URL: ' + url);
