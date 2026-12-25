@@ -535,6 +535,9 @@
         function buildMovies(panel, onVideo) {
             const items = Array.isArray(getCatalog().movies) ? getCatalog().movies.slice() : [];
             const body = panel.querySelector('.ldd-ent-film-body');
+            // Save the active provider clock before the film DOM is replaced.
+            // The resume checkpoint stays in this tab's sessionStorage only.
+            window.LDDFilmCloze?.close?.();
             body.replaceChildren();
             if (window.LDDFilmCloze?.mount) {
                 void window.LDDFilmCloze.mount(body, items);
