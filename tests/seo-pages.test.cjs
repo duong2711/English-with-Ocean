@@ -89,7 +89,7 @@ test('the logged-out homepage links to the public discovery directory', () => {
 
 test('teacher identity and LDD English brand pages connect the person, aliases and platform', () => {
   function schemas(html) {
-    return Array.from(html.matchAll(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/g), match => {
+    return Array.from(html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g), match => {
       const value = JSON.parse(match[1]);
       return Array.isArray(value) ? value : [value];
     }).flat();
