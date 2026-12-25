@@ -16,6 +16,10 @@
   let homeRecommendationCache = [];
   let homeRecommendationCacheAt = 0;
   let pendingHomeRecommendationId = '';
+  const PLAYBACK_RESUME_KEY = 'ldd:film:playback-resume:v1';
+  const PLAYBACK_RESUME_TTL_MS = 10 * 60 * 1000;
+  let playbackResumeContext = null;
+  let playbackResumeTimer = null;
   const filmTiming = window.LDDFilmTiming;
   const filmNormalize = window.LDDFilmNormalize;
   const $el = (tag, className, text) => {
@@ -763,8 +767,101 @@
     return result;
   }
 
+  function clearPlaybackResume() {
+    try { window.sessionStorage.removeItem(PLAYBACK_RESUME_KEY); } catch (_) {}
+  }
+
+  function readPlaybackResume(userId) {
+    if (!userId) return null;
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(PLAYBACK_RESUME_KEY) || 'null');
+      if (!saved || String(saved.userId || '') !== String(userId)) {
+        if (saved) clearPlaybackResume();
+        return null;
+      }
+      const age = Date.now() - Number(saved.savedAt);
+      if (!Number.isFinite(age) || age < 0 || age > PLAYBACK_RESUME_TTL_MS ||
+          !Number.isFinite(Number(saved.time)) || Number(saved.time) < 1.5 ||
+          typeof saved.videoUrl !== 'string' || !saved.videoUrl) {
+        clearPlaybackResume();
+        return null;
+      }
+      return saved;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playbackResumeMatches(saved, lesson) {
+    if (!saved || !lesson) return false;
+    const currentUrl = providerOf(lesson.video_url)?.url || '';
+    if (!currentUrl || currentUrl !== saved.videoUrl) return false;
+    if (saved.lessonId != null && lesson.id != null &&
+        String(saved.lessonId) !== String(lesson.id)) return false;
+    return true;
+  }
+
+  function readPlaybackResumeForLesson(userId, lesson) {
+    const saved = readPlaybackResume(userId);
+    return playbackResumeMatches(saved, lesson) ? saved : null;
+  }
+
+  function persistPlaybackResume() {
+    const active = playbackResumeContext;
+    if (!active || !active.adapter || !active.userId || !active.videoUrl) return;
+    let time = NaN;
+    let duration = NaN;
+    let wasPlaying = false;
+    try {
+      time = Number(active.adapter.getTime?.());
+      duration = Number(active.adapter.getDuration?.());
+      wasPlaying = active.adapter.isPlaying?.() === true ||
+        active.adapter.isBuffering?.() === true;
+    } catch (_) { return; }
+    if (!Number.isFinite(time)) return;
+    if (time < 1.5 || (Number.isFinite(duration) && duration > 0 && time >= duration - 0.5)) {
+      clearPlaybackResume();
+      return;
+    }
+    const record = {
+      userId: String(active.userId),
+      lessonId: active.lessonId == null ? null : String(active.lessonId),
+      videoUrl: active.videoUrl,
+      time: Math.round(time * 10) / 10,
+      wasPlaying,
+      savedAt: Date.now()
+    };
+    try { window.sessionStorage.setItem(PLAYBACK_RESUME_KEY, JSON.stringify(record)); }
+    catch (_) { /* Playback must continue when browser storage is unavailable. */ }
+  }
+
+  function startPlaybackResumeTracking(lesson, adapter, userId) {
+    if (playbackResumeTimer) {
+      clearInterval(playbackResumeTimer);
+      playbackResumeTimer = null;
+    }
+    const info = providerOf(lesson?.video_url);
+    if (!userId || !info?.url || typeof adapter?.getTime !== 'function') return;
+    playbackResumeContext = {
+      userId: String(userId),
+      lessonId: lesson?.id == null ? null : String(lesson.id),
+      videoUrl: info.url,
+      adapter
+    };
+    persistPlaybackResume();
+    playbackResumeTimer = setInterval(persistPlaybackResume, 2500);
+  }
+
+  window.addEventListener('pagehide', persistPlaybackResume);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) persistPlaybackResume();
+  });
+
   function stopPlayer() {
     if (timer) { clearInterval(timer); timer = null; }
+    if (playbackResumeTimer) { clearInterval(playbackResumeTimer); playbackResumeTimer = null; }
+    persistPlaybackResume();
+    playbackResumeContext = null;
     if (cleanup) { try { cleanup(); } catch (_) {} cleanup = null; }
   }
   function close() {
@@ -875,7 +972,7 @@
               width: '100%', height: '100%',
               // Keep YouTube's native timeline available for free learner seeking.
               playerVars: {
-                playsinline:1, autoplay:1, controls:1, fs:0, disablekb:0,
+                playsinline:1, autoplay:0, controls:1, fs:0, disablekb:0,
                 iv_load_policy:3, rel:0, cc_load_policy:0, origin:location.origin
               },
               events: {
@@ -929,12 +1026,19 @@
           container.replaceChildren(poster, loading.element);
           onError(error?.message || 'Không tải được YouTube Player.');
         }).finally(() => { startPromise = null; });
+        return startPromise;
       };
       poster.addEventListener('click', () => {
         wantsPlay = true;
         start();
       });
       return {
+        load: () => {
+          wantsPlay = false;
+          if (player) { player.pauseVideo(); return Promise.resolve(); }
+          start();
+          return startPromise || Promise.resolve();
+        },
         getTime: () => player ? player.getCurrentTime() : NaN,
         getDuration: () => player ? player.getDuration() : NaN,
         isPlaying: () => !!player && player.getPlayerState() === window.YT.PlayerState.PLAYING,
@@ -1118,7 +1222,15 @@
       video.playsInline = true;
       video.preload = 'metadata';
       let destroyed = false;
+      let pendingSeek = NaN;
       let blockedPlayButton = null;
+      const applyPendingSeek = () => {
+        if (!Number.isFinite(pendingSeek) || video.readyState < 1) return;
+        try { video.currentTime = Math.max(0, Math.min(Number(video.duration) || pendingSeek, pendingSeek)); }
+        catch (_) { return; }
+        pendingSeek = NaN;
+      };
+      video.addEventListener('loadedmetadata', applyPendingSeek);
       const clearBlockedPlayButton = () => {
         blockedPlayButton?.remove();
         blockedPlayButton = null;
@@ -1164,12 +1276,17 @@
       video.src = parsed.url;
       container.append(video);
       return { getTime: () => video.currentTime, getDuration: () => video.duration,
-        isPlaying: () => !video.paused, pause: () => { loading.hide(); video.pause(); },
+        isPlaying: () => !video.paused, load: () => Promise.resolve(), pause: () => { loading.hide(); video.pause(); },
         play: () => {
           loading.show('Đang tải video…', 'Đang bắt đầu phát');
           return Promise.resolve(video.play()).catch(handlePlayFailure);
         },
-        seek: t => { video.currentTime = t; },
+        seek: t => {
+          const target = Number(t);
+          if (!Number.isFinite(target)) return;
+          pendingSeek = Math.max(0, target);
+          applyPendingSeek();
+        },
         destroy: () => {
           destroyed = true;
           clearBlockedPlayButton();
@@ -1505,12 +1622,14 @@
           ? lesson.segments.length + ' câu luyện nghe'
           : 'Xem video';
       let openingVideo = 0;
-      const select = lesson => {
+      const select = (lesson, resumeOverride = null) => {
         if (!providerOf(lesson.video_url)) return;
+        const resumeState = resumeOverride || readPlaybackResumeForLesson(user.id, lesson);
         const openToken = ++openingVideo;
         activeLesson = lesson;
         generation++;
         stopPlayer();
+        if (!resumeState) clearPlaybackResume();
         library.hidden = true;
         watch.hidden = false;
         watch.classList.remove('ldd-film-focus-mode');
@@ -1584,7 +1703,7 @@
               };
             }
             if (openToken !== openingVideo) return;
-            void openStandalone(playerLesson, playerWrap, isTeacher);
+            void openStandalone(playerLesson, playerWrap, isTeacher, user.id, resumeState);
           } catch (error) {
             if (openToken !== openingVideo) return;
             playerWrap.replaceChildren($el('p', 'ldd-film-feedback',
@@ -1596,10 +1715,20 @@
 
       // Home cards may request a published lesson before the movie library
       // is mounted. Select it only after this live catalog has been validated.
-      if (pendingHomeRecommendationId) {
-        const requested = catalog.find(item => String(item.id) === pendingHomeRecommendationId);
-        pendingHomeRecommendationId = '';
-        if (requested) requestAnimationFrame(() => select(requested));
+      const requestedHomeId = pendingHomeRecommendationId;
+      pendingHomeRecommendationId = '';
+      const requestedHomeLesson = requestedHomeId
+        ? catalog.find(item => String(item.id) === requestedHomeId)
+        : null;
+      if (requestedHomeLesson) {
+        requestAnimationFrame(() => select(requestedHomeLesson));
+      } else {
+        const savedPlayback = readPlaybackResume(user.id);
+        const savedLesson = savedPlayback
+          ? catalog.find(item => playbackResumeMatches(savedPlayback, item))
+          : null;
+        if (savedLesson) requestAnimationFrame(() => select(savedLesson, savedPlayback));
+        else if (savedPlayback) clearPlaybackResume();
       }
 
       const drawCard = (item, target) => {
@@ -1693,7 +1822,7 @@
   }
 
 
-  async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
+  async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false, resumeState = null) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
     // Learners can review freely; cloze grading is independent of playback.
     const showVietnameseTranslation = lesson.show_translation !== false;
@@ -2995,14 +3124,35 @@
     // Start at the beginning and keep every dialogue row in sync with the film.
     // Only rows with blanks interrupt playback; completed answers keep their stop.
     updateRowStates();
+    const requestedStart = Number(resumeState?.time);
+    const durationAtResume = Number(adapter.getDuration?.());
+    const resumeAt = Number.isFinite(requestedStart) && requestedStart > 1.5
+      ? Math.max(0, Number.isFinite(durationAtResume) && durationAtResume > 0
+        ? Math.min(requestedStart, Math.max(0, durationAtResume - 0.75))
+        : requestedStart)
+      : 0;
+    const isRestoringPosition = resumeAt > 1.5;
+    const activeResumeCue = isRestoringPosition
+      ? items.findIndex(item => resumeAt >= Number(item.start) - 0.2 && resumeAt <= Number(item.end) + 0.2)
+      : 0;
+    const nextResumeCue = isRestoringPosition
+      ? items.findIndex(item => Number(item.end) >= resumeAt - 0.055)
+      : 0;
+    const initialCueIndex = activeResumeCue >= 0 ? activeResumeCue
+      : nextResumeCue >= 0 ? nextResumeCue : Math.max(0, items.length - 1);
+    updateRowStates();
     if (items.length) {
-      showCue(0);
-      playbackIndex = 0;
-      replayStartTime = 0;
+      showCue(initialCueIndex);
+      currentPlaybackCueIndex = activeResumeCue >= 0 ? activeResumeCue : -1;
+      playbackIndex = isRestoringPosition && resumePaused ? -1 : initialCueIndex;
+      replayStartTime = resumeAt;
       rebuildBlankStopOrder(replayStartTime);
       endNotified = false;
       seekPendingUntil = Date.now() + 2800;
-      state.textContent = 'Video sẽ tự dừng ở cuối từng hội thoại có từ trống. Câu không có từ trống sẽ phát liền mạch; nhấn Phát hoặc Space để tiếp tục sau mỗi điểm dừng.';
+      state.textContent = isRestoringPosition
+        ? 'Đã khôi phục video tại ' + padTime(resumeAt) + '. ' +
+          (resumePaused ? 'Video đang tạm dừng; nhấn Phát hoặc Space để tiếp tục.' : 'Video sẽ tiếp tục từ vị trí đã xem.')
+        : 'Video sẽ tự dừng ở cuối từng hội thoại có từ trống. Câu không có từ trống sẽ phát liền mạch; nhấn Phát hoặc Space để tiếp tục sau mỗi điểm dừng.';
     } else {
       state.textContent = 'Video này chưa có lời thoại để hiển thị.';
     }
@@ -3093,14 +3243,19 @@
 
     // Install pause gating before the first playback frame.
     if (items.length) {
-      try { adapter.seek(0); adapter.play(); }
-      catch (_) { state.textContent = 'Nhấn phát để bắt đầu video.'; }
+      try {
+        adapter.seek(resumeAt);
+        if (isRestoringPosition && resumePaused) {
+          void adapter.load?.();
+          adapter.pause();
+        } else adapter.play();
+      } catch (_) { state.textContent = 'Nhấn phát để bắt đầu video.'; }
     }
   }
 
   // Shared watch layout for all saved and legacy film entries. A saved script
   // renders the same independent listening panel on desktop and mobile.
-  async function openStandalone(lesson, wrap, teacherPreview = false) {
+  async function openStandalone(lesson, wrap, teacherPreview = false, userId = null, resumeState = null) {
     stopPlayer();
     const seq = ++generation;
     wrap.replaceChildren();
@@ -3151,6 +3306,9 @@
       state.classList.add('is-error');
       state.textContent = message;
     };
+    const resumeTime = Number(resumeState?.time);
+    const canResume = !!resumeState && Number.isFinite(resumeTime) && resumeTime > 1.5;
+    const resumePaused = canResume && resumeState.wasPlaying === false;
 
     // Never let a setup failure hide an otherwise valid published transcript.
     // This read-only fallback keeps dialogue visible while the graded controls
@@ -3338,15 +3496,26 @@
         usePlayer(adapter);
         playerReady = true;
         if (hasScript) {
-          await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview);
+          await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview, resumeState);
+          startPlaybackResumeTracking(lesson, adapter, userId);
         } else if (parsed.platform === 'bilibili-tv') {
           // Bilibili TV now uses a clean DASH video element inside LDD.
           // Only ask the YouTube caption reader for YouTube videos.
-          adapter.play();
+          if (canResume) {
+            adapter.seek(resumeTime);
+            if (resumePaused) { void adapter.load?.(); adapter.pause(); }
+            else adapter.play();
+          } else adapter.play();
+          startPlaybackResumeTracking(lesson, adapter, userId);
           emptyNote('Video Bilibili TV đang phát trực tiếp trong LDD. Khi giáo viên thêm script có mốc thời gian, hệ thống sẽ đồng bộ câu thoại và bài luyện nghe.');
         } else {
           // A video without a graded script also starts on selection.
-          adapter.play();
+          if (canResume) {
+            adapter.seek(resumeTime);
+            if (resumePaused) { void adapter.load?.(); adapter.pause(); }
+            else adapter.play();
+          } else adapter.play();
+          startPlaybackResumeTracking(lesson, adapter, userId);
           // Source captions may be useful for video-only YouTube entries, but
           // must never be treated as graded exercises without a verified script.
           if (!client) {
