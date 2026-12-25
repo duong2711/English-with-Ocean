@@ -1344,11 +1344,35 @@
       throw Error('Facebook không cung cấp điều khiển tạm dừng cho video này.');
     }
     loading.hide();
-    return { getTime: () => instance.getCurrentPosition(), getDuration: () => Number(instance.getDuration?.()) || NaN,
+    let facebookPlaying = false;
+    const eventSubscriptions = [];
+    const subscribe = (event, handler) => {
+      try {
+        const token = instance.subscribe?.(event, handler);
+        if (token) eventSubscriptions.push(token);
+      } catch (_) {}
+    };
+    subscribe('startedPlaying', () => { facebookPlaying = true; });
+    subscribe('startedBuffering', () => { facebookPlaying = true; });
+    subscribe('finishedBuffering', () => { facebookPlaying = true; });
+    subscribe('paused', () => { facebookPlaying = false; });
+    subscribe('finishedPlaying', () => { facebookPlaying = false; });
+    subscribe('error', () => { facebookPlaying = false; });
+    return {
+      isReady: () => Number(instance.getDuration?.()) > 0,
+      getTime: () => instance.getCurrentPosition(),
+      getDuration: () => Number(instance.getDuration?.()) || NaN,
+      isPlaying: () => facebookPlaying,
       pause: () => { loading.hide(); instance.pause(); },
       play: () => { loading.show('Đang tải video…', 'Đang tiếp tục phát'); return instance.play(); },
       seek: t => instance.seek(t),
-      destroy: () => { loading.destroy(); try { instance.pause(); } catch (_) {} widget.remove(); } };
+      destroy: () => {
+        eventSubscriptions.forEach(token => { try { token.release?.(); } catch (_) {} });
+        loading.destroy();
+        try { instance.pause(); } catch (_) {}
+        widget.remove();
+      }
+    };
     } catch (error) {
       loading.destroy();
       throw error;
