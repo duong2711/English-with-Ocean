@@ -9,6 +9,10 @@ on:
       - "ldd-ui-upgrade.js"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
+      - "tests/sitemap-seo.test.cjs"
+      - "sitemap.xml"
+      - "robots.txt"
+      - "kiem-tra-unit-3-lop-9.html"
       - "ldd-shop.js"
       - "ldd-shop.css"
       - "tests/grade7-book-tests.test.cjs"
@@ -21,6 +25,10 @@ on:
       - "ldd-ui-upgrade.js"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
+      - "tests/sitemap-seo.test.cjs"
+      - "sitemap.xml"
+      - "robots.txt"
+      - "kiem-tra-unit-3-lop-9.html"
       - "ldd-shop.js"
       - "ldd-shop.css"
       - "tests/grade7-book-tests.test.cjs"
@@ -45,5 +53,7 @@ jobs:
         run: node --test tests/web-skin-contract.test.cjs
       - name: Verify SEO metadata and keyboard navigation
         run: node --test tests/site-accessibility-seo.test.cjs
+      - name: Verify sitemap and robots directives
+        run: node --test tests/sitemap-seo.test.cjs
       - name: Verify Grade 7 exam structure
         run: node --test tests/grade7-book-tests.test.cjs
