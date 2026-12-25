@@ -292,8 +292,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         },
         "teacher": function () {
             ensureScript("ldd-lazy-ldd-whisper-admin-js-script", "ldd-whisper-admin.js?v=20261128-report-admin1&ldd-h=c000de9e29");
-            ensureScript("ldd-lazy-ldd-device-approval-admin-js-script", "ldd-device-approval-admin.js?v=20261225-teacher-session-fallback1&ldd-h=62aeb6eea1");
-            ensureScript("ldd-lazy-ldd-teacher-accounts-js-script", "ldd-teacher-accounts.js?v=20261225-teacher-session-fallback1&ldd-h=dd9918c531");
+            ensureScript("ldd-lazy-ldd-device-approval-admin-js-script", "ldd-device-approval-admin.js?v=20260924-revoke-delete1-dk1&ldd-h=62aeb6eea1");
+            ensureScript("ldd-lazy-ldd-teacher-accounts-js-script", "ldd-teacher-accounts.js?v=20261204-student-account-manage1-dk1&ldd-h=dd9918c531");
             ensureScript("ldd-lazy-ldd-facebook-cloud-js-script", "ldd-facebook-cloud.js?v=20261127-b2-cloud1&ldd-h=d2574d078d");
             ensureScript("ldd-lazy-ldd-facebook-smart-comment-js-script", "ldd-facebook-smart-comment.js?v=20261127-b2-cloud1-dk1&ldd-h=118580c06a");
             ensureScript("ldd-lazy-ldd-facebook-lead-finder-js-script", "ldd-facebook-lead-finder.js?v=20261127-b3-queue1-dk1&ldd-h=04bfa11398");
