@@ -205,6 +205,14 @@ async function main() {
               const inside = document.getElementById('inside');
               if (!inside) throw new Error('Signed-in app container #inside is missing.');
               inside.style.setProperty('display', 'block', 'important');
+              // This smoke flow simulates a signed-in session. The logout safety
+              // guard marks the whole header inert; exposing only its child buttons
+              // is insufficient because inert suppresses hit-testing for descendants.
+              const header = document.getElementById('site-header');
+              if (header) {
+                header.inert = false;
+                header.setAttribute('aria-hidden', 'false');
+              }
             });
             await page.evaluate(async () => {
               if (!window.LDDLazy || typeof window.LDDLazy.load !== 'function') {
