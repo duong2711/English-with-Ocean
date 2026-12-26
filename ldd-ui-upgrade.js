@@ -220,7 +220,7 @@
         "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2&ldd-h=32be2f5196');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
-            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?layout=20261227-1&v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=2ec0cb7793');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?layout=20261227-1&v=20261220-study-week-restore1&home-data=20261226-v2&home-restore=20261227-v1&ldd-h=2ec0cb7793');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
                         // Large vocabulary datasets are deferred until authentication succeeds.
             // Keep them ahead of the first app modules that read their globals.
@@ -477,7 +477,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1&ldd-h=226230ae9a');
         }
 
-        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?layout=20261227-1&v=1&ldd-h=ed199f8b30');
+        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?layout=20261227-1&home-restore=20261227-v1&v=1&ldd-h=ed199f8b30');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?layout=20261227-1&v=20261213-mascot-compact-bottom8-dk1&ldd-h=dd6cb25ff9');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');
