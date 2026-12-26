@@ -95,12 +95,26 @@ test('Home restores the pre-#173 dashboard and navigation structure while keepin
   assert.match(today, /activeTasks\.filter\(item => item !== priority\)/);
   assert.match(today, /createElement\('details'\)[\s\S]*?createElement\('summary'\)/);
 });
-test('Home companion restores the pre-#173 vector character and respects reduced-motion/effects-off settings', () => {
+test('Oci uses its own animated study guide without changing the equipped companion', () => {
   const oci = read('ldd-mascot-oci.js');
-  assert.match(oci, /window\.LDDCompanions/);
-  assert.match(oci, /window\.LDDOwlSvg\?\.\(\)/);
-  assert.match(oci, /ldd:friend-ready/);
-  assert.match(oci, /ldd:companion-changed/);
+  assert.doesNotMatch(oci, /LDDCompanions|LDDOwlSvg|ldd:friend-ready|ldd:companion-changed/);
+  assert.match(oci, /mascot\.appendChild\(el\('span','ldd-oci-anime'\)\)/);
+  assert.match(oci, /mascot\.setAttribute\('aria-hidden','true'\)/);
+  const css = read('ldd-mascot-oci.css');
+  assert.match(css, /assets\/oci-anime-sprite\.webp/);
+  const sprite = fs.readFileSync(path.join(__dirname, '..', 'assets/oci-anime-sprite.webp'));
+  assert.equal(sprite.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(sprite.toString('ascii', 8, 12), 'WEBP');
+  assert.equal(sprite.toString('ascii', 12, 16), 'VP8X');
+  assert.equal(sprite.readUIntLE(24, 3) + 1, 2880);
+  assert.equal(sprite.readUIntLE(27, 3) + 1, 240);
+  assert.ok(sprite.length < 160 * 1024, 'Keep Oci sprite below 160 KiB');
+  assert.match(css, /1200% 100% no-repeat/);
+  assert.match(css, /lddOciAnimeAct 6s steps\(11, end\) infinite/);
+  assert.match(css, /html\.ldd-effects-disabled[^{}]+\.ldd-oci-anime \{\s*animation: none !important/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{\s*#tab-trang-chu #ldd-oci-welcome \.ldd-oci-anime \{\s*animation: none/);
+  assert.match(css, /"art name mascot"\s*"art headline headline"/);
+  assert.doesNotMatch(css, /\.ldd-oci-theme-mascot \.ldd-companion-owl/);
   assert.match(oci, /document\.documentElement\.classList\.contains\('ldd-effects-disabled'\)/);
   assert.match(today, /if \(reducedMotion \|\| document.documentElement.classList.contains\('ldd-effects-disabled'\)\) return/);
 });

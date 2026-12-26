@@ -1,4 +1,4 @@
-/* Oci study recommendations – no mascot image or related image payload. */
+/* Oci study recommendations and an independent animated study guide. */
 (function () {
     'use strict';
     if (window.__LDDMascotOci) return;
@@ -208,7 +208,7 @@
         const compactMascotQuery=window.matchMedia('(max-width: 767px)');
         function syncMascotVisibility(){
             if(compactMascotQuery.matches){
-                // Let the mobile CSS grid flatten the copy wrapper and hide the mascot.
+                // Let the responsive CSS place the anime without overlapping the copy.
                 ['position','display','width','padding-right','overflow'].forEach(function(prop){
                     details.style.removeProperty(prop);
                 });
@@ -217,7 +217,6 @@
                  'shape-outside','pointer-events','user-select'].forEach(function(prop){
                     mascot.style.removeProperty(prop);
                 });
-                mascot.style.setProperty('display','none','important');
             }else{
                 details.style.setProperty('position','static','important');
                 details.style.setProperty('padding-right','0','important');
@@ -238,7 +237,7 @@
                 mascot.style.setProperty('object-fit','contain','important');
                 mascot.style.setProperty('object-position','right bottom','important');
                 mascot.style.setProperty('shape-outside','margin-box','important');
-                mascot.style.setProperty('pointer-events','auto','important');
+                mascot.style.setProperty('pointer-events','none','important');
                 mascot.style.setProperty('user-select','none','important');
             }
         }
@@ -248,16 +247,10 @@
         }else if(compactMascotQuery.addListener){
             compactMascotQuery.addListener(syncMascotVisibility);
         }
-        // Use the same equipped character as the progress ring, irrespective of script order.
-        function syncFriend() {
-            const api = window.LDDCompanions;
-            const svg = api?.svg(api.current()) || window.LDDOwlSvg?.();
-            if (svg) mascot.innerHTML = svg;
-            mascot.hidden = !svg;
-        }
-        document.addEventListener('ldd:friend-ready', syncFriend);
-        document.addEventListener('ldd:companion-changed', syncFriend);
-        syncFriend();
+        // Oci is an independent, decorative anime guide. The equipped shop
+        // companion continues to live in the progress ring, not in this card.
+        mascot.setAttribute('aria-hidden','true');
+        mascot.appendChild(el('span','ldd-oci-anime'));
         // Square-style wrapping: keep the mascot inside the text flow so copy wraps around its rectangular box.
         details.insertBefore(mascot,headline);
         welcome.append(body);
