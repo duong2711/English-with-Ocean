@@ -1948,3 +1948,30 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
  outline:2px solid var(--signature-accent) !important;
  outline-offset:-3px;
 }
+
+/* Media browsing: artwork remains the focal point; no changes to player. */
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-ent-root-card,.ldd-ent-media-card) {
+ background:var(--signature-card) !important;
+ border-color:color-mix(in srgb,var(--signature-line) 60%,transparent) !important;
+ box-shadow:0 4px 12px rgba(0,0,0,.14) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside .ldd-ent-series-header {
+ background:var(--signature-hero) !important;
+ border-color:var(--signature-line) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-ent-root-card,.ldd-ent-media-card) :is(h2,h3,h4) {
+ color:#f4f6fb !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-ent-root-card,.ldd-ent-media-card):focus-visible {
+ outline:2px solid var(--signature-accent) !important;
+ outline-offset:3px;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-ent-root-card,.ldd-ent-media-card) {
+ transition:border-color .18s ease,box-shadow .18s ease;
+ }
+ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-ent-root-card,.ldd-ent-media-card):hover {
+ border-color:var(--signature-accent) !important;
+ box-shadow:0 6px 18px rgba(0,0,0,.22) !important;
+ }
+}
