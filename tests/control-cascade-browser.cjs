@@ -13,7 +13,7 @@ const base = ['stylephonetics.css','ldd-ui-upgrade.css','ldd-web-skins.css','ldd
 const routeStyles = ['ldd-ui-vocab-grammar.css','ldd-ui-roadmap-news.css','ldd-skill-roadmap.css','ldd-exam-navigation.css'];
 const markup = `<body class="ldd-authenticated ldd-ui-v2" data-ldd-web-skin="cyber-night">
 <main id="inside" style="display:block">
-<div id="tab-trang-chu" class="main-tab-content active"><div class="ldd-home-dashboard"><section class="ldd-study-next ldd-study-next-with-companion"><div class="ldd-study-next-copy"><small>Việc hôm nay</small><h3>Từ vựng</h3><p>Hoàn thành bài tập</p><button data-ldd-control="primary">Bắt đầu luyện</button></div></section></div></div>
+<div id="tab-trang-chu" class="main-tab-content active"><div class="ldd-home-dashboard"><aside class="ldd-home-side ldd-today-shell"><div id="ldd-today-tasks" class="ldd-today-tasks"><div class="ldd-study-overview"><section class="ldd-study-next ldd-study-next-with-companion"><div class="ldd-study-next-copy"><small>Việc hôm nay</small><h3>Từ vựng</h3><p>Hoàn thành bài tập</p><button data-ldd-control="primary">Bắt đầu luyện →</button></div><div class="ldd-study-companion"></div></section></div></div></aside></div></div>
 <div id="tab-tu-vung" class="main-tab-content"><div id="vocab-folder-grid"><div class="folder-card">Từ vựng</div></div></div>
 <div id="tab-ngu-phap" class="main-tab-content"><div class="grammar-header"><h2>Ngữ pháp</h2><div class="grammar-search-bar"><span class="grammar-search-icon">⌕</span><input id="grammar-search-input" type="text" placeholder="Tìm kiếm ngữ pháp..." autocomplete="off"><button id="grammar-search-clear" class="grammar-search-clear visible">✕</button></div></div><div id="grammar-folder-grid"><div class="grammar-folder-card">Bài 1</div></div></div>
 </main><div id="ldd-quick-lookup-overlay" class="ldd-quick-lookup-overlay" hidden><section class="ldd-quick-lookup-dialog" role="dialog"><button class="ldd-quick-lookup-close">×</button><h2>Tra từ</h2><form><label for="ldd-quick-lookup-input">Từ hoặc cụm từ</label><div class="ldd-quick-lookup-input-row"><input id="ldd-quick-lookup-input" type="text" placeholder="Ví dụ: take care of"><button class="ldd-quick-lookup-submit" type="submit">Tìm kiếm</button></div></form></section></div>
@@ -42,7 +42,7 @@ async function snapshot(page,selector) {
     const probe=document.createElement('span');probe.style.cssText='display:none';el.parentElement.append(probe);
     const token=name=>{probe.style.color='var('+name+')';return getComputedStyle(probe).color;};
     const expected={ink:token('--ldd-color-control-text'),field:token('--ldd-color-control-bg'),edge:token('--ldd-readable-control-edge'),accent:token('--ldd-color-accent-bg'),on:token('--ldd-color-on-accent'),accentEdge:token('--ldd-color-accent-border')};probe.remove();
-    return {color:s.color,background:s.backgroundColor,bgImage:s.backgroundImage,border:s.borderTopColor,borderWidth:s.borderTopWidth,outline:s.outlineStyle,outlineWidth:s.outlineWidth,outlineColor:s.outlineColor,opacity:s.opacity,width:Math.round(r.width),height:Math.round(r.height),fits:r.width>0&&r.left>=p.left-1&&r.right<=p.right+1,expected};
+    return {color:s.color,background:s.backgroundColor,bgImage:s.backgroundImage,border:s.borderTopColor,borderWidth:s.borderTopWidth,outline:s.outlineStyle,outlineWidth:s.outlineWidth,outlineColor:s.outlineColor,opacity:s.opacity,width:Math.round(r.width),height:Math.round(r.height),bounds:[r.left,r.right,p.left,p.right],fits:r.width>0&&r.left>=p.left-1&&r.right<=p.right+1,expected};
   });
 }
 async function collect(page) {
@@ -94,7 +94,7 @@ async function collect(page) {
           assert.deepEqual(x,y,`${theme||'default'} ${width}: route-dependent CSS`);
           for(const [selector,states] of Object.entries(x)) {
             const {normal,focus,disabled}=states;
-            assert.ok(normal.fits,selector+' does not fit');
+            assert.ok(normal.fits,selector+' does not fit '+JSON.stringify({theme,width,bounds:normal.bounds}));
             assert.ok(focus.outline!=='none'&&parseFloat(focus.outlineWidth)>=2,selector+' keyboard focus missing');
             if(selector.includes('input')) {
               assert.equal(normal.color,normal.expected.ink,selector+' input ink');

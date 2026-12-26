@@ -72,7 +72,8 @@ module.exports = async function studyBrowser(browser, output) {
           <div class="ldd-home-live-card">Ôn lại</div><div class="ldd-home-live-card">Top 5</div>
         </div></div></main></div></body>`);
     for (const name of ['stylephonetics.css','ldd-ui-home-phonetics.css','ldd-ui-today.css','ldd-ui-timers.css','ldd-mascot-oci.css','ldd-skin-universal.css'])
-      await homePage.addStyleTag({path:file(name)});
+      // The offline context blocks the external Google Fonts import.
+      await homePage.addStyleTag({content:read(name).replace(/^@import url\(['"]https:\/\/fonts\.googleapis\.com\/[^'"]+['"]\);/gm,'')});
     const capture = async width => {
       await homePage.setViewportSize({width,height:850});
       return homePage.evaluate(()=>['#tab-trang-chu','.ldd-home-dashboard','.ldd-home-main','.ldd-home-side',
