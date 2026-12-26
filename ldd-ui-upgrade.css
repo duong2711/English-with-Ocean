@@ -156,8 +156,8 @@ body.ldd-authenticated .ldd-skip-link-login {
 }
 
 /* Keep focused content clear of the actual fixed navigation height. */
-html:has(body.ldd-authenticated) {
-    scroll-padding-top: calc(var(--total-top, 100px) + 12px);
+body.ldd-authenticated .main-tab-content :where(button, input, textarea, select, a, summary, [tabindex], :target) {
+    scroll-margin-block-start: calc(var(--total-top, 100px) + 12px);
 }
 @media (max-width: 768px) {
     #account-menu.account-menu > * { min-width: 0; max-width: 100%; }

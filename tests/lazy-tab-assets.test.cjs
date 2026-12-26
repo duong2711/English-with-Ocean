@@ -203,7 +203,11 @@ test('auth success starts the covering intro before revealing the home shell', (
   assert.match(loader, /const lazyAssetReady = Object\.create\(null\)/);
   assert.match(read('ldd-shop.js'), /isThemeReadyFor: function \(userId\)/);
   assert.match(loader, /lazyAssetReady\[name\] = dependencies\.every/);
-  assert.ok(indexHtml.includes('ldd-auth-boot.js?v=20261224-shared-logo-no-white-flash2'));
+  const bootHash = require('node:crypto').createHash('sha1').update(boot).digest('hex').slice(0, 10);
+  const bootUrl = indexHtml.match(/<script src="(ldd-auth-boot\.js\?[^"]+)"/)[1];
+  const params = new URLSearchParams(bootUrl.split('?')[1]);
+  assert.ok(params.get('v'));
+  assert.equal(params.get('ldd-h'), bootHash);
   assert.match(indexHtml, /scriptphonetics\.js\?v=[^"]+&ldd-h=[^"]+/);
   assert.ok(loader.includes('auth-theme-ready=20261224-v2'));
   assert.match(indexHtml, /ldd-ui-upgrade\.css\?v=[^"]+&ldd-h=[^"]+/);

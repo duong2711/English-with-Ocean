@@ -1,4 +1,5 @@
 const test = require('node:test');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -49,37 +50,20 @@ test('The home recommendation carousel keeps actions under copy on desktop and b
   assert.ok(mascot.includes("function ociAnimatedParts()"));
   assert.ok(mascot.includes("return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary]"));
   assert.ok(mascotCss.includes(".ldd-oci-preview-copy > .ldd-oci-controls"));
-  const desktopWrapCss = mascotCss.slice(mascotCss.lastIndexOf("/* Desktop mascot participates in text flow"));
-  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy \{[\s\S]*?display: flow-root !important;[\s\S]*?padding-right: 0 !important;/);
-  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-theme-mascot \{[\s\S]*?position: static !important;[\s\S]*?float: right !important;[\s\S]*?shape-outside: margin-box !important;/);
-  assert.match(desktopWrapCss, /margin: 12px 0 0 12px !important/);
-  assert.match(desktopWrapCss, /\.ldd-oci-preview-content \{\s*align-items: start !important;/);
-  assert.match(desktopWrapCss, /\.ldd-oci-preview-art \{[\s\S]*?align-self: start !important;[\s\S]*?height: 152px !important;[\s\S]*?min-height: 0 !important;/);
-  assert.doesNotMatch(mascotCss, /align-items: stretch !important/);
-  assert.doesNotMatch(mascotCss, /height: auto !important;\s*min-height: 152px !important/);
-  assert.doesNotMatch(mascotCss, /min-height: 198px !important/);
-  assert.match(mascot, /mascot\.style\.setProperty\('margin','12px 0 0 12px','important'\)/);
-  assert.doesNotMatch(desktopWrapCss, /position: absolute !important/);
-  assert.doesNotMatch(desktopWrapCss, /padding-right:\s*34%/);
-  assert.match(mascot, /mascot\.style\.setProperty\('position','static','important'\)/);
-  assert.match(mascot, /mascot\.style\.setProperty\('float','right','important'\)/);
-  assert.match(mascot, /mascot\.style\.setProperty\('shape-outside','margin-box','important'\)/);
-  assert.match(mascot, /details\.style\.setProperty\('display','flow-root','important'\)/);
-  assert.match(upgradeLoader, /ldd-mascot-oci\.js\?v=20261213-mascot-compact-bottom8/);
-  assert.match(desktopWrapCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{[\s\S]*?width: calc\(66\.667% - 12px\) !important;/);
-  const fadeCss = mascotCss.slice(mascotCss.indexOf("Keep action buttons in the right copy column"));
-  assert.ok(fadeCss.includes(".ldd-oci-tip.is-oci-leaving"));
-  assert.ok(!fadeCss.includes(".ldd-oci-controls.is-oci-leaving"));
-  assert.ok(!fadeCss.includes(".ldd-oci-controls.is-oci-entering"));
-  const mobileCss = mascotCss.slice(mascotCss.lastIndexOf("/* Mobile layout: image and text stay on the top row"));
-  assert.ok(mobileCss.includes("@media (max-width: 600px)"));
-  assert.ok(mobileCss.includes("display: contents !important"));
-  assert.match(mascot, /\['position','display','width','padding-right','overflow'\]\.forEach/);
-  assert.ok(mobileCss.includes('"art name"'));
-  assert.ok(mobileCss.includes('"art headline"'));
-  assert.ok(mobileCss.includes('"art summary"'));
-  assert.ok(mobileCss.includes('"controls controls"'));
-  assert.ok(mobileCss.includes("grid-area: controls !important"));
+  // Layout follows the card width, including the narrow column on tablets.
+  assert.match(mascotCss, /container: oci \/ inline-size/);
+  assert.match(mascotCss, /"art name mascot"\s+"art headline mascot"\s+"art summary mascot"\s+"art controls controls"/);
+  assert.match(mascotCss, /\.ldd-oci-preview-copy \{ display: contents !important/);
+  assert.match(mascotCss, /\.ldd-oci-preview-copy > \.ldd-oci-controls \{\s*grid-area: controls/);
+  assert.doesNotMatch(mascot, /(?:details|mascot)\.style\.setProperty\(/);
+  assert.doesNotMatch(mascotCss, /position:\s*absolute|float:\s*right|shape-outside:/);
+  assert.match(mascotCss, /:not\(\.ldd-oci-controls\)\) \{[^}]*transition: opacity/);
+  assert.doesNotMatch(mascotCss, /\.ldd-oci-controls\.is-oci-(leaving|entering)/);
+  const mobileCss = mascotCss.slice(mascotCss.indexOf('@container oci'));
+  assert.match(mobileCss, /"art name" "art headline" "summary summary" "controls controls"/);
+  assert.match(mobileCss, /\[data-oci-kind="news"\] \.ldd-oci-theme-mascot:not\(\[hidden\]\)[^{]*\{[^}]*grid-area: art/);
+  assertAssetRevision(upgradeLoader, 'ldd-mascot-oci.js');
+  assertAssetRevision(upgradeLoader, 'ldd-mascot-oci.css');
   assert.ok(mascot.includes("if (document.hidden || !nodes || !nodes.preview) return false"));
   assert.ok(mascot.includes("nodes.preview.matches && nodes.preview.matches(':hover')"));
   assert.ok(mascot.includes("nodes.preview.contains(document.activeElement)"));
@@ -181,11 +165,11 @@ test('Updated Home carousel assets are cache-busted through the loader chain', (
 
 
 
-test('Study week restores the 19 December streak UI and original flame asset', () => {
+test('Study week keeps the streak count, activity and original flame asset', () => {
   assert.ok(upgradeLoader.includes('ldd-ui-today.css?v=20261220-study-week-restore1'));
   assert.ok(html.includes('streak-fire=20261220-study-week-restore1'));
-  assert.ok(homeLoader.includes("ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-study-week-restore1')"));
-  assert.ok(homeLoader.includes("ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1')"));
+  assertAssetRevision(homeLoader, 'ldd-ui-today.css');
+  assertAssetRevision(homeLoader, 'ldd-streak-flame-loader.js');
   assert.ok(today.includes('<strong class="ldd-study-streak-number"></strong>'));
   assert.ok(today.includes("section.querySelector('.ldd-study-streak-number').textContent = String(days.streakCount || 0);"));
   assert.ok(today.includes("cell.className = day.active ? 'has-activity' : '';"));

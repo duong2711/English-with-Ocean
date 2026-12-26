@@ -1,4 +1,4 @@
-/* Oci study recommendations – no mascot image or related image payload. */
+/* Oci study recommendations. The local reporter loads only for verified news. */
 (function () {
     'use strict';
     if (window.__LDDMascotOci) return;
@@ -142,9 +142,10 @@
         return normalize(row.title) === normalize(teaser[0])
             ? { headline: teaser[1], fact: teaser[2] } : null;
     }
-    function bookCover(label) {
+    function bookCover() {
         const cover = el('div','ldd-oci-illustration');
-        const symbol = el('span','ldd-oci-cover-icon',label);
+        const symbol = el('span','ldd-oci-cover-icon');
+        symbol.innerHTML = window.LDDIcon?.('news') || '';
         symbol.setAttribute('aria-hidden','true');
         cover.appendChild(symbol);
         return cover;
@@ -162,12 +163,12 @@
     }
     function newsCover(row) {
         const url=String(row?.thumb || '');
-        if (!/^https:\/\//i.test(url)) return bookCover('📰');
+        if (!/^https:\/\//i.test(url)) return bookCover();
         const pic=el('img','ldd-oci-news-img');
         pic.src=url; pic.alt='Hình minh họa bài báo';
         pic.loading='lazy'; pic.decoding='async';
         pic.referrerPolicy='no-referrer';
-        pic.addEventListener('error',function () { pic.replaceWith(bookCover('📰')); },{once:true});
+        pic.addEventListener('error',function () { pic.replaceWith(bookCover()); },{once:true});
         return pic;
     }
     function mount() {
@@ -182,10 +183,11 @@
         const previewContent=el('div','ldd-oci-preview-content');
         const artHost=el('div','ldd-oci-preview-art');
         const details=el('div','ldd-oci-preview-copy');
-        const heading=el('strong','ldd-oci-name','Có thể bạn chưa biết');
+        const heading=el('strong','ldd-oci-name','Gợi ý học tập');
         const headline=el('strong','ldd-oci-headline');
         const summary=el('p','ldd-oci-tip');
-        details.setAttribute('aria-live','polite');
+        welcome.setAttribute('aria-label','Gợi ý học tập');
+        headline.setAttribute('aria-live','polite');
         const controls=el('div','ldd-oci-controls');
         const primary=el('button','ldd-oci-go','');
         primary.type='button'; primary.disabled=true;
@@ -203,70 +205,41 @@
         preview.append(wrap);
         body.append(preview);
         const mascot=el('span','ldd-oci-theme-mascot');
-        // Desktop uses a real float in normal document flow. The browser reserves
-        // the mascot's full margin box, so text can never paint underneath it.
-        const compactMascotQuery=window.matchMedia('(max-width: 767px)');
-        function syncMascotVisibility(){
-            if(compactMascotQuery.matches){
-                // Let the mobile CSS grid flatten the copy wrapper and hide the mascot.
-                ['position','display','width','padding-right','overflow'].forEach(function(prop){
-                    details.style.removeProperty(prop);
-                });
-                ['position','top','right','bottom','left','float','display','width',
-                 'max-width','height','max-height','margin','object-fit','object-position',
-                 'shape-outside','pointer-events','user-select'].forEach(function(prop){
-                    mascot.style.removeProperty(prop);
-                });
-                mascot.style.setProperty('display','none','important');
-            }else{
-                details.style.setProperty('position','static','important');
-                details.style.setProperty('padding-right','0','important');
-                details.style.setProperty('display','flow-root','important');
-                details.style.setProperty('width','100%','important');
-                details.style.setProperty('overflow','visible','important');
-
-                mascot.style.removeProperty('display');
-                mascot.style.setProperty('position','static','important');
-                mascot.style.setProperty('float','right','important');
-                mascot.style.setProperty('width','33%','important');
-                mascot.style.setProperty('max-width','145px','important');
-                mascot.style.setProperty('height','122px','important');
-                mascot.style.setProperty('max-height','122px','important');
-                // Push the float below the title area, then let following text wrap
-                // around its rectangular margin box without crossing the image.
-                mascot.style.setProperty('margin','12px 0 0 12px','important');
-                mascot.style.setProperty('object-fit','contain','important');
-                mascot.style.setProperty('object-position','right bottom','important');
-                mascot.style.setProperty('shape-outside','margin-box','important');
-                mascot.style.setProperty('pointer-events','auto','important');
-                mascot.style.setProperty('user-select','none','important');
-            }
-        }
-        syncMascotVisibility();
-        if(compactMascotQuery.addEventListener){
-            compactMascotQuery.addEventListener('change',syncMascotVisibility);
-        }else if(compactMascotQuery.addListener){
-            compactMascotQuery.addListener(syncMascotVisibility);
-        }
-        // Use the same equipped character as the progress ring, irrespective of script order.
+        mascot.setAttribute('aria-hidden','true');
+        const reporter=el('img','ldd-oci-reporter');
+        reporter.alt='';
+        reporter.width=343;
+        reporter.height=360;
+        reporter.decoding='async';
+        reporter.loading='lazy';
+        let unavailable=false;
         function syncFriend() {
-            const api = window.LDDCompanions;
-            const svg = api?.svg(api.current()) || window.LDDOwlSvg?.();
-            if (svg) mascot.innerHTML = svg;
-            mascot.hidden = !svg;
+            if (preview.dataset.ociKind === 'news' && !unavailable) {
+                if (!reporter.hasAttribute('src')) reporter.src='assets/oci-reporter.webp';
+                if (mascot.firstChild !== reporter) mascot.replaceChildren(reporter);
+                mascot.hidden=false;
+                return;
+            }
+            const api=window.LDDCompanions;
+            const svg=api?.svg(api.current()) || window.LDDOwlSvg?.();
+            mascot.innerHTML=svg || '';
+            mascot.hidden=!svg;
         }
-        document.addEventListener('ldd:friend-ready', syncFriend);
-        document.addEventListener('ldd:companion-changed', syncFriend);
-        syncFriend();
-        // Square-style wrapping: keep the mascot inside the text flow so copy wraps around its rectangular box.
+        reporter.addEventListener('error',function () {
+            unavailable=true;
+            syncFriend();
+        },{once:true});
+        document.addEventListener('ldd:friend-ready',syncFriend);
+        document.addEventListener('ldd:companion-changed',syncFriend);
         details.insertBefore(mascot,headline);
         welcome.append(body);
         intro.appendChild(welcome);
-        nodes={welcome,preview,previewContent,artHost,heading,headline,summary,primary,next,mascot};
+        nodes={welcome,preview,previewContent,artHost,heading,headline,summary,primary,next,mascot,syncFriend};
         return true;
     }
     function prefersReducedOciMotion() {
-        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        return document.documentElement.classList.contains('ldd-effects-disabled') ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
     function ociAnimatedParts() {
         if (!nodes) return [];
@@ -302,9 +275,13 @@
     }
     function paint(title,desc,art,action) {
         if (!nodes) return;
+        const kind=state.current?.type || 'ipa';
+        nodes.preview.dataset.ociKind=kind;
+        nodes.heading.textContent=kind==='news' ? 'Tin ngắn' : kind==='podcast' ? 'Podcast' : 'Luyện phát âm';
+        nodes.syncFriend();
         nodes.artHost.replaceChildren(art);
         nodes.headline.textContent=short(title,110);
-        nodes.summary.textContent=short(desc,Math.max(1,Math.floor(String(desc || '').replace(/\s+/g,' ').trim().length * 0.75)));
+        nodes.summary.textContent=desc || '';
         nodes.primary.disabled=false;
         nodes.primary.textContent=action;
         nodes.preview.dataset.ociReady='1';
@@ -368,6 +345,7 @@
     }
     function canAutoRotate() {
         if (document.hidden || !nodes || !nodes.preview) return false;
+        if (prefersReducedOciMotion()) return false;
         const home = document.getElementById('tab-trang-chu');
         if (!home || !home.getClientRects().length) return false;
         if (nodes.preview.matches && nodes.preview.matches(':hover')) return false;

@@ -1,6 +1,7 @@
 'use strict';
 
 const test = require('node:test');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -116,6 +117,6 @@ test('Vocab Race wraps its setup content in the same shell as Word Cloud', () =>
   assert.ok(setup.includes('#vocab-race-panel > .vocab-race-shell > *'));
   assert.ok(race.includes('<div class="vocab-race-shell">'));
   assert.ok(skins.includes('#vocab-race-panel > .vocab-race-shell'));
-  assert.ok(read('ldd-ui-upgrade.js').includes('ldd-web-skins.css?v=20261220-effects-study-card-keep1&loto-frame=20261220-v2&race-shell=20261220-v1'));
+  assertAssetRevision(read('ldd-ui-upgrade.js'), 'ldd-web-skins.css');
   assert.match(cloud, /id="ldd-cloud-back" class="ldd-cloud-secondary">← Quay lại/);
 });

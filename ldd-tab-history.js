@@ -92,9 +92,9 @@
         nav.className = 'ldd-tab-history-nav';
         nav.setAttribute('aria-label', 'Điều hướng học tập');
         nav.innerHTML =
-            '<button type="button" id="ldd-tab-back" class="ldd-tab-history-btn" aria-label="Quay lại" title="Quay lại"><span aria-hidden="true">←</span></button>' +
-            '<button type="button" id="ldd-tab-home" class="ldd-tab-history-btn ldd-tab-home-btn" aria-label="Trang chủ" title="Trang chủ"><span aria-hidden="true">⌂</span></button>' +
-            '<button type="button" id="ldd-tab-forward" class="ldd-tab-history-btn" aria-label="Đi tới" title="Đi tới"><span aria-hidden="true">→</span></button>' +
+            '<button type="button" id="ldd-tab-back" class="ldd-tab-history-btn" aria-label="Quay lại" title="Quay lại">'+ (window.LDDIcon?.('back') || '←') + '</button>' +
+            '<button type="button" id="ldd-tab-home" class="ldd-tab-history-btn ldd-tab-home-btn" aria-label="Trang chủ" title="Trang chủ">'+ (window.LDDIcon?.('home') || '⌂') + '</button>' +
+            '<button type="button" id="ldd-tab-forward" class="ldd-tab-history-btn" aria-label="Đi tới" title="Đi tới">'+ (window.LDDIcon?.('forward') || '→') + '</button>' +
             '<span id="ldd-tab-current" class="ldd-tab-current" aria-live="polite"></span>';
 
         const logo = header.querySelector('.header-logo');

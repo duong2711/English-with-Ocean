@@ -79,13 +79,60 @@ test('six goals each have five units with four skill prompts',()=>{
     assert.equal(passages.size*4,120);
 });
 
-test('render four different friends and respond to angle, theme and eye progress',()=>{
-    const code=read('ldd-owl-friend.js');
-    const draw=vm.runInNewContext(code.slice(code.indexOf('function portrait('),code.indexOf('function mountPortrait('))+'portrait');
-    const frame=(kind,skin='',yaw=0,eyes=1)=>Buffer.from(draw({width:136,height:116,data:new Uint8ClampedArray(136*116*4)},kind,skin,yaw,eyes,0).data);
-    const owl=frame('owl');
-    assert(owl.some(x=>x));
-    for(const other of [frame('cat'),frame('frog'),frame('wolf'),frame('owl','pink-dream'),frame('owl','',.3),frame('owl','',0,.2)])assert(!owl.equals(other));
+test('render four distinct SVG friends with themed plumage and two moving eyes',()=>{
+    const today = read('ldd-ui-today.js');
+    const context = vm.createContext({window:{}, Event, document:{dispatchEvent(){}}});
+    vm.runInContext(today.slice(today.indexOf('let owlInstance'), today.indexOf('let lastCompanionMilestone')), context);
+    vm.runInContext(read('ldd-companions.js'), context);
+    const frames = ['owl','cat','frog','wolf'].map(key => context.window.LDDCompanions.svg(key));
+    assert.equal(new Set(frames).size, 4);
+    for (const svg of frames) {
+        assert.match(svg, /<svg class="ldd-companion-owl"/);
+        assert.equal((svg.match(/ldd-owl-pupils/g) || []).length, 2);
+        assert.equal((svg.match(/ldd-owl-eye-aperture/g) || []).length, 2);
+    }
+    assert.match(frames[0], /var\(--friend-plumage,/);
+    const colors = [...read('ldd-skin-universal.css').matchAll(/--friend-plumage:\s*(#[a-f0-9]{6});/ig)];
+    assert.equal(new Set(colors.map(m => m[1])).size, 5);
+});
+
+test('companion gaze follows the pointer and respects reduced motion',()=>{
+    const friend = read('ldd-owl-friend.js');
+    const pupil = {style:{}};
+    const svg = {
+        getBoundingClientRect: () => ({left:0,top:0,width:100,height:100}),
+        querySelectorAll(selector) { assert.equal(selector, '.ldd-owl-pupils'); return [pupil]; }
+    };
+    let paused = false;
+    const pointer = {x:250,y:42};
+    const look = vm.runInNewContext(friend.slice(friend.indexOf('function look()'),friend.indexOf('function follow('))+'look',
+        {pointer, looking:false, reduced:()=>paused, homeTabActive:()=>true, visible:()=>true,
+         document:{querySelectorAll:()=>[svg]}, OWL:'.ldd-companion-owl'});
+    look();
+    assert.equal(pupil.style.transform, 'translate(5.00px,0.00px)');
+    pointer.x=-150;
+    look();
+    assert.equal(pupil.style.transform, 'translate(-5.00px,0.00px)');
+    paused=true;
+    pointer.x=250;
+    look();
+    assert.equal(pupil.style.transform, 'translate(-5.00px,0.00px)');
+});
+
+test('eye aperture tracks reliable daily progress, including the empty state',()=>{
+    const today = read('ldd-ui-today.js');
+    const element = {
+        dataset:{}, style:{setProperty(k,v){ this[k]=v; }},
+        setAttribute(){}, querySelector(){ return this; }
+    };
+    const build = vm.runInNewContext(today.slice(today.indexOf('let lastCompanionMilestone'),today.indexOf('function dailyRequirement'))+'buildStudyMascot',
+        {document:{createElement:()=>element}, companionSvg:()=>'', todayIso:()=>'', userId:()=>'', Math});
+    element.classList={add(){}};
+    const radius = (done,total,reliable=true) => build({done,total,reliable}).style['--ldd-owl-eye-radius'];
+    assert.equal(radius(0,0),'10.00%');
+    assert.equal(radius(1,2),'30.00%');
+    assert.equal(radius(2,2),'50.00%');
+    assert.equal(radius(2,2,false),'10.00%');
 });
 
 test('loader revisions match the modified bundles',()=>{

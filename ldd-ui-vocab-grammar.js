@@ -208,18 +208,19 @@
 
     function decorateVocabularyCards(grid) {
         const configs = [
-            { id: 'myvocab-folder-card', icon: '★', title: 'Từ vựng của tôi', subtitle: 'Kho từ bạn đã lưu khi học và đọc bài', kind: 'mine' },
-            { id: 'kid-folder-card', icon: '20', title: 'Vận dụng theo chủ đề', subtitle: 'Flashcard, nối từ và trò chơi · 20 chủ đề', kind: 'topic' },
-            { id: 'thcs-folder-card', icon: '1–12', title: 'Theo chương trình lớp học', subtitle: 'Từ vựng bám SGK Global Success', kind: 'school' },
-            { id: 'conj-folder-card', icon: '↔', title: 'Liên từ', subtitle: 'Kết nối ý và câu tự nhiên hơn', kind: 'conj' },
-            { id: 'news-folder-card', icon: 'NEWS', title: 'Tin ngắn', subtitle: 'Đọc báo, tra từ và luyện dịch thực tế', kind: 'news' },
-            { id: 'podcast-folder-card', icon: '▶', title: 'Podcast', subtitle: 'Nghe, điền từ và luyện nghe hiểu', kind: 'podcast' }
+            { id: 'myvocab-folder-card', icon: 'mine', title: 'Từ vựng của tôi', subtitle: 'Kho từ bạn đã lưu khi học và đọc bài', kind: 'mine' },
+            { id: 'kid-folder-card', icon: 'topics', title: 'Vận dụng theo chủ đề', subtitle: 'Flashcard, nối từ và trò chơi · 20 chủ đề', kind: 'topic' },
+            { id: 'thcs-folder-card', icon: 'school', title: 'Theo chương trình lớp học', subtitle: 'Từ vựng bám SGK Global Success', kind: 'school' },
+            { id: 'conj-folder-card', icon: 'conj', title: 'Liên từ', subtitle: 'Kết nối ý và câu tự nhiên hơn', kind: 'conj' },
+            { id: 'news-folder-card', icon: 'news', title: 'Tin ngắn', subtitle: 'Đọc báo, tra từ và luyện dịch thực tế', kind: 'news' },
+            { id: 'podcast-folder-card', icon: 'podcast', title: 'Podcast', subtitle: 'Nghe, điền từ và luyện nghe hiểu', kind: 'podcast' }
         ];
 
         configs.forEach(function (cfg) {
             const card = document.getElementById(cfg.id);
             if (!card || card.dataset.lddVocabEnhanced === '1') return;
 
+            window.LDDEnableFolderKeys?.(card);
             card.dataset.lddVocabEnhanced = '1';
             card.dataset.lddVocabKind = cfg.kind;
 
@@ -230,7 +231,7 @@
             const icon = document.createElement('span');
             icon.className = 'ldd-vocab-card-icon';
             icon.setAttribute('aria-hidden', 'true');
-            icon.textContent = cfg.icon;
+            icon.innerHTML = window.LDDIcon?.(cfg.icon) || '';
 
             const copy = document.createElement('span');
             copy.className = 'ldd-vocab-card-copy';
@@ -706,7 +707,7 @@
         const icon = document.createElement('div');
         icon.className = 'ldd-grammar-hero-icon';
         icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = 'S+V';
+        icon.innerHTML = window.LDDIcon?.('grammar') || '';
 
         const copy = document.createElement('div');
         copy.className = 'ldd-grammar-hero-copy';
@@ -728,14 +729,27 @@
     function decorateGrammarCards(grid) {
         const cards = grid.querySelectorAll('.grammar-folder-card, :scope > .folder-card');
         cards.forEach(function (card) {
-            if (card.dataset.lddGrammarEnhanced === '1') return;
+            if (card.querySelector('.ldd-grammar-card-cta')) return;
             if (card.classList.contains('grammar-loading-msg')) return;
 
+            window.LDDEnableFolderKeys?.(card);
             card.dataset.lddGrammarEnhanced = '1';
 
+            // The core renderer replaces the contents when a topic is completed.
+            // Wrap text only so the original teacher delete button stays intact.
+            const title = Array.from(card.childNodes).find(node =>
+                node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+            if (title) {
+                const topic = document.createElement('span');
+                topic.className = 'ldd-grammar-topic';
+                topic.classList.toggle('has-teacher-controls', !!card.querySelector('.grammar-card-delete-btn'));
+                topic.textContent = title.textContent.trim().replace(/^📁\s*/, '').replace(/\s*✅$/, ' · Đã học');
+                title.replaceWith(topic);
+            }
             const cta = document.createElement('span');
             cta.className = 'ldd-grammar-card-cta';
-            cta.innerHTML = '<span>Mở bài học</span><span class="ldd-grammar-card-arrow" aria-hidden="true">→</span>';
+            cta.innerHTML = '<span>Mở bài học</span><span class="ldd-grammar-card-arrow" aria-hidden="true">' +
+                (window.LDDIcon?.('forward') || '→') + '</span>';
             card.appendChild(cta);
         });
     }

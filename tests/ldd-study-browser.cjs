@@ -13,23 +13,35 @@ module.exports = async function studyBrowser(browser, output) {
     const page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));
     await page.setContent('<main id="tab-trang-chu" class="active"><div class="ldd-study-companion"></div></main><section id="practice"><div class="ldd-listening-track-picker"></div></section>');
-    for(const name of ['ldd-skill-roadmap.css','ldd-owl-friend.css','ldd-ui-today.css'])
+    for(const name of ['ldd-skill-roadmap.css','ldd-owl-friend.css','ldd-ui-today.css','ldd-skin-universal.css','ldd-learning-ui.css'])
       await page.addStyleTag({path:file(name)});
     const today=read('ldd-ui-today.js');
     await page.addScriptTag({content:today.slice(today.indexOf('let owlInstance'),today.indexOf('let lastCompanionMilestone'))});
     await page.addScriptTag({path:file('ldd-companions.js')});
     await page.evaluate(()=>{
       const box=document.querySelector('.ldd-study-companion');
+      document.body.classList.add('ldd-authenticated');
+      box.style.setProperty('--ldd-owl-eye-radius', '18%');
       box.innerHTML=['owl','cat','frog','wolf'].map(k=>window.LDDCompanions.svg(k)).join('');
     });
     await page.addScriptTag({path:file('ldd-owl-friend.js')});
-    await page.waitForFunction(()=>document.querySelectorAll('foreignObject canvas').length===4,null,{timeout:5000});
-    const owl=page.locator('.ldd-companion-owl').first();
-    const frame=()=>owl.locator('canvas').evaluate(c=>c.toDataURL());
-    const before=await frame();
+    // The live renderers are interactive SVGs. Check the actual computed
+    // gradient, not a serialized copy of the markup (which never changes).
+    const friends = page.locator('svg.ldd-companion-owl[data-owl-friend="1"][role="button"]');
+    await friends.nth(3).waitFor({state:'attached',timeout:5000});
+    assert.equal(await friends.count(), 4);
+    const owl = friends.first();
+    const stop = owl.locator('stop').nth(1);
+    const before = await stop.evaluate(el=>getComputedStyle(el).getPropertyValue('stop-color'));
+    assert.ok(before);
     await page.evaluate(()=>{document.body.dataset.lddWebSkin='pink-dream';});
-    await page.waitForFunction(prev=>document.querySelector('canvas').toDataURL()!==prev,before,{timeout:3000});
+    await page.waitForFunction(prev=>{
+      const stops = document.querySelectorAll('.ldd-companion-owl stop');
+      return stops.length >= 2 && getComputedStyle(stops[1]).getPropertyValue('stop-color') !== prev;
+    },before,{timeout:3000});
     await owl.press('Enter');
+    assert.equal(await page.locator('.ldd-study-companion').evaluate(box=>
+        box.style.getPropertyValue('--ldd-owl-eye-radius')), '50%');
     const road=read('ldd-skill-roadmap.js');
     await page.addScriptTag({content:road.slice(road.indexOf('const AUDIENCES'),road.indexOf('const SKILLS'))+
         road.slice(road.indexOf('const miniLessons'),road.indexOf('function renderHub'))});

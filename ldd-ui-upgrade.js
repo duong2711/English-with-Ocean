@@ -6,6 +6,58 @@
 (function () {
     'use strict';
 
+    // Shared 24-unit line icons. Markup comes only from this local dictionary.
+    const iconPaths = Object.freeze({
+        book: 'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14',
+        grammar: 'M4 5h16M4 10h10M4 15h6M4 20h5m5-3 2.5 2.5L22 13',
+        game: 'M7 6h10c2.3 0 3.3 1.7 3.8 4l1.1 6.2c.5 3-2.4 4-4.2 2.2L15 16H9l-2.7 2.4c-1.8 1.8-4.7.8-4.2-2.2L3.2 10C3.7 7.7 4.7 6 7 6ZM6 11h4m-2-2v4m7-1h.1m2.4-2h.1',
+        tests: 'M9 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-3M9 3h6v4H9Zm0 11 2 2 4-5',
+        vocabtest: 'M5 18V5a2 2 0 0 1 2-2h12v14H7a2 2 0 0 0 0 4h12m-1-4v4M9 10l2 2 4-5',
+        'vocab-poor': 'M3 11a9 9 0 1 1 2.5 7M3 5v6h6m0 2 2 2 4-5',
+        'vocab-unpronounced': 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0V6Zm-4 5a7 7 0 0 0 14 0m-7 7v3m-3 0h6',
+        ipa: 'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+        news: 'M5 20h14a2 2 0 0 0 2-2V4H7v14a2 2 0 0 1-4 0V9h4m4-1h6m-6 4h6m-6 4h3',
+        conj: 'M10 6 12 4a5.6 5.6 0 0 1 8 8l-2 2M6 10l-2 2a5.6 5.6 0 0 0 8 8l2-2M8 16l8-8',
+        podcast: 'M3 15v-3a9 9 0 0 1 18 0v3M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2Zm18 0a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2Z',
+        mine: 'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z',
+        topics: 'M8 3h13v14H8zM3 7v14h13m-5-14h7m-7 4h4',
+        school: 'M2 9l10-5 10 5-10 5L2 9Zm4 3v5q6 5 12 0v-5m4-3v7',
+        flag: 'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+        globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-18 0h18m-9-9q-8 9 0 18 8-9 0-18',
+        reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 8M12 7v5l3 2',
+        lock: 'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+        clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v5l3 2',
+        trophy: 'M7 3h10v7a5 5 0 1 1-10 0V3Zm0 2H3v2q0 4 4 4m10-6h4v2q0 4-4 4m-5 4v6m-4 0h8',
+        video: 'M3 5h18v14H3Zm7 4 5 3-5 3Z',
+        write: 'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20Zm11-15 4 4',
+        store: 'M5 8h14l2 13H3ZM9 10V6a3 3 0 0 1 6 0v4',
+        user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21v-1a7 6 0 0 1 14 0v1',
+        search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5',
+        calendar: 'M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16m-12 5h3',
+        home: 'M3 10l9-7 9 7v10h-6v-7H9v7H3Z',
+        back: 'M20 12H4m7-7-7 7 7 7',
+        forward: 'M4 12h16m-7-7 7 7-7 7',
+        logout: 'M10 4H4v16h6m0-8h11m-5-5 5 5-5 5',
+        sliders: 'M3 7h5m4 0h9M3 17h9m4 0h5M8 5h4v4H8Zm4 10h4v4h-4Z'
+    });
+    window.LDDIcon = function (name) {
+        if (!Object.prototype.hasOwnProperty.call(iconPaths, name)) return '';
+        return '<svg class="ldd-line-icon" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + iconPaths[name] + '"/></svg>';
+    };
+
+    // Existing folder actions are bound to clicks on divs. Route keyboard
+    // activation through the same handler, leaving embedded teacher buttons alone.
+    window.LDDEnableFolderKeys = function (card) {
+        if (!card.matches('div.folder-card') || card.hasAttribute('tabindex')) return;
+        card.tabIndex = 0;
+        if (!card.querySelector('button')) card.setAttribute('role', 'button');
+        card.addEventListener('keydown', function (event) {
+            if (event.defaultPrevented || event.target !== card || !['Enter', ' '].includes(event.key)) return;
+            event.preventDefault();
+            if (!event.repeat) card.click();
+        });
+    };
+
     // One build token invalidates every script/stylesheet requested by this loader.
     // It is supplied by the loader's own URL in index.html; avoid per-file version drift.
     const LDD_ASSET_BUILD = (function () {
@@ -173,7 +225,7 @@
         "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2&ldd-h=32be2f5196');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
-            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=7d495db32f');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=893b3a0873');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
                         // Large vocabulary datasets are deferred until authentication succeeds.
             // Keep them ahead of the first app modules that read their globals.
@@ -199,14 +251,14 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
             ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=432d241420");
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
-            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=eba0b422f3");
+            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=0ffbaabcc2");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=adfcd10af8");
             ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=f32548aa20");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261224-header-footer-sync1&ldd-h=90b54780c2");
-            ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=07b6f6362d");
+            ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=077045c5b6");
             ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?v=1&ldd-h=01e95a5f34");
             ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?v=1&ldd-h=5f509a2662");
             ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=e94c4e0a3f");
@@ -246,7 +298,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-grade11-data-js-script", "grade11-data.js?v=20260920-localimg2&ldd-h=29edd4553e");
             ensureScript("ldd-lazy-grade12-data-js-script", "grade12-data.js?v=20260920-localimg2&ldd-h=8504e1e445");
             ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1&ldd-h=871e0b1e50');
-            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1&ldd-h=acc4724110');
+            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1&ldd-h=0ebee6ae91');
             ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11&ldd-h=a3b32faea1');
         },
         "giai-tri": function () {
@@ -406,6 +458,9 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         };
 
         safeInit(installLazyAssetLoading);
+        document.querySelectorAll('[data-ldd-icon]').forEach(function (slot) {
+            slot.innerHTML = window.LDDIcon(slot.dataset.lddIcon);
+        });
         safeInit(installTeacherCompactMode);
         safeInit(installParentNavigationState);
         safeInit(installRoadmapTabAutoScroll);
@@ -427,8 +482,9 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1&ldd-h=226230ae9a');
         }
 
+        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=1&ldd-h=8495fe91cf');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
-        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=c1a9e27c2e');
+        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=a77a2d86b8');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1&ldd-h=82d9a7f43d');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1&ldd-h=640d2f26b7');
@@ -1083,11 +1139,11 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
 
     function enhanceFolderCards(grid) {
         const configs = [
-            { id: 'vocab-test-folder', icon: 'Aa', title: 'Từ vựng', subtitle: 'Ôn luyện và kiểm tra vốn từ', kind: 'vocab' },
-            { index: 1, icon: '6–12', title: 'Đề thi lớp 6–12', subtitle: 'Bài luyện theo từng khối lớp', kind: 'school' },
-            { index: 2, icon: 'TH', title: 'Chuyển cấp THCS/THPT', subtitle: 'Luyện đề theo mục tiêu chuyển cấp', kind: 'school' },
-            { id: 'ielts-sample-folder-card', icon: 'IELTS', title: 'Đề minh họa IELTS', subtitle: 'Làm quen cấu trúc bài thi IELTS', kind: 'ielts' },
-            { id: 'ctest-folder-card', icon: '✓', title: 'Bài kiểm tra riêng', subtitle: 'Bài giáo viên giao và kết quả', kind: 'private' }
+            { id: 'vocab-test-folder', icon: 'book', title: 'Từ vựng', subtitle: 'Ôn luyện và kiểm tra vốn từ', kind: 'vocab' },
+            { index: 1, icon: 'school', title: 'Đề thi lớp 6–12', subtitle: 'Bài luyện theo từng khối lớp', kind: 'school' },
+            { index: 2, icon: 'flag', title: 'Chuyển cấp THCS/THPT', subtitle: 'Luyện đề theo mục tiêu chuyển cấp', kind: 'school' },
+            { id: 'ielts-sample-folder-card', icon: 'globe', title: 'Đề minh họa IELTS', subtitle: 'Làm quen cấu trúc bài thi IELTS', kind: 'ielts' },
+            { id: 'ctest-folder-card', icon: 'tests', title: 'Bài kiểm tra riêng', subtitle: 'Bài giáo viên giao và kết quả', kind: 'private' }
         ];
 
         const cards = Array.from(grid.querySelectorAll(':scope > .folder-card'));
@@ -1095,6 +1151,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             const card = cfg.id ? document.getElementById(cfg.id) : cards[cfg.index];
             if (!card || card.dataset.lddEnhanced === '1') return;
 
+            window.LDDEnableFolderKeys(card);
             card.dataset.lddEnhanced = '1';
             card.dataset.lddKind = cfg.kind;
 
@@ -1105,7 +1162,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             const icon = document.createElement('span');
             icon.className = 'ldd-folder-card-icon';
             icon.setAttribute('aria-hidden', 'true');
-            icon.textContent = cfg.icon;
+            icon.innerHTML = window.LDDIcon(cfg.icon);
 
             const copy = document.createElement('span');
             copy.className = 'ldd-folder-card-copy';
@@ -1351,7 +1408,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         const hero = document.createElement('section');
         hero.className = 'ldd-news-hero';
         hero.innerHTML =
-            '<div class="ldd-news-hero-icon" aria-hidden="true">📰</div>' +
+            '<div class="ldd-news-hero-icon" aria-hidden="true">' + window.LDDIcon('news') + '</div>' +
             '<div class="ldd-news-hero-copy">' +
                 '<h4>Đọc báo để học tiếng Anh</h4>' +
                 '<div class="ldd-news-hero-chips">' +
