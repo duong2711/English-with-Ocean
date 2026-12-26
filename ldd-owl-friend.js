@@ -265,6 +265,7 @@
         if (!owl || !pointer || reduced()) return;
         var r = owl.getBoundingClientRect();
         if (!r.width) return;
+        owl.followPortrait?.(pointer);
         var dx = pointer.x - (r.left + r.width / 2), dy = pointer.y - (r.top + r.height * .42);
         var distance = Math.hypot(dx, dy) || 1;
         var reach = Math.min(1, distance / 160);
@@ -275,6 +276,7 @@
     }
 
     function follow(event) {
+        if (event.pointerType !== 'mouse') return;
         pointer = { x: event.clientX, y: event.clientY };
         wake();
         if (!looking) {
@@ -393,14 +395,14 @@
         const observer=new MutationObserver(queue);
         observer.observe(owl,{attributes:true,attributeFilter:['class']});
         if(box) observer.observe(box,{attributes:true,attributeFilter:['style']});
-        owl.addEventListener('pointermove',event=>{
-            if(reduced() || event.pointerType!=='mouse') return;
-            const r=owl.getBoundingClientRect();
-            if(!r.width) return;
-            yaw=Math.round(((event.clientX-r.left)/r.width-.5)*14)/16;
-            queue();
-        });
-        owl.addEventListener('pointerleave',()=>{yaw=0;queue();});
+        owl.followPortrait = point => {
+            if (reduced() || !visible(owl)) return;
+            const r = owl.getBoundingClientRect();
+            if (!r.width) return;
+            const dx = point.x - (r.left + r.width / 2);
+            const next = Math.round(Math.max(-.65, Math.min(.65, dx / Math.max(120, r.width))) * 16) / 16;
+            if (next !== yaw) { yaw = next; queue(); }
+        };
         let timer;
         function greet(){
             if(reduced()) return;
