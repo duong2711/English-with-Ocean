@@ -409,7 +409,23 @@
         }, EXIT_MS);
     }
 
-    async function finish(user, id) {
+    // Coalesce duplicate completion calls for the same authenticated boot.
+    // A new start/cancel increments runId, so it never reuses an older run.
+    let finishingRun = null;
+    let finishingPromise = null;
+
+    function finish(user, id) {
+        const currentRun = id == null ? runId : id;
+        if (!isCurrent(currentRun)) return Promise.resolve();
+        if (finishingRun === currentRun && finishingPromise) return finishingPromise;
+        finishingRun = currentRun;
+        finishingPromise = Promise.resolve().then(function () {
+            return finishOnce(user, currentRun);
+        });
+        return finishingPromise;
+    }
+
+    async function finishOnce(user, id) {
         const currentRun = id == null ? runId : id;
         if (!isCurrent(currentRun)) return;
 
