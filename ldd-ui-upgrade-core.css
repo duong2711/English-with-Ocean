@@ -108,7 +108,7 @@ body.ldd-ui-v2 .ldd-test-hero h2 {
 
 /* ---------- Folder / feature cards ---------- */
 body.ldd-ui-v2 #kiemtra-folder-grid {
-    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
     gap: 14px;
     margin-top: 0;
 }
@@ -407,7 +407,7 @@ body.ldd-ui-v2 .ctest-loading-msg {
     body.ldd-ui-v2 #kiemtra-folder-grid .folder-card {
         min-height: 112px;
         display: grid;
-        grid-template-columns: 44px 1fr;
+        grid-template-columns: 44px minmax(0, 1fr);
         align-items: center;
     }
 }
@@ -1159,4 +1159,20 @@ body.ldd-motion-ready #inside.ldd-navigation-pulse {
         padding: 16px;
         overflow-wrap: anywhere;
     }
+}
+
+/* Test center: allow nested flex/grid content to shrink in narrow panels. */
+body.ldd-ui-v2 #kiemtra-folder-grid .folder-card,
+body.ldd-ui-v2 #kiemtra-folder-grid .ldd-folder-card-copy,
+body.ldd-ui-v2 .ctest-test-row-main > *,
+.ldd-test-hero-copy {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+    body.ldd-ui-v2 .ctest-test-row-main { flex-wrap: wrap; }
+    body.ldd-ui-v2 .ctest-test-meta { overflow-wrap: anywhere; }
+    .ldd-hero-stat { gap: 8px; }
+    .ldd-hero-stat-label { min-width: 0; overflow-wrap: anywhere; }
 }
