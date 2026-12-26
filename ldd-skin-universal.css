@@ -1930,3 +1930,21 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
   transform:none !important;
  }
 }
+
+/* Dark navigation: calm persistent chrome, distinct active destination. */
+body[data-ldd-web-skin="cyber-night"] { --nav-chrome:linear-gradient(110deg,#253d53,#253343 65%); --nav-selected:#34556e; }
+body[data-ldd-web-skin="galaxy-explorer"] { --nav-chrome:linear-gradient(110deg,#423655,#303044 65%); --nav-selected:#514568; }
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #site-header {
+ background:var(--nav-chrome) !important;
+ border-bottom-color:var(--signature-line) !important;
+ box-shadow:0 3px 14px rgba(0,0,0,.18) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #site-header :is(.header-tab-btn.active,.main-tab-btn.active,.main-tab-dropdown-btn.active) {
+ background:var(--nav-selected) !important;
+ color:#f4f6fb !important;
+ box-shadow:inset 0 -2px 0 var(--signature-accent) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #site-header :is(.header-tab-btn,.main-tab-btn,.main-tab-dropdown-btn):focus-visible {
+ outline:2px solid var(--signature-accent) !important;
+ outline-offset:-3px;
+}
