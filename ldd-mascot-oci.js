@@ -199,8 +199,8 @@
         // Keep both actions in the copy column, directly below its summary.
         // Mobile CSS moves their grid area below the image-and-text preview without
         // reparenting nodes or changing the desktop DOM structure.
-        details.append(heading,headline,summary,controls);
-        previewContent.append(artHost,details);
+        details.append(heading,headline,summary);
+        previewContent.append(artHost,details,controls);
         wrap.append(previewContent);
         preview.append(wrap);
         body.append(preview);
@@ -231,7 +231,7 @@
         },{once:true});
         document.addEventListener('ldd:friend-ready',syncFriend);
         document.addEventListener('ldd:companion-changed',syncFriend);
-        details.insertBefore(mascot,headline);
+        previewContent.append(mascot);
         welcome.append(body);
         intro.appendChild(welcome);
         nodes={welcome,preview,previewContent,artHost,heading,headline,summary,primary,next,mascot,syncFriend};
@@ -273,17 +273,44 @@
             });
         });
     }
+    function reserveOciSize(title, description) {
+        const host = nodes.previewContent;
+        let measure = host.querySelector('.ldd-oci-measure');
+        if (!measure) {
+            measure = el('div', 'ldd-oci-measure');
+            measure.setAttribute('aria-hidden', 'true');
+            measure.inert = true;
+            host.append(measure);
+            measure._entries = new Set();
+            Object.values(NEWS_TEASERS).forEach(row => add(row[1], row[2]));
+            Object.entries(PODCAST_HEADLINES).forEach(([id, headline]) => add(headline, PODCAST_HOOKS[id] || ''));
+            IPA.forEach(pair => add('Bạn có nghe ra sự khác nhau giữa ' + pair.sounds.join(' và ') + '?',
+                pair.words.join(' – ') + '. ' + pair.hint));
+        }
+        function add(headline, desc) {
+            const key = JSON.stringify([headline, desc]);
+            if (measure._entries.has(key)) return;
+            measure._entries.add(key);
+            const row = el('div', 'ldd-oci-measure-row');
+            row.append(el('strong', 'ldd-oci-name', 'Luyện phát âm'),
+                el('strong', 'ldd-oci-headline', headline),
+                el('p', 'ldd-oci-tip', desc));
+            measure.append(row);
+        }
+        add(title, description);
+    }
     function paint(title,desc,art,action) {
         if (!nodes) return;
         const kind=state.current?.type || 'ipa';
+        reserveOciSize(title, desc || '');
         nodes.preview.dataset.ociKind=kind;
         nodes.heading.textContent=kind==='news' ? 'Tin ngắn' : kind==='podcast' ? 'Podcast' : 'Luyện phát âm';
         nodes.syncFriend();
         nodes.artHost.replaceChildren(art);
-        nodes.headline.textContent=short(title,110);
+        nodes.headline.textContent=title;
         nodes.summary.textContent=desc || '';
         nodes.primary.disabled=false;
-        nodes.primary.textContent=action;
+        nodes.primary.replaceChildren(el('span', '', action));
         nodes.preview.dataset.ociReady='1';
         revealOciPreview();
     }
@@ -379,9 +406,8 @@
         state.current=selected;
         nodes.primary.disabled=true;
         if(selected.type==='news') {
-            nodes.headline.textContent='Đang tìm bài báo phù hợp…';
-            nodes.summary.textContent='';
-            nodes.preview.dataset.ociReady='0';
+            // Keep the previous preview visible while the next article loads.
+            // The primary action is disabled until the new content is ready.
             const getter=window.LDDOciNewsPreview;
             const row=typeof getter==='function' && selected.uid
                 ? await getter(selected.id,selected.uid) : null;
