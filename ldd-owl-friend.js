@@ -261,17 +261,18 @@
     var looking = false;
     function look() {
         looking = false;
-        var owl = currentOwl();
-        if (!owl || !pointer || reduced()) return;
-        var r = owl.getBoundingClientRect();
-        if (!r.width) return;
-        owl.followPortrait?.(pointer);
-        var dx = pointer.x - (r.left + r.width / 2), dy = pointer.y - (r.top + r.height * .42);
-        var distance = Math.hypot(dx, dy) || 1;
-        var reach = Math.min(1, distance / 160);
-        owl.querySelectorAll('.ldd-owl-pupils').forEach(function (pupil) {
-            pupil.style.transform = 'translate(' + (dx / distance * 5 * reach).toFixed(2) + 'px,' +
-                (dy / distance * 3.5 * reach).toFixed(2) + 'px)';
+        if (!pointer || reduced() || !homeTabActive()) return;
+        document.querySelectorAll(OWL).forEach(function (owl) {
+            if (!visible(owl)) return;
+            var r = owl.getBoundingClientRect();
+            owl.followPortrait?.(pointer);
+            var dx = pointer.x - (r.left + r.width / 2), dy = pointer.y - (r.top + r.height * .42);
+            var distance = Math.hypot(dx, dy) || 1;
+            var reach = Math.min(1, distance / 160);
+            owl.querySelectorAll('.ldd-owl-pupils').forEach(function (pupil) {
+                pupil.style.transform = 'translate(' + (dx / distance * 5 * reach).toFixed(2) + 'px,' +
+                    (dy / distance * 3.5 * reach).toFixed(2) + 'px)';
+            });
         });
     }
 
