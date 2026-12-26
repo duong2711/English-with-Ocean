@@ -361,3 +361,22 @@ test('cancelling a boot removes the transition and ignores late resource complet
   assert.equal(h.overlay.classList.contains('is-running'), false);
   assert.equal(h.events.some(event => event.type === 'ldd:auth-boot-complete'), false);
 });
+
+test('duplicate finish calls share one preparation and emit readiness once', async () => {
+  const h = createBootHarness({
+    readyGroups: ['app', 'parent-shells', 'roadmap', 'luyen-nghe'],
+    themeReadyUserId: 'user-fast'
+  });
+  const user = { id: 'user-fast' };
+  const run = h.window.LDDAuthBoot.start(user);
+  const first = h.window.LDDAuthBoot.finish(user, run);
+  const second = h.window.LDDAuthBoot.finish(user, run);
+  assert.equal(first, second);
+  await Promise.all([first, second]);
+  await h.window.LDDAuthBoot.finish(user, run);
+  assert.deepEqual(h.calls, ['app', 'parent-shells', 'roadmap', 'luyen-nghe']);
+  assert.equal(h.events.filter(e => e.type === 'ldd:auth-boot-complete').length, 1);
+  const next = h.window.LDDAuthBoot.start(user);
+  await h.window.LDDAuthBoot.finish(user, next);
+  assert.equal(h.events.filter(e => e.type === 'ldd:auth-boot-complete').length, 2);
+});
