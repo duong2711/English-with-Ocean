@@ -50,10 +50,10 @@ async function collect(page) {
   for (const [i,selector] of targets.entries()) {
     await tab(page,i===0?'tab-trang-chu':'tab-ngu-phap');
     await page.evaluate(show=>document.querySelector('.ldd-quick-lookup-overlay').hidden=!show,i>=3);
-    const loc=page.locator(selector);
+    const loc=page.locator(selector).last();
     await loc.evaluate(el=>{el.disabled=false;el.blur();});
     result[selector]={normal:await snapshot(page,selector)};
-    await loc.evaluate(el=>{const before=document.createElement('button');before.id='cascade-focus-probe';before.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';el.parentElement.before(before);before.focus();});
+    await loc.evaluate(el=>{const before=document.createElement('button');before.id='cascade-focus-probe';before.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';el.before(before);before.focus();});
     await page.keyboard.press('Tab');
     assert.ok(await loc.evaluate(el=>el===document.activeElement),selector+' did not receive Tab focus');
     await page.locator('#cascade-focus-probe').evaluate(el=>el.remove());
