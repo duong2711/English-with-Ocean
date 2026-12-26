@@ -120,3 +120,15 @@ test('Oci uses its own animated study guide without changing the equipped compan
   assert.match(oci, /document\.documentElement\.classList\.contains\('ldd-effects-disabled'\)/);
   assert.match(today, /if \(reducedMotion \|\| document.documentElement.classList.contains\('ldd-effects-disabled'\)\) return/);
 });
+
+test('The study plan is a separate card from the upper overview, including themed shells', () => {
+  assert.match(today, /host\.appendChild\(overview\);[\s\S]*?work\.className = 'ldd-study-plan';[\s\S]*?host\.appendChild\(work\);/);
+  const split = styles.match(/\.ldd-home-side\.ldd-today-shell:has\(> #ldd-today-tasks > \.ldd-study-plan\) \{([^}]+)\}/)[1];
+  for (const property of ['padding: 0', 'border: 0', 'background: transparent', 'box-shadow: none']) assert.ok(split.includes(property + ' !important'), property);
+  const overview = styles.match(/#ldd-today-tasks > \.ldd-study-overview:has\(\+ \.ldd-study-plan\) \{([^}]+)\}/)[1];
+  assert.match(overview, /padding: clamp\(11px, 1.5vw, 20px\) !important/);
+  assert.match(overview, /border: 1px solid var\(--learning-edge\) !important/);
+  assert.match(overview, /background: var\(--ldd-dk-raised, var\(--ldd-color-surface\)\) !important/);
+  assert.match(styles, /body\[data-ldd-web-skin\] #tab-trang-chu #ldd-today-tasks > \.ldd-study-overview:has\(\+ \.ldd-study-plan\) \{\s*background: var\(--skin-panel/);
+  assert.match(styles, /#tab-trang-chu #ldd-today-tasks > \.ldd-study-overview \+ \.ldd-study-plan \{[^}]*margin-block-start: var\(--study-gap, 12px\) !important/);
+});
