@@ -264,7 +264,12 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     position: fixed;
     display: none;
     flex-direction: column;
-    min-width: 172px;
+    min-width: min(172px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - var(--total-top, 100px) - 16px);
+    max-height: calc(100dvh - var(--total-top, 100px) - 16px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -1509,6 +1514,8 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     letter-spacing: 0.01em;
 }
 .footer-copy {
+    min-width: 0;
+    margin: 0;
     font-size: 0.7rem;
     color: var(--text-light);
     text-align: center;
@@ -5019,7 +5026,9 @@ h3.news-editable:focus,
     width: 100%;
     max-width: 480px;
     max-height: 78vh;
+    max-height: 78dvh;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
     background: var(--surface);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: 22px 20px 26px;
@@ -10352,4 +10361,26 @@ html body #account-menu.account-menu {
         height: auto;
         overflow-y: visible;
     }
+}
+
+/* App shell: constrain navigation and shared overlays without changing visibility state. */
+#site-header, #site-footer, #header-tabs-nav { min-width: 0; }
+#header-tabs-nav { scroll-padding-inline: 8px; overscroll-behavior-x: contain; }
+.header-tab-dropdown-menu .header-tab-btn { white-space: normal; overflow-wrap: anywhere; flex-shrink: 0; }
+#site-footer .footer-copy { overflow-wrap: anywhere; }
+.word-lookup-inner { min-width: 0; overflow-wrap: anywhere; }
+.word-lookup-header-row > * { min-width: 0; }
+.word-lookup-header-row > button { flex-shrink: 0; }
+@media (max-width: 899px) {
+    #site-footer { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
+    .word-lookup-inner { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
+    .header-tab-dropdown-menu { max-width: calc(100vw - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right))); }
+}
+@media (max-width: 360px) {
+    #site-footer { gap: 4px; }
+    #site-footer .footer-copy { font-size: .65rem; }
+    .word-lookup-inner { padding-inline: 14px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+    .word-lookup-inner { max-height: 90vh; max-height: 90dvh; }
 }
