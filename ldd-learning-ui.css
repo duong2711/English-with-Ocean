@@ -23,7 +23,20 @@
   }
   .ldd-line-icon path { fill: none !important; stroke: currentColor !important }
   [data-ldd-icon] { vertical-align: middle; line-height: 1; pointer-events: none }
-  :is(#account-menu, #header-tabs-nav) [data-ldd-icon] { margin-inline-end: .45em }
+  :is(#account-menu, #header-tabs-nav) [data-ldd-icon] { margin-inline-end: .6em }
+  #account-menu .account-menu-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1.45em;
+    width: 1.45em;
+    margin-inline-end: .25rem;
+    line-height: 1;
+  }
+  #account-menu .account-menu-item > svg:first-child {
+    flex: 0 0 auto;
+    margin-inline-end: .6em;
+  }
   #ldd-tab-history-nav .ldd-line-icon { width: 18px; height: 18px }
   .ldd-authenticated :is(.main-tab-content, #site-header, #account-menu)
   :where(button, a, summary, input, textarea, select, [tabindex="0"]):focus-visible {
