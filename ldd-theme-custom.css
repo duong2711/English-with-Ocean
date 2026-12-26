@@ -50,17 +50,10 @@
 .ldd-theme-custom-dialog output { color:var(--text-muted,#50617a);font-size:13px;white-space:nowrap; }
 .ldd-theme-custom-dialog input[type=range] { width:100%;min-width:0;height:32px;accent-color:var(--primary,#415ac8);margin:0; }
 .ldd-theme-custom-dialog [hidden], #account-menu #ldd-appearance-open[hidden] { display:none!important; }
-.ldd-theme-custom-legacy {
-  background:var(--ldd-color-surface-subtle,var(--surface-2,#eef2f7));
-  border:1px solid var(--border,#b3bfd3);border-radius:12px;padding:12px;
-}
-.ldd-theme-custom-legacy p { margin:0 0 10px;font-size:14px;line-height:1.5; }
-.ldd-theme-custom-legacy>div { display:flex;flex-wrap:wrap;gap:8px; }
-.ldd-theme-custom-legacy button,.ldd-theme-custom-dialog [data-reset] {
+.ldd-theme-custom-dialog [data-reset] {
   padding:10px 12px;min-height:44px;border:1px solid var(--border-strong,#b3bfd3);
   border-radius:10px;background:transparent;color:inherit;font-weight:600;
 }
-.ldd-theme-custom-legacy [data-adopt] { background:var(--ldd-color-accent-bg,var(--primary,#415ac8));color:var(--ldd-color-on-accent,#fff); }
 .ldd-theme-custom-dialog [data-reset] { width:100%; }
 .ldd-theme-custom-status { color:var(--text-muted,#50617a);font-size:13px;line-height:1.5;margin:12px 0; }
 .ldd-theme-custom-dialog :is(button,input):focus-visible { outline:2px solid var(--primary,#415ac8);outline-offset:3px; }
@@ -124,7 +117,9 @@ body[data-ldd-web-skin][data-ldd-custom-dark] {
 }
 /* Explicit canvas mapping on the body prevents old decorative backgrounds
    from masking the brightness control. No changes to equipped image layers. */
-body[data-ldd-web-skin][data-ldd-custom-dark] {
+/* :not(#_) raises specificity above the skin's own pinned canvas color
+   (also !important); without it the brightness slider cannot change the page. */
+body[data-ldd-web-skin][data-ldd-custom-dark]:not(#_) {
   background-color:var(--ldd-custom-page)!important;
 }
 

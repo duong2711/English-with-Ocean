@@ -188,10 +188,8 @@
         let context = null, state = { values: { ...defaults }, temporary: false };
         let bootOwner = '', loggingOut = false, lastOwner = '';
         const darkSheet = document.createElement('style');
-        const textSheet = document.createElement('style');
         darkSheet.id = 'ldd-appearance-dark-tokens';
-        textSheet.id = 'ldd-appearance-text-tokens';
-        document.head.append(darkSheet, textSheet);
+        document.head.append(darkSheet);
 
         function visible(node) {
             return !!node && !node.hidden && node.getClientRects().length > 0 &&
@@ -222,6 +220,8 @@
             const uid = identity();
             if (!uid) return null;
             const theme = themeKey(body.dataset.lddWebSkin);
+            // The control exists only for the two dark skins.
+            if (!isDark(theme)) return null;
             return { uid, theme, key: keyFor(uid, theme) };
         }
 
@@ -242,39 +242,36 @@
         dialog.setAttribute('aria-labelledby', 'ldd-appearance-title');
         dialog.innerHTML = `
             <header class="ldd-theme-custom-header">
-                <div><h2 id="ldd-appearance-title">Tùy chỉnh giao diện</h2><p data-theme-name></p></div>
+                <h2 id="ldd-appearance-title">Tùy chỉnh giao diện</h2>
                 <button type="button" class="ldd-theme-custom-close" aria-label="Đóng tùy chỉnh giao diện">${window.LDDIcon ? window.LDDIcon('close') : '×'}</button>
             </header>
-            <div class="ldd-theme-custom-preview" aria-label="Mẫu giao diện">
-                <strong>Mẫu giao diện</strong>
+            <div class="ldd-theme-custom-preview" aria-label="Khung xem trước">
+                <strong data-preview-title></strong>
                 <div class="ldd-theme-custom-grid">
                     <div class="ldd-theme-custom-card" data-ldd-surface="card"><strong>Từ vựng</strong><small>Tiếp tục học</small></div>
-                    <div class="ldd-theme-custom-signature"><strong>Ngữ pháp</strong><small>Bài học hôm nay</small></div>
+                    <div class="ldd-theme-custom-signature"><strong>Ngữ pháp</strong><small>Tiếp tục học</small></div>
+                    <div class="ldd-theme-custom-card" data-ldd-surface="card"><strong>Luyện kỹ năng</strong><small>Tiếp tục học</small></div>
+                    <div class="ldd-theme-custom-signature"><strong>Giải trí</strong><small>Tiếp tục học</small></div>
                 </div>
                 <div class="ldd-theme-custom-cta" data-ldd-control="primary">Bắt đầu luyện</div>
             </div>
             <div data-sliders class="ldd-theme-custom-sliders"></div>
-            <div data-legacy class="ldd-theme-custom-legacy" hidden>
-                <p data-legacy-message></p>
-                <div><button type="button" data-adopt>Áp dụng một lần</button><button type="button" data-dismiss>Không áp dụng</button></div>
-            </div>
             <p data-storage-status class="ldd-theme-custom-status" role="status"></p>
-            <button type="button" data-reset>Đặt lại giao diện này</button>`;
+            <button type="button" data-reset>Khôi phục mặc định</button>`;
         body.append(dialog);
-        const names = ['Độ rõ của chữ', 'Độ tách biệt giữa thẻ và nền', 'Độ sáng nền', 'Độ rực màu'];
-        const sliders = fields.map((field, i) => {
+        const controls = [['separation', 'Độ tương phản'], ['brightness', 'Độ sáng nền'], ['saturation', 'Độ rực màu']];
+        const sliders = controls.map(([field, name]) => {
             const label = document.createElement('label');
             const id = 'ldd-appearance-' + field;
             label.htmlFor = id;
-            label.innerHTML = '<span>' + names[i] + ' <output for="' + id + '"></output></span>' +
+            label.innerHTML = '<span>' + name + ' <output for="' + id + '"></output></span>' +
                 '<input type="range" id="' + id + '" min="0" max="100" step="1">';
             dialog.querySelector('[data-sliders]').append(label);
             const input = label.querySelector('input');
             input.addEventListener('input', () => update(previous => ({
-                ...previous, [field]: clamp(Number(input.value)),
-                legacyText: field === 'text' ? 'resolved' : previous.legacyText
+                ...previous, [field]: clamp(Number(input.value))
             })));
-            return { label, input, output: label.querySelector('output'), field };
+            return { input, output: label.querySelector('output'), field };
         });
 
         function render() {
@@ -284,40 +281,15 @@
             body.toggleAttribute('data-ldd-custom-dark', dark);
             darkSheet.textContent = dark
                 ? 'html body[data-ldd-custom-dark][data-ldd-web-skin]{' +
-                    Object.entries(palette(theme, values)).map(([key, value]) => '--ldd-custom-' + key + ':' + value + ';').join('') + '}'
+                    Object.entries(palette(theme, { ...values, text: 0 })).map(([key, value]) => '--ldd-custom-' + key + ':' + value + ';').join('') + '}'
                 : '';
 
-            // Re-read the native palette without our previous text overrides, so
-            // repeated input, theme changes and late styles never compound colors.
-            textSheet.textContent = '';
-            if (context && !dark && values.text > 0 && window.CSS && CSS.supports('color', 'color-mix(in srgb, black, white)')) {
-                const computed = getComputedStyle(body);
-                const ink = computed.getPropertyValue('--text').trim();
-                if (ink && CSS.supports('color', ink)) {
-                    const tokens = ['--text-muted', '--text-light', '--ldd-ux-muted'];
-                    const declarations = tokens.map(token => {
-                        const base = computed.getPropertyValue(token).trim();
-                        return base && CSS.supports('color', base)
-                            ? token + ':color-mix(in srgb,' + base + ',' + ink + ' ' + values.text + '%)!important;'
-                            : '';
-                    }).join('');
-                    textSheet.textContent = 'html body,html body[data-ldd-web-skin]{' + declarations +
-                        '--ldd-skin-muted:var(--text-muted)!important;--ldd-skin-subtle:var(--text-light)!important;' +
-                        '--ldd-color-text-secondary:var(--text-muted)!important;--ldd-color-text-tertiary:var(--text-light)!important;' +
-                        '--ldd-dk-muted:var(--text-muted)!important;--game-muted:var(--text-muted)!important;--race8-muted:var(--text-muted)!important;}';
-                }
-            }
             dialog.toggleAttribute('data-dark-theme', isDark(theme));
-            dialog.querySelector('[data-theme-name]').textContent = themes[theme];
-            sliders.forEach(({ label, input, output, field }) => {
-                label.hidden = field !== 'text' && !isDark(theme);
+            dialog.querySelector('[data-preview-title]').textContent = themes[theme];
+            sliders.forEach(({ input, output, field }) => {
                 input.value = String(values[field]);
-                output.textContent = field === 'text' && values.text === 0 ? 'Mặc định' : values[field] + '%';
+                output.textContent = values[field] + '%';
             });
-            const level = dialog.open && context && values.legacyText === 'pending' ? store.legacyLevel() : null;
-            dialog.querySelector('[data-legacy]').hidden = !level;
-            if (level) dialog.querySelector('[data-legacy-message]').textContent =
-                'Thiết bị có mức độ rõ chữ cũ (' + level + '%), không rõ tài khoản đã chọn. Chỉ áp dụng nếu đó là tùy chọn của bạn.';
             dialog.querySelector('[data-storage-status]').textContent = state.temporary
                 ? 'Không thể lưu trên thiết bị. Thay đổi chỉ có hiệu lực tạm thời trong phiên này.'
                 : 'Chỉ lưu trên thiết bị này, cho tài khoản và giao diện hiện tại.';
@@ -372,15 +344,7 @@
             }
         });
         dialog.querySelector('[data-reset]').addEventListener('click', () =>
-            update(() => ({ ...defaults, legacyText: 'resolved' })));
-        dialog.querySelector('[data-adopt]').addEventListener('click', () => update(previous => {
-            const level = store.legacyLevel();
-            return previous.legacyText === 'pending' && level !== null
-                ? { ...previous, text: level, legacyText: 'resolved' } : previous;
-        }));
-        dialog.querySelector('[data-dismiss]').addEventListener('click', () =>
-            update(previous => ({ ...previous, legacyText: 'resolved' })));
-
+            update(() => ({ ...defaults })));
         function logoutStart() {
             loggingOut = true;
             bootOwner = '';
@@ -418,8 +382,8 @@
                 if (loggingOut && !identity()) loggingOut = false;
                 sync(true);
             } else if (context && (event.key === context.key ||
-                event.key === oldKey(context.uid, context.theme) || event.key === LEGACY_TEXT)) {
-                if (event.key !== LEGACY_TEXT) store.invalidate(context.key);
+                event.key === oldKey(context.uid, context.theme))) {
+                store.invalidate(context.key);
                 sync(true);
             }
         });

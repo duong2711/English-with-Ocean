@@ -2,22 +2,22 @@
 
 ## Phạm vi và mặc định
 
-Mỗi tài khoản có một bản ghi độc lập trên **thiết bị/trình duyệt này** cho
-mỗi trong sáu giao diện. Không thêm API, polling, RPC, bảng dữ liệu hay
-truy vấn Supabase. Nút Hiệu ứng giao diện vẫn hoạt động như trước.
+Nút **Tùy chỉnh giao diện** (menu tài khoản) chỉ xuất hiện ở hai giao diện tối:
+**Cyber Night** và **Galaxy Explorer**. Mỗi tài khoản có một bản ghi độc lập trên
+**thiết bị/trình duyệt này** cho từng giao diện. Không thêm API, polling, RPC,
+bảng dữ liệu hay truy vấn Supabase.
 
-| Giao diện | Độ rõ của chữ | Tách thẻ/nền | Sáng nền | Rực màu |
-|---|---:|---:|---:|---:|
-| Mặc định, Pink Dream, Sky Paradise, Nature Forest | 0 | — | — | — |
-| Cyber Night, Galaxy Explorer | 0 | 65 | 45 | 70 |
+| Thanh trượt | Mặc định |
+|---|---:|
+| Độ tương phản (tách thẻ/nền) | 65% |
+| Độ sáng nền | 45% |
+| Độ rực màu | 70% |
 
-Độ rõ chữ tăng độ tương phản của các token chữ phụ, không làm thay đổi nội dung
-bài học, kết quả đúng/sai hoặc hình ảnh. Ba thanh tối chỉnh các role nền/thẻ/
-thẻ nổi/đường viền, không dùng bộ lọc toàn trang. Khoảng sáng được giới hạn
-để chữ phụ vẫn dễ đọc ở biên các thanh. Khi bộ ba đúng mặc định, không còn
-lớp màu tùy chỉnh; palette gốc được giữ nguyên. Mẫu dùng cùng token nền,
-thẻ, gradient thẻ trang chủ tối và nút chính như giao diện thật. Không
-khẳng định rằng mọi màu viết cứng trong các module cũ đã được chuẩn hóa.
+Khung xem trước đổi màu trực tiếp; nút **Khôi phục mặc định** đưa ba thanh về
+giá trị trên. Các thanh chỉnh role nền/thẻ/thẻ nổi/đường viền, không dùng bộ lọc
+(`filter`) nên ảnh, video và mascot giữ nguyên màu. Khi bộ ba đúng mặc định,
+không còn lớp màu tùy chỉnh. Trường `text` trong bản ghi v2 được giữ để tương
+thích nhưng không còn thanh điều khiển và không được áp dụng.
 
 ## Đọc dữ liệu cũ và điều kiện ghi
 
