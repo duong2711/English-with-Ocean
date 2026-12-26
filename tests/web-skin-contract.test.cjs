@@ -295,7 +295,6 @@ test('deep interaction contrast reaches parent tabs, nested controls, actions an
     '.ldd-preview-nav-item.is-active',
     '.vocab-race-fullscreen-btn[aria-pressed="true"]',
     '#profile-modal .profile-btn-primary',
-    '#ldd-teacher-tools-dock > #create-student-account-btn',
     '.ldd-text-action-menu button:last-child',
     '.vocab-race-eat-btn',
     '.shooter-primary',

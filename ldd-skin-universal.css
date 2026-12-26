@@ -340,8 +340,7 @@ body[data-ldd-web-skin] :is(
   .ldd-text-action-menu, .ldd-text-action-dialog section, .ldd-annotation-overlay > section,
   #word-lookup-popup, .word-lookup-inner, .ldd-word-lookup-popup,
   .ldd-ent-upload-dialog, .ldd-skill-placement, .ldd-placement-overlay .ldd-placement-dialog,
-  .ldd-shop-toast, .ldd-shop-loading, .ldd-shop-error, .ldd-teacher-tools-dock,
-  #ldd-teacher-tools-dock
+  .ldd-shop-toast, .ldd-shop-loading, .ldd-shop-error
 ) {
   background-color: var(--ldd-skin-surface) !important;
   border-color: var(--ldd-skin-line) !important;
@@ -351,7 +350,7 @@ body[data-ldd-web-skin] :is(
 body[data-ldd-web-skin] :is(
   .ldd-text-action-menu, .ldd-text-action-dialog, .ldd-annotation-overlay,
   #word-lookup-popup, .word-lookup-inner, .ldd-word-lookup-popup,
-  .ldd-ent-upload-dialog, .ldd-skill-placement, #ldd-teacher-tools-dock
+  .ldd-ent-upload-dialog, .ldd-skill-placement
 ) :is(h1, h2, h3, h4, p, label, small, span, strong) {
   color: var(--ldd-skin-ink);
 }
@@ -1413,7 +1412,6 @@ body[data-ldd-web-skin] :is(
   ),
   #auth-container #login-btn,
   #profile-modal .profile-btn-primary,
-  #ldd-teacher-tools-dock > #create-student-account-btn,
   .ldd-text-action-menu button:last-child
 ) {
   background: var(--ldd-color-accent-bg) !important;
