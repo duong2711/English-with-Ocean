@@ -128,7 +128,7 @@
       btn.type = 'button';
       btn.id = 'teacher-facebook-smart-comment-btn';
       btn.className = 'account-menu-item account-menu-item-teacher';
-      btn.textContent = '🔎 Tìm học viên Facebook';
+      btn.innerHTML = '<span class="account-menu-icon" data-ldd-icon="search" aria-hidden="true"></span><span class="account-menu-label">Tìm học viên Facebook</span>';
       btn.style.display = 'none';
       btn.addEventListener('click', async function () {
         if (!(await validateTeacher(true))) { btn.style.display = 'none'; return; }

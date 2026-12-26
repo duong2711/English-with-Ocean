@@ -40,6 +40,10 @@
         video: 'M3 5h18v14H3Zm7 4 5 3-5 3Z',
         write: 'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20Zm11-15 4 4',
         store: 'M5 8h14l2 13H3ZM9 10V6a3 3 0 0 1 6 0v4',
+        'user-plus': 'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2a8 6 0 0 1 16 0v2m1-15v6m-3-3h6',
+        users: 'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21v-2a8 6 0 0 1 16 0v2m-1-18a4 4 0 0 1 0 8m2 3q2 1 2 5v2',
+        chart: 'M3 3v18h18M7 17v-5m5 5V8m5 9V5',
+        bell: 'M5 17h14l-2-4V9a5 5 0 0 0-10 0v4l-2 4Zm5 3a2 2 0 0 0 4 0M12 2v2',
         user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM5 21v-1a7 6 0 0 1 14 0v1',
         search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Zm-2 5.5 5 5',
         calendar: 'M4 5h16v16H4ZM8 3v4m8-4v4M4 10h16m-12 5h3',
@@ -53,6 +57,26 @@
         if (!Object.prototype.hasOwnProperty.call(iconPaths, name)) return '';
         return '<svg class="ldd-line-icon" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + iconPaths[name] + '"/></svg>';
     };
+
+    // Account tools can be inserted after the first icon hydration, depending
+    // on authentication and script order. Observe only direct menu children;
+    // do not watch status/notification text or touch any visibility state.
+    function installAccountMenuIcons() {
+        const menu = document.getElementById('account-menu');
+        if (!menu) return;
+        function hydrate(row) {
+            if (row.nodeType !== 1 || !row.matches('.account-menu-item')) return;
+            const slot = row.querySelector(':scope > .account-menu-icon[data-ldd-icon]');
+            if (slot && !slot.firstElementChild) slot.innerHTML = window.LDDIcon(slot.dataset.lddIcon);
+        }
+        Array.from(menu.children).forEach(hydrate);
+        const observer = new MutationObserver(function (records) {
+            records.forEach(function (record) {
+                record.addedNodes.forEach(hydrate);
+            });
+        });
+        observer.observe(menu, { childList: true });
+    }
 
     // Existing folder actions are bound to clicks on divs. Route keyboard
     // activation through the same handler, leaving embedded teacher buttons alone.
@@ -130,7 +154,7 @@
 
         // The three teacher tools are shown as account-menu items. Each item forwards its
         // click to the original (hidden) button, which still owns the behaviour.
-        function menuTool(id, selector, label, title) {
+        function menuTool(id, selector, label, title, iconName) {
             const menu = document.getElementById('account-menu');
             const logout = document.getElementById('logout-btn');
             if (!menu || !logout) return;
@@ -152,6 +176,14 @@
                 item.type = 'button';
                 item.className = 'account-menu-item account-menu-item-teacher';
                 item.setAttribute('data-ldd-teacher-tool', id);
+                const icon = document.createElement('span');
+                icon.className = 'account-menu-icon';
+                icon.dataset.lddIcon = iconName;
+                icon.setAttribute('aria-hidden', 'true');
+                const text = document.createElement('span');
+                text.className = 'account-menu-label';
+                text.textContent = label;
+                item.append(icon, text);
                 item.addEventListener('click', function () {
                     const target = document.querySelector(selector);
                     menu.classList.remove('open');
@@ -160,16 +192,17 @@
                 menu.insertBefore(item, logout);
             }
             item.hidden = !document.body.classList.contains('ldd-teacher-compact-mode');
-            if (item.textContent !== label) item.textContent = label;
+            const text = item.querySelector(".account-menu-label");
+            if (text && text.textContent !== label) text.textContent = label;
             if (item.title !== title) item.title = title;
         }
 
         function organizeTools() {
             const inside = document.getElementById('inside');
             if (!document.body || !inside || inside.style.display !== 'block') return;
-            menuTool('create-student-account', '#create-student-account-btn', '＋ Tạo tài khoản học viên', 'Tạo tài khoản học viên');
-            menuTool('bandwidth-manager', '#bandwidth-manager-btn', '📊 Hạn mức và băng thông', 'Xem hạn mức và băng thông');
-            menuTool('pronunciation-report', '.ldd-whisper-admin-launch', '🎙 Báo cáo phát âm', 'Báo cáo phát âm của học viên');
+            menuTool('create-student-account', '#create-student-account-btn', 'Tạo tài khoản học viên', 'Tạo tài khoản học viên', 'user-plus');
+            menuTool('bandwidth-manager', '#bandwidth-manager-btn', 'Hạn mức và băng thông', 'Xem hạn mức và băng thông', 'chart');
+            menuTool('pronunciation-report', '.ldd-whisper-admin-launch', 'Báo cáo phát âm', 'Báo cáo phát âm của học viên', 'microphone');
         }
 
         function sync() {
@@ -183,7 +216,7 @@
                 stylesheet = document.createElement('link');
                 stylesheet.id = 'ldd-teacher-compact-style';
                 stylesheet.rel = 'stylesheet';
-                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-dock1-dk1&ldd-h=20928ab01e';
+                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-dock1-dk1&ldd-h=1d9ee28eff';
                 document.head.appendChild(stylesheet);
             }
 
@@ -195,11 +228,11 @@
                 const teacherMenuLoads = [
                     ensureScript(
                         'ldd-lazy-ldd-device-approval-admin-js-script',
-                        'ldd-device-approval-admin.js?v=20261225-independent-menu-load1&ldd-h=60cafebb2e'
+                        'ldd-device-approval-admin.js?v=20261225-independent-menu-load1&ldd-h=796667028f'
                     ),
                     ensureScript(
                         'ldd-lazy-ldd-teacher-accounts-js-script',
-                        'ldd-teacher-accounts.js?v=20261225-independent-menu-load1&ldd-h=229b20f73d'
+                        'ldd-teacher-accounts.js?v=20261225-independent-menu-load1&ldd-h=55bfbb0928'
                     )
                 ];
                 Promise.all(teacherMenuLoads).then(function (results) {
@@ -251,18 +284,18 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-test-annotations-script", "ldd-test-annotations.js?v=20261224-exam-annotations-lookup-only1&ldd-h=67c68e7cb3");
             ensureScript("ldd-text-actions-script", "ldd-text-actions.js?v=20261224-exam-selection-lookup-only1&ldd-h=90c1d0c64d");
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
-            ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=674ceaf5b7");
+            ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=859b2468ff");
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=0a1e95835d");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=adfcd10af8");
-            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=421675b8a0");
+            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=42a0137778");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261224-header-footer-sync1&ldd-h=90b54780c2");
             ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=9827b8adf3");
             ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?v=20261226-unified-appearance1&ldd-h=3f55431189");
-            ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?v=20261226-unified-appearance1&ldd-h=7ed5854976");
+            ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?v=20261226-unified-appearance1&ldd-h=2a670d5171");
             ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=e94c4e0a3f");
             ensureStylesheet("ldd-lucian-ui-system-css", "ldd-lucian-ui-system.css?v=20261224-kid-flash-search-wrapper-border1&ldd-h=9fd850eed5");
             ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=97334effa1");
@@ -270,7 +303,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet("ldd-lazy-ldd-owl-friend-css-style", "ldd-owl-friend.css?v=20261226-vector1&ldd-h=ae6fd079a0");
             ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261226-vector1&ldd-h=3d748e0550");
             ensureStylesheet("ldd-lucian-menu-css", "ldd-lucian-menu.css?v=20261218-pill-offset-parent1&ldd-h=6f99e1e7f8");
-            ensureStylesheet("ldd-lazy-ldd-effects-control-css-style", "ldd-effects-control.css?v=20261220-account-effects4&ldd-h=bea6803a95");
+            ensureStylesheet("ldd-lazy-ldd-effects-control-css-style", "ldd-effects-control.css?v=20261220-account-effects4&ldd-h=6d90e09324");
             ensureScript("ldd-lazy-ldd-lucian-menu-js-script", "ldd-lucian-menu.js?v=20261218-pill-offset-parent1&ldd-h=18d3ec949f");
             ensureStylesheet("ldd-lazy-ldd-vocab-weekly-overlay-css-style", "ldd-vocab-weekly-overlay.css?v=20261220-topmost-layer1&ldd-h=f399c4c1b9");
             ensureStylesheet("ldd-live-sky-style", "ldd-live-sky.css?v=20261221-visible-fallback2&ldd-h=aeebec8f7a");
@@ -381,11 +414,11 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         },
         "teacher": function () {
             ensureScript("ldd-lazy-ldd-whisper-admin-js-script", "ldd-whisper-admin.js?v=20261128-report-admin1&ldd-h=45165b24a9");
-            ensureScript("ldd-lazy-ldd-device-approval-admin-js-script", "ldd-device-approval-admin.js?v=20260924-revoke-delete1-dk1&ldd-h=60cafebb2e");
-            ensureScript("ldd-lazy-ldd-teacher-accounts-js-script", "ldd-teacher-accounts.js?v=20261204-student-account-manage1-dk1&ldd-h=229b20f73d");
+            ensureScript("ldd-lazy-ldd-device-approval-admin-js-script", "ldd-device-approval-admin.js?v=20260924-revoke-delete1-dk1&ldd-h=796667028f");
+            ensureScript("ldd-lazy-ldd-teacher-accounts-js-script", "ldd-teacher-accounts.js?v=20261204-student-account-manage1-dk1&ldd-h=55bfbb0928");
             ensureScript("ldd-lazy-ldd-facebook-cloud-js-script", "ldd-facebook-cloud.js?v=20261127-b2-cloud1&ldd-h=30874977dc");
-            ensureScript("ldd-lazy-ldd-facebook-smart-comment-js-script", "ldd-facebook-smart-comment.js?v=20261127-b2-cloud1-dk1&ldd-h=f6ea67ea22");
-            ensureScript("ldd-lazy-ldd-facebook-lead-finder-js-script", "ldd-facebook-lead-finder.js?v=20261127-b3-queue1-dk1&ldd-h=1fffa462bf");
+            ensureScript("ldd-lazy-ldd-facebook-smart-comment-js-script", "ldd-facebook-smart-comment.js?v=20261127-b2-cloud1-dk1&ldd-h=27f50ea92a");
+            ensureScript("ldd-lazy-ldd-facebook-lead-finder-js-script", "ldd-facebook-lead-finder.js?v=20261127-b3-queue1-dk1&ldd-h=d06fd3ddd9");
         }
     };
     const lazyAssetDependencies = {};
@@ -463,6 +496,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         document.querySelectorAll('[data-ldd-icon]').forEach(function (slot) {
             slot.innerHTML = window.LDDIcon(slot.dataset.lddIcon);
         });
+        safeInit(installAccountMenuIcons);
         safeInit(installTeacherCompactMode);
         safeInit(installParentNavigationState);
         safeInit(installRoadmapTabAutoScroll);
@@ -484,7 +518,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1&ldd-h=226230ae9a');
         }
 
-        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=20261227-account-icon-gap1&ldd-h=ad209b908a');
+        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=20261227-account-icon-gap1&ldd-h=9b740f4a3e');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=a64842ccec');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');

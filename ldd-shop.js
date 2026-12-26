@@ -1786,8 +1786,9 @@
       const icon = document.createElement('span');
       icon.className = 'account-menu-icon';
       icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = '🛍️';
+      icon.dataset.lddIcon = 'store';
       const label = document.createElement('span');
+      label.className = 'account-menu-label';
       label.textContent = 'Cửa hàng điểm chăm chỉ';
       button.append(icon, label);
       button.setAttribute('aria-label', 'Mở cửa hàng điểm chăm chỉ');

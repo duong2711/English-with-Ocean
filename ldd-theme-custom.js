@@ -278,8 +278,7 @@
         button.id = 'ldd-appearance-open';
         button.type = 'button';
         button.className = 'account-menu-item';
-        if (window.LDDIcon) button.innerHTML = window.LDDIcon('palette');
-        button.append(document.createTextNode('Tùy chỉnh giao diện'));
+        button.innerHTML = '<span class="account-menu-icon" data-ldd-icon="palette" aria-hidden="true"></span><span class="account-menu-label">Tùy chỉnh giao diện</span>';
         button.setAttribute('aria-haspopup', 'dialog');
         button.setAttribute('aria-controls', 'ldd-appearance-dialog');
         button.hidden = true;

@@ -5,8 +5,8 @@ body.ldd-teacher-compact-mode :is(#create-student-account-btn, #bandwidth-manage
     display:none!important;
 }
 body.ldd-teacher-compact-mode #account-menu .account-menu-item-teacher{
-    min-height:36px;
-    padding:8px 12px;
+    min-height:44px;
+    padding:10px;
     border-radius:9px;
     font-size:13px;
     font-weight:750;
