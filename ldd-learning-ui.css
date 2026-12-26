@@ -323,6 +323,39 @@
   > .folder-card:not([hidden]):not([style*="display: none"]):not([style*="display:none"]) {
     display: grid !important;
   }
+  /* Personal vocabulary has an extra in-flow progress label. Keep it
+     beneath the copy, not in the shared third (trailing action) column. */
+  body.ldd-authenticated #vocab-folder-grid > #myvocab-folder-card[data-ldd-vocab-enhanced="1"] {
+    grid-template-columns: auto minmax(0,1fr) !important;
+  }
+  body.ldd-authenticated #vocab-folder-grid > #myvocab-folder-card > .ldd-vocab-card-copy {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: stretch !important;
+  }
+  body.ldd-authenticated #vocab-folder-grid > #myvocab-folder-card > .ldd-vocab-card-icon {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  body.ldd-authenticated #vocab-folder-grid > #myvocab-folder-card:has(> .ldd-vocab-card-progress:not([hidden])) > .ldd-vocab-card-icon {
+    grid-row: 1 / span 2 !important;
+  }
+  body.ldd-authenticated #vocab-folder-grid > #myvocab-folder-card > .ldd-vocab-card-progress {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    justify-self: stretch !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    overflow-wrap: normal !important;
+  }
+  @media (max-width: 480px) {
+    body.ldd-authenticated #vocab-folder-grid > #myvocab-folder-card:has(> .ldd-vocab-card-progress:not([hidden])) > .ldd-vocab-card-icon {
+      grid-row: 1 !important;
+    }
+    body.ldd-authenticated #vocab-folder-grid > #myvocab-folder-card > .ldd-vocab-card-progress {
+      grid-column: 1 / -1 !important;
+    }
+  }
   body.ldd-authenticated :is(.ldd-vocab-card-copy,.ldd-folder-card-copy) {
     display: grid !important;
     min-width: 0 !important;
