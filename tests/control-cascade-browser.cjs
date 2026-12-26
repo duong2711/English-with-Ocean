@@ -42,7 +42,7 @@ async function snapshot(page,selector) {
     const probe=document.createElement('span');probe.style.cssText='display:none';el.parentElement.append(probe);
     const token=name=>{probe.style.color='var('+name+')';return getComputedStyle(probe).color;};
     const expected={ink:token('--ldd-color-control-text'),field:token('--ldd-color-control-bg'),edge:token('--ldd-readable-control-edge'),accent:token('--ldd-color-accent-bg'),on:token('--ldd-color-on-accent'),accentEdge:token('--ldd-color-accent-border')};probe.remove();
-    return {color:s.color,background:s.backgroundColor,bgImage:s.backgroundImage,border:s.borderTopColor,borderWidth:s.borderTopWidth,outline:s.outlineStyle,outlineWidth:s.outlineWidth,outlineColor:s.outlineColor,opacity:s.opacity,width:Math.round(r.width),height:Math.round(r.height),fits:r.width>0&&r.left>=p.left-1&&r.right<=p.right+1,expected};
+    return {color:s.color,background:s.backgroundColor,bgImage:s.backgroundImage,border:s.borderTopColor,borderWidth:s.borderTopWidth,outline:s.outlineStyle,outlineWidth:s.outlineWidth,outlineColor:s.outlineStyle==='none'?'none':s.outlineColor,opacity:s.opacity,width:Math.round(r.width),height:Math.round(r.height),fits:r.width>0&&r.left>=p.left-1&&r.right<=p.right+1,expected};
   });
 }
 async function collect(page) {
