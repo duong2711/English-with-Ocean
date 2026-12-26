@@ -183,12 +183,6 @@ body.ldd-ui-v2 #kiemtra-folder-grid .folder-card::after {
     line-height: 1.45;
 }
 
-/* Keep notification badges anchored cleanly after DOM enhancement */
-body.ldd-ui-v2 #kiemtra-folder-grid .tab-badge-count-corner {
-    top: 12px;
-    right: 12px;
-}
-
 /* ---------- Custom-test list ---------- */
 body.ldd-ui-v2 #ctest-panel {
     animation: lddFadeIn .18s ease-out both;

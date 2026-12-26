@@ -115,7 +115,7 @@
     menuBtn.id = 'device-approval-menu-btn';
     menuBtn.className = 'account-menu-item account-menu-item-teacher';
     menuBtn.style.display = 'none';
-    menuBtn.innerHTML = '<span class="account-menu-icon" data-ldd-icon="lock" aria-hidden="true"></span><span class="account-menu-label">Duyệt thiết bị</span><span id="device-approval-badge" style="display:none; margin-left:auto; min-width:20px; height:20px; padding:0 6px; align-items:center; justify-content:center; border-radius:999px; background:#e74c3c; color:#fff; font-size:11px; font-weight:800;">0</span>';
+    menuBtn.innerHTML = '<span class="account-menu-icon" data-ldd-icon="lock" aria-hidden="true"></span><span class="account-menu-label">Duyệt thiết bị</span><span id="device-approval-badge" class="ldd-number-badge" style="display:none;">0</span>';
     accountMenu.insertBefore(menuBtn, logoutBtn);
     badge = menuBtn.querySelector('#device-approval-badge');
 
