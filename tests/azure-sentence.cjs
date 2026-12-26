@@ -6,7 +6,8 @@ const src = fs.readFileSync('scriptphonetics.js','utf8');
 new vm.Script(src, { filename: 'scriptphonetics.js' }); // Parse the complete application script before behavior tests.
 const helpers = src.slice(src.indexOf('        function thcsEncodeSentenceWav('), src.indexOf('        function thcsStartSentenceSpeaking('));
 const gate = src.slice(src.indexOf('        function thcsSentenceGateWords('),src.indexOf('        // Voice Activity Detection:'));
-const text = fs.readFileSync('supabase/functions/azure-pronounce-sentence/index.ts','utf8').replace(/^import.*\n/,'');
+const budget = fs.readFileSync('supabase/functions/_shared/request-budget.ts','utf8').replace(/^export /gm,'');
+const text = budget + '\n' + fs.readFileSync('supabase/functions/azure-pronounce-sentence/index.ts','utf8').replace(/^import.*\n/gm,'');
 let handler, quota = true, calls = 0, config;
 let user={id:'test'}, usageReads=0, usageRow={reserved_seconds:26,request_count:5};
 let flatRest = false;
