@@ -2018,3 +2018,21 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
 @media (hover:hover) {
  body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside .ldd-grade-row:hover { background-color:var(--teacher-hover) !important; }
 }
+
+/* Long-form study surfaces: stable contrast without decorative gradients. */
+body[data-ldd-web-skin="cyber-night"] { --study-paper:#303e50; --study-ink:#e8edf3; --study-edge:#50667d; }
+body[data-ldd-web-skin="galaxy-explorer"] { --study-paper:#393a4c; --study-ink:#edeaf3; --study-edge:#65617e; }
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-reading-passage,.ldd-writing-brief,.ldd-writing-prompts) {
+ background:var(--study-paper) !important;
+ color:var(--study-ink) !important;
+ border-color:var(--study-edge) !important;
+ box-shadow:none !important;
+ overflow-wrap:anywhere;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-reading-passage,.ldd-writing-brief,.ldd-writing-prompts) p {
+ color:var(--study-ink) !important;
+ line-height:1.75;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-reading-passage,.ldd-writing-brief,.ldd-writing-prompts) :is(h2,h3,h4) {
+ color:var(--signature-accent) !important;
+}
