@@ -41,11 +41,27 @@
         document.head.appendChild(link);
     }
 
+    // Capture the parent build at evaluation time, not in a later callback.
+    const homeAssetBuild = (function () {
+        try {
+            const script = document.currentScript;
+            return script && script.src ? new URL(script.src, document.baseURI).searchParams.get('ldd-build') : null;
+        } catch (_) { return null; }
+    })();
+
+    function homeAssetRevision(src) {
+        if (!homeAssetBuild) return src;
+        const url = new URL(src, document.baseURI);
+        if (url.origin !== window.location.origin) return src;
+        url.searchParams.set('ldd-build', homeAssetBuild);
+        return url.href;
+    }
+
     function ensureScript(id, src) {
         if (document.getElementById(id)) return;
         const script = document.createElement('script');
         script.id = id;
-        script.src = src;
+        script.src = homeAssetRevision(src);
         script.defer = true;
         document.body.appendChild(script);
     }
