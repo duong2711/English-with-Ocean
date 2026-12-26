@@ -227,7 +227,7 @@
         "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2&ldd-h=32be2f5196');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
-            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?layout=20261227-1&v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=2ec0cb7793');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?home-layout=restore-20261227&v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=0d0346b996');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
                         // Large vocabulary datasets are deferred until authentication succeeds.
             // Keep them ahead of the first app modules that read their globals.
@@ -253,7 +253,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
             ensureScript("ldd-student-grade-script", "ldd-student-grade.js?icons=20261227-1&v=20261124-zalo-teacher-1&ldd-h=674ceaf5b7");
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
-            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?layout=20261227-1&v=20261213-mascot-compact-bottom8&ldd-h=4999c3c1b7");
+            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?home-layout=restore-20261227&v=20261213-mascot-compact-bottom8&ldd-h=4f5fffaea1");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=adfcd10af8");
             ensureScript("ldd-reward-shop-script", "ldd-shop.js?icons=20261227-1&v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=8c3008a507");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
@@ -485,8 +485,9 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         }
 
         ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?layout=20261227-1&v=1&ldd-h=ed199f8b30');
+        ensureStylesheet('ldd-home-legacy-layout-style', 'ldd-home-legacy-layout.css?v=20261227-restore1');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
-        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?layout=20261227-1&v=20261213-mascot-compact-bottom8-dk1&ldd-h=dd6cb25ff9');
+        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?home-layout=restore-20261227&v=20261213-mascot-compact-bottom8-dk1&ldd-h=c1a9e27c2e');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?icons=20261227-1&v=1-dk1&ldd-h=59dd93cc2a');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1&ldd-h=640d2f26b7');

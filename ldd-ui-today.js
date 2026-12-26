@@ -560,11 +560,11 @@
             '<div class="ldd-study-week-layout">' +
                 '<div class="ldd-study-week-activity">' +
                     '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
-                    '<p class="ldd-study-streak-hint">Đọc báo, nghe podcast hoặc ghi âm IPA mỗi ngày để giữ chuỗi.</p>' +
+                    '<p class="ldd-study-streak-hint">Hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA mỗi ngày.</p>' +
                 '</div>' +
                 '<div class="ldd-study-streak-head">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
-                    '<span class="ldd-study-streak-label">ngày liên tiếp</span>' +
+                    '<span class="ldd-study-streak-label">day streak!</span>' +
                 '</div>' +
             '</div>';
 
@@ -705,7 +705,7 @@
         const total = progress.total, done = Math.min(progress.done, total);
         const percent = total ? Math.max(0, Math.min(100, Math.floor(done * 100 / total))) : 0;
         const level = !total || !progress.reliable ? 0 : percent === 100 ? 4 : percent >= 75 ? 3 : percent >= 50 ? 2 : percent >= 25 ? 1 : 0;
-        const messages = ['Còn ' + (total - done) + ' việc hôm nay', 'Khởi đầu tốt lắm!', 'Được nửa chặng rồi!', 'Sắp hoàn thành rồi!', 'Hoàn thành hôm nay!'];
+        const messages = ['Hoàn thành ' + total + ' việc bên dưới nhé!', 'Khởi đầu tốt lắm!', 'Được nửa chặng rồi!', 'Sắp hoàn thành rồi!', 'Hoàn thành hôm nay!'];
         const node = document.createElement('div');
         node.className = 'ldd-study-companion';
         node.dataset.milestone = String(level);
@@ -759,15 +759,13 @@
         copy.className = 'ldd-study-next-copy';
         copy.innerHTML = '<small></small><h3></h3><p></p>';
         const assigned = item && item.target === 'tests';
-        if (item) box.dataset.priority = item.target;
-        copy.querySelector('small').textContent = assigned ? 'Ưu tiên hôm nay' : 'Việc hôm nay';
+        copy.querySelector('small').textContent = assigned ? 'Giáo viên giao' : 'Việc hôm nay';
         copy.querySelector('h3').textContent = item ? item.title : progress.total && progress.reliable ? 'Hoàn thành rồi!' : 'Không có nhiệm vụ đang chờ';
         copy.querySelector('p').textContent = item ? dailyRequirement(item) + '.' : 'Em có thể luyện thêm theo sở thích.';
         if (item) {
             const button = document.createElement('button');
             button.type = 'button';
-            button.textContent = assigned ? 'Xem bài được giao' : 'Bắt đầu luyện';
-            button.setAttribute('data-ldd-control', 'primary');
+            button.textContent = assigned ? 'Xem bài được giao →' : 'Bắt đầu luyện →';
             button.addEventListener('click', () => navigateToday(item.target));
             copy.appendChild(button);
         }
@@ -1321,7 +1319,7 @@
         // Keep the next action first for keyboard navigation as well as small screens.
         const nextTaskCard = buildNextTask(priority, progress);
         // Keep the original owl, progress ring and message together inside today's task card.
-        overview.append(nextTaskCard, buildStudyWeek(days));
+        overview.append(buildStudyWeek(days), nextTaskCard, buildHomeDiscovery());
         host.appendChild(overview);
 
         const work = document.createElement('section');
@@ -1370,9 +1368,6 @@
         const dashboard = host.closest('.ldd-home-dashboard');
         dashboard?.classList.toggle('has-study-plan', !!work.childElementCount);
         if (!work.childElementCount) work.remove();
-        // Keep discovery outside the daily re-render, preserving the current slide and focus.
-        const main = dashboard?.querySelector('.ldd-home-main');
-        if (main && !main.querySelector('.ldd-home-discovery')) main.appendChild(buildHomeDiscovery());
     }
 
     function buildMissionCard(item, done) {
@@ -1385,23 +1380,18 @@
             '<span class="ldd-daily-mission-icon"></span>' +
             '<span class="ldd-daily-mission-copy"><strong></strong><small></small></span>' +
             '<span class="ldd-daily-mission-goal"></span>' +
-            '<span class="ldd-daily-mission-arrow" aria-hidden="true">›</span>';
+            '<span class="ldd-daily-mission-arrow">→</span>';
 
         const icon = button.querySelector('.ldd-daily-mission-icon');
         icon.setAttribute('aria-hidden', 'true');
-        icon.innerHTML = window.LDDIcon?.(item.target) || '';
+        if (item.target === 'ipa' || item.target === 'podcast') {
+            const art = item.target === 'ipa'
+                ? '<text x="24" y="31" text-anchor="middle" fill="currentColor" stroke="none" font-size="21" font-family="serif">/æ/</text>'
+                : '<rect x="18" y="6" width="12" height="23" rx="6" fill="currentColor"/><path d="M13 21a11 11 0 0 0 22 0M24 32v8M18 40h12"/>';
+            icon.innerHTML = '<svg viewBox="0 0 48 48" width="90%" height="90%" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">' + art + '</svg>';
+        } else icon.textContent = item.icon;
         button.querySelector('strong').textContent = item.title;
-        const hints = {
-            'vocab-poor': 'Đạt từ 60% mỗi từ',
-            'vocab-unpronounced': 'Ghi âm các từ mới',
-            ipa: 'Ghi âm từng âm mới',
-            news: 'Đọc hết bài đã chọn',
-            tests: 'Nộp bài được giao',
-            vocabtest: 'Hoàn thành bài ôn từ',
-            conj: 'Hoàn thành một lượt',
-            podcast: 'Hoàn thành giai đoạn 1'
-        };
-        button.querySelector('small').textContent = done ? 'Đã tính vào tiến độ hôm nay' : hints[item.target] || item.note;
+        button.querySelector('small').textContent = done ? 'Đã tính vào tiến độ hôm nay' : dailyRequirement(item);
         button.querySelector('.ldd-daily-mission-goal').textContent = done
             ? '✓ Xong'
             : item.count + ' ' + item.unit;

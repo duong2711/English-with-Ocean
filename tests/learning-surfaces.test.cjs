@@ -10,6 +10,7 @@ const loader = read('ldd-ui-upgrade.js');
 const home = read('ldd-ui-home-phonetics.js');
 const today = read('ldd-ui-today.js');
 const styles = read('ldd-learning-ui.css');
+const homeRestoreStyles = read('ldd-home-legacy-layout.css');
 const shell = read('index.html');
 
 function beforeReady() {
@@ -31,11 +32,14 @@ test('all declared icon slots and daily actions resolve to local decorative vect
   const {LDDIcon} = beforeReady();
   const keys = new Set([
     ...Array.from(shell.matchAll(/data-ldd-icon="([^"]+)"/g), m => m[1]),
-    ...Array.from(home.matchAll(/actionHtml\('([^']+)'/g), m => m[1]),
+    // Legacy Home shortcuts intentionally keep their original text glyphs.
+
     ...Array.from(today.matchAll(/dailyTask\('([^']+)'/g), m => m[1]),
     'clock', 'trophy', 'reset', 'lock', 'video', 'game', 'forward', 'home', 'back'
   ]);
-  assert.ok(keys.size >= 22);
+  assert.ok(keys.size >= 18);
+  assert.match(home, /actionHtml\('Aa'/);
+  assert.match(home, /actionHtml\('G'/);
   for (const key of keys) {
     const icon = LDDIcon(key);
     assert.match(icon, /<svg [^>]*aria-hidden="true"[^>]*focusable="false"[^>]*stroke="currentColor"/, key);
@@ -71,31 +75,26 @@ test('keyboard folder activation is idempotent and never swallows a nested teach
   assert.equal(prevented, 3);
 });
 
-test('home includes all shortcuts and preserves its seven areas when columns collapse', () => {
-  const targets = Array.from(home.matchAll(/actionHtml\('[^']+', '[^']+', '(tab-[^']+)'/g), m => m[1]);
+test('Home restores the pre-#173 dashboard and navigation structure while keeping the three selected cards', () => {
+  const targets = Array.from(home.matchAll(/actionHtml\('[^']+', '[^']+', '[^']+', '(tab-[^']+)'/g), m => m[1]);
   assert.deepEqual(targets.sort(), ['tab-giai-tri', 'tab-kiem-tra', 'tab-ngu-phap', 'tab-tu-vung']);
-  const layouts = [...styles.matchAll(/grid-template-areas:\s*([^;]+);/g)];
-  assert.ok(layouts.length >= 3);
-  for (const [,layout] of layouts) {
-    const areas = new Set(layout.split('!')[0].match(/[a-z]+/g));
-    assert.deepEqual([...areas].sort(), ['discover', 'live', 'news', 'next', 'tasks', 'tools', 'week']);
-    assert.ok(layout.startsWith('"next'));
-  }
-  assert.match(today, /overview\.append\(nextTaskCard, buildStudyWeek\(days\)\)/);
+  assert.match(home, /'<div class="ldd-home-main">'/);
+  assert.match(home, /'<aside class="ldd-home-side ldd-today-shell">'/);
+  assert.match(shell, /<nav class="header-tabs" id="header-tabs-nav"/);
+  assert.match(styles, /#inside #tab-trang-chu \.ldd-home-dashboard[\s\S]*?grid-template-columns:minmax\(0,1\.6fr\) minmax\(250px,\.8fr\)/);
+  assert.match(today, /overview\.append\(buildStudyWeek\(days\), nextTaskCard, buildHomeDiscovery\(\)\)/);
+  assert.match(today, /className = 'ldd-study-plan'/);
+  assert.match(styles, /#ldd-home-study-feedback/);
+  assert.match(styles, /\.ldd-home-live-card/);
   assert.match(today, /activeTasks\.filter\(item => item !== priority\)/);
   assert.match(today, /createElement\('details'\)[\s\S]*?createElement\('summary'\)/);
-  assert.match(today, /!main\.querySelector\('\.ldd-home-discovery'\)/);
-  assert.match(styles, /\[data-today-target="podcast"\]/);
 });
-
-test('news illustration has a local lightweight asset, a fallback and a motion preference', () => {
-  const image = fs.readFileSync(path.join(__dirname, '../assets/oci-reporter.webp'));
-  assert.equal(image.toString('ascii', 0, 4), 'RIFF');
-  assert.equal(image.toString('ascii', 8, 12), 'WEBP');
-  assert.ok(image.length > 1000 && image.length < 70000);
+test('Home companion restores the pre-#173 vector character and respects reduced-motion/effects-off settings', () => {
   const oci = read('ldd-mascot-oci.js');
-  assert.match(oci, /preview\.dataset\.ociKind === 'news' && !unavailable[\s\S]*?reporter\.src='assets\/oci-reporter\.webp'/);
-  assert.match(oci, /reporter\.addEventListener\('error'[\s\S]*?unavailable=true;\s*syncFriend\(\)/);
-  assert.match(read('ldd-mascot-oci.css'), /prefers-reduced-motion: no-preference[\s\S]*?html:not\(\.ldd-effects-disabled\) \.ldd-oci-reporter/);
+  assert.match(oci, /window\.LDDCompanions/);
+  assert.match(oci, /window\.LDDOwlSvg\?\.\(\)/);
+  assert.match(oci, /ldd:friend-ready/);
+  assert.match(oci, /ldd:companion-changed/);
+  assert.match(oci, /document\.documentElement\.classList\.contains\('ldd-effects-disabled'\)/);
   assert.match(today, /if \(reducedMotion \|\| document.documentElement.classList.contains\('ldd-effects-disabled'\)\) return/);
 });
