@@ -2269,7 +2269,11 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
 .unlocked-msg { background: var(--success-light); color: var(--ldd-dk-ok-ink,#065f46); border: 1px solid #6ee7b7; }
 
 .schedule-wrapper {
+    min-width: 0;
+    max-width: 100%;
     height: 60vh;
+    height: 60dvh;
+    overscroll-behavior: contain;
     overflow-y: auto;
     overflow-x: auto;
     border: 1.5px solid var(--border-strong);
