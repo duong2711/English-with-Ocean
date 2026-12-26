@@ -53,7 +53,7 @@ async function collect(page) {
     const loc=page.locator(selector);
     await loc.evaluate(el=>{el.disabled=false;el.blur();});
     result[selector]={normal:await snapshot(page,selector)};
-    await loc.evaluate(el=>{const before=document.createElement('button');before.id='cascade-focus-probe';before.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';el.before(before);before.focus();});
+    await loc.evaluate(el=>{const before=document.createElement('button');before.id='cascade-focus-probe';before.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';el.parentElement.before(before);before.focus();});
     await page.keyboard.press('Tab');
     assert.ok(await loc.evaluate(el=>el===document.activeElement),selector+' did not receive Tab focus');
     await page.locator('#cascade-focus-probe').evaluate(el=>el.remove());
