@@ -265,7 +265,6 @@
         document.querySelectorAll(OWL).forEach(function (owl) {
             if (!visible(owl)) return;
             var r = owl.getBoundingClientRect();
-            owl.followPortrait?.(pointer);
             var dx = pointer.x - (r.left + r.width / 2), dy = pointer.y - (r.top + r.height * .42);
             var distance = Math.hypot(dx, dy) || 1;
             var reach = Math.min(1, distance / 160);
@@ -286,145 +285,9 @@
         }
     }
 
-    // Orthographic 3D renderer. Intersect each view ray with the rotated
-    // ellipsoids, keep the nearest point and shade its surface normal.
-    function portrait(frame, kind, skin, yaw, eyes, wave) {
-        const { width, height, data } = frame;
-        const depth = new Float32Array(width * height).fill(-Infinity);
-        const scale = width / 136;
-        const c = Math.cos(yaw), s = Math.sin(yaw);
-        const accent = ({'pink-dream':0xd14b82,'nature-forest':0x188b70,'sky-paradise':0x157fcc,
-            'cyber-night':0x5368de,'galaxy-explorer':0x9250ce})[skin] || 0x3155bd;
-        const coat = ({cat:0xf5a358,frog:0x60c777,wolf:0x8195ab})[kind] || 0x698ce6;
-        const cream = 0xfff2d8, black = 0x142547, gold = 0xffb135;
-        function part(x,y,z,rx,ry,rz,color) {
-            const cx=68+c*x+s*z, cz=c*z-s*x;
-            const ix=1/(rx*rx), iy=1/(ry*ry), iz=1/(rz*rz);
-            const A=s*s*ix+c*c*iz, B=c*s*(iz-ix), C=c*c*ix+s*s*iz;
-            const span=Math.sqrt(rx*rx*c*c+rz*rz*s*s);
-            const right=Math.min(width,Math.ceil((cx+span)*scale));
-            const bottom=Math.min(height,Math.ceil((y+ry)*scale));
-            for (let v=Math.max(0,Math.floor((y-ry)*scale));v<bottom;v++) {
-                const dy=(v+.5)/scale-y;
-                for(let u=Math.max(0,Math.floor((cx-span)*scale));u<right;u++) {
-                    const dx=(u+.5)/scale-cx, b=B*dx;
-                    const d=b*b-A*(C*dx*dx+dy*dy*iy-1);
-                    if(d<0) continue;
-                    const dz=(Math.sqrt(d)-b)/A;
-                    const p=v*width+u;
-                    if(cz+dz<=depth[p]) continue;
-                    depth[p]=cz+dz;
-                    const nx=C*dx+B*dz, ny=iy*dy, nz=A*dz+b;
-                    const length=Math.sqrt(nx*nx+ny*ny+nz*nz);
-                    const diffuse=Math.max(0,(-.44*nx-.55*ny+.71*nz)/length);
-                    const shine=46*Math.pow(Math.max(0,(-.23*nx-.31*ny+.92*nz)/length),36);
-                    const light=.52+.55*diffuse;
-                    data[4*p]=(color>>16)*light+shine;
-                    data[4*p+1]=((color>>8)&255)*light+shine;
-                    data[4*p+2]=(color&255)*light+shine+7;
-                    data[4*p+3]=255;
-                }
-            }
-        }
-        part(0,75,0,31,31,24,coat);
-        part(0,79,16,23,23,12,cream);
-        part(0,44,-4,44,40,21,black);
-        part(0,47,1,42,37,32,coat);
-        for(const side of [-1,1]) {
-            const x=side*17;
-            part(side*16,102,6,12,7,12,kind==='owl'?gold:coat);
-            part(side*44,46,0,9,15,13,black);
-            part(side*49,46,0,6,12,11,accent);
-            part(side*34,side>0?78-wave*12:78,2,10,16,13,coat);
-            const frog=kind==='frog';
-            if(!frog) {
-                for(let k=0;k<6;k++) part(side*(25+k*1.2),24-k*3,4,13-1.8*k,7,9-k,coat);
-                part(side*28,18,10,5,6,4,kind==='cat'?0xffaf9d:cream);
-            }
-            const eyeY=frog?27:44;
-            part(x,eyeY,23,17,17,11,kind==='wolf'?0x495670:cream);
-            const opening=eyes*10;
-            part(x,eyeY,33,8,opening,5,black);
-            if(eyes>.35) part(x-2,eyeY-3*eyes,38,2.3,2.3,1,0xffffff);
-            part(side*26,58,25,6,3,3,0xff9689);
-            if(kind==='cat'||kind==='wolf') part(side*6,60,32,9,7,5,cream);
-            // Open book, thick covers, pages and central binding.
-            part(x,88,27,18,12,4,accent);
-            part(x,82,28,16,8,3,cream);
-            part(x,89,31,17,10,2.5,accent);
-        }
-        if(kind==='owl') part(0,57,36,6,7,6,gold);
-        else if(kind==='frog') {
-            for(let i=-9;i<=9;i++) part(i,55-i*i*.04,34,1.35,1.2,1,black);
-        } else part(0,55,39,5,3.4,3,black);
-        part(0,90,31,2.2,10,3,black);
-        return frame;
-    }
-
-    function mountPortrait(owl) {
-        if (!window.SVGForeignObjectElement) return;
-        const canvas=document.createElement('canvas');
-        canvas.width=272; canvas.height=232;
-        const ctx=canvas.getContext('2d');
-        if(!ctx) return;
-        const host=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');
-        host.setAttribute('width','136'); host.setAttribute('height','116');
-        host.setAttribute('pointer-events','none');
-        canvas.style.cssText='display:block;width:136px;height:116px;pointer-events:none';
-        host.append(canvas);
-        const box=owl.closest('.ldd-study-companion');
-        let yaw=0, wave=0, pending=false, prior='', observer, timer;
-        let targetYaw=0;
-        function draw() {
-            pending=false;
-            if (!owl.isConnected) { observer?.disconnect(); clearTimeout(timer); return; }
-            const skin=document.body.dataset.lddWebSkin || '';
-            const eyes=owl.classList.contains('is-asleep') ? .12 :
-                Math.min(1, (parseFloat(box?.style.getPropertyValue('--ldd-owl-eye-radius')) || 50)/50);
-            const key=[skin,yaw,wave,eyes].join('|');
-            if(prior===key) return;
-            ctx.putImageData(portrait(ctx.createImageData(canvas.width,canvas.height),
-                companionKey(owl),skin,yaw,eyes,wave),0,0);
-            prior=key;
-        }
-        function queue() {
-            if (!pending) { pending=true; requestAnimationFrame(draw); }
-        }
-        draw();
-        for(const child of owl.children) {
-            if (!child.matches('defs,.ldd-owl-stars,.ldd-owl-check')) child.style.setProperty('visibility','hidden','important');
-        }
-        owl.insertBefore(host,owl.querySelector(':scope > .ldd-owl-stars,:scope > .ldd-owl-check'));
-        observer=new MutationObserver(queue);
-        observer.observe(owl,{attributes:true,attributeFilter:['class']});
-        if(box) observer.observe(box,{attributes:true,attributeFilter:['style']});
-        owl.followPortrait = point => {
-            if (reduced() || !visible(owl)) return;
-            const r = owl.getBoundingClientRect();
-            if (!r.width) return;
-            const dx = point.x - (r.left + r.width / 2);
-            const next = Math.round(Math.max(-.65, Math.min(.65, dx / Math.max(120, r.width))) * 16) / 16;
-            targetYaw = next;
-            if (!wave && next !== yaw) { yaw = next; queue(); }
-        };
-        function greet(){
-            if(reduced()) return;
-            clearTimeout(timer);
-            wave=1; yaw=-.24; queue();
-            timer=setTimeout(()=>{wave=0;yaw=targetYaw;queue();},550);
-        }
-        owl.addEventListener('click',greet);
-        owl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ') greet();});
-        owl.redrawPortrait=queue;
-    }
-
-    new MutationObserver(() => document.querySelectorAll(OWL).forEach(owl=>owl.redrawPortrait?.()))
-        .observe(document.body,{attributes:true,attributeFilter:['data-ldd-web-skin']});
-
     function enhance(owl) {
         if (owl.dataset.owlFriend) return;
         owl.dataset.owlFriend = '1';
-        mountPortrait(owl);
         owl.removeAttribute('aria-hidden');
         owl.setAttribute('role', 'button');
         owl.setAttribute('tabindex', '0');

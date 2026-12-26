@@ -43,3 +43,24 @@
 
 /* Hoàn thành cả ngày (mốc 4): Mèo/Ếch/Sói nhắm mắt cười thay vì mắt tròn kèm dấu ^ (trông như đeo kính). */
 #tab-trang-chu .ldd-study-companion[data-milestone="4"] .ldd-companion-owl[data-companion] .ldd-owl-eyewhite { display: none; }
+
+/* Crisp vector companions: soft theme accents, no raster rendering. */
+body[data-ldd-web-skin="pink-dream"] { --ldd-mascot-accent: #d78aad; }
+body[data-ldd-web-skin="sky-paradise"] { --ldd-mascot-accent: #79b9e6; }
+body[data-ldd-web-skin="nature-forest"] { --ldd-mascot-accent: #83ad86; }
+body[data-ldd-web-skin="cyber-night"] { --ldd-mascot-accent: #8ad5df; }
+body[data-ldd-web-skin="galaxy-explorer"] { --ldd-mascot-accent: #c3b2ec; }
+#tab-trang-chu .ldd-companion-owl { overflow: visible; }
+#tab-trang-chu .ldd-companion-owl .ldd-owl-book path:first-child {
+    fill: var(--ldd-mascot-accent, #b792ff);
+    stroke-linejoin: round;
+}
+#tab-trang-chu .ldd-companion-owl .ldd-owl-body {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#tab-trang-chu .ldd-companion-owl .ldd-owl-pupils { transition: transform .16s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+    #tab-trang-chu .ldd-companion-owl *,
+    #tab-trang-chu .ldd-companion-owl { animation: none !important; transition: none !important; }
+}
