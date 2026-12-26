@@ -1,3 +1,4 @@
+import { requestBudget, rejectBurst, boundedObject } from '../_shared/request-budget.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.57.4';
 
 const SB_URL = Deno.env.get('SUPABASE_URL') || '';
@@ -70,6 +71,8 @@ function base64Utf8(s: string): string {
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin);
 }
+const takeRequest = requestBudget(12, 1300);
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
   if (req.method !== 'GET' && req.method !== 'POST') return response(req, { error: 'Method not allowed' }, 405);
@@ -114,7 +117,11 @@ Deno.serve(async (req: Request) => {
       resets_at:new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1)).toISOString()});
   }
   if (!isReady()) return response(req, { code: 'AZURE_NOT_CONFIGURED', retryable: true }, 503);
-  const data = await req.json().catch(()=>null);
+  const wait = takeRequest(user.id);
+  if (wait) return rejectBurst(response(req, { error: 'Thao tác quá nhanh. Vui lòng thử lại sau.', code: 'RATE_LIMITED' }, 429), wait);
+  const data = await boundedObject(req, 3100000, status =>
+    response(req, { error: status === 413 ? 'Dữ liệu quá lớn.' : 'Dữ liệu không hợp lệ.' }, status));
+  if (data instanceof Response) return data;
   const word = String(data?.word||'').trim();
   const wordRetry = data?.mode === 'word';
   if ((!wordRetry && data?.mode !== 'sentence') || (wordRetry && !/^[A-Za-z0-9]+(?:['’][A-Za-z]+)*$/.test(word)) || word.length > 500 || sentenceWords(word).length < (wordRetry ? 1 : 2)

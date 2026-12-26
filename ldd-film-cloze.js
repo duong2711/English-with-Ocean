@@ -767,6 +767,45 @@
     return result;
   }
 
+  // Translation text must never pass through markBlank or change the English clock.
+  function matchTranslationFile(raw, cues) {
+    const text = raw.replace(/^\uFEFF/, '').replace(/\r/g, '').trim();
+    if (!cues.length || !text) throw Error('Cần có script tiếng Anh và bản dịch.');
+    if (!text.includes('-->')) {
+      const lines = text.split('\n').map(line => line.trim());
+      if (lines.length !== cues.length || lines.some(line => !line))
+        throw Error('Cần đúng một dòng tiếng Việt cho mỗi câu thoại.');
+      return lines;
+    }
+    const blocks = text.split(/\n[ \t]*\n+/).filter(block => !/^WEBVTT(?:\s|$)/.test(block));
+    if (blocks.length !== cues.length || text.split('-->').length - 1 !== blocks.length)
+      throw Error('Số mốc của hai phụ đề không khớp. Hãy kiểm tra lại tệp.');
+    return blocks.map((block,i) => {
+      const parts = block.trim().split('\n');
+      if (!parts[0].includes('-->')) parts.shift();
+      const times = parts.shift()?.match(/^(\S+)\s+-->\s+(\S+)(?:\s+.*)?$/);
+      const line = parts.join(' ').replace(/<[^>]*>/g,'').trim();
+      if (!times || !line || [1,2].some(j =>
+        Math.round(toSeconds(times[j])*1000) !== Math.round(cues[i][j===1?'start':'end']*1000)))
+        throw Error('Kiểm tra mốc hoặc nội dung câu ' + (i+1) + '. Bản dịch cũ được giữ nguyên.');
+      return line;
+    });
+  }
+
+  async function draftVietnamese(cues, translator, signal, onProgress) {
+    const output = [];
+    for (const cue of cues) {
+      signal.throwIfAborted();
+      const source = cue.text.replace(/\{([^{}]*)\}/g,'$1').trim();
+      if (!source || /_{3,}/.test(source)) throw Error('Câu ' + (output.length+1) + ' thiếu lời thoại gốc.');
+      const translated = (await translator.translate(source,{signal})).replace(/\s+/g,' ').trim();
+      if (!translated) throw Error('Không dịch được câu ' + (output.length+1) + '.');
+      output.push(translated);
+      onProgress(output.length);
+    }
+    return output;
+  }
+
   function clearPlaybackResume() {
     try { window.sessionStorage.removeItem(PLAYBACK_RESUME_KEY); } catch (_) {}
   }
@@ -5043,9 +5082,82 @@
       const file = upload.files?.[0];
       if (file) { captions.value = await file.text(); noticePreview(); }
     });
+    const localTranslate = button('Dịch nháp trên thiết bị', 'ldd-film-generate');
+    const cancelTranslation = button('Dừng dịch', 'ldd-film-replay');
+    cancelTranslation.hidden = true;
+    let translationJob = null;
+    const stopTranslation = () => translationJob?.abort();
+    cancelTranslation.addEventListener('click', stopTranslation);
+    for (const field of [captions, translations, existing, link]) {
+      field.addEventListener('input', stopTranslation);
+      field.addEventListener('change', stopTranslation);
+    }
+    function useTranslation(lines) {
+      if (translations.value.trim() && !window.confirm('Thay bản dịch trong trình soạn thảo? Nội dung trên web chỉ thay đổi khi bạn lưu.')) return;
+      translations.value = lines.join('\n');
+      generated = null;
+      verifiedCheckbox.checked = false;
+      pendingAudioReview = true;
+      noticePreview();
+      notice.textContent = 'Đã nhập ' + lines.length + ' câu nháp. Kiểm tra nghĩa, dấu ** và thời gian trước khi lưu.';
+    }
+    localTranslate.addEventListener('click', async () => {
+      if (translationJob) return;
+      const original = captions.value;
+      const previous = translations.value;
+      const lesson = existing.value;
+      const cues = parseSubtitles(original, true);
+      if (!cues.length || cues.length !== original.split('-->').length-1) {
+        notice.textContent = 'Cần script đầy đủ mốc thời gian trước khi dịch.';
+        return;
+      }
+      if (!window.Translator) {
+        notice.textContent = 'Trình duyệt chưa hỗ trợ dịch trên thiết bị. Bạn có thể nhập tệp SRT, VTT hoặc TXT tiếng Việt.';
+        return;
+      }
+      const controller = new AbortController();
+      translationJob = controller;
+      cancelTranslation.hidden = false;
+      localTranslate.disabled = true;
+      let model;
+      try {
+        const options = {sourceLanguage:'en', targetLanguage:'vi'};
+        const status = await window.Translator.availability(options);
+        if (status === 'unavailable') throw Error('Thiết bị chưa hỗ trợ dịch Anh – Việt.');
+        if (status !== 'available' && !window.confirm('Trình duyệt cần tải gói dịch Anh – Việt. Tiếp tục?')) return;
+        controller.signal.throwIfAborted();
+        notice.textContent = 'Đang chuẩn bị gói dịch Anh – Việt…';
+        model = await window.Translator.create({...options, signal:controller.signal});
+        const lines = await draftVietnamese(cues, model, controller.signal, count => {
+          notice.textContent = 'Đã dịch ' + count + '/' + cues.length + ' câu.';
+          if (!form.isConnected) controller.abort();
+        });
+        if (!controller.signal.aborted && form.isConnected && captions.value === original &&
+            translations.value === previous && lesson === existing.value) useTranslation(lines);
+      } catch (error) {
+        if (lesson === existing.value) notice.textContent = controller.signal.aborted
+          ? 'Đã dừng dịch. Bản nháp được giữ nguyên.' : error.message || 'Chưa thể dịch trên thiết bị.';
+      } finally {
+        translationJob = null;
+        localTranslate.disabled = false;
+        cancelTranslation.hidden = true;
+        model?.destroy?.();
+      }
+    });
     translationUpload.addEventListener('change', async () => {
       const file = translationUpload.files?.[0];
-      if (file) { translations.value = await file.text(); noticePreview(); }
+      if (!file) return;
+      stopTranslation();
+      const original = captions.value, previous = translations.value, lesson = existing.value;
+      try {
+        if (file.size > 2000000) throw Error('Tệp phụ đề vượt quá 2 MB.');
+        const text = await file.text();
+        if (captions.value !== original || translations.value !== previous || lesson !== existing.value) return;
+        const cues = parseSubtitles(original, true);
+        if (original.split('-->').length-1 !== cues.length) throw Error('Hãy kiểm tra mốc script tiếng Anh.');
+        useTranslation(matchTranslationFile(text,cues));
+      } catch (error) { notice.textContent = error.message; }
+      finally { translationUpload.value = ''; }
     });
     saveDraft.addEventListener('click', async () => {
       const selectedId = Number(existing.value);
@@ -5549,7 +5661,7 @@
       $el('label', '', 'Thời lượng của video'), copiedDuration, importTimestamp,
       $el('label', '', 'Script tiếng Anh (SRT/VTT)'), upload, captions,
       $el('label', '', 'Bản dịch tiếng Việt (mỗi câu một dòng; bọc **nghĩa cần tô đậm** cho mỗi ô trống)'), translationUpload, translations,
-      normalizeButton, redialogueButton, autoClozeButton, alignViFocusButton,
+      localTranslate, cancelTranslation, normalizeButton, redialogueButton, autoClozeButton, alignViFocusButton,
       sample, description, preview, timingConfirmRow, verifiedRow, saveDraft, save, notice
     );
     scriptDetails.append(scriptSummary, scriptFields);

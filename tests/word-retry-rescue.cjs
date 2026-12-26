@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {stripTypeScriptTypes} = require('node:module');
-const src = fs.readFileSync('supabase/functions/cloudflare-pronounce-score/index.ts','utf8').replace(/^import[^\n]*\n/, '');
+const budget = fs.readFileSync('supabase/functions/_shared/request-budget.ts','utf8').replace(/^export /gm,'');
+const src = budget + '\n' + fs.readFileSync('supabase/functions/cloudflare-pronounce-score/index.ts','utf8').replace(/^import[^\n]*\n/gm, '');
 let handler, transcriptions=[], cfCalls=0, lastUsage=0, requestCount=0, latestBody=[];
 const env={CF_ACCOUNT_ID:'test-account',CF_API_TOKEN:'test-token',SUPABASE_URL:'https://example.test',
  SUPABASE_ANON_KEY:'test-anon',SUPABASE_SERVICE_ROLE_KEY:'test-service'};
@@ -20,7 +21,9 @@ const mockFetch=async(url,options)=>{
  const body=JSON.parse(options.body);latestBody.push(body);
  return Response.json({success:true,result:{text:transcriptions.shift()||''}});
 };
-new Function('Deno','createClient','fetch',stripTypeScriptTypes(src))(Deno,createClient,mockFetch);
+let clock = Date.now();
+class TestDate extends Date { static now(){return clock;} }
+new Function('Date','Deno','createClient','fetch',stripTypeScriptTypes(src))(TestDate,Deno,createClient,mockFetch);
 const send=async(word,heard,opts={})=>{
  transcriptions=[...heard];cfCalls=0;latestBody=[];
  return handler(new Request('https://example.test/functions/v1/cloudflare-pronounce-score',
@@ -66,6 +69,11 @@ const send=async(word,heard,opts={})=>{
  r=await(await send('hobby',['happy'],{})).json();
  assert.equal(r.transcript,'happy');assert.equal(r.accepted,undefined);
  assert.equal(cfCalls,1);
+ const blocked=await send('hobby',['hobby']);
+ assert.equal(blocked.status,429);
+ assert.equal(cfCalls,0,'Burst rejection happens before inference');
+ assert.ok(Number(blocked.headers.get('Retry-After'))>0);
+ clock+=1300;
  r=await(await send('I am a teacher.',['I am a teacher.'],{mode:'sentence',quick_check:true,retry_word:true})).json();
  assert.equal(cfCalls,1,'Fast sentence recognition must remain unchanged');
  assert.equal(r.scoring,'asr-sentence-screen-v1');

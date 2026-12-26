@@ -1,3 +1,4 @@
+import { requestBudget, rejectBurst, boundedObject } from '../_shared/request-budget.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const origin = "https://lddenglish.page";
@@ -88,6 +89,8 @@ function canonicalFromHtml(html: string): string | null {
   return null;
 }
 
+const takeRequest = requestBudget(6, 5000);
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return json({});
   if (request.method !== "POST") return json({ error: "POST required" }, 405);
@@ -108,7 +111,11 @@ Deno.serve(async (request: Request) => {
     return json({ error: "Only the LDD teacher can resolve Bilibili share links" }, 403);
   }
 
-  const body = await request.json().catch(() => ({}));
+  const wait = takeRequest(user.id);
+  if (wait) return rejectBurst(json({ error: 'Thao tác quá nhanh. Vui lòng thử lại sau.', code: 'RATE_LIMITED' }, 429), wait);
+  const body = await boundedObject(request, 8192, status =>
+    json({ error: status === 413 ? 'Dữ liệu quá lớn.' : 'Dữ liệu không hợp lệ.' }, status));
+  if (body instanceof Response) return body;
   const raw = String(body?.url || "").trim();
   if (!raw || raw.length > 2048) return json({ error: "Invalid link" }, 400);
 

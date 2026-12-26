@@ -1,3 +1,4 @@
+import { requestBudget, rejectBurst, boundedObject } from '../_shared/request-budget.ts';
 import { parse } from "npm:acorn@8.15.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
@@ -217,6 +218,8 @@ async function probeBrowserAccess(rawUrl: string, origin: string) {
   if (!supportsRange) throw new Error("CDN luồng video không hỗ trợ yêu cầu byte-range của DASH");
 }
 
+const takeRequest = requestBudget(6, 5000);
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin") || "";
   if (request.method === "OPTIONS") {
@@ -240,7 +243,11 @@ Deno.serve(async (request: Request) => {
   if (authError || !user) return json(request, { error: "Login required" }, 401);
 
   try {
-    const body = await request.json().catch(() => ({}));
+    const wait = takeRequest(user.id);
+    if (wait) return rejectBurst(json(request, { error: 'Thao tác quá nhanh. Vui lòng thử lại sau.', code: 'RATE_LIMITED' }, 429), wait);
+    const body = await boundedObject(request, 8192, status =>
+      json(request, { error: status === 413 ? 'Dữ liệu quá lớn.' : 'Dữ liệu không hợp lệ.' }, status));
+    if (body instanceof Response) return body;
     const videoId = String(body?.videoId || "").trim();
     if (!/^\d{1,20}$/.test(videoId)) {
       return json(request, { error: "Bilibili TV video ID không hợp lệ" }, 400);

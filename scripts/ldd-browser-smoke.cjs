@@ -45,6 +45,7 @@ async function main() {
   const browser = await BROWSER_ENGINE.launch({ headless: true });
 
   try {
+    if (TARGET.hostname === '127.0.0.1') await require('../tests/ldd-study-browser.cjs')(browser, OUTPUT_DIR);
     for (const viewport of VIEWPORTS) {
       const context = await browser.newContext({
         viewport: { width: viewport.width, height: viewport.height },
