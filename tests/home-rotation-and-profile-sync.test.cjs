@@ -372,3 +372,29 @@ test('Today shell stays full-width and vertically stacked from tablet through mo
   assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-study-week-restore1/);
   assert.match(html, /ldd-ui-upgrade\.js\?v=/);
 });
+
+test('Home catalog cache is token scoped, bounded and never caches failed reads', async () => {
+  const vm = require('node:vm');
+  let token = 'a', now = 0, calls = 0, fail = false;
+  const ctx = { Date: { now: () => now }, Map, JSON, getToken: () => token,
+    query: async () => { calls++; return fail ? Object.assign([], {lddFailed:true}) : [token]; },
+    catalogCache: new Map(), catalogOwner: null, CATALOG_TTL_MS: 300000 };
+  const start = today.indexOf('    async function catalogQuery(');
+  const end = today.indexOf('    async function upsertIpaCompletion(', start);
+  assert.ok(start >= 0 && end > start);
+  vm.createContext(ctx);
+  vm.runInContext(today.slice(start,end),ctx);
+  const read = () => ctx.catalogQuery('news_articles','id',{});
+  assert.deepEqual(await read(), ['a']);
+  await read(); assert.equal(calls,1);
+  now = 300001; await read(); assert.equal(calls,2);
+  token = 'b'; assert.deepEqual(await read(), ['b']); assert.equal(calls,3);
+  token = 'c'; fail = true; await read(); await read(); assert.equal(calls,5);
+  token = null; assert.equal((await read()).length,0); assert.equal(calls,5);
+});
+
+test('Home reconciliation does not write after failed reads or session changes', () => {
+  assert.match(today, /!state\.comments\.lddFailed && !state\.completions\.lddFailed && getToken\(\) === requestToken/);
+  assert.match(today, /token !== expectedToken/);
+  assert.match(today, /homeActive && !homeWasActive && token && !document\.hidden/);
+});
