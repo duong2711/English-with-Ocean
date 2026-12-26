@@ -83,6 +83,7 @@ test('Home restores the pre-#173 dashboard and navigation structure while keepin
   assert.match(shell, /<nav class="header-tabs" id="header-tabs-nav"/);
   assert.match(originalLayout, /\.ldd-home-dashboard\s*\{[^}]*grid-template-columns:\s*minmax\(0,1\.6fr\) minmax\(250px,\.8fr\)/);
   assert.doesNotMatch(loader, /ldd-home-legacy-layout/);
+  assert.doesNotMatch(shell, /<\/nav>\s*<\/nav>/);
   assert.doesNotMatch(shell, /ldd-mobile-navigation\.(js|css)/);
   assert.doesNotMatch(styles, /#tab-trang-chu\s+\.(ldd-home-dashboard|ldd-study-overview|ldd-home-main|ldd-home-discovery)\b/);
   assert.match(today, /icon\.innerHTML = window\.LDDIcon\?\.\(item\.target\)/);
