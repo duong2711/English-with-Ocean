@@ -1071,3 +1071,74 @@
     }
   }
 }
+
+/* Keep discovery geometry independent of image load and the selected category.
+   Measurement rows share a grid cell with the visible slide. */
+@layer ldd-learning {
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-list {
+    display: grid !important; height: auto !important; min-height: 0 !important;
+    overflow: visible !important; flex: 0 0 auto !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-discovery-measure,
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-slide {
+    grid-area: 1 / 1 !important; min-width: 0 !important;
+    height: auto !important; min-height: 0 !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-discovery-measure {
+    display: grid !important; visibility: hidden !important; pointer-events: none !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-slide {
+    display: grid !important; grid-template-columns: minmax(0,1fr) 44px !important;
+    grid-template-rows: auto !important; align-items: stretch !important; gap: 8px !important;
+    width: 100% !important; transition: none !important; transform: none !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-card {
+    height: auto !important; max-height: none !important; min-height: 0 !important;
+    padding: 7px !important; overflow: visible !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-open {
+    display: grid !important; grid-template-columns: minmax(64px, 28%) minmax(0,1fr) !important;
+    grid-template-rows: auto !important; gap: 10px !important; height: auto !important;
+    align-items: center !important; overflow: visible !important; text-align: left !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb {
+    position: relative !important; width: 100% !important; height: auto !important;
+    aspect-ratio: 4 / 3 !important; overflow: hidden !important;
+    background: var(--study-tint, var(--surface-2)) !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb img {
+    position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important; object-fit: cover !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb-video img {
+    object-fit: contain !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb-icon[hidden] { display: none !important; }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-copy {
+    display: grid !important; grid-template-rows: auto auto auto !important;
+    gap: 4px !important; height: auto !important; max-height: none !important;
+    overflow: visible !important; padding: 0 !important; align-content: center !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-title {
+    display: block !important; max-height: none !important; height: auto !important;
+    white-space: normal !important; overflow: visible !important;
+    -webkit-line-clamp: unset !important; overflow-wrap: anywhere !important;
+    text-align: left !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-description {
+    display: -webkit-box !important; -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important; overflow: hidden !important;
+    max-height: none !important; height: auto !important; text-align: left !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-discovery-measure .ldd-home-discovery-slide {
+    grid-area: 1 / 1 !important;
+  }
+  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-arrow {
+    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
+    height: 44px !important;
+  }
+}
+.ldd-discovery-enter { animation: ldd-discovery-fade .2s ease-out; }
+@keyframes ldd-discovery-fade { from { opacity: .5; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ldd-discovery-enter { animation: none; } }
+html.ldd-effects-disabled .ldd-discovery-enter { animation: none; }
