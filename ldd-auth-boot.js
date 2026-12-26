@@ -348,7 +348,9 @@
         if (!shop || typeof shop.whenThemeReady !== 'function') {
             return { success: false, unavailable: true };
         }
-        return withTimeout(shop.whenThemeReady(), THEME_TIMEOUT_MS, {
+        return withTimeout(Promise.resolve().then(function () {
+            return shop.whenThemeReady();
+        }), THEME_TIMEOUT_MS, {
             success: false,
             timeout: true
         });
@@ -449,7 +451,9 @@
                 const groups = ['app', 'parent-shells', 'roadmap', 'luyen-nghe'];
                 resourceResult = await withTimeout(
                     Promise.allSettled(groups.map(function (name) {
-                        return lazy.load(name);
+                        return Promise.resolve().then(function () {
+                            return lazy.load(name);
+                        });
                     })),
                     RESOURCE_TIMEOUT_MS,
                     { timeout: true }
