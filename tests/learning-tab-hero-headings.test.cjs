@@ -132,5 +132,8 @@ test('Kid flashcard search wrapper keeps its border while the search input stays
 test('mobile vocabulary progress uses full card width and numeric folder badges share one size', () => {
   assert.match(vocabCss, /@media \(max-width: 480px\)[\s\S]*?#vocab-folder-grid > #myvocab-folder-card \.ldd-vocab-card-progress\s*\{[^}]*grid-column: 1 \/ -1;[^}]*width: 100%;/);
   assert.match(vocabCss, /#vocab-folder-grid > \.folder-card :is\(\.tab-badge-count-corner, \.ldd-incomplete-number-badge\)\s*\{[^}]*min-width: 36px !important;[^}]*height: 36px !important;/);
-  assert.equal((loader.match(/ldd-ui-vocab-grammar\.css\?v=20261224-mobile-progress-badge-unify1/g) || []).length, 2);
+  assert.equal((loader.match(/ldd-ui-vocab-grammar\\.css\\?v=20261227-mobile-vocab-copy-grid1/g) || []).length, 2);
+  assert.match(vocabCss, /#myvocab-folder-card:not\\(\\[hidden\\]\\)\\s*\\{[^}]*grid-template-columns: 43px minmax\\(0, 1fr\\) !important;/);
+  assert.match(vocabCss, /#myvocab-folder-card > \\.ldd-vocab-card-copy\\s*\\{[^}]*grid-column: 2 !important;/);
+  assert.match(vocabCss, /#myvocab-folder-card > \\.ldd-vocab-card-progress\\s*\\{[^}]*grid-column: 1 \\/ -1 !important;/);
 });
