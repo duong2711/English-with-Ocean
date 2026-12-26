@@ -19,7 +19,7 @@
     function ensureTodayAssets() {
         ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-study-week-restore1&ldd-h=05f7eb6f9c');
         ensureStyle('ldd-home-discovery-single-card-style', 'ldd-home-discovery-single-card.css?v=20261214-discovery-fixed-frame1&ldd-h=3fa364ba12');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?layout=20261227-1&v=20261226-home-lifecycle1&lazy=20261223-v1&home-data=20261226-v2&ldd-h=3010123030');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?home-layout=restore-20261227&v=20261226-home-lifecycle1&lazy=20261223-v1&home-data=20261226-v2&ldd-h=af8d4bd4e0');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1&ldd-h=eb9f365602');
     }
 
@@ -174,22 +174,26 @@
         if (tab.querySelector('.ldd-home-dashboard')) return;
         const dashboard = document.createElement('section');
         dashboard.className = 'ldd-home-dashboard';
-        dashboard.setAttribute('aria-label', 'Trang chủ');
         dashboard.innerHTML =
-            '<div class="ldd-home-side ldd-today-shell">' +
-                '<div id="ldd-today-tasks" class="ldd-today-tasks"><div class="ldd-today-loading" role="status">Đang tải nhiệm vụ…</div></div>' +
-            '</div>' +
             '<div class="ldd-home-main">' +
-                '<div class="ldd-home-tools">' +
-                    '<nav class="ldd-home-actions" aria-label="Truy cập nhanh">' +
-                    actionHtml('book', 'Từ vựng', 'tab-tu-vung', 'vocab') +
-                    actionHtml('grammar', 'Ngữ pháp', 'tab-ngu-phap') +
-                    actionHtml('game', 'Giải trí', 'tab-giai-tri') +
-                    actionHtml('tests', 'Kiểm tra', 'tab-kiem-tra', 'tests') +
-                    '</nav>' +
+                '<div class="ldd-home-intro">' +
                 '</div>' +
-                '<div class="ldd-home-intro"></div>' +
-            '</div>';
+                '<div class="ldd-home-tools">' +
+                    '<div class="ldd-home-actions">' +
+                    actionHtml('Aa', 'Từ vựng', 'Ôn & vận dụng', 'tab-tu-vung', 'vocab') +
+                    actionHtml('G', 'Ngữ pháp', 'Học & luyện bài', 'tab-ngu-phap') +
+                    actionHtml('★', 'Giải trí', 'Học mà chơi', 'tab-giai-tri') +
+                    actionHtml('✓', 'Kiểm tra', 'Bài được giao', 'tab-kiem-tra', 'tests') +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<aside class="ldd-home-side ldd-today-shell">' +
+                '<div class="ldd-today-head">' +
+                    '<div class="ldd-today-head-copy">' +
+                    '</div>' +
+                '</div>' +
+                '<div id="ldd-today-tasks" class="ldd-today-tasks"><div class="ldd-today-loading">Đang tải nhiệm vụ...</div></div>' +
+            '</aside>';
         tab.appendChild(dashboard);
         dashboard.querySelectorAll('[data-ldd-target]').forEach(function (button) {
             button.addEventListener('click', function () { openMainTab(button.dataset.lddTarget); });
@@ -197,9 +201,9 @@
         bindActionBadges(dashboard);
     }
 
-    function actionHtml(icon, title, target, badgeKey) {
+    function actionHtml(icon, title, subtitle, target, badgeKey) {
         return '<button type="button" class="ldd-home-action" data-ldd-target="' + target + '">' +
-            '<span class="ldd-home-action-icon" aria-hidden="true">' + (window.LDDIcon?.(icon) || '') + '</span>' +
+            '<span class="ldd-home-action-icon" aria-hidden="true">' + icon + '</span>' +
             '<span class="ldd-home-action-title">' + title + '</span>' +
             (badgeKey ? '<span class="ldd-home-action-badge" data-home-action-badge="' + badgeKey + '" hidden>0</span>' : '') +
         '</button>';
