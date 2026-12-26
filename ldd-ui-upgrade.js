@@ -485,7 +485,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         }
 
         ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?layout=20261227-1&v=1&ldd-h=ed199f8b30');
-        ensureStylesheet('ldd-home-legacy-layout-style', 'ldd-home-legacy-layout.css?v=20261227-restore1');
+        ensureStylesheet('ldd-home-legacy-layout-style', 'ldd-home-legacy-layout.css?v=20261227-restore1&ldd-h=4ace1d87d9');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?home-layout=restore-20261227&v=20261213-mascot-compact-bottom8-dk1&ldd-h=c1a9e27c2e');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');
