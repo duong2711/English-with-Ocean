@@ -1225,7 +1225,7 @@ html.ldd-effects-disabled .ldd-discovery-enter { animation: none; }
   #tab-trang-chu :is(.ldd-home-tools, .ldd-home-actions, .ldd-home-action,
       .ldd-home-intro, .ldd-study-next, .ldd-study-week,
       .ldd-home-discovery, .ldd-oci-welcome) {
-    all: revert !important;
+    all: revert-layer !important;
   }
   #tab-trang-chu .ldd-home-tools {
     display: block !important;
