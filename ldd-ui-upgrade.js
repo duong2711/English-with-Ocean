@@ -100,7 +100,6 @@
         const teacherEmail = 'lddbaiu@gmail.com';
         const teacherId = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
         let stylesheet = null;
-        let dock = null;
         let teacherAssetsRequested = false;
 
         function hasTeacherSession() {
@@ -129,54 +128,41 @@
             return false;
         }
 
-        function ensureDock() {
-            if (dock && dock.isConnected) return dock;
-            dock = document.getElementById('ldd-teacher-tools-dock');
-            if (!dock) {
-                dock = document.createElement('div');
-                dock.id = 'ldd-teacher-tools-dock';
-                dock.setAttribute('role', 'group');
-                dock.setAttribute('aria-label', 'Công cụ giảng viên');
-                const toggle = document.createElement('button');
-                toggle.type = 'button';
-                toggle.className = 'ldd-dock-toggle';
-                const expand = open => {
-                    toggle.setAttribute('aria-expanded', String(open));
-                    toggle.textContent = open ? 'Thu gọn' : 'Công cụ giáo viên';
-                };
-                expand(!window.matchMedia('(max-width: 760px)').matches);
-                toggle.addEventListener('click', () => expand(toggle.getAttribute('aria-expanded') !== 'true'));
-                dock.addEventListener('keydown', event => {
-                    if (event.key === 'Escape') {
-                        expand(false);
-                        toggle.focus();
-                    }
-                });
-                dock.appendChild(toggle);
-                document.body.appendChild(dock);
+        // The three teacher tools are shown as account-menu items. Each item forwards its
+        // click to the original (hidden) button, which still owns the behaviour.
+        function menuTool(id, selector, label, title) {
+            const menu = document.getElementById('account-menu');
+            const logout = document.getElementById('logout-btn');
+            if (!menu || !logout) return;
+            let item = menu.querySelector('[data-ldd-teacher-tool="' + id + '"]');
+            const source = document.querySelector(selector);
+            if (!source) {
+                if (item) item.hidden = true;
+                return;
             }
-            return dock;
-        }
-
-        function compactButton(button, id, label, title) {
-            if (!button) return;
-            if (button.title !== title) button.title = title;
-            if (button.getAttribute('aria-label') !== title) button.setAttribute('aria-label', title);
-            if (button.textContent.trim() !== label) button.textContent = label;
-            const host = ensureDock();
-            if (button.parentNode !== host) host.appendChild(button);
+            if (!item) {
+                item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'account-menu-item account-menu-item-teacher';
+                item.setAttribute('data-ldd-teacher-tool', id);
+                item.addEventListener('click', function () {
+                    const target = document.querySelector(selector);
+                    menu.classList.remove('open');
+                    if (target) target.click();
+                });
+                menu.insertBefore(item, logout);
+            }
+            item.hidden = !document.body.classList.contains('ldd-teacher-compact-mode');
+            if (item.textContent !== label) item.textContent = label;
+            if (item.title !== title) item.title = title;
         }
 
         function organizeTools() {
             const inside = document.getElementById('inside');
             if (!document.body || !inside || inside.style.display !== 'block') return;
-            const create = document.getElementById('create-student-account-btn');
-            const quota = document.getElementById('bandwidth-manager-btn');
-            const report = document.querySelector('.ldd-whisper-admin-launch');
-
-            compactButton(create, 'create-student-account-btn', '＋ Tài khoản', 'Tạo tài khoản học viên');
-            compactButton(quota, 'bandwidth-manager-btn', '📊 Hạn mức', 'Xem hạn mức và băng thông');
-            compactButton(report, 'ldd-whisper-admin-launch', '🎙 Báo cáo', 'Báo cáo phát âm của học viên');
+            menuTool('create-student-account', '#create-student-account-btn', '＋ Tạo tài khoản học viên', 'Tạo tài khoản học viên');
+            menuTool('bandwidth-manager', '#bandwidth-manager-btn', '📊 Hạn mức và băng thông', 'Xem hạn mức và băng thông');
+            menuTool('pronunciation-report', '.ldd-whisper-admin-launch', '🎙 Báo cáo phát âm', 'Báo cáo phát âm của học viên');
         }
 
         function sync() {
@@ -190,7 +176,7 @@
                 stylesheet = document.createElement('link');
                 stylesheet.id = 'ldd-teacher-compact-style';
                 stylesheet.rel = 'stylesheet';
-                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-dock1-dk1&ldd-h=b4ebe70a94';
+                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-dock1-dk1&ldd-h=20928ab01e';
                 document.head.appendChild(stylesheet);
             }
 
@@ -267,7 +253,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261224-header-footer-sync1&ldd-h=90b54780c2");
-            ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=077045c5b6");
+            ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=9827b8adf3");
             ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?icons=20261227-1&v=20261226-unified-appearance1&ldd-h=675c7f2865");
             ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?icons=20261227-1&v=20261226-unified-appearance1&ldd-h=0bdaad6647");
             ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=e94c4e0a3f");
