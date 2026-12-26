@@ -1033,8 +1033,8 @@ body[data-ldd-web-skin="cyber-night"] {
   --ldd-skin-surface-raised: #405369; --ldd-skin-accent-ink: #a7e0e3;
   --ldd-skin-line: #50667d; --ldd-skin-line-strong: #628ba1;
   --ldd-skin-ink: #edf3f7; --ldd-skin-muted: #b9c6d3; --ldd-skin-subtle: #bdcad8;
-  --ldd-skin-shadow: 0 14px 34px rgba(0,0,0,.6);
-  --ldd-skin-shadow-hover: 0 0 0 1px #72c8d1, 0 0 24px rgba(114,200,209,.15);
+  --ldd-skin-shadow: 0 6px 18px rgba(0,0,0,.22);
+  --ldd-skin-shadow-hover: 0 0 0 1px #72c8d1;
 
   --skin-panel: #2b394b; --skin-panel-soft: #35465a; --skin-line: #50667d;
   --skin-shadow: 0 16px 40px rgba(0,0,0,.6);
@@ -1071,8 +1071,8 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --ldd-skin-surface-raised: #4b4c66; --ldd-skin-accent-ink: #d2c5ed;
   --ldd-skin-line: #65617e; --ldd-skin-line-strong: #77739b;
   --ldd-skin-ink: #f0f1f6; --ldd-skin-muted: #c2c0d2; --ldd-skin-subtle: #c2c3d6;
-  --ldd-skin-shadow: 0 14px 34px rgba(0,0,0,.6);
-  --ldd-skin-shadow-hover: 0 0 0 1px #ad9ed6, 0 0 24px rgba(173,158,214,.16);
+  --ldd-skin-shadow: 0 6px 18px rgba(0,0,0,.22);
+  --ldd-skin-shadow-hover: 0 0 0 1px #ad9ed6;
 
   --skin-panel: #34354a; --skin-panel-soft: #404158; --skin-line: #65617e;
   --skin-shadow: 0 16px 40px rgba(0,0,0,.6);
@@ -1178,7 +1178,7 @@ body[data-ldd-web-skin="cyber-night"] #inside :is(.folder-card,.kid-topic-card,.
 body[data-ldd-web-skin="cyber-night"] #inside :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable="true"]) {
   background: #35465a !important; color: #edf3f7 !important; border-color: #50667d !important;
 }
-body[data-ldd-web-skin="cyber-night"] #site-header { border-bottom-color: #50667d !important; box-shadow: 0 6px 30px rgba(31,228,255,.2) !important; }
+body[data-ldd-web-skin="cyber-night"] #site-header { border-bottom-color: #50667d !important; box-shadow: 0 2px 8px rgba(0,0,0,.14) !important; }
 body[data-ldd-web-skin="cyber-night"] #site-header :is(.header-tab-btn.active,.main-tab-btn.active,.main-tab-dropdown-btn.active) { box-shadow: 0 0 18px #1fe4ffaa !important; }
 body[data-ldd-web-skin="cyber-night"] :is(#site-header .header-tab-dropdown-menu,#account-menu,#word-lookup-popup,.ldd-text-action-menu,[role="dialog"]) {
   background-color: #2b394b !important; border-color: #628ba1 !important; color: #edf3f7 !important;
@@ -1239,7 +1239,7 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(.folder-card,.kid-topic-ca
 body[data-ldd-web-skin="galaxy-explorer"] #inside :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,[contenteditable="true"]) {
   background: #404158 !important; color: #f0f1f6 !important; border-color: #65617e !important;
 }
-body[data-ldd-web-skin="galaxy-explorer"] #site-header { border-bottom-color: #65617e !important; box-shadow: 0 6px 30px rgba(170,80,255,.2) !important; }
+body[data-ldd-web-skin="galaxy-explorer"] #site-header { border-bottom-color: #65617e !important; box-shadow: 0 2px 8px rgba(0,0,0,.14) !important; }
 body[data-ldd-web-skin="galaxy-explorer"] #site-header :is(.header-tab-btn.active,.main-tab-btn.active,.main-tab-dropdown-btn.active) { box-shadow: 0 0 18px #b978ffaa !important; }
 body[data-ldd-web-skin="galaxy-explorer"] :is(#site-header .header-tab-dropdown-menu,#account-menu,#word-lookup-popup,.ldd-text-action-menu,[role="dialog"]) {
   background-color: #34354a !important; border-color: #77739b !important; color: #f0f1f6 !important;
@@ -1851,4 +1851,27 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --ldd-color-control-placeholder: var(--text-light);
   --ldd-color-accent-bg: #c3b2ec;
   --ldd-color-accent-text: #242033;
+}
+
+/* Calm dark learning surfaces: outer groups recede, actual learning cards stand out. */
+body[data-ldd-web-skin="cyber-night"] {
+  --ldd-learning-group:#263344; --ldd-learning-card:#303f52; --ldd-learning-line:#46596e;
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+  --ldd-learning-group:#2b2c39; --ldd-learning-card:#353744; --ldd-learning-line:#494c5b;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside > .main-tab-content:not(#tab-trang-chu) > :is(.folder-grid,#grammar-panels,.ipa-chart,.roadmap-pager,.grade-panel,.schedule-wrapper) {
+  background:var(--ldd-learning-group) !important;
+  border-color:var(--ldd-learning-line) !important;
+  box-shadow:none !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card,.ldd-lab-card,.ldd-reading-passage,.ldd-writing-brief,.ldd-listening-lesson) {
+  background-color:var(--ldd-learning-card) !important;
+  border-color:var(--ldd-learning-line) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card):hover {
+  border-color:var(--primary) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #site-header #header-tabs-nav .header-tab-btn.active {
+  box-shadow:none !important;
 }
