@@ -10,7 +10,7 @@ const loader = read('ldd-ui-upgrade.js');
 const home = read('ldd-ui-home-phonetics.js');
 const today = read('ldd-ui-today.js');
 const styles = read('ldd-learning-ui.css');
-const homeRestoreStyles = read('ldd-home-legacy-layout.css');
+const originalLayout = read('ldd-ui-home-phonetics.css');
 const shell = read('index.html');
 
 function beforeReady() {
@@ -81,7 +81,12 @@ test('Home restores the pre-#173 dashboard and navigation structure while keepin
   assert.match(home, /'<div class="ldd-home-main">'/);
   assert.match(home, /'<aside class="ldd-home-side ldd-today-shell">'/);
   assert.match(shell, /<nav class="header-tabs" id="header-tabs-nav"/);
-  assert.match(homeRestoreStyles, /#inside #tab-trang-chu \.ldd-home-dashboard[\s\S]*?grid-template-columns:minmax\(0,1\.6fr\) minmax\(250px,\.8fr\)/);
+  assert.match(originalLayout, /\.ldd-home-dashboard\s*\{[^}]*grid-template-columns:\s*minmax\(0,1\.6fr\) minmax\(250px,\.8fr\)/);
+  assert.doesNotMatch(loader, /ldd-home-legacy-layout/);
+  assert.doesNotMatch(shell, /ldd-mobile-navigation\.(js|css)/);
+  assert.doesNotMatch(styles, /#tab-trang-chu\s+\.(ldd-home-dashboard|ldd-study-overview|ldd-home-main|ldd-home-discovery)\b/);
+  assert.match(today, /icon\.innerHTML = window\.LDDIcon\?\.\(item\.target\)/);
+  assert.match(read('ldd-tab-history.js'), /<span aria-hidden="true">⌂<\/span>/);
   assert.match(today, /overview\.append\(buildStudyWeek\(days\), nextTaskCard, buildHomeDiscovery\(\)\)/);
   assert.match(today, /className = 'ldd-study-plan'/);
   assert.match(styles, /#ldd-home-study-feedback/);

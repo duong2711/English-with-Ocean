@@ -37,57 +37,16 @@
     flex: 0 0 auto;
     margin-inline-end: .6em;
   }
-  #ldd-tab-history-nav .ldd-line-icon { width: 18px; height: 18px }
-  .ldd-authenticated :is(.main-tab-content, #site-header, #account-menu)
+  .ldd-authenticated .main-tab-content:not(#tab-trang-chu)
   :where(button, a, summary, input, textarea, select, [tabindex="0"]):focus-visible {
     outline: 3px solid var(--ldd-color-link) !important;
     outline-offset: 2px !important;
     scroll-margin-block-end: calc(var(--footer-h, 0px) + 12px);
   }
 
-  /* Home has one source of truth per section. Only structural divs dissolve
-     into the grid. The tab, interactive groups and live region keep their boxes. */
-  #inside #tab-trang-chu {
-    width: var(--study-width) !important;
-    max-width: var(--study-width) !important;
-    margin-inline: auto !important;
-    padding: 0 !important;
-    container: home / inline-size;
-  }
-  #tab-trang-chu .ldd-home-dashboard {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) !important;
-    grid-template-areas: "next week" "tasks tools" "news discover" "live live" !important;
-    grid-template-rows: auto !important;
-    align-items: stretch !important;
-    gap: var(--study-gap) !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    overflow: visible !important;
-    text-align: left;
-  }
-  #tab-trang-chu :is(.ldd-home-dashboard, .ldd-home-actions, .ldd-home-action, .ldd-home-side)::before,
-  #tab-trang-chu :is(.ldd-home-dashboard, .ldd-home-actions, .ldd-home-action, .ldd-home-side)::after {
-    content: none !important;
-  }
-  #tab-trang-chu :is(.ldd-home-side, #ldd-today-tasks, .ldd-study-overview, .ldd-home-main) {
-    display: contents !important;
-    container-type: normal !important;
-  }
-  #tab-trang-chu :is(.ldd-study-next, .ldd-today-loading) { grid-area: next !important }
-  #tab-trang-chu .ldd-study-week { grid-area: week !important }
-  #tab-trang-chu .ldd-study-plan { grid-area: tasks !important }
-  #tab-trang-chu .ldd-home-tools { grid-area: tools !important }
-  #tab-trang-chu .ldd-home-intro { grid-area: news !important }
-  #tab-trang-chu .ldd-home-discovery { grid-area: discover !important }
-  #tab-trang-chu #ldd-home-live-panel { grid-area: live !important }
-  #tab-trang-chu :is(.ldd-study-next,.ldd-study-week,.ldd-study-plan,.ldd-home-discovery,
-      #ldd-home-study-feedback,.ldd-home-live-card,.ldd-oci-welcome,.ldd-today-loading) {
+
+  /* Keep the classic dashboard layout. Only these three card types opt in. */
+  #tab-trang-chu :is(.ldd-study-plan,#ldd-home-study-feedback,.ldd-home-live-card) {
     min-width: 0 !important;
     width: 100% !important;
     max-width: none !important;
@@ -104,7 +63,7 @@
     align-self: stretch !important;
     overflow-wrap: anywhere;
   }
-  #tab-trang-chu :is(h3, .ldd-daily-mission-copy strong, .ldd-home-action-title, .ldd-oci-headline) {
+  #tab-trang-chu :is(.ldd-study-plan,#ldd-home-study-feedback,.ldd-home-live-card) :is(h3,.ldd-daily-mission-copy strong) {
     margin: 0 !important;
     color: var(--ldd-color-text) !important;
     -webkit-text-fill-color: currentColor !important;
@@ -116,41 +75,8 @@
     white-space: normal !important;
     overflow-wrap: anywhere !important;
   }
-  #tab-trang-chu h3 { font-size: 1.06rem !important; text-align: left !important }
-  #tab-trang-chu :is(.ldd-study-next-copy small, .ldd-oci-name, .ldd-home-discovery-kind, .ldd-home-live-kicker) {
-    color: var(--ldd-color-link) !important;
-    font-size: .76rem !important;
-    font-weight: 750 !important;
-    letter-spacing: .055em !important;
-    text-transform: uppercase !important;
-    line-height: 1.4 !important;
-  }
-
-  /* Soft arcs behind the companion. Keep ink on solid paper. */
-  #tab-trang-chu .ldd-study-next {
-    position: relative !important;
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(98px, 33%) !important;
-    grid-template-rows: auto !important;
-    align-items: center !important;
-    gap: 10px !important;
-    padding: clamp(18px, 2vw, 30px) !important;
-    background:
-      radial-gradient(circle at 87% 94%, color-mix(in srgb, var(--ldd-color-accent-bg) 8%, transparent) 0 22%,
-        color-mix(in srgb, var(--ldd-color-accent-bg) 4%, transparent) 22.2% 27%, transparent 27.2%),
-      linear-gradient(104deg, var(--ldd-color-surface) 15%, var(--study-tint)) !important;
-    overflow: hidden !important;
-    container: next-task / inline-size;
-  }
-  #tab-trang-chu .ldd-study-next::before,
-  #tab-trang-chu .ldd-study-next::after { content: none !important }
-  #tab-trang-chu .ldd-study-next-copy { display: block !important; text-align: left !important }
-  #tab-trang-chu .ldd-study-next h3 {
-    font-size: clamp(1.35rem, 2.05vw, 1.95rem) !important;
-    margin: 5px 0 !important;
-    text-wrap: balance;
-  }
-  #tab-trang-chu :is(.ldd-study-next-copy p, .ldd-oci-tip, #ldd-home-study-feedback p, .ldd-home-live-empty) {
+  #tab-trang-chu :is(.ldd-study-plan,#ldd-home-study-feedback,.ldd-home-live-card) h3 { font-size: 1.06rem !important; text-align: left !important }
+  #tab-trang-chu :is(#ldd-home-study-feedback p, .ldd-home-live-empty) {
     color: var(--ldd-color-text-secondary) !important;
     font-size: .92rem !important;
     font-weight: 500 !important;
@@ -158,143 +84,13 @@
     text-align: left !important;
     text-shadow: none !important;
   }
-  #tab-trang-chu .ldd-study-next-copy p { display: block !important; margin: 0 0 14px !important }
+  /* Shared action colors only. The classic styles define button geometry. */
   #tab-trang-chu :is(.ldd-study-next-copy button,.ldd-oci-go,.ldd-oci-next) {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-width: 0 !important;
-    width: auto !important;
-    max-width: 100% !important;
-    height: auto !important;
-    min-height: 44px !important;
-    margin: 0 !important;
-    padding: 10px 17px !important;
     color: var(--ldd-color-on-accent) !important;
     background: var(--ldd-color-accent-bg) !important;
     border: 1px solid var(--ldd-color-accent-border) !important;
-    border-radius: 12px !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    -webkit-text-fill-color: currentColor !important;
-    font: inherit;
-    font-size: .91rem !important;
-    line-height: 1.25 !important;
-    font-weight: 730 !important;
-    white-space: normal !important;
-    overflow-wrap: anywhere;
-    cursor: pointer;
   }
-  #tab-trang-chu .ldd-study-next-copy button::after { content: "→"; margin-inline-start: 10px !important; font-size: 1.2em !important }
-  #tab-trang-chu .ldd-study-companion {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 58px !important;
-    grid-template-rows: auto auto !important;
-    align-items: center !important;
-    justify-items: center !important;
-    gap: 4px 8px !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-  }
-  #tab-trang-chu .ldd-study-companion > .ldd-companion-owl {
-    grid-area: 1/1 !important;
-    width: min(100%, 142px) !important;
-    height: auto !important;
-  }
-  #tab-trang-chu .ldd-companion-ring { grid-area: 1/2 !important; width: 58px !important; height: 58px !important }
-  #tab-trang-chu .ldd-companion-ring circle:first-child { stroke: var(--ldd-color-border-strong) !important; opacity: .48 }
-  #tab-trang-chu .ldd-companion-fill { stroke: var(--ldd-color-link) !important }
-  #tab-trang-chu .ldd-companion-ring strong { color: var(--ldd-color-text) !important; font-size: .95rem !important }
-  #tab-trang-chu .ldd-companion-message {
-    grid-area: 2/1/3/-1 !important;
-    color: var(--ldd-color-link) !important;
-    max-width: 100% !important;
-    font-size: .82rem !important;
-    line-height: 1.35 !important;
-    text-shadow: none !important;
-  }
-  @container next-task (max-width: 470px) {
-    #tab-trang-chu .ldd-study-companion { grid-template-columns: 1fr !important }
-    #tab-trang-chu .ldd-study-companion > .ldd-companion-owl { width: min(100%,88px) !important; min-width: 0 !important }
-    #tab-trang-chu .ldd-companion-ring { grid-area: 2/1 !important; width: 50px !important; height: 50px !important }
-    #tab-trang-chu .ldd-companion-message { display: none !important }
-    #tab-trang-chu .ldd-study-next-copy button { padding-inline: 10px !important }
-    #tab-trang-chu .ldd-study-next-copy button::after { content: none }
-  }
-
-  /* Streak, task list and completed disclosure. */
-  #tab-trang-chu .ldd-study-week { display: grid !important; align-content: center; gap: 10px !important }
-  #tab-trang-chu .ldd-study-week-layout {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: auto auto !important;
-    gap: 12px !important;
-    width: 100% !important;
-  }
-  #tab-trang-chu .ldd-study-week-layout > .ldd-study-streak-head {
-    grid-area: 1/1 !important;
-    display: flex !important;
-    width: 100% !important;
-    justify-content: flex-start !important;
-    align-items: baseline !important;
-    flex-flow: row wrap !important;
-    text-align: left !important;
-    padding: 0 !important;
-    gap: 8px !important;
-  }
-  #tab-trang-chu .ldd-study-streak-head > :is(.ldd-study-streak-number, .ldd-study-streak-label) {
-    display: block !important; width: auto !important; min-width: 0 !important;
-    flex: 0 1 auto !important; margin: 0 !important; padding: 0 !important;
-    text-align: left !important;
-  }
-  #tab-trang-chu .ldd-study-streak-number::after {
-    width: .86em !important; height: .86em !important; margin-left: .12em !important;
-  }
-  #tab-trang-chu .ldd-study-streak-number {
-    color: var(--ldd-color-link) !important;
-    font-size: 2rem !important;
-    line-height: 1.15 !important;
-    text-shadow: none !important;
-  }
-  #tab-trang-chu .ldd-study-streak-label {
-    font-size: 1.05rem !important;
-    font-weight: 720 !important;
-    color: var(--ldd-color-text) !important;
-    white-space: normal !important;
-  }
-  #tab-trang-chu .ldd-study-week-activity { grid-area: 2/1 !important; width: 100% !important }
-  #tab-trang-chu .ldd-study-days {
-    display: grid !important;
-    grid-template-columns: repeat(7,minmax(0,1fr)) !important;
-    width: 100% !important;
-    gap: 2px !important;
-  }
-  #tab-trang-chu .ldd-study-days::before { background: var(--learning-edge) !important }
-  #tab-trang-chu .ldd-study-days span { min-width: 0 !important }
-  #tab-trang-chu .ldd-study-days b {
-    width: clamp(26px, 3vw, 34px) !important;
-    height: clamp(26px, 3vw, 34px) !important;
-    background: var(--ldd-color-surface-subtle) !important;
-    color: var(--ldd-color-text-secondary) !important;
-    border: 1px solid var(--ldd-color-border) !important;
-    box-shadow: none !important;
-  }
-  #tab-trang-chu .ldd-study-days .has-activity b {
-    color: var(--ldd-color-on-accent) !important;
-    background: var(--ldd-color-accent-bg) !important;
-    border-color: transparent !important;
-  }
-  #tab-trang-chu .ldd-study-days b::after { content: none !important }
-  #tab-trang-chu .ldd-study-days span:last-child b { outline: 2px solid var(--ldd-color-link) !important; outline-offset: 2px }
-  #tab-trang-chu .ldd-study-days small {
-    display: block !important; width: auto !important; max-width: 100% !important;
-    min-width: 0 !important; padding-inline: 2px !important; font-size: .75rem !important; color: var(--ldd-color-text-secondary) !important }
-  #tab-trang-chu .ldd-study-streak-hint {
-    color: var(--ldd-color-text-secondary) !important; font-size: .82rem !important; font-weight: 500 !important;
-    margin-top: 9px !important; line-height: 1.45 !important; text-align: left !important;
-  }
-  #tab-trang-chu .ldd-study-plan { container: plan / inline-size }
+  #tab-trang-chu .ldd-study-plan { container: plan / inline-size; margin-top: 12px !important }
   #tab-trang-chu .ldd-study-plan h3 { margin-bottom: 12px !important }
   #tab-trang-chu .ldd-today-mission-grid {
     display: grid !important;
@@ -371,74 +167,6 @@
     #tab-trang-chu .ldd-daily-mission { min-height: 56px !important; padding: 8px 10px !important }
   }
 
-  /* Shortcuts and feedback share a column, without stretching small controls. */
-  #tab-trang-chu .ldd-home-tools {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--study-gap) !important;
-    min-width: 0 !important;
-    container: shortcuts / inline-size;
-  }
-  #tab-trang-chu .ldd-home-actions {
-    display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-    gap: 10px !important; width: 100% !important; margin: 0 !important;
-  }
-  #tab-trang-chu .ldd-home-action {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    flex-direction: row !important;
-    justify-content: flex-start !important;
-    min-height: 74px !important;
-    min-width: 0 !important;
-    height: auto !important;
-    padding: 14px !important;
-    gap: 10px !important;
-    border: 1px solid var(--learning-edge) !important;
-    border-radius: 15px !important;
-    box-shadow: var(--study-depth) !important;
-    background: var(--ldd-color-surface) !important;
-    text-align: left !important;
-  }
-  #tab-trang-chu .ldd-home-action-title { font-size: .97rem !important; min-width: 0; width: auto !important }
-  #tab-trang-chu .ldd-home-action-badge[hidden] { display: none !important }
-  #tab-trang-chu .ldd-home-action-badge:not([hidden]),
-  #inside :is(#vocab-folder-grid, #kiemtra-folder-grid) .tab-badge-count {
-    position: static !important;
-    flex: none !important;
-    margin: 0 0 0 auto !important;
-    transform: none !important;
-    min-width: 23px !important;
-    width: auto !important;
-    height: 23px !important;
-    padding: 0 6px !important;
-    color: var(--ldd-color-danger-text) !important;
-    background: var(--ldd-color-danger-bg) !important;
-    box-shadow: none !important;
-    font-size: .78rem !important;
-    line-height: 23px !important;
-    border: 0 !important;
-    font-weight: 750 !important;
-  }
-  #inside :is(.ldd-home-action-icon,.ldd-daily-mission-icon,.ldd-vocab-card-icon,
-      .ldd-folder-card-icon,.ldd-grammar-hero-icon,.ldd-ent-root-emoji) {
-    display: inline-grid !important;
-    place-items: center !important;
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    flex: none !important;
-    padding: 0 !important;
-    border-radius: 12px !important;
-    color: var(--ldd-color-link) !important;
-    background: var(--study-tint) !important;
-    font-size: 1.05rem !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    transform: none !important;
-  }
-  #inside .ldd-daily-mission-icon { width: 34px !important; height: 34px !important; background: transparent !important }
   #tab-trang-chu #ldd-home-study-feedback {
     flex: 1; padding: var(--study-pad) !important;
     display: flex !important; flex-direction: column !important; justify-content: center;
@@ -451,78 +179,6 @@
   #tab-trang-chu #ldd-home-study-feedback p { margin: 4px 0 !important }
   #tab-trang-chu #ldd-home-study-feedback > div { color: var(--ldd-color-text-secondary) !important }
   #tab-trang-chu #ldd-home-study-feedback strong { color: var(--ldd-color-text) !important }
-  @container shortcuts (max-width: 420px) {
-    #tab-trang-chu .ldd-home-action { gap: 6px !important; padding: 10px !important; min-height: 60px !important }
-    #tab-trang-chu .ldd-home-action-title { font-size: .9rem !important }
-    #inside .ldd-home-action-icon { width: 30px !important; height: 30px !important; font-size: .95rem !important }
-  }
-  @container shortcuts (max-width: 340px) {
-    #tab-trang-chu .ldd-home-action { flex-direction: column !important; justify-content: center !important }
-    #tab-trang-chu .ldd-home-action-badge:not([hidden]) { position: absolute !important; inset: 7px 7px auto auto !important }
-  }
-  #tab-trang-chu .ldd-home-intro { display: grid !important; min-width: 0; align-items: stretch !important }
-  #tab-trang-chu .ldd-home-discovery { display: flex !important; flex-direction: column !important; gap: 12px !important }
-  #tab-trang-chu .ldd-home-discovery-heading { margin: 0 !important; padding: 0 !important }
-  #tab-trang-chu .ldd-home-discovery-list {
-    width: 100% !important; max-width: 100% !important;
-    height: auto !important; flex: 1; min-height: 174px !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-slide {
-    display: grid !important; grid-template-columns: minmax(0,1fr) 44px !important;
-    gap: 9px !important; min-height: 174px !important; align-items: center !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-card {
-    border: 1px solid var(--learning-edge) !important; background: var(--ldd-color-surface-subtle) !important;
-    border-radius: 14px !important; box-shadow: none !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-open { background: var(--ldd-color-surface-subtle) !important; color: var(--ldd-color-text) !important }
-  #tab-trang-chu .ldd-home-discovery-thumb-icon .ldd-line-icon { width: min(40px, 80%); height: auto }
-  /* Keep the arrow and item the same height for comics, games and video.
-     The previous small-screen grid fixed the label row at less than one line. */
-  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) {
-    height: 100% !important; max-height: 100% !important;
-    align-self: stretch !important; width: 100% !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-open {
-    width: 100% !important; max-width: 100% !important;
-    margin: 0 !important; padding: 0 !important;
-    grid-template-columns: minmax(0, 34%) minmax(0, 1fr) !important;
-    gap: 10px !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-copy {
-    display: flex !important; flex-direction: column !important;
-    justify-content: center !important; align-items: flex-start !important;
-    gap: 5px !important; height: auto !important; max-height: 100% !important;
-    padding: 0 !important; align-self: center !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-copy > * {
-    position: static !important; min-height: 0 !important; height: auto !important;
-    flex: 0 0 auto !important; margin: 0 !important; white-space: normal !important;
-    line-height: 1.32 !important; text-align: left !important; overflow-wrap: anywhere !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-kind {
-    font-size: .71rem !important; max-height: none !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-title {
-    max-height: 3.96em !important; -webkit-line-clamp: 3 !important;
-  }
-  #tab-trang-chu .ldd-home-discovery-thumb img { transform: none !important }
-  #tab-trang-chu .ldd-home-discovery-title { color: var(--ldd-color-text) !important; font-size: .98rem !important }
-  #tab-trang-chu .ldd-home-discovery-description { color: var(--ldd-color-text-secondary) !important; font-size: .82rem !important }
-  #tab-trang-chu .ldd-home-discovery-arrow {
-    width: 44px !important; height: 44px !important; max-width: none !important;
-    border: 1px solid var(--learning-edge) !important; background: var(--study-tint) !important;
-    color: var(--ldd-color-link) !important; box-shadow: none !important; font-size: 1.6rem !important;
-  }
-  #tab-trang-chu #ldd-home-live-panel {
-    display: grid !important;
-    grid-template-columns: minmax(0,1.48fr) minmax(0,1fr) !important;
-    gap: var(--study-gap) !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    min-width: 0;
-  }
   #tab-trang-chu .ldd-home-live-head h3 { display: flex; gap: 8px; align-items: center }
   #tab-trang-chu .ldd-home-live-head svg { color: var(--ldd-color-link) !important }
   #tab-trang-chu .ldd-home-live-kicker { display: none !important }
@@ -539,47 +195,13 @@
   #tab-trang-chu :is(.ldd-home-rank-name, .ldd-home-timer-copy strong) { font-size: .91rem !important; line-height: 1.35 !important }
   #tab-trang-chu .ldd-home-timer-value { font-size: .9rem !important; line-height: 1.4 !important }
   #tab-trang-chu .ldd-home-rank-score { font-size: .85rem !important; font-variant-numeric: tabular-nums; white-space: nowrap !important }
-
-  @container home (min-width: 941px) {
-    #tab-trang-chu .ldd-home-dashboard:not(.has-study-plan) .ldd-home-tools {
-      grid-column: 1/-1 !important;
-      flex-direction: row !important;
-      flex-wrap: wrap;
-    }
-    #tab-trang-chu .ldd-home-dashboard:not(.has-study-plan) .ldd-home-actions { flex: 1.48 }
-    #tab-trang-chu .ldd-home-dashboard:not(.has-study-plan) #ldd-home-study-feedback { flex: 1 }
-  }
-  @container home (max-width: 940px) {
-    #tab-trang-chu .ldd-home-dashboard {
-      grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
-      grid-template-areas: "next week" "tasks tasks" "tools tools" "news discover" "live live" !important;
-    }
-    #tab-trang-chu .ldd-home-actions { grid-template-columns: repeat(4,minmax(0,1fr)) !important }
-    #tab-trang-chu .ldd-home-action { padding: 10px !important; gap: 7px !important }
-    #tab-trang-chu #ldd-home-live-panel { grid-template-columns: repeat(2,minmax(0,1fr)) !important }
-  }
-  @container home (max-width: 735px) {
-    #tab-trang-chu .ldd-home-dashboard {
-      grid-template-columns: minmax(0,1fr) !important;
-      grid-template-areas: "next" "week" "tasks" "tools" "news" "discover" "live" !important;
-    }
-    #tab-trang-chu #ldd-home-live-panel { grid-template-columns: minmax(0,1fr) !important }
-    #tab-trang-chu .ldd-home-actions { grid-template-columns: repeat(2,minmax(0,1fr)) !important }
-    #tab-trang-chu .ldd-home-tools { gap: 12px !important }
-    #tab-trang-chu .ldd-study-next { padding: 16px !important }
-    #tab-trang-chu .ldd-study-week-layout { gap: 6px !important }
-    #tab-trang-chu .ldd-study-streak-number { font-size: 1.5rem !important }
-    #tab-trang-chu .ldd-study-streak-hint { margin-top: 6px !important; font-size: .79rem !important }
+  @media (max-width: 735px) {
     #tab-trang-chu .ldd-daily-mission-copy small { display: none !important }
     #tab-trang-chu .ldd-daily-mission:is([data-today-target="vocab-poor"],[data-today-target="podcast"]):not(.is-done) small { display: block !important }
     #tab-trang-chu .ldd-study-plan h3 { margin-bottom: 8px !important }
     #tab-trang-chu .ldd-daily-mission { gap: 6px !important; padding: 8px !important }
   }
-  @container home (max-width: 345px) {
-    #tab-trang-chu .ldd-study-next { grid-template-columns: minmax(0,1fr) 74px !important; padding: 13px !important }
-    #tab-trang-chu .ldd-study-next h3 { font-size: 1.16rem !important }
-    #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-description { display: none !important }
-    #tab-trang-chu .ldd-study-next-copy button { font-size: .85rem !important }
+  @container plan (max-width: 345px) {
     #tab-trang-chu .ldd-daily-mission { grid-template-columns: minmax(0,1fr) auto !important }
     #tab-trang-chu .ldd-daily-mission-icon { display: none !important }
   }
@@ -830,7 +452,7 @@
       .ldd-quick-lookup-submit):hover:not(:disabled) {
       box-shadow: 0 0 0 2px var(--ldd-color-focus-ring) !important;
     }
-    body.ldd-authenticated :is(.ldd-home-action,.ldd-daily-mission,
+    body.ldd-authenticated :is(.ldd-daily-mission,
         #vocab-folder-grid > .folder-card,#kiemtra-folder-grid > .folder-card,
         .ldd-entertainment-root-card,.grammar-folder-card:not(.grammar-folder-done)):hover {
       border-color: var(--ldd-color-link) !important;
@@ -1079,79 +701,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    #tab-trang-chu :is(.ldd-owl-eye-opening,.ldd-companion-owl,.ldd-oci-reporter) {
+    #tab-trang-chu :is(.ldd-owl-eye-opening,.ldd-companion-owl) {
       animation: none !important;
     }
   }
 }
-
-/* Keep discovery geometry independent of image load and the selected category.
-   Measurement rows share a grid cell with the visible slide. */
-@layer ldd-learning {
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-list {
-    display: grid !important; height: auto !important; min-height: 0 !important;
-    overflow: visible !important; flex: 0 0 auto !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-discovery-measure,
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-slide {
-    grid-area: 1 / 1 !important; min-width: 0 !important;
-    height: auto !important; min-height: 0 !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-discovery-measure {
-    display: grid !important; visibility: hidden !important; pointer-events: none !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-slide {
-    display: grid !important; grid-template-columns: minmax(0,1fr) 44px !important;
-    grid-template-rows: auto !important; align-items: stretch !important; gap: 8px !important;
-    width: 100% !important; transition: none !important; transform: none !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-card {
-    height: auto !important; max-height: none !important; min-height: 0 !important;
-    padding: 7px !important; overflow: visible !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-open {
-    display: grid !important; grid-template-columns: minmax(64px, 28%) minmax(0,1fr) !important;
-    grid-template-rows: auto !important; gap: 10px !important; height: auto !important;
-    align-items: center !important; overflow: visible !important; text-align: left !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb {
-    position: relative !important; width: 100% !important; height: auto !important;
-    aspect-ratio: 4 / 3 !important; overflow: hidden !important;
-    background: var(--study-tint, var(--surface-2)) !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb img {
-    position: absolute !important; inset: 0 !important;
-    width: 100% !important; height: 100% !important; object-fit: cover !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb-video img {
-    object-fit: contain !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-thumb-icon[hidden] { display: none !important; }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-copy {
-    display: grid !important; grid-template-rows: auto auto auto !important;
-    gap: 4px !important; height: auto !important; max-height: none !important;
-    overflow: visible !important; padding: 0 !important; align-content: center !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-title {
-    display: block !important; max-height: none !important; height: auto !important;
-    white-space: normal !important; overflow: visible !important;
-    -webkit-line-clamp: unset !important; overflow-wrap: anywhere !important;
-    text-align: left !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-description {
-    display: -webkit-box !important; -webkit-box-orient: vertical !important;
-    -webkit-line-clamp: 2 !important; overflow: hidden !important;
-    max-height: none !important; height: auto !important; text-align: left !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-discovery-measure .ldd-home-discovery-slide {
-    grid-area: 1 / 1 !important;
-  }
-  #tab-trang-chu .ldd-home-discovery .ldd-home-discovery-arrow {
-    width: 44px !important; min-width: 44px !important; max-width: 44px !important;
-    height: 44px !important;
-  }
-}
-.ldd-discovery-enter { animation: ldd-discovery-fade .2s ease-out; }
-@keyframes ldd-discovery-fade { from { opacity: .5; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ldd-discovery-enter { animation: none; } }
-html.ldd-effects-disabled .ldd-discovery-enter { animation: none; }

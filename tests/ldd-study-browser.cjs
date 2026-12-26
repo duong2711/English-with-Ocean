@@ -56,6 +56,43 @@ module.exports = async function studyBrowser(browser, output) {
       assert(await page.locator('.ldd-mini').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     }
     await page.screenshot({path:path.join(output,'study-friends.png')});
+    // Compare against the actual pre-redesign styles at each width. Neither
+    // CSS specificity nor !important layers may move the original regions.
+    const homePage = await context.newPage();
+    await homePage.setContent(`<body class="ldd-authenticated ldd-ui-v2"><div id="inside" style="display:block">
+      <main class="main-tab-content active" id="tab-trang-chu"><div class="ldd-home-dashboard">
+        <div class="ldd-home-main"><div class="ldd-home-intro">Tin ngắn</div>
+          <div class="ldd-home-tools"><div class="ldd-home-actions"><button class="ldd-home-action">Từ vựng</button></div>
+          <section id="ldd-home-study-feedback"><h3>Nhận xét</h3></section></div></div>
+        <aside class="ldd-home-side ldd-today-shell"><div class="ldd-today-tasks" id="ldd-today-tasks">
+          <div class="ldd-study-overview"><div class="ldd-study-week">Tuần</div>
+          <div class="ldd-study-next">Hôm nay</div><div class="ldd-home-discovery">Truyện</div></div>
+          <section class="ldd-study-plan"><details><summary>Đã hoàn thành</summary><p>Đã luyện</p></details></section>
+        </div></aside><div class="ldd-home-live-panel" id="ldd-home-live-panel">
+          <div class="ldd-home-live-card">Ôn lại</div><div class="ldd-home-live-card">Top 5</div>
+        </div></div></main></div></body>`);
+    for (const name of ['stylephonetics.css','ldd-ui-home-phonetics.css','ldd-ui-today.css','ldd-ui-timers.css','ldd-mascot-oci.css','ldd-skin-universal.css'])
+      await homePage.addStyleTag({path:file(name)});
+    const capture = async width => {
+      await homePage.setViewportSize({width,height:850});
+      return homePage.evaluate(()=>['#tab-trang-chu','.ldd-home-dashboard','.ldd-home-main','.ldd-home-side',
+        '.ldd-study-overview','.ldd-home-actions','.ldd-study-week','.ldd-home-discovery','#ldd-home-live-panel'].map(selector=>{
+          const el=document.querySelector(selector),s=getComputedStyle(el);
+          return [selector,s.display,s.order,s.gridArea,s.gridTemplateAreas,s.flexDirection,s.padding,s.gap];
+        }));
+    };
+    const widths=[320,390,768,1366], baseline=[];
+    for(const width of widths) baseline.push(await capture(width));
+    await homePage.addStyleTag({path:file('ldd-learning-ui.css')});
+    for (const [i,width] of widths.entries()) {
+      assert.deepEqual(await capture(width),baseline[i],'Classic layout changed at '+width);
+      const visible=await homePage.evaluate(()=>Array.from(document.querySelectorAll('.ldd-study-plan,#ldd-home-study-feedback,.ldd-home-live-card'),
+        el=>el.offsetWidth>0 && parseFloat(getComputedStyle(el).borderRadius)>0));
+      assert.deepEqual(visible,[true,true,true,true]);
+    }
+    await homePage.locator('summary').click();
+    assert.equal(await homePage.locator('details').evaluate(el=>el.open),true);
+    await homePage.close();
     assert.deepEqual(errors,[]);
   } finally { await context.close(); }
 };
