@@ -19,6 +19,10 @@
     const DAILY_IPA_TARGET = 5;
 
     let activeToken = null;
+    let catalogCache = new Map();
+    let catalogOwner = null;
+    let homeWasActive = false;
+    const CATALOG_TTL_MS = 300000;
     let refreshing = false;
     let refreshAfterCurrent = false;
     let refreshQueued = null;
@@ -183,6 +187,8 @@
             queueRefresh(0);
         } else if (!token && activeToken) {
             activeToken = null;
+            catalogOwner = null;
+            catalogCache.clear();
             latestState = null;
             refreshAfterCurrent = false;
             window.LDDOciCandidateSnapshot = null;
@@ -190,6 +196,9 @@
             renderToday(null);
             renderLive(null);
         }
+        const homeActive = !!document.querySelector('#tab-trang-chu.active');
+        if (homeActive && !homeWasActive && token && !document.hidden) queueRefresh(0);
+        homeWasActive = homeActive;
         ensureTodayHost();
         ensureLivePanel();
         syncLearningFeedback(token);
@@ -237,10 +246,28 @@
         }
     }
 
-    async function upsertIpaCompletion(symbol) {
+    async function catalogQuery(table, select, params) {
+        const token = getToken();
+        if (!token) return [];
+        if (catalogOwner !== token) {
+            catalogOwner = token;
+            catalogCache = new Map();
+        }
+        const cache = catalogCache;
+        const key = JSON.stringify([table, select, params]);
+        const entry = cache.get(key);
+        if (entry && Date.now() < entry.expires) return entry.rows;
+        const rows = await query(table, select, params);
+        if (getToken() === token && catalogCache === cache && !rows.lddFailed) {
+            cache.set(key, { rows, expires: Date.now() + CATALOG_TTL_MS });
+        }
+        return rows;
+    }
+
+    async function upsertIpaCompletion(symbol, expectedToken) {
         const token = getToken();
         const uid = userId();
-        if (!token || !uid || !symbol) return false;
+        if (!token || token !== expectedToken || !uid || !symbol) return false;
         try {
             const response = await fetch(SUPABASE_URL + '/rest/v1/ipa_completions?on_conflict=user_id%2Csymbol', {
                 method: 'POST',
@@ -274,10 +301,10 @@
                 query('ipa_completions', 'symbol,completed,updated_at', { user_id: 'eq.' + uid }),
                 query('user_vocabulary', 'id', { user_id: 'eq.' + uid }),
                 query('vocab_word_progress', 'vocab_id,pron_score,pron_first_checked', { user_id: 'eq.' + uid }),
-                query('news_articles', 'id', {}),
+                catalogQuery('news_articles', 'id', {}),
                 query('news_reads', 'article_id,read_at', { user_id: 'eq.' + uid }),
                 query('conj_practice_sessions', 'id,session_date', { user_id: 'eq.' + uid, session_date: 'eq.' + day }),
-                query('podcast_content', 'id,title,segments,custom_phrases', { order: 'id.asc' }),
+                catalogQuery('podcast_content', 'id,title,segments,custom_phrases', { order: 'id.asc' }),
                 query('podcast_fill_progress', 'podcast_id,segment_index,blank_index,stage,created_at', { user_id: 'eq.' + uid }),
                 query('kid_topic_progress', 'topic_key,times_completed,completed_at', {}),
                 query('thcs_unit_progress', 'grade,unit_id,completed,times_completed,completed_at', {}),
@@ -294,6 +321,7 @@
             };
 
             state.progressReliable = result.slice(0, 9).every(rows => !rows.lddFailed);
+            if (getToken() !== requestToken) return;
             state.vocabTestPending = await getVocabTestPending();
             state.customTestCount = badgeCount(document.getElementById('ctest-folder-badge'));
 
@@ -304,7 +332,7 @@
             }
             latestState = state;
 
-            await reconcileIpa(state);
+            await reconcileIpa(state, requestToken);
             if (getToken() !== requestToken) return;
             computePodcastState(state);
             publishOciCandidates(state, uid);
@@ -333,7 +361,7 @@
         return badgeCount(document.getElementById('vocab-test-folder-badge')) > 0;
     }
 
-    async function reconcileIpa(state) {
+    async function reconcileIpa(state, requestToken) {
         const latest = {};
         (state.comments || []).forEach(function (row) {
             if (!row.symbol) return;
@@ -347,10 +375,10 @@
             const row = latest[symbol];
             if (row.graded && row.is_correct !== false && !completedSet.has(String(symbol))) sync.push(symbol);
         });
-        if (sync.length) {
-            await Promise.all(sync.map(upsertIpaCompletion));
-            sync.forEach(function (s) { completedSet.add(String(s)); });
+        if (sync.length && !state.comments.lddFailed && !state.completions.lddFailed && getToken() === requestToken) {
+            await Promise.all(sync.map(function (symbol) { return upsertIpaCompletion(symbol, requestToken); }));
         }
+        if (getToken() !== requestToken) return;
 
         document.querySelectorAll('.ipa-symbol[data-symbol]').forEach(function (card) {
             const symbol = String(card.dataset.symbol || '');
