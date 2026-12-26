@@ -558,16 +558,9 @@
     }
 
     function iconSvg(name) {
-        const icons = {
-            headphones: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v7H6a2 2 0 0 1-2-2zM20 14a2 2 0 0 0-2-2h-1v7h1a2 2 0 0 0 2-2z"/></svg>',
-            microphone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>',
-            book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A3.5 3.5 0 0 1 7.5 2H11v17H7.5A3.5 3.5 0 0 0 4 22zM20 5.5A3.5 3.5 0 0 0 16.5 2H13v17h3.5A3.5 3.5 0 0 1 20 22z"/></svg>',
-            pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1 10.7-10.7a2.1 2.1 0 0 0-3-3L5.2 16zM14.5 6.7l3 3M4 20h5"/></svg>',
-            compass: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9z"/></svg>',
-            play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>',
-            check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
-        };
-        return icons[name] || icons.compass;
+        return typeof window.LDDIcon === 'function'
+            ? window.LDDIcon(name) || window.LDDIcon('compass')
+            : '';
     }
 
     function readUserId() {
@@ -2580,6 +2573,9 @@
         Object.entries(menuItems).forEach(([target, icon]) => {
             const button = document.querySelector('[data-main-target="' + target + '"]');
             if (!button || button.querySelector('.ldd-menu-skill-icon')) return;
+            Array.from(button.children).forEach(child => {
+                if (child.matches('[data-ldd-icon]')) child.remove();
+            });
             Array.from(button.childNodes).forEach(node => {
                 if (node.nodeType === Node.TEXT_NODE) node.nodeValue = String(node.nodeValue || '').replace(/^\s*[🎧🗣️📖✍️]\s*/u, '');
             });

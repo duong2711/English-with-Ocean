@@ -229,7 +229,8 @@
         button.id = 'ldd-appearance-open';
         button.type = 'button';
         button.className = 'account-menu-item';
-        button.textContent = 'Tùy chỉnh giao diện';
+        if (window.LDDIcon) button.innerHTML = window.LDDIcon('palette');
+        button.append(document.createTextNode('Tùy chỉnh giao diện'));
         button.setAttribute('aria-haspopup', 'dialog');
         button.setAttribute('aria-controls', 'ldd-appearance-dialog');
         button.hidden = true;
@@ -242,7 +243,7 @@
         dialog.innerHTML = `
             <header class="ldd-theme-custom-header">
                 <div><h2 id="ldd-appearance-title">Tùy chỉnh giao diện</h2><p data-theme-name></p></div>
-                <button type="button" class="ldd-theme-custom-close" aria-label="Đóng">×</button>
+                <button type="button" class="ldd-theme-custom-close" aria-label="Đóng tùy chỉnh giao diện">${window.LDDIcon ? window.LDDIcon('close') : '×'}</button>
             </header>
             <div class="ldd-theme-custom-preview" aria-label="Mẫu giao diện">
                 <strong>Mẫu giao diện</strong>

@@ -177,3 +177,12 @@ html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explor
 html body[data-ldd-custom-dark][data-ldd-web-skin] #account-menu .account-menu-item:not(.account-menu-item-danger):not(.account-menu-item-teacher) {
   color:var(--text)!important;
 }
+
+#ldd-appearance-open .ldd-line-icon,
+.ldd-theme-custom-close .ldd-line-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+#ldd-appearance-open .ldd-line-icon { margin-right: 8px; }

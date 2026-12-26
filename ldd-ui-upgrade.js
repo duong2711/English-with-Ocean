@@ -25,6 +25,15 @@
         flag: 'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
         globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-18 0h18m-9-9q-8 9 0 18 8-9 0-18',
         reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 8M12 7v5l3 2',
+        headphones: 'M3 15v-3a9 9 0 0 1 18 0v3M3 14a2 2 0 0 1 2-2h2v8H5a2 2 0 0 1-2-2Zm18 0a2 2 0 0 0-2-2h-2v8h2a2 2 0 0 0 2-2Z',
+        microphone: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0V6Zm-4 5a7 7 0 0 0 14 0m-7 7v3m-3 0h6',
+        pen: 'M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20Zm11-15 4 4',
+        compass: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-5-4-2 6-6 2 2-6Z',
+        play: 'M8 5l11 7-11 7Z',
+        check: 'M5 12l4 4L19 6',
+        close: 'M6 6l12 12M18 6 6 18',
+        unlock: 'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 7.5-2m-3.5 9v3',
+        palette: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18c2 0 3-2 3-4a9 9 0 0 0-9-7.5ZM7.5 11h.1m3-4h.1m4 0h.1m3 4h.1',
         lock: 'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
         clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v5l3 2',
         trophy: 'M7 3h10v7a5 5 0 1 1-10 0V3Zm0 2H3v2q0 4 4 4m10-6h4v2q0 4-4 4m-5 4v6m-4 0h8',
@@ -237,7 +246,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=cb25173d2b");
             ensureStylesheet("ldd-lazy-ldd-selective-vfx-css-style", "ldd-selective-vfx.css?v=20261129-2&ldd-h=a346e3dd9f");
             ensureStylesheet("ldd-lazy-ldd-web-skins-css-style", "ldd-web-skins.css?v=20261226-readable-dark2&ldd-h=66231aba11");
-            ensureStylesheet("ldd-lazy-ldd-shop-css-style", "ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4&ldd-h=0b8e094729");
+            ensureStylesheet("ldd-lazy-ldd-shop-css-style", "ldd-shop.css?icons=20261227-1&v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4&ldd-h=0b8e094729");
             ensureStylesheet("ldd-lazy-ldd-home-blue-preview-css-style", "ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1&ldd-h=dd863338d4");
             ensureScript("ldd-lazy-ldd-account-name-fit-js-script", "ldd-account-name-fit.js?v=20261219-character-limit2&ldd-h=9e12ee7d89");
             ensureStylesheet("ldd-today-style", "ldd-ui-today.css?v=20261220-study-week-restore1&ldd-h=05f7eb6f9c");
@@ -249,18 +258,18 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-test-annotations-script", "ldd-test-annotations.js?v=20261224-exam-annotations-lookup-only1&ldd-h=67c68e7cb3");
             ensureScript("ldd-text-actions-script", "ldd-text-actions.js?v=20261224-exam-selection-lookup-only1&ldd-h=90c1d0c64d");
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
-            ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=432d241420");
+            ensureScript("ldd-student-grade-script", "ldd-student-grade.js?icons=20261227-1&v=20261124-zalo-teacher-1&ldd-h=432d241420");
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=0ffbaabcc2");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=adfcd10af8");
-            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=f32548aa20");
+            ensureScript("ldd-reward-shop-script", "ldd-shop.js?icons=20261227-1&v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=f32548aa20");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261224-header-footer-sync1&ldd-h=90b54780c2");
             ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=077045c5b6");
-            ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?v=20261226-unified-appearance1&ldd-h=1ebb325fc9");
-            ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?v=20261226-unified-appearance1&ldd-h=6751d712ca");
+            ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?icons=20261227-1&v=20261226-unified-appearance1&ldd-h=1ebb325fc9");
+            ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?icons=20261227-1&v=20261226-unified-appearance1&ldd-h=6751d712ca");
             ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=e94c4e0a3f");
             ensureStylesheet("ldd-lucian-ui-system-css", "ldd-lucian-ui-system.css?v=20261224-kid-flash-search-wrapper-border1&ldd-h=9fd850eed5");
             ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=97334effa1");
@@ -283,7 +292,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1&ldd-h=62ec971e31');
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden&ldd-h=526f5c1b52');
             ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=150191216e");
-            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261225-reading-passage-frame-justify1&placement-modal-top-layer=20261222-v1&ldd-h=ab04c6ebff");
+            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?icons=20261227-1&v=20261225-reading-passage-frame-justify1&placement-modal-top-layer=20261222-v1&ldd-h=ab04c6ebff");
         },
         "tu-vung": function () {
             ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8c95f5f7cb");
@@ -374,8 +383,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         },
         "roadmap": function () {
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden&ldd-h=526f5c1b52');
-            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261225-reading-passage-frame-justify1&placement-modal-top-layer=20261222-v1&ldd-h=ab04c6ebff");
-            ensureScript("ldd-lazy-ldd-skill-roadmap-js-script", "ldd-skill-roadmap.js?v=20261224-listening-load-race-fix1&placement-modal-open-top-layer=20261222-v1&ldd-h=5f6a14a3c3");
+            ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?icons=20261227-1&v=20261225-reading-passage-frame-justify1&placement-modal-top-layer=20261222-v1&ldd-h=ab04c6ebff");
+            ensureScript("ldd-lazy-ldd-skill-roadmap-js-script", "ldd-skill-roadmap.js?icons=20261227-1&v=20261224-listening-load-race-fix1&placement-modal-open-top-layer=20261222-v1&ldd-h=5f6a14a3c3");
         },
         "teacher": function () {
             ensureScript("ldd-lazy-ldd-whisper-admin-js-script", "ldd-whisper-admin.js?v=20261128-report-admin1&ldd-h=45165b24a9");
@@ -486,7 +495,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=a77a2d86b8');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');
-        ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1&ldd-h=82d9a7f43d');
+        ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?icons=20261227-1&v=1-dk1&ldd-h=82d9a7f43d');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1&ldd-h=640d2f26b7');
         ensureStylesheet('ldd-colorful-cards-style', 'ldd-colorful-cards.css?v=20261221-mobile-responsive-audit2&ldd-h=36e90c84c1');
     }

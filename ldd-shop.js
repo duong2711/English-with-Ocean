@@ -1859,9 +1859,9 @@
         '<div class="ldd-shop-preview-notice" id="ldd-shop-preview-notice" hidden><span id="ldd-shop-preview-text">Bạn đang xem thử giao diện.</span><button type="button" class="ldd-shop-exit-preview" id="ldd-shop-exit-preview">Thoát xem thử</button></div>' +
         '<div class="ldd-shop-search-row">' +
           '<div class="ldd-shop-search" role="search">' +
-            '<span class="ldd-shop-search-icon" aria-hidden="true"></span>' +
+            '<span class="ldd-shop-search-icon" aria-hidden="true">' + (window.LDDIcon ? window.LDDIcon('search') : '') + '</span>' +
             '<input id="ldd-shop-search" type="search" value="' + escapeHtml(state.searchQuery || '') + '" placeholder="Đang tải danh sách vật phẩm…" autocomplete="off" aria-label="Tìm vật phẩm trong cửa hàng">' +
-            '<button type="button" class="ldd-shop-search-clear" id="ldd-shop-search-clear" data-shop-clear-search aria-label="Xóa nội dung tìm kiếm"' + (state.searchQuery ? '' : ' hidden') + '>×</button>' +
+            '<button type="button" class="ldd-shop-search-clear" id="ldd-shop-search-clear" data-shop-clear-search aria-label="Xóa nội dung tìm kiếm"' + (state.searchQuery ? '' : ' hidden') + '>' + (window.LDDIcon ? window.LDDIcon('close') : '×') + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="ldd-shop-toolbar">' +
