@@ -53,7 +53,7 @@ async function collect(page) {
     const loc=page.locator(selector);
     await loc.evaluate(el=>{el.disabled=false;el.blur();});
     result[selector]={normal:await snapshot(page,selector)};
-    await loc.evaluate(el=>{const before=document.createElement('button');before.id='cascade-focus-probe';before.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';el.before(before);before.focus();});
+    await loc.evaluate(el=>{const before=document.createElement('span');before.tabIndex=0;before.id='cascade-focus-probe';before.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';el.before(before);before.focus();});
     await page.keyboard.press('Tab');
     assert.ok(await loc.evaluate(el=>el===document.activeElement),selector+' did not receive Tab focus');
     await page.locator('#cascade-focus-probe').evaluate(el=>el.remove());
@@ -71,7 +71,7 @@ async function collect(page) {
     await context.route('**/*',r=>{
       const u=new URL(r.request().url());
       if(u.origin!==origin)return r.abort();
-      if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+base.map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+markup});
+      if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+base.map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+'<style>*, *::before, *::after {transition:none !important;animation:none !important}</style>'+markup});
       const f=u.pathname.slice(1);
       if(![...base,...routeStyles,'ldd-theme-custom.js'].includes(f))return r.abort();
       return r.fulfill({path:path.join(root,f),contentType:f.endsWith('.css')?'text/css':'application/javascript'});

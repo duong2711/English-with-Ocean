@@ -169,7 +169,10 @@ function samePreview(c,dark=true){
         for(const theme of ['default','pink-dream','sky-paradise','nature-forest']){
             await setTheme(a,theme); await open(a);
             assert.equal(await a.locator('#ldd-appearance-text').isVisible(),true);
-            assert.equal(await a.locator('#ldd-appearance-brightness').isVisible(),false);
+            for (const field of ['brightness','separation','saturation']) {
+                assert.equal(await a.locator('#ldd-appearance-'+field).isVisible(),true,theme+' '+field);
+                assert.equal(await value(a,field),defaults[field]);
+            }
             assert.equal(await value(a,'text'),0);
             const bounds=await a.locator('#ldd-appearance-dialog').boundingBox();
             assert.ok(bounds.x>=0 && bounds.x+bounds.width<=420);

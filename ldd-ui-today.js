@@ -922,28 +922,67 @@
     function makeHomeDiscoveryCard(kind, label, item) {
         const card = document.createElement('div');
         card.className = 'ldd-home-discovery-card ldd-home-discovery-card-' + kind;
+        card.classList.add('is-visible');
+        card.setAttribute('role', 'group');
+        card.setAttribute('aria-label', label + ': ' + item.title);
+
         const open = document.createElement('button');
         open.type = 'button';
         open.className = 'ldd-home-discovery-open';
         open.disabled = !!item.disabled;
-        open.setAttribute('aria-label', (item.disabled ? '' : 'Mở ') + label + ': ' + item.title);
+        open.setAttribute('aria-label', item.disabled ? label + ': ' + item.title : 'Mở ' + label + ': ' + item.title);
+
         const thumb = document.createElement('span');
         thumb.className = 'ldd-home-discovery-thumb ldd-home-discovery-thumb-' + kind;
         thumb.setAttribute('aria-hidden', 'true');
-        const fallback = document.createElement('span');
-        fallback.className = 'ldd-home-discovery-thumb-icon';
-        fallback.innerHTML = window.LDDIcon?.(kind === 'comic' ? 'book' : kind) || '';
-        thumb.append(fallback);
+        // Film artwork always starts in the landscape frame. Its source may be a
+        // portrait poster, but object-fit:cover crops it into the fixed movie viewport.
+        // Comics and games continue to follow their intrinsic image orientation.
+        const isLandscapeCard = kind === 'video';
+        open.classList.add(isLandscapeCard ? 'is-landscape' : 'is-portrait');
+        card.classList.add(isLandscapeCard ? 'is-landscape' : 'is-portrait');
+        let alignLandscapeCopy = function (naturalWidth, naturalHeight) {};
         if (item.thumbnail) {
             const image = document.createElement('img');
+            image.src = item.thumbnail;
             image.alt = '';
+            image.loading = 'eager';
             image.decoding = 'async';
             image.referrerPolicy = 'no-referrer';
-            image.addEventListener('load', function () { fallback.hidden = true; }, { once: true });
-            image.addEventListener('error', function () { image.remove(); fallback.hidden = false; }, { once: true });
-            image.src = item.thumbnail;
-            thumb.append(image);
+            const applyImageOrientation = function () {
+                if (!image.naturalWidth || !image.naturalHeight) return;
+                const landscape = kind === 'video' || image.naturalWidth > image.naturalHeight;
+                open.classList.toggle('is-landscape', landscape);
+                open.classList.toggle('is-portrait', !landscape);
+                card.classList.toggle('is-landscape', landscape);
+                card.classList.toggle('is-portrait', !landscape);
+                if (landscape) alignLandscapeCopy(image.naturalWidth, image.naturalHeight);
+            };
+            image.addEventListener('load', applyImageOrientation, { once: true });
+            image.addEventListener('error', function () {
+                image.remove();
+                // Keep the movie viewport landscape even when its thumbnail fails.
+                if (kind !== 'video') {
+                    open.classList.remove('is-landscape', 'is-portrait');
+                    card.classList.remove('is-landscape', 'is-portrait');
+                }
+                thumb.classList.add('is-fallback');
+                const icon = document.createElement('span');
+                icon.className = 'ldd-home-discovery-thumb-icon';
+                icon.textContent = kind === 'video' ? '▶' : kind === 'comic' ? '📚' : '🎮';
+                thumb.appendChild(icon);
+            }, { once: true });
+            thumb.appendChild(image);
+            // Also handle images served from cache, for which the load event may
+            // have fired before this card was attached to the document.
+            if (image.complete && image.naturalWidth && image.naturalHeight) applyImageOrientation();
+        } else {
+            const icon = document.createElement('span');
+            icon.className = 'ldd-home-discovery-thumb-icon';
+            icon.textContent = item.icon || (kind === 'video' ? '▶' : kind === 'comic' ? '📚' : '🎮');
+            thumb.appendChild(icon);
         }
+
         const copy = document.createElement('span');
         copy.className = 'ldd-home-discovery-copy';
         const kicker = document.createElement('small');
@@ -956,39 +995,86 @@
         description.className = 'ldd-home-discovery-description';
         description.textContent = item.description || '';
         copy.append(kicker, title, description);
+
+        // Apply the centering directly to the live nodes as well as through CSS.
+        // This avoids later theme/layout rules forcing the landscape copy back left.
+        alignLandscapeCopy = function (naturalWidth, naturalHeight) {
+            // Landscape art changes only the internal arrangement, never the
+            // discovery card's fixed outer frame. The image fills its viewport
+            // with cover, so slight edge cropping is intentional.
+            card.style.setProperty('display', 'block', 'important');
+            card.style.setProperty('box-sizing', 'border-box', 'important');
+            card.style.setProperty('padding', '0', 'important');
+            card.style.setProperty('margin', '0', 'important');
+            card.style.setProperty('width', '100%', 'important');
+            card.style.setProperty('max-width', '100%', 'important');
+            card.style.setProperty('grid-template-columns', 'none', 'important');
+            card.style.setProperty('grid-template-rows', 'none', 'important');
+            open.style.setProperty('display', 'flex', 'important');
+            open.style.setProperty('flex-direction', 'column', 'important');
+            open.style.setProperty('align-items', 'stretch', 'important');
+            open.style.setProperty('justify-content', 'flex-start', 'important');
+            open.style.setProperty('gap', '6px', 'important');
+            open.style.setProperty('padding', '0', 'important');
+            open.style.setProperty('margin', '0', 'important');
+            open.style.setProperty('border', '0', 'important');
+            open.style.setProperty('width', '100%', 'important');
+            open.style.setProperty('height', '100%', 'important');
+            open.style.setProperty('min-height', '0', 'important');
+            open.style.setProperty('max-width', '100%', 'important');
+            open.style.setProperty('min-width', '0', 'important');
+            open.style.setProperty('box-sizing', 'border-box', 'important');
+            thumb.style.setProperty('display', 'block', 'important');
+            thumb.style.setProperty('box-sizing', 'border-box', 'important');
+            thumb.style.setProperty('padding', '0', 'important');
+            thumb.style.setProperty('margin', '0', 'important');
+            thumb.style.setProperty('border-radius', '13px 13px 0 0', 'important');
+            thumb.style.setProperty('flex', '1 1 0%', 'important');
+            thumb.style.setProperty('width', '100%', 'important');
+            thumb.style.setProperty('height', '0', 'important');
+            thumb.style.setProperty('aspect-ratio', 'auto', 'important');
+            thumb.style.setProperty('max-width', '100%', 'important');
+            thumb.style.setProperty('max-height', '100%', 'important');
+            thumb.style.setProperty('min-width', '0', 'important');
+            thumb.style.setProperty('min-height', '0', 'important');
+            const landscapeImage = thumb.querySelector('img');
+            if (landscapeImage) {
+                landscapeImage.style.setProperty('display', 'block', 'important');
+                landscapeImage.style.setProperty('width', '100%', 'important');
+                landscapeImage.style.setProperty('height', '100%', 'important');
+                landscapeImage.style.setProperty('max-width', 'none', 'important');
+                landscapeImage.style.setProperty('max-height', 'none', 'important');
+                landscapeImage.style.setProperty('object-fit', 'cover', 'important');
+                landscapeImage.style.setProperty('object-position', 'center center', 'important');
+            }
+            copy.style.setProperty('flex', '0 0 auto', 'important');
+            copy.style.setProperty('align-self', 'stretch', 'important');
+            copy.style.setProperty('display', 'flex', 'important');
+            copy.style.setProperty('flex-direction', 'column', 'important');
+            copy.style.setProperty('align-items', 'center', 'important');
+            copy.style.setProperty('justify-content', 'center', 'important');
+            copy.style.setProperty('text-align', 'center', 'important');
+            copy.style.setProperty('width', '100%', 'important');
+            copy.style.setProperty('max-width', '100%', 'important');
+            copy.style.setProperty('box-sizing', 'border-box', 'important');
+            copy.style.setProperty('padding', '0 9px 9px', 'important');
+            [kicker, title, description].forEach(function (node) {
+                node.style.setProperty('display', 'block', 'important');
+                node.style.setProperty('width', '100%', 'important');
+                node.style.setProperty('max-width', '100%', 'important');
+                node.style.setProperty('text-align', 'center', 'important');
+                node.style.setProperty('box-sizing', 'border-box', 'important');
+            });
+        };
+        if (open.classList.contains('is-landscape')) {
+            const cachedImage = thumb.querySelector('img');
+            alignLandscapeCopy(cachedImage?.naturalWidth || 0, cachedImage?.naturalHeight || 0);
+        }
+
         open.append(thumb, copy);
         if (!item.disabled) open.addEventListener('click', function () { openHomeDiscoveryItem(item); });
         card.append(open);
         return card;
-    }
-
-    // Stack text-only copies in one grid cell so the tallest candidate reserves
-    // space before rotation. No images are requested by the measurement rows.
-    function reserveDiscoverySize(list) {
-        const pools = homeDiscoveryKinds.map(kind => homeDiscoveryPools[kind]);
-        if (list._sizePools && pools.every((pool, i) => pool === list._sizePools[i])) return;
-        list._sizePools = pools;
-        let measure = list.querySelector('.ldd-discovery-measure');
-        if (!measure) {
-            measure = document.createElement('div');
-            measure.className = 'ldd-discovery-measure';
-            measure.setAttribute('aria-hidden', 'true');
-            measure.inert = true;
-            list.prepend(measure);
-        }
-        const rows = [];
-        homeDiscoveryKinds.forEach(function (kind) {
-            const items = (homeDiscoveryPools[kind] || []).concat(homeDiscoveryFallback(kind));
-            items.forEach(function (item) {
-                const row = document.createElement('div');
-                row.className = 'ldd-home-discovery-slide';
-                row.append(makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], {
-                    title: item.title, description: item.description, disabled: true
-                }));
-                rows.push(row);
-            });
-        });
-        measure.replaceChildren(...rows);
     }
 
     function makeHomeDiscoveryArrow() {
@@ -1067,7 +1153,7 @@
                 }
             }
             if (event.cancelable) event.preventDefault();
-            const activeCard = list.querySelector(':scope > .ldd-home-discovery-slide');
+            const activeCard = list.querySelector('.ldd-home-discovery-slide');
             if (!activeCard) return;
             const dragX = Math.max(-110, Math.min(110, deltaX));
             activeCard.style.setProperty('transition', 'none', 'important');
@@ -1080,7 +1166,7 @@
             const start = pointerStart;
             const deltaX = event.clientX - start.x;
             const deltaY = event.clientY - start.y;
-            const activeCard = list.querySelector(':scope > .ldd-home-discovery-slide');
+            const activeCard = list.querySelector('.ldd-home-discovery-slide');
             if (activeCard) {
                 activeCard.style.removeProperty('transition');
                 activeCard.style.removeProperty('transform');
@@ -1097,7 +1183,7 @@
         function cancelPointer(event) {
             if (pointerStart && event && pointerStart.pointerId !== undefined &&
                 event.pointerId !== undefined && event.pointerId !== pointerStart.pointerId) return;
-            const activeCard = list.querySelector(':scope > .ldd-home-discovery-slide');
+            const activeCard = list.querySelector('.ldd-home-discovery-slide');
             if (activeCard) {
                 activeCard.style.removeProperty('transition');
                 activeCard.style.removeProperty('transform');
@@ -1116,27 +1202,28 @@
         if (!list) return;
 
         const kind = homeDiscoveryKinds[homeDiscoverySlideIndex % homeDiscoveryKinds.length];
-        reserveDiscoverySize(list);
-        let slide = list.querySelector(':scope > .ldd-home-discovery-slide');
-        if (!slide) {
-            slide = document.createElement('div');
-            slide.className = 'ldd-home-discovery-slide';
-            slide.setAttribute('role', 'group');
-            slide.append(makeHomeDiscoveryArrow());
-            list.append(slide);
-        }
+        const slide = document.createElement('div');
+        slide.className = 'ldd-home-discovery-slide';
         slide.dataset.discoveryKind = kind;
+        slide.setAttribute('role', 'group');
         slide.setAttribute('aria-label', homeDiscoveryLabels[kind] + ' · một gợi ý');
-        const card = makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], homeDiscoverySelectedItems(kind)[0]);
-        const old = slide.querySelector('.ldd-home-discovery-card');
-        // Preserve keyboard focus on the open button if a data refresh occurs.
-        const focused = old && old.contains(document.activeElement);
-        if (old) old.replaceWith(card);
-        else slide.prepend(card);
-        if (focused && !card.querySelector('button').disabled) card.querySelector('button').focus({ preventScroll: true });
-        if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('ldd-effects-disabled')) {
-            card.classList.add('ldd-discovery-enter');
-            card.addEventListener('animationend', function () { card.classList.remove('ldd-discovery-enter'); }, { once: true });
+
+        const selected = homeDiscoverySelectedItems(kind)[0];
+        slide.append(makeHomeDiscoveryCard(kind, homeDiscoveryLabels[kind], selected), makeHomeDiscoveryArrow());
+
+        if (animate) {
+            const reducedMotion = window.matchMedia
+                && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reducedMotion) slide.classList.add(direction < 0 ? 'is-enter-from-left' : 'is-enter-from-right');
+        }
+        list.replaceChildren(slide);
+
+        if (animate) {
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () { slide.classList.add('is-visible'); });
+            });
+        } else {
+            slide.classList.add('is-visible');
         }
     }
 
@@ -1221,8 +1308,6 @@
             clearInterval(homeDiscoveryTimer);
             homeDiscoveryTimer = null;
             delete host.dataset.completedOpen;
-            host.closest('.ldd-home-dashboard')?.classList.remove('has-study-plan');
-            host.closest('.ldd-home-dashboard')?.querySelector('.ldd-home-discovery')?.remove();
             delete host.dataset.tasksSignature;
             host.innerHTML = getToken() ? '<div class="ldd-today-loading">Đang tải việc học hôm nay…</div>' : '<div class="ldd-today-loading">Đăng nhập để xem nhiệm vụ hôm nay.</div>';
             return;
@@ -1316,7 +1401,8 @@
 
         const overview = document.createElement('div');
         overview.className = 'ldd-study-overview';
-        // Keep the next action first for keyboard navigation as well as small screens.
+        // Weekly activity sits above the daily task; entertainment suggestions
+        // occupy the desktop right column without replacing real learning data.
         const nextTaskCard = buildNextTask(priority, progress);
         // Keep the original owl, progress ring and message together inside today's task card.
         overview.append(buildStudyWeek(days), nextTaskCard, buildHomeDiscovery());
@@ -1365,8 +1451,6 @@
             completedWrap.appendChild(completedGrid);
             work.appendChild(completedWrap);
         }
-        const dashboard = host.closest('.ldd-home-dashboard');
-        dashboard?.classList.toggle('has-study-plan', !!work.childElementCount);
         if (!work.childElementCount) work.remove();
     }
 
@@ -1380,18 +1464,23 @@
             '<span class="ldd-daily-mission-icon"></span>' +
             '<span class="ldd-daily-mission-copy"><strong></strong><small></small></span>' +
             '<span class="ldd-daily-mission-goal"></span>' +
-            '<span class="ldd-daily-mission-arrow">→</span>';
+            '<span class="ldd-daily-mission-arrow" aria-hidden="true">›</span>';
 
         const icon = button.querySelector('.ldd-daily-mission-icon');
         icon.setAttribute('aria-hidden', 'true');
-        if (item.target === 'ipa' || item.target === 'podcast') {
-            const art = item.target === 'ipa'
-                ? '<text x="24" y="31" text-anchor="middle" fill="currentColor" stroke="none" font-size="21" font-family="serif">/æ/</text>'
-                : '<rect x="18" y="6" width="12" height="23" rx="6" fill="currentColor"/><path d="M13 21a11 11 0 0 0 22 0M24 32v8M18 40h12"/>';
-            icon.innerHTML = '<svg viewBox="0 0 48 48" width="90%" height="90%" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">' + art + '</svg>';
-        } else icon.textContent = item.icon;
+        icon.innerHTML = window.LDDIcon?.(item.target) || '';
         button.querySelector('strong').textContent = item.title;
-        button.querySelector('small').textContent = done ? 'Đã tính vào tiến độ hôm nay' : dailyRequirement(item);
+        const hints = {
+            'vocab-poor': 'Đạt từ 60% mỗi từ',
+            'vocab-unpronounced': 'Ghi âm các từ mới',
+            ipa: 'Ghi âm từng âm mới',
+            news: 'Đọc hết bài đã chọn',
+            tests: 'Nộp bài được giao',
+            vocabtest: 'Hoàn thành bài ôn từ',
+            conj: 'Hoàn thành một lượt',
+            podcast: 'Hoàn thành giai đoạn 1'
+        };
+        button.querySelector('small').textContent = done ? 'Đã tính vào tiến độ hôm nay' : hints[item.target] || item.note;
         button.querySelector('.ldd-daily-mission-goal').textContent = done
             ? '✓ Xong'
             : item.count + ' ' + item.unit;

@@ -12,7 +12,7 @@ const rule = selector => {
   return css.slice(start,css.indexOf('}',start));
 };
 test('Home primary border is owned by the active theme token',()=>{
-  assert.match(rule('#tab-trang-chu :is(.ldd-study-next-copy button,.ldd-oci-go,.ldd-oci-next)'),/border:\s*1px solid var\(--ldd-color-accent-border\) !important/);
+  assert.match(rule('#tab-trang-chu [data-ldd-control="primary"]'),/border:\s*1px solid var\(--ldd-color-accent-border\) !important/);
 });
 test('grammar and body-level lookup use one semantic form role, including custom edge and focus',()=>{
   const fields='body.ldd-authenticated :is(#grammar-search-input, #ldd-quick-lookup-input)';
