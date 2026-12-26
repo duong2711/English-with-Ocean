@@ -373,9 +373,11 @@
         canvas.style.cssText='display:block;width:136px;height:116px;pointer-events:none';
         host.append(canvas);
         const box=owl.closest('.ldd-study-companion');
-        let yaw=0, wave=0, pending=false, prior='';
+        let yaw=0, wave=0, pending=false, prior='', observer, timer;
+        let targetYaw=0;
         function draw() {
             pending=false;
+            if (!owl.isConnected) { observer?.disconnect(); clearTimeout(timer); return; }
             const skin=document.body.dataset.lddWebSkin || '';
             const eyes=owl.classList.contains('is-asleep') ? .12 :
                 Math.min(1, (parseFloat(box?.style.getPropertyValue('--ldd-owl-eye-radius')) || 50)/50);
@@ -393,7 +395,7 @@
             if (!child.matches('defs,.ldd-owl-stars,.ldd-owl-check')) child.style.setProperty('visibility','hidden','important');
         }
         owl.insertBefore(host,owl.querySelector(':scope > .ldd-owl-stars,:scope > .ldd-owl-check'));
-        const observer=new MutationObserver(queue);
+        observer=new MutationObserver(queue);
         observer.observe(owl,{attributes:true,attributeFilter:['class']});
         if(box) observer.observe(box,{attributes:true,attributeFilter:['style']});
         owl.followPortrait = point => {
@@ -402,14 +404,14 @@
             if (!r.width) return;
             const dx = point.x - (r.left + r.width / 2);
             const next = Math.round(Math.max(-.65, Math.min(.65, dx / Math.max(120, r.width))) * 16) / 16;
-            if (next !== yaw) { yaw = next; queue(); }
+            targetYaw = next;
+            if (!wave && next !== yaw) { yaw = next; queue(); }
         };
-        let timer;
         function greet(){
             if(reduced()) return;
             clearTimeout(timer);
             wave=1; yaw=-.24; queue();
-            timer=setTimeout(()=>{wave=0;yaw=0;queue();},550);
+            timer=setTimeout(()=>{wave=0;yaw=targetYaw;queue();},550);
         }
         owl.addEventListener('click',greet);
         owl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ') greet();});
