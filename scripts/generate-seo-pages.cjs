@@ -348,6 +348,15 @@ function buildArtifacts() {
     }));
   });
 
+  // Public introduction pages for pronunciation, grammar and the skill areas (add() registers their URLs).
+  require('./seo-skill-pages.cjs').addSkillPages({
+    add: add,
+    renderPage: renderPage,
+    escapeHtml: escapeHtml,
+    normalizeText: normalizeText,
+    canonicalFor: canonicalFor
+  });
+
   const fixedUrls = [BASE_URL + '/', BASE_URL + '/kiem-tra-unit-3-lop-9.html'];
   const allUrls = fixedUrls.concat(sitemapPaths).sort();
   const sitemapXml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
