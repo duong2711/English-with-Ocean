@@ -558,6 +558,8 @@
         function buildMovies(panel, onVideo) {
             const items = Array.isArray(getCatalog().movies) ? getCatalog().movies.slice() : [];
             const body = panel.querySelector('.ldd-ent-film-body');
+            // Persist the provider clock before removing its DOM.
+            window.LDDFilmCloze?.close?.();
             body.replaceChildren();
             if (window.LDDFilmCloze?.mount) {
                 void window.LDDFilmCloze.mount(body, items);

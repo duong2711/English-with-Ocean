@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const css = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.css'), 'utf8');
 const js = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
+const entertainment = fs.readFileSync(path.resolve(__dirname, '../ldd-entertainment.js'), 'utf8');
 
 const tabletStart = css.lastIndexOf('@media (min-width:740px) {');
 const mobileStart = css.lastIndexOf('@media (max-width:739px) {');
@@ -31,16 +32,16 @@ test('recommended videos are below the lesson and form 3/2/1 grid by width', () 
 });
 
 test('every film uses the same player and independent transcript layout', () => {
-  const selectionStart = js.indexOf('const select = lesson => {');
+  const selectionStart = js.indexOf('const select = (lesson, resumeOverride = null) => {');
   const selection = js.slice(selectionStart, js.indexOf('const playlistGroups = new Map();', selectionStart));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(selection, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
+  assert.match(selection, /void openStandalone\(playerLesson, playerWrap, isTeacher, user\.id, resumeState\)/);
   assert.doesNotMatch(selection, /openLesson\(/);
   assert.doesNotMatch(selection, /videoId === 'HeDpbMnrlRc'/);
   assert.match(watch, /ldd-film-stage--video-only ldd-film-stage--with-transcript/);
   assert.match(watch, /stage\.append\(screen, captionPanel\)/);
   assert.ok(watch.includes("if (hasScript || parsed.provider === 'youtube' || parsed.platform === 'bilibili-tv')"));
-  assert.match(watch, /await renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
+  assert.match(watch, /await renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview, resumeState\)/);
   assert.match(watch, /fallbackVideo\(\);\s*emptyNote\(\);/);
   assert.match(js, /watch\.append\(primary, suggestions\)/);
 });
@@ -52,6 +53,30 @@ test('the All videos button replaces the Entertainment back button only in watch
   assert.match(js, /browse\.hidden = true;/);
   assert.match(css, /#tab-giai-tri\.ldd-film-is-watching #ldd-ent-movies-panel > \.ldd-ent-panel-heading > \[data-ent-back\] \{\s*display:none!important;/);
   assert.match(css, /#tab-giai-tri \.ldd-film-browse\[hidden\] \{display:none!important\}/);
+});
+
+test('movie navigation preserves the matching playback position in session storage', () => {
+  const movieBuilder = entertainment.slice(
+    entertainment.indexOf('function buildMovies('),
+    entertainment.indexOf('function showSeriesLibrary(')
+  );
+  assert.ok(movieBuilder.indexOf('window.LDDFilmCloze?.close?.();') >= 0);
+  assert.ok(movieBuilder.indexOf('window.LDDFilmCloze?.close?.();') <
+    movieBuilder.indexOf('body.replaceChildren();'));
+  assert.match(js, /const PLAYBACK_RESUME_KEY = 'ldd:film:playback-resume:v1'/);
+  assert.ok(js.includes('const PLAYBACK_RESUME_TTL_MS = 5 * 60 * 1000;'));
+  assert.ok(js.includes('sessionStorage.setItem(PLAYBACK_RESUME_KEY'));
+  assert.ok(js.includes("String(saved.userId || '') !== String(userId)"));
+  assert.ok(js.includes('playbackResumeMatches(saved, lesson)'));
+  assert.ok(js.includes('const savedPlayback = readPlaybackResume(user.id)'));
+  assert.ok(js.includes('catalog.find(item => playbackResumeMatches(savedPlayback, item))'));
+  assert.ok(js.includes('startPlaybackResumeTracking(lesson, adapter, userId)'));
+  assert.ok(js.includes('adapter.seek(resumeAt)'));
+  assert.ok(js.includes('rebuildBlankStopOrder(replayStartTime)'));
+  assert.ok(js.includes('load: () => {'));
+  assert.ok(js.includes("subscribe('startedPlaying'"));
+  assert.ok(js.includes("subscribe('paused'"));
+  assert.ok(js.includes('isPlaying: () => facebookPlaying'));
 });
 
 test('opening Phim ảnh first shows all videos and never automatically selects the first', () => {
@@ -172,8 +197,8 @@ test('caption-practice controls remain usable on tablets and phones inside bound
   assert.match(css, /\.ldd-film-caption-translation\[hidden\][\s\S]*?\{display:none!important\}/);
   assert.match(css, /\.ldd-film-caption-input\s*\{[^}]*min-height:40px;/s);
   assert.match(css, /@media\(max-width:739px\)\{[\s\S]*?\.ldd-film-caption-input\s*\{width:clamp\(124px,48vw,190px\);max-width:70vw;min-height:44px\}/);
-  assert.match(js, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
-  assert.doesNotMatch(js.slice(js.indexOf('const select = lesson => {'), js.indexOf('catalog.forEach(item => {')), /openLesson\(/);
+  assert.match(js, /void openStandalone\(playerLesson, playerWrap, isTeacher, user\.id, resumeState\)/);
+  assert.doesNotMatch(js.slice(js.indexOf('const select = (lesson, resumeOverride = null) => {'), js.indexOf('catalog.forEach(item => {')), /openLesson\(/);
 });
 
 
@@ -190,7 +215,8 @@ test('film pauses at every dialogue end without gating playback on cloze complet
   assert.match(exercise, /const resetAllSessionHints = \(\) => \{/);
   assert.match(exercise, /resetSessionHintCue\(idx\)/);
   assert.match(exercise, /hintReveals\.clear\(\)/);
-  assert.match(exercise, /try \{ adapter\.seek\(0\); adapter\.play\(\); \}/);
+  assert.ok(exercise.includes('adapter.seek(resumeAt);'));
+  assert.ok(exercise.includes('if (isRestoringPosition && resumePaused)'));
   assert.match(exercise, /if \(askHint\) \{[\s\S]*?adapter\.pause\(\)[\s\S]*?waitingForNext = true;/);
   assert.doesNotMatch(exercise, /Hãy nghe hết câu này trước khi kiểm tra hoặc dùng Gợi ý/);
   assert.doesNotMatch(exercise, /list\.scrollIntoView/);
@@ -307,9 +333,9 @@ test('teachers keep the existing transcript editor while learners can access eve
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const standalone = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
   assert.match(mount, /const isTeacher = String\(user\?\.email \|\| ''\)\.toLowerCase\(\) === TEACHER/);
-  assert.match(mount, /void openStandalone\(playerLesson, playerWrap, isTeacher\)/);
-  assert.match(standalone, /async function openStandalone\(lesson, wrap, teacherPreview = false\)/);
-  assert.match(standalone, /renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview\)/);
+  assert.match(mount, /void openStandalone\(playerLesson, playerWrap, isTeacher, user\.id, resumeState\)/);
+  assert.match(standalone, /async function openStandalone\(lesson, wrap, teacherPreview = false, userId = null, resumeState = null\)/);
+  assert.match(standalone, /renderCaptionExercise\(lesson, captionPanel, adapter, seq, teacherPreview, resumeState\)/);
   assert.match(exercise, /if \(!teacherPreview\) \{[\s\S]*?client\.from\('movie_cloze_progress'\)/);
   assert.doesNotMatch(exercise, /requireAnswersToContinue|waitingForAnswer/);
   assert.match(exercise, /row\.seek\.disabled = seekingForPlayback;/);
@@ -369,7 +395,7 @@ test('YouTube exposes native seeking and keyboard controls, with a one-tap autop
   const player = js.slice(js.indexOf('async function makePlayer('), js.indexOf('async function mount('));
   const exercise = js.slice(js.indexOf('async function renderCaptionExercise('), js.indexOf('async function openStandalone('));
   const watch = js.slice(js.indexOf('async function openStandalone('), js.indexOf('async function openLesson('));
-  assert.match(player, /playerVars:\s*\{[^}]*playsinline:1, autoplay:1, controls:1, fs:0, disablekb:0,[^}]*iv_load_policy:3, rel:0, cc_load_policy:0/s);
+  assert.match(player, /playerVars:\s*\{[^}]*playsinline:1, autoplay:0, controls:1, fs:0, disablekb:0,[^}]*iv_load_policy:3, rel:0, cc_load_policy:0/s);
   assert.match(js, /youtube-nocookie\.com\/embed\/[^\n]+\?rel=0&cc_load_policy=0&controls=1&fs=0&disablekb=0&iv_load_policy=3&playsinline=1/);
   assert.match(player, /button\('', 'ldd-film-youtube-poster'\)/);
   assert.match(player, /poster\.append\(thumbnail, playIcon\);\s*container\.append\(poster\);/);
@@ -382,7 +408,7 @@ test('YouTube exposes native seeking and keyboard controls, with a one-tap autop
   assert.ok(timer.includes('const spokenIndex = items.findIndex(item => t >= item.start && t <= item.end);'));
   assert.match(timer, /if \(waitingForNext\)/);
   assert.ok(watch.includes("if (hasScript) {"));
-  assert.ok(watch.includes("await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview)"));
+  assert.ok(watch.includes("await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview, resumeState)"));
   assert.ok(watch.includes("} else if (parsed.platform === 'bilibili-tv') {"));
   assert.ok(watch.includes("Video Bilibili TV đang phát trực tiếp trong LDD"));
   assert.ok(watch.includes("// A video without a graded script also starts on selection."));
@@ -442,7 +468,7 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261222-server-queued-ai2/);
+  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261226-playback-resume1/);
   assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-dialogue-no-focus1/);
   assert.match(page, /ldd-ui-upgrade\.js\?v=/);
 });
@@ -622,7 +648,8 @@ test('learner transcript keeps every dialogue cue visible and pauses only on clo
   assert.match(exercise, /if \(!teacherPreview && nextBlankCue &&\s*t >= nextBlankCue\.end - 0\.055\)/);
   assert.match(exercise, /if \(spokenIndex >= 0\) currentPlaybackCueIndex = spokenIndex/);
   assert.match(exercise, /waitingForNext = true/);
-  assert.match(exercise, /if \(items\.length\) \{\s*showCue\(0\);\s*playbackIndex = 0;/);
+  assert.match(exercise, /if \(items\.length\) \{\s*showCue\(initialCueIndex\);[\s\S]*?playbackIndex = isRestoringPosition && resumePaused \? -1 : initialCueIndex;/);
+  assert.match(exercise, /const resumeAt = Number\.isFinite\(requestedStart\)[\s\S]*?const initialCueIndex = activeResumeCue/);
   assert.doesNotMatch(exercise, /!gradedIndices\.includes\(idx\)/);
   const standalone = js.slice(js.indexOf('async function openLesson('));
   assert.ok(standalone.includes('if (idx !== -1 && blanksIn(segments[idx]?.text).length > 0) questionAt(idx);'));

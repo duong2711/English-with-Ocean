@@ -14,22 +14,25 @@ function section(file, from, to, names, extra = {}) {
 
 test('positions expire, do not cross accounts, and clear at completion', () => {
   let now = 1;
-  const {filmBookmark} = section('ldd-film-cloze.js', 'const recentFilms', 'function stopPlayer',
-    'filmBookmark', {Date:{now:()=>now}, providerOf:()=>null});
-  const lesson = { id:1,video_url:'https://example.org/video.mp4' };
-  const find = (user='a',preview=false) => filmBookmark(user,lesson,preview);
-  const save = time => find().save({getTime:()=>time,getDuration:()=>90});
+  const storage=new Map();
+  const window={sessionStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)}};
+  vm.runInNewContext(readFileSync('ldd-film-cloze.js','utf8')
+    .replace('window.LDDFilmCloze = {','window.LDDFilmCloze = {readPlaybackResumeForLesson,startPlaybackResumeTracking,'),
+    {window,URL,Date:{now:()=>now},setInterval:()=>1,clearInterval(){}});
+  const api=window.LDDFilmCloze;
+  const lesson={id:1,video_url:'https://youtu.be/abcdefghijk'};
+  const find = user=>api.readPlaybackResumeForLesson(user,lesson)?.time;
+  const save = time=>api.startPlaybackResumeTracking(lesson,{getTime:()=>time,getDuration:()=>90},'a');
   save(42);
   now+=299999;
-  assert.equal(find().time,42);
-  assert.equal(find('b').time,0);
-  assert.equal(find('a',true).time,0);
-  assert.equal(find(''), null);
+  assert.equal(find('a'),42);
   now+=2;
-  assert.equal(find().time,0);
+  assert.equal(find('a'),undefined);
+  save(42);
+  assert.equal(find('b'),undefined);
   save(42);
   save(90);
-  assert.equal(find().time,0);
+  assert.equal(find('a'),undefined);
 });
 
 test('rapid submissions share a request and respect throttling', async () => {
@@ -121,7 +124,7 @@ test('scripted video resumes at the right exercise and stops at its blank', asyn
   const player={t:0,getTime(){return this.t;},getDuration:()=>100,seek(t){this.t=t;},
     play(){this.playing=true;},pause(){this.playing=false;},isPlaying(){return this.playing;}};
   const lesson={id:1,segments:[{start:0,end:2,text:'We {read}.'},{start:8,end:11,text:'We {play}.'}]};
-  await window.LDDFilmCloze.renderCaptionExercise(lesson,new El('section'),player,0,false,9);
+  await window.LDDFilmCloze.renderCaptionExercise(lesson,new El('section'),player,0,false,{time:9,wasPlaying:true});
   assert.equal(player.t,9);
   const rows=nodes.filter(el=>el.className?.includes('ldd-film-caption-item'));
   assert.equal(rows.length,2);

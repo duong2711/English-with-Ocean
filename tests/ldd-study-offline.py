@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     page.evaluate("""() => {
         window.supabase={createClient:()=>({from:()=>({select:()=>({eq:async()=>({data:[]})})})})};
     }""")
-    page.add_script_tag(content=source('film-cloze').replace('window.LDDFilmCloze = {','window.LDDFilmCloze = {filmBookmark, renderCaptionExercise,'))
+    page.add_script_tag(content=source('film-cloze').replace('window.LDDFilmCloze = {','window.LDDFilmCloze = {renderCaptionExercise,'))
     page.evaluate("""async () => {
         const lesson={id:1,video_url:'local.mp4',segments:[
             {start:0,end:2,text:'We {read}.'},{start:8,end:11,text:'We {play}.'}]};
@@ -66,16 +66,8 @@ with sync_playwright() as pw:
         const player={t:9,getTime(){return this.t},getDuration:()=>100,seek(t){this.t=t},
             play(){this.playing=true},pause(){this.playing=false},isPlaying(){return this.playing}};
         window.testPlayer=player;
-        const now=Date.now;
-        filmBookmark('u',lesson,false).save(player);
-        Date.now=()=>now()+299000;
-        const pos=filmBookmark('u',lesson,false).time;
-        if(pos!==9 || filmBookmark('other',lesson,false).time || filmBookmark('u',lesson,true).time) throw Error('resume isolation');
-        Date.now=()=>now()+301000;
-        if(filmBookmark('u',lesson,false).time) throw Error('expiry');
-        Date.now=now;
         player.t=0;
-        await renderCaptionExercise(lesson,document.querySelector('.ldd-film-caption-panel'),player,0,false,pos);
+        await renderCaptionExercise(lesson,document.querySelector('.ldd-film-caption-panel'),player,0,false,{time:9,wasPlaying:true});
         if(player.t!==9) throw Error('wrong seek');
     }""")
     page.wait_for_timeout(280)
@@ -106,4 +98,4 @@ with sync_playwright() as pw:
     page.evaluate('LDDFilmCloze.close()')
     assert not network and not errors,(network,errors)
     browser.close()
-    print('PASS: 24 activities, film seek/stop/expiry, teacher dock, companions, 7 widths, no network')
+    print('PASS: 24 activities, film seek/stop, teacher dock, companions, 7 widths, no network')

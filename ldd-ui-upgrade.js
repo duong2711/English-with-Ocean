@@ -254,7 +254,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-entertainment-data-script', 'ldd-entertainment-data.js?v=20261027-wimpy1');
             ensureScript('ldd-film-timing-script', 'ldd-film-timing.js?v=20261220-blank-cue-stop-queue1');
             ensureScript('ldd-film-normalize-script', 'ldd-film-normalize.js?v=20261220-whisper-boundary-guard1');
-            ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261222-server-queued-ai2&ldd-h=d85730aad0');
+            ensureScript('ldd-film-cloze-script', 'ldd-film-cloze.js?v=20261226-playback-resume1&ldd-h=bb8910ae5e');
             ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2');
             ensureStylesheet('ldd-film-cloze-style', 'ldd-film-cloze.css?v=20261220-dialogue-no-focus1&ldd-h=a412042180');
             ensureStylesheet('ldd-vocab-race-style', 'ldd-vocab-race.css?v=20261220-game-width-v2');
@@ -267,7 +267,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2');
             ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4');
             ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1');
-            ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3&ldd-h=43bac19784');
+            ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3&ldd-h=238374af02');
         },
         "kiem-tra": function () {
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
