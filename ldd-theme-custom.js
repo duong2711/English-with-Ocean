@@ -13,11 +13,14 @@
         'sky-paradise': 'Sky Paradise', 'nature-forest': 'Nature Forest', 'galaxy-explorer': 'Galaxy Explorer'
     });
     const darkThemes = ['cyber-night', 'galaxy-explorer'];
+    // Hue of each light skin's own surface family (see ldd-skin-universal.css).
+    const lightHues = Object.freeze({ default: 216, 'pink-dream': 330, 'sky-paradise': 205, 'nature-forest': 88 });
     const defaults = Object.freeze({ text: 0, separation: 65, brightness: 45, saturation: 70, legacyText: 'pending' });
     const fields = ['text', 'separation', 'brightness', 'saturation'];
     const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
     const isLevel = v => typeof v === 'number' && Number.isFinite(v);
     const isDark = theme => darkThemes.includes(theme);
+    const isLight = theme => Object.hasOwn(lightHues, theme);
     const themeKey = theme => Object.hasOwn(themes, theme) ? theme : 'default';
     const keyFor = (uid, theme) => PREFIX + encodeURIComponent(uid) + ':' + themeKey(theme);
     const oldKey = (uid, theme) => 'ldd-theme-custom:' + uid + ':' + theme;
@@ -87,8 +90,9 @@
         };
     }
 
-    const customDark = (theme, values) => isDark(theme) &&
-        fields.slice(1).some(field => values[field] !== defaults[field]);
+    const tuned = values => fields.slice(1).some(field => values[field] !== defaults[field]);
+    const customDark = (theme, values) => isDark(theme) && tuned(values);
+    const customLight = (theme, values) => isLight(theme) && tuned(values);
 
     // WCAG relative luminance, using rounded sRGB channels as rendered by
     // the browser. A small margin avoids failing at a rounded threshold.
@@ -119,10 +123,55 @@
         return [255, 255, 255];
     }
 
+    // Light counterpart of readableInk: darken the base until every surface passes.
+    function readableDark(base, backgrounds, minimum) {
+        for (let i = 0; i <= 100; i++) {
+            const candidate = mix(base, [0, 0, 0], i / 100);
+            if (backgrounds.every(bg => contrast(candidate, bg) >= minimum)) return candidate;
+        }
+        return [0, 0, 0];
+    }
+
+    // Light skins: same semantic roles as the dark palette, derived from the
+    // skin's hue. Brightness lifts/lowers the canvas, separation widens the
+    // canvas-to-card gap and border strength, saturation tints every surface.
+    function lightPalette(theme, values) {
+        const hue = lightHues[theme];
+        const pageL = Math.min(99, 95.5 + (values.brightness - 45) * 0.07);
+        const sat = Math.min(100, 10 + values.saturation * 0.9);
+        const cardL = Math.min(99.6, pageL + 1 + values.separation * 0.03);
+        const raisedL = Math.min(99.9, cardL + 1);
+        const toneL = pageL - 1 - values.separation * 0.04;
+        // Perceived lightness differs by hue (yellow-green is brighter), so the
+        // border is darkened until it reaches a separation-driven contrast.
+        const edgeTarget = 1.3 + values.separation * 0.012;
+        let edgeL = cardL - 8;
+        while (edgeL > 40 && contrast(hslRgb(hue, sat, edgeL), hslRgb(hue, sat, cardL)) < edgeTarget) edgeL -= .5;
+        const hsl = (h, s, l) => 'hsl(' + h + ' ' + s.toFixed(2) + '% ' + l.toFixed(2) + '%)';
+        const backgrounds = [
+            hslRgb(hue, sat, pageL), hslRgb(hue, sat, cardL), hslRgb(hue, sat, raisedL),
+            hslRgb(hue + 12, sat, toneL), hslRgb(hue - 22, sat, toneL), hslRgb(hue + 22, sat, toneL)
+        ];
+        const ink = readableDark(hslRgb(hue, 35, 16), backgrounds, 4.65);
+        const muted = readableDark(mix(hslRgb(hue, 22, 32), ink, values.text / 100), backgrounds, 4.65);
+        const subtle = readableDark(mix(hslRgb(hue, 18, 36), ink, values.text / 100), backgrounds, 4.65);
+        const controlEdge = readableDark(hslRgb(hue, sat * .4, 45), backgrounds, 3.15);
+        return {
+            page: hsl(hue, sat, pageL), card: hsl(hue, sat, cardL), raised: hsl(hue, sat, raisedL),
+            edge: hsl(hue, sat, edgeL), accent: rgbHex(readableDark(hslRgb(hue, 40 + values.saturation * .4, 36), backgrounds, 3.3)),
+            ink: rgbHex(ink), muted: rgbHex(muted), subtle: rgbHex(subtle),
+            'control-edge': rgbHex(controlEdge),
+            secondary: hsl(hue + 12, sat, toneL),
+            discoveryB: hsl(hue - 22, sat, toneL),
+            discoveryC: hsl(hue + 22, sat, toneL)
+        };
+    }
+
     // Pair custom dark surfaces with safe foregrounds rather than letting
     // the text slider override contrast independently. Filled actions and
     // feedback retain their own existing pairs; never filter artwork.
     function palette(theme, values) {
+        if (isLight(theme)) return lightPalette(theme, values);
         const galaxy = theme === 'galaxy-explorer';
         const hue = galaxy ? 252 : 211;
         let lightness = (galaxy ? 19 : 18) + (values.brightness - 45) * 0.055;
@@ -170,8 +219,8 @@
     }
 
     if (typeof module === 'object' && module.exports) {
-        module.exports = { defaults, fields, themes, isDark, keyFor, oldKey, decode, fromLegacy,
-            legacyLevel, createStore, customDark, palette, clamp, sessionOwner, contrast, hslRgb };
+        module.exports = { defaults, fields, themes, isDark, isLight, keyFor, oldKey, decode, fromLegacy,
+            legacyLevel, createStore, customDark, customLight, palette, clamp, sessionOwner, contrast, hslRgb };
         return;
     }
 
@@ -281,16 +330,19 @@
             const values = state.values;
             const theme = context ? context.theme : 'default';
             const dark = !!context && customDark(theme, values);
+            const light = !!context && customLight(theme, values);
+            const tone = dark || light;
             body.toggleAttribute('data-ldd-custom-dark', dark);
-            darkSheet.textContent = dark
-                ? 'html body[data-ldd-custom-dark][data-ldd-web-skin]{' +
+            body.toggleAttribute('data-ldd-custom-light', light);
+            darkSheet.textContent = tone
+                ? 'html body[data-ldd-custom-' + (dark ? 'dark' : 'light') + '][data-ldd-web-skin]{' +
                     Object.entries(palette(theme, values)).map(([key, value]) => '--ldd-custom-' + key + ':' + value + ';').join('') + '}'
                 : '';
 
             // Re-read the native palette without our previous text overrides, so
             // repeated input, theme changes and late styles never compound colors.
             textSheet.textContent = '';
-            if (context && !dark && values.text > 0 && window.CSS && CSS.supports('color', 'color-mix(in srgb, black, white)')) {
+            if (context && !tone && values.text > 0 && window.CSS && CSS.supports('color', 'color-mix(in srgb, black, white)')) {
                 const computed = getComputedStyle(body);
                 const ink = computed.getPropertyValue('--text').trim();
                 if (ink && CSS.supports('color', ink)) {
@@ -310,7 +362,7 @@
             dialog.toggleAttribute('data-dark-theme', isDark(theme));
             dialog.querySelector('[data-theme-name]').textContent = themes[theme];
             sliders.forEach(({ label, input, output, field }) => {
-                label.hidden = field !== 'text' && !isDark(theme);
+                label.hidden = field !== 'text' && !isDark(theme) && !isLight(theme);
                 input.value = String(values[field]);
                 output.textContent = field === 'text' && values.text === 0 ? 'Mặc định' : values[field] + '%';
             });

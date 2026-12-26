@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { defaults, fields, themes, keyFor, oldKey, createStore, decode, fromLegacy,
-    legacyLevel, palette, customDark, sessionOwner } = require('../ldd-theme-custom.js');
+    legacyLevel, palette, customDark, customLight, isLight, sessionOwner } = require('../ldd-theme-custom.js');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const fixture = () => {
     const data = new Map();
@@ -67,6 +67,12 @@ test('malformed old/new records fail safely, numbers clamp, six skins and explic
     assert.equal(customDark('galaxy-explorer',{...defaults,text:99}),false);
     assert.equal(customDark('cyber-night',{...defaults,brightness:0}),true);
     assert.equal(customDark('pink-dream',{...defaults,brightness:0}),false);
+    assert.equal(customLight('pink-dream',defaults),false);
+    assert.equal(customLight('sky-paradise',{...defaults,text:80}),false);
+    for (const theme of ['default','pink-dream','sky-paradise','nature-forest'])
+        assert.equal(customLight(theme,{...defaults,saturation:10}),true,theme);
+    assert.equal(customLight('cyber-night',{...defaults,brightness:0}),false);
+    assert.equal(isLight('galaxy-explorer'),false);
     assert.deepEqual(fields,['text','separation','brightness','saturation']);
 });
 function rgbFromHsl(value) {
@@ -128,4 +134,40 @@ test('paired custom ink and required control borders have a contrast floor', () 
     // Arbitrary image pixels: worst case is solid white behind the scrim.
     const brightest=[8,18,33].map(c=>(c*.86+255*.14)/255);
     assert.ok(contrast([1,1,1],brightest)>=4.5);
+});
+
+test('custom light palette keeps text and control borders readable on every light skin', () => {
+    for (const theme of ['default','pink-dream','sky-paradise','nature-forest'])
+    for (const separation of [0,25,65,100])
+    for (const brightness of [0,45,100])
+    for (const saturation of [0,45,70,100])
+    for (const text of [0,50,100]) {
+        const p=palette(theme,{...defaults,separation,brightness,saturation,text});
+        const page=rgbFromHsl(p.page), card=rgbFromHsl(p.card);
+        assert.ok(lum(card)>=lum(page),theme+' card is not darker than canvas');
+        assert.ok(lum(rgbFromHsl(p.raised))>=lum(card),theme+' raised is not darker than card');
+        assert.ok(contrast(rgbFromHsl(p.edge),card)>=1.28,theme+' card edge is visible');
+        for(const role of ['page','card','raised','secondary','discoveryB','discoveryC']){
+            const bg=rgbFromHsl(p[role]);
+            for(const ink of ['ink','muted','subtle'])
+                assert.ok(contrast(rgbFromHex(p[ink]),bg)>=4.5,theme+' '+role+' '+ink+' '+JSON.stringify({separation,brightness,saturation,text}));
+            assert.ok(contrast(rgbFromHex(p['control-edge']),bg)>=3,theme+' '+role+' control edge');
+        }
+        assert.ok(contrast(rgbFromHex(p.accent),card)>=3,theme+' accent');
+    }
+});
+test('brightness and separation move the light palette in the expected direction', () => {
+    const lightness=value=>Number(value.match(/[\d.]+/g)[2]);
+    const dim=palette('sky-paradise',{...defaults,brightness:0}), bright=palette('sky-paradise',{...defaults,brightness:100});
+    assert.ok(lightness(bright.page)>lightness(dim.page));
+    const flat=palette('sky-paradise',{...defaults,separation:0}), crisp=palette('sky-paradise',{...defaults,separation:100});
+    assert.ok(lightness(crisp.page)===lightness(flat.page));
+    assert.ok(lightness(crisp.edge)<lightness(flat.edge),'higher separation draws darker borders');
+    assert.ok(lightness(crisp.card)>lightness(flat.card));
+});
+test('light skins use the same stylesheet mapping as the dark custom palette', () => {
+    const css=read('ldd-theme-custom.css'), source=read('ldd-theme-custom.js');
+    assert.match(css,/:is\(\[data-ldd-custom-dark\],\[data-ldd-custom-light\]\)/);
+    assert.doesNotMatch(css.replace(/:is\(\[data-ldd-custom-dark\],\[data-ldd-custom-light\]\)/g,''),/\[data-ldd-custom-dark\]/);
+    assert.match(source,/toggleAttribute\('data-ldd-custom-light'/);
 });
