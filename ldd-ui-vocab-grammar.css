@@ -858,15 +858,6 @@ body #tab-ngu-phap #grammar-search-input {
     padding-left: 12px !important;
 }
 
-/* Move the complete grammar search field inward from the hero frame.
-   Shrinking it by the same amount keeps the right edge aligned. */
-body #tab-ngu-phap .grammar-header > .grammar-search-bar {
-    box-sizing: border-box !important;
-    margin-left: 14px !important;
-    width: calc(100% - 14px) !important;
-}
-
-
 /* Child grammar topics use a compact content layout, not the category hero.
    The lesson sections already have their own rounded cards, so remove the
    redundant square outer panel painted by the global skin layer. */
