@@ -174,22 +174,26 @@
         if (tab.querySelector('.ldd-home-dashboard')) return;
         const dashboard = document.createElement('section');
         dashboard.className = 'ldd-home-dashboard';
-        dashboard.setAttribute('aria-label', 'Trang chủ');
         dashboard.innerHTML =
-            '<div class="ldd-home-side ldd-today-shell">' +
-                '<div id="ldd-today-tasks" class="ldd-today-tasks"><div class="ldd-today-loading" role="status">Đang tải nhiệm vụ…</div></div>' +
-            '</div>' +
             '<div class="ldd-home-main">' +
-                '<div class="ldd-home-tools">' +
-                    '<nav class="ldd-home-actions" aria-label="Truy cập nhanh">' +
-                    actionHtml('book', 'Từ vựng', 'tab-tu-vung', 'vocab') +
-                    actionHtml('grammar', 'Ngữ pháp', 'tab-ngu-phap') +
-                    actionHtml('game', 'Giải trí', 'tab-giai-tri') +
-                    actionHtml('tests', 'Kiểm tra', 'tab-kiem-tra', 'tests') +
-                    '</nav>' +
+                '<div class="ldd-home-intro">' +
                 '</div>' +
-                '<div class="ldd-home-intro"></div>' +
-            '</div>';
+                '<div class="ldd-home-tools">' +
+                    '<div class="ldd-home-actions">' +
+                    actionHtml('Aa', 'Từ vựng', 'Ôn & vận dụng', 'tab-tu-vung', 'vocab') +
+                    actionHtml('G', 'Ngữ pháp', 'Học & luyện bài', 'tab-ngu-phap') +
+                    actionHtml('★', 'Giải trí', 'Học mà chơi', 'tab-giai-tri') +
+                    actionHtml('✓', 'Kiểm tra', 'Bài được giao', 'tab-kiem-tra', 'tests') +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<aside class="ldd-home-side ldd-today-shell">' +
+                '<div class="ldd-today-head">' +
+                    '<div class="ldd-today-head-copy">' +
+                    '</div>' +
+                '</div>' +
+                '<div id="ldd-today-tasks" class="ldd-today-tasks"><div class="ldd-today-loading">Đang tải nhiệm vụ...</div></div>' +
+            '</aside>';
         tab.appendChild(dashboard);
         dashboard.querySelectorAll('[data-ldd-target]').forEach(function (button) {
             button.addEventListener('click', function () { openMainTab(button.dataset.lddTarget); });

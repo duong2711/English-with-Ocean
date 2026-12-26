@@ -1142,3 +1142,80 @@
 @keyframes ldd-discovery-fade { from { opacity: .5; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ldd-discovery-enter { animation: none; } }
 html.ldd-effects-disabled .ldd-discovery-enter { animation: none; }
+
+
+/* Home compatibility: restore the pre-PR #173 page skeleton while retaining the three refreshed learning cards. */
+@layer ldd-learning {
+  #tab-trang-chu .ldd-home-dashboard {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.45fr) minmax(260px, .85fr) !important;
+    grid-template-areas: "main side" "live live" !important;
+    grid-template-rows: auto auto !important;
+    align-items: start !important;
+    gap: 16px !important;
+    width: 100% !important;
+    max-width: 1160px !important;
+    margin-inline: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #tab-trang-chu .ldd-home-main {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-area: main !important;
+    min-width: 0 !important;
+    gap: 14px !important;
+  }
+  #tab-trang-chu .ldd-home-side {
+    display: block !important;
+    grid-area: side !important;
+    min-width: 0 !important;
+    width: auto !important;
+    container-type: normal !important;
+  }
+  #tab-trang-chu #ldd-today-tasks {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+  #tab-trang-chu .ldd-study-overview {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr) !important;
+    gap: 14px !important;
+  }
+  #tab-trang-chu .ldd-home-tools,
+  #tab-trang-chu .ldd-home-intro,
+  #tab-trang-chu .ldd-home-discovery {
+    grid-area: auto !important;
+    display: block !important;
+    min-width: 0 !important;
+  }
+  #tab-trang-chu #ldd-home-live-panel {
+    display: grid !important;
+    grid-area: live !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  /* The refreshed appearance is intentionally limited to these three surfaces. */
+  #tab-trang-chu .ldd-study-plan,
+  #tab-trang-chu #ldd-home-study-feedback,
+  #tab-trang-chu .ldd-home-live-card {
+    min-width: 0 !important;
+    border-radius: var(--study-radius, 18px) !important;
+  }
+  @media (max-width: 900px) {
+    #tab-trang-chu .ldd-home-dashboard {
+      grid-template-columns: minmax(0, 1fr) !important;
+      grid-template-areas: "main" "side" "live" !important;
+    }
+    #tab-trang-chu .ldd-study-overview { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+  @media (max-width: 620px) {
+    #tab-trang-chu #ldd-home-live-panel { grid-template-columns: minmax(0, 1fr) !important; }
+  }
+}
