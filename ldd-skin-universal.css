@@ -1893,3 +1893,40 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
   border-color:var(--signature-accent) !important;
   box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12) !important;
 }
+
+/* Discovery surfaces: distinct category accents, without recoloring study content. */
+body[data-ldd-web-skin="cyber-night"] {
+ --discovery-a:#304e70; --discovery-b:#285257; --discovery-c:#3e426d; --discovery-base:#29394d;
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+ --discovery-a:#51436f; --discovery-b:#384e75; --discovery-c:#614362; --discovery-base:#35364b;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card) {
+ background:linear-gradient(145deg,var(--discovery-tone,var(--discovery-a)),var(--discovery-base) 80%) !important;
+ border-color:color-mix(in srgb,var(--signature-line) 65%,transparent) !important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.kid-topic-card,.podcast-card,.folder-card:nth-child(3n+2),.ldd-stage-card:nth-child(3n+2)) { --discovery-tone:var(--discovery-b); }
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.news-card,.folder-card:nth-child(3n),.ldd-stage-card:nth-child(3n)) { --discovery-tone:var(--discovery-c); }
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card):is(:hover,:focus-visible) {
+ border-color:var(--signature-accent) !important;
+ box-shadow:0 5px 16px rgba(0,0,0,.18) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card) :is(h2,h3,h4) { color:#f4f6fb !important; }
+
+/* Accessible interaction cues, scoped to dark discovery surfaces. */
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-home-action,.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card):focus-visible {
+ outline:2px solid var(--signature-accent) !important;
+ outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-home-action,.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card) {
+  transition:none !important;
+  animation:none !important;
+ }
+}
+@media (hover:none) {
+ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-home-action,.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card):hover {
+  transform:none !important;
+ }
+}
