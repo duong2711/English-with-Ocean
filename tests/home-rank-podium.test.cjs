@@ -40,8 +40,8 @@ test('flat rows are responsive, theme-safe and refreshed through both cache-bust
   assert.match(timersCss, /body\.ldd-blue-app-theme-active #tab-trang-chu \.ldd-home-leaderboard/);
   assert.doesNotMatch(timersCss, /ldd-home-rank-podium/);
   assert.match(upgradeLoader, /ldd-ui-timers\.css\?v=20261215-leaderboard-row-frame1/);
-  assert.match(homeLoader, /ldd-ui-today\.js\?v=20261220-study-week-restore1/);
-  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=20261220-study-week-restore1/);
+  assert.match(homeLoader, /ldd-ui-today\.js\?v=[^'"&]+[^'"\s]*&ldd-h=[a-f0-9]{10}/);
+  assert.match(upgradeLoader, /ldd-ui-home-phonetics\.js\?v=[^'"&]+[^'"\s]*&ldd-h=[a-f0-9]{10}/);
   assert.ok(index.includes('ldd-ui-upgrade.js?v='));
 });
 
