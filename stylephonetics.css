@@ -1077,10 +1077,19 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
 }
 .account-menu-identity .account-name { max-width: 150px; font-size: 0.86rem; }
 
+/* All account rows share the same icon lane and left-aligned label.
+   Keep display non-important so teacher controls with inline display:none
+   remain hidden, even when the menu is opened. */
+#account-menu .account-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    text-align: start;
+}
 .account-menu-item {
-    display: block;
     width: 100%;
-    text-align: left;
     padding: 10px 10px;
     background: transparent;
     border: none;
@@ -1090,6 +1099,34 @@ h3 { font-size:0.95rem; font-weight:600; color:var(--text); margin:0 0 8px; }
     color: var(--text);
     cursor: pointer;
     transition: background 0.15s;
+}
+#account-menu .account-menu-item[hidden] { display: none !important; }
+#account-menu .account-menu-item > .account-menu-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    line-height: 1;
+    color: inherit;
+    pointer-events: none;
+}
+#account-menu .account-menu-icon > .ldd-line-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+}
+#account-menu .account-menu-item > .account-menu-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: start;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
 }
 .account-menu-item:hover { background: var(--surface-2); }
 .account-menu-item-danger { color: var(--danger-dark); }

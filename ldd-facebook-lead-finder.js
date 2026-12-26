@@ -88,7 +88,7 @@
       button.type = 'button';
       button.id = 'teacher-facebook-lead-finder-btn';
       button.className = 'account-menu-item account-menu-item-teacher';
-      button.textContent = '🧭 Dò bài trong hội nhóm';
+      button.innerHTML = '<span class="account-menu-icon" data-ldd-icon="compass" aria-hidden="true"></span><span class="account-menu-label">Dò bài trong hội nhóm</span>';
       button.style.display = 'none';
       button.addEventListener('click', async function () {
         if (!(await verifyTeacher(true))) { button.style.display = 'none'; return; }
