@@ -358,8 +358,6 @@ body[data-ldd-web-skin] .ldd-text-action-toast {
   box-shadow: var(--ldd-skin-shadow) !important;
 }
 
-
-
 /* Sign-in and account panels can sit outside #inside; keep their controls themed too. */
 body[data-ldd-web-skin] #auth-container :is(input, textarea, select) {
   background-color: var(--ldd-skin-surface-raised) !important;
@@ -444,10 +442,6 @@ body[data-ldd-web-skin="cyber-night"] #inside :is(label, small, .muted, .hint, .
 body[data-ldd-web-skin="galaxy-explorer"] #inside :is(label, small, .muted, .hint, .description, .sub, .ldd-home-action-sub, .folder-card-subtitle, .ldd-shop-section-sub) {
   color: var(--ldd-skin-muted) !important;
 }
-
-
-
-
 
 /* Teacher tools, grade management, and PDF viewer surroundings. */
 body[data-ldd-web-skin] #inside :is(
@@ -614,8 +608,6 @@ body[data-ldd-web-skin] ::selection {
     max-width: calc(100vw - 20px);
   }
 }
-
-
 
 /* ================================================================
    LDD SKIN EXPERIENCE REFINEMENT
@@ -1179,7 +1171,6 @@ body[data-ldd-web-skin="cyber-night"] #inside :is(input:not([type=checkbox]):not
   background: #35465a !important; color: #edf3f7 !important; border-color: #50667d !important;
 }
 body[data-ldd-web-skin="cyber-night"] #site-header { border-bottom-color: #50667d !important; box-shadow: 0 6px 30px rgba(31,228,255,.2) !important; }
-body[data-ldd-web-skin="cyber-night"] #site-header :is(.header-tab-btn.active,.main-tab-btn.active,.main-tab-dropdown-btn.active) { box-shadow: 0 0 18px #1fe4ffaa !important; }
 body[data-ldd-web-skin="cyber-night"] :is(#site-header .header-tab-dropdown-menu,#account-menu,#word-lookup-popup,.ldd-text-action-menu,[role="dialog"]) {
   background-color: #2b394b !important; border-color: #628ba1 !important; color: #edf3f7 !important;
 }
@@ -1240,7 +1231,6 @@ body[data-ldd-web-skin="galaxy-explorer"] #inside :is(input:not([type=checkbox])
   background: #404158 !important; color: #f0f1f6 !important; border-color: #65617e !important;
 }
 body[data-ldd-web-skin="galaxy-explorer"] #site-header { border-bottom-color: #65617e !important; box-shadow: 0 6px 30px rgba(170,80,255,.2) !important; }
-body[data-ldd-web-skin="galaxy-explorer"] #site-header :is(.header-tab-btn.active,.main-tab-btn.active,.main-tab-dropdown-btn.active) { box-shadow: 0 0 18px #b978ffaa !important; }
 body[data-ldd-web-skin="galaxy-explorer"] :is(#site-header .header-tab-dropdown-menu,#account-menu,#word-lookup-popup,.ldd-text-action-menu,[role="dialog"]) {
   background-color: #34354a !important; border-color: #77739b !important; color: #f0f1f6 !important;
 }
@@ -1827,7 +1817,7 @@ body[data-ldd-web-skin] #inside :is(.ldd-reading-passage p, .ldd-writing-brief p
   color: var(--ldd-skin-ink) !important;
 }
 
-/* Dark dimmed semantic roles: distinct overlay and raised surfaces, readable secondary text. */
+/* Consolidated dark theme tokens: keep palette roles in one place. */
 body[data-ldd-web-skin="cyber-night"] {
   --text-muted: #c6d2df;
   --text-light: #bdcad8;
@@ -1839,6 +1829,15 @@ body[data-ldd-web-skin="cyber-night"] {
   --ldd-color-control-placeholder: var(--text-light);
   --ldd-color-accent-bg: #8ad5df;
   --ldd-color-accent-text: #10282b;
+  --signature-hero: radial-gradient(ellipse at 88% 0%,#225b78 0%,transparent 58%),linear-gradient(125deg,#243b59,#202b3a 75%);
+  --signature-card:linear-gradient(145deg,#304c68,#28394d);
+  --signature-secondary:linear-gradient(145deg,#284c50,#28394d);
+  --signature-icon:linear-gradient(145deg,#286e8c,#334c92);
+  --signature-accent:#9ce8f6; --signature-line:#527b9c;
+  --discovery-a:#304e70; --discovery-b:#285257; --discovery-c:#3e426d; --discovery-base:#29394d;
+  --nav-chrome:linear-gradient(110deg,#253d53,#253343 65%); --nav-selected:#34556e;
+  --teacher-workspace:#263548; --teacher-row:#2d4053; --teacher-hover:#385269;
+  --study-paper:#303e50; --study-ink:#e8edf3; --study-edge:#50667d;
 }
 body[data-ldd-web-skin="galaxy-explorer"] {
   --text-muted: #d1cde0;
@@ -1851,24 +1850,23 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --ldd-color-control-placeholder: var(--text-light);
   --ldd-color-accent-bg: #c3b2ec;
   --ldd-color-accent-text: #242033;
-}
-
-/* Signature dark themes: expressive dashboard, quiet study surfaces.
-   Static CSS gradients only; no external assets or animation loops. */
-body[data-ldd-web-skin="cyber-night"] {
-  --signature-hero: radial-gradient(ellipse at 88% 0%,#225b78 0%,transparent 58%),linear-gradient(125deg,#243b59,#202b3a 75%);
-  --signature-card:linear-gradient(145deg,#304c68,#28394d);
-  --signature-secondary:linear-gradient(145deg,#284c50,#28394d);
-  --signature-icon:linear-gradient(145deg,#286e8c,#334c92);
-  --signature-accent:#9ce8f6; --signature-line:#527b9c;
-}
-body[data-ldd-web-skin="galaxy-explorer"] {
   --signature-hero:radial-gradient(ellipse at 85% 0%,#654482 0%,transparent 60%),linear-gradient(125deg,#353458,#28283a 78%);
   --signature-card:linear-gradient(145deg,#49436a,#34354a);
   --signature-secondary:linear-gradient(145deg,#394b70,#34354a);
   --signature-icon:linear-gradient(145deg,#7557a7,#4d5196);
   --signature-accent:#e0c8ff; --signature-line:#8273a8;
+  --discovery-a:#51436f; --discovery-b:#384e75; --discovery-c:#614362; --discovery-base:#35364b;
+  --nav-chrome:linear-gradient(110deg,#423655,#303044 65%); --nav-selected:#514568;
+  --teacher-workspace:#303044; --teacher-row:#393a50; --teacher-hover:#49445f;
+  --study-paper:#393a4c; --study-ink:#edeaf3; --study-edge:#65617e;
 }
+
+/* Dark dimmed semantic roles: distinct overlay and raised surfaces, readable secondary text. */
+
+/* Signature dark themes: expressive dashboard, quiet study surfaces.
+   Static CSS gradients only; no external assets or animation loops. */
+
+
 body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu .ldd-home-dashboard {
   background:var(--signature-hero) !important;
   border-color:var(--signature-line) !important;
@@ -1895,12 +1893,8 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
 }
 
 /* Discovery surfaces: distinct category accents, without recoloring study content. */
-body[data-ldd-web-skin="cyber-night"] {
- --discovery-a:#304e70; --discovery-b:#285257; --discovery-c:#3e426d; --discovery-base:#29394d;
-}
-body[data-ldd-web-skin="galaxy-explorer"] {
- --discovery-a:#51436f; --discovery-b:#384e75; --discovery-c:#614362; --discovery-base:#35364b;
-}
+
+
 body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card) {
  background:linear-gradient(145deg,var(--discovery-tone,var(--discovery-a)),var(--discovery-base) 80%) !important;
  border-color:color-mix(in srgb,var(--signature-line) 65%,transparent) !important;
@@ -1932,8 +1926,8 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
 }
 
 /* Dark navigation: calm persistent chrome, distinct active destination. */
-body[data-ldd-web-skin="cyber-night"] { --nav-chrome:linear-gradient(110deg,#253d53,#253343 65%); --nav-selected:#34556e; }
-body[data-ldd-web-skin="galaxy-explorer"] { --nav-chrome:linear-gradient(110deg,#423655,#303044 65%); --nav-selected:#514568; }
+
+
 body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #site-header {
  background:var(--nav-chrome) !important;
  border-bottom-color:var(--signature-line) !important;
@@ -1998,8 +1992,8 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
 }
 
 /* Teacher workspace: quiet data surfaces with distinct toolbar and focus. */
-body[data-ldd-web-skin="cyber-night"] { --teacher-workspace:#263548; --teacher-row:#2d4053; --teacher-hover:#385269; }
-body[data-ldd-web-skin="galaxy-explorer"] { --teacher-workspace:#303044; --teacher-row:#393a50; --teacher-hover:#49445f; }
+
+
 body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-teacher-panel,.ldd-grade-panel,.ldd-shop-admin-panel) {
  background:var(--teacher-workspace) !important;
  border-color:var(--signature-line) !important;
@@ -2020,8 +2014,8 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
 }
 
 /* Long-form study surfaces: stable contrast without decorative gradients. */
-body[data-ldd-web-skin="cyber-night"] { --study-paper:#303e50; --study-ink:#e8edf3; --study-edge:#50667d; }
-body[data-ldd-web-skin="galaxy-explorer"] { --study-paper:#393a4c; --study-ink:#edeaf3; --study-edge:#65617e; }
+
+
 body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-reading-passage,.ldd-writing-brief,.ldd-writing-prompts) {
  background:var(--study-paper) !important;
  color:var(--study-ink) !important;
@@ -2035,4 +2029,21 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
 }
 body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-reading-passage,.ldd-writing-brief,.ldd-writing-prompts) :is(h2,h3,h4) {
  color:var(--signature-accent) !important;
+}
+
+/* Shared keyboard and touch affordances across all purchased themes. */
+body[data-ldd-web-skin] #inside :is(.ldd-shop-btn,.ldd-roadmap-btn,.ldd-stage-open,.ldd-placement-listen,.ldd-placement-mic):focus-visible {
+ outline:2px solid var(--primary) !important;
+ outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce) {
+ body[data-ldd-web-skin] #inside :is(.ldd-shop-card,.ldd-ent-root-card,.ldd-ent-media-card,.ldd-stage-card,.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-home-action) {
+  animation:none !important;
+  transition:none !important;
+ }
+}
+@media (hover:none) {
+ body[data-ldd-web-skin] #inside :is(.ldd-shop-card,.ldd-ent-root-card,.ldd-ent-media-card,.ldd-stage-card,.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-home-action):hover {
+  transform:none !important;
+ }
 }
