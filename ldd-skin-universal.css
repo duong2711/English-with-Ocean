@@ -1826,3 +1826,29 @@ body[data-ldd-web-skin="nature-forest"] #inside :is(
 body[data-ldd-web-skin] #inside :is(.ldd-reading-passage p, .ldd-writing-brief p, .ldd-writing-prompts p, .ldd-comic-translation-text, .ldd-wimpy-translation-text) {
   color: var(--ldd-skin-ink) !important;
 }
+
+/* Dark dimmed semantic roles: distinct overlay and raised surfaces, readable secondary text. */
+body[data-ldd-web-skin="cyber-night"] {
+  --text-muted: #c6d2df;
+  --text-light: #bdcad8;
+  --ldd-skin-muted: var(--text-muted);
+  --ldd-skin-subtle: var(--text-light);
+  --ldd-color-surface-raised: #405369;
+  --ldd-color-surface-overlay: #405369;
+  --ldd-color-control-bg: var(--surface-2);
+  --ldd-color-control-placeholder: var(--text-light);
+  --ldd-color-accent-bg: #8ad5df;
+  --ldd-color-accent-text: #10282b;
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+  --text-muted: #d1cde0;
+  --text-light: #c2c3d6;
+  --ldd-skin-muted: var(--text-muted);
+  --ldd-skin-subtle: var(--text-light);
+  --ldd-color-surface-raised: #4b4c66;
+  --ldd-color-surface-overlay: #4b4c66;
+  --ldd-color-control-bg: var(--surface-2);
+  --ldd-color-control-placeholder: var(--text-light);
+  --ldd-color-accent-bg: #c3b2ec;
+  --ldd-color-accent-text: #242033;
+}
