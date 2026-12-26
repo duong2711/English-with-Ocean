@@ -103,7 +103,7 @@ jobs:
         run: node --test tests/theme-appearance.test.cjs
       - name: Install offline browser-test dependencies
         run: |
-          npm install --no-save --no-package-lock playwright@1.51.1
+          npm install --no-save --no-package-lock playwright@1.65.2
           npx playwright install --with-deps chromium
       - name: Verify real CSS cascade and contrast without network access
         run: |
