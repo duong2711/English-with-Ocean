@@ -5570,7 +5570,7 @@ h3.news-editable:focus,
 @media (min-width: 900px) {
     #dub-detail-view.dub-detail-open {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(44%, 440px));
         grid-template-areas:
             "header header"
             "admin  admin"
@@ -5583,8 +5583,9 @@ h3.news-editable:focus,
     #dub-detail-view > .dub-admin-bar { grid-area: admin; }
     #dub-detail-view > .dub-video-wrapper {
         grid-area: right;
+        min-width: 0;
         position: sticky;
-        top: 16px;
+        top: calc(var(--total-top, 0px) + 16px);
         margin-bottom: 0;
     }
     #dub-detail-view > #dub-left-col { grid-area: left; min-width: 0; }
@@ -10315,4 +10316,9 @@ html body #account-menu.account-menu {
         grid-row:2 !important;
         align-self:start !important;
     }
+}
+
+/* Short desktop windows: keep dubbing video in normal document flow. */
+@media (min-width: 900px) and (max-height: 600px) {
+    #dub-detail-view > .dub-video-wrapper { position: static; }
 }
