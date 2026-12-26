@@ -99,7 +99,7 @@ const assignmentFields=v=>({grade_level:gradeNum(v),learning_track:['ielts','wor
 function options(sel){let s='<option value="">— Chưa gán —</option>';for(let i=1;i<=12;i++)s+='<option value="'+i+'"'+(Number(sel)===i?' selected':'')+'>Lớp '+i+'</option>';for(const [v,label] of [['university','Sinh viên'],['ielts','Luyện IELTS'],['work','Đi làm']])s+='<option value="'+v+'"'+(sel===v?' selected':'')+'>'+label+'</option>';return s;}
 function ensureModal(){
  if(document.getElementById('ldd-grade-modal'))return;const m=document.createElement('div');m.id='ldd-grade-modal';m.className='ldd-grade-modal-overlay';m.style.display='none';
- m.innerHTML='<div class="ldd-grade-modal" role="dialog" aria-modal="true"><div class="ldd-grade-modal-head"><div><span class="ldd-grade-kicker">Giảng viên</span><h3>🎓 Gán lớp / mục tiêu cho học viên</h3><p>Chọn Lớp 1–12, Sinh viên, Luyện IELTS hoặc Đi làm.</p></div><button type="button" id="ldd-grade-modal-close" class="ldd-grade-close">×</button></div><div class="ldd-grade-add-row"><input type="email" id="ldd-grade-add-email" placeholder="Email tài khoản học viên"><select id="ldd-grade-add-select">'+options(null)+'</select><button type="button" id="ldd-grade-add-btn">Thêm / lưu</button></div><div class="ldd-grade-toolbar"><input type="search" id="ldd-grade-search" placeholder="Tìm theo email hoặc tên..."><span id="ldd-grade-summary"></span></div><div id="ldd-grade-status" class="ldd-grade-status"></div><div id="ldd-grade-list" class="ldd-grade-list"></div></div>';
+ m.innerHTML='<div class="ldd-grade-modal" role="dialog" aria-modal="true"><div class="ldd-grade-modal-head"><div><span class="ldd-grade-kicker">Giảng viên</span><h3>🎓 Gán lớp / mục tiêu cho học viên</h3><p>Chọn Lớp 1–12, Sinh viên, Luyện IELTS hoặc Đi làm.</p></div><button type="button" id="ldd-grade-modal-close" class="ldd-grade-close" aria-label="Đóng hộp gán lớp">'+(window.LDDIcon?window.LDDIcon('close'):'×')+'</button></div><div class="ldd-grade-add-row"><input type="email" id="ldd-grade-add-email" placeholder="Email tài khoản học viên"><select id="ldd-grade-add-select">'+options(null)+'</select><button type="button" id="ldd-grade-add-btn">Thêm / lưu</button></div><div class="ldd-grade-toolbar"><input type="search" id="ldd-grade-search" placeholder="Tìm theo email hoặc tên..."><span id="ldd-grade-summary"></span></div><div id="ldd-grade-status" class="ldd-grade-status"></div><div id="ldd-grade-list" class="ldd-grade-list"></div></div>';
  document.body.appendChild(m);m.onclick=e=>{if(e.target===m)closeModal();};document.getElementById('ldd-grade-modal-close').onclick=closeModal;document.getElementById('ldd-grade-search').oninput=filterRows;document.getElementById('ldd-grade-add-btn').onclick=addAccount;
 }
 async function openModal(){ensureModal();document.getElementById('ldd-grade-modal').style.display='flex';document.body.classList.add('ldd-grade-modal-open');await loadRows();}
@@ -162,7 +162,13 @@ function renderTimers(){
    const cls='ldd-home-timer-row ldd-grade-timer-row'+(it.ready?' ldd-grade-ready':'');
    if(b.className!==cls)b.className=cls;
    if(b.dataset.targetMs!==String(it.target))b.dataset.targetMs=String(it.target);
-   setText(b.querySelector('.ldd-home-timer-icon'),it.ready?'✓':it.kind==='reset'?'↻':'🔒');
+   const icon=b.querySelector('.ldd-home-timer-icon');
+   const iconName=it.ready?'check':it.kind==='reset'?'reset':'lock';
+   if(window.LDDIcon && icon.dataset.iconName!==iconName){
+     icon.innerHTML=window.LDDIcon(iconName);
+     icon.dataset.iconName=iconName;
+     icon.setAttribute('aria-hidden','true');
+   } else if(!window.LDDIcon && !icon.dataset.iconName) setText(icon,it.ready?'✓':it.kind==='reset'?'↻':'🔒');
    setText(b.querySelector('strong'),it.title);setText(b.querySelector('small'),it.note);
    setText(b.querySelector('.ldd-home-timer-value'),it.ready?'LÀM NGAY':remain(it.target-Date.now()));
    const next=previous?previous.nextElementSibling:host.querySelector('[data-grade-countdown-key]');
