@@ -57,7 +57,9 @@
         // auth/session watcher for a dashboard polling callback and throttle it to 5 minutes.
         setInterval(function () { watchSession(); }, 1200);
         bindSessionUiWatcher();
-        setInterval(function () { if (!document.hidden && getToken()) queueRefresh(0); }, 30000);
+        setInterval(function () {
+            if (!document.hidden && document.querySelector('#tab-trang-chu.active') && getToken()) queueRefresh(0);
+        }, 30000);
         setInterval(tickCountdowns, 1000);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) queueRefresh(0); });
         document.addEventListener('ldd:today-refresh', function () { queueRefresh(100); });
