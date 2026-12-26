@@ -1,0 +1,11 @@
+const fs = require('fs'), assert = require('assert');
+const read = p => fs.readFileSync(__dirname + '/' + p, 'utf8');
+const discovery = read('ldd-ui-today.js'), oci = read('ldd-mascot-oci.js');
+assert(discovery.includes('reserveDiscoverySize(list)'));
+assert(discovery.includes("slide.querySelector('.ldd-home-discovery-card')"));
+assert(!discovery.slice(discovery.indexOf('function makeHomeDiscoveryCard'), discovery.indexOf('function makeHomeDiscoveryArrow')).includes('naturalWidth'));
+assert(oci.includes("reserveOciSize(title, desc || '')"));
+assert(oci.includes('Keep the previous preview visible'));
+assert(read('ldd-learning-ui.css').includes('.ldd-discovery-measure'));
+assert(read('ldd-mascot-oci.css').includes('.ldd-oci-measure-row'));
+console.log('Home layout source checks passed');
