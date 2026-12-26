@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 
 const css = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.css'), 'utf8');
 const js = fs.readFileSync(path.resolve(__dirname, '../ldd-film-cloze.js'), 'utf8');
@@ -468,8 +469,8 @@ test('teacher can rename a film directly beside the title without editing subtit
   assert.match(css, /\.ldd-film-title-status/);
   const bootstrap = fs.readFileSync(path.resolve(__dirname, '../ldd-ui-upgrade.js'), 'utf8');
   const page = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  assert.match(bootstrap, /ldd-film-cloze\.js\?v=20261226-playback-resume1/);
-  assert.match(bootstrap, /ldd-film-cloze\.css\?v=20261220-dialogue-no-focus1/);
+  assertAssetRevision(bootstrap, 'ldd-film-cloze.js');
+  assertAssetRevision(bootstrap, 'ldd-film-cloze.css');
   assert.match(page, /ldd-ui-upgrade\.js\?v=/);
 });
 

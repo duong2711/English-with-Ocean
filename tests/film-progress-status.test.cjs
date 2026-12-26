@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -79,7 +80,7 @@ test('library and recommendation cards both receive status updates; no-progress 
 });
 
 test('film cloze script and stylesheet cache versions are refreshed through the UI loader', () => {
-  assert.match(loader, /ldd-film-cloze\.css\?v=20261220-dialogue-no-focus1/);
-  assert.match(loader, /ldd-film-cloze\.js\?v=20261222-server-queued-ai2/);
+  assertAssetRevision(loader, 'ldd-film-cloze.css');
+  assertAssetRevision(loader, 'ldd-film-cloze.js');
   assert.match(html, /film-progress=20261220-v1/);
 });

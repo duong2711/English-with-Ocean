@@ -1448,7 +1448,7 @@
     try {
       const auth = await client.auth.getUser();
       user = auth.data?.user || null;
-      if (auth.error) throw auth.error;
+      if (auth.error || !user?.id) throw auth.error || Error('Thiếu tài khoản');
     } catch (_) {
       if (seq === generation) status.textContent = 'Vui lòng đăng nhập để học phim và lưu từ vựng.';
       return;
@@ -1671,7 +1671,7 @@
         const resumeState = resumeOverride || readPlaybackResumeForLesson(user.id, lesson);
         const openToken = ++openingVideo;
         activeLesson = lesson;
-        generation++;
+        const selectionGeneration = ++generation;
         stopPlayer();
         if (!resumeState) clearPlaybackResume();
         library.hidden = true;
@@ -1740,16 +1740,16 @@
                 .single();
               if (sourceError || !source)
                 throw sourceError || Error('Không tải được script gốc của giáo viên.');
-              if (openToken !== openingVideo) return;
+              if (openToken !== openingVideo || selectionGeneration !== generation) return;
               playerLesson = {
                 ...lesson,
                 segments: Array.isArray(source.segments) ? source.segments : []
               };
             }
-            if (openToken !== openingVideo) return;
+            if (openToken !== openingVideo || selectionGeneration !== generation) return;
             void openStandalone(playerLesson, playerWrap, isTeacher, user.id, resumeState);
           } catch (error) {
-            if (openToken !== openingVideo) return;
+            if (openToken !== openingVideo || selectionGeneration !== generation) return;
             playerWrap.replaceChildren($el('p', 'ldd-film-feedback',
               'Không tải được script để sửa: ' + (error.message || 'Lỗi kết nối.')));
           }
@@ -1765,13 +1765,13 @@
         ? catalog.find(item => String(item.id) === requestedHomeId)
         : null;
       if (requestedHomeLesson) {
-        requestAnimationFrame(() => select(requestedHomeLesson));
+        requestAnimationFrame(() => { if (seq === generation && body.isConnected) select(requestedHomeLesson); });
       } else {
         const savedPlayback = readPlaybackResume(user.id);
         const savedLesson = savedPlayback
           ? catalog.find(item => playbackResumeMatches(savedPlayback, item))
           : null;
-        if (savedLesson) requestAnimationFrame(() => select(savedLesson, savedPlayback));
+        if (savedLesson) requestAnimationFrame(() => { if (seq === generation && body.isConnected) select(savedLesson, savedPlayback); });
         else if (savedPlayback) clearPlaybackResume();
       }
 
