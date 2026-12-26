@@ -136,7 +136,4 @@ test('mobile vocabulary progress uses full card width and numeric folder badges 
   assert.match(vocabCss, /#myvocab-folder-card:not\(\[hidden\]\)\s*\{[^}]*grid-template-columns: 43px minmax\(0, 1fr\) !important;/);
   assert.match(vocabCss, /#myvocab-folder-card > \.ldd-vocab-card-copy\s*\{[^}]*grid-column: 2 !important;/);
   assert.match(vocabCss, /#myvocab-folder-card > \.ldd-vocab-card-progress\s*\{[^}]*grid-column: 1 \/ -1 !important;/);
-  assert.match(vocabCss, /#myvocab-folder-card:not\\(\\[hidden\\]\\)\\s*\\{[^}]*grid-template-columns: 43px minmax\\(0, 1fr\\) !important;/);
-  assert.match(vocabCss, /#myvocab-folder-card > \\.ldd-vocab-card-copy\\s*\\{[^}]*grid-column: 2 !important;/);
-  assert.match(vocabCss, /#myvocab-folder-card > \\.ldd-vocab-card-progress\\s*\\{[^}]*grid-column: 1 \\/ -1 !important;/);
 });
