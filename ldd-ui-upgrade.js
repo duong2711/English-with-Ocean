@@ -261,7 +261,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261224-header-footer-sync1&ldd-h=90b54780c2");
             ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=9827b8adf3");
-            ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?v=20261226-unified-appearance1&ldd-h=d73146e5fe");
+            ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?v=20261226-unified-appearance1&ldd-h=3f55431189");
             ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?v=20261226-unified-appearance1&ldd-h=7ed5854976");
             ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=e94c4e0a3f");
             ensureStylesheet("ldd-lucian-ui-system-css", "ldd-lucian-ui-system.css?v=20261224-kid-flash-search-wrapper-border1&ldd-h=9fd850eed5");
@@ -484,7 +484,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1&ldd-h=226230ae9a');
         }
 
-        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=20261227-account-icon-gap1&ldd-h=0934d166b5');
+        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=20261227-account-icon-gap1&ldd-h=ad209b908a');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=c1a9e27c2e');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');

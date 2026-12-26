@@ -124,7 +124,7 @@ body[data-ldd-web-skin]:is([data-ldd-custom-dark],[data-ldd-custom-light]) {
 }
 /* Explicit canvas mapping on the body prevents old decorative backgrounds
    from masking the brightness control. No changes to equipped image layers. */
-body[data-ldd-web-skin]:is([data-ldd-custom-dark],[data-ldd-custom-light]) {
+body[data-ldd-web-skin]:not(#_):is([data-ldd-custom-dark],[data-ldd-custom-light]) {
   background-color:var(--ldd-custom-page)!important;
 }
 

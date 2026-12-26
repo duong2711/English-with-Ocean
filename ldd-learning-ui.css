@@ -85,7 +85,7 @@
     text-shadow: none !important;
   }
   /* Shared action colors only. The classic styles define button geometry. */
-  #tab-trang-chu :is(.ldd-study-next-copy button,.ldd-oci-go,.ldd-oci-next) {
+  #tab-trang-chu [data-ldd-control="primary"] {
     color: var(--ldd-color-on-accent) !important;
     background: var(--ldd-color-accent-bg) !important;
     border: 1px solid var(--ldd-color-accent-border) !important;
@@ -437,18 +437,18 @@
   }
   body.ldd-authenticated :is(#grammar-search-input, #grammar-search-clear,
       #ldd-quick-lookup-input, .ldd-quick-lookup-submit, .ldd-quick-lookup-close,
-      #tab-trang-chu .ldd-study-next-copy button):focus-visible {
+      #tab-trang-chu [data-ldd-control="primary"]):focus-visible {
     outline: 3px solid var(--ldd-color-link) !important;
     outline-offset: 2px !important;
   }
-  body.ldd-authenticated :is(#tab-trang-chu .ldd-study-next-copy button,
+  body.ldd-authenticated :is(#tab-trang-chu [data-ldd-control="primary"],
       .ldd-quick-lookup-submit, #grammar-search-clear,
       #grammar-search-input, #ldd-quick-lookup-input):disabled {
     opacity: .58 !important;
     cursor: not-allowed !important;
   }
   @media (hover: hover) and (pointer: fine) {
-    body.ldd-authenticated :is(#tab-trang-chu .ldd-study-next-copy button,
+    body.ldd-authenticated :is(#tab-trang-chu [data-ldd-control="primary"],
       .ldd-quick-lookup-submit):hover:not(:disabled) {
       box-shadow: 0 0 0 2px var(--ldd-color-focus-ring) !important;
     }
