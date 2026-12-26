@@ -271,7 +271,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         },
         "kiem-tra": function () {
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1');
-            ensureStylesheet("ldd-lazy-ldd-exam-navigation-css-style", "ldd-exam-navigation.css?v=20261225-mobile-timer-flow1&ldd-h=46a881ebc5");
+            ensureStylesheet("ldd-lazy-ldd-exam-navigation-css-style", "ldd-exam-navigation.css?v=20261226-dimmed-exam1");
             ensureStylesheet("ldd-lazy-ldd-exam-matching-css-style", "ldd-exam-matching.css?v=20261211-exam-shared-ui2&ldd-h=451e84939f");
             ensureScript("ldd-lazy-ldd-exam-navigation-js-script", "ldd-exam-navigation.js?v=20261225-nav-bottom-offset1&ldd-h=8fb06b6e22");
             ensureStylesheet("ldd-lazy-ldd-test-skills-css-style", "ldd-test-skills.css?v=1-dk1&ldd-h=5d1de728a9");
