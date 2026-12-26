@@ -203,57 +203,13 @@
         preview.append(wrap);
         body.append(preview);
         const mascot=el('span','ldd-oci-theme-mascot');
-        // Desktop uses a real float in normal document flow. The browser reserves
-        // the mascot's full margin box, so text can never paint underneath it.
-        const compactMascotQuery=window.matchMedia('(max-width: 767px)');
-        function syncMascotVisibility(){
-            if(compactMascotQuery.matches){
-                // Let the responsive CSS place the anime without overlapping the copy.
-                ['position','display','width','padding-right','overflow'].forEach(function(prop){
-                    details.style.removeProperty(prop);
-                });
-                ['position','top','right','bottom','left','float','display','width',
-                 'max-width','height','max-height','margin','object-fit','object-position',
-                 'shape-outside','pointer-events','user-select'].forEach(function(prop){
-                    mascot.style.removeProperty(prop);
-                });
-            }else{
-                details.style.setProperty('position','static','important');
-                details.style.setProperty('padding-right','0','important');
-                details.style.setProperty('display','flow-root','important');
-                details.style.setProperty('width','100%','important');
-                details.style.setProperty('overflow','visible','important');
-
-                mascot.style.removeProperty('display');
-                mascot.style.setProperty('position','static','important');
-                mascot.style.setProperty('float','right','important');
-                mascot.style.setProperty('width','33%','important');
-                mascot.style.setProperty('max-width','145px','important');
-                mascot.style.setProperty('height','122px','important');
-                mascot.style.setProperty('max-height','122px','important');
-                // Push the float below the title area, then let following text wrap
-                // around its rectangular margin box without crossing the image.
-                mascot.style.setProperty('margin','12px 0 0 12px','important');
-                mascot.style.setProperty('object-fit','contain','important');
-                mascot.style.setProperty('object-position','right bottom','important');
-                mascot.style.setProperty('shape-outside','margin-box','important');
-                mascot.style.setProperty('pointer-events','none','important');
-                mascot.style.setProperty('user-select','none','important');
-            }
-        }
-        syncMascotVisibility();
-        if(compactMascotQuery.addEventListener){
-            compactMascotQuery.addEventListener('change',syncMascotVisibility);
-        }else if(compactMascotQuery.addListener){
-            compactMascotQuery.addListener(syncMascotVisibility);
-        }
         // Oci is an independent, decorative anime guide. The equipped shop
         // companion continues to live in the progress ring, not in this card.
         mascot.setAttribute('aria-hidden','true');
         mascot.appendChild(el('span','ldd-oci-anime'));
-        // Square-style wrapping: keep the mascot inside the text flow so copy wraps around its rectangular box.
-        details.insertBefore(mascot,headline);
-        welcome.append(body);
+        // Anchor directly to the card border instead of the padded copy.
+        // CSS reserves a separate lane, so the illustration cannot cover controls.
+        welcome.append(body,mascot);
         intro.appendChild(welcome);
         nodes={welcome,preview,previewContent,artHost,heading,headline,summary,primary,next,mascot};
         return true;
@@ -264,7 +220,7 @@
     }
     function ociAnimatedParts() {
         if (!nodes) return [];
-        return [nodes.artHost, nodes.heading, nodes.mascot, nodes.headline, nodes.summary].filter(Boolean);
+        return [nodes.artHost, nodes.heading, nodes.headline, nodes.summary].filter(Boolean);
     }
     async function prepareOciPreviewExit(sequence) {
         if (!nodes || !nodes.previewContent) return false;

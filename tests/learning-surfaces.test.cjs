@@ -113,7 +113,9 @@ test('Oci uses its own animated study guide without changing the equipped compan
   assert.match(css, /lddOciAnimeAct 6s steps\(11, end\) infinite/);
   assert.match(css, /html\.ldd-effects-disabled[^{}]+\.ldd-oci-anime \{\s*animation: none !important/);
   assert.match(css, /prefers-reduced-motion: reduce\) \{\s*#tab-trang-chu #ldd-oci-welcome \.ldd-oci-anime \{\s*animation: none/);
-  assert.match(css, /"art name mascot"\s*"art headline headline"/);
+  assert.match(css, /#ldd-oci-welcome > \.ldd-oci-theme-mascot \{\s*position: absolute;\s*inset-block-end: 0;/);
+  assert.match(oci, /welcome\.append\(body,mascot\)/);
+  assert.doesNotMatch(css, /\.ldd-oci-theme-mascot\.is-oci-(?:leaving|entering)/);
   assert.doesNotMatch(css, /\.ldd-oci-theme-mascot \.ldd-companion-owl/);
   assert.match(oci, /document\.documentElement\.classList\.contains\('ldd-effects-disabled'\)/);
   assert.match(today, /if \(reducedMotion \|\| document.documentElement.classList.contains\('ldd-effects-disabled'\)\) return/);
