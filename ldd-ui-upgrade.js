@@ -259,8 +259,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261224-header-footer-sync1&ldd-h=90b54780c2");
             ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=077045c5b6");
-            ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?v=20261226-unified-appearance1&ldd-h=b5316d7f3a");
-            ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?v=20261226-unified-appearance1&ldd-h=6be25548ff");
+            ensureStylesheet("ldd-theme-custom-css", "ldd-theme-custom.css?v=20261226-unified-appearance1&ldd-h=1ebb325fc9");
+            ensureScript("ldd-theme-custom-script", "ldd-theme-custom.js?v=20261226-unified-appearance1&ldd-h=6751d712ca");
             ensureStylesheet("ldd-lucian-ui-pilot-css", "ldd-lucian-ui-pilot.css?v=20261213-pilot1&ldd-h=e94c4e0a3f");
             ensureStylesheet("ldd-lucian-ui-system-css", "ldd-lucian-ui-system.css?v=20261224-kid-flash-search-wrapper-border1&ldd-h=9fd850eed5");
             ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=97334effa1");

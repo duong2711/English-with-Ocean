@@ -108,3 +108,24 @@ test('only the appearance controller owns readability and the assets are cache-s
     for (const file of ['ldd-theme-custom.js','ldd-theme-custom.css'])
         assertAssetRevision(read('ldd-ui-upgrade.js'),file);
 });
+
+test('paired custom ink and required control borders have a contrast floor', () => {
+    for (const theme of ['cyber-night','galaxy-explorer'])
+    for (const separation of [0,25,50,75,100])
+    for (const brightness of [0,25,50,75,100])
+    for (const saturation of [0,25,50,75,100])
+    for (const text of [0,50,100]) {
+        const p=palette(theme,{...defaults,separation,brightness,saturation,text});
+        for(const role of ['page','card','raised','secondary','discoveryB','discoveryC']){
+            const bg=rgbFromHsl(p[role]);
+            for(const ink of ['ink','muted','subtle'])
+                assert.ok(contrast(rgbFromHex(p[ink]),bg)>=4.5,theme+' '+role+' '+ink);
+            assert.ok(contrast(rgbFromHex(p['control-edge']),bg)>=3,theme+' '+role+' edge');
+        }
+        const soft=rgbFromHex(theme==='cyber-night'?'#354e5d':'#45405d');
+        assert.ok(contrast(rgbFromHex(p['control-edge']),soft)>=3);
+    }
+    // Arbitrary image pixels: worst case is solid white behind the scrim.
+    const brightest=[8,18,33].map(c=>(c*.86+255*.14)/255);
+    assert.ok(contrast([1,1,1],brightest)>=4.5);
+});
