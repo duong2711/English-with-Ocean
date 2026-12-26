@@ -4347,7 +4347,7 @@ h3.news-editable:focus,
 
 /* Nối từ */
 .kid-match-wrap{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;}
-.kid-match-col{display:flex;flex-direction:column;gap:8px;min-width:200px;}
+.kid-match-col{display:flex;flex-direction:column;gap:8px;min-width:min(100%,200px);max-width:100%;}
 .kid-match-item{padding:8px 14px;border:2px solid var(--border,#e2e2e6);border-radius:10px;cursor:pointer;background:var(--surface,#fff);font-size:14px;user-select:none;display:flex;align-items:center;gap:10px;}
 .kid-match-item.selected{border-color:var(--accent,#6d5bff);background:rgba(109,91,255,.08);}
 .kid-match-item.correct{border-color:#2fb56d;background:rgba(47,181,109,.12);cursor:default;}
@@ -8230,7 +8230,7 @@ body.irt-focus-body-lock { overflow: hidden; }
 .wr-msg-me { align-self: flex-end; background: var(--primary); color: var(--ldd-dk-on-accent,#fff); border-bottom-right-radius: 4px; }
 .wr-msg-note { align-self: center; font-size: 0.72rem; color: var(--text-light); font-style: italic; text-align: center; }
 .wr-chat-input-row { display: flex; gap: 8px; margin-top: 12px; max-width: 560px; margin-left: auto; margin-right: auto; }
-.wr-chat-input-row input { flex: 1; border: 1.5px solid var(--border); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 0.87rem; }
+.wr-chat-input-row input { flex: 1; min-width: 0; border: 1.5px solid var(--border); border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 0.87rem; }
 .wr-chat-input-row input:focus { outline: none; border-color: var(--primary); }
 .wr-chat-typing { align-self: flex-start; font-size: 0.78rem; color: var(--text-light); font-style: italic; }
 
@@ -8260,7 +8260,7 @@ body.irt-focus-body-lock { overflow: hidden; }
 .wr-area-block { background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 10px; padding: 10px 12px; }
 .wr-area-block label { display: block; font-size: 0.74rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
 .wr-area-block textarea { width: 100%; min-height: 44px; resize: vertical; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font: inherit; font-size: 0.82rem; }
-@media (min-width: 700px) { .wr-area-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 700px) { .wr-area-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ----- Khung soạn nội dung (giảng viên) — dùng chung cho cả 3 giai đoạn ----- */
 .wr-admin-box { max-width: 640px; margin: 0 auto 20px; background: var(--surface-2); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 18px; }
@@ -10352,4 +10352,37 @@ html body #account-menu.account-menu {
         height: auto;
         overflow-y: visible;
     }
+}
+
+/* Skills workspace: preserve content and controls at narrow widths. */
+:is(.ln2-admin-box,.ln2-admin-form,.ln2-field,.ln2-item-list,.ln2-item-row,.ln3-subq-card,.wr-admin-box,.wr-admin-form,.wr-area-block,.wr-chat-window,.wr-chat-input-row,.spk-item-comments,.kid-match-item) {
+    min-width: 0;
+    max-width: 100%;
+}
+:is(.ln2-field,.ln3-subq-card,.wr-admin-form) :is(input,select,textarea) { min-width: 0; max-width: 100%; }
+:is(.ln2-mc-option,.wr-msg,.wr-ai-feedback-body,.wr-criteria-row,.wr-t1-item-title,.wr-t2-item-card,.wr-glossary-item,.spk-item-comments,.kid-match-item) { overflow-wrap: anywhere; }
+.ln2-mc-option > :not(.ln2-mc-letter) { min-width: 0; }
+.ln2-item-actions { flex-wrap: wrap; max-width: 100%; }
+.wr-criteria-row > * { min-width: 0; }
+.wr-chat-input-row > button { flex-shrink: 0; max-width: 100%; }
+:is(.kid-complete-modal-box,.kid-hint-modal-box) {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+    .ln2-item-row { flex-wrap: wrap; }
+    .ln2-item-preview { flex-basis: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .ln2-item-actions { margin-inline-start: auto; }
+    .ln2-item-actions :is(.ln2-item-edit-btn,.ln2-item-delete-btn) { width: 44px; height: 44px; }
+    .wr-criteria-row { flex-direction: column; gap: 3px; }
+    .wr-criteria-row b { min-width: 0; }
+    .wr-msg { max-width: 90%; }
+    .wr-admin-box { padding: 14px; }
+    .wr-chat-input-row input { font-size: 16px; }
+    .kid-flash-nav { flex-wrap: wrap; }
+    .kid-match-wrap { gap: 12px; }
+    :is(.kid-complete-modal-box,.kid-hint-modal-box) { padding-inline: 18px; }
 }
