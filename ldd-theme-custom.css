@@ -68,7 +68,7 @@
 /* Map paired surface/text/edge roles. Do not recolor media, correct/incorrect
    indicators, companion artwork or action foregrounds. Signature gradients
    and distinct discovery tones are retained rather than painted over. */
-body[data-ldd-web-skin][data-ldd-custom-dark] {
+body[data-ldd-web-skin]:is([data-ldd-custom-dark],[data-ldd-custom-light]) {
   --bg:var(--ldd-custom-page)!important;
   --text:var(--ldd-custom-ink)!important;
   --text-muted:var(--ldd-custom-muted)!important;
@@ -124,7 +124,7 @@ body[data-ldd-web-skin][data-ldd-custom-dark] {
 }
 /* Explicit canvas mapping on the body prevents old decorative backgrounds
    from masking the brightness control. No changes to equipped image layers. */
-body[data-ldd-web-skin][data-ldd-custom-dark] {
+body[data-ldd-web-skin]:is([data-ldd-custom-dark],[data-ldd-custom-light]) {
   background-color:var(--ldd-custom-page)!important;
 }
 
@@ -133,11 +133,11 @@ body[data-ldd-web-skin][data-ldd-custom-dark] {
 html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu .ldd-home-action :is(.ldd-home-action-sub,p) {
   color:var(--text-muted)!important;
 }
-html body[data-ldd-custom-dark][data-ldd-web-skin] #inside :is(.ldd-stage-copy p, .folder-card-subtitle) {
+html body:is([data-ldd-custom-dark],[data-ldd-custom-light])[data-ldd-web-skin] #inside :is(.ldd-stage-copy p, .folder-card-subtitle) {
   color:var(--text-muted)!important;
 }
-html body[data-ldd-custom-dark][data-ldd-web-skin] #inside :is(.ldd-home-action-title, .ldd-stage-copy h3),
-html body[data-ldd-custom-dark][data-ldd-web-skin] .ldd-theme-custom-signature {
+html body:is([data-ldd-custom-dark],[data-ldd-custom-light])[data-ldd-web-skin] #inside :is(.ldd-home-action-title, .ldd-stage-copy h3),
+html body:is([data-ldd-custom-dark],[data-ldd-custom-light])[data-ldd-web-skin] .ldd-theme-custom-signature {
   color:var(--text)!important;
 }
 
@@ -146,12 +146,12 @@ html body[data-ldd-custom-dark][data-ldd-web-skin] .ldd-theme-custom-signature {
    the softer decorative card border. Keep native select/placeholder ink. */
 body[data-ldd-web-skin="cyber-night"] { --ldd-readable-control-edge:#889db5; }
 body[data-ldd-web-skin="galaxy-explorer"] { --ldd-readable-control-edge:#9895b3; }
-body[data-ldd-custom-dark][data-ldd-web-skin] { --ldd-readable-control-edge:var(--ldd-custom-control-edge); }
-html body[data-ldd-custom-dark][data-ldd-web-skin] #inside :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=color]),textarea,select,[contenteditable="true"]) {
+body:is([data-ldd-custom-dark],[data-ldd-custom-light])[data-ldd-web-skin] { --ldd-readable-control-edge:var(--ldd-custom-control-edge); }
+html body:is([data-ldd-custom-dark],[data-ldd-custom-light])[data-ldd-web-skin] #inside :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=color]),textarea,select,[contenteditable="true"]) {
   background:var(--ldd-color-control-bg)!important;
   color:var(--ldd-color-control-text)!important;
 }
-html body[data-ldd-custom-dark][data-ldd-web-skin] :is(#site-header .header-tab-dropdown-menu,#account-menu,#word-lookup-popup,.ldd-text-action-menu) {
+html body:is([data-ldd-custom-dark],[data-ldd-custom-light])[data-ldd-web-skin] :is(#site-header .header-tab-dropdown-menu,#account-menu,#word-lookup-popup,.ldd-text-action-menu) {
   background:var(--ldd-color-surface-overlay)!important;
   color:var(--text)!important;
 }
@@ -174,7 +174,7 @@ html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explor
   padding:12px;
 }
 
-html body[data-ldd-custom-dark][data-ldd-web-skin] #account-menu .account-menu-item:not(.account-menu-item-danger):not(.account-menu-item-teacher) {
+html body:is([data-ldd-custom-dark],[data-ldd-custom-light])[data-ldd-web-skin] #account-menu .account-menu-item:not(.account-menu-item-danger):not(.account-menu-item-teacher) {
   color:var(--text)!important;
 }
 
