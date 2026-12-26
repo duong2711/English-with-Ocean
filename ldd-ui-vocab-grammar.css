@@ -1298,3 +1298,42 @@ body.ldd-ui-v2 #vocab-folder-grid > .folder-card :is(.tab-badge-count-corner, .l
   top: 12px !important;
   right: 12px !important;
 }
+
+
+/* Mobile: explicitly place the personal-vocabulary icon and copy in adjacent
+   grid columns. The shared authenticated-card rule adds a third auto column;
+   without explicit placement that can leave a large empty track between them. */
+@media (max-width: 480px) {
+    html body.ldd-authenticated #inside #vocab-folder-grid > #myvocab-folder-card:not([hidden]) {
+        display: grid !important;
+        grid-template-columns: 43px minmax(0, 1fr) !important;
+        column-gap: 12px !important;
+        row-gap: 8px !important;
+        align-items: center !important;
+        justify-items: start !important;
+    }
+    html body.ldd-authenticated #inside #vocab-folder-grid > #myvocab-folder-card > .ldd-vocab-card-icon {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+    }
+    html body.ldd-authenticated #inside #vocab-folder-grid > #myvocab-folder-card > .ldd-vocab-card-copy {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+        padding-right: 48px !important;
+    }
+    html body.ldd-authenticated #inside #vocab-folder-grid > #myvocab-folder-card > .ldd-vocab-card-progress {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+    html body.ldd-authenticated #inside #vocab-folder-grid > #myvocab-folder-card > .tab-badge-count-corner {
+        position: absolute !important;
+        top: 12px !important;
+        right: 12px !important;
+    }
+}
