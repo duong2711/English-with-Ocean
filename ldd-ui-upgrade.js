@@ -228,7 +228,7 @@
                 const teacherMenuLoads = [
                     ensureScript(
                         'ldd-lazy-ldd-device-approval-admin-js-script',
-                        'ldd-device-approval-admin.js?v=20261225-independent-menu-load1&ldd-h=796667028f'
+                        'ldd-device-approval-admin.js?v=20261225-independent-menu-load1&ldd-h=f96c8f871b'
                     ),
                     ensureScript(
                         'ldd-lazy-ldd-teacher-accounts-js-script',
@@ -266,7 +266,7 @@
             // Keep them ahead of the first app modules that read their globals.
             ensureScript('ldd-lazy-topics-data-script', 'topics-data.js?ldd-h=f75a1d1f12');
             ensureScript('ldd-lazy-grade6-data-script', 'grade6-data.js?v=20260920-localimg2&ldd-h=f95b6ef073');
-ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=3a685ab08f');
+ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=d4bff4ace4');
             ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1&ldd-h=b78095957a');
             ensureModuleScript('ldd-beautiful-backgrounds-module', 'https://esm.sh/beautiful-backgrounds@2.5.0');
             ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=cb25173d2b");
@@ -313,7 +313,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         // Lightweight shells for the seven top-level learning areas. Data sets,
         // exam packs and game engines remain lazy until the learner opens that area.
         "parent-shells": function () {
-            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1&ldd-h=2ff3256109');
+            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1&ldd-h=7a2bbada86');
             ensureStylesheet('ldd-entertainment-style', 'ldd-entertainment.css?v=20261204-thumbnail-art1-dk1&hero=20261218-v2&flags=1&game-panels=20261220-v2&ldd-h=ea240839d5');
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1&ldd-h=62ec971e31');
             ensureStylesheet('ldd-roadmap-news-style', 'ldd-ui-roadmap-news.css?v=20261204-roadmap-theme-deep1-dk1&section=20261218-v1&mobile-roadmap-hero-description=hidden&mobile-roadmap-hero-spans=hidden&ldd-h=526f5c1b52');
@@ -332,7 +332,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-grade10-data-js-script", "grade10-data.js?v=20260920-localimg2&ldd-h=e0e9bf49a4");
             ensureScript("ldd-lazy-grade11-data-js-script", "grade11-data.js?v=20260920-localimg2&ldd-h=29edd4553e");
             ensureScript("ldd-lazy-grade12-data-js-script", "grade12-data.js?v=20260920-localimg2&ldd-h=8504e1e445");
-            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1&ldd-h=2ff3256109');
+            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1&ldd-h=7a2bbada86');
             ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1&ldd-h=0ebee6ae91');
             ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11&ldd-h=a3b32faea1');
         },
@@ -414,7 +414,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         },
         "teacher": function () {
             ensureScript("ldd-lazy-ldd-whisper-admin-js-script", "ldd-whisper-admin.js?v=20261128-report-admin1&ldd-h=45165b24a9");
-            ensureScript("ldd-lazy-ldd-device-approval-admin-js-script", "ldd-device-approval-admin.js?v=20260924-revoke-delete1-dk1&ldd-h=796667028f");
+            ensureScript("ldd-lazy-ldd-device-approval-admin-js-script", "ldd-device-approval-admin.js?v=20260924-revoke-delete1-dk1&ldd-h=f96c8f871b");
             ensureScript("ldd-lazy-ldd-teacher-accounts-js-script", "ldd-teacher-accounts.js?v=20261204-student-account-manage1-dk1&ldd-h=55bfbb0928");
             ensureScript("ldd-lazy-ldd-facebook-cloud-js-script", "ldd-facebook-cloud.js?v=20261127-b2-cloud1&ldd-h=30874977dc");
             ensureScript("ldd-lazy-ldd-facebook-smart-comment-js-script", "ldd-facebook-smart-comment.js?v=20261127-b2-cloud1-dk1&ldd-h=27f50ea92a");
@@ -519,7 +519,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         }
 
         ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=20261227-account-icon-gap1&ldd-h=9b740f4a3e');
-        ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
+        ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=d2389b081f');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=a64842ccec');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1&ldd-h=59dd93cc2a');
