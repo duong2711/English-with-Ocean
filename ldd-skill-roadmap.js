@@ -663,6 +663,134 @@
         return '<button type="button" class="ldd-roadmap-btn ldd-skill-placement" data-roadmap-assess>' + iconSvg('compass') + '<span>' + (state.assessed ? 'Kiểm tra lại đầu vào' : 'Kiểm tra đầu vào') + '</span></button>';
     }
 
+    // Original LDD mini-lessons. Additional practice only, separate from assessed progress.
+    // Skill categories and levels: https://learnenglish.britishcouncil.org/free-resources
+    const miniLessons = {
+        foundation: [
+            'My name is Kim. I live in Hue. On Sundays I visit my aunt.',
+            'Kim lives in…', ['Hanoi','Hue','Da Nang'], 1,
+            'Kim nói “I live in Hue”.',
+            'Giới thiệu tên, nơi ở và một việc bạn làm vào Chủ nhật.',
+            'Viết ba câu về một người bạn, dùng lives và một hoạt động cuối tuần.',
+            'My friend An lives in Hue. She likes music. She plays the piano on Sundays.'
+        ],
+        thcs: [
+            'Our class usually meets in the school garden on Friday. This week it will rain, so we will meet in the library on Thursday instead.',
+            'Where and when will the class meet this week?', ['Garden, Friday','Library, Friday','Library, Thursday'], 2,
+            '“Usually” chỉ lịch thường lệ. Sau “so” là địa điểm và ngày mới.',
+            'Thông báo lịch mới cho bạn cùng lớp và giải thích nguyên nhân.',
+            'Nhắn bạn về lịch cũ, lịch mới và lý do thay đổi trong 3 câu.',
+            'We usually meet in the garden on Friday. Rain is expected this week. Please come to the library on Thursday instead.'
+        ],
+        exam10: [
+            'Although the new bus route is longer, Lan gets to school earlier because she no longer has to change buses. She spends the extra ten minutes reviewing vocabulary.',
+            'Why does Lan arrive earlier?', ['She takes a direct bus.','The route is shorter.','She leaves ten minutes earlier.'], 0,
+            '“No longer has to change buses” nghĩa là không còn phải chuyển xe.',
+            'So sánh hai tuyến xe. Dùng although và because để giải thích lựa chọn.',
+            'Viết lại câu đầu với Despite, giữ nguyên ý và nguyên nhân.',
+            'Despite the longer route, Lan gets to school earlier because she no longer needs to change buses.'
+        ],
+        thpt: [
+            'Students who joined a voluntary reading club scored higher on a vocabulary test. However, most members had already been reading regularly before the club opened.',
+            'Which conclusion is justified?', ['The club caused the improvement.','Prior reading habits may explain the gap.','All students improved.'], 1,
+            'Thói quen đọc đã tồn tại trước khi có câu lạc bộ. Chưa thể suy ra quan hệ nhân quả.',
+            'Trong 45 giây, giải thích kết quả và nêu một cách kiểm tra giả thuyết.',
+            'Viết hai câu nêu kết quả và hạn chế, nối ý bằng However.',
+            'Club members scored higher on the test. However, their earlier reading habits may account for this difference.'
+        ],
+        work: [
+            'The client has moved the call from three to five. Please send the revised quote by four so I can check it before the call. The invoice can wait until tomorrow.',
+            'What must be ready by four?', ['The invoice','The call notes','The revised quote'], 2,
+            '“By four” là hạn gửi báo giá. Cuộc gọi bắt đầu lúc năm giờ.',
+            'Xác nhận lại giờ họp, hạn báo giá và việc được phép để sang ngày mai.',
+            'Soạn email ngắn xác nhận hai mốc giờ và hẹn gửi hóa đơn.',
+            'Hi Jo, I’ll send the revised quote by four for your review before the five o’clock call. I’ll send the invoice tomorrow. Best, An'
+        ],
+        ielts: [
+            'After a city introduced free weekend buses, passenger numbers rose by a third. Traffic counts, however, hardly changed. A survey suggested that most new passengers had previously walked or cycled.',
+            'What best explains the stable traffic counts?', ['Few new riders switched from cars.','Fares increased.','The city added more roads.'], 0,
+            'Phần lớn hành khách mới trước đó đi bộ hoặc đi xe đạp, nên số ô tô có thể ít thay đổi.',
+            'Trong một phút, đánh giá chính sách, dẫn một số liệu và đề xuất thêm một chỉ số để đo hiệu quả.',
+            'Viết đoạn tóm tắt 35–50 từ, tách số liệu quan sát được khỏi cách giải thích có thể có.',
+            'Weekend bus use rose by a third after fares were removed, but traffic levels remained almost unchanged. One possible explanation is that most additional passengers had previously travelled on foot or by bicycle rather than by car.'
+        ]
+    };
+
+    function addMiniLesson(hub, skill, audience) {
+        const box = document.createElement('details');
+        box.className = 'ldd-mini';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Luyện nhanh theo mục tiêu';
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', 'Mục tiêu luyện nhanh');
+        AUDIENCES.forEach(a => select.add(new Option(a.label, a.id)));
+        select.value = miniLessons[audience] ? audience : 'foundation';
+        const body = document.createElement('div');
+        box.append(summary, select, body);
+        const render = () => {
+            const [source, question, options, correct, why, speak, write, example] = miniLessons[select.value];
+            body.replaceChildren();
+            const add = (tag, value, parent = body) => {
+                const node = document.createElement(tag);
+                if (tag === 'button') node.type = 'button';
+                node.textContent = value;
+                parent.append(node);
+                return node;
+            };
+            if (skill === 'listening') {
+                const play = add('button', 'Nghe đoạn văn');
+                const msg = add('p', '');
+                msg.setAttribute('role','status');
+                play.onclick = () => {
+                    const synth = window.speechSynthesis;
+                    const voice = synth?.getVoices().find(v => v.localService && /^en[-_]/i.test(v.lang));
+                    const fallback = 'Thiết bị chưa có giọng tiếng Anh khả dụng. Mở lời đọc để luyện bằng văn bản.';
+                    if (!voice) { msg.textContent = fallback; return; }
+                    const utterance = new SpeechSynthesisUtterance(source);
+                    utterance.voice = voice;
+                    utterance.lang = voice.lang;
+                    utterance.rate = select.value === 'foundation' ? .8 : .95;
+                    play.disabled = true;
+                    msg.textContent = '';
+                    utterance.onend = () => { play.disabled = false; };
+                    utterance.onerror = () => { play.disabled = false; msg.textContent = fallback; };
+                    synth.speak(utterance);
+                };
+                const transcript = add('details','');
+                add('summary','Lời đọc',transcript);
+                add('p',source,transcript).lang = 'en';
+            } else add('p',source).lang = 'en';
+            if (skill === 'listening' || skill === 'reading') {
+                add('strong',question).lang = 'en';
+                const choices = add('div','');
+                const result = add('p','');
+                result.setAttribute('role','status');
+                options.forEach((option,i) => {
+                    const choice = add('button', option, choices);
+                    choice.lang = 'en';
+                    choice.onclick = () => {
+                        result.textContent = i === correct ? 'Chính xác. ' + why : 'Chưa đúng. Thử lại nhé.';
+                    };
+                });
+            } else {
+                add('strong',skill === 'speaking' ? speak : write);
+                if (skill === 'writing') {
+                    const draft = add('textarea','');
+                    draft.rows = 4;
+                    draft.setAttribute('aria-label','Bản nháp tiếng Anh');
+                    draft.placeholder = 'Bản nháp chỉ giữ đến khi đổi bài hoặc rời trang.';
+                }
+                const review = add('details','');
+                add('summary',skill === 'writing' ? 'Bài viết tham khảo' : 'Tự kiểm tra',review);
+                add('p',skill === 'writing' ? example : 'Bạn đã nói đủ từng ý trong đề, dùng câu trọn nghĩa và ngắt nghỉ rõ chưa? Hãy nói lại một lần mà không nhìn đoạn mẫu.',review);
+            }
+            add('small','LDD English tự biên soạn · Không tính điểm');
+        };
+        select.onchange = render;
+        render();
+        hub.querySelector('.ldd-listening-track-picker').after(box);
+    }
+
     function renderHub(skill) {
         if (skill === 'listening') {
             renderListeningHub();
@@ -709,6 +837,7 @@
             window.LDDTHCSWriting.mount(workshop,state.audience);
         }
 
+        addMiniLesson(hub, skill, state.audience);
         hub.querySelectorAll('[data-skill-audience]').forEach(button => {
             button.addEventListener('click', function () {
                 state.audience = this.dataset.skillAudience;
@@ -1348,6 +1477,7 @@
             '</ol>';
 
         hub.querySelector('[data-roadmap-assess]').addEventListener('click', () => openPlacement('listening'));
+        addMiniLesson(hub, 'listening', trackId);
         hub.querySelectorAll('[data-listening-track]').forEach(button => {
             button.addEventListener('click', function () {
                 const nextTrack = this.dataset.listeningTrack;

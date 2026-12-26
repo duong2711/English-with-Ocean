@@ -611,3 +611,32 @@
     min-height: 0 !important;
   }
 }
+
+body[data-ldd-web-skin="pink-dream"] { --friend-plumage:#d367a1; }
+body[data-ldd-web-skin="nature-forest"] { --friend-plumage:#319582; }
+body[data-ldd-web-skin="sky-paradise"] { --friend-plumage:#328cc7; }
+body[data-ldd-web-skin="cyber-night"] { --friend-plumage:#427bd2; }
+body[data-ldd-web-skin="galaxy-explorer"] { --friend-plumage:#9860cd; }
+#tab-trang-chu .ldd-oci-theme-mascot .ldd-companion-owl {
+  width:100%!important;
+  height:100%!important;
+  pointer-events:auto;
+  --ldd-owl-eye-radius:50%;
+}
+#tab-trang-chu .ldd-oci-theme-mascot[hidden] {display:none!important}
+#tab-trang-chu .ldd-oci-podcast-art {
+  background:radial-gradient(ellipse at 50% 120%,#256b84,#123159 80%);
+  color:#b6f9e5;
+}
+#tab-trang-chu .ldd-oci-podcast-art svg {width:94%;max-height:94%}
+#tab-trang-chu .ldd-oci-ipa-art {
+  background:linear-gradient(112deg,#183f61 49.6%,#c4f1ea 50%);
+  container-type:inline-size;
+}
+#tab-trang-chu .ldd-oci-ipa-art .ldd-oci-ipa-sound {
+  font:600 clamp(13px,14cqw,34px)/1.2 Georgia,serif;
+  color:#fff;
+  text-align:center;
+  flex:1;
+}
+#tab-trang-chu .ldd-oci-ipa-art .ldd-oci-ipa-sound:last-child {color:#183f61}

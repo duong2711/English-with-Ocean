@@ -2007,3 +2007,37 @@ html body > .ldd-placement-overlay {
     line-height: 1.5;
     text-align: left;
 }
+
+.ldd-mini {
+  margin:12px 0;
+  min-width:0;
+  padding:0 14px;
+  border:1px solid var(--ldd-dk-line,#9aaec3);
+  border-radius:14px;
+  background:var(--ldd-skill-surface,#fff);
+  color:var(--ldd-skill-ink,#173555);
+  overflow-wrap:anywhere;
+  line-height:1.55;
+}
+.ldd-mini summary {cursor:pointer;font-weight:700;padding:12px 0}
+.ldd-mini[open] {padding-bottom:14px}
+.ldd-mini :is(button,textarea,select) {
+  font:inherit;
+  color:inherit;
+  background:inherit;
+  border:1px solid currentColor;
+  border-radius:10px;
+  max-width:100%;
+  box-sizing:border-box;
+  min-height:44px;
+  padding:8px 12px;
+  margin:6px 6px 2px 0;
+  white-space:normal;
+  text-align:left;
+}
+.ldd-mini :is(button,select) {cursor:pointer}
+.ldd-mini button:hover {background:color-mix(in srgb,currentColor 9%,transparent)}
+.ldd-mini textarea {display:block;width:100%;resize:vertical}
+.ldd-mini :focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.ldd-mini p {max-width:68ch;margin:8px 0}
+.ldd-mini small {display:block;margin-top:8px}

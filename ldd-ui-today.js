@@ -604,9 +604,15 @@
     }
 
     // Mascot SVG: Cú mặc định; Mèo/Ếch/Sói (mua ở Cửa hàng) do ldd-companions.js vẽ với cùng tên lớp.
+    let owlInstance = 0;
     function owlSvg() {
+        const paint = 'ldd-feathers-' + (++owlInstance);
         return `
             <svg class="ldd-companion-owl" viewBox="0 0 136 116" aria-hidden="true" focusable="false">
+                <defs><radialGradient id="${paint}" cx="32%" cy="23%" r="80%">
+                    <stop stop-color="#d9f6ff"/><stop offset=".51" style="stop-color:var(--friend-plumage,#728bea)"/>
+                    <stop offset="1" stop-color="#273771"/>
+                </radialGradient></defs>
                 <ellipse cx="68" cy="107" rx="37" ry="5" fill="#102d4e" opacity=".32"/>
                 <g class="ldd-owl-headphones">
                     <path d="M28 54C27 5 109 5 108 54" fill="none" stroke="#273b80" stroke-width="9" stroke-linecap="round"/>
@@ -620,7 +626,7 @@
                     <path d="M36 29 31 8 55 22M100 29 105 8 81 22" fill="#8299f0" stroke="#263b80" stroke-width="3" stroke-linejoin="round"/>
                     <path d="M29 54C9 59 13 88 38 88L43 67M107 54C127 59 123 88 98 88L93 67" fill="#627bdc" stroke="#263b80" stroke-width="3"/>
                     <path class="ldd-owl-wing" d="M99 61Q124 62 119 35Q116 26 110 36L99 49" fill="#a9bdff" stroke="#263b80" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <ellipse cx="68" cy="65" rx="39" ry="42" fill="#7890ed" stroke="#263b80" stroke-width="3"/>
+                    <ellipse cx="68" cy="65" rx="39" ry="42" fill="url(#${paint})" stroke="#263b80" stroke-width="3"/>
                     <ellipse cx="68" cy="78" rx="25" ry="24" fill="#edf0ff"/>
                     <g class="ldd-owl-eye-opening">
                         <g class="ldd-owl-eyes ldd-owl-eye-aperture">
@@ -654,6 +660,7 @@
             </svg>`;
     }
     window.LDDOwlSvg = owlSvg;
+    document.dispatchEvent(new Event('ldd:friend-ready'));
     function companionSvg() {
         const key = window.LDDCompanions && window.LDDCompanions.current ? window.LDDCompanions.current() : 'owl';
         if (key && key !== 'owl') {
@@ -1413,7 +1420,14 @@
             '<span class="ldd-daily-mission-goal"></span>' +
             '<span class="ldd-daily-mission-arrow">→</span>';
 
-        button.querySelector('.ldd-daily-mission-icon').textContent = item.icon;
+        const icon = button.querySelector('.ldd-daily-mission-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        if (item.target === 'ipa' || item.target === 'podcast') {
+            const art = item.target === 'ipa'
+                ? '<text x="24" y="31" text-anchor="middle" fill="currentColor" stroke="none" font-size="21" font-family="serif">/æ/</text>'
+                : '<rect x="18" y="6" width="12" height="23" rx="6" fill="currentColor"/><path d="M13 21a11 11 0 0 0 22 0M24 32v8M18 40h12"/>';
+            icon.innerHTML = '<svg viewBox="0 0 48 48" width="90%" height="90%" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">' + art + '</svg>';
+        } else icon.textContent = item.icon;
         button.querySelector('strong').textContent = item.title;
         button.querySelector('small').textContent = done ? 'Đã tính vào tiến độ hôm nay' : dailyRequirement(item);
         button.querySelector('.ldd-daily-mission-goal').textContent = done

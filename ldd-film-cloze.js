@@ -763,6 +763,30 @@
     return result;
   }
 
+  // One tab, up to eight recent positions. Never retain answers, tokens or signed URLs.
+  const recentFilms = new Map();
+  function filmBookmark(uid, lesson, preview) {
+    if (!uid || !lesson.id) return null;
+    const key = JSON.stringify([uid, lesson.id, preview, String(lesson.video_url).split(/[?#]/)[0],
+      providerOf(lesson.video_url)?.videoId || '', lesson.updated_at || '']);
+    const now = Date.now();
+    for (const [id, row] of recentFilms) {
+      if (now - row.at > 300000 || row.at > now) recentFilms.delete(id);
+    }
+    return {
+      time: recentFilms.get(key)?.time || 0,
+      save(player) {
+        const time = Number(player.getTime());
+        const duration = Number(player.getDuration?.());
+        if (!Number.isFinite(time)) return;
+        recentFilms.delete(key);
+        if (time < 1 || (duration > 0 && time >= duration - 0.5)) return;
+        recentFilms.set(key, { time, at: Date.now() });
+        if (recentFilms.size > 8) recentFilms.delete(recentFilms.keys().next().value);
+      }
+    };
+  }
+
   function stopPlayer() {
     if (timer) { clearInterval(timer); timer = null; }
     if (cleanup) { try { cleanup(); } catch (_) {} cleanup = null; }
@@ -1584,7 +1608,7 @@
               };
             }
             if (openToken !== openingVideo) return;
-            void openStandalone(playerLesson, playerWrap, isTeacher);
+            void openStandalone(playerLesson, playerWrap, isTeacher, user?.id);
           } catch (error) {
             if (openToken !== openingVideo) return;
             playerWrap.replaceChildren($el('p', 'ldd-film-feedback',
@@ -1693,7 +1717,7 @@
   }
 
 
-  async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false) {
+  async function renderCaptionExercise(lesson, panel, adapter, seq, teacherPreview = false, startAt = 0) {
     const raw = Array.isArray(lesson.segments) ? lesson.segments : [];
     // Learners can review freely; cloze grading is independent of playback.
     const showVietnameseTranslation = lesson.show_translation !== false;
@@ -2762,6 +2786,19 @@
       stage?.removeEventListener('keydown', onVideoSpacebar);
       previousCleanup?.();
     };
+    // Keep the actual exercise (including its inputs) below the player.
+    if (!teacherPreview) {
+      const focus = button('Một câu', 'ldd-film-one-line');
+      focus.setAttribute('aria-pressed', 'false');
+      focus.addEventListener('click', () => {
+        const single = list.classList.toggle('is-single-dialogue');
+        focus.setAttribute('aria-pressed', String(single));
+        focus.textContent = single ? 'Toàn bộ' : 'Một câu';
+        if (single && activeIndex < 0) activateCue(0, true);
+        if (!single && activeIndex >= 0) activateCue(activeIndex, true);
+      });
+      progressRow.insertBefore(focus, fullscreenButton);
+    }
     panel.append(progressRow, list);
     rebuildBlankStopOrder(0);
 
@@ -2992,13 +3029,14 @@
       }
     };
 
-    // Start at the beginning and keep every dialogue row in sync with the film.
+    // Select the saved dialogue before the first frame, including gaps between cues.
     // Only rows with blanks interrupt playback; completed answers keep their stop.
     updateRowStates();
     if (items.length) {
-      showCue(0);
-      playbackIndex = 0;
-      replayStartTime = 0;
+      const first = items.findIndex(row => row.end >= startAt);
+      playbackIndex = first >= 0 ? first : items.length - 1;
+      showCue(playbackIndex);
+      replayStartTime = startAt;
       rebuildBlankStopOrder(replayStartTime);
       endNotified = false;
       seekPendingUntil = Date.now() + 2800;
@@ -3012,6 +3050,9 @@
       const t = Number(adapter.getTime());
       if (!Number.isFinite(t)) return;
       if (seekingForPlayback) return;
+      // Some providers report zero until the initial async seek settles.
+      if (startAt > 0 && !Number.isFinite(lastObservedPlaybackTime) &&
+          t < startAt - 0.45 && Date.now() < seekPendingUntil) return;
 
       const previousTime = lastObservedPlaybackTime;
       const timeDelta = Number.isFinite(previousTime) ? t - previousTime : 0;
@@ -3093,14 +3134,18 @@
 
     // Install pause gating before the first playback frame.
     if (items.length) {
-      try { adapter.seek(0); adapter.play(); }
+      try {
+        adapter.seek(startAt);
+        adapter.play();
+        if (startAt) state.textContent = 'Xem tiếp từ ' + padTime(startAt) + '.';
+      }
       catch (_) { state.textContent = 'Nhấn phát để bắt đầu video.'; }
     }
   }
 
   // Shared watch layout for all saved and legacy film entries. A saved script
   // renders the same independent listening panel on desktop and mobile.
-  async function openStandalone(lesson, wrap, teacherPreview = false) {
+  async function openStandalone(lesson, wrap, teacherPreview = false, uid = null) {
     stopPlayer();
     const seq = ++generation;
     wrap.replaceChildren();
@@ -3212,8 +3257,11 @@
     sizeCaptionPanel();
 
     let playerCleanup = () => {};
+    const bookmark = filmBookmark(uid, lesson, teacherPreview);
     const usePlayer = adapter => {
-      playerCleanup = adapter.destroy;
+      playerCleanup = () => {
+        try { bookmark?.save(adapter); } finally { adapter.destroy(); }
+      };
       cleanup = () => { observer?.disconnect(); playerCleanup(); };
     };
     const fallbackVideo = () => {
@@ -3251,6 +3299,11 @@
           state.classList.remove('is-error');
           state.textContent = 'Video đã sẵn sàng.';
         }, {once:true});
+        if (bookmark?.time) {
+          video.addEventListener('loadedmetadata', () => {
+            if (seq === generation && video.duration > bookmark.time) video.currentTime = bookmark.time;
+          }, {once:true});
+        }
         video.src = parsed.url;
         screen.append(video);
         video.play().catch(() => {
@@ -3258,7 +3311,10 @@
           loading.hide();
           showPlaybackError('Trình duyệt yêu cầu chạm Phát để bắt đầu video.');
         });
-        playerCleanup = () => { loading.destroy(); video.pause(); video.removeAttribute('src'); video.load(); };
+        playerCleanup = () => {
+          try { bookmark?.save({ getTime: () => video.currentTime, getDuration: () => video.duration }); }
+          finally { loading.destroy(); video.pause(); video.removeAttribute('src'); video.load(); }
+        };
       } else if (parsed.provider === 'fsonline') {
         // The third-party page is isolated: no top navigation or pop-up windows.
         // It remains view-only because cross-origin playback time is inaccessible.
@@ -3337,8 +3393,9 @@
         if (seq !== generation) { adapter.destroy(); observer?.disconnect(); return; }
         usePlayer(adapter);
         playerReady = true;
+        if (!hasScript && bookmark?.time) adapter.seek(bookmark.time);
         if (hasScript) {
-          await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview);
+          await renderCaptionExercise(lesson, captionPanel, adapter, seq, teacherPreview, bookmark?.time);
         } else if (parsed.platform === 'bilibili-tv') {
           // Bilibili TV now uses a clean DASH video element inside LDD.
           // Only ask the YouTube caption reader for YouTube videos.

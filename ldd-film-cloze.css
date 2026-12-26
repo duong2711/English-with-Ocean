@@ -1674,3 +1674,34 @@
   background:var(--ldd-color-success-bg,var(--success-light,#e4f8eb))!important;
   color:var(--ldd-color-success-text,var(--success-dark,#16734a))!important;
 }
+
+#tab-giai-tri .ldd-film-caption-progress-row:has(.ldd-film-one-line) {
+  grid-template-columns:minmax(0,1fr) auto auto;
+}
+#tab-giai-tri .ldd-film-one-line {
+  border:1px solid currentColor;
+  border-radius:10px;
+  padding:6px 9px;
+  min-height:44px;
+  font:inherit;
+  font-size:13px;
+  color:inherit;
+  background:transparent;
+  cursor:pointer;
+}
+#tab-giai-tri .ldd-film-one-line[aria-pressed=true] {
+  background:color-mix(in srgb,currentColor 12%,transparent);
+  font-weight:700;
+}
+#tab-giai-tri .is-single-dialogue:has(> .is-current) > .ldd-film-caption-item:not(.is-current) {
+  display:none!important;
+}
+@media(max-width:420px){
+  #tab-giai-tri .ldd-film-caption-progress-row:has(.ldd-film-one-line) {
+    grid-template-columns:1fr 1fr;
+  }
+  #tab-giai-tri .ldd-film-caption-progress-row:has(.ldd-film-one-line) .ldd-film-caption-progress {
+    grid-column:1/-1;
+    overflow-wrap:anywhere;
+  }
+}

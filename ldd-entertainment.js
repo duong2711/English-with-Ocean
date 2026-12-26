@@ -119,14 +119,16 @@
     }
 
     function comicText(html) {
-        const source = document.createElement('div');
-        source.innerHTML = html || '';
+        // Parse in an inert template so discarded media never initiate a request.
+        const template = document.createElement('template');
+        template.innerHTML = html || '';
+        const source = template.content;
         const fragment = document.createDocumentFragment();
         function append(node, target) {
             if (node.nodeType === 3) {
                 String(node.textContent || '').split(/(\s+)/).forEach(token => {
                     const core = token.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
-                    if (/^[A-Za-z]+(?:['’-][A-Za-z]+)*$/.test(core) && window.vocabTap?.wrap) {
+                    if (!/[<>&]/.test(token) && /^[A-Za-z]+(?:['’-][A-Za-z]+)*$/.test(core) && window.vocabTap?.wrap) {
                         const wrapped = document.createElement('span');
                         wrapped.innerHTML = window.vocabTap.wrap(token);
                         while (wrapped.firstChild) target.append(wrapped.firstChild);
@@ -225,13 +227,34 @@
         return Array.isArray(data) ? data : (data ? [data] : []);
     }
 
+    // Coalesce rapid submissions in this tab. This is not a server rate limit.
+    let pendingGrade = null;
+    let nextGradeAt = 0;
     async function gradeComicFrame(payload) {
+        const token = comicSessionToken();
+        const key = JSON.stringify(payload);
+        if (pendingGrade?.token === token && pendingGrade.key === key) return pendingGrade.result;
+        if (pendingGrade || Date.now() < nextGradeAt) {
+            throw Error('Vui lòng đợi một chút trước khi chấm tiếp.');
+        }
+        nextGradeAt = Date.now() + 1500;
+        const result = requestComicGrade(payload);
+        pendingGrade = { token, key, result };
+        try { return await result; }
+        finally { pendingGrade = null; }
+    }
+
+    async function requestComicGrade(payload) {
         const response = await fetch('https://' + COMIC_PROJECT + '.supabase.co/functions/v1/ai-proxy', {
             method: 'POST',
             headers: comicRequestHeaders(),
             body: JSON.stringify(Object.assign({task:'grade_comic_translation'}, payload))
         });
         const data = await response.json().catch(() => null);
+        if (response.status === 429) {
+            const seconds = Number(response.headers.get('Retry-After'));
+            nextGradeAt = Date.now() + (Number.isFinite(seconds) && seconds > 0 ? seconds : 30) * 1000;
+        }
         if (!response.ok || data?.error) {
             throw Error(data?.error || 'AI chưa chấm được bản dịch (' + response.status + ').');
         }

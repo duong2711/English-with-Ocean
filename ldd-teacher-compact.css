@@ -202,13 +202,33 @@ body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>#create-student-account-bt
         font-size:11px!important;
     }
 }
-@media(max-width:360px){
-    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>button{
-        font-size:0!important;
-        width:34px!important;
-        padding:0!important;
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock {
+    box-sizing:border-box!important;
+    flex-wrap:wrap!important;
+    max-height:calc(100dvh - 110px);
+    overflow:auto;
+    bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;
+}
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock > button {
+    min-height:44px!important;
+    height:auto!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    line-height:1.25!important;
+}
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock > button:focus-visible {
+    outline:2px solid currentColor!important;
+    outline-offset:1px;
+}
+body.ldd-teacher-compact-mode #ldd-teacher-tools-dock > .ldd-dock-toggle[aria-expanded=false] ~ button {
+    display:none!important;
+}
+@media(max-width:760px){
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock {
+        flex-direction:column!important;
+        flex-wrap:nowrap!important;
+        align-items:stretch!important;
+        justify-content:flex-start!important;
     }
-    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>#create-student-account-btn::before{content:"＋";font-size:17px;}
-    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>#bandwidth-manager-btn::before{content:"📊";font-size:14px;}
-    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock>.ldd-whisper-admin-launch::before{content:"🎙";font-size:14px;}
+    body.ldd-teacher-compact-mode #ldd-teacher-tools-dock > button {font-size:13px!important}
 }
