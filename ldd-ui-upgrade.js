@@ -286,7 +286,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
             ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=859b2468ff");
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
-            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=0a1e95835d");
+            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=c620cf1065");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=adfcd10af8");
             ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=42a0137778");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
@@ -520,7 +520,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
 
         ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=20261227-account-icon-gap1&ldd-h=9b740f4a3e');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=d2389b081f');
-        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=a64842ccec');
+        ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?v=20261213-mascot-compact-bottom8-dk1&ldd-h=f2502d21e2');
         ensureStylesheet('ldd-timers-style', 'ldd-ui-timers.css?v=20261215-leaderboard-row-frame1&ldd-h=71e46298fe');
         ensureStylesheet('ldd-student-grade-style', 'ldd-student-grade.css?v=1-dk1&ldd-h=59dd93cc2a');
         ensureStylesheet('ldd-quick-lookup-style', 'ldd-quick-lookup.css?v=20261219-input-responsive1&ldd-h=640d2f26b7');
