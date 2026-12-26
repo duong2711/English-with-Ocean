@@ -1,5 +1,5 @@
 /* Oci – concise, genuinely actionable recommendations.
-   Uses the existing home greeting without a mascot illustration or extra banners. */
+   Uses the existing home greeting with an independent anime guide. */
 #tab-trang-chu .ldd-oci-welcome {
   display: block;
   min-width: 0;
@@ -242,12 +242,6 @@
   width: calc(66.667% - 12px);
   margin-top: 8px;
 }
-/* Hide the decorative mascot on phones and compact tablet-sized layouts. */
-@media (max-width: 767px) {
-  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
-    display: none !important;
-  }
-}
 
 
 /* Keep action buttons outside the animated visual/copy region. */
@@ -467,9 +461,6 @@
   #tab-trang-chu .ldd-oci-preview-copy {
     padding-right: 0!important;
   }
-  #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
-    display: none!important;
-  }
 }
 @media (max-width: 600px) {
   #tab-trang-chu .ldd-oci-preview-copy > .ldd-oci-controls {
@@ -617,12 +608,6 @@ body[data-ldd-web-skin="nature-forest"] { --friend-plumage:#319582; }
 body[data-ldd-web-skin="sky-paradise"] { --friend-plumage:#328cc7; }
 body[data-ldd-web-skin="cyber-night"] { --friend-plumage:#427bd2; }
 body[data-ldd-web-skin="galaxy-explorer"] { --friend-plumage:#9860cd; }
-#tab-trang-chu .ldd-oci-theme-mascot .ldd-companion-owl {
-  width:100%!important;
-  height:100%!important;
-  pointer-events:auto;
-  --ldd-owl-eye-radius:50%;
-}
 #tab-trang-chu .ldd-oci-theme-mascot[hidden] {display:none!important}
 #tab-trang-chu .ldd-oci-podcast-art {
   background:radial-gradient(ellipse at 50% 120%,#256b84,#123159 80%);
@@ -640,3 +625,68 @@ body[data-ldd-web-skin="galaxy-explorer"] { --friend-plumage:#9860cd; }
   flex:1;
 }
 #tab-trang-chu .ldd-oci-ipa-art .ldd-oci-ipa-sound:last-child {color:#183f61}
+
+/* Oci's own twelve-frame 2D guide. A single local WebP sprite keeps the
+   layout fixed and allows the effects setting to stop it immediately. */
+#tab-trang-chu #ldd-oci-welcome .ldd-oci-anime {
+  display: block;
+  width: min(100%, 122px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  background: url("assets/oci-anime-sprite.webp") 0 0 / 1200% 100% no-repeat;
+  pointer-events: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.ldd-effects-disabled) #tab-trang-chu #ldd-oci-welcome .ldd-oci-anime {
+    animation: lddOciAnimeAct 6s steps(11, end) infinite;
+  }
+}
+/* Play the 12 frames in 1.9 seconds, then hold the resting expression. */
+@keyframes lddOciAnimeAct {
+  0% { background-position: 0 0; }
+  32%, 100% { background-position: 100% 0; }
+}
+html.ldd-effects-disabled #tab-trang-chu #ldd-oci-welcome .ldd-oci-anime {
+  animation: none !important;
+  background-position: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-anime {
+    animation: none !important;
+    background-position: 0 0;
+  }
+}
+@media (min-width: 601px) and (max-width: 767px) {
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
+    display: block !important;
+    position: static !important;
+    float: right !important;
+    width: 26% !important;
+    max-width: 88px !important;
+    height: auto !important;
+    margin: 4px 0 6px 8px !important;
+    pointer-events: none;
+  }
+}
+@media (max-width: 600px) {
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-content {
+    grid-template-columns: minmax(64px, 25%) minmax(0, 1fr) 46px !important;
+    grid-template-areas:
+      "art name mascot"
+      "art headline headline"
+      "art summary summary"
+      "controls controls controls";
+  }
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy > .ldd-oci-theme-mascot {
+    grid-area: mascot;
+    display: block !important;
+    position: static !important;
+    float: none !important;
+    width: 46px !important;
+    height: 46px !important;
+    margin: 0 !important;
+    align-self: center;
+    pointer-events: none;
+  }
+}
