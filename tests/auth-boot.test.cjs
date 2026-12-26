@@ -290,6 +290,7 @@ test('already-ready app and theme skip the intro completely at auth success', as
   assert.equal(h.window.LDDAuthBoot.isLoginTransitionPending(run), false);
 
   await h.window.LDDAuthBoot.finish(user, run);
+  assert.deepEqual(h.calls, [], 'ready sessions must not reload bundles');
 
   assert.equal(h.body.classList.contains('ldd-booting'), false);
   assert.equal(h.body.classList.contains('ldd-auth-pending'), false);
@@ -374,7 +375,7 @@ test('duplicate finish calls share one preparation and emit readiness once', asy
   assert.equal(first, second);
   await Promise.all([first, second]);
   await h.window.LDDAuthBoot.finish(user, run);
-  assert.deepEqual(h.calls, ['app', 'parent-shells', 'roadmap', 'luyen-nghe']);
+  assert.deepEqual(h.calls, []);
   assert.equal(h.events.filter(e => e.type === 'ldd:auth-boot-complete').length, 1);
   const next = h.window.LDDAuthBoot.start(user);
   await h.window.LDDAuthBoot.finish(user, next);
