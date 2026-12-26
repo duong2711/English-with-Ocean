@@ -102,6 +102,8 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Verify account and theme appearance isolation (offline Chromium)
         run: node tests/theme-appearance-browser.cjs
+      - name: Verify scoped controls across lazy CSS order and theme changes (offline Chromium)
+        run: node tests/control-cascade-browser.cjs
       - name: Run exam navigation geometry and mobile offset regression in Chromium
         run: node tests/exam-navigation.cjs
       - name: Check production R2 CORS and byte-range playback

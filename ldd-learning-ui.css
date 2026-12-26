@@ -159,7 +159,7 @@
     padding: 10px 17px !important;
     color: var(--ldd-color-on-accent) !important;
     background: var(--ldd-color-accent-bg) !important;
-    border: 1px solid transparent !important;
+    border: 1px solid var(--ldd-color-accent-border) !important;
     border-radius: 12px !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -758,7 +758,7 @@
   }
   body.ldd-authenticated .grammar-panel-header { gap: 8px !important; flex-wrap: wrap !important }
   body.ldd-authenticated .grammar-panel-header-title { flex: 1 1 12rem; min-width: 0; white-space: normal !important; overflow-wrap: anywhere }
-  body.ldd-authenticated :is(.grammar-search-bar input,.ldd-shop-search input) {
+  body.ldd-authenticated .ldd-shop-search input {
     min-width: 0 !important;
     max-width: 100% !important;
     min-height: 44px !important;
@@ -767,7 +767,56 @@
     background: var(--ldd-color-surface) !important;
     border-color: var(--ldd-color-border-strong) !important;
   }
+  /* Scoped control contract. The layer beats legacy unlayered !important
+     paint; use semantic theme tokens instead of re-defining the palette.
+     Grammar owns its geometry in ldd-ui-vocab-grammar.css; the lookup
+     dialog is a direct child of body, not a descendant of #inside. */
+  body.ldd-authenticated :is(#grammar-search-input, #ldd-quick-lookup-input) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    box-sizing: border-box !important;
+    font-size: 1rem !important;
+    color: var(--ldd-color-control-text) !important;
+    background: var(--ldd-color-control-bg) !important;
+    border: 1px solid var(--ldd-readable-control-edge, var(--ldd-color-control-border)) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  body.ldd-authenticated :is(#grammar-search-input, #ldd-quick-lookup-input)::placeholder {
+    color: var(--ldd-color-control-placeholder) !important;
+    -webkit-text-fill-color: currentColor !important;
+    opacity: 1 !important;
+  }
+  body.ldd-authenticated :is(#grammar-search-input, #ldd-quick-lookup-input):focus {
+    border-color: var(--ldd-color-border-focus) !important;
+    box-shadow: 0 0 0 2px var(--ldd-color-focus-ring) !important;
+  }
+  body.ldd-authenticated #ldd-quick-lookup-input[aria-invalid="true"] {
+    border-color: var(--ldd-color-danger-text) !important;
+  }
+  body.ldd-authenticated > .ldd-quick-lookup-overlay .ldd-quick-lookup-submit {
+    color: var(--ldd-color-on-accent) !important;
+    background: var(--ldd-color-accent-bg) !important;
+    border: 1px solid var(--ldd-color-accent-border) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  body.ldd-authenticated :is(#grammar-search-input, #grammar-search-clear,
+      #ldd-quick-lookup-input, .ldd-quick-lookup-submit, .ldd-quick-lookup-close,
+      #tab-trang-chu .ldd-study-next-copy button):focus-visible {
+    outline: 3px solid var(--ldd-color-link) !important;
+    outline-offset: 2px !important;
+  }
+  body.ldd-authenticated :is(#tab-trang-chu .ldd-study-next-copy button,
+      .ldd-quick-lookup-submit, #grammar-search-clear,
+      #grammar-search-input, #ldd-quick-lookup-input):disabled {
+    opacity: .58 !important;
+    cursor: not-allowed !important;
+  }
   @media (hover: hover) and (pointer: fine) {
+    body.ldd-authenticated :is(#tab-trang-chu .ldd-study-next-copy button,
+      .ldd-quick-lookup-submit):hover:not(:disabled) {
+      box-shadow: 0 0 0 2px var(--ldd-color-focus-ring) !important;
+    }
     body.ldd-authenticated :is(.ldd-home-action,.ldd-daily-mission,
         #vocab-folder-grid > .folder-card,#kiemtra-folder-grid > .folder-card,
         .ldd-entertainment-root-card,.grammar-folder-card:not(.grammar-folder-done)):hover {
