@@ -10,11 +10,6 @@
         else fn();
     }
 
-    ready(function () {
-        ensureTabHistoryAssets();
-        ensureTodayAssets();
-        enhanceHomeAndPhonetics();
-    });
 
     function ensureTabHistoryAssets() {
         ensureStyle('ldd-tab-history-style', 'ldd-tab-history.css?v=2&ldd-h=36d53b6d54');
@@ -307,5 +302,11 @@
         if (anchor) tab.insertBefore(heading, anchor);
         else tab.appendChild(heading);
     }
+    ready(function () {
+        ensureTabHistoryAssets();
+        ensureTodayAssets();
+        enhanceHomeAndPhonetics();
+    });
+
 })();
 
