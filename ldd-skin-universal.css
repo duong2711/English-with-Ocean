@@ -29,8 +29,8 @@ body[data-ldd-web-skin="pink-dream"] {
   --border: #e3b8d0;
   --border-strong: #c1739a;
   --text: #48263d;
-  --text-muted: #79566e;
-  --text-light: #866579;
+  --text-muted: #704860;
+  --text-light: #7e5770;
   --ldd-skin-surface-raised: #fff;
   --ldd-skin-accent-ink: #a52d70;
   --ldd-skin-shadow: 0 10px 26px rgba(128, 51, 96, .09);
@@ -42,8 +42,8 @@ body[data-ldd-web-skin="sky-paradise"] {
   --border: #a8cbe4;
   --border-strong: #6395bf;
   --text: #183b60;
-  --text-muted: #587896;
-  --text-light: #526f8b;
+  --text-muted: #456689;
+  --text-light: #4b6987;
   --ldd-skin-surface-raised: #fff;
   --ldd-skin-accent-ink: #1766ad;
   --ldd-skin-shadow: 0 10px 26px rgba(40, 104, 160, .085);
@@ -55,8 +55,8 @@ body[data-ldd-web-skin="nature-forest"] {
   --border: #b0c79f;
   --border-strong: #7d9c64;
   --text: #293e2f;
-  --text-muted: #64745f;
-  --text-light: #5f7159;
+  --text-muted: #506348;
+  --text-light: #566b50;
   --ldd-skin-surface-raised: #fffefb;
   --ldd-skin-accent-ink: #286b42;
   --ldd-skin-shadow: 0 10px 26px rgba(59, 90, 53, .085);
@@ -93,7 +93,7 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --text: #f0f1f6;
   --text-muted: #b9bdcc;
   --text-light: #c2c3d6;
-  --primary: #ad9ed6;
+  --primary: #b6a6df;
   --primary-dark: #9182bd;
   --primary-light: #45405d;
   --primary-glow: rgba(173, 158, 214, .15);
@@ -768,6 +768,17 @@ body[data-ldd-web-skin="nature-forest"] #tab-trang-chu .ldd-home-discovery {
    One semantic palette for current and future UI modules.
    Legacy aliases below intentionally bridge older stylesheets.
    ================================================================ */
+body.ldd-authenticated:not([data-ldd-web-skin]) {
+  --primary: #415ac8;
+  --primary-dark: #3249ac;
+  --text-muted: #50617a;
+  --text-light: #556780;
+  --ldd-skin-accent-ink: #344eaf;
+  --ldd-color-on-accent: #ffffff;
+  --ldd-status-success-text: #176448;
+  --ldd-status-warning-text: #765018;
+}
+body.ldd-authenticated:not([data-ldd-web-skin]),
 body[data-ldd-web-skin] {
   /* Canonical surface roles */
   --ldd-color-page: var(--bg);
@@ -1011,8 +1022,7 @@ body[data-ldd-web-skin] ::selection {
 
 /* ================================================================
    DARK SKINS — DEEP SPACE
-   Cyber Night: đen xanh + neon cyan/hồng. Galaxy Explorer: đen vũ trụ + tím tinh vân.
-   Nền gần đen, thẻ có viền màu rõ và phát sáng; không dùng mảng nền trắng.
+   Cyber Night and Galaxy Explorer use layered slate surfaces and soft accents.
    ================================================================ */
 body[data-ldd-web-skin="cyber-night"] {
   color-scheme: dark;
@@ -1057,7 +1067,7 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --bg: #28283a; --surface: #34354a; --surface-2: #404158;
   --border: #65617e; --border-strong: #77739b;
   --text: #f0f1f6; --text-muted: #c2c0d2; --text-light: #c2c3d6;
-  --primary: #ad9ed6; --primary-dark: #9182bd; --primary-light: #45405d; --primary-glow: rgba(173,158,214,.16);
+  --primary: #b6a6df; --primary-dark: #9182bd; --primary-light: #45405d; --primary-glow: rgba(173,158,214,.16);
   --success-light: #06322e; --warning-light: #362605; --danger-dark: #ff6b8f;
 
   --ldd-skin-surface-raised: #4b4c66; --ldd-skin-accent-ink: #d2c5ed;
@@ -1828,6 +1838,7 @@ body[data-ldd-web-skin="cyber-night"] {
   --ldd-color-control-bg: var(--surface-2);
   --ldd-color-control-placeholder: var(--text-light);
   --ldd-color-accent-bg: #8ad5df;
+  --ldd-color-on-accent: #10282b;
   --ldd-color-accent-text: #10282b;
   --signature-hero: radial-gradient(ellipse at 88% 0%,#225b78 0%,transparent 58%),linear-gradient(125deg,#243b59,#202b3a 75%);
   --signature-card:linear-gradient(145deg,#304c68,#28394d);
@@ -1849,6 +1860,7 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --ldd-color-control-bg: var(--surface-2);
   --ldd-color-control-placeholder: var(--text-light);
   --ldd-color-accent-bg: #c3b2ec;
+  --ldd-color-on-accent: #242033;
   --ldd-color-accent-text: #242033;
   --signature-hero:radial-gradient(ellipse at 85% 0%,#654482 0%,transparent 60%),linear-gradient(125deg,#353458,#28283a 78%);
   --signature-card:linear-gradient(145deg,#49436a,#34354a);

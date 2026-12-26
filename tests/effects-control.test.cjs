@@ -24,7 +24,7 @@ test('effects preference appears in the account menu before logout', () => {
   const toggle = menu.indexOf('id="ldd-effects-toggle"');
   const logout = menu.indexOf('id="logout-btn"');
   assert.ok(menuStart >= 0 && toggle > 0 && logout > toggle);
-  assert.match(menu.slice(toggle, logout), /✨ Hiệu ứng giao diện/);
+  assert.match(menu.slice(toggle, logout), /data-ldd-icon="sliders" aria-hidden="true"><\/span>Hiệu ứng giao diện/);
   assert.match(menu.slice(toggle, logout), /data-effects-status>Đang bật/);
   assert.match(menu.slice(toggle, logout), /aria-pressed="true"/);
 });

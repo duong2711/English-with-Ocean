@@ -138,7 +138,7 @@
         if (!panel) {
             panel = document.createElement('section');
             panel.id = 'ldd-home-study-feedback';
-            panel.innerHTML = '<h3>Nhận xét từ bài kiểm tra</h3><div aria-live="polite">Đang xem kết quả của em…</div>';
+            panel.innerHTML = '<h3>' + (window.LDDIcon?.('write') || '') + 'Nhận xét từ bài kiểm tra</h3><div aria-live="polite">Đang xem kết quả của em…</div>';
             tools.appendChild(panel);
         }
         const body = panel.querySelector('div');
@@ -560,11 +560,11 @@
             '<div class="ldd-study-week-layout">' +
                 '<div class="ldd-study-week-activity">' +
                     '<div class="ldd-study-days" role="list" aria-label="Hoạt động học tập trong 7 ngày gần nhất"></div>' +
-                    '<p class="ldd-study-streak-hint">Hoàn thành ít nhất 1 hoạt động: đọc báo, luyện podcast hoặc ghi âm IPA mỗi ngày.</p>' +
+                    '<p class="ldd-study-streak-hint">Đọc báo, nghe podcast hoặc ghi âm IPA mỗi ngày để giữ chuỗi.</p>' +
                 '</div>' +
                 '<div class="ldd-study-streak-head">' +
                     '<strong class="ldd-study-streak-number"></strong>' +
-                    '<span class="ldd-study-streak-label">day streak!</span>' +
+                    '<span class="ldd-study-streak-label">ngày liên tiếp</span>' +
                 '</div>' +
             '</div>';
 
@@ -705,7 +705,7 @@
         const total = progress.total, done = Math.min(progress.done, total);
         const percent = total ? Math.max(0, Math.min(100, Math.floor(done * 100 / total))) : 0;
         const level = !total || !progress.reliable ? 0 : percent === 100 ? 4 : percent >= 75 ? 3 : percent >= 50 ? 2 : percent >= 25 ? 1 : 0;
-        const messages = ['Hoàn thành ' + total + ' việc bên dưới nhé!', 'Khởi đầu tốt lắm!', 'Được nửa chặng rồi!', 'Sắp hoàn thành rồi!', 'Hoàn thành hôm nay!'];
+        const messages = ['Còn ' + (total - done) + ' việc hôm nay', 'Khởi đầu tốt lắm!', 'Được nửa chặng rồi!', 'Sắp hoàn thành rồi!', 'Hoàn thành hôm nay!'];
         const node = document.createElement('div');
         node.className = 'ldd-study-companion';
         node.dataset.milestone = String(level);
@@ -759,13 +759,15 @@
         copy.className = 'ldd-study-next-copy';
         copy.innerHTML = '<small></small><h3></h3><p></p>';
         const assigned = item && item.target === 'tests';
-        copy.querySelector('small').textContent = assigned ? 'Giáo viên giao' : 'Việc hôm nay';
+        if (item) box.dataset.priority = item.target;
+        copy.querySelector('small').textContent = assigned ? 'Ưu tiên hôm nay' : 'Việc hôm nay';
         copy.querySelector('h3').textContent = item ? item.title : progress.total && progress.reliable ? 'Hoàn thành rồi!' : 'Không có nhiệm vụ đang chờ';
         copy.querySelector('p').textContent = item ? dailyRequirement(item) + '.' : 'Em có thể luyện thêm theo sở thích.';
         if (item) {
             const button = document.createElement('button');
             button.type = 'button';
-            button.textContent = assigned ? 'Xem bài được giao →' : 'Bắt đầu luyện →';
+            button.textContent = assigned ? 'Xem bài được giao' : 'Bắt đầu luyện';
+            button.setAttribute('data-ldd-control', 'primary');
             button.addEventListener('click', () => navigateToday(item.target));
             copy.appendChild(button);
         }
@@ -969,7 +971,7 @@
                 thumb.classList.add('is-fallback');
                 const icon = document.createElement('span');
                 icon.className = 'ldd-home-discovery-thumb-icon';
-                icon.textContent = kind === 'video' ? '▶' : kind === 'comic' ? '📚' : '🎮';
+                icon.innerHTML = window.LDDIcon?.(kind === 'comic' ? 'book' : kind) || '';
                 thumb.appendChild(icon);
             }, { once: true });
             thumb.appendChild(image);
@@ -979,7 +981,7 @@
         } else {
             const icon = document.createElement('span');
             icon.className = 'ldd-home-discovery-thumb-icon';
-            icon.textContent = item.icon || (kind === 'video' ? '▶' : kind === 'comic' ? '📚' : '🎮');
+            icon.innerHTML = window.LDDIcon?.(kind === 'comic' ? 'book' : kind) || '';
             thumb.appendChild(icon);
         }
 
@@ -1255,9 +1257,10 @@
             const keyboardInteractionPaused = target.contains(document.activeElement);
             if (document.hidden || !homeIsVisible || keyboardInteractionPaused) return;
 
-            // Reduced-motion preference disables the transition, not the content cycle.
+            // Manual arrows and swipes remain available when auto-rotation is paused.
             const reducedMotion = window.matchMedia
                 && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reducedMotion || document.documentElement.classList.contains('ldd-effects-disabled')) return;
             moveHomeDiscovery(target, 1, !reducedMotion);
         }, 5500);
     }
@@ -1304,6 +1307,11 @@
         const host = ensureTodayHost();
         if (!host) return;
         if (!getToken() || !state) {
+            clearInterval(homeDiscoveryTimer);
+            homeDiscoveryTimer = null;
+            delete host.dataset.completedOpen;
+            host.closest('.ldd-home-dashboard')?.classList.remove('has-study-plan');
+            host.closest('.ldd-home-dashboard')?.querySelector('.ldd-home-discovery')?.remove();
             delete host.dataset.tasksSignature;
             host.innerHTML = getToken() ? '<div class="ldd-today-loading">Đang tải việc học hôm nay…</div>' : '<div class="ldd-today-loading">Đăng nhập để xem nhiệm vụ hôm nay.</div>';
             return;
@@ -1397,15 +1405,16 @@
 
         const overview = document.createElement('div');
         overview.className = 'ldd-study-overview';
-        // Weekly activity sits above the daily task; entertainment suggestions
-        // occupy the desktop right column without replacing real learning data.
+        // Keep the next action first for keyboard navigation as well as small screens.
         const nextTaskCard = buildNextTask(priority, progress);
         // Keep the original owl, progress ring and message together inside today's task card.
-        overview.appendChild(buildStudyWeek(days));
-        overview.appendChild(nextTaskCard);
-        overview.appendChild(buildHomeDiscovery());
+        overview.append(nextTaskCard, buildStudyWeek(days));
         host.appendChild(overview);
 
+        const work = document.createElement('section');
+        work.className = 'ldd-study-plan';
+        work.setAttribute('aria-label', 'Nhiệm vụ trong ngày');
+        host.appendChild(work);
         const activeGrid = document.createElement('div');
         activeGrid.className = 'ldd-today-primary ldd-today-mission-grid';
         if (!activeTasks.length) {
@@ -1416,14 +1425,23 @@
             });
         }
         if (activeGrid.childElementCount) {
-            host.appendChild(activeGrid);
+            if (activeTasks.length) {
+                const title = document.createElement('h3');
+                title.textContent = 'Nhiệm vụ khác';
+                work.appendChild(title);
+            }
+            work.appendChild(activeGrid);
         }
 
         if (completedTasks.length) {
-            const completedWrap = document.createElement('div');
+            const completedWrap = document.createElement('details');
+            completedWrap.open = host.dataset.completedOpen === 'yes' || (!activeTasks.length && host.dataset.completedOpen !== 'no');
+            completedWrap.addEventListener('toggle', () => {
+                if (completedWrap.isConnected) host.dataset.completedOpen = completedWrap.open ? 'yes' : 'no';
+            });
             completedWrap.className = 'ldd-today-completed-wrap';
 
-            const heading = document.createElement('div');
+            const heading = document.createElement('summary');
             heading.className = 'ldd-today-completed-title';
             heading.innerHTML = '<span>Đã hoàn thành</span><small>' + completedTasks.length + ' đầu việc</small>';
             completedWrap.appendChild(heading);
@@ -1434,8 +1452,14 @@
                 completedGrid.appendChild(buildMissionCard(item, true));
             });
             completedWrap.appendChild(completedGrid);
-            host.appendChild(completedWrap);
+            work.appendChild(completedWrap);
         }
+        const dashboard = host.closest('.ldd-home-dashboard');
+        dashboard?.classList.toggle('has-study-plan', !!work.childElementCount);
+        if (!work.childElementCount) work.remove();
+        // Keep discovery outside the daily re-render, preserving the current slide and focus.
+        const main = dashboard?.querySelector('.ldd-home-main');
+        if (main && !main.querySelector('.ldd-home-discovery')) main.appendChild(buildHomeDiscovery());
     }
 
     function buildMissionCard(item, done) {
@@ -1448,18 +1472,23 @@
             '<span class="ldd-daily-mission-icon"></span>' +
             '<span class="ldd-daily-mission-copy"><strong></strong><small></small></span>' +
             '<span class="ldd-daily-mission-goal"></span>' +
-            '<span class="ldd-daily-mission-arrow">→</span>';
+            '<span class="ldd-daily-mission-arrow" aria-hidden="true">›</span>';
 
         const icon = button.querySelector('.ldd-daily-mission-icon');
         icon.setAttribute('aria-hidden', 'true');
-        if (item.target === 'ipa' || item.target === 'podcast') {
-            const art = item.target === 'ipa'
-                ? '<text x="24" y="31" text-anchor="middle" fill="currentColor" stroke="none" font-size="21" font-family="serif">/æ/</text>'
-                : '<rect x="18" y="6" width="12" height="23" rx="6" fill="currentColor"/><path d="M13 21a11 11 0 0 0 22 0M24 32v8M18 40h12"/>';
-            icon.innerHTML = '<svg viewBox="0 0 48 48" width="90%" height="90%" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">' + art + '</svg>';
-        } else icon.textContent = item.icon;
+        icon.innerHTML = window.LDDIcon?.(item.target) || '';
         button.querySelector('strong').textContent = item.title;
-        button.querySelector('small').textContent = done ? 'Đã tính vào tiến độ hôm nay' : dailyRequirement(item);
+        const hints = {
+            'vocab-poor': 'Đạt từ 60% mỗi từ',
+            'vocab-unpronounced': 'Ghi âm các từ mới',
+            ipa: 'Ghi âm từng âm mới',
+            news: 'Đọc hết bài đã chọn',
+            tests: 'Nộp bài được giao',
+            vocabtest: 'Hoàn thành bài ôn từ',
+            conj: 'Hoàn thành một lượt',
+            podcast: 'Hoàn thành giai đoạn 1'
+        };
+        button.querySelector('small').textContent = done ? 'Đã tính vào tiến độ hôm nay' : hints[item.target] || item.note;
         button.querySelector('.ldd-daily-mission-goal').textContent = done
             ? '✓ Xong'
             : item.count + ' ' + item.unit;
@@ -1626,8 +1655,8 @@
         panel.id = 'ldd-home-live-panel';
         panel.className = 'ldd-home-live-panel';
         panel.innerHTML =
-            '<div class="ldd-home-live-card"><div class="ldd-home-live-head"><div><span class="ldd-home-live-kicker">Sắp tới</span><h3>⏱ Reset & mở khóa</h3></div><span class="ldd-home-live-note">Realtime</span></div><div id="ldd-home-timer-list" class="ldd-home-timer-list"><p class="ldd-home-live-empty">Đang tải...</p></div></div>' +
-            '<div class="ldd-home-live-card"><div class="ldd-home-live-head"><div><span class="ldd-home-live-kicker">Thi đua</span><h3>🔥 Bảng xếp hạng chăm chỉ</h3></div><span class="ldd-home-live-note">Top 5</span></div><div id="ldd-home-leaderboard" class="ldd-home-leaderboard"><p class="ldd-home-live-empty">Đang tải...</p></div></div>';
+            '<div class="ldd-home-live-card"><div class="ldd-home-live-head"><div><span class="ldd-home-live-kicker">Sắp tới</span><h3>' + (window.LDDIcon?.('clock') || '') + 'Ôn lại &amp; mở khóa</h3></div></div><div id="ldd-home-timer-list" class="ldd-home-timer-list"><p class="ldd-home-live-empty">Đang tải...</p></div></div>' +
+            '<div class="ldd-home-live-card"><div class="ldd-home-live-head"><div><span class="ldd-home-live-kicker">Thi đua</span><h3>' + (window.LDDIcon?.('trophy') || '') + 'Bảng xếp hạng chăm chỉ</h3></div><span class="ldd-home-live-note">Top 5</span></div><div id="ldd-home-leaderboard" class="ldd-home-leaderboard"><p class="ldd-home-live-empty">Đang tải...</p></div></div>';
         dashboard.appendChild(panel);
         return panel;
     }
@@ -1723,7 +1752,13 @@
 
             row.dataset.targetMs = String(item.target);
             row.dataset.timerKind = item.kind || '';
-            row.querySelector('.ldd-home-timer-icon').textContent = item.kind === 'reset' ? '↻' : '🔒';
+            const timerIcon = row.querySelector('.ldd-home-timer-icon');
+            const iconName = item.kind === 'reset' ? 'reset' : 'lock';
+            if (timerIcon.dataset.lddIcon !== iconName) {
+                timerIcon.dataset.lddIcon = iconName;
+                timerIcon.setAttribute('aria-hidden', 'true');
+                timerIcon.innerHTML = window.LDDIcon?.(iconName) || '';
+            }
             row.querySelector('strong').textContent = item.title;
             row.querySelector('small').textContent = item.note;
             host.appendChild(row);

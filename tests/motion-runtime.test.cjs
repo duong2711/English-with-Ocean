@@ -1,6 +1,7 @@
 'use strict';
 
 const test = require('node:test');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -31,7 +32,8 @@ test('Motion runtime does not alter layout geometry or app event behaviour', () 
 });
 
 test('existing UI loader installs Motion without replacing current modules', () => {
-  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=20261220-effects-preference1['"]\)/);
+  assert.match(loader, /ensureScript\(['"]ldd-motion-runtime-script['"],\s*['"]ldd-motion-runtime\.js\?v=/);
+  assertAssetRevision(loader, 'ldd-motion-runtime.js');
   assert.match(loader, /if \(!motionPilotOff\)/);
 });
 

@@ -1,6 +1,7 @@
 'use strict';
 
 const test = require('node:test');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -161,7 +162,7 @@ test('primary, muted and accent text meet readable contrast in all five skins', 
       skin + ' secondary text should be at least 4.5:1');
     const accentFill = tokens.accentBg === 'var(--primary-dark)'
       ? tokens.primaryDark
-      : tokens.primary;
+      : tokens.accentBg === 'var(--primary)' ? tokens.primary : tokens.accentBg;
     assert.ok(contrast(tokens.onAccent, accentFill) >= 4.5,
       skin + ' primary-action text should be at least 4.5:1 against its actual fill');
     assert.ok(contrast(tokens.gameActionInk, tokens.gameActionBg) >= 4.5,
@@ -201,12 +202,12 @@ test('saturated light-skin skill CTAs use white foregrounds consistently', () =>
 
 
 
-test('dark skins stay deep black with separated cards and vivid edges', () => {
+test('dark skins keep a dim canvas, distinct card levels and legible accents', () => {
   assert.ok(skins.includes('DARK SKINS — DEEP SPACE'));
   for (const skin of ['cyber-night', 'galaxy-explorer']) {
     const tokens = skinTokens(skin);
-    assert.ok(luminance(tokens.bg) <= 0.005,
-      skin + ' page background must read as black space');
+    assert.ok(luminance(tokens.bg) >= 0.012 && luminance(tokens.bg) <= 0.05,
+      skin + ' canvas should stay dark without crushing shadow detail');
     assert.ok(contrast(tokens.surface, tokens.bg) >= 1.08,
       skin + ' card surface must be distinct from the page');
     assert.ok(contrast(tokens.surface2, tokens.surface) >= 1.12,
@@ -466,13 +467,13 @@ test('All major learning tabs receive a shared dashboard-style section surface',
   assert.match(skins, /var\(--ldd-skin-shadow,0 10px 26px/);
   assert.match(skins, /@media \(max-width:760px\)/);
   assert.match(skins, /@media \(max-width:420px\)/);
-  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-skin-universal.css?v=20261218-dashboard-sections-v1'));
+  assertAssetRevision(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8'), 'ldd-skin-universal.css');
 });
 
 test('semantic theme contract is loaded and the dynamic exam stylesheet is versioned', () => {
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
-  const link = appGroup.indexOf('ldd-skin-universal.css?v=20261218-dashboard-sections-v1');
+  const link = appGroup.indexOf('ldd-skin-universal.css?v=');
   assert.ok(link >= 0);
   assert.ok(loader.includes('ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1'));
 
@@ -508,7 +509,7 @@ test('Lucian UI pilot is loaded after skin tokens and remains visual-only', () =
   const pilot = fs.readFileSync(path.join(root, 'ldd-lucian-ui-pilot.css'), 'utf8');
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
-  const skinLink = appGroup.indexOf('ldd-skin-universal.css?v=20261218-dashboard-sections-v1');
+  const skinLink = appGroup.indexOf('ldd-skin-universal.css?v=');
   const pilotLink = appGroup.indexOf('ldd-lucian-ui-pilot.css?v=20261213-pilot1');
 
   assert.ok(skinLink >= 0 && pilotLink > skinLink,
@@ -534,7 +535,7 @@ test('Lucian full interaction system maps to LDD skins and is loaded after exist
   const system = fs.readFileSync(path.join(root, 'ldd-lucian-ui-system.css'), 'utf8');
   const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
   const appGroup = loader.slice(loader.indexOf('"app": function'), loader.indexOf('"tu-vung": function'));
-  const skinLink = appGroup.indexOf('ldd-skin-universal.css?v=20261218-dashboard-sections-v1');
+  const skinLink = appGroup.indexOf('ldd-skin-universal.css?v=');
   const pilotLink = appGroup.indexOf('ldd-lucian-ui-pilot.css?v=20261213-pilot1');
   const systemLink = appGroup.indexOf('ldd-lucian-ui-system.css?v=20261224-kid-flash-search-wrapper-border1');
 

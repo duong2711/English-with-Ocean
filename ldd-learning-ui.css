@@ -1,0 +1,1024 @@
+/* Learning surfaces. Named layers let these narrowly scoped overrides win over
+   older, unlayered !important rules even when a feature loads after Home. */
+@layer ldd-learning {
+  body.ldd-authenticated {
+    --study-gap: clamp(12px, 1.25vw, 20px);
+    --study-pad: clamp(14px, 1.55vw, 24px);
+    --learning-edge: color-mix(in srgb, var(--ldd-color-border) 74%, var(--ldd-color-surface));
+    --study-tint: color-mix(in srgb, var(--ldd-color-accent-bg) 10%, var(--ldd-color-surface));
+    --study-radius: clamp(15px, 1.45vw, 22px);
+    --study-depth: 0 4px 14px color-mix(in srgb, var(--ldd-color-text) 4%, transparent);
+    --study-width: min(100%, 1480px);
+  }
+  .ldd-line-icon {
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    flex: none;
+    vertical-align: middle;
+    pointer-events: none;
+    color: inherit !important;
+    stroke: currentColor !important;
+    fill: none !important;
+  }
+  .ldd-line-icon path { fill: none !important; stroke: currentColor !important }
+  [data-ldd-icon] { vertical-align: middle; line-height: 1; pointer-events: none }
+  :is(#account-menu, #header-tabs-nav) [data-ldd-icon] { margin-inline-end: .45em }
+  #ldd-tab-history-nav .ldd-line-icon { width: 18px; height: 18px }
+  .ldd-authenticated :is(.main-tab-content, #site-header, #account-menu)
+  :where(button, a, summary, input, textarea, select, [tabindex="0"]):focus-visible {
+    outline: 3px solid var(--ldd-color-link) !important;
+    outline-offset: 2px !important;
+    scroll-margin-block-end: calc(var(--footer-h, 0px) + 12px);
+  }
+
+  /* Home has one source of truth per section. Only structural divs dissolve
+     into the grid. The tab, interactive groups and live region keep their boxes. */
+  #inside #tab-trang-chu {
+    width: var(--study-width) !important;
+    max-width: var(--study-width) !important;
+    margin-inline: auto !important;
+    padding: 0 !important;
+    container: home / inline-size;
+  }
+  #tab-trang-chu .ldd-home-dashboard {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr) !important;
+    grid-template-areas: "next week" "tasks tools" "news discover" "live live" !important;
+    grid-template-rows: auto !important;
+    align-items: stretch !important;
+    gap: var(--study-gap) !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    text-align: left;
+  }
+  #tab-trang-chu :is(.ldd-home-dashboard, .ldd-home-actions, .ldd-home-action, .ldd-home-side)::before,
+  #tab-trang-chu :is(.ldd-home-dashboard, .ldd-home-actions, .ldd-home-action, .ldd-home-side)::after {
+    content: none !important;
+  }
+  #tab-trang-chu :is(.ldd-home-side, #ldd-today-tasks, .ldd-study-overview, .ldd-home-main) {
+    display: contents !important;
+    container-type: normal !important;
+  }
+  #tab-trang-chu :is(.ldd-study-next, .ldd-today-loading) { grid-area: next !important }
+  #tab-trang-chu .ldd-study-week { grid-area: week !important }
+  #tab-trang-chu .ldd-study-plan { grid-area: tasks !important }
+  #tab-trang-chu .ldd-home-tools { grid-area: tools !important }
+  #tab-trang-chu .ldd-home-intro { grid-area: news !important }
+  #tab-trang-chu .ldd-home-discovery { grid-area: discover !important }
+  #tab-trang-chu #ldd-home-live-panel { grid-area: live !important }
+  #tab-trang-chu :is(.ldd-study-next,.ldd-study-week,.ldd-study-plan,.ldd-home-discovery,
+      #ldd-home-study-feedback,.ldd-home-live-card,.ldd-oci-welcome,.ldd-today-loading) {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: var(--study-pad) !important;
+    color: var(--ldd-color-text) !important;
+    background: var(--ldd-color-surface) !important;
+    border: 1px solid var(--learning-edge) !important;
+    border-radius: var(--study-radius) !important;
+    box-shadow: var(--study-depth) !important;
+    align-self: stretch !important;
+    overflow-wrap: anywhere;
+  }
+  #tab-trang-chu :is(h3, .ldd-daily-mission-copy strong, .ldd-home-action-title, .ldd-oci-headline) {
+    margin: 0 !important;
+    color: var(--ldd-color-text) !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-weight: 750 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -.018em !important;
+    text-shadow: none !important;
+    word-break: normal !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  #tab-trang-chu h3 { font-size: 1.06rem !important; text-align: left !important }
+  #tab-trang-chu :is(.ldd-study-next-copy small, .ldd-oci-name, .ldd-home-discovery-kind, .ldd-home-live-kicker) {
+    color: var(--ldd-color-link) !important;
+    font-size: .76rem !important;
+    font-weight: 750 !important;
+    letter-spacing: .055em !important;
+    text-transform: uppercase !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Soft arcs behind the companion. Keep ink on solid paper. */
+  #tab-trang-chu .ldd-study-next {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(98px, 33%) !important;
+    grid-template-rows: auto !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: clamp(18px, 2vw, 30px) !important;
+    background:
+      radial-gradient(circle at 87% 94%, color-mix(in srgb, var(--ldd-color-accent-bg) 8%, transparent) 0 22%,
+        color-mix(in srgb, var(--ldd-color-accent-bg) 4%, transparent) 22.2% 27%, transparent 27.2%),
+      linear-gradient(104deg, var(--ldd-color-surface) 15%, var(--study-tint)) !important;
+    overflow: hidden !important;
+    container: next-task / inline-size;
+  }
+  #tab-trang-chu .ldd-study-next::before,
+  #tab-trang-chu .ldd-study-next::after { content: none !important }
+  #tab-trang-chu .ldd-study-next-copy { display: block !important; text-align: left !important }
+  #tab-trang-chu .ldd-study-next h3 {
+    font-size: clamp(1.35rem, 2.05vw, 1.95rem) !important;
+    margin: 5px 0 !important;
+    text-wrap: balance;
+  }
+  #tab-trang-chu :is(.ldd-study-next-copy p, .ldd-oci-tip, #ldd-home-study-feedback p, .ldd-home-live-empty) {
+    color: var(--ldd-color-text-secondary) !important;
+    font-size: .92rem !important;
+    font-weight: 500 !important;
+    line-height: 1.5 !important;
+    text-align: left !important;
+    text-shadow: none !important;
+  }
+  #tab-trang-chu .ldd-study-next-copy p { display: block !important; margin: 0 0 14px !important }
+  #tab-trang-chu :is(.ldd-study-next-copy button,.ldd-oci-go,.ldd-oci-next) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 10px 17px !important;
+    color: var(--ldd-color-on-accent) !important;
+    background: var(--ldd-color-accent-bg) !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    font: inherit;
+    font-size: .91rem !important;
+    line-height: 1.25 !important;
+    font-weight: 730 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  #tab-trang-chu .ldd-study-next-copy button::after { content: "→"; margin-inline-start: 10px !important; font-size: 1.2em !important }
+  #tab-trang-chu .ldd-study-companion {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 58px !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    justify-items: center !important;
+    gap: 4px 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  #tab-trang-chu .ldd-study-companion > .ldd-companion-owl {
+    grid-area: 1/1 !important;
+    width: min(100%, 142px) !important;
+    height: auto !important;
+  }
+  #tab-trang-chu .ldd-companion-ring { grid-area: 1/2 !important; width: 58px !important; height: 58px !important }
+  #tab-trang-chu .ldd-companion-ring circle:first-child { stroke: var(--ldd-color-border-strong) !important; opacity: .48 }
+  #tab-trang-chu .ldd-companion-fill { stroke: var(--ldd-color-link) !important }
+  #tab-trang-chu .ldd-companion-ring strong { color: var(--ldd-color-text) !important; font-size: .95rem !important }
+  #tab-trang-chu .ldd-companion-message {
+    grid-area: 2/1/3/-1 !important;
+    color: var(--ldd-color-link) !important;
+    max-width: 100% !important;
+    font-size: .82rem !important;
+    line-height: 1.35 !important;
+    text-shadow: none !important;
+  }
+  @container next-task (max-width: 470px) {
+    #tab-trang-chu .ldd-study-companion { grid-template-columns: 1fr !important }
+    #tab-trang-chu .ldd-study-companion > .ldd-companion-owl { width: min(100%,88px) !important; min-width: 0 !important }
+    #tab-trang-chu .ldd-companion-ring { grid-area: 2/1 !important; width: 50px !important; height: 50px !important }
+    #tab-trang-chu .ldd-companion-message { display: none !important }
+    #tab-trang-chu .ldd-study-next-copy button { padding-inline: 10px !important }
+    #tab-trang-chu .ldd-study-next-copy button::after { content: none }
+  }
+
+  /* Streak, task list and completed disclosure. */
+  #tab-trang-chu .ldd-study-week { display: grid !important; align-content: center; gap: 10px !important }
+  #tab-trang-chu .ldd-study-week-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+  #tab-trang-chu .ldd-study-week-layout > .ldd-study-streak-head {
+    grid-area: 1/1 !important;
+    display: flex !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    align-items: baseline !important;
+    flex-flow: row wrap !important;
+    text-align: left !important;
+    padding: 0 !important;
+    gap: 8px !important;
+  }
+  #tab-trang-chu .ldd-study-streak-head > :is(.ldd-study-streak-number, .ldd-study-streak-label) {
+    display: block !important; width: auto !important; min-width: 0 !important;
+    flex: 0 1 auto !important; margin: 0 !important; padding: 0 !important;
+    text-align: left !important;
+  }
+  #tab-trang-chu .ldd-study-streak-number::after {
+    width: .86em !important; height: .86em !important; margin-left: .12em !important;
+  }
+  #tab-trang-chu .ldd-study-streak-number {
+    color: var(--ldd-color-link) !important;
+    font-size: 2rem !important;
+    line-height: 1.15 !important;
+    text-shadow: none !important;
+  }
+  #tab-trang-chu .ldd-study-streak-label {
+    font-size: 1.05rem !important;
+    font-weight: 720 !important;
+    color: var(--ldd-color-text) !important;
+    white-space: normal !important;
+  }
+  #tab-trang-chu .ldd-study-week-activity { grid-area: 2/1 !important; width: 100% !important }
+  #tab-trang-chu .ldd-study-days {
+    display: grid !important;
+    grid-template-columns: repeat(7,minmax(0,1fr)) !important;
+    width: 100% !important;
+    gap: 2px !important;
+  }
+  #tab-trang-chu .ldd-study-days::before { background: var(--learning-edge) !important }
+  #tab-trang-chu .ldd-study-days span { min-width: 0 !important }
+  #tab-trang-chu .ldd-study-days b {
+    width: clamp(26px, 3vw, 34px) !important;
+    height: clamp(26px, 3vw, 34px) !important;
+    background: var(--ldd-color-surface-subtle) !important;
+    color: var(--ldd-color-text-secondary) !important;
+    border: 1px solid var(--ldd-color-border) !important;
+    box-shadow: none !important;
+  }
+  #tab-trang-chu .ldd-study-days .has-activity b {
+    color: var(--ldd-color-on-accent) !important;
+    background: var(--ldd-color-accent-bg) !important;
+    border-color: transparent !important;
+  }
+  #tab-trang-chu .ldd-study-days b::after { content: none !important }
+  #tab-trang-chu .ldd-study-days span:last-child b { outline: 2px solid var(--ldd-color-link) !important; outline-offset: 2px }
+  #tab-trang-chu .ldd-study-days small {
+    display: block !important; width: auto !important; max-width: 100% !important;
+    min-width: 0 !important; padding-inline: 2px !important; font-size: .75rem !important; color: var(--ldd-color-text-secondary) !important }
+  #tab-trang-chu .ldd-study-streak-hint {
+    color: var(--ldd-color-text-secondary) !important; font-size: .82rem !important; font-weight: 500 !important;
+    margin-top: 9px !important; line-height: 1.45 !important; text-align: left !important;
+  }
+  #tab-trang-chu .ldd-study-plan { container: plan / inline-size }
+  #tab-trang-chu .ldd-study-plan h3 { margin-bottom: 12px !important }
+  #tab-trang-chu .ldd-today-mission-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    grid-auto-rows: auto !important;
+    margin: 0 !important;
+    gap: 8px !important;
+  }
+  #tab-trang-chu .ldd-daily-mission {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0,1fr) auto !important;
+    gap: 9px !important;
+    min-height: 62px !important;
+    padding: 9px !important;
+    background: var(--ldd-color-surface-subtle) !important;
+    border: 1px solid var(--learning-edge) !important;
+    border-radius: 13px !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    text-align: left !important;
+  }
+  #tab-trang-chu .ldd-daily-mission-copy strong {
+    display: block !important; font-size: .92rem !important; text-decoration: none !important;
+  }
+  #tab-trang-chu .ldd-daily-mission-copy small {
+    display: block !important;
+    margin-top: 3px !important;
+    color: var(--ldd-color-text-secondary) !important;
+    font-size: .805rem !important;
+    line-height: 1.4 !important;
+    font-weight: 500 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    -webkit-line-clamp: unset !important;
+  }
+  #tab-trang-chu .ldd-daily-mission-goal {
+    display: inline-flex !important;
+    align-items: center;
+    color: var(--ldd-color-link) !important;
+    background: var(--study-tint) !important;
+    padding: 4px 7px !important;
+    font-size: .8rem !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #tab-trang-chu .ldd-daily-mission-arrow { display: none !important }
+  #tab-trang-chu .is-done .ldd-daily-mission-goal {
+    color: var(--ldd-color-success-text) !important; background: var(--ldd-color-success-bg) !important;
+  }
+  #tab-trang-chu .ldd-today-completed-wrap {
+    margin: 10px 0 0 !important; padding: 0 !important; border-top: 1px solid var(--learning-edge) !important;
+  }
+  #tab-trang-chu .ldd-today-completed-title {
+    display: flex !important; min-height: 44px !important; align-items: center !important; gap: 8px !important;
+    justify-content: flex-start !important; padding: 0 !important; width: 100% !important;
+    color: var(--ldd-color-success-text) !important;
+    font-size: .91rem !important; margin: 0 !important; cursor: pointer;
+  }
+  .ldd-today-completed-title::-webkit-details-marker { display: none }
+  #tab-trang-chu .ldd-today-completed-title > * {
+    min-width: 0 !important; width: auto !important; font-size: inherit !important;
+    flex: 0 1 auto !important; text-align: left !important; line-height: 1.35 !important;
+    color: inherit !important; white-space: normal !important;
+  }
+  #tab-trang-chu .ldd-today-completed-title small { margin-inline-start: auto !important; font-size: .83rem !important; color: var(--ldd-color-text-secondary) !important }
+  .ldd-today-completed-title::after {
+    content: ""; width: 7px; height: 7px; border-right: 2px solid; border-bottom: 2px solid;
+    transform: rotate(45deg); margin: -3px 4px 0;
+  }
+  details[open] > .ldd-today-completed-title::after { transform: rotate(225deg); margin-top: 3px }
+  #tab-trang-chu .ldd-today-all-done { grid-column: 1/-1; background: var(--ldd-color-success-bg) !important; color: var(--ldd-color-success-text) !important }
+  @container plan (max-width: 580px) {
+    #tab-trang-chu .ldd-today-mission-grid { grid-template-columns: minmax(0,1fr) !important }
+    #tab-trang-chu .ldd-daily-mission { min-height: 56px !important; padding: 8px 10px !important }
+  }
+
+  /* Shortcuts and feedback share a column, without stretching small controls. */
+  #tab-trang-chu .ldd-home-tools {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: var(--study-gap) !important;
+    min-width: 0 !important;
+    container: shortcuts / inline-size;
+  }
+  #tab-trang-chu .ldd-home-actions {
+    display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 10px !important; width: 100% !important; margin: 0 !important;
+  }
+  #tab-trang-chu .ldd-home-action {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    justify-content: flex-start !important;
+    min-height: 74px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    padding: 14px !important;
+    gap: 10px !important;
+    border: 1px solid var(--learning-edge) !important;
+    border-radius: 15px !important;
+    box-shadow: var(--study-depth) !important;
+    background: var(--ldd-color-surface) !important;
+    text-align: left !important;
+  }
+  #tab-trang-chu .ldd-home-action-title { font-size: .97rem !important; min-width: 0; width: auto !important }
+  #tab-trang-chu .ldd-home-action-badge[hidden] { display: none !important }
+  #tab-trang-chu .ldd-home-action-badge:not([hidden]),
+  #inside :is(#vocab-folder-grid, #kiemtra-folder-grid) .tab-badge-count {
+    position: static !important;
+    flex: none !important;
+    margin: 0 0 0 auto !important;
+    transform: none !important;
+    min-width: 23px !important;
+    width: auto !important;
+    height: 23px !important;
+    padding: 0 6px !important;
+    color: var(--ldd-color-danger-text) !important;
+    background: var(--ldd-color-danger-bg) !important;
+    box-shadow: none !important;
+    font-size: .78rem !important;
+    line-height: 23px !important;
+    border: 0 !important;
+    font-weight: 750 !important;
+  }
+  #inside :is(.ldd-home-action-icon,.ldd-daily-mission-icon,.ldd-vocab-card-icon,
+      .ldd-folder-card-icon,.ldd-grammar-hero-icon,.ldd-ent-root-emoji) {
+    display: inline-grid !important;
+    place-items: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    flex: none !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    color: var(--ldd-color-link) !important;
+    background: var(--study-tint) !important;
+    font-size: 1.05rem !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  #inside .ldd-daily-mission-icon { width: 34px !important; height: 34px !important; background: transparent !important }
+  #tab-trang-chu #ldd-home-study-feedback {
+    flex: 1; padding: var(--study-pad) !important;
+    display: flex !important; flex-direction: column !important; justify-content: center;
+    background: linear-gradient(125deg, var(--ldd-color-surface) 35%, var(--study-tint)) !important;
+  }
+  #tab-trang-chu #ldd-home-study-feedback h3 {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 8px !important;
+  }
+  #tab-trang-chu #ldd-home-study-feedback h3 svg { color: var(--ldd-color-link) !important }
+  #tab-trang-chu #ldd-home-study-feedback p { margin: 4px 0 !important }
+  #tab-trang-chu #ldd-home-study-feedback > div { color: var(--ldd-color-text-secondary) !important }
+  #tab-trang-chu #ldd-home-study-feedback strong { color: var(--ldd-color-text) !important }
+  @container shortcuts (max-width: 420px) {
+    #tab-trang-chu .ldd-home-action { gap: 6px !important; padding: 10px !important; min-height: 60px !important }
+    #tab-trang-chu .ldd-home-action-title { font-size: .9rem !important }
+    #inside .ldd-home-action-icon { width: 30px !important; height: 30px !important; font-size: .95rem !important }
+  }
+  @container shortcuts (max-width: 340px) {
+    #tab-trang-chu .ldd-home-action { flex-direction: column !important; justify-content: center !important }
+    #tab-trang-chu .ldd-home-action-badge:not([hidden]) { position: absolute !important; inset: 7px 7px auto auto !important }
+  }
+  #tab-trang-chu .ldd-home-intro { display: grid !important; min-width: 0; align-items: stretch !important }
+  #tab-trang-chu .ldd-home-discovery { display: flex !important; flex-direction: column !important; gap: 12px !important }
+  #tab-trang-chu .ldd-home-discovery-heading { margin: 0 !important; padding: 0 !important }
+  #tab-trang-chu .ldd-home-discovery-list {
+    width: 100% !important; max-width: 100% !important;
+    height: auto !important; flex: 1; min-height: 174px !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-slide {
+    display: grid !important; grid-template-columns: minmax(0,1fr) 44px !important;
+    gap: 9px !important; min-height: 174px !important; align-items: center !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-card {
+    border: 1px solid var(--learning-edge) !important; background: var(--ldd-color-surface-subtle) !important;
+    border-radius: 14px !important; box-shadow: none !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-open { background: var(--ldd-color-surface-subtle) !important; color: var(--ldd-color-text) !important }
+  #tab-trang-chu .ldd-home-discovery-thumb-icon .ldd-line-icon { width: min(40px, 80%); height: auto }
+  /* Keep the arrow and item the same height for comics, games and video.
+     The previous small-screen grid fixed the label row at less than one line. */
+  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) {
+    height: 100% !important; max-height: 100% !important;
+    align-self: stretch !important; width: 100% !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-open {
+    width: 100% !important; max-width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-copy {
+    display: flex !important; flex-direction: column !important;
+    justify-content: center !important; align-items: flex-start !important;
+    gap: 5px !important; height: auto !important; max-height: 100% !important;
+    padding: 0 !important; align-self: center !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-copy > * {
+    position: static !important; min-height: 0 !important; height: auto !important;
+    flex: 0 0 auto !important; margin: 0 !important; white-space: normal !important;
+    line-height: 1.32 !important; text-align: left !important; overflow-wrap: anywhere !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-kind {
+    font-size: .71rem !important; max-height: none !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-title {
+    max-height: 3.96em !important; -webkit-line-clamp: 3 !important;
+  }
+  #tab-trang-chu .ldd-home-discovery-thumb img { transform: none !important }
+  #tab-trang-chu .ldd-home-discovery-title { color: var(--ldd-color-text) !important; font-size: .98rem !important }
+  #tab-trang-chu .ldd-home-discovery-description { color: var(--ldd-color-text-secondary) !important; font-size: .82rem !important }
+  #tab-trang-chu .ldd-home-discovery-arrow {
+    width: 44px !important; height: 44px !important; max-width: none !important;
+    border: 1px solid var(--learning-edge) !important; background: var(--study-tint) !important;
+    color: var(--ldd-color-link) !important; box-shadow: none !important; font-size: 1.6rem !important;
+  }
+  #tab-trang-chu #ldd-home-live-panel {
+    display: grid !important;
+    grid-template-columns: minmax(0,1.48fr) minmax(0,1fr) !important;
+    gap: var(--study-gap) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    min-width: 0;
+  }
+  #tab-trang-chu .ldd-home-live-head h3 { display: flex; gap: 8px; align-items: center }
+  #tab-trang-chu .ldd-home-live-head svg { color: var(--ldd-color-link) !important }
+  #tab-trang-chu .ldd-home-live-kicker { display: none !important }
+  #tab-trang-chu .ldd-home-live-note { background: var(--study-tint) !important; color: var(--ldd-color-link) !important; font-size: .8rem !important }
+  #tab-trang-chu .ldd-home-timer-row { background: var(--ldd-color-surface-subtle) !important; border-color: var(--learning-edge) !important }
+  #tab-trang-chu .ldd-home-timer-copy strong { color: var(--ldd-color-text) !important }
+  #tab-trang-chu .ldd-home-timer-copy small { font-size: .78rem !important; color: var(--ldd-color-text-secondary) !important }
+  #tab-trang-chu .ldd-home-timer-icon .ldd-line-icon { width: 18px; height: 18px; color: var(--ldd-color-link) !important }
+  #tab-trang-chu .ldd-home-timer-value { color: var(--ldd-color-link) !important; background: var(--study-tint) !important }
+  #tab-trang-chu .ldd-home-timer-row:is(.is-ready,.is-expired,.ldd-thcs-vocab-reset-ready) .ldd-home-timer-value {
+    background: var(--ldd-color-success-bg) !important; color: var(--ldd-color-success-text) !important;
+  }
+  #tab-trang-chu #ldd-home-leaderboard { max-height: none !important; overflow: visible !important }
+  #tab-trang-chu :is(.ldd-home-rank-name, .ldd-home-timer-copy strong) { font-size: .91rem !important; line-height: 1.35 !important }
+  #tab-trang-chu .ldd-home-timer-value { font-size: .9rem !important; line-height: 1.4 !important }
+  #tab-trang-chu .ldd-home-rank-score { font-size: .85rem !important; font-variant-numeric: tabular-nums; white-space: nowrap !important }
+
+  @container home (min-width: 941px) {
+    #tab-trang-chu .ldd-home-dashboard:not(.has-study-plan) .ldd-home-tools {
+      grid-column: 1/-1 !important;
+      flex-direction: row !important;
+      flex-wrap: wrap;
+    }
+    #tab-trang-chu .ldd-home-dashboard:not(.has-study-plan) .ldd-home-actions { flex: 1.48 }
+    #tab-trang-chu .ldd-home-dashboard:not(.has-study-plan) #ldd-home-study-feedback { flex: 1 }
+  }
+  @container home (max-width: 940px) {
+    #tab-trang-chu .ldd-home-dashboard {
+      grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+      grid-template-areas: "next week" "tasks tasks" "tools tools" "news discover" "live live" !important;
+    }
+    #tab-trang-chu .ldd-home-actions { grid-template-columns: repeat(4,minmax(0,1fr)) !important }
+    #tab-trang-chu .ldd-home-action { padding: 10px !important; gap: 7px !important }
+    #tab-trang-chu #ldd-home-live-panel { grid-template-columns: repeat(2,minmax(0,1fr)) !important }
+  }
+  @container home (max-width: 735px) {
+    #tab-trang-chu .ldd-home-dashboard {
+      grid-template-columns: minmax(0,1fr) !important;
+      grid-template-areas: "next" "week" "tasks" "tools" "news" "discover" "live" !important;
+    }
+    #tab-trang-chu #ldd-home-live-panel { grid-template-columns: minmax(0,1fr) !important }
+    #tab-trang-chu .ldd-home-actions { grid-template-columns: repeat(2,minmax(0,1fr)) !important }
+    #tab-trang-chu .ldd-home-tools { gap: 12px !important }
+    #tab-trang-chu .ldd-study-next { padding: 16px !important }
+    #tab-trang-chu .ldd-study-week-layout { gap: 6px !important }
+    #tab-trang-chu .ldd-study-streak-number { font-size: 1.5rem !important }
+    #tab-trang-chu .ldd-study-streak-hint { margin-top: 6px !important; font-size: .79rem !important }
+    #tab-trang-chu .ldd-daily-mission-copy small { display: none !important }
+    #tab-trang-chu .ldd-daily-mission:is([data-today-target="vocab-poor"],[data-today-target="podcast"]):not(.is-done) small { display: block !important }
+    #tab-trang-chu .ldd-study-plan h3 { margin-bottom: 8px !important }
+    #tab-trang-chu .ldd-daily-mission { gap: 6px !important; padding: 8px !important }
+  }
+  @container home (max-width: 345px) {
+    #tab-trang-chu .ldd-study-next { grid-template-columns: minmax(0,1fr) 74px !important; padding: 13px !important }
+    #tab-trang-chu .ldd-study-next h3 { font-size: 1.16rem !important }
+    #tab-trang-chu .ldd-home-discovery-card:not(.is-landscape) .ldd-home-discovery-description { display: none !important }
+    #tab-trang-chu .ldd-study-next-copy button { font-size: .85rem !important }
+    #tab-trang-chu .ldd-daily-mission { grid-template-columns: minmax(0,1fr) auto !important }
+    #tab-trang-chu .ldd-daily-mission-icon { display: none !important }
+  }
+}
+
+@layer ldd-learning {
+  /* Keep the feature's own display state, especially when a lesson, exam or
+     full-screen player replaces a tab's overview. */
+  body.ldd-authenticated :is(#tab-phien-am, #tab-tu-vung, #tab-ngu-phap, #tab-kiem-tra,
+      #tab-mat-goc, #tab-thi-thcs, #tab-thi-thpt, #tab-ielts, #tab-di-lam,
+      #tab-luyen-nghe, #tab-luyen-noi, #tab-luyen-doc, #tab-luyen-viet,
+      #tab-giai-tri:not(.ldd-film-is-watching), #tab-cua-hang, #tab-lich-hoc) {
+    min-width: 0 !important;
+    max-width: var(--study-width) !important;
+    margin-inline: auto !important;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-hero, .ldd-grammar-hero, .ldd-skill-hero, .ldd-roadmap-hero,
+      .ldd-shop-hero, .ldd-news-hero) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: var(--study-pad) !important;
+    gap: var(--study-gap) !important;
+    border-radius: var(--study-radius) !important;
+    background: linear-gradient(110deg, var(--ldd-color-surface) 30%, var(--study-tint)) !important;
+    color: var(--ldd-color-text) !important;
+    border: 1px solid var(--learning-edge) !important;
+    box-shadow: var(--study-depth) !important;
+    margin-block: 0 var(--study-gap) !important;
+    overflow-wrap: anywhere;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-hero, .ldd-grammar-hero, .ldd-roadmap-hero, .ldd-skill-hero,
+      .ldd-shop-hero, .ldd-news-hero) :is(h1,h2) {
+    color: var(--ldd-color-text) !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none !important;
+    font-size: clamp(1.3rem, 2.1vw, 1.9rem) !important;
+    letter-spacing: -.018em !important;
+    line-height: 1.26 !important;
+    margin-block: 2px !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-hero-kicker,.ldd-grammar-hero-kicker,.ldd-roadmap-kicker,
+      .ldd-skill-eyebrow,.ldd-shop-kicker,.ldd-stage-kicker,.ldd-news-hero-icon) {
+    color: var(--ldd-color-link) !important;
+    text-shadow: none !important;
+    letter-spacing: .05em !important;
+    font-size: .79rem !important;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-hero-copy,.ldd-grammar-hero-copy,.ldd-roadmap-hero-copy,
+      .ldd-news-hero-copy,.ldd-skill-copy,.ldd-stage-copy,.grammar-search-bar,
+      .ldd-skill-identity,.ldd-skill-header-actions,.ldd-shop-hero > div) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-hero-copy p,.ldd-grammar-hero-copy p,.ldd-roadmap-hero-copy p,
+      .ldd-news-hero-copy p,.ldd-stage-copy p,.ldd-shop-description) {
+    color: var(--ldd-color-text-secondary) !important;
+    font-size: .93rem !important;
+    line-height: 1.5 !important;
+    max-width: 76ch !important;
+    text-wrap: pretty;
+    opacity: 1 !important;
+  }
+  body.ldd-authenticated :is(.ldd-shop-balance,.ldd-roadmap-hero-badge,.ldd-entertainment-hero-badge,
+      .ldd-skill-stat,.ldd-grammar-card-cta,.ldd-stage-badge) {
+    background: var(--study-tint) !important;
+    color: var(--ldd-color-link) !important;
+    border-color: var(--learning-edge) !important;
+    box-shadow: none !important;
+    white-space: normal !important;
+  }
+  body.ldd-authenticated :is(.ldd-shop-balance,.ldd-skill-stat) > * {
+    color: var(--ldd-color-text) !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+  }
+  body.ldd-authenticated .ldd-shop-balance .ldd-shop-balance-link {
+    color: var(--ldd-color-link) !important;
+    background: transparent !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Fit the grid to the available panel width. Never force hidden folders
+     or teacher controls back on screen. */
+  body.ldd-authenticated :is(#vocab-folder-grid,#kiemtra-folder-grid,#entertainment-folder-grid,#grammar-folder-grid) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)) !important;
+    grid-auto-rows: auto !important;
+    align-items: stretch !important;
+    gap: var(--study-gap) !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  body.ldd-authenticated :is(#vocab-folder-grid,#kiemtra-folder-grid,#entertainment-folder-grid,#grammar-folder-grid) > .folder-card {
+    align-self: stretch !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 102px !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: var(--study-pad) !important;
+    border-radius: var(--study-radius) !important;
+    border: 1px solid var(--learning-edge) !important;
+    color: var(--ldd-color-text) !important;
+    background: var(--ldd-color-surface) !important;
+    box-shadow: var(--study-depth) !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    text-shadow: none !important;
+    cursor: pointer;
+  }
+  body.ldd-authenticated :is(#vocab-folder-grid,#kiemtra-folder-grid,#entertainment-folder-grid) > .folder-card::before,
+  body.ldd-authenticated :is(#vocab-folder-grid,#kiemtra-folder-grid,#entertainment-folder-grid) > .folder-card::after { content: none !important }
+  body.ldd-authenticated :is(#vocab-folder-grid, #kiemtra-folder-grid, #entertainment-folder-grid) > .folder-card:not([hidden]) {
+    grid-template-columns: auto minmax(0,1fr) auto !important;
+    align-items: center !important;
+    align-content: center !important;
+    justify-items: start !important;
+    gap: 5px 11px !important;
+  }
+  body.ldd-authenticated :is(#vocab-folder-grid, #kiemtra-folder-grid, #entertainment-folder-grid)
+  > .folder-card:not([hidden]):not([style*="display: none"]):not([style*="display:none"]) {
+    display: grid !important;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-card-copy,.ldd-folder-card-copy) {
+    display: grid !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 4px !important;
+    text-align: left !important;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-card-title,.ldd-folder-card-title,.ldd-entertainment-root-card strong,
+      .ldd-vocab-card-subtitle,.ldd-folder-card-subtitle,.ldd-entertainment-root-card small) {
+    display: block !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    text-align: left !important;
+    line-height: 1.4 !important;
+    color: var(--ldd-color-text) !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-size: 1rem !important;
+    font-weight: 730 !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: anywhere !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+  }
+  body.ldd-authenticated :is(.ldd-vocab-card-subtitle,.ldd-folder-card-subtitle,.ldd-entertainment-root-card small) {
+    font-size: .86rem !important;
+    font-weight: 500 !important;
+    color: var(--ldd-color-text-secondary) !important;
+  }
+  body.ldd-authenticated .ldd-entertainment-root-card .ldd-ent-root-emoji { grid-row: 1/3 !important }
+  body.ldd-authenticated .ldd-entertainment-root-card :is(strong,small) { grid-column: 2/-1 !important }
+  body.ldd-authenticated #grammar-folder-grid .grammar-folder-card {
+    align-content: center !important; justify-items: start !important;
+    flex-direction: column !important; align-items: flex-start !important;
+    gap: 8px !important; font-size: 1rem !important; line-height: 1.4 !important;
+  }
+  #grammar-folder-grid .ldd-grammar-card-cta {
+    position: static !important; inset: auto !important;
+    width: 100% !important; height: auto !important; padding: 8px 0 0 !important;
+    background: transparent !important; border-top: 1px solid var(--learning-edge) !important;
+    margin: auto 0 0 !important; font-size: .84rem !important;
+  }
+  #grammar-folder-grid .ldd-grammar-card-cta > span {
+    color: var(--ldd-color-link) !important; background: transparent !important;
+  }
+  #grammar-folder-grid .ldd-grammar-card-cta svg { width: 18px; height: 18px }
+  #grammar-folder-grid .ldd-grammar-topic { display: block; max-width: 100%; overflow-wrap: anywhere }
+  #grammar-folder-grid .ldd-grammar-topic.has-teacher-controls { padding-right: 40px }
+  #grammar-folder-grid .grammar-folder-done .ldd-grammar-card-cta > span { color: var(--ldd-color-success-text) !important }
+  body.ldd-authenticated #grammar-folder-grid .grammar-folder-done {
+    border-color: var(--ldd-color-success-text) !important;
+    background: var(--ldd-color-success-bg) !important;
+    color: var(--ldd-color-success-text) !important;
+  }
+  body.ldd-authenticated .grammar-panel-header { gap: 8px !important; flex-wrap: wrap !important }
+  body.ldd-authenticated .grammar-panel-header-title { flex: 1 1 12rem; min-width: 0; white-space: normal !important; overflow-wrap: anywhere }
+  body.ldd-authenticated :is(.grammar-search-bar input,.ldd-shop-search input) {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 44px !important;
+    font-size: 1rem !important;
+    color: var(--ldd-color-text) !important;
+    background: var(--ldd-color-surface) !important;
+    border-color: var(--ldd-color-border-strong) !important;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body.ldd-authenticated :is(.ldd-home-action,.ldd-daily-mission,
+        #vocab-folder-grid > .folder-card,#kiemtra-folder-grid > .folder-card,
+        .ldd-entertainment-root-card,.grammar-folder-card:not(.grammar-folder-done)):hover {
+      border-color: var(--ldd-color-link) !important;
+      background: var(--study-tint) !important;
+      transform: none !important;
+    }
+  }
+
+  /* Skill overviews keep all stage actions in reading order. */
+  body.ldd-authenticated .ldd-skill-roadmap {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    container: skill / inline-size;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap :is(.ldd-skill-hero,.ldd-skill-header-actions,.ldd-stage-topline,.ldd-stage-audiences) {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 0 !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-list::before { content: none !important }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-card {
+    display: grid !important;
+    grid-template-columns: 44px minmax(0,1fr) auto !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: var(--study-pad) !important;
+    background: var(--ldd-color-surface) !important;
+    border: 1px solid var(--learning-edge) !important;
+    box-shadow: var(--study-depth) !important;
+    border-radius: var(--study-radius) !important;
+    overflow-wrap: anywhere;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-card:is(.is-current,.is-recommended) {
+    border-color: var(--ldd-color-link) !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-number {
+    width: 42px !important; height: 42px !important;
+    background: var(--study-tint) !important; color: var(--ldd-color-link) !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .is-complete .ldd-stage-number {
+    background: var(--ldd-color-success-bg) !important;
+    color: var(--ldd-color-success-text) !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap :is(.ldd-stage-open,.ldd-skill-placement) {
+    min-height: 44px !important;
+    max-width: 100% !important;
+    padding: 10px 15px !important;
+    white-space: normal !important;
+    color: var(--ldd-color-on-accent) !important;
+    background: var(--ldd-color-accent-bg) !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap :is(.ldd-stage-open,.ldd-skill-placement) > * {
+    color: var(--ldd-color-on-accent) !important; -webkit-text-fill-color: currentColor !important;
+    font-size: .9rem !important; line-height: 1.3 !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-icon {
+    background: var(--study-tint) !important; color: var(--ldd-color-link) !important;
+    width: 44px !important; height: 44px !important; box-shadow: none !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-icon svg { color: inherit !important; width: 25px; height: 25px }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-mini {
+    color: var(--ldd-color-text) !important; background: var(--ldd-color-surface) !important;
+    border-color: var(--learning-edge) !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-mini > summary {
+    min-height: 44px; color: var(--ldd-color-text) !important; background: transparent !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-copy h3 {
+    font-size: 1.05rem !important;
+    line-height: 1.35 !important;
+    color: var(--ldd-color-text) !important;
+    margin-block: 4px !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-options {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)) !important;
+    gap: 8px !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-option {
+    white-space: normal !important;
+    min-height: 44px !important;
+    color: var(--ldd-color-text) !important;
+    background: var(--ldd-color-surface) !important;
+    border-color: var(--ldd-color-border-strong) !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-option.is-active {
+    color: var(--ldd-color-link) !important;
+    background: var(--study-tint) !important;
+    border-color: var(--ldd-color-link) !important;
+  }
+  body.ldd-authenticated .ldd-skill-hero::after,
+  body.ldd-authenticated .ldd-vocab-hero::after { content: none !important }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-picker {
+    min-width: 0 !important; margin: 0 0 var(--study-gap) !important; padding: var(--study-pad) !important;
+    color: var(--ldd-color-text) !important; background: var(--ldd-color-surface) !important;
+    border: 1px solid var(--learning-edge) !important; border-radius: var(--study-radius) !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-option > * {
+    color: inherit !important; white-space: normal !important; opacity: 1 !important; overflow-wrap: anywhere;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-option[data-skill-audience] {
+    padding: 10px !important; text-align: center !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-option.is-active {
+    box-shadow: inset 0 0 0 1px var(--ldd-color-link) !important;
+  }
+  body.ldd-authenticated .ldd-skill-roadmap :is(.ldd-control-label,.ldd-stage-audiences span) {
+    color: var(--ldd-color-text-secondary) !important;
+    background: var(--ldd-color-surface) !important;
+  }
+  @container skill (min-width: 1040px) {
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-list { grid-template-columns: repeat(2,minmax(0,1fr)) !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-card { grid-template-columns: 44px minmax(0,1fr) !important; align-items: start !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-open { grid-column: 2 !important; justify-self: start; align-self: end }
+  }
+  @container skill (max-width: 590px) {
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-options {
+      grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-listening-track-option[data-listening-track] {
+      grid-column: 1/-1 !important; padding: 10px 12px !important;
+    }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-stat {
+      display: flex !important; align-items: center !important; justify-content: center;
+      gap: 6px !important; padding: 7px !important; min-height: 44px !important;
+    }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-stat strong { font-size: 1.15rem !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-hero { grid-template-columns: minmax(0,1fr) !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-header-actions .ldd-skill-summary:not([hidden]) {
+      display: block !important; margin: 0 !important;
+    }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-header-actions [hidden] { display: none !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-placement { padding-inline: 8px !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-placement svg { display: none !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-card { grid-template-columns: 36px minmax(0,1fr) !important; align-items: start !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-number { width: 36px !important; height: 36px !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-open { grid-column: 1/-1 !important; width: 100% !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-header-actions { width: 100% !important; flex-direction: row !important; align-items: center !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-skill-header-actions > * { flex: 1 1 128px !important; min-width: 0 !important }
+    body.ldd-authenticated .ldd-skill-roadmap .ldd-stage-card:not(.is-complete) .ldd-stage-kicker { display: none !important }
+  }
+  /* Roadmaps retain their paged navigation and touch gestures. */
+  body.ldd-authenticated .ldd-roadmap-page {
+    --roadmap-nav-muted: var(--ldd-color-text-secondary);
+    --roadmap-nav-ink: var(--ldd-color-link);
+  }
+  .ldd-roadmap-page :is(.ldd-roadmap-hero,.roadmap-intro)::after { content: none !important }
+  .ldd-roadmap-page :is(.roadmap-switcher,.roadmap-day-card,.roadmap-intro) {
+    color: var(--ldd-color-text) !important;
+    background: var(--ldd-color-surface) !important;
+    border: 1px solid var(--learning-edge) !important;
+    border-radius: var(--study-radius) !important;
+    box-shadow: var(--study-depth) !important;
+    min-width: 0 !important;
+    overflow-wrap: anywhere;
+  }
+  .ldd-roadmap-page :is(.roadmap-nav-btn,.roadmap-switcher-tabs button,.roadmap-stage-pill) {
+    color: var(--ldd-color-link) !important;
+    background: var(--study-tint) !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+  }
+  .ldd-roadmap-page .roadmap-switcher-tabs button {
+    display: inline-flex !important; gap: 6px; align-items: center; justify-content: center;
+    min-height: 42px !important;
+  }
+  .ldd-roadmap-page .roadmap-switcher-tabs {
+    justify-content: safe center !important;
+    scroll-padding-inline: 4px;
+  }
+  .ldd-roadmap-page .roadmap-switcher-tabs button.active {
+    background: var(--ldd-color-accent-bg) !important;
+    color: var(--ldd-color-on-accent) !important;
+  }
+  .ldd-roadmap-page .roadmap-switcher-tabs button [data-ldd-icon] { color: inherit !important }
+  .ldd-roadmap-page .roadmap-intro { padding: var(--study-pad) !important; margin-bottom: var(--study-gap) !important }
+  .ldd-roadmap-page :is(.roadmap-intro h3,.roadmap-day-card h4,.roadmap-stat strong) {
+    color: var(--ldd-color-text) !important;
+    line-height: 1.35 !important;
+    text-shadow: none !important;
+  }
+  .ldd-roadmap-page :is(.roadmap-intro p,.roadmap-topic-list li,.roadmap-stat span) {
+    color: var(--ldd-color-text-secondary) !important;
+    opacity: 1 !important;
+  }
+  .ldd-roadmap-page :is(.roadmap-stat,.roadmap-intro-badge) {
+    background: var(--study-tint) !important; color: var(--ldd-color-link) !important;
+    border: 1px solid var(--learning-edge) !important;
+  }
+  .ldd-roadmap-page .roadmap-stages { flex-wrap: wrap !important; justify-content: center !important; gap: 6px !important }
+  .ldd-roadmap-page :is(.roadmap-stage-arrow,.roadmap-stage-pill > span) { display: none !important }
+  .ldd-roadmap-page .roadmap-stage-pill {
+    padding: 6px 10px !important; font-size: .8rem !important; white-space: normal !important;
+  }
+  .ldd-roadmap-page .roadmap-stat span { font-size: .78rem !important }
+  @media (max-width: 700px) {
+    body.ldd-authenticated .ldd-roadmap-page { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important }
+    .ldd-roadmap-page :is(.ldd-roadmap-hero-copy p,.roadmap-intro-badge,.roadmap-switcher-tabs [data-ldd-icon]) {
+      display: none !important;
+    }
+    .ldd-roadmap-page .roadmap-stats {
+      display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 6px !important;
+    }
+    .ldd-roadmap-page .roadmap-stat {
+      padding: 6px !important; min-width: 0 !important; width: 100% !important;
+      display: flex !important; align-items: baseline; justify-content: center; gap: 5px; flex-wrap: wrap;
+    }
+    .ldd-roadmap-page .roadmap-stat strong { font-size: 1rem !important }
+    .ldd-roadmap-page .roadmap-switcher-tabs button { padding: 6px 10px !important }
+    .ldd-roadmap-page .roadmap-day-header { flex-wrap: wrap; gap: 5px !important }
+    body.ldd-authenticated :is(.ldd-shop-hero,.ldd-roadmap-hero,.ldd-grammar-hero,.ldd-vocab-hero,.ldd-news-hero) {
+      grid-template-columns: minmax(0,1fr) !important;
+      flex-wrap: wrap !important;
+    }
+    body.ldd-authenticated :is(.ldd-shop-kicker,.ldd-skill-eyebrow,.ldd-grammar-hero-kicker,.ldd-vocab-hero-kicker,
+        .ldd-grammar-hero-icon,.ldd-roadmap-hero-icon,.ldd-roadmap-hero-badge,.ldd-roadmap-kicker,
+        .ldd-entertainment-hero-badge,.ldd-vocab-hero-copy p,.ldd-grammar-hero-copy p,.ldd-news-hero-chips) {
+      display: none !important;
+    }
+    body.ldd-authenticated :is(#vocab-folder-grid,#grammar-folder-grid,#kiemtra-folder-grid,#entertainment-folder-grid) {
+      gap: 9px !important;
+    }
+    body.ldd-authenticated :is(#vocab-folder-grid,#grammar-folder-grid,#kiemtra-folder-grid,#entertainment-folder-grid) > .folder-card {
+      padding: 12px !important;
+      min-height: 68px !important;
+    }
+    body.ldd-authenticated #tab-ngu-phap .ldd-grammar-hero-icon { display: none !important }
+    body.ldd-authenticated #grammar-folder-grid .ldd-grammar-card-cta { display: none !important }
+    body.ldd-authenticated .grammar-search-bar { width: 100% !important; grid-column: 1/-1 !important }
+    body.ldd-authenticated .ldd-shop-balance { width: 100% !important }
+  }
+  @media (max-width: 420px) {
+    body.ldd-authenticated :is(.ldd-vocab-card-icon,.ldd-folder-card-icon,.ldd-ent-root-emoji) {
+      width: 32px !important; height: 32px !important; font-size: .91rem !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #tab-trang-chu :is(.ldd-owl-eye-opening,.ldd-companion-owl,.ldd-oci-reporter) {
+      animation: none !important;
+    }
+  }
+}
