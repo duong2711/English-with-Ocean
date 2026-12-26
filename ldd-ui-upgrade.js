@@ -246,7 +246,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=cb25173d2b");
             ensureStylesheet("ldd-lazy-ldd-selective-vfx-css-style", "ldd-selective-vfx.css?v=20261129-2&ldd-h=a346e3dd9f");
             ensureStylesheet("ldd-lazy-ldd-web-skins-css-style", "ldd-web-skins.css?v=20261226-readable-dark2&ldd-h=66231aba11");
-            ensureStylesheet("ldd-lazy-ldd-shop-css-style", "ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4&ldd-h=0b8e094729");
+            ensureStylesheet("ldd-lazy-ldd-shop-css-style", "ldd-shop.css?icons=20261227-1&v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4&ldd-h=0b8e094729");
             ensureStylesheet("ldd-lazy-ldd-home-blue-preview-css-style", "ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1&ldd-h=dd863338d4");
             ensureScript("ldd-lazy-ldd-account-name-fit-js-script", "ldd-account-name-fit.js?v=20261219-character-limit2&ldd-h=9e12ee7d89");
             ensureStylesheet("ldd-today-style", "ldd-ui-today.css?v=20261220-study-week-restore1&ldd-h=05f7eb6f9c");
@@ -262,7 +262,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=0ffbaabcc2");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=adfcd10af8");
-            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=f32548aa20");
+            ensureScript("ldd-reward-shop-script", "ldd-shop.js?icons=20261227-1&v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=f32548aa20");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
