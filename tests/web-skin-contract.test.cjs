@@ -16,6 +16,15 @@ const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const contrastFixes = fs.readFileSync(path.join(root, 'ldd-contrast-fixes.css'), 'utf8');
 const adminEquipMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261215100000_shop_admin_equip_all_catalog_items.sql'), 'utf8');
 
+const loader = fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8');
+function loaderAssetParams(file) {
+  const start = loader.indexOf(file + '?');
+  assert.ok(start >= 0, 'Missing lazy-loader URL for ' + file);
+  const end = loader.indexOf('"', start);
+  assert.ok(end > start, 'Malformed lazy-loader URL for ' + file);
+  return new URLSearchParams(loader.slice(start + file.length + 1, end));
+}
+
 const skinKeys = [
   'pink-dream',
   'cyber-night',
@@ -379,8 +388,12 @@ test('diligence points shop provides live category-aware search', () => {
   assert.ok(shopCss.includes('border:1px solid var(--border-strong,var(--border))!important;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-icon {' + String.fromCharCode(10) + '  position:absolute;'));
   assert.ok(shopCss.includes('#tab-cua-hang .ldd-shop-search-clear {' + String.fromCharCode(10) + '  position:absolute;'));
-  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
-  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  const shopCssParams = loaderAssetParams('ldd-shop.css');
+  assert.equal(shopCssParams.get('v'), '20261221-live-sky-background-guard1');
+  assert.equal(shopCssParams.get('header-tabs'), 'solid1');
+  assert.ok(shopCssParams.has('nameplate-transparent4'));
+  const shopJsParams = loaderAssetParams('ldd-shop.js');
+  assert.equal(shopJsParams.get('v'), '20261220-effects-equipment-toggle3');
 });
 
 test('Shop search typing stays responsive by deferring card rendering and caching catalog text', () => {
@@ -404,8 +417,12 @@ test('shop button text color is selected for the actual accent background', () =
   assert.ok(shopCss.includes('color: var(--ldd-color-text-secondary, var(--text-muted)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-success-text, var(--success-dark)) !important;'));
   assert.ok(shopCss.includes('color: var(--ldd-color-link, var(--primary-dark)) !important;'));
-  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4'));
-  assert.ok(fs.readFileSync(path.join(root, 'ldd-ui-upgrade.js'), 'utf8').includes('ldd-shop.js?v=20261220-effects-equipment-toggle3'));
+  const shopCssParams = loaderAssetParams('ldd-shop.css');
+  assert.equal(shopCssParams.get('v'), '20261221-live-sky-background-guard1');
+  assert.equal(shopCssParams.get('header-tabs'), 'solid1');
+  assert.ok(shopCssParams.has('nameplate-transparent4'));
+  const shopJsParams = loaderAssetParams('ldd-shop.js');
+  assert.equal(shopJsParams.get('v'), '20261220-effects-equipment-toggle3');
   assert.ok(index.includes('ldd-ui-upgrade.js?v='));
   assert.ok(shop.includes('data-shop-action="edit-avatar-url"'),
     'Shop admin must be able to open the URL editor for each animated avatar');
