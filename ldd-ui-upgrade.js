@@ -255,7 +255,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?home-layout=restore-20261227&v=20261213-mascot-compact-bottom8&ldd-h=4f5fffaea1");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=adfcd10af8");
-            ensureScript("ldd-reward-shop-script", "ldd-shop.js?icons=20261227-1&v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=8c3008a507");
+            ensureScript("ldd-reward-shop-script", "ldd-shop.js?icons=20261227-2&v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=421675b8a0");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
@@ -484,7 +484,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1&ldd-h=226230ae9a');
         }
 
-        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?layout=20261227-1&v=1&ldd-h=ed199f8b30');
+        ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?layout=20261227-1&v=20261227-account-icon-gap1&ldd-h=aa9ae41f09');
         ensureStylesheet('ldd-home-legacy-layout-style', 'ldd-home-legacy-layout.css?v=20261227-restore1&ldd-h=4ace1d87d9');
         ensureStylesheet('ldd-home-phonetics-style', 'ldd-ui-home-phonetics.css?v=20261215-today-shell-responsive1&section=20261218-v1&hero=20261218-v2&phonetics-hero-margin=20261222-v1&phonetics-tab-outer-padding=0&phonetics-tab-background=transparent&phonetics-tab-border=0&ldd-h=89542ecdd4');
         ensureStylesheet('ldd-mascot-oci-style', 'ldd-mascot-oci.css?home-layout=restore-20261227&v=20261213-mascot-compact-bottom8-dk1&ldd-h=c1a9e27c2e');

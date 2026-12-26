@@ -1782,7 +1782,14 @@
       button.type = 'button';
       button.id = 'ldd-shop-account-link';
       button.className = 'account-menu-item ldd-shop-account-link';
-      button.textContent = '🛍️ Cửa hàng điểm chăm chỉ';
+      button.replaceChildren();
+      const icon = document.createElement('span');
+      icon.className = 'account-menu-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '🛍️';
+      const label = document.createElement('span');
+      label.textContent = 'Cửa hàng điểm chăm chỉ';
+      button.append(icon, label);
       button.setAttribute('aria-label', 'Mở cửa hàng điểm chăm chỉ');
     }
 
