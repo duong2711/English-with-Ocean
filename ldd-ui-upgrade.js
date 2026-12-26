@@ -173,7 +173,7 @@
         "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2&ldd-h=32be2f5196');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
-            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=82b7a768d2');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=7d495db32f');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
                         // Large vocabulary datasets are deferred until authentication succeeds.
             // Keep them ahead of the first app modules that read their globals.
