@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 
 const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
 const entertainment = read('ldd-entertainment.js');
@@ -51,6 +52,6 @@ test('MP4 player stays inside LDD and explains media load failures in place', ()
 
 test('UI loader requests cache-busted comic and film player assets', () => {
   assert.match(loader, /ldd-entertainment\.js\?v=20261220-game-open-chrome3/);
-  assert.match(loader, /ldd-film-cloze\.js\?v=20261222-server-queued-ai2/);
+  assertAssetRevision(loader, 'ldd-film-cloze.js');
   assert.ok(index.includes('ldd-ui-upgrade.js?v='));
 });

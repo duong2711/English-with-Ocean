@@ -272,4 +272,5 @@
             return null;
         }
     };
+    document.dispatchEvent(new Event('ldd:friend-ready'));
 })();

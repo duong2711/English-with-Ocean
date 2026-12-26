@@ -41,7 +41,7 @@
     }
 
     function currentOwl() {
-        return document.querySelector(OWL);
+        return document.querySelector('#tab-trang-chu .ldd-study-companion .ldd-companion-owl') || document.querySelector(OWL);
     }
 
     // Dialogue is permitted only while the homepage tab is the visible active tab.
@@ -286,6 +286,23 @@
     function enhance(owl) {
         if (owl.dataset.owlFriend) return;
         owl.dataset.owlFriend = '1';
+        // Orthographic yaw: project each depth layer around the head centre.
+        const layers = [['.ldd-owl-headphones', -10], ['.ldd-owl-eye-opening', 22],
+                        ['.ldd-owl-book', 16], ['.ldd-owl-body > path[fill="#ffd47b"]', 29]]
+            .map(([selector, z]) => [owl.querySelector(selector), z]).filter(([node]) => node);
+        function turn(angle) {
+            for (const [node, z] of layers) {
+                if (!angle) node.removeAttribute('transform');
+                else node.setAttribute('transform', 'translate(' + (68 + z * Math.sin(angle)) +
+                    ' 0) scale(' + Math.cos(angle) + ' 1) translate(-68 0)');
+            }
+        }
+        owl.addEventListener('pointermove', event => {
+            if (reduced() || event.pointerType !== 'mouse') return;
+            const rect = owl.getBoundingClientRect();
+            if (rect.width) turn(((event.clientX - rect.left) / rect.width - .5) * .62);
+        });
+        owl.addEventListener('pointerleave', () => turn(0));
         owl.removeAttribute('aria-hidden');
         owl.setAttribute('role', 'button');
         owl.setAttribute('tabindex', '0');
@@ -306,7 +323,7 @@
         queued = false;
         var owl = currentOwl();
         if (!owl) return;
-        enhance(owl);
+        document.querySelectorAll(OWL).forEach(enhance);
         if (!greeted && homeTabActive() && visible(owl)) {
             greeted = true;
             window.setTimeout(function () {

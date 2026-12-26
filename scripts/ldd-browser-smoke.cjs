@@ -205,14 +205,6 @@ async function main() {
               const inside = document.getElementById('inside');
               if (!inside) throw new Error('Signed-in app container #inside is missing.');
               inside.style.setProperty('display', 'block', 'important');
-              // This smoke flow simulates a signed-in session. The logout safety
-              // guard marks the whole header inert; exposing only its child buttons
-              // is insufficient because inert suppresses hit-testing for descendants.
-              const header = document.getElementById('site-header');
-              if (header) {
-                header.inert = false;
-                header.setAttribute('aria-hidden', 'false');
-              }
             });
             await page.evaluate(async () => {
               if (!window.LDDLazy || typeof window.LDDLazy.load !== 'function') {
@@ -229,7 +221,29 @@ async function main() {
               const link = document.getElementById('ldd-quick-lookup-style');
               return !!(link && link.sheet);
             }, null, { timeout: 15000 });
-            await page.locator('#ldd-quick-lookup-trigger').click({ force: true });
+            // The lazy app bundle also installs the logged-out visibility guard.
+            // Verify the real public state before simulating a signed-in header.
+            // Only the isolated test page changes. Keep private panels inert.
+            await page.waitForFunction(() => {
+              const header = document.getElementById('site-header');
+              return document.body.classList.contains('ldd-auth-logged-out') &&
+                header?.inert && document.getElementById('inside')?.inert;
+            }, null, { timeout: 15000 });
+            await page.evaluate(() => {
+              const header = document.getElementById('site-header');
+              header.inert = false;
+              header.setAttribute('aria-hidden', 'false');
+              for (const [name, value] of Object.entries({
+                display: 'flex', visibility: 'visible', 'pointer-events': 'auto'
+              })) header.style.setProperty(name, value, 'important');
+              const nav = document.getElementById('header-tabs-nav');
+              nav.inert = false;
+              nav.setAttribute('aria-hidden', 'false');
+              nav.style.setProperty('display', 'flex', 'important');
+              nav.style.setProperty('visibility', 'visible', 'important');
+              nav.style.setProperty('pointer-events', 'auto', 'important');
+            });
+            await page.locator('#ldd-quick-lookup-trigger').click({ timeout: 8000 });
             await page.waitForFunction(() => {
               const overlay = document.getElementById('ldd-quick-lookup-overlay');
               return overlay && !overlay.hidden;

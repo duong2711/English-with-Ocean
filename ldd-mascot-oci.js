@@ -150,15 +150,14 @@
         return cover;
     }
     function podcastCover(title) {
-        const t = String(title || '').toLowerCase();
-        const symbol = /coffee/.test(t) ? '☕' : /flight|abroad|hotel/.test(t) ? '✈️' :
-            /city|directions/.test(t) ? '🗺️' : /work|meeting|complain/.test(t) ? '💬' :
-            /sweet|food/.test(t) ? '🍰' : /sport/.test(t) ? '⚽' :
-            /books?/.test(t) ? '📚' : /house|apartment/.test(t) ? '🏠' : '🎧';
-        const cover=bookCover(symbol);
-        cover.classList.add('ldd-oci-podcast-art');
+        const cover=el('div','ldd-oci-illustration ldd-oci-podcast-art');
         cover.setAttribute('role','img');
-        cover.setAttribute('aria-label','Hình minh họa chủ đề podcast');
+        cover.setAttribute('aria-label','Podcast · '+String(title || 'LDD English'));
+        cover.innerHTML = '<svg aria-hidden="true" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-linecap="round">' +
+            '<g stroke-width="4"><path d="M9 50v2m8-9v16m8-26v35m8-26v18m8-26v34m8-21v8M111 47v8m8-23v37m8-27v18m8-34v49m8-34v18m8-9v2"/></g>' +
+            '<rect x="66" y="13" width="28" height="49" rx="14" fill="currentColor"/>' +
+            '<path d="M56 46a24 24 0 0 0 48 0M80 71v13m-13 1h26" stroke-width="6"/>' +
+            '<path stroke="#15365a" stroke-width="3" d="M67 29h8m-8 8h8m-8 8h8"/></svg>';
         return cover;
     }
     function newsCover(row) {
@@ -203,12 +202,7 @@
         wrap.append(previewContent);
         preview.append(wrap);
         body.append(preview);
-        const mascot=el('img','ldd-oci-theme-mascot');
-        mascot.alt='';
-        mascot.setAttribute('aria-hidden','true');
-        mascot.decoding='async';
-        mascot.loading='lazy';
-
+        const mascot=el('span','ldd-oci-theme-mascot');
         // Desktop uses a real float in normal document flow. The browser reserves
         // the mascot's full margin box, so text can never paint underneath it.
         const compactMascotQuery=window.matchMedia('(max-width: 767px)');
@@ -244,7 +238,7 @@
                 mascot.style.setProperty('object-fit','contain','important');
                 mascot.style.setProperty('object-position','right bottom','important');
                 mascot.style.setProperty('shape-outside','margin-box','important');
-                mascot.style.setProperty('pointer-events','none','important');
+                mascot.style.setProperty('pointer-events','auto','important');
                 mascot.style.setProperty('user-select','none','important');
             }
         }
@@ -254,28 +248,16 @@
         }else if(compactMascotQuery.addListener){
             compactMascotQuery.addListener(syncMascotVisibility);
         }
-        // Original transparent PNG artwork supplied by the site owner (Backblaze B2).
-        // Keep full-resolution source files; CSS scales them with object-fit: contain.
-        const defaultMascot='https://cdn.lddenglish.page/b60b6190-93e6-4bd5-b197-9a1da90c5ce9.png';
-        const mascotBySkin={
-            'pink-dream':'https://cdn.lddenglish.page/Untitled+design+(1).png',
-            'nature-forest':'https://cdn.lddenglish.page/Untitled+design.png',
-            'sky-paradise':'https://cdn.lddenglish.page/Untitled+design+(2).png'
-        };
-        function syncMascotToSkin(){
-            const skin=document.body ? (document.body.getAttribute('data-ldd-web-skin') || '') : '';
-            const src=mascotBySkin[skin] || defaultMascot;
-            if(mascot.getAttribute('src')!==src) mascot.src=src;
+        // Use the same equipped character as the progress ring, irrespective of script order.
+        function syncFriend() {
+            const api = window.LDDCompanions;
+            const svg = api?.svg(api.current()) || window.LDDOwlSvg?.();
+            if (svg) mascot.innerHTML = svg;
+            mascot.hidden = !svg;
         }
-        mascot.addEventListener('error',function(){
-            if(mascot.getAttribute('src')!==defaultMascot){ mascot.src=defaultMascot; return; }
-            mascot.hidden=true;
-        });
-        syncMascotToSkin();
-        if(document.body && typeof MutationObserver==='function'){
-            const mascotSkinObserver=new MutationObserver(syncMascotToSkin);
-            mascotSkinObserver.observe(document.body,{attributes:true,attributeFilter:['data-ldd-web-skin']});
-        }
+        document.addEventListener('ldd:friend-ready', syncFriend);
+        document.addEventListener('ldd:companion-changed', syncFriend);
+        syncFriend();
         // Square-style wrapping: keep the mascot inside the text flow so copy wraps around its rectangular box.
         details.insertBefore(mascot,headline);
         welcome.append(body);

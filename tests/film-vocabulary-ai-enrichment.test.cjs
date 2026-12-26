@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const assertAssetRevision = require('./assert-asset-revision.cjs');
 
 const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
 const film = read('ldd-film-cloze.js');
@@ -43,6 +44,6 @@ test('film words stay hidden from the vocabulary bank until every AI field is re
   assert.ok(!vocab.includes('AI đang tra nghĩa, phiên âm, từ loại, cách dùng và bản dịch câu ví dụ'));
 });
 test('film and vocabulary assets are cache-busted through the UI loader', () => {
-  assert.ok(boot.includes('ldd-film-cloze.js?v=20261222-server-queued-ai2'));
+  assertAssetRevision(boot, 'ldd-film-cloze.js');
   assert.ok(boot.includes('ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2'));
 });
