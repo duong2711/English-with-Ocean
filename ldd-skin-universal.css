@@ -1996,3 +1996,25 @@ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"])
  outline:2px solid var(--signature-accent) !important;
  outline-offset:2px;
 }
+
+/* Teacher workspace: quiet data surfaces with distinct toolbar and focus. */
+body[data-ldd-web-skin="cyber-night"] { --teacher-workspace:#263548; --teacher-row:#2d4053; --teacher-hover:#385269; }
+body[data-ldd-web-skin="galaxy-explorer"] { --teacher-workspace:#303044; --teacher-row:#393a50; --teacher-hover:#49445f; }
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-teacher-panel,.ldd-grade-panel,.ldd-shop-admin-panel) {
+ background:var(--teacher-workspace) !important;
+ border-color:var(--signature-line) !important;
+ box-shadow:none !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(.ldd-teacher-card,.ldd-teacher-tool-card,.ldd-grade-row,.ldd-grade-add-row) {
+ background-color:var(--teacher-row) !important;
+ border-color:color-mix(in srgb,var(--signature-line) 55%,transparent) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside .ldd-grade-toolbar {
+ background:var(--signature-hero) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside .ldd-grade-row:focus-within {
+ border-color:var(--signature-accent) !important;
+}
+@media (hover:hover) {
+ body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside .ldd-grade-row:hover { background-color:var(--teacher-hover) !important; }
+}
