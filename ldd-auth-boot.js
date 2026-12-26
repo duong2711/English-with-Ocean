@@ -399,6 +399,7 @@
             if (scrim) scrim.classList.remove('is-active', 'is-finishing');
             document.body.classList.remove('ldd-booting', 'ldd-auth-pending');
             window.setTimeout(function () {
+                if (!isCurrent(id)) return;
                 if (inside) inside.classList.remove('ldd-app-wake');
                 if (header) header.classList.remove('ldd-app-wake');
                 if (footer) footer.classList.remove('ldd-app-wake');
@@ -509,6 +510,10 @@
         if (overlay) overlay.classList.remove('is-logo-flight', 'is-logo-arrived', 'is-shared-backdrop');
         document.body.classList.remove('ldd-boot-pending', 'ldd-booting', 'ldd-login-transitioning');
         document.body.classList.add('ldd-auth-pending');
+        ['inside', 'site-header', 'site-footer'].forEach(function (name) {
+            const element = get(name);
+            if (element) element.classList.remove('ldd-app-wake');
+        });
 
         if (resourcesAlreadyReady(user)) {
             introStartedRun = null;
