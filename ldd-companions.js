@@ -62,9 +62,9 @@
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
     // ---------- Phần dùng chung ----------
-    var SHADOW = '<ellipse cx="68" cy="107" rx="37" ry="5" fill="#102d4e" opacity=".32"/>';
+    var SHADOW = '<ellipse cx="68" cy="107" rx="37" ry="5" fill="#102d4e" opacity=".16"/>';
     var STARS = '<g class="ldd-owl-stars" fill="#ffe596"><path d="m17 23 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/><path d="m117 6 2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1z"/><circle cx="126" cy="62" r="3"/><circle cx="11" cy="65" r="2.5"/></g>';
-    var CHECK = '<g class="ldd-owl-check"><circle cx="107" cy="91" r="13" fill="#fff0ae" stroke="#19365a" stroke-width="2"/><path d="m101 91 4 4 7-9" fill="none" stroke="#19725d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    var CHECK = '<g class="ldd-owl-check"><circle cx="107" cy="91" r="13" fill="#fff0ae" stroke="#19365a" stroke-width="2"/><path d="m101 91 4 4 7-9" fill="none" stroke="#19725d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>';
     var BOOK = '<g class="ldd-owl-book" stroke="#39478c" stroke-width="2" stroke-linejoin="round"><path d="M41 75q15-5 27 5 12-10 27-5v21q-15-4-27 5-12-9-27-5z" fill="#b792ff"/><path d="M68 80v21" fill="none"/></g>';
     var PENCIL = '<g class="ldd-owl-pencil"><path d="m83 92 15-25 5 3-15 25-6 4z" fill="#ffd47b" stroke="#19365a" stroke-width="1.5"/></g>';
 
@@ -92,19 +92,19 @@
 
     // ---------- MÈO ----------
     function cat(p) {
-        var O = '#7a3f1d', F = '#f7b267', L = '#fff1dc';
+        var O = '#875b47', F = '#f4bd86', L = '#fff3e4';
         return '<g class="ldd-owl-body">' +
             '<g class="ldd-owl-tail"><path d="M92 98C126 104 134 76 120 62" fill="none" stroke="' + O + '" stroke-width="14" stroke-linecap="round"/>' +
             '<path d="M92 98C126 104 134 76 120 62" fill="none" stroke="' + F + '" stroke-width="8.5" stroke-linecap="round"/>' +
             '<path d="M123 70 117 60" stroke="#c9742f" stroke-width="8.5" stroke-linecap="round"/></g>' +
-            '<ellipse cx="68" cy="89" rx="31" ry="21" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<ellipse cx="68" cy="89" rx="31" ry="21" fill="' + F + '" stroke="' + O + '" stroke-width="2.2"/>' +
             '<ellipse cx="68" cy="93" rx="19" ry="14" fill="' + L + '"/>' +
-            '<ellipse cx="50" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/><ellipse cx="86" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/>' +
+            '<ellipse cx="50" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="1.8"/><ellipse cx="86" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="1.8"/>' +
             '<path d="M44 106v-3M50 106v-3M56 106v-3M80 106v-3M86 106v-3M92 106v-3" stroke="' + O + '" stroke-width="1.4" stroke-linecap="round"/>' +
-            '<path d="M27 46C21 22 23 6 30 6C41 7 53 15 60 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
-            '<path d="M109 46C115 22 113 6 106 6C95 7 83 15 76 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M27 46C21 22 23 6 30 6C41 7 53 15 60 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<path d="M109 46C115 22 113 6 106 6C95 7 83 15 76 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>' +
             '<path class="ldd-owl-ear" d="M33 37C31 23 32 15 35 14C41 15 47 19 52 24ZM103 37C105 23 104 15 101 14C95 15 89 19 84 24Z" fill="#ff9fb2"/>' +
-            '<ellipse cx="68" cy="52" rx="44" ry="37" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<ellipse cx="68" cy="52" rx="44" ry="37" fill="' + F + '" stroke="' + O + '" stroke-width="2.2"/>' +
             '<path d="M68 17v11M57 19l3 9M79 19l-3 9" stroke="#c9742f" stroke-width="3.6" stroke-linecap="round" fill="none"/>' +
             '<path d="M25 52 33 53M26 62 34 60M111 52 103 53M110 62 102 60" stroke="#c9742f" stroke-width="3.2" stroke-linecap="round"/>' +
             '<ellipse cx="57" cy="68" rx="14" ry="10" fill="' + L + '"/><ellipse cx="79" cy="68" rx="14" ry="10" fill="' + L + '"/>' +
@@ -122,12 +122,12 @@
 
     // ---------- ẾCH ----------
     function frog(p) {
-        var O = '#1f6a3a', G = '#72d36c', D = '#4cb256';
+        var O = '#427956', G = '#98d69a', D = '#72b77c';
         return '<g class="ldd-owl-body">' +
-            '<path d="M24 98q-9 7 3 11h18q4-9-9-12zM112 98q9 7-3 11H91q-4-9 9-12z" fill="' + G + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M24 98q-9 7 3 11h18q4-9-9-12zM112 98q9 7-3 11H91q-4-9 9-12z" fill="' + G + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>' +
             '<path d="M30 105v3M36 106v3M42 106v3M106 105v3M100 106v3M94 106v3" stroke="' + O + '" stroke-width="1.4" stroke-linecap="round"/>' +
-            '<circle cx="45" cy="34" r="20" fill="' + G + '" stroke="' + O + '" stroke-width="3"/><circle cx="91" cy="34" r="20" fill="' + G + '" stroke="' + O + '" stroke-width="3"/>' +
-            '<ellipse cx="68" cy="70" rx="46" ry="35" fill="' + G + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<circle cx="45" cy="34" r="20" fill="' + G + '" stroke="' + O + '" stroke-width="2.2"/><circle cx="91" cy="34" r="20" fill="' + G + '" stroke="' + O + '" stroke-width="2.2"/>' +
+            '<ellipse cx="68" cy="70" rx="46" ry="35" fill="' + G + '" stroke="' + O + '" stroke-width="2.2"/>' +
             '<circle cx="45" cy="34" r="18.2" fill="' + G + '"/><circle cx="91" cy="34" r="18.2" fill="' + G + '"/>' +
             '<circle cx="64" cy="46" r="3.4" fill="' + D + '"/><circle cx="74" cy="43" r="2.6" fill="' + D + '"/><circle cx="68" cy="52" r="2" fill="' + D + '"/><circle cx="26" cy="64" r="4.2" fill="' + D + '"/><circle cx="110" cy="64" r="4.2" fill="' + D + '"/><circle cx="31" cy="76" r="2.6" fill="' + D + '"/><circle cx="105" cy="76" r="2.6" fill="' + D + '"/>' +
             '<ellipse cx="68" cy="86" rx="29" ry="19" fill="#eaffd2"/><path d="M52 90q16 6 32 0M55 96q13 4 26 0" fill="none" stroke="#b8e49a" stroke-width="2" stroke-linecap="round"/>' +
@@ -143,23 +143,23 @@
 
     // ---------- SÓI ----------
     function wolf(p) {
-        var O = '#2d3550', F = '#8e9bb8', DK = '#6f7d9e', L = '#f1f4fb';
+        var O = '#505b75', F = '#a6b4cc', DK = '#8595b3', L = '#f3f5fa';
         return '<g class="ldd-owl-body">' +
-            '<g class="ldd-owl-tail"><path d="M92 100Q134 102 130 62Q124 82 100 84Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/><path d="M128 72Q130 62 129 64Q124 80 112 86Q124 84 128 72Z" fill="' + L + '"/></g>' +
-            '<ellipse cx="68" cy="90" rx="30" ry="20" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<g class="ldd-owl-tail"><path d="M92 100Q134 102 130 62Q124 82 100 84Z" fill="' + F + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/><path d="M128 72Q130 62 129 64Q124 80 112 86Q124 84 128 72Z" fill="' + L + '"/></g>' +
+            '<ellipse cx="68" cy="90" rx="30" ry="20" fill="' + F + '" stroke="' + O + '" stroke-width="2.2"/>' +
             '<ellipse cx="68" cy="94" rx="18" ry="13" fill="' + L + '"/>' +
-            '<ellipse cx="50" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/><ellipse cx="86" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="2.5"/>' +
+            '<ellipse cx="50" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="1.8"/><ellipse cx="86" cy="104" rx="11" ry="6.5" fill="' + L + '" stroke="' + O + '" stroke-width="1.8"/>' +
             '<path d="M80 98 82 109 93 106 91 96Z" fill="#e0555d" stroke="#7a2430" stroke-width="2.4" stroke-linejoin="round"/>' +
-            '<path d="M30 46 21 5 59 24ZM106 46 115 5 77 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+            '<path d="M30 46 21 5 59 24ZM106 46 115 5 77 24Z" fill="' + F + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>' +
             '<path class="ldd-owl-ear" d="M33 36 28 15 49 25ZM103 36 108 15 87 25Z" fill="#e8a8bb"/>' +
-            '<path d="M24 56C20 78 30 92 44 90L50 70ZM112 56C116 78 106 92 92 90L86 70Z" fill="' + L + '" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
-            '<ellipse cx="68" cy="53" rx="44" ry="37" fill="' + F + '" stroke="' + O + '" stroke-width="3"/>' +
+            '<path d="M24 56C20 78 30 92 44 90L50 70ZM112 56C116 78 106 92 92 90L86 70Z" fill="' + L + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<ellipse cx="68" cy="53" rx="44" ry="37" fill="' + F + '" stroke="' + O + '" stroke-width="2.2"/>' +
             '<path d="M24 62C24 82 40 92 54 88L50 70ZM112 62C112 82 96 92 82 88L86 70Z" fill="' + L + '"/>' +
             '<path d="M46 56Q68 48 90 56Q92 86 68 92Q44 86 46 56Z" fill="' + L + '"/>' +
             '<ellipse cx="68" cy="28" rx="20" ry="8" fill="' + DK + '"/>' +
             '<path d="M68 14c-4 4-4 9 0 13 4-4 4-9 0-13z" fill="#ffd87a" stroke="#b4842a" stroke-width="1.2"/>' +
             '<ellipse cx="44" cy="30" rx="9" ry="4" fill="#fff" opacity=".25" transform="rotate(-24 44 30)"/>' +
-            '<path d="M36 36l14 6M100 36l-14 6" stroke="' + O + '" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M37 37q7-4 13 0M99 37q-7-4-13 0" stroke="' + O + '" stroke-width="2.8" stroke-linecap="round"/>' +
             eyes({ preview: p, xs: [51, 85], cy: 50, r: 12.5, rim: O, pupil: function (cx, cy) {
                 return '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#f5b72f"/><circle cx="' + cx + '" cy="' + cy + '" r="9" fill="none" stroke="#c98a14" stroke-width="1.4"/>' +
                     '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="#17304a"/><circle cx="' + (cx + 3.2) + '" cy="' + (cy - 3.6) + '" r="2.5" fill="#fff"/><circle cx="' + (cx - 2.8) + '" cy="' + (cy + 3.4) + '" r="1.2" fill="#fff"/>'; } }) +
