@@ -1852,3 +1852,44 @@ body[data-ldd-web-skin="galaxy-explorer"] {
   --ldd-color-accent-bg: #c3b2ec;
   --ldd-color-accent-text: #242033;
 }
+
+/* Signature dark themes: expressive dashboard, quiet study surfaces.
+   Static CSS gradients only; no external assets or animation loops. */
+body[data-ldd-web-skin="cyber-night"] {
+  --signature-hero: radial-gradient(ellipse at 88% 0%,#225b78 0%,transparent 58%),linear-gradient(125deg,#243b59,#202b3a 75%);
+  --signature-card:linear-gradient(145deg,#304c68,#28394d);
+  --signature-secondary:linear-gradient(145deg,#284c50,#28394d);
+  --signature-icon:linear-gradient(145deg,#286e8c,#334c92);
+  --signature-accent:#9ce8f6; --signature-line:#527b9c;
+}
+body[data-ldd-web-skin="galaxy-explorer"] {
+  --signature-hero:radial-gradient(ellipse at 85% 0%,#654482 0%,transparent 60%),linear-gradient(125deg,#353458,#28283a 78%);
+  --signature-card:linear-gradient(145deg,#49436a,#34354a);
+  --signature-secondary:linear-gradient(145deg,#394b70,#34354a);
+  --signature-icon:linear-gradient(145deg,#7557a7,#4d5196);
+  --signature-accent:#e0c8ff; --signature-line:#8273a8;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu .ldd-home-dashboard {
+  background:var(--signature-hero) !important;
+  border-color:var(--signature-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 28px rgba(0,0,0,.18) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu :is(.ldd-home-action,.ldd-daily-mission,.ldd-oci-welcome) {
+  background:var(--signature-card) !important;
+  border-color:var(--signature-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu :is(.ldd-home-action:nth-child(2n),.ldd-home-live-card,.ldd-study-week) {
+  background:var(--signature-secondary) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu .ldd-home-action-icon {
+  background:var(--signature-icon) !important;
+  color:#fff !important; border-color:rgba(255,255,255,.16) !important;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu .ldd-home-action-title {
+  color:#f4f6fb !important; letter-spacing:-.015em;
+}
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu .ldd-home-actions .ldd-home-action:hover {
+  border-color:var(--signature-accent) !important;
+  box-shadow:0 4px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
