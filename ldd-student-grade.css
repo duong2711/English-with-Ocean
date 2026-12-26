@@ -235,3 +235,11 @@ body.ldd-grade-modal-open { overflow: hidden; }
     .ldd-grade-row { grid-template-columns: minmax(0,1fr) 118px; }
     .ldd-grade-saved { grid-column: 1 / -1; text-align: left; padding-left: 44px; }
 }
+
+.ldd-grade-close .ldd-line-icon,
+.ldd-home-timer-icon .ldd-line-icon {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
