@@ -183,3 +183,40 @@ body.ldd-exam-active .main-tab-content.active {
         box-shadow: none;
     }
 }
+
+/* Dimmed exam palette: distinguish paper, questions and answer controls. */
+body[data-ldd-web-skin="galaxy-explorer"] {
+    --exam-page:#252631; --exam-card:#30323f; --exam-option:#3a3d4b;
+    --exam-line:#494c5b; --exam-ink:#e3e5ed; --exam-accent:#b8a9e0; --exam-selected:#45405d;
+}
+body[data-ldd-web-skin="cyber-night"] {
+    --exam-page:#202b3a; --exam-card:#2b394b; --exam-option:#35465a;
+    --exam-line:#46596e; --exam-ink:#e6edf5; --exam-accent:#8ad5df; --exam-selected:#304f5c;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted {
+    background:var(--exam-page) !important; color:var(--exam-ink) !important;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted :is(.ldd-exam-toolbar,.ldd-exam-sheet,.ctest-take-qblock) {
+    background:var(--exam-card) !important; border-color:var(--exam-line) !important; color:var(--exam-ink) !important;
+    box-shadow:none !important;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted :is(.ctest-take-option-label,.irt-mcq-option,.ilt-mcq-option) {
+    background:var(--exam-option) !important; border-color:transparent !important; color:var(--exam-ink) !important;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted :is(.ctest-take-option-label,.irt-mcq-option,.ilt-mcq-option) :is(span,strong,b) {
+    color:inherit !important;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted :is(.ctest-take-option-label,.irt-mcq-option,.ilt-mcq-option):has(input:checked) {
+    background:var(--exam-selected) !important; border-color:var(--exam-accent) !important;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted input:is([type="radio"],[type="checkbox"]) { accent-color:var(--exam-accent); }
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted :is(.ldd-exam-grid > button,.ilt-answer-sheet-item,.irt-answer-sheet-item,.ldd-exam-legend i) {
+    background:var(--exam-option) !important; color:var(--exam-ink) !important; border-color:var(--exam-line) !important;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted :is(.ldd-exam-grid > button,.ilt-answer-sheet-item,.irt-answer-sheet-item,.ldd-exam-legend i).is-answered {
+    background:var(--exam-selected) !important; color:var(--exam-accent) !important; border-color:var(--exam-accent) !important;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #inside .ldd-exam-mounted :is(.ldd-exam-paper,.ldd-exam-sheet) {
+    scrollbar-width:thin; scrollbar-color:var(--exam-line) transparent;
+}
+body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #site-header #header-tabs-nav .header-tab-btn.active { box-shadow:none !important; }
