@@ -64,8 +64,8 @@
     /* Do not set both top and bottom: an auto-height fixed box would stretch
        across the remaining viewport and block every control underneath. */
     bottom: auto !important;
-    width: min(340px, calc(100vw - 16px)) !important;
-    max-height: calc(100dvh - var(--total-top, 100px) - 24px) !important;
+    width: min(340px, calc(100vw - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)))) !important;
+    max-height: max(0px, calc(100dvh - var(--total-top, 100px) - 8px - max(16px, env(safe-area-inset-bottom)))) !important;
     min-height: 0 !important;
     height: auto !important;
     overflow-y: auto !important;
@@ -153,4 +153,13 @@ body.ldd-authenticated .ldd-skip-link-login {
 }
 @media (prefers-reduced-motion: reduce) {
     .ldd-skip-link { transition: none; }
+}
+
+/* Keep focused content clear of the actual fixed navigation height. */
+html:has(body.ldd-authenticated) {
+    scroll-padding-top: calc(var(--total-top, 100px) + 12px);
+}
+@media (max-width: 768px) {
+    #account-menu.account-menu > * { min-width: 0; max-width: 100%; }
+    #account-menu.account-menu :is(a, button) { overflow-wrap: anywhere; }
 }
