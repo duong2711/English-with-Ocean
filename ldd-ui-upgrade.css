@@ -163,3 +163,11 @@ body.ldd-authenticated .main-tab-content :where(button, input, textarea, select,
     #account-menu.account-menu > * { min-width: 0; max-width: 100%; }
     #account-menu.account-menu :is(a, button) { overflow-wrap: anywhere; }
 }
+
+
+/* Teacher-only tools must never appear in the learner-facing page body.
+   Authenticated teachers access them through the account-menu proxy. */
+:is(#create-student-account-btn, #bandwidth-manager-btn, .ldd-whisper-admin-launch),
+#account-menu .account-menu-item-teacher[hidden] {
+    display: none !important;
+}

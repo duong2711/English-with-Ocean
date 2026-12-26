@@ -136,6 +136,13 @@
             if (!menu || !logout) return;
             let item = menu.querySelector('[data-ldd-teacher-tool="' + id + '"]');
             const source = document.querySelector(selector);
+            if (source) {
+                // Original admin controls stay hidden on every account type.
+                // Teachers use the authenticated account-menu proxy above; students never see the source controls.
+                source.hidden = true;
+                source.setAttribute('aria-hidden', 'true');
+                source.setAttribute('tabindex', '-1');
+            }
             if (!source) {
                 if (item) item.hidden = true;
                 return;
