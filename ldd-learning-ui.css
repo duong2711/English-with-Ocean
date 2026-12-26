@@ -1226,16 +1226,7 @@ html.ldd-effects-disabled .ldd-discovery-enter { animation: none; }
       .ldd-home-intro, .ldd-study-next, .ldd-study-week,
       .ldd-home-discovery, .ldd-oci-welcome) {
     all: revert-layer !important;
-  }
-  #tab-trang-chu .ldd-home-tools {
-    display: block !important;
     grid-area: auto !important;
-    min-width: 0 !important;
-  }
-  #tab-trang-chu .ldd-home-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
   }
   #tab-trang-chu .ldd-study-overview > :is(.ldd-study-next, .ldd-study-week) {
     min-width: 0 !important;
