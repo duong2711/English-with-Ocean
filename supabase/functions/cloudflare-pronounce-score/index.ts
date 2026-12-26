@@ -1,3 +1,4 @@
+import { requestBudget, rejectBurst, boundedObject } from '../_shared/request-budget.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CF_ACCOUNT_ID = Deno.env.get('CF_ACCOUNT_ID') || '';
@@ -232,6 +233,8 @@ async function callWhisper(audioBase64: string, rescue = false, sentence = false
   };
 }
 
+const takeRequest = requestBudget(12, 1300);
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS_HEADERS });
   if (req.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405);
@@ -255,7 +258,11 @@ Deno.serve(async (req: Request) => {
     const { data: userData, error: userErr } = await supabaseAuth.auth.getUser();
     if (userErr || !userData?.user) return jsonResponse({ error: 'Vui lòng đăng nhập lại.' }, 401);
 
-    const body = await req.json().catch(() => ({}));
+    const wait = takeRequest(userData.user.id);
+    if (wait) return rejectBurst(jsonResponse({ error: 'Thao tác quá nhanh. Vui lòng thử lại sau.', code: 'RATE_LIMITED' }, 429), wait);
+    const body = await boundedObject(req, 3100000, status =>
+      jsonResponse({ error: status === 413 ? 'Dữ liệu quá lớn.' : 'Dữ liệu không hợp lệ.' }, status));
+    if (body instanceof Response) return body;
     const word = String(body?.word || '').trim();
     const sentenceMode = body?.mode === 'sentence';
     const fastSentenceScreen = sentenceMode && body?.quick_check === true;

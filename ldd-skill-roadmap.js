@@ -716,6 +716,45 @@
         ]
     };
 
+    const extraUnits = {
+        foundation: [
+            ["Hỏi đường", "The café is next to the bank. My office is across from the café. I walk there every morning.", "What is next to the bank?", ["A school", "The café", "The office"], 1, "Next to chỉ vị trí ngay bên cạnh.", "Chỉ đường đến nơi làm việc bằng next to và across from.", "Tả vị trí hai địa điểm gần nhà bằng ba câu.", "There is a bank near my house. A shop is next to it. The park is across from the shop."],
+            ["Mua hàng", "A bag of rice is six dollars. I have ten dollars. I buy the rice and keep the change.", "How much money is left?", ["Four dollars", "Six dollars", "Ten dollars"], 0, "Tiền thừa là mười trừ sáu, bằng bốn.", "Hỏi giá và xác nhận số tiền trả lại.", "Viết hai câu nêu giá và số tiền còn lại.", "The rice costs six dollars. I have four dollars left."],
+            ["Hẹn giờ", "I finish work at five. I get home at six and have dinner at seven. Can you call me after dinner?", "When is a good time to call?", ["At five", "At six", "At eight"], 2, "After dinner là sau bữa tối lúc bảy giờ.", "Kể hai hoạt động buổi tối và đề xuất một giờ gọi.", "Nhắn một người bạn hẹn giờ gọi và nêu lý do.", "Can you call me at eight? I have dinner at seven."],
+            ["Đổi kế hoạch", "I usually go to the park by bus. Today the park is closed, so I am reading a book at home.", "Why is the speaker at home?", ["The park is closed.", "The bus is late.", "It is raining."], 0, "Từ so nối nguyên nhân công viên đóng cửa với kết quả ở nhà.", "Kể thói quen và việc đang làm hôm nay.", "Viết hai câu phân biệt usually và today.", "I usually walk to school. Today I am taking the bus."]
+        ],
+        thcs: [
+            ["Thói quen xanh", "Our school used to give out plastic cups at lunch. Now students bring their own bottles. The school has installed two water stations near the canteen.", "What do students bring now?", ["Lunch boxes", "Plastic cups", "Their own bottles"], 2, "Their own bottles là chai nước cá nhân.", "So sánh trước và sau thay đổi bằng used to và now.", "Viết thông báo ba câu khuyến khích mang chai cá nhân.", "Please bring a bottle to school. You can fill it near the canteen. This helps us use fewer plastic cups."],
+            ["Kể chuyện", "On the way to the museum, Minh noticed that his ticket was missing. He checked his bag twice before his sister found it in the pocket of his jacket.", "Where was the ticket?", ["In his jacket", "In his bag", "At the museum"], 0, "Em gái tìm thấy vé trong túi áo khoác.", "Kể lại sự việc theo thứ tự bằng first, then, finally.", "Dùng quá khứ đơn kể một lần tìm lại đồ thất lạc.", "Yesterday I lost my key. I looked in my schoolbag. Finally, my brother found it under my chair."],
+            ["Lời khuyên", "Mai wants to join the music club, but it meets at the same time as her swimming class. The swimming coach says she can train on Saturday instead.", "How could Mai do both activities?", ["Leave the music club", "Swim on Saturday", "Stop swimming"], 1, "Instead cho biết lịch bơi thay thế.", "Đề xuất giải pháp với could và giải thích lợi ích.", "Viết lời khuyên cho Mai, dùng should và because.", "You should ask to swim on Saturday because the times clash. Then you can join the music club too."],
+            ["Dự án nhóm", "Each team will interview a local artist and make a poster. The interviews must be finished by Friday, but teams have another week to complete their posters.", "What must be done by Friday?", ["The posters", "The exhibition", "The interviews"], 2, "Another week là một tuần thêm dành cho áp phích.", "Phân chia hai nhiệm vụ và xác nhận thời hạn với bạn.", "Viết tin nhắn ba câu phân công hai việc cho nhóm.", "Can you interview the artist by Friday? I will collect the photos. We can finish our poster next week."]
+        ],
+        exam10: [
+            ["Mệnh đề quan hệ", "The library has opened a quiet room for students who need to revise. Unlike the main hall, this room does not allow group discussions.", "Who is the room intended for?", ["Visitors attending talks", "Students studying alone", "Groups rehearsing plays"], 1, "Quiet room và lệnh cấm thảo luận gợi ý học cá nhân.", "Giới thiệu một nơi phù hợp để ôn thi và giải thích bằng who hoặc which.", "Gộp hai ý: The room is quiet. It opened yesterday. Dùng which.", "The room which opened yesterday is quiet."],
+            ["Điều kiện", "The science fair will be held outdoors unless strong winds are forecast. In that case, visitors should go straight to the sports hall.", "When will the venue change?", ["When strong winds are forecast", "When visitors arrive early", "When it gets warmer"], 0, "Unless mang nghĩa trừ khi. Dự báo gió mạnh làm đổi địa điểm.", "Thông báo hai phương án tùy thời tiết.", "Dùng if và phủ định để viết lại câu đầu.", "If strong winds are not forecast, the science fair will be held outdoors."],
+            ["Câu tường thuật", "On Monday, the teacher told us that the practice test had been moved to Wednesday. She also asked us to bring pencils instead of pens.", "Which statement is true?", ["The test was on Monday.", "We need pens.", "We should take pencils on Wednesday."], 2, "Monday là ngày thông báo, Wednesday là ngày thi.", "Kể lại hai lời dặn của giáo viên bằng told và asked.", "Tường thuật câu Please bring pencils, dùng asked us.", "The teacher asked us to bring pencils."],
+            ["Suy luận", "When the results appeared, Phong quietly put his phone away. A minute later, he called his mother and asked whether they could celebrate that evening.", "What can we reasonably infer?", ["His phone was broken.", "He was pleased with the results.", "He had missed the exam."], 1, "Đề nghị ăn mừng là căn cứ cho suy luận, không cho biết điểm cụ thể.", "Bảo vệ suy luận bằng hai chi tiết và nêu một điều chưa biết.", "Viết hai câu với probably và because, tránh tự thêm số điểm.", "Phong was probably happy because he wanted to celebrate. We do not know his exact score."]
+        ],
+        thpt: [
+            ["Đại từ quy chiếu", "Some schools lend tablets to pupils who lack computers at home. This initiative reduces one barrier to online learning, but it cannot guarantee a reliable internet connection.", "What does this initiative refer to?", ["Lending tablets", "Buying internet plans", "Teaching computer repair"], 0, "This initiative chỉ chương trình cho mượn máy tính bảng.", "Nêu một lợi ích và một giới hạn của chương trình.", "Viết lại hai ý thành một câu phức bắt đầu bằng Although.", "Although lending tablets improves access to devices, it does not guarantee reliable internet access."],
+            ["Quan điểm tác giả", "A shorter school week may cut transport costs. Yet longer school days could leave younger pupils exhausted. A small trial would tell us more than another round of speculation.", "Which policy does the author favour?", ["Immediate adoption", "A limited experiment", "Permanent rejection"], 1, "A small trial thể hiện sự ủng hộ thử nghiệm giới hạn.", "Tóm tắt hai mặt của đề xuất và nêu lập trường cá nhân.", "Đưa ra khuyến nghị thận trọng bằng may và should.", "A shorter week may save money. Schools should test the timetable with one group before making a permanent change."],
+            ["Dữ liệu và mẫu", "A survey found that nine in ten respondents wanted longer opening hours at the gym. The questionnaire was available only to people attending evening fitness classes.", "What limits the conclusion?", ["The questions were online.", "Nobody used the gym.", "The sample excluded other users."], 2, "Chỉ nhóm học buổi tối được hỏi, nên mẫu chưa bao quát người dùng.", "Giải thích một nguồn thiên lệch và cách giảm nó.", "Viết hai câu đánh giá mẫu và đề xuất cách lấy mẫu khác.", "The survey represents evening participants only. The gym could invite a random sample of members from all time slots."],
+            ["Tổng hợp quan điểm", "One researcher argues that handwritten notes encourage students to summarise. Another points out that a laptop allows faster recording. Both agree that reviewing notes matters more than the device.", "What do both researchers value most?", ["Reviewing notes", "Writing faster", "Using paper"], 0, "Both agree đánh dấu luận điểm chung.", "So sánh hai cách ghi chép rồi nói cách bạn ôn lại.", "Tóm tắt hai quan điểm và điểm chung trong 30–45 từ.", "Handwriting may encourage learners to summarise ideas, whereas laptops can make recording information faster. Despite these differences, both researchers consider reviewing the material more important than choosing a particular device."]
+        ],
+        work: [
+            ["Xác nhận đơn", "We ordered sixty blue folders, but the delivery contained sixteen. Please confirm when the remaining folders will arrive. We need the full order for training on Friday.", "How many folders are missing?", ["Sixteen", "Forty-four", "Sixty"], 1, "Sixty là 60, sixteen là 16. Còn thiếu 44.", "Gọi cho nhà cung cấp và xác nhận hai con số dễ nhầm.", "Soạn email nêu chênh lệch và yêu cầu ngày giao bù.", "We received sixteen of the sixty folders ordered. Could you confirm when the remaining forty-four will arrive? We need them for Friday’s training."],
+            ["Bàn giao", "The client approved the layout but asked us to replace the cover photo. I have sent the new image to design. Please check the proof before it goes to print.", "What should the colleague do next?", ["Approve the budget", "Send another image", "Check the proof"], 2, "Check the proof là kiểm tra bản in thử.", "Bàn giao theo ba ý đã xong, đang xử lý, cần làm tiếp.", "Viết ghi chú bàn giao ba câu, có hành động cụ thể.", "The layout is approved. Design has the replacement photo. Please review the proof before printing."],
+            ["Xử lý phàn nàn", "The guest reported that her room was noisy. We offered another room immediately, but she preferred to stay and requested a late checkout instead.", "What did the guest request?", ["A late checkout", "A room change", "A refund"], 0, "Phòng khác là đề nghị của khách sạn, khách muốn trả phòng muộn.", "Đóng vai lễ tân, xin lỗi và xác nhận yêu cầu mà chưa hứa khi chưa kiểm tra.", "Viết phản hồi lịch sự, nêu bước kiểm tra tiếp theo.", "I’m sorry about the noise. I understand you would prefer a late checkout. Let me check availability and get back to you shortly."],
+            ["Thương lượng", "Our supplier can reduce the unit price if we order twice as many boxes. Storage space is limited, so the team will ask whether the shipment can be split over two months.", "Why ask for two deliveries?", ["To change suppliers", "To manage storage space", "To cancel the discount"], 1, "Limited storage là lý do muốn tách lô giao.", "Đàm phán giá và lịch giao hàng bằng câu điều kiện.", "Soạn đề xuất giữ giá ưu đãi và chia lô giao, kèm lý do.", "If we double the order, could you keep the discounted price and deliver in two batches? Our warehouse cannot hold the full shipment at once."]
+        ],
+        ielts: [
+            ["Đọc biểu đồ", "In a sample of one hundred households, the proportion using solar panels increased from twelve per cent in 2018 to thirty per cent in 2023. The share using gas fell slightly over the same period.", "How much did the solar share rise in percentage points?", ["Twelve", "Eighteen", "Thirty"], 1, "Lấy 30 trừ 12 được 18 điểm phần trăm.", "Mô tả xu hướng chính và phân biệt phần trăm với điểm phần trăm.", "Viết tổng quan và một câu mô tả số liệu, không suy đoán nguyên nhân.", "Solar adoption rose substantially while gas use declined slightly. The proportion of households with solar panels climbed from twelve to thirty per cent, an increase of eighteen percentage points."],
+            ["Phân biệt thông tin", "Participants in a coastal restoration project planted mangroves along three kilometres of shoreline. The report recorded seedling survival after one year but provided no figures on fish populations.", "The project increased local fish numbers. Is this supported?", ["True", "False", "Not given"], 2, "Không có dữ liệu về cá, nên chưa thể khẳng định hoặc phủ định.", "Nêu thông tin còn thiếu và cách thu thập bằng chứng.", "Viết hai câu phân biệt kết quả đã đo và kết quả chưa biết.", "The report documents the survival of seedlings after one year. Whether the project increased fish populations remains unclear because no relevant figures were reported."],
+            ["Đánh giá lập luận", "A city proposes converting a disused railway into a cycle path. Supporters expect shorter commutes, while critics argue that the route would bypass the districts where most low-income workers live.", "What is the main objection?", ["Unequal access to the route", "Damage to active trains", "The cost of bicycles"], 0, "Bypass nghĩa là đi vòng qua, khiến một số khu vực khó tiếp cận.", "Trong 90 giây, phân tích lợi ích và đề xuất cách tăng khả năng tiếp cận.", "Viết một đoạn lập luận có phản biện và giải pháp cụ thể.", "The path could shorten journeys for people living nearby. However, its benefits may be unevenly distributed. Connecting it to residential districts through safe feeder routes would allow more workers to use it."],
+            ["Tổng hợp bằng chứng", "A university introduced recorded lectures. Attendance fell in large introductory classes but remained stable in small seminars. Interviews indicated that students valued live discussion yet preferred to replay complex explanations at their own pace.", "Which conclusion best reflects the evidence?", ["Recordings reduce all attendance.", "The effect may depend on class format.", "Students dislike live teaching."], 1, "Hai loại lớp có xu hướng khác nhau, nên không thể khái quát cho mọi lớp.", "Trình bày kết quả, giới hạn suy luận và một khuyến nghị trong hai phút.", "Viết đoạn 45–65 từ, đối chiếu hai nhóm và thận trọng về quan hệ nhân quả.", "Following the introduction of recordings, attendance declined in large lectures but remained stable in seminars. Students appeared to value opportunities for discussion while appreciating the chance to review difficult material independently. These findings suggest that teaching format may matter, although they do not establish causation."]
+        ]
+    };
+
     function addMiniLesson(hub, skill, audience) {
         const box = document.createElement('details');
         box.className = 'ldd-mini';
@@ -726,9 +765,21 @@
         AUDIENCES.forEach(a => select.add(new Option(a.label, a.id)));
         select.value = miniLessons[audience] ? audience : 'foundation';
         const body = document.createElement('div');
-        box.append(summary, select, body);
+        const unit = document.createElement('select');
+        unit.setAttribute('aria-label','Bài luyện nhanh');
+        const titles = { foundation:'Giới thiệu', thcs:'Đổi lịch', exam10:'Phương tiện',
+            thpt:'Đọc hiểu số liệu', work:'Lịch họp', ielts:'Giao thông' };
+        const resetUnits = () => {
+            unit.replaceChildren();
+            const labels=[titles[select.value], ...extraUnits[select.value].map(row=>row[0])];
+            labels.forEach((label,i)=>unit.add(new Option((i+1)+'. '+label,String(i))));
+            unit.value='0';
+        };
+        resetUnits();
+        box.append(summary, select, unit, body);
         const render = () => {
-            const [source, question, options, correct, why, speak, write, example] = miniLessons[select.value];
+            const [source, question, options, correct, why, speak, write, example] = unit.value === '0'
+                ? miniLessons[select.value] : extraUnits[select.value][Number(unit.value)-1].slice(1);
             body.replaceChildren();
             const add = (tag, value, parent = body) => {
                 const node = document.createElement(tag);
@@ -785,8 +836,19 @@
                 add('p',skill === 'writing' ? example : 'Bạn đã nói đủ từng ý trong đề, dùng câu trọn nghĩa và ngắt nghỉ rõ chưa? Hãy nói lại một lần mà không nhìn đoạn mẫu.',review);
             }
             add('small','LDD English tự biên soạn · Không tính điểm');
+            const strategy = add('details','');
+            add('summary','Cách luyện và tài liệu tham khảo',strategy);
+            add('p',skill==='listening' ? 'Nghe lần đầu để nắm ý chính. Lần hai chỉ ghi từ khóa, tên và số. So lại với lời đọc sau khi chọn đáp án.' :
+                skill==='reading' ? 'Khoanh từ khóa trong câu hỏi, tìm câu dẫn chứng và giải thích vì sao hai phương án còn lại sai.' :
+                skill==='speaking' ? 'Ghi ba từ khóa. Nói một lượt không nhìn bài rồi thử lại với một ví dụ của riêng bạn.' :
+                'Viết nháp trước khi mở bài mẫu. So lại yêu cầu, trật tự ý, thì của động từ và cách nối câu.',strategy);
+            const guide=add('a','OpenStax · College Success, 5.3 — Taking Notes',strategy);
+            guide.href='https://openstax.org/books/college-success/pages/5-3-taking-notes';
+            guide.target='_blank';
+            guide.rel='noopener noreferrer';
         };
-        select.onchange = render;
+        select.onchange = () => { resetUnits(); render(); };
+        unit.onchange = render;
         render();
         hub.querySelector('.ldd-listening-track-picker').after(box);
     }
