@@ -1,16 +1,119 @@
-.ldd-theme-custom-dialog{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:85dvh;overflow:auto;border:1px solid #777;border-radius:20px;padding:20px;background:#20212a;color:#fff;z-index:2147483647}
-.ldd-theme-custom-dialog::backdrop{background:#0009}
-.ldd-theme-custom-dialog h2{font-size:20px;margin:0 0 16px}
-.ldd-theme-custom-close{float:right;background:transparent;color:#fff;border:0;font-size:24px;cursor:pointer}
-.ldd-theme-custom-preview{background:var(--ldd-custom-page);padding:16px;border-radius:14px;color:#fff}
-.ldd-theme-custom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.ldd-theme-custom-grid>div{background:var(--ldd-custom-card);border:1px solid var(--ldd-custom-edge);padding:12px;border-radius:10px;overflow-wrap:anywhere}
-.ldd-theme-custom-grid small{display:block;margin-top:6px;color:#fff}
-.ldd-theme-custom-cta{background:var(--ldd-custom-accent);color:#171522;text-align:center;padding:10px;border-radius:8px;font-weight:700}
-.ldd-theme-custom-dialog label{display:block;margin:20px 0}
-.ldd-theme-custom-dialog label span{display:flex;justify-content:space-between;gap:8px}
-.ldd-theme-custom-dialog input[type=range]{width:100%;accent-color:var(--ldd-custom-accent);margin:12px 0 0}
-.ldd-theme-custom-dialog [data-reset]{width:100%;padding:12px;border:1px solid #777;border-radius:12px;background:transparent;color:#fff;cursor:pointer}
-#account-menu .account-menu-item[hidden]{display:none!important}
-body[data-ldd-custom-dark]{--bg:var(--ldd-custom-page)!important;--surface:var(--ldd-custom-card)!important;--surface-2:var(--ldd-custom-card)!important;--signature-hero:linear-gradient(135deg,var(--ldd-custom-card),var(--ldd-custom-page))!important;--signature-card:linear-gradient(145deg,var(--ldd-custom-card),var(--ldd-custom-page))!important;--signature-secondary:var(--signature-card)!important;--signature-line:var(--ldd-custom-edge)!important;--signature-accent:var(--ldd-custom-accent)!important;--discovery-a:var(--ldd-custom-card)!important;--discovery-b:var(--ldd-custom-card)!important;--discovery-c:var(--ldd-custom-card)!important;--discovery-base:var(--ldd-custom-page)!important;--study-paper:var(--ldd-custom-card)!important;--study-ink:#fff!important}
-body[data-ldd-custom-dark][data-ldd-web-skin] #inside :is(.ldd-home-dashboard,.ldd-home-action,.ldd-home-live-card,.ldd-study-week,.folder-card,.kid-topic-card,.thcs-unit-card,.news-card,.podcast-card,.ldd-stage-card,.ldd-reading-passage,.ldd-writing-brief,.ldd-writing-prompts,.ldd-shop-card,.ldd-ent-media-card){background-color:var(--ldd-custom-card)!important;border-color:var(--ldd-custom-edge)!important;color:#fff!important}
+/* Account appearance dialog. The preview uses the same semantic roles as the
+   real canvas, card, signature card and primary action, including at reset. */
+.ldd-theme-custom-dialog {
+  box-sizing:border-box;
+  width:min(460px,calc(100% - 24px));
+  max-height:min(88dvh,730px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:1px solid var(--border-strong,#b3bfd3);
+  border-radius:20px;
+  padding:clamp(16px,4vw,24px);
+  background:var(--ldd-color-surface-overlay,var(--surface,#fff));
+  color:var(--text,#23334b);
+  color-scheme:inherit;
+  box-shadow:0 18px 64px #0004;
+}
+.ldd-theme-custom-dialog::backdrop { background:#0009; }
+.ldd-theme-custom-header { display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px; }
+.ldd-theme-custom-header h2 { font-size:20px;line-height:1.3;margin:0; }
+.ldd-theme-custom-header p { color:var(--text-muted,#50617a);font-size:14px;margin:4px 0 0; }
+.ldd-theme-custom-dialog button { font:inherit;cursor:pointer; }
+.ldd-theme-custom-close {
+  flex:none;width:44px;height:44px;border:1px solid var(--border,#b3bfd3);
+  border-radius:12px;background:transparent;color:inherit;font-size:24px!important;
+}
+.ldd-theme-custom-preview {
+  background:var(--ldd-color-page,var(--bg,#f3f7fc));
+  color:var(--text,#23334b);
+  border:1px solid var(--border,#b3bfd3);padding:14px;border-radius:14px;
+}
+.ldd-theme-custom-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0; }
+.ldd-theme-custom-grid>div {
+  background:var(--ldd-color-surface,var(--surface,#fff));
+  border:1px solid var(--ldd-color-border,var(--border,#b3bfd3));
+  color:var(--text,#23334b);padding:12px;border-radius:10px;overflow-wrap:anywhere;
+}
+.ldd-theme-custom-dialog[data-dark-theme] .ldd-theme-custom-signature {
+  background:var(--signature-card,var(--surface));
+  border-color:var(--signature-line,var(--border));
+  color:#f4f6fb;
+}
+.ldd-theme-custom-grid small { display:block;margin-top:6px;color:var(--text-muted,#50617a); }
+.ldd-theme-custom-cta {
+  background:var(--ldd-color-accent-bg,var(--primary,#415ac8));
+  color:var(--ldd-color-on-accent,#fff);text-align:center;padding:10px;border-radius:10px;font-weight:700;
+}
+.ldd-theme-custom-sliders { display:grid;gap:12px;margin:18px 0; }
+.ldd-theme-custom-dialog label { display:block;min-width:0; }
+.ldd-theme-custom-dialog label span { display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600; }
+.ldd-theme-custom-dialog output { color:var(--text-muted,#50617a);font-size:13px;white-space:nowrap; }
+.ldd-theme-custom-dialog input[type=range] { width:100%;min-width:0;height:32px;accent-color:var(--primary,#415ac8);margin:0; }
+.ldd-theme-custom-dialog [hidden], #account-menu #ldd-appearance-open[hidden] { display:none!important; }
+.ldd-theme-custom-legacy {
+  background:var(--ldd-color-surface-subtle,var(--surface-2,#eef2f7));
+  border:1px solid var(--border,#b3bfd3);border-radius:12px;padding:12px;
+}
+.ldd-theme-custom-legacy p { margin:0 0 10px;font-size:14px;line-height:1.5; }
+.ldd-theme-custom-legacy>div { display:flex;flex-wrap:wrap;gap:8px; }
+.ldd-theme-custom-legacy button,.ldd-theme-custom-dialog [data-reset] {
+  padding:10px 12px;min-height:44px;border:1px solid var(--border-strong,#b3bfd3);
+  border-radius:10px;background:transparent;color:inherit;font-weight:600;
+}
+.ldd-theme-custom-legacy [data-adopt] { background:var(--ldd-color-accent-bg,var(--primary,#415ac8));color:var(--ldd-color-on-accent,#fff); }
+.ldd-theme-custom-dialog [data-reset] { width:100%; }
+.ldd-theme-custom-status { color:var(--text-muted,#50617a);font-size:13px;line-height:1.5;margin:12px 0; }
+.ldd-theme-custom-dialog :is(button,input):focus-visible { outline:2px solid var(--primary,#415ac8);outline-offset:3px; }
+
+/* Map only surface/edge roles. Do not recolor media, correct/incorrect
+   indicators, companion artwork or action foregrounds. Signature gradients
+   and distinct discovery tones are retained rather than painted over. */
+body[data-ldd-web-skin][data-ldd-custom-dark] {
+  --bg:var(--ldd-custom-page)!important;
+  --surface:var(--ldd-custom-card)!important;
+  --surface-2:var(--ldd-custom-raised)!important;
+  --border:var(--ldd-custom-edge)!important;
+  --border-strong:var(--ldd-custom-edge)!important;
+  --ldd-skin-surface-raised:var(--ldd-custom-raised)!important;
+  --ldd-skin-line:var(--ldd-custom-edge)!important;
+  --ldd-skin-line-strong:var(--ldd-custom-edge)!important;
+  --ldd-color-surface-raised:var(--ldd-custom-raised)!important;
+  --ldd-color-surface-overlay:var(--ldd-custom-raised)!important;
+  --ldd-ux-muted:var(--text-muted)!important;
+  --ldd-dk-muted:var(--text-muted)!important;
+  --game-muted:var(--text-muted)!important;
+  --race8-muted:var(--text-muted)!important;
+  --skin-panel:var(--ldd-custom-card)!important;
+  --skin-panel-soft:var(--ldd-custom-raised)!important;
+  --skin-line:var(--ldd-custom-edge)!important;
+  --ldd-dk-surface:var(--ldd-custom-card)!important;
+  --ldd-dk-raised:var(--ldd-custom-raised)!important;
+  --ldd-dk-line:var(--ldd-custom-edge)!important;
+  --game-panel:var(--ldd-custom-card)!important;
+  --game-panel-soft:var(--ldd-custom-raised)!important;
+  --game-line:var(--ldd-custom-edge)!important;
+  --race8-panel:var(--ldd-custom-card)!important;
+  --race8-panel-soft:var(--ldd-custom-raised)!important;
+  --race8-border:var(--ldd-custom-edge)!important;
+  --signature-hero:linear-gradient(135deg,var(--ldd-custom-raised),var(--ldd-custom-page))!important;
+  --signature-card:linear-gradient(145deg,var(--ldd-custom-raised),var(--ldd-custom-card))!important;
+  --signature-secondary:linear-gradient(145deg,var(--ldd-custom-secondary),var(--ldd-custom-card))!important;
+  --signature-line:var(--ldd-custom-edge)!important;
+  --signature-accent:var(--ldd-custom-accent)!important;
+  --discovery-a:var(--ldd-custom-raised)!important;
+  --discovery-b:var(--ldd-custom-discoveryB)!important;
+  --discovery-c:var(--ldd-custom-discoveryC)!important;
+  --discovery-base:var(--ldd-custom-card)!important;
+  --nav-chrome:linear-gradient(110deg,var(--ldd-custom-card),var(--ldd-custom-page))!important;
+  --nav-selected:var(--ldd-custom-raised)!important;
+  --teacher-workspace:var(--ldd-custom-page)!important;
+  --teacher-row:var(--ldd-custom-card)!important;
+  --teacher-hover:var(--ldd-custom-raised)!important;
+  --study-paper:var(--ldd-custom-card)!important;
+  --study-edge:var(--ldd-custom-edge)!important;
+}
+/* Explicit canvas mapping on the body prevents old decorative backgrounds
+   from masking the brightness control. No changes to equipped image layers. */
+body[data-ldd-web-skin][data-ldd-custom-dark] {
+  background-color:var(--ldd-custom-page)!important;
+}

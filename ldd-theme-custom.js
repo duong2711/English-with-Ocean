@@ -1,52 +1,392 @@
-(function(){
-'use strict';
-const defaults=[65,45,70], names=['Độ tương phản','Độ sáng nền','Độ rực màu'];
-const themes=['cyber-night','galaxy-explorer'];
-const clamp=n=>Math.max(0,Math.min(100,Math.round(n)));
-function palette(theme,values){
- const [c,b,s]=values.map(clamp), h=theme==='galaxy-explorer'?258:210;
- const color=(hue,sat,l)=>'hsl('+hue+' '+sat+'% '+l+'%)';
- const page=10+b*.18, card=page+3+c*.15, sat=12+s*.48;
- return {page:color(h,sat*.55,page),card:color(h,sat,card),edge:color(h,sat*.65,32+c*.23),accent:color(h+8,35+s*.5,76),ink:'#ffffff'};
-}
-if(typeof module==='object'&&module.exports){module.exports={palette,clamp};return;}
-const body=document.body, menu=document.getElementById('account-menu');
-if(!body||!menu)return;
-let key='', values=defaults.slice();
-function identity(){
- for(const store of [localStorage,sessionStorage])try{
- const p=JSON.parse(store.getItem('sb-ywqbaksmmtvwbojcgsdd-auth-token')||'null');
- const session=p&&(p.currentSession||p.session||(Array.isArray(p)?p[0]:p));
- if(session&&session.user&&session.user.id)return session.user.id;
- }catch(_){}
- return '';
-}
-const button=document.createElement('button');button.type='button';button.className='account-menu-item';button.textContent='🎨 Tùy chỉnh giao diện';button.hidden=true;menu.insertBefore(button,document.getElementById('logout-btn'));
-const dialog=document.createElement('dialog');dialog.className='ldd-theme-custom-dialog';
-dialog.innerHTML='<form method="dialog"><button class="ldd-theme-custom-close" aria-label="Đóng">×</button></form><h2>Tùy chỉnh giao diện</h2><div class="ldd-theme-custom-preview"><strong data-preview-title></strong><div class="ldd-theme-custom-grid">'+['Từ vựng','Ngữ pháp','Luyện kỹ năng','Giải trí'].map(x=>'<div><strong>'+x+'</strong><small>Tiếp tục học</small></div>').join('')+'</div><div class="ldd-theme-custom-cta">Bắt đầu luyện</div></div><div data-sliders></div><button type="button" data-reset>Khôi phục mặc định</button>';
-body.append(dialog);
-const sliders=names.map((name,i)=>{const label=document.createElement('label');label.innerHTML='<span>'+name+' <output></output></span><input type="range" min="0" max="100" step="1">';dialog.querySelector('[data-sliders]').append(label);const input=label.querySelector('input');input.addEventListener('input',()=>{if(!key)return;values[i]=clamp(Number(input.value));save();render();});return {input,output:label.querySelector('output')};});
-function save(){try{localStorage.setItem(key,JSON.stringify(values));}catch(_){}}
-function render(){
- const theme=body.dataset.lddWebSkin,p=palette(theme,values);
- for(const [k,v] of Object.entries(p))body.style.setProperty('--ldd-custom-'+k,v);
- body.toggleAttribute('data-ldd-custom-dark',!!key&&values.some((v,i)=>v!==defaults[i]));
- dialog.querySelector('[data-preview-title]').textContent=theme==='galaxy-explorer'?'Galaxy Explorer':'Cyber Night';
- sliders.forEach((s,i)=>{s.input.value=values[i];s.output.textContent=values[i]+'%';});
-}
-function sync(){
- const theme=body.dataset.lddWebSkin,uid=identity(),banner=document.getElementById('impersonation-banner');
- const next=uid&&themes.includes(theme)&&!(banner&&banner.getClientRects().length)?'ldd-theme-custom:'+uid+':'+theme:'';
- button.hidden=!next;
- if(next===key)return;
- key=next;values=defaults.slice();
- if(key)try{const a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a)&&a.length===3&&a.every(Number.isFinite))values=a.map(clamp);}catch(_){}
- if(!key&&dialog.open)dialog.close();
- render();
-}
-button.addEventListener('click',()=>{sync();if(key&&!dialog.open)dialog.showModal();});
-dialog.querySelector('[data-reset]').addEventListener('click',()=>{if(!key)return;values=defaults.slice();save();render();});
-new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-ldd-web-skin','class']});
-window.addEventListener('storage',sync);document.addEventListener('click',sync,true);
-sync();
+/* One local appearance preference per authenticated account and visible Web Skin.
+ * Legacy keys are read-only: an unowned browser-wide text level is never applied
+ * without the learner's explicit choice. No network or shop writes. */
+(function () {
+    'use strict';
+
+    const AUTH = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
+    const LEGACY_TEXT = 'ldd-theme-contrast-v1';
+    const IMPERSONATION = 'ldd_teacher_impersonation';
+    const PREFIX = 'ldd-appearance:v2:';
+    const themes = Object.freeze({
+        default: 'Mặc định', 'pink-dream': 'Pink Dream', 'cyber-night': 'Cyber Night',
+        'sky-paradise': 'Sky Paradise', 'nature-forest': 'Nature Forest', 'galaxy-explorer': 'Galaxy Explorer'
+    });
+    const darkThemes = ['cyber-night', 'galaxy-explorer'];
+    const defaults = Object.freeze({ text: 0, separation: 65, brightness: 45, saturation: 70, legacyText: 'pending' });
+    const fields = ['text', 'separation', 'brightness', 'saturation'];
+    const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
+    const isLevel = v => typeof v === 'number' && Number.isFinite(v);
+    const isDark = theme => darkThemes.includes(theme);
+    const themeKey = theme => Object.hasOwn(themes, theme) ? theme : 'default';
+    const keyFor = (uid, theme) => PREFIX + encodeURIComponent(uid) + ':' + themeKey(theme);
+    const oldKey = (uid, theme) => 'ldd-theme-custom:' + uid + ':' + theme;
+
+    function decode(raw) {
+        try {
+            const value = JSON.parse(raw);
+            if (!value || value.version !== 2 || !fields.every(field => isLevel(value[field]))) return null;
+            return { ...defaults, ...Object.fromEntries(fields.map(field => [field, clamp(value[field])])),
+                legacyText: value.legacyText === 'resolved' ? 'resolved' : 'pending' };
+        } catch (_) { return null; }
+    }
+
+    // Read only the matching account/theme's legacy triple. A v2 record (even a
+    // reset) takes precedence forever; do not delete/overwrite the old keys.
+    function fromLegacy(raw) {
+        try {
+            const a = JSON.parse(raw);
+            if (Array.isArray(a) && a.length === 3 && a.every(isLevel)) {
+                return { ...defaults, separation: clamp(a[0]), brightness: clamp(a[1]), saturation: clamp(a[2]) };
+            }
+        } catch (_) {}
+        return { ...defaults };
+    }
+
+    function legacyLevel(raw) {
+        if (typeof raw !== 'string' || !raw.trim()) return null;
+        const n = Number(raw);
+        return Number.isFinite(n) && n > 0 ? clamp(n) : null;
+    }
+
+    function createStore(getStorage) {
+        const temporary = new Map();
+        const lastRead = new Map();
+        function read(key) {
+            try { return { ok: true, raw: getStorage().getItem(key) }; }
+            catch (_) { return { ok: false, raw: null }; }
+        }
+        function load(uid, theme) {
+            const key = keyFor(uid, theme);
+            if (temporary.has(key)) return { values: temporary.get(key), temporary: true };
+            const stored = read(key);
+            if (!stored.ok) return { values: lastRead.get(key) || { ...defaults }, temporary: true };
+            const record = decode(stored.raw);
+            const legacy = !record && isDark(theme) ? read(oldKey(uid, theme)) : { ok: true, raw: null };
+            const values = record || fromLegacy(legacy.raw);
+            lastRead.set(key, values);
+            return { values, temporary: !legacy.ok };
+        }
+        function save(uid, theme, values) {
+            const key = keyFor(uid, theme);
+            const record = { ...values };
+            lastRead.set(key, record);
+            try {
+                getStorage().setItem(key, JSON.stringify({ version: 2, ...record }));
+                temporary.delete(key);
+                return false;
+            } catch (_) {
+                temporary.set(key, record);
+                return true;
+            }
+        }
+        return {
+            load, save, legacyLevel: () => legacyLevel(read(LEGACY_TEXT).raw),
+            invalidate(key) { temporary.delete(key); lastRead.delete(key); },
+            clearCache() { temporary.clear(); lastRead.clear(); }
+        };
+    }
+
+    const customDark = (theme, values) => isDark(theme) &&
+        fields.slice(1).some(field => values[field] !== defaults[field]);
+
+    // Keep the default palette untouched; customized dark surfaces stay dim
+    // even at the high end. Semantic feedback, media and filled-action ink
+    // retain the existing theme contract. Preserve distinguishable depth tiers.
+    function palette(theme, values) {
+        const galaxy = theme === 'galaxy-explorer';
+        const hue = galaxy ? 252 : 211;
+        const lightness = (galaxy ? 19 : 18) + (values.brightness - 45) * 0.055;
+        const separation = 2.5 + values.separation * 0.045;
+        const saturation = 10 + values.saturation * 0.30;
+        const hsl = (h, s, l) => 'hsl(' + h + ' ' + s.toFixed(2) + '% ' + l.toFixed(2) + '%)';
+        const page = hsl(hue, saturation * .7, lightness);
+        const card = hsl(hue, saturation, lightness + separation);
+        const raised = hsl(hue, saturation * .85, lightness + separation + 2.5);
+        const edge = hsl(hue, saturation * .85, Math.max(43, lightness + separation + 17));
+        const accent = hsl(galaxy ? 264 : 187, 30 + values.saturation * .45, 80);
+        return {
+            page, card, raised, edge, accent,
+            secondary: hsl(hue + (galaxy ? -20 : -12), saturation * .85, lightness + separation),
+            discoveryB: hsl(hue - 22, saturation, lightness + separation),
+            discoveryC: hsl(hue + 22, saturation, lightness + separation)
+        };
+    }
+
+    function sessionOwner(raw) {
+        try {
+            const p = JSON.parse(raw);
+            const session = p && (p.access_token ? p : p.currentSession?.access_token ? p.currentSession : p.session?.access_token ? p.session : Array.isArray(p) ? p[0] : null);
+            return session && session.access_token && typeof session.user?.id === 'string' ? session.user.id : '';
+        } catch (_) { return ''; }
+    }
+
+    if (typeof module === 'object' && module.exports) {
+        module.exports = { defaults, fields, themes, isDark, keyFor, oldKey, decode, fromLegacy,
+            legacyLevel, createStore, customDark, palette, clamp, sessionOwner };
+        return;
+    }
+
+    function init() {
+        const body = document.body;
+        const root = document.documentElement;
+        const menu = document.getElementById('account-menu');
+        const account = document.getElementById('account-area');
+        const banner = document.getElementById('impersonation-banner');
+        const logout = document.getElementById('logout-btn');
+        if (!body || !menu || !account || !logout || document.getElementById('ldd-appearance-open')) return;
+
+        const store = createStore(() => window.localStorage);
+        let context = null, state = { values: { ...defaults }, temporary: false };
+        let bootOwner = '', loggingOut = false, lastOwner = '';
+        const darkSheet = document.createElement('style');
+        const textSheet = document.createElement('style');
+        darkSheet.id = 'ldd-appearance-dark-tokens';
+        textSheet.id = 'ldd-appearance-text-tokens';
+        document.head.append(darkSheet, textSheet);
+
+        function visible(node) {
+            return !!node && !node.hidden && node.getClientRects().length > 0 &&
+                getComputedStyle(node).visibility !== 'hidden';
+        }
+        function identity() {
+            let unavailable = false;
+            for (const name of ['localStorage', 'sessionStorage']) {
+                try {
+                    const uid = sessionOwner(window[name].getItem(AUTH));
+                    if (uid) return uid;
+                } catch (_) { unavailable = true; }
+            }
+            // Use only an authenticated boot event if access to auth storage is
+            // blocked; never infer identity from display names or student IDs.
+            return unavailable ? bootOwner : '';
+        }
+        function isImpersonating() {
+            if (body.classList.contains('has-impersonation-banner') || visible(banner)) return true;
+            // Existing session marker also covers the period before the banner
+            // is restored after a reload. Never read or expose its contents.
+            try { return window.sessionStorage.getItem(IMPERSONATION) !== null; }
+            catch (_) { return false; }
+        }
+        function currentContext() {
+            if (loggingOut || !visible(account) || body.classList.contains('ldd-auth-logged-out') ||
+                isImpersonating() || root.classList.contains('ldd-account-switching')) return null;
+            const uid = identity();
+            if (!uid) return null;
+            const theme = themeKey(body.dataset.lddWebSkin);
+            return { uid, theme, key: keyFor(uid, theme) };
+        }
+
+        const button = document.createElement('button');
+        button.id = 'ldd-appearance-open';
+        button.type = 'button';
+        button.className = 'account-menu-item';
+        button.textContent = 'Tùy chỉnh giao diện';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-controls', 'ldd-appearance-dialog');
+        button.hidden = true;
+        menu.insertBefore(button, logout);
+
+        const dialog = document.createElement('dialog');
+        dialog.id = 'ldd-appearance-dialog';
+        dialog.className = 'ldd-theme-custom-dialog';
+        dialog.setAttribute('aria-labelledby', 'ldd-appearance-title');
+        dialog.innerHTML = `
+            <header class="ldd-theme-custom-header">
+                <div><h2 id="ldd-appearance-title">Tùy chỉnh giao diện</h2><p data-theme-name></p></div>
+                <button type="button" class="ldd-theme-custom-close" aria-label="Đóng">×</button>
+            </header>
+            <div class="ldd-theme-custom-preview" aria-label="Mẫu giao diện">
+                <strong>Mẫu giao diện</strong>
+                <div class="ldd-theme-custom-grid">
+                    <div class="ldd-theme-custom-card" data-ldd-surface="card"><strong>Từ vựng</strong><small>Tiếp tục học</small></div>
+                    <div class="ldd-theme-custom-signature"><strong>Ngữ pháp</strong><small>Bài học hôm nay</small></div>
+                </div>
+                <div class="ldd-theme-custom-cta" data-ldd-control="primary">Bắt đầu luyện</div>
+            </div>
+            <div data-sliders class="ldd-theme-custom-sliders"></div>
+            <div data-legacy class="ldd-theme-custom-legacy" hidden>
+                <p data-legacy-message></p>
+                <div><button type="button" data-adopt>Áp dụng một lần</button><button type="button" data-dismiss>Không áp dụng</button></div>
+            </div>
+            <p data-storage-status class="ldd-theme-custom-status" role="status"></p>
+            <button type="button" data-reset>Đặt lại giao diện này</button>`;
+        body.append(dialog);
+        const names = ['Độ rõ của chữ', 'Độ tách biệt giữa thẻ và nền', 'Độ sáng nền', 'Độ rực màu'];
+        const sliders = fields.map((field, i) => {
+            const label = document.createElement('label');
+            const id = 'ldd-appearance-' + field;
+            label.htmlFor = id;
+            label.innerHTML = '<span>' + names[i] + ' <output for="' + id + '"></output></span>' +
+                '<input type="range" id="' + id + '" min="0" max="100" step="1">';
+            dialog.querySelector('[data-sliders]').append(label);
+            const input = label.querySelector('input');
+            input.addEventListener('input', () => update(previous => ({
+                ...previous, [field]: clamp(Number(input.value)),
+                legacyText: field === 'text' ? 'resolved' : previous.legacyText
+            })));
+            return { label, input, output: label.querySelector('output'), field };
+        });
+
+        function render() {
+            const values = state.values;
+            const theme = context ? context.theme : 'default';
+            const dark = !!context && customDark(theme, values);
+            body.toggleAttribute('data-ldd-custom-dark', dark);
+            darkSheet.textContent = dark
+                ? 'html body[data-ldd-custom-dark][data-ldd-web-skin]{' +
+                    Object.entries(palette(theme, values)).map(([key, value]) => '--ldd-custom-' + key + ':' + value + ';').join('') + '}'
+                : '';
+
+            // Re-read the native palette without our previous text overrides, so
+            // repeated input, theme changes and late styles never compound colors.
+            textSheet.textContent = '';
+            if (context && values.text > 0 && window.CSS && CSS.supports('color', 'color-mix(in srgb, black, white)')) {
+                const computed = getComputedStyle(body);
+                const ink = computed.getPropertyValue('--text').trim();
+                if (ink && CSS.supports('color', ink)) {
+                    const tokens = ['--text-muted', '--text-light', '--ldd-ux-muted'];
+                    const declarations = tokens.map(token => {
+                        const base = computed.getPropertyValue(token).trim();
+                        return base && CSS.supports('color', base)
+                            ? token + ':color-mix(in srgb,' + base + ',' + ink + ' ' + values.text + '%)!important;'
+                            : '';
+                    }).join('');
+                    textSheet.textContent = 'html body,html body[data-ldd-web-skin]{' + declarations +
+                        '--ldd-skin-muted:var(--text-muted)!important;--ldd-skin-subtle:var(--text-light)!important;' +
+                        '--ldd-color-text-secondary:var(--text-muted)!important;--ldd-color-text-tertiary:var(--text-light)!important;' +
+                        '--ldd-dk-muted:var(--text-muted)!important;--game-muted:var(--text-muted)!important;--race8-muted:var(--text-muted)!important;}';
+                }
+            }
+            dialog.toggleAttribute('data-dark-theme', isDark(theme));
+            dialog.querySelector('[data-theme-name]').textContent = themes[theme];
+            sliders.forEach(({ label, input, output, field }) => {
+                label.hidden = field !== 'text' && !isDark(theme);
+                input.value = String(values[field]);
+                output.textContent = field === 'text' && values.text === 0 ? 'Mặc định' : values[field] + '%';
+            });
+            const level = dialog.open && context && values.legacyText === 'pending' ? store.legacyLevel() : null;
+            dialog.querySelector('[data-legacy]').hidden = !level;
+            if (level) dialog.querySelector('[data-legacy-message]').textContent =
+                'Thiết bị có mức độ rõ chữ cũ (' + level + '%), không rõ tài khoản đã chọn. Chỉ áp dụng nếu đó là tùy chọn của bạn.';
+            dialog.querySelector('[data-storage-status]').textContent = state.temporary
+                ? 'Không thể lưu trên thiết bị. Thay đổi chỉ có hiệu lực tạm thời trong phiên này.'
+                : 'Chỉ lưu trên thiết bị này, cho tài khoản và giao diện hiện tại.';
+        }
+
+        function sync(force = false) {
+            const next = currentContext();
+            if ((next?.key || '') !== (context?.key || '')) {
+                if (dialog.open) dialog.close();
+                if (next && lastOwner && next.uid !== lastOwner) store.clearCache();
+                if (next) lastOwner = next.uid;
+                context = next;
+                state = next ? store.load(next.uid, next.theme) : { values: { ...defaults }, temporary: false };
+            } else if (force && next) {
+                state = store.load(next.uid, next.theme);
+            }
+            button.hidden = !context;
+            render();
+        }
+
+        function update(change) {
+            const next = currentContext();
+            // Recheck at the point of mutation, not only when the dialog opens.
+            // A stale handler after an account/theme/impersonation change may
+            // neither write the previous account nor initialize the next one.
+            if (!dialog.open || !next || next.key !== context?.key) {
+                sync();
+                return;
+            }
+            // Read latest persisted values so editing one slider in another tab
+            // doesn't blindly overwrite the other fields from a stale snapshot.
+            const latest = store.load(next.uid, next.theme).values;
+            const values = change(latest);
+            state = { values, temporary: store.save(next.uid, next.theme, values) };
+            render();
+        }
+        button.addEventListener('click', () => {
+            sync(true);
+            if (!context || dialog.open) return;
+            dialog.showModal();
+            menu.classList.remove('open', 'active');
+            menu.setAttribute('aria-hidden', 'true');
+            ['account-trigger', 'account-burger'].forEach(id =>
+                document.getElementById(id)?.setAttribute('aria-expanded', 'false'));
+            render();
+        });
+        dialog.querySelector('.ldd-theme-custom-close').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => {
+            if (currentContext()) {
+                const trigger = ['account-trigger', 'account-burger'].map(id => document.getElementById(id)).find(visible);
+                trigger?.focus();
+            }
+        });
+        dialog.querySelector('[data-reset]').addEventListener('click', () =>
+            update(() => ({ ...defaults, legacyText: 'resolved' })));
+        dialog.querySelector('[data-adopt]').addEventListener('click', () => update(previous => {
+            const level = store.legacyLevel();
+            return previous.legacyText === 'pending' && level !== null
+                ? { ...previous, text: level, legacyText: 'resolved' } : previous;
+        }));
+        dialog.querySelector('[data-dismiss]').addEventListener('click', () =>
+            update(previous => ({ ...previous, legacyText: 'resolved' })));
+
+        function logoutStart() {
+            loggingOut = true;
+            bootOwner = '';
+            store.clearCache();
+            sync();
+        }
+        document.addEventListener('click', event => {
+            if (event.target.closest?.('#logout-btn,#device-gate-logout-btn,[data-action="logout"]')) logoutStart();
+        }, true);
+        window.addEventListener('ldd:account-logout-reset', logoutStart);
+        document.addEventListener('ldd:auth-boot-complete', event => {
+            bootOwner = typeof event.detail?.userId === 'string' ? event.detail.userId : '';
+            loggingOut = false;
+            sync(true);
+        });
+
+        // Account visibility and the impersonation banner are independent of
+        // the active skin; watch both even when theme attributes don't change.
+        const observer = new MutationObserver(() => {
+            if (!visible(account)) {
+                bootOwner = '';
+                store.clearCache();
+            }
+            if (loggingOut && !identity()) loggingOut = false;
+            sync();
+        });
+        observer.observe(body, { attributes: true, attributeFilter: ['class', 'data-ldd-web-skin'] });
+        observer.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+        observer.observe(account, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+        if (banner) observer.observe(banner, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+
+        window.addEventListener('storage', event => {
+            if (event.key === AUTH || event.key === null) {
+                if (event.key === null) store.clearCache();
+                if (loggingOut && !identity()) loggingOut = false;
+                sync(true);
+            } else if (context && (event.key === context.key ||
+                event.key === oldKey(context.uid, context.theme) || event.key === LEGACY_TEXT)) {
+                if (event.key !== LEGACY_TEXT) store.invalidate(context.key);
+                sync(true);
+            }
+        });
+        for (const name of ['ldd:theme-ready', 'ldd:shop-cosmetics-changed', 'ldd:effects-preference-changed']) {
+            document.addEventListener(name, () => sync());
+        }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(true); });
+        window.addEventListener('pageshow', () => sync(true));
+        // Lazy styles may arrive after this module. Recompute only for stylesheets,
+        // not network/media loads, and never poll or trigger extra requests.
+        document.addEventListener('load', event => {
+            if (event.target.tagName === 'LINK' && event.target.rel === 'stylesheet') sync();
+        }, true);
+        sync();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+    else init();
 })();
