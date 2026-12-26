@@ -65,11 +65,21 @@
 .ldd-theme-custom-status { color:var(--text-muted,#50617a);font-size:13px;line-height:1.5;margin:12px 0; }
 .ldd-theme-custom-dialog :is(button,input):focus-visible { outline:2px solid var(--primary,#415ac8);outline-offset:3px; }
 
-/* Map only surface/edge roles. Do not recolor media, correct/incorrect
+/* Map paired surface/text/edge roles. Do not recolor media, correct/incorrect
    indicators, companion artwork or action foregrounds. Signature gradients
    and distinct discovery tones are retained rather than painted over. */
 body[data-ldd-web-skin][data-ldd-custom-dark] {
   --bg:var(--ldd-custom-page)!important;
+  --text:var(--ldd-custom-ink)!important;
+  --text-muted:var(--ldd-custom-muted)!important;
+  --text-light:var(--ldd-custom-subtle)!important;
+  --ldd-skin-ink:var(--text)!important;
+  --ldd-skin-muted:var(--text-muted)!important;
+  --ldd-skin-subtle:var(--text-light)!important;
+  --ldd-dk-ink:var(--text)!important;
+  --game-ink:var(--text)!important;
+  --ldd-color-control-border:var(--ldd-custom-control-edge)!important;
+  --ldd-color-control-placeholder:var(--ldd-custom-subtle)!important;
   --surface:var(--ldd-custom-card)!important;
   --surface-2:var(--ldd-custom-raised)!important;
   --border:var(--ldd-custom-edge)!important;
@@ -116,4 +126,54 @@ body[data-ldd-web-skin][data-ldd-custom-dark] {
    from masking the brightness control. No changes to equipped image layers. */
 body[data-ldd-web-skin][data-ldd-custom-dark] {
   background-color:var(--ldd-custom-page)!important;
+}
+
+/* Pair the existing home/roadmap copy with the custom surface; old fixed
+   foreground rules were more specific than the semantic aliases. */
+html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside #tab-trang-chu .ldd-home-action :is(.ldd-home-action-sub,p) {
+  color:var(--text-muted)!important;
+}
+html body[data-ldd-custom-dark][data-ldd-web-skin] #inside :is(.ldd-stage-copy p, .folder-card-subtitle) {
+  color:var(--text-muted)!important;
+}
+html body[data-ldd-custom-dark][data-ldd-web-skin] #inside :is(.ldd-home-action-title, .ldd-stage-copy h3),
+html body[data-ldd-custom-dark][data-ldd-web-skin] .ldd-theme-custom-signature {
+  color:var(--text)!important;
+}
+
+/* The fixed dark input/menu rules in universal CSS otherwise ignore the
+   slider palette. Use an independently contrast-checked control edge, not
+   the softer decorative card border. Keep native select/placeholder ink. */
+body[data-ldd-web-skin="cyber-night"] { --ldd-readable-control-edge:#889db5; }
+body[data-ldd-web-skin="galaxy-explorer"] { --ldd-readable-control-edge:#9895b3; }
+body[data-ldd-custom-dark][data-ldd-web-skin] { --ldd-readable-control-edge:var(--ldd-custom-control-edge); }
+html body[data-ldd-custom-dark][data-ldd-web-skin] #inside :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=color]),textarea,select,[contenteditable="true"]) {
+  background:var(--ldd-color-control-bg)!important;
+  color:var(--ldd-color-control-text)!important;
+}
+html body[data-ldd-custom-dark][data-ldd-web-skin] :is(#site-header .header-tab-dropdown-menu,#account-menu,#word-lookup-popup,.ldd-text-action-menu) {
+  background:var(--ldd-color-surface-overlay)!important;
+  color:var(--text)!important;
+}
+html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]):not([type=color]),textarea,select,[contenteditable="true"],[data-ldd-control="quiet"],.ldd-stage-open):not(:disabled):not(:focus-visible) {
+  border-color:var(--ldd-readable-control-edge)!important;
+}
+html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #inside :is(input,textarea,select,[contenteditable="true"]):focus-visible {
+  outline:2px solid var(--signature-accent)!important;
+  outline-offset:2px!important;
+}
+
+/* The equipped image or live sky can be arbitrarily bright. Protect only
+   the text area with an opaque-enough scrim, not the image/video itself.
+   White over #081221 at 86% opacity meets 4.5:1 even over solid white. */
+html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]):is(.ldd-background-skin-host,[data-ldd-preserved-background-skin]) #tab-trang-chu .ldd-study-next .ldd-study-next-copy,
+html body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #tab-trang-chu .ldd-study-next.ldd-live-sky-active .ldd-study-next-copy {
+  background:rgba(8,18,33,.86)!important;
+  color:#fff!important;
+  border-radius:12px;
+  padding:12px;
+}
+
+html body[data-ldd-custom-dark][data-ldd-web-skin] #account-menu .account-menu-item:not(.account-menu-item-danger):not(.account-menu-item-teacher) {
+  color:var(--text)!important;
 }

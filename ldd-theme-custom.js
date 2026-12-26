@@ -90,16 +90,62 @@
     const customDark = (theme, values) => isDark(theme) &&
         fields.slice(1).some(field => values[field] !== defaults[field]);
 
-    // Keep the default palette untouched; customized dark surfaces stay dim
-    // even at the high end. Semantic feedback, media and filled-action ink
-    // retain the existing theme contract. Preserve distinguishable depth tiers.
+    // WCAG relative luminance, using rounded sRGB channels as rendered by
+    // the browser. A small margin avoids failing at a rounded threshold.
+    const luminance = rgb => rgb.reduce((sum, channel, i) => {
+        const c = channel / 255;
+        return sum + [0.2126, 0.7152, 0.0722][i] * (c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+    }, 0);
+    const contrast = (a, b) => {
+        const x = luminance(a), y = luminance(b);
+        return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+    };
+    const hexRgb = hex => hex.match(/.{2}/g).map(c => parseInt(c, 16));
+    const rgbHex = rgb => '#' + rgb.map(c => c.toString(16).padStart(2, '0')).join('');
+    const mix = (a, b, amount) => a.map((c, i) => Math.round(c + (b[i] - c) * amount));
+    function hslRgb(h, s, l) {
+        h = (h % 360 + 360) % 360; s /= 100; l /= 100;
+        const a = s * Math.min(l, 1 - l);
+        return [0, 8, 4].map(n => {
+            const k = (n + h / 30) % 12;
+            return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+        });
+    }
+    function readableInk(base, backgrounds, minimum) {
+        for (let i = 0; i <= 100; i++) {
+            const candidate = mix(base, [255, 255, 255], i / 100);
+            if (backgrounds.every(bg => contrast(candidate, bg) >= minimum)) return candidate;
+        }
+        return [255, 255, 255];
+    }
+
+    // Pair custom dark surfaces with safe foregrounds rather than letting
+    // the text slider override contrast independently. Filled actions and
+    // feedback retain their own existing pairs; never filter artwork.
     function palette(theme, values) {
         const galaxy = theme === 'galaxy-explorer';
         const hue = galaxy ? 252 : 211;
-        const lightness = (galaxy ? 19 : 18) + (values.brightness - 45) * 0.055;
+        let lightness = (galaxy ? 19 : 18) + (values.brightness - 45) * 0.055;
         const separation = 2.5 + values.separation * 0.045;
         const saturation = 10 + values.saturation * 0.30;
         const hsl = (h, s, l) => 'hsl(' + h + ' ' + s.toFixed(2) + '% ' + l.toFixed(2) + '%)';
+        const surfaces = () => [
+            hslRgb(hue, saturation * .7, lightness),
+            hslRgb(hue, saturation, lightness + separation),
+            hslRgb(hue, saturation * .85, lightness + separation + 2.5),
+            hslRgb(hue + (galaxy ? -20 : -12), saturation * .85, lightness + separation),
+            hslRgb(hue - 22, saturation, lightness + separation),
+            hslRgb(hue + 22, saturation, lightness + separation)
+        ];
+        // Future changes to the slider range must not allow a surface on
+        // which even white cannot meet the normal-text minimum.
+        while (surfaces().some(bg => contrast([255,255,255], bg) < 4.65) && lightness > 0) lightness -= .5;
+        const backgrounds = surfaces();
+        const ink = readableInk(hexRgb(galaxy ? 'f0f1f6' : 'edf3f7'), backgrounds, 4.65);
+        const muted = readableInk(mix(hexRgb(galaxy ? 'd1cde0' : 'c6d2df'), ink, values.text / 100), backgrounds, 4.65);
+        const subtle = readableInk(mix(hexRgb(galaxy ? 'c2c3d6' : 'bdcad8'), ink, values.text / 100), backgrounds, 4.65);
+        const controlEdge = readableInk(hslRgb(hue, saturation * .85, 48),
+            [...backgrounds, hexRgb(galaxy ? '45405d' : '354e5d')], 3.15);
         const page = hsl(hue, saturation * .7, lightness);
         const card = hsl(hue, saturation, lightness + separation);
         const raised = hsl(hue, saturation * .85, lightness + separation + 2.5);
@@ -107,6 +153,8 @@
         const accent = hsl(galaxy ? 264 : 187, 30 + values.saturation * .45, 80);
         return {
             page, card, raised, edge, accent,
+            ink: rgbHex(ink), muted: rgbHex(muted), subtle: rgbHex(subtle),
+            'control-edge': rgbHex(controlEdge),
             secondary: hsl(hue + (galaxy ? -20 : -12), saturation * .85, lightness + separation),
             discoveryB: hsl(hue - 22, saturation, lightness + separation),
             discoveryC: hsl(hue + 22, saturation, lightness + separation)
@@ -123,7 +171,7 @@
 
     if (typeof module === 'object' && module.exports) {
         module.exports = { defaults, fields, themes, isDark, keyFor, oldKey, decode, fromLegacy,
-            legacyLevel, createStore, customDark, palette, clamp, sessionOwner };
+            legacyLevel, createStore, customDark, palette, clamp, sessionOwner, contrast, hslRgb };
         return;
     }
 
@@ -241,7 +289,7 @@
             // Re-read the native palette without our previous text overrides, so
             // repeated input, theme changes and late styles never compound colors.
             textSheet.textContent = '';
-            if (context && values.text > 0 && window.CSS && CSS.supports('color', 'color-mix(in srgb, black, white)')) {
+            if (context && !dark && values.text > 0 && window.CSS && CSS.supports('color', 'color-mix(in srgb, black, white)')) {
                 const computed = getComputedStyle(body);
                 const ink = computed.getPropertyValue('--text').trim();
                 if (ink && CSS.supports('color', ink)) {

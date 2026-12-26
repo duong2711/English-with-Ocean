@@ -23,6 +23,9 @@ on:
       - "giai-tri/**"
       - "scripts/public-intro-pages.json"
       - "scripts/generate-seo-pages.cjs"
+      - "ldd-theme-custom.js"
+      - "tests/theme-appearance*.cjs"
+      - "tests/theme-contrast-browser.cjs"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
       - "tests/sitemap-seo.test.cjs"
@@ -56,6 +59,9 @@ on:
       - "giai-tri/**"
       - "scripts/public-intro-pages.json"
       - "scripts/generate-seo-pages.cjs"
+      - "ldd-theme-custom.js"
+      - "tests/theme-appearance*.cjs"
+      - "tests/theme-contrast-browser.cjs"
       - "tests/web-skin-contract.test.cjs"
       - "tests/site-accessibility-seo.test.cjs"
       - "tests/sitemap-seo.test.cjs"
@@ -93,3 +99,13 @@ jobs:
         run: node scripts/generate-seo-pages.cjs --check
       - name: Verify Grade 7 exam structure
         run: node --test tests/grade7-book-tests.test.cjs
+      - name: Verify appearance palette and per-account settings
+        run: node --test tests/theme-appearance.test.cjs
+      - name: Install offline browser-test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Verify real CSS cascade and contrast without network access
+        run: |
+          node tests/theme-appearance-browser.cjs
+          node tests/theme-contrast-browser.cjs
