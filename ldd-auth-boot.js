@@ -429,6 +429,13 @@
         const currentRun = id == null ? runId : id;
         if (!isCurrent(currentRun)) return;
 
+        // Only bypass preparation when all four groups and this user's theme
+        // are confirmed ready, and no intro has started for this run.
+        if (introStartedRun !== currentRun && resourcesAlreadyReady(user)) {
+            dispatchReady(user);
+            return;
+        }
+
         const preparation = (async function () {
             setStatus('Đang nạp giao diện và khung các mục học tập...');
 
