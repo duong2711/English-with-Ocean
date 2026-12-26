@@ -220,3 +220,9 @@ body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"])
     scrollbar-width:thin; scrollbar-color:var(--exam-line) transparent;
 }
 body:is([data-ldd-web-skin="galaxy-explorer"],[data-ldd-web-skin="cyber-night"]) #site-header #header-tabs-nav .header-tab-btn.active { box-shadow:none !important; }
+
+/* Teacher shortcuts must not cover the paper or answer sheet during an exam.
+   The existing exam lifecycle removes ldd-exam-active when leaving the exam. */
+body.ldd-exam-active :is(#create-student-account-btn, #bandwidth-manager-btn, .ldd-whisper-admin-launch) {
+    display: none !important;
+}
