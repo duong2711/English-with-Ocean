@@ -198,10 +198,11 @@
 
     function act(owl, forced) {
         var v = voice(owl);
-        var names = GENERIC.concat(v.extra || []);
+        var isOci=owl.classList.contains('ldd-oci-study-rig');
+        var names = isOci ? ['nod','tilt','hop','bow','heart','peek','stretch','giggle'] : GENERIC.concat(v.extra || []);
         var name = forced || names[Math.floor(Math.random() * names.length)];
-        if(owl.classList.contains('ldd-oci-study-rig')) owl.dispatchEvent(new CustomEvent('ldd:oci-react',{detail:{action:name}}));
-        else ACTIONS[name](owl);
+        if(isOci) owl.dispatchEvent(new CustomEvent('ldd:oci-react',{detail:{action:name}}));
+        else if(ACTIONS[name]) ACTIONS[name](owl);
         return name;
     }
 
@@ -238,7 +239,8 @@
                 asleep = true;
                 owl.classList.add('is-asleep');
             } else {
-                act(owl);
+                // Chibi idle actions must not interrupt a learner-initiated reaction.
+                if(!owl.classList.contains('ldd-oci-study-rig')||owl.dataset.state==='idle') act(owl);
                 if (Math.random() < .6) say(owl, pick(mood(owl)));
             }
         }
@@ -254,7 +256,8 @@
         owl.classList.remove('is-asleep');
         if (!visible(owl)) return;
         wideEyes(owl, 2600);
-        ACTIONS.hop(owl);
+        if(owl.classList.contains('ldd-oci-study-rig')) act(owl,'wake');
+        else ACTIONS.hop(owl);
         say(owl, voice(owl).wake);
     }
 
@@ -292,7 +295,7 @@
         if(!ociLoader)ociLoader=new Promise(resolve=>{
             if(window.LDDOciV5){resolve(window.LDDOciV5);return;}
             if(window.LDDEnsureOciV5){window.LDDEnsureOciV5().then(resolve);return;}
-            const script=document.createElement('script');script.src='assets/oci-v5/runtime.js?v=20261227-oci-direct2';
+            const script=document.createElement('script');script.src='assets/oci-v5/runtime.js?v=20261227-oci-actions3';
             script.onload=()=>resolve(window.LDDOciV5);script.onerror=()=>resolve(null);document.head.appendChild(script);
         });
         ociLoader.then(api=>{if(api&&owl.isConnected&&!owl.dataset.ociMount&&companionKey(owl)==='owl')api.mountStudy(owl.closest('.ldd-study-companion'),owl);});
@@ -306,6 +309,8 @@
         owl.setAttribute('tabindex', '0');
         var meta = window.LDDCompanions && window.LDDCompanions.META && window.LDDCompanions.META[companionKey(owl)];
         owl.setAttribute('aria-label', 'Chơi với ' + (owl.classList.contains('ldd-oci-study-rig')?'bạn Oci':meta ? meta.label : 'bạn Cú'));
+        // The chibi rig owns its zone-aware tap and keyboard handling.
+        if(owl.classList.contains('ldd-oci-study-rig')) return;
         owl.addEventListener('click', function () { poke(owl); });
         owl.addEventListener('pointerenter', function (event) {
             if (event.pointerType === 'mouse' && !owl.classList.contains('ldd-oci-study-rig')) { wideEyes(owl, 1800); ACTIONS.wiggle(owl); }
@@ -329,7 +334,8 @@
                 if (!homeTabActive() || !visible(now)) { greeted = false; return; }
                 enhance(now);
                 wideEyes(now, 2600);
-                ACTIONS.wave(now);
+                if(now.classList.contains('ldd-oci-study-rig')) act(now,'hello');
+                else ACTIONS.wave(now);
                 var hour = new Date().getHours();
                 say(now, hour < 11 ? 'Chào buổi sáng em!' : hour < 18 ? voice(now).hello :
                     hour < 22 ? 'Chào buổi tối em!' : 'Khuya rồi, học nhẹ thôi nhé!');

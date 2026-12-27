@@ -643,7 +643,7 @@
         if (!window.__LDDOciRigPromise) {
             window.__LDDOciRigPromise = new Promise(resolve => {
                 const script = document.createElement('script');
-                script.src = 'assets/oci-v5/runtime.js?v=20261227-oci-direct2';
+                script.src = 'assets/oci-v5/runtime.js?v=20261227-oci-actions3';
                 script.onload = () => resolve(window.LDDOciV5 || null);
                 script.onerror = () => { window.__LDDOciRigPromise = null; resolve(null); };
                 document.head.appendChild(script);
