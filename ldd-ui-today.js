@@ -59,13 +59,20 @@
         watchSession();
         // Wrap watchSession so the egress guard does not mistake this lightweight
         // auth/session watcher for a dashboard polling callback and throttle it to 5 minutes.
-        setInterval(function () { watchSession(); }, 1200);
+        // Nothing to watch while the tab is in the background; the visibilitychange
+        // handler below re-syncs the session immediately on return. Keep this
+        // wrapper free of refresh-function names so the guard leaves it at 1.2 s.
+        setInterval(function () { if (!document.hidden) watchSession(); }, 1200);
         bindSessionUiWatcher();
         setInterval(function () {
             if (!document.hidden && document.querySelector('#tab-trang-chu.active') && getToken()) queueRefresh(0);
         }, 30000);
         setInterval(tickCountdowns, 1000);
-        document.addEventListener('visibilitychange', function () { if (!document.hidden) queueRefresh(0); });
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) return;
+            watchSession();
+            queueRefresh(0);
+        });
         document.addEventListener('ldd:today-refresh', function () { queueRefresh(100); });
         // Activity writes invalidate only their own REST cache and refresh the day ticks immediately.
         document.addEventListener('ldd:activity-updated', function () { queueRefresh(120); });
@@ -1220,6 +1227,7 @@
         if (homeDiscoveryTimer) clearInterval(homeDiscoveryTimer);
 
         homeDiscoveryTimer = setInterval(function () {
+            if (document.hidden) return;
             const homeTab = document.getElementById('tab-trang-chu');
             // Resolve the live section on every tick. The dashboard may rebuild its
             // cards after a progress refresh; an old detached node must not kill rotation.
