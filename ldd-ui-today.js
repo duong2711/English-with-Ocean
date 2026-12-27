@@ -643,7 +643,7 @@
         if (!window.__LDDOciRigPromise) {
             window.__LDDOciRigPromise = new Promise(resolve => {
                 const script = document.createElement('script');
-                script.src = 'assets/oci-v5/runtime.js?v=20261227-oci-actions3';
+                script.src = 'assets/oci-v5/runtime.js?v=20261227-oci-mood4';
                 script.onload = () => resolve(window.LDDOciV5 || null);
                 script.onerror = () => { window.__LDDOciRigPromise = null; resolve(null); };
                 document.head.appendChild(script);
@@ -672,6 +672,7 @@
     }
 
     let lastCompanionMilestone = '';
+    let lastOciProgress = null;
     function buildStudyMascot(progress) {
         const total = progress.total, done = Math.min(progress.done, total);
         const percent = total ? Math.max(0, Math.min(100, Math.floor(done * 100 / total))) : 0;
@@ -680,6 +681,15 @@
         const node = document.createElement('div');
         node.className = 'ldd-study-companion';
         node.dataset.milestone = String(level);
+        node.dataset.progressDone = String(done);
+        node.dataset.progressTotal = String(total);
+        node.dataset.progressReliable = progress.reliable ? '1' : '0';
+        const ociDayKey = userId() + ':' + todayIso();
+        if (progress.reliable && total > 0) {
+            const ratio = Math.max(0, Math.min(1, done / total));
+            if (lastOciProgress && lastOciProgress.key === ociDayKey && ratio > lastOciProgress.ratio) node.dataset.ociImproved = '1';
+            lastOciProgress = {key: ociDayKey, ratio};
+        }
         // Eyes open from 20% at zero progress to 100% at full daily progress.
         const eyeProgress = progress.reliable ? percent : 0;
         const eyeOpen = 0.2 + (eyeProgress / 100) * 0.8;

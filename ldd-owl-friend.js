@@ -240,7 +240,7 @@
                 owl.classList.add('is-asleep');
             } else {
                 // Chibi idle actions must not interrupt a learner-initiated reaction.
-                if(!owl.classList.contains('ldd-oci-study-rig')||owl.dataset.state==='idle') act(owl);
+                if(!owl.classList.contains('ldd-oci-study-rig')) act(owl);
                 if (Math.random() < .6) say(owl, pick(mood(owl)));
             }
         }
@@ -295,7 +295,7 @@
         if(!ociLoader)ociLoader=new Promise(resolve=>{
             if(window.LDDOciV5){resolve(window.LDDOciV5);return;}
             if(window.LDDEnsureOciV5){window.LDDEnsureOciV5().then(resolve);return;}
-            const script=document.createElement('script');script.src='assets/oci-v5/runtime.js?v=20261227-oci-actions3';
+            const script=document.createElement('script');script.src='assets/oci-v5/runtime.js?v=20261227-oci-mood4';
             script.onload=()=>resolve(window.LDDOciV5);script.onerror=()=>resolve(null);document.head.appendChild(script);
         });
         ociLoader.then(api=>{if(api&&owl.isConnected&&!owl.dataset.ociMount&&companionKey(owl)==='owl')api.mountStudy(owl.closest('.ldd-study-companion'),owl);});
