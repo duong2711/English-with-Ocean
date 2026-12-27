@@ -743,3 +743,30 @@ body.ldd-blue-app-theme-active #tab-trang-chu #ldd-oci-welcome > .ldd-oci-theme-
     padding-block-end: calc(var(--oci-guide-size) + 8px) !important;
   }
 }
+
+/* Phones: remove the welcome guide completely, including its reserved lane.
+   Tablet and desktop retain the full square sprite against the bottom border.
+   This is scoped to welcome; the daily study chibi is independent. */
+@media (width < 768px) {
+  #tab-trang-chu #ldd-oci-welcome > .ldd-oci-theme-mascot,
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-anime {
+    display: none !important;
+    animation: none !important;
+    background-image: none !important;
+  }
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-content {
+    padding-inline-end: 0 !important;
+    min-block-size: 0 !important;
+  }
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy > .ldd-oci-controls {
+    padding-inline-end: 0 !important;
+    padding-block-end: 0 !important;
+    min-block-size: 0 !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  @container oci-guide (max-width: 250px) {
+    #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy > .ldd-oci-controls {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  }
+}
