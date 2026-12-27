@@ -9,37 +9,50 @@ module.exports = async function studyBrowser(browser, output) {
   const context = await browser.newContext({serviceWorkers:'block',viewport:{width:360,height:800}});
   const errors=[];
   try {
-    await context.route('**/*',route=>route.abort());
+    await context.route('**/*',route=>{
+      const url=new URL(route.request().url());
+      // Both captures use the same offline fonts without a failed CSS import.
+      if(url.origin==='https://fonts.googleapis.com') return route.fulfill({contentType:'text/css',body:'/* offline */'});
+      if(url.origin!=='http://study.test') return route.abort();
+      if(url.pathname==='/') return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'});
+      if(!/^\/assets\/oci-v5\/(runtime\.js|oci\.webp|weight\.png|mouth\.webp|blink\.webp)$/.test(url.pathname)) return route.abort();
+      return route.fulfill({path:file(url.pathname.slice(1))});
+    });
     const page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));
+    await page.goto('http://study.test/');
     await page.setContent('<main id="tab-trang-chu" class="active"><div class="ldd-study-companion"></div></main><section id="practice"><div class="ldd-listening-track-picker"></div></section>');
-    for(const name of ['ldd-skill-roadmap.css','ldd-owl-friend.css','ldd-ui-today.css','ldd-skin-universal.css','ldd-learning-ui.css'])
+    for(const name of ['ldd-web-skins.css','ldd-skill-roadmap.css','ldd-owl-friend.css','ldd-ui-today.css','ldd-skin-universal.css','ldd-learning-ui.css'])
       await page.addStyleTag({path:file(name)});
     const today=read('ldd-ui-today.js');
-    await page.addScriptTag({content:today.slice(today.indexOf('let owlInstance'),today.indexOf('let lastCompanionMilestone'))});
+    await page.addScriptTag({content:today.slice(today.indexOf('function owlSvg()'),today.indexOf('let lastCompanionMilestone'))});
     await page.addScriptTag({path:file('ldd-companions.js')});
     await page.evaluate(()=>{
       const box=document.querySelector('.ldd-study-companion');
       document.body.classList.add('ldd-authenticated');
+      Object.assign(box.dataset,{progressDone:'0',progressTotal:'4',progressReliable:'1'});
       box.style.setProperty('--ldd-owl-eye-radius', '18%');
       box.innerHTML=['owl','cat','frog','wolf'].map(k=>window.LDDCompanions.svg(k)).join('');
     });
     await page.addScriptTag({path:file('ldd-owl-friend.js')});
-    // The live renderers are interactive SVGs. Check the actual computed
-    // gradient, not a serialized copy of the markup (which never changes).
-    const friends = page.locator('svg.ldd-companion-owl[data-owl-friend="1"][role="button"]');
-    await friends.nth(3).waitFor({state:'attached',timeout:5000});
-    assert.equal(await friends.count(), 4);
-    const owl = friends.first();
-    const stop = owl.locator('stop').nth(1);
-    const before = await stop.evaluate(el=>getComputedStyle(el).getPropertyValue('stop-color'));
-    assert.ok(before);
-    await page.evaluate(()=>{document.body.dataset.lddWebSkin='pink-dream';});
-    await page.waitForFunction(prev=>{
-      const stops = document.querySelectorAll('.ldd-companion-owl stop');
-      return stops.length >= 2 && getComputedStyle(stops[1]).getPropertyValue('stop-color') !== prev;
-    },before,{timeout:3000});
-    await owl.press('Enter');
+    // The default companion mounts a canvas rig. The other three still use SVG.
+    const oci=page.locator('.ldd-oci-study-rig[data-oci-mount="ready"][role="button"]');
+    await oci.waitFor({state:'attached',timeout:10000});
+    assert.equal(await oci.locator('canvas').count(),1);
+    assert.equal(await oci.getAttribute('data-mood'),'angry');
+    const friends=page.locator('svg.ldd-companion-owl[data-owl-friend="1"][role="button"]');
+    await friends.nth(2).waitFor({state:'attached',timeout:5000});
+    assert.deepEqual(await friends.evaluateAll(nodes=>nodes.map(el=>el.dataset.companion)),['cat','frog','wolf']);
+    const palette=()=>oci.evaluate(el=>getComputedStyle(el).getPropertyValue('--skin-hero-a'));
+    const before=await palette();
+    await page.evaluate(()=>{
+      document.body.dataset.lddWebSkin='pink-dream';
+      document.querySelector('.ldd-study-companion').dataset.progressDone='4';
+    });
+    assert.equal(await oci.getAttribute('data-mood'),'complete');
+    assert.ok((await palette()).trim());
+    assert.notEqual(await palette(),before);
+    await friends.first().press('Enter');
     assert.equal(await page.locator('.ldd-study-companion').evaluate(box=>
         box.style.getPropertyValue('--ldd-owl-eye-radius')), '50%');
     const road=read('ldd-skill-roadmap.js');
@@ -85,7 +98,26 @@ module.exports = async function studyBrowser(browser, output) {
     for(const width of widths) baseline.push(await capture(width));
     await homePage.addStyleTag({path:file('ldd-learning-ui.css')});
     for (const [i,width] of widths.entries()) {
-      assert.deepEqual(await capture(width),baseline[i],'Classic layout changed at '+width);
+      // The separate daily plan moves the shell padding onto the overview.
+      // Verify this exact transfer and keep the other layout checks intact.
+      const expected=baseline[i];
+      const actual=await capture(width);
+      const side=expected.find(row=>row[0]==='.ldd-home-side');
+      const overview=expected.find(row=>row[0]==='.ldd-study-overview');
+      const padding=6;
+      assert.equal(overview[padding],'0px');
+      overview[padding]=side[padding];
+      side[padding]='0px';
+      // The wide layout uses 1.2cqi on the shell's now wider content box.
+      const shellWidth=await homePage.locator('.ldd-today-shell').evaluate(el=>el.getBoundingClientRect().width);
+      if(shellWidth>=960) {
+        const gap=7;
+        const clamped=Math.min(16,Math.max(10,shellWidth*.012));
+        const actualGap=actual.find(row=>row[0]==='.ldd-study-overview')[gap];
+        assert.ok(Math.abs(parseFloat(actualGap)-clamped)<0.01, 'Wide overview must use the clamped container gap');
+        overview[gap]=actualGap;
+      }
+      assert.deepEqual(actual,expected,'Classic layout changed at '+width);
       const visible=await homePage.evaluate(()=>Array.from(document.querySelectorAll('.ldd-study-plan,#ldd-home-study-feedback,.ldd-home-live-card'),
         el=>el.offsetWidth>0 && parseFloat(getComputedStyle(el).borderRadius)>0));
       assert.deepEqual(visible,[true,true,true,true]);
