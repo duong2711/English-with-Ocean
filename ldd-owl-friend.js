@@ -291,7 +291,8 @@
         if(companionKey(owl)!=='owl'||owl.dataset.ociMount||!owl.closest('.ldd-study-companion'))return;
         if(!ociLoader)ociLoader=new Promise(resolve=>{
             if(window.LDDOciV5){resolve(window.LDDOciV5);return;}
-            const script=document.createElement('script');script.src='assets/oci-v5/runtime.js?v=20261227-v5';
+            if(window.LDDEnsureOciV5){window.LDDEnsureOciV5().then(resolve);return;}
+            const script=document.createElement('script');script.src='assets/oci-v5/runtime.js?v=20261227-oci-direct2';
             script.onload=()=>resolve(window.LDDOciV5);script.onerror=()=>resolve(null);document.head.appendChild(script);
         });
         ociLoader.then(api=>{if(api&&owl.isConnected&&!owl.dataset.ociMount&&companionKey(owl)==='owl')api.mountStudy(owl.closest('.ldd-study-companion'),owl);});

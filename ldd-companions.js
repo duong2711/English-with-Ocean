@@ -9,7 +9,7 @@
     var AUTH_KEY = 'sb-ywqbaksmmtvwbojcgsdd-auth-token';
 
     var META = {
-        owl:  { name: 'Cú',   label: 'bạn Cú' },
+        owl:  { name: 'Oci',  label: 'bạn Oci' },
         cat:  { name: 'Mèo Mochi', label: 'bạn Mèo', item: 'companion-cat' },
         frog: { name: 'Ếch Bống',  label: 'bạn Ếch', item: 'companion-frog' },
         wolf: { name: 'Sói Luna',  label: 'bạn Sói', item: 'companion-wolf' }
@@ -267,7 +267,7 @@
 
     window.LDDCompanions = {
         META: META,
-        voice: function (key) { return VOICE[key] || VOICE.owl; },
+        voice: function (key) { return VOICE[key === 'owl' ? 'oci' : key] || VOICE.oci; },
         svg: svg,
         current: currentKey,
         setCurrent: setCurrent,
