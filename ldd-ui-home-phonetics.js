@@ -19,7 +19,7 @@
     function ensureTodayAssets() {
         ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-study-week-restore1&oci-rev=20261227-oci-actions3&ldd-h=b4d3c05199');
         ensureStyle('ldd-home-discovery-single-card-style', 'ldd-home-discovery-single-card.css?v=20261214-discovery-fixed-frame1&ldd-h=3fa364ba12');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261226-home-lifecycle1&lazy=20261223-v1&home-data=20261226-v2&oci-rev=20261227-oci-mood4&ldd-h=c7d16543ca');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261226-home-lifecycle1&lazy=20261223-v1&home-data=20261226-v2&oci-rev=20261227-oci-mood4&ldd-h=551daf074d');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1&ldd-h=eb9f365602');
     }
 
