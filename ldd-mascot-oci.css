@@ -742,3 +742,26 @@ html.ldd-effects-disabled #tab-trang-chu #ldd-oci-welcome .ldd-oci-v5-rig canvas
 @media(prefers-reduced-motion:reduce) {
   #tab-trang-chu #ldd-oci-welcome .ldd-oci-v5-rig canvas { transform:none!important; }
 }
+
+/* The actual daily-task companion shares the legacy grid area and progress
+   layout, but renders the approved chibi texture rather than the owl SVG. */
+#tab-trang-chu .ldd-study-companion > .ldd-oci-study-rig {
+  position:relative; display:block; aspect-ratio:1278 / 1230;
+  min-width:0; max-width:100%; height:auto; padding:0; border:0;
+  background:transparent; cursor:pointer; touch-action:pan-y; user-select:none;
+  isolation:isolate; line-height:0;
+}
+#tab-trang-chu .ldd-oci-study-rig canvas {
+  display:block; width:100%; height:auto; pointer-events:none; transform-origin:50% 98%;
+}
+#tab-trang-chu .ldd-oci-study-rig:focus-visible {
+  outline:2px solid var(--ldd-dk-accent-ink,#8b70ce); outline-offset:2px; border-radius:8px;
+}
+#tab-trang-chu .ldd-oci-study-rig [data-oci-bubble] { display:none!important; }
+#tab-trang-chu .ldd-oci-study-rig [data-oci-effect] {
+  position:absolute; z-index:1; top:12%; left:5%; pointer-events:none;
+  color:#ffcf63; text-shadow:0 1px 3px #54346a; font:700 clamp(14px,3vw,22px)/1 system-ui;
+}
+#tab-trang-chu .ldd-oci-study-rig [data-oci-effect]:empty { display:none; }
+html.ldd-effects-disabled #tab-trang-chu .ldd-oci-study-rig canvas {transform:none!important}
+@media(prefers-reduced-motion:reduce){#tab-trang-chu .ldd-oci-study-rig canvas{transform:none!important}}
