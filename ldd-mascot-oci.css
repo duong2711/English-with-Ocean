@@ -605,65 +605,111 @@ html.ldd-effects-disabled #tab-trang-chu #ldd-oci-welcome .ldd-oci-anime {
   }
 }
 
-/* The anime is a direct child of the card, not of the animated content.
-   Its image has nontransparent pixels on the bottom edge in all 12 frames.
-   The absolute inset is zero against the inner edge of the card border,
-   independent of the card's padding, text length or suggestion transition. */
+/* Preserve every pixel of the original square 240 × 240 sprite frame.
+   Reserve real layout space; anchor to the card's inside bottom border.
+   The right inset also keeps the sprite outside rounded-corner clipping. */
 #tab-trang-chu #ldd-oci-welcome {
   position: relative;
   overflow: hidden;
   container: oci-guide / inline-size;
-  --oci-guide-size: clamp(56px, 20cqi, 122px);
-  --oci-guide-edge: 8px;
+  --oci-guide-size: clamp(76px, 23cqi, 144px);
+  --oci-guide-edge: 16px;
 }
 #tab-trang-chu #ldd-oci-welcome > .ldd-oci-theme-mascot {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline-end: var(--oci-guide-edge);
-  display: block;
-  width: var(--oci-guide-size);
-  aspect-ratio: 1;
-  margin: 0;
+  position: absolute !important;
+  inset-block-start: auto !important;
+  inset-block-end: 0 !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: var(--oci-guide-edge) !important;
+  display: block !important;
+  inline-size: var(--oci-guide-size) !important;
+  block-size: var(--oci-guide-size) !important;
+  width: var(--oci-guide-size) !important;
+  height: var(--oci-guide-size) !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  padding: 0 !important;
+  border: 0 !important;
+  margin: 0 !important;
+  overflow: visible;
   pointer-events: none;
   user-select: none;
+  transform: none !important;
+  z-index: 1;
 }
-/* On wide cards reserve the full right lane; no text or buttons can reach
-   underneath the bottom-anchored guide. */
+#tab-trang-chu #ldd-oci-welcome .ldd-oci-anime {
+  display: block !important;
+  inline-size: 100% !important;
+  block-size: 100% !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background-size: 1200% 100% !important;
+  background-repeat: no-repeat;
+  transform: none !important;
+}
+/* Wide cards: reserve the complete illustration lane and height. */
 #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-content {
   box-sizing: border-box;
-  padding-inline-end: calc(var(--oci-guide-size) + 10px);
+  display: grid !important;
+  grid-template-columns: minmax(0, min(132px, 28%)) minmax(0, 1fr) !important;
+  grid-template-areas: none;
+  padding-inline-end: calc(var(--oci-guide-size) + var(--oci-guide-edge) + 8px) !important;
+  min-block-size: var(--oci-guide-size) !important;
   min-width: 0;
+}
+#tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-art {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+#tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy {
+  display: flow-root !important;
+  min-width: 0 !important;
 }
 #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy > .ldd-oci-controls {
   width: 100% !important;
   max-width: 100% !important;
+  box-sizing: border-box;
 }
-/* Blue preview draws its visible 1px card border on the inner preview,
-   which fills welcome; stop the illustration just inside that border. */
+#tab-trang-chu #ldd-oci-welcome .ldd-oci-controls > button {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 44px;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+/* The blue theme draws the visible border on the inner preview. */
 body.ldd-blue-app-theme-active #tab-trang-chu #ldd-oci-welcome > .ldd-oci-theme-mascot {
-  inset-block-end: 1px;
+  inset-block-end: 1px !important;
 }
-/* Narrow cards (including a narrow dashboard column on a desktop) keep all
-   the heading/summary space. Only reserve a lane in the bottom action row. */
-@container oci-guide (max-width: 460px) {
+/* Narrow cards: use the full width for image/text, reserve the entire
+   bottom row for controls and the anime, even with a very short summary. */
+@container oci-guide (max-width: 560px) {
   #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-content {
-    display: grid !important;
-    grid-template-columns: minmax(64px, 25%) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, min(112px, 30%)) minmax(0, 1fr) !important;
     grid-template-areas:
       "art name"
       "art headline"
       "art summary"
       "controls controls";
-    padding-inline-end: 0;
+    padding-inline-end: 0 !important;
     gap: 7px 10px !important;
   }
-  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy {
-    display: contents !important;
-  }
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy { display: contents !important; }
   #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-art {
     grid-area: art !important;
     height: auto !important;
-    min-height: 100px;
+    min-height: 100px !important;
     align-self: stretch !important;
   }
   #tab-trang-chu #ldd-oci-welcome .ldd-oci-name { grid-area: name !important; }
@@ -673,18 +719,27 @@ body.ldd-blue-app-theme-active #tab-trang-chu #ldd-oci-welcome > .ldd-oci-theme-
     grid-area: controls !important;
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    box-sizing: border-box;
-    min-height: var(--oci-guide-size);
-    padding-inline-end: calc(var(--oci-guide-size) + 10px) !important;
+    min-block-size: var(--oci-guide-size) !important;
+    padding-inline-end: calc(var(--oci-guide-size) + var(--oci-guide-edge) + 8px) !important;
     align-items: center;
+    align-content: center;
     gap: 7px !important;
   }
   #tab-trang-chu #ldd-oci-welcome .ldd-oci-controls > button {
-    min-width: 0;
-    height: auto;
-    min-height: 44px;
     width: 100% !important;
-    white-space: normal;
-    overflow-wrap: anywhere;
+  }
+}
+@container oci-guide (max-width: 340px) {
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy > .ldd-oci-controls {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+/* Exception for unusually narrow embedded cards: place the guide in its
+   own bottom lane instead of squeezing buttons underneath the character. */
+@container oci-guide (max-width: 250px) {
+  #tab-trang-chu #ldd-oci-welcome .ldd-oci-preview-copy > .ldd-oci-controls {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding-inline-end: 0 !important;
+    padding-block-end: calc(var(--oci-guide-size) + 8px) !important;
   }
 }
