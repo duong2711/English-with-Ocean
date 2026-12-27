@@ -303,6 +303,12 @@
             const day = todayIso();
             if (!uid) return;
 
+            // The weekly-test check is independent of the 14 dashboard reads, so
+            // start it with them instead of after them. Same requests, one fewer
+            // serial round trip before the first render.
+            const vocabPending = getVocabTestPending();
+            vocabPending.catch(function () {});
+
             const result = await Promise.all([
                 query('comments', 'symbol,graded,is_correct,created_at,audio_url', { user_id: 'eq.' + uid, audio_url: 'not.is.null' }),
                 query('ipa_completions', 'symbol,completed,updated_at', { user_id: 'eq.' + uid }),
@@ -329,7 +335,7 @@
 
             state.progressReliable = result.slice(0, 9).every(rows => !rows.lddFailed);
             if (getToken() !== requestToken) return;
-            state.vocabTestPending = await getVocabTestPending();
+            state.vocabTestPending = await vocabPending;
             state.customTestCount = badgeCount(document.getElementById('ctest-folder-badge'));
 
             // Ignore results that finished after the user logged out or switched session.
