@@ -3465,3 +3465,12 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
 #tab-trang-chu .ldd-study-companion .ldd-oci-study-rig [data-oci-effect]:empty { display:none; }
 html.ldd-effects-disabled #tab-trang-chu .ldd-oci-study-rig canvas {transform:none!important}
 @media(prefers-reduced-motion:reduce){#tab-trang-chu .ldd-oci-study-rig canvas{transform:none!important}}
+
+/* Oci companion only; no selector targets the anime welcome card. */
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig {cursor:pointer;user-select:none;overflow:visible;}
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig:focus-visible {outline:2px solid var(--ldd-dk-line,#8b70ce);outline-offset:2px;border-radius:8px;}
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig [data-oci-effect] {z-index:1;font-size:clamp(13px,2.5vw,21px);line-height:1;}
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig:is([data-state="heart"],[data-state="pat"],[data-state="hello"]) [data-oci-effect] {color:#ff9fc9;}
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig[data-state="celebrate"] [data-oci-effect] {text-shadow:0 1px 2px #54346a,9px 12px 0 #fff0a2;}
+html.ldd-effects-disabled #tab-trang-chu .ldd-oci-study-rig [data-oci-effect] {display:none!important;}
+@media(prefers-reduced-motion:reduce){#tab-trang-chu .ldd-oci-study-rig [data-oci-effect]{display:none!important;}}
