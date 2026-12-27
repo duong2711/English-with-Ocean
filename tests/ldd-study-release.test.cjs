@@ -79,19 +79,21 @@ test('six goals each have five units with four skill prompts',()=>{
     assert.equal(passages.size*4,120);
 });
 
-test('render four distinct SVG friends with themed plumage and two moving eyes',()=>{
+test('default companion renders approved Oci immediately; purchased animals retain their SVG gaze',()=>{
     const today = read('ldd-ui-today.js');
     const context = vm.createContext({window:{}, Event, document:{dispatchEvent(){}}});
-    vm.runInContext(today.slice(today.indexOf('let owlInstance'), today.indexOf('let lastCompanionMilestone')), context);
+    vm.runInContext(today.slice(today.indexOf('function owlSvg()'), today.indexOf('let lastCompanionMilestone')), context);
     vm.runInContext(read('ldd-companions.js'), context);
     const frames = ['owl','cat','frog','wolf'].map(key => context.window.LDDCompanions.svg(key));
     assert.equal(new Set(frames).size, 4);
-    for (const svg of frames) {
+    assert.match(frames[0], /ldd-oci-default-art/);
+    assert.match(frames[0], /assets\/oci-v5\/oci\.webp/);
+    assert.doesNotMatch(frames[0], /<svg|ldd-owl-pupils/);
+    for (const svg of frames.slice(1)) {
         assert.match(svg, /<svg class="ldd-companion-owl"/);
         assert.equal((svg.match(/ldd-owl-pupils/g) || []).length, 2);
         assert.equal((svg.match(/ldd-owl-eye-aperture/g) || []).length, 2);
     }
-    assert.match(frames[0], /var\(--friend-plumage,/);
     const colors = [...read('ldd-skin-universal.css').matchAll(/--friend-plumage:\s*(#[a-f0-9]{6});/ig)];
     assert.equal(new Set(colors.map(m => m[1])).size, 5);
 });
@@ -126,7 +128,7 @@ test('eye aperture tracks reliable daily progress, including the empty state',()
         setAttribute(){}, querySelector(){ return this; }
     };
     const build = vm.runInNewContext(today.slice(today.indexOf('let lastCompanionMilestone'),today.indexOf('function dailyRequirement'))+'buildStudyMascot',
-        {document:{createElement:()=>element}, companionSvg:()=>'', todayIso:()=>'', userId:()=>'', Math});
+        {document:{createElement:()=>element}, companionSvg:()=>'', todayIso:()=>'', userId:()=>'', Math, requestAnimationFrame:()=>0});
     element.classList={add(){}};
     const radius = (done,total,reliable=true) => build({done,total,reliable}).style['--ldd-owl-eye-radius'];
     assert.equal(radius(0,0),'10.00%');
