@@ -381,3 +381,44 @@ test('duplicate finish calls share one preparation and emit readiness once', asy
   await h.window.LDDAuthBoot.finish(user, next);
   assert.equal(h.events.filter(e => e.type === 'ldd:auth-boot-complete').length, 2);
 });
+
+test('an equipped background gates reveal, a late completion cannot reveal a cancelled account', async () => {
+  const h = createBootHarness({
+    readyGroups: ['app', 'parent-shells', 'roadmap', 'luyen-nghe'],
+    themeReadyUserId: 'first'
+  });
+  h.elements['ldd-site-background-skin-layer'] = makeElement('ldd-site-background-skin-layer');
+  const load = h.window.LDDLazy.load;
+  let resolveBackground;
+  const background = new Promise(resolve => { resolveBackground = resolve; });
+  const requested = [];
+  h.window.LDDLazy.load = name => {
+    requested.push(name);
+    return name === 'backgrounds' ? background : load(name);
+  };
+  const boot = h.window.LDDAuthBoot;
+  const user = {id: 'first'};
+  const token = boot.start(user);
+  const finished = boot.finish(user, token);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requested.filter(name => name === 'backgrounds').length, 1);
+  for (const duration of [760, 760, 2100, 1350]) {
+    h.fireTimer(duration);
+    await new Promise(resolve => setImmediate(resolve));
+  }
+  assert.equal(h.overlay.classList.contains('is-finishing'), false);
+  boot.cancel();
+  resolveBackground();
+  await finished;
+  assert.equal(h.events.some(event => event.type === 'ldd:auth-boot-complete'), false);
+});
+
+test('a theme ready for another account cannot skip the intro', () => {
+  const h = createBootHarness({
+    readyGroups: ['app', 'parent-shells', 'roadmap', 'luyen-nghe', 'backgrounds'],
+    themeReadyUserId: 'first'
+  });
+  const token = h.window.LDDAuthBoot.start({id:'second'});
+  assert.equal(h.window.LDDAuthBoot.isLoginTransitionPending(token), true);
+  h.window.LDDAuthBoot.cancel();
+});

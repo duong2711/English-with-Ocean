@@ -91,8 +91,8 @@
         });
     };
 
-    // One build token invalidates every script/stylesheet requested by this loader.
-    // It is supplied by the loader's own URL in index.html; avoid per-file version drift.
+    // Only unstamped local URLs need the whole-build fallback. A stamped leaf
+    // must keep its cache key when unrelated lessons or styles change.
     const LDD_ASSET_BUILD = (function () {
         try {
             const active = document.currentScript;
@@ -106,7 +106,8 @@
 
     function withBuildRevision(url) {
         const source = String(url || '');
-        if (!LDD_ASSET_BUILD) return source;
+        if (!LDD_ASSET_BUILD || /[?&]ldd-h=[a-f0-9]{10}(?:&|#|$)/.test(source) ||
+            /^(?:[a-z]+:)?\/\//i.test(source)) return source;
         const hashIndex = source.indexOf('#');
         const pathAndQuery = hashIndex >= 0 ? source.slice(0, hashIndex) : source;
         const fragment = hashIndex >= 0 ? source.slice(hashIndex) : '';
@@ -268,7 +269,6 @@
             ensureScript('ldd-lazy-grade6-data-script', 'grade6-data.js?v=20260920-localimg2&ldd-h=f95b6ef073');
 ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=d4bff4ace4');
             ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1&ldd-h=b78095957a');
-            ensureModuleScript('ldd-beautiful-backgrounds-module', 'https://esm.sh/beautiful-backgrounds@2.5.0');
             ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=cb25173d2b");
             ensureStylesheet("ldd-lazy-ldd-selective-vfx-css-style", "ldd-selective-vfx.css?v=20261129-2&ldd-h=a346e3dd9f");
             ensureStylesheet("ldd-lazy-ldd-web-skins-css-style", "ldd-web-skins.css?v=20261226-readable-dark2&ldd-h=66231aba11");
@@ -288,7 +288,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=198b668257");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&oci-rev=20261227-oci-actions3&ldd-h=e5812ecf75");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&oci-rev=20261227-oci-direct2&ldd-h=df2b7e9cef");
-            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=42a0137778");
+            ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=c8ec23b797");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=17f2ec7de8");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
@@ -320,7 +320,11 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet("ldd-lazy-ldd-thcs-writing-css-style", "ldd-thcs-writing.css?v=20261109-thpt1-dk1&ldd-h=150191216e");
             ensureStylesheet("ldd-lazy-ldd-skill-roadmap-css-style", "ldd-skill-roadmap.css?v=20261225-reading-passage-frame-justify1&placement-modal-top-layer=20261222-v1&ldd-h=ab04c6ebff");
         },
+        "backgrounds": function () {
+            ensureModuleScript('ldd-beautiful-backgrounds-module', 'https://esm.sh/beautiful-backgrounds@2.5.0');
+        },
         "tu-vung": function () {
+            loadConjunctionData();
             ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8c95f5f7cb");
             ensureScript("ldd-lazy-grade2-data-js-script", "grade2-data.js?v=20261027-primary-vocab1&ldd-h=a93ef57f25");
             ensureScript("ldd-lazy-grade3-data-js-script", "grade3-data.js?v=20261027-primary-vocab1&ldd-h=ab87be0971");
@@ -477,8 +481,19 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         });
         return lazyAssetPromise[name];
     }
+    function loadConjunctionData() {
+        const id = 'ldd-conjunction-data-script';
+        const loaded = ensureScript(id, 'ldd-conjunction-data.js?v=1&ldd-h=94b41c1f30');
+        // An offline attempt must not poison the next explicit folder click.
+        loaded.then(function (ok) {
+            const script = document.getElementById(id);
+            if ((!ok || !window.LDDConjunctionData) && script && script._lddLoaded === loaded) script.remove();
+        });
+        return loaded;
+    }
     window.LDDLazy = Object.freeze({
         load: loadLazyAssets,
+        loadConjunctionData: loadConjunctionData,
         isReady: function (name) { return lazyAssetReady[name] === true; }
     });
 
@@ -558,8 +573,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         };
         const loadRestoredActiveRoutes = function () {
             if (!appVisible()) return;
-            // Quietly prepare the writing workshop so the Viet hub is complete on first open.
-            window.setTimeout(function () { loadRoute('roadmap', ['luyen-viet']); }, 4000);
+            // Writing loads on intent or restored selection, never on a Home timer.
             routes.forEach(function (route) {
                 const group = route[0];
                 route[1].forEach(function (id) {
