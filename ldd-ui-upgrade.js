@@ -260,7 +260,7 @@
         "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2&ldd-h=32be2f5196');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
-            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&oci-rev=20261227-oci-actions3&ldd-h=5dcbbdb2b5');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&oci-rev=20261227-oci-mood4&ldd-h=33bafa48f5');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
                         // Large vocabulary datasets are deferred until authentication succeeds.
             // Keep them ahead of the first app modules that read their globals.
@@ -301,7 +301,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=97334effa1");
             ensureScript("ldd-lazy-ldd-lucian-home-js-script", "ldd-lucian-home.js?v=1&ldd-h=420e380c6f");
             ensureStylesheet("ldd-lazy-ldd-owl-friend-css-style", "ldd-owl-friend.css?v=20261226-vector1&ldd-h=ae6fd079a0");
-            ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261226-vector1&oci-rev=20261227-oci-actions3&ldd-h=1907567bf3");
+            ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261226-vector1&oci-rev=20261227-oci-mood4&ldd-h=42c5654010");
             ensureStylesheet("ldd-lucian-menu-css", "ldd-lucian-menu.css?v=20261218-pill-offset-parent1&ldd-h=6f99e1e7f8");
             ensureStylesheet("ldd-lazy-ldd-effects-control-css-style", "ldd-effects-control.css?v=20261220-account-effects4&ldd-h=6d90e09324");
             ensureScript("ldd-lazy-ldd-lucian-menu-js-script", "ldd-lucian-menu.js?v=20261218-pill-offset-parent1&ldd-h=18d3ec949f");

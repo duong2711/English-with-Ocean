@@ -89,7 +89,7 @@ async function mount(welcome,mascot,study=false){
  s.clearRect(0,0,pw,ph);s.drawImage(weight,0,0);const weights=s.getImageData(0,0,pw,ph).data,mesh=[];
  for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){const i=(y*pw+x)*4,w=weights[i]/255;if(w>.003)mesh.push([x,y,i,w]);}
  let x=0,y=0,tx=0,ty=0,active=false,visible=false,frame=0,last=0,blinkAt=0,blinkStart=-1,mode='idle',modeAt=0,modeUntil=0,lastInput=0,oldX=NaN,oldY=NaN,oldBlink=-2,oldMouth=-2,pressed=null,skipClick=false,lastTap=-Infinity,tapIndex=0,hoverAt=-Infinity,autoAt=0;
- let mood='neutral',oldMood='',lastRenderedMood='',pendingMoodReaction=false;
+ let mood='neutral',lastRenderedMood='',pendingMoodReaction=false;
  function syncMood(){
   const next=progressMood(Number(welcome.dataset.progressDone),Number(welcome.dataset.progressTotal),welcome.dataset.progressReliable==='1');
   if(next===mood&&root.dataset.mood)return false;
@@ -130,7 +130,7 @@ async function mount(welcome,mascot,study=false){
   if(changedMood||bi!==oldBlink||Math.abs(x-oldX)>.006||Math.abs(y-oldY)>.006||!Number.isFinite(oldX)){
    if(bi){ctx.clearRect(...B);ctx.drawImage(blink,pw*bi,0,pw,ph,...B)}
    else if(Math.abs(x)+Math.abs(y)<.008)ctx.putImageData(original,B[0],B[1]);else drawGaze();
-   paintBrows();oldX=x;oldY=y;oldBlink=bi;eyeChanged=true;
+   ctx.drawImage(art,750,345,85,19,750,345,85,19);paintBrows();oldX=x;oldY=y;oldBlink=bi;eyeChanged=true;
   }
   if(m!==oldMouth||eyeChanged||changedMood){paintMouth(m);oldMouth=m;}
   lastRenderedMood=mood;
