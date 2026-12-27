@@ -13,7 +13,25 @@ const base = ['stylephonetics.css','ldd-ui-upgrade.css','ldd-web-skins.css','ldd
 const routeStyles = ['ldd-ui-vocab-grammar.css','ldd-ui-roadmap-news.css','ldd-skill-roadmap.css','ldd-exam-navigation.css'];
 const markup = `<body class="ldd-authenticated ldd-ui-v2" data-ldd-web-skin="cyber-night">
 <main id="inside" style="display:block">
-<div id="tab-trang-chu" class="main-tab-content active"><div class="ldd-home-dashboard"><section class="ldd-study-next ldd-study-next-with-companion"><div class="ldd-study-next-copy"><small>Việc hôm nay</small><h3>Từ vựng</h3><p>Hoàn thành bài tập</p><button data-ldd-control="primary">Bắt đầu luyện</button></div></section></div></div>
+<!-- Mirror the real Home ancestors. The task layout uses the today shell container. -->
+<div id="tab-trang-chu" class="main-tab-content active ldd-home-page">
+  <div class="ldd-home-dashboard">
+    <div class="ldd-home-main"></div>
+    <aside class="ldd-home-side ldd-today-shell">
+      <div id="ldd-today-tasks" class="ldd-today-tasks">
+        <div class="ldd-study-overview">
+          <div class="ldd-study-week"></div>
+          <section class="ldd-study-next ldd-study-next-with-companion">
+            <div class="ldd-study-next-copy"><small>Việc hôm nay</small><h3>Từ vựng</h3><p>Hoàn thành bài tập</p><button type="button" data-ldd-control="primary">Bắt đầu luyện →</button></div>
+            <div class="ldd-study-companion"></div>
+          </section>
+          <div class="ldd-home-discovery"></div>
+        </div>
+        <section class="ldd-study-plan"></section>
+      </div>
+    </aside>
+  </div>
+</div>
 <div id="tab-tu-vung" class="main-tab-content"><div id="vocab-folder-grid" class="folder-grid"><div class="folder-card" id="myvocab-folder-card" data-ldd-vocab-enhanced="1" data-ldd-vocab-kind="mine"><span class="ldd-vocab-card-icon">☆</span><span class="ldd-vocab-card-copy"><span class="ldd-vocab-card-title">Từ vựng của tôi</span><span class="ldd-vocab-card-subtitle">Kho từ bạn đã lưu khi học và đọc bài</span></span><span class="tab-badge-count tab-badge-count-corner">40</span><span class="ldd-vocab-card-progress">Đã học: 0/108 từ</span></div><div class="folder-card" data-ldd-vocab-enhanced="1"><span class="ldd-vocab-card-icon">☆</span><span class="ldd-vocab-card-copy"><span class="ldd-vocab-card-title">Vận dụng theo chủ đề</span><span class="ldd-vocab-card-subtitle">Flashcard, nối từ và trò chơi · 20 chủ đề</span></span><span class="tab-badge-count tab-badge-count-corner">20</span></div><div class="folder-card" data-ldd-vocab-enhanced="1"><span class="ldd-vocab-card-icon">☆</span><span class="ldd-vocab-card-copy"><span class="ldd-vocab-card-title">Theo chương trình lớp học</span><span class="ldd-vocab-card-subtitle">Từ vựng bám SGK Global Success</span></span></div><div class="folder-card" data-ldd-vocab-enhanced="1"><span class="ldd-vocab-card-icon">☆</span><span class="ldd-vocab-card-copy"><span class="ldd-vocab-card-title">Tin ngắn</span><span class="ldd-vocab-card-subtitle">Đọc báo, tra từ và luyện dịch thực tế</span></span><span class="tab-badge-count tab-badge-count-corner">86</span></div><div class="folder-card" data-ldd-vocab-enhanced="1"><span class="ldd-vocab-card-icon">☆</span><span class="ldd-vocab-card-copy"><span class="ldd-vocab-card-title">Podcast</span><span class="ldd-vocab-card-subtitle">Nghe, điền từ và luyện nghe hiểu</span></span><span class="tab-badge-count tab-badge-count-corner">16</span></div><div class="folder-card" hidden style="display:none">Liên từ</div></div></div>
 <div id="tab-ngu-phap" class="main-tab-content"><div class="grammar-header"><h2>Ngữ pháp</h2><div class="grammar-search-bar"><span class="grammar-search-icon">⌕</span><input id="grammar-search-input" type="text" placeholder="Tìm kiếm ngữ pháp..." autocomplete="off"><button id="grammar-search-clear" class="grammar-search-clear visible">✕</button></div></div><div id="grammar-folder-grid"><div class="grammar-folder-card">Bài 1</div></div></div>
 </main><div id="ldd-quick-lookup-overlay" class="ldd-quick-lookup-overlay" hidden><section class="ldd-quick-lookup-dialog" role="dialog"><button class="ldd-quick-lookup-close">×</button><h2>Tra từ</h2><form><label for="ldd-quick-lookup-input">Từ hoặc cụm từ</label><div class="ldd-quick-lookup-input-row"><input id="ldd-quick-lookup-input" type="text" placeholder="Ví dụ: take care of"><button class="ldd-quick-lookup-submit" type="submit">Tìm kiếm</button></div></form></section></div>

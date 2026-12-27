@@ -306,6 +306,7 @@
             lazy.isReady('parent-shells') === true &&
             lazy.isReady('roadmap') === true &&
             lazy.isReady('luyen-nghe') === true &&
+            (!get('ldd-site-background-skin-layer') || lazy.isReady('backgrounds') === true) &&
             shop &&
             typeof shop.isThemeReadyFor === 'function' &&
             shop.isThemeReadyFor(userId) === true
@@ -350,6 +351,13 @@
         }
         return withTimeout(Promise.resolve().then(function () {
             return shop.whenThemeReady();
+        }).then(function (theme) {
+            // Only an equipped, visible background needs the web components
+            // before reveal. Keep this wait inside the existing theme timeout.
+            if (get('ldd-site-background-skin-layer') && window.LDDLazy?.load) {
+                return window.LDDLazy.load('backgrounds').then(function () { return theme; });
+            }
+            return theme;
         }), THEME_TIMEOUT_MS, {
             success: false,
             timeout: true

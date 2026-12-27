@@ -448,6 +448,7 @@
   function backgroundEffectMarkup(itemId, className) {
     const effect = BACKGROUND_EFFECTS[itemId];
     if (!effect) return '';
+    window.LDDLazy?.load('backgrounds');
     const attributes = Object.entries(getBackgroundEffectAttributes(effect)).map(function (entry) {
       return entry[0] + '="' + escapeHtml(entry[1]) + '"';
     }).join(' ');
@@ -459,6 +460,7 @@
   function createBackgroundEffectElement(item, className) {
     const effect = item && BACKGROUND_EFFECTS[item.item_id];
     if (!effect) return null;
+    window.LDDLazy?.load('backgrounds');
     const wrapper = document.createElement('div');
     wrapper.className = className || '';
     const element = document.createElement(effect.tag);
