@@ -260,7 +260,7 @@
         "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2&ldd-h=32be2f5196');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
-            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&ldd-h=c661e0b8fc');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&oci-rev=20261227-oci-direct2&ldd-h=37f8dd6088');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
                         // Large vocabulary datasets are deferred until authentication succeeds.
             // Keep them ahead of the first app modules that read their globals.
@@ -275,7 +275,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet("ldd-lazy-ldd-shop-css-style", "ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4&ldd-h=54264d2d53");
             ensureStylesheet("ldd-lazy-ldd-home-blue-preview-css-style", "ldd-home-blue-preview.css?v=20261221-mobile-responsive-audit1&ldd-h=dd863338d4");
             ensureScript("ldd-lazy-ldd-account-name-fit-js-script", "ldd-account-name-fit.js?v=20261219-character-limit2&ldd-h=9e12ee7d89");
-            ensureStylesheet("ldd-today-style", "ldd-ui-today.css?v=20261220-study-week-restore1&ldd-h=05f7eb6f9c");
+            ensureStylesheet("ldd-today-style", "ldd-ui-today.css?v=20261220-study-week-restore1&oci-rev=20261227-oci-direct2&ldd-h=c857fefd36");
             ensureScript("ldd-lazy-ldd-dictionary-speed-js-script", "ldd-dictionary-speed.js?v=20261101-1&ldd-h=72998ac2a8");
             ensureScript("ldd-lazy-ldd-leaderboard-identity-sync-js-script", "ldd-leaderboard-identity-sync.js?v=20261214-rank-profile-sync2&ldd-h=c90a518815");
             ensureScript("ldd-lazy-ldd-account-ui-guard-js-script", "ldd-account-ui-guard.js?v=20261203-profile-modal-toplayer2&ldd-h=6f17570945");
@@ -286,8 +286,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
             ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=859b2468ff");
             ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
-            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&ldd-h=d06a381573");
-            ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&ldd-h=77e8117dfa");
+            ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&oci-rev=20261227-oci-direct2&ldd-h=4c25fca6e4");
+            ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&oci-rev=20261227-oci-direct2&ldd-h=df2b7e9cef");
             ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=42a0137778");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
             ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
@@ -301,7 +301,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=97334effa1");
             ensureScript("ldd-lazy-ldd-lucian-home-js-script", "ldd-lucian-home.js?v=1&ldd-h=420e380c6f");
             ensureStylesheet("ldd-lazy-ldd-owl-friend-css-style", "ldd-owl-friend.css?v=20261226-vector1&ldd-h=ae6fd079a0");
-            ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261226-vector1&ldd-h=e703a8986b");
+            ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261226-vector1&oci-rev=20261227-oci-direct2&ldd-h=0e9ba88318");
             ensureStylesheet("ldd-lucian-menu-css", "ldd-lucian-menu.css?v=20261218-pill-offset-parent1&ldd-h=6f99e1e7f8");
             ensureStylesheet("ldd-lazy-ldd-effects-control-css-style", "ldd-effects-control.css?v=20261220-account-effects4&ldd-h=6d90e09324");
             ensureScript("ldd-lazy-ldd-lucian-menu-js-script", "ldd-lucian-menu.js?v=20261218-pill-offset-parent1&ldd-h=18d3ec949f");

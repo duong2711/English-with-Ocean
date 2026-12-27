@@ -17,9 +17,9 @@
     }
 
     function ensureTodayAssets() {
-        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-study-week-restore1&ldd-h=05f7eb6f9c');
+        ensureStyle('ldd-today-style', 'ldd-ui-today.css?v=20261220-study-week-restore1&oci-rev=20261227-oci-direct2&ldd-h=c857fefd36');
         ensureStyle('ldd-home-discovery-single-card-style', 'ldd-home-discovery-single-card.css?v=20261214-discovery-fixed-frame1&ldd-h=3fa364ba12');
-        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261226-home-lifecycle1&lazy=20261223-v1&home-data=20261226-v2&ldd-h=7f6e3bc5fd');
+        ensureScript('ldd-today-script', 'ldd-ui-today.js?v=20261226-home-lifecycle1&lazy=20261223-v1&home-data=20261226-v2&oci-rev=20261227-oci-direct2&ldd-h=2d2e887f84');
         ensureScript('ldd-streak-flame-loader', 'ldd-streak-flame-loader.js?v=20261204-transparent-flame1&ldd-h=eb9f365602');
     }
 

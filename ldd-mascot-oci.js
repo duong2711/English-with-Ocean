@@ -213,7 +213,7 @@
         intro.appendChild(welcome);
         // Keep the existing sprite visible until all local V5 textures load.
         const rigScript=document.createElement('script');
-        rigScript.src='assets/oci-v5/runtime.js?v=20261227-v5';
+        rigScript.src='assets/oci-v5/runtime.js?v=20261227-oci-direct2';
         rigScript.onload=function(){
             if(welcome.isConnected && window.LDDOciV5) window.LDDOciV5.mount(welcome,mascot);
         };

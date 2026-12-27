@@ -3456,3 +3456,12 @@ body.ldd-blue-app-theme-active #tab-trang-chu .ldd-today-shell .ldd-home-discove
         gap: 6px !important;
     }
 }
+
+/* The default character is Oci even if the optional animation fails or is off. */
+#tab-trang-chu .ldd-study-companion > :is(.ldd-oci-default-art,.ldd-oci-study-rig) { position:relative; display:block; aspect-ratio:1278 / 1230; min-width:0; max-width:100%; height:auto; padding:0; border:0; background:transparent; line-height:0; touch-action:pan-y; isolation:isolate; }
+#tab-trang-chu .ldd-study-companion > :is(.ldd-oci-default-art,.ldd-oci-study-rig) > :is(img,canvas) { display:block; width:100%; height:auto; pointer-events:none; object-fit:contain; transform-origin:50% 98%; }
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig [data-oci-bubble] { display:none!important; }
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig [data-oci-effect] { position:absolute; top:12%; left:5%; color:#ffcf63; text-shadow:0 1px 3px #54346a; font:700 20px/1 system-ui; pointer-events:none; }
+#tab-trang-chu .ldd-study-companion .ldd-oci-study-rig [data-oci-effect]:empty { display:none; }
+html.ldd-effects-disabled #tab-trang-chu .ldd-oci-study-rig canvas {transform:none!important}
+@media(prefers-reduced-motion:reduce){#tab-trang-chu .ldd-oci-study-rig canvas{transform:none!important}}

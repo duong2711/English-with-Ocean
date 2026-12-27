@@ -1,9 +1,9 @@
 /* Oci V5: local texture rig; no API or external dependencies. */
 (function(){
 'use strict';
-if(window.LDDOciV5)return;
+if(window.LDDOciV5&&window.LDDOciV5.version==='direct2')return;
 const base=new URL('.',document.currentScript.src);
-const load=name=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=new URL(name+'?v=20261227-v5',base).href;});
+const load=name=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=new URL(name+'?v=20261227-oci-direct2',base).href;});
 let textures;function getTextures(){return textures||(textures=Promise.all(['oci.webp','weight.png','blink.webp','mouth.webp'].map(load)));}
 const clamp=(v,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 async function mount(welcome,mascot,study=false){
@@ -11,7 +11,7 @@ async function mount(welcome,mascot,study=false){
  mascot.dataset.ociMount='loading';
  let art,weight,blink,mouth;
  try{[art,weight,blink,mouth]=await getTextures();}
- catch(_){mascot.dataset.ociMount='fallback';return;}
+ catch(_){mascot.dataset.ociMount='fallback';mascot.dataset.ociError='texture-load';return;}
  if(!welcome.isConnected||!mascot.isConnected)return;
  if(art.naturalWidth!==1278||art.naturalHeight!==1230||weight.naturalWidth!==405||weight.naturalHeight!==178||blink.naturalWidth!==3645||blink.naturalHeight!==178||mouth.naturalWidth!==132||mouth.naturalHeight!==57){mascot.dataset.ociMount='fallback';return;}
  const root=document.createElement('span');root.className='ldd-oci-v5-rig';root.tabIndex=0;root.setAttribute('role','button');root.setAttribute('aria-label','Oci, chạm hoặc nhấn Enter để chào');
@@ -54,15 +54,14 @@ async function mount(welcome,mascot,study=false){
  const down=e=>{skipClick=false;if(e.pointerType==='touch'){pressed={x:e.clientX,y:e.clientY};if(!locked)lookAt(e.clientX,e.clientY)}};
  const up=e=>{if(pressed&&Math.hypot(pressed.x-e.clientX,pressed.y-e.clientY)>18)skipClick=true;pressed=null;};
  const cancel=()=>{pressed=null;skipClick=true;};
- const click=()=>{if(!skipClick)greet();skipClick=false;};
+ const click=()=>{if(!skipClick&&(!study||!root.dataset.owlFriend))greet();skipClick=false;};
  const react=e=>{if(!active)return;const action=e.detail?.action;setMode(action==='tilt'?'curious':action==='hop'?'happy':'hello','',action==='hop'?'✦':'♥',1400);blinkStart=performance.now();};
- const key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();greet()}};
+ const key=e=>{if((e.key==='Enter'||e.key===' ')&&(!study||!root.dataset.owlFriend)){e.preventDefault();greet()}};
  const nextButton=welcome.querySelector('.ldd-oci-next');
  const listeners=[[document,'pointermove',track],[document,'pointerdown',track],[document,'visibilitychange',refresh],[root,'pointerenter',enter],[root,'pointerdown',down],[root,'pointerup',up],[root,'pointercancel',cancel],[root,'click',click],[root,'keydown',key],[mq,'change',refresh]];
  if(nextButton&&!study)listeners.push([nextButton,'click',guide]);
  if(study){
    // The original friend controller owns keyboard/click and dialogue; the rig owns visual reactions.
-   for(let i=listeners.length-1;i>=0;i--)if(listeners[i][0]===root&&['click','keydown'].includes(listeners[i][1]))listeners.splice(i,1);
    listeners.push([root,'ldd:oci-react',react]);
    mascot.replaceWith(root);
  }else{mascot.replaceChildren(root);mascot.removeAttribute('aria-hidden');welcome.dataset.ociV5='ready';mascot.dataset.ociMount='ready';}
@@ -74,5 +73,5 @@ async function mount(welcome,mascot,study=false){
  for(let el=root;el;el=el.parentElement)mo.observe(el,{attributes:true,attributeFilter:['class','hidden']});
  if(!study)mo.observe(mascot,{childList:true});if(welcome.parentElement)mo.observe(welcome.parentElement,{childList:true});refresh();
 }
-window.LDDOciV5={mount:function(welcome,mascot){mount(welcome,mascot).catch(()=>{mascot.dataset.ociMount='fallback';});},mountStudy:function(box,mascot){mount(box,mascot,true).catch(()=>{mascot.dataset.ociMount='fallback';});}};
+window.LDDOciV5={version:'direct2',mount:function(welcome,mascot){mount(welcome,mascot).catch(()=>{mascot.dataset.ociMount='fallback';mascot.dataset.ociError='mount';});},mountStudy:function(box,mascot){mount(box,mascot,true).catch(()=>{mascot.dataset.ociMount='fallback';mascot.dataset.ociError='mount';});}};
 })();
