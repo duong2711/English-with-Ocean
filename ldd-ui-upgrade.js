@@ -269,7 +269,7 @@
             ensureScript('ldd-lazy-grade6-data-script', 'grade6-data.js?v=20260920-localimg2&ldd-h=f95b6ef073');
 ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=d4bff4ace4');
             ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1&ldd-h=b78095957a');
-            ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=cb25173d2b");
+            ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=f74685c430");
             ensureStylesheet("ldd-lazy-ldd-selective-vfx-css-style", "ldd-selective-vfx.css?v=20261129-2&ldd-h=a346e3dd9f");
             ensureStylesheet("ldd-lazy-ldd-web-skins-css-style", "ldd-web-skins.css?v=20261226-readable-dark2&ldd-h=66231aba11");
             ensureStylesheet("ldd-lazy-ldd-shop-css-style", "ldd-shop.css?v=20261221-live-sky-background-guard1&header-tabs=solid1&nameplate-transparent4&ldd-h=54264d2d53");
