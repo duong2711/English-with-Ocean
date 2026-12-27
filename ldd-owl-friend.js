@@ -267,12 +267,16 @@
         looking = false;
         if (!pointer || reduced() || !homeTabActive()) return;
         document.querySelectorAll(OWL).forEach(function (owl) {
-            if (!visible(owl)) return;
+            // Only the SVG companions have pupils to move. The chibi Oci rig
+            // (and any art without pupils) is steered by its own runtime, so
+            // skip the layout read and elementFromPoint hit-test per mouse move.
+            var pupils = owl.querySelectorAll('.ldd-owl-pupils');
+            if (!pupils.length || !visible(owl)) return;
             var r = owl.getBoundingClientRect();
             var dx = pointer.x - (r.left + r.width / 2), dy = pointer.y - (r.top + r.height * .42);
             var distance = Math.hypot(dx, dy) || 1;
             var reach = Math.min(1, distance / 160);
-            owl.querySelectorAll('.ldd-owl-pupils').forEach(function (pupil) {
+            pupils.forEach(function (pupil) {
                 pupil.style.transform = 'translate(' + (dx / distance * 5 * reach).toFixed(2) + 'px,' +
                     (dy / distance * 3.5 * reach).toFixed(2) + 'px)';
             });
