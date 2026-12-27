@@ -13,7 +13,7 @@
     }
     function voice(owl) {
         var api = window.LDDCompanions;
-        return api && api.voice ? api.voice(companionKey(owl)) : FALLBACK_VOICE;
+        return api && api.voice ? api.voice(owl?.classList.contains('ldd-oci-study-rig')?'oci':companionKey(owl)) : FALLBACK_VOICE;
     }
     var FALLBACK_VOICE = {
         call: 'Cú',
@@ -200,7 +200,8 @@
         var v = voice(owl);
         var names = GENERIC.concat(v.extra || []);
         var name = forced || names[Math.floor(Math.random() * names.length)];
-        ACTIONS[name](owl);
+        if(owl.classList.contains('ldd-oci-study-rig')) owl.dispatchEvent(new CustomEvent('ldd:oci-react',{detail:{action:name}}));
+        else ACTIONS[name](owl);
         return name;
     }
 
@@ -285,17 +286,28 @@
         }
     }
 
+    let ociLoader;
+    function upgradeDefaultCompanion(owl){
+        if(companionKey(owl)!=='owl'||owl.dataset.ociMount||!owl.closest('.ldd-study-companion'))return;
+        if(!ociLoader)ociLoader=new Promise(resolve=>{
+            if(window.LDDOciV5){resolve(window.LDDOciV5);return;}
+            const script=document.createElement('script');script.src='assets/oci-v5/runtime.js?v=20261227-v5';
+            script.onload=()=>resolve(window.LDDOciV5);script.onerror=()=>resolve(null);document.head.appendChild(script);
+        });
+        ociLoader.then(api=>{if(api&&owl.isConnected&&!owl.dataset.ociMount&&companionKey(owl)==='owl')api.mountStudy(owl.closest('.ldd-study-companion'),owl);});
+    }
     function enhance(owl) {
+        upgradeDefaultCompanion(owl);
         if (owl.dataset.owlFriend) return;
         owl.dataset.owlFriend = '1';
         owl.removeAttribute('aria-hidden');
         owl.setAttribute('role', 'button');
         owl.setAttribute('tabindex', '0');
         var meta = window.LDDCompanions && window.LDDCompanions.META && window.LDDCompanions.META[companionKey(owl)];
-        owl.setAttribute('aria-label', 'Chơi với ' + (meta ? meta.label : 'bạn Cú'));
+        owl.setAttribute('aria-label', 'Chơi với ' + (owl.classList.contains('ldd-oci-study-rig')?'bạn Oci':meta ? meta.label : 'bạn Cú'));
         owl.addEventListener('click', function () { poke(owl); });
         owl.addEventListener('pointerenter', function (event) {
-            if (event.pointerType === 'mouse') { wideEyes(owl, 1800); ACTIONS.wiggle(owl); }
+            if (event.pointerType === 'mouse' && !owl.classList.contains('ldd-oci-study-rig')) { wideEyes(owl, 1800); ACTIONS.wiggle(owl); }
         });
         owl.addEventListener('keydown', function (event) {
             if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); poke(owl); }

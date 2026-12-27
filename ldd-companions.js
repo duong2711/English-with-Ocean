@@ -17,6 +17,13 @@
 
     // Lời thoại + động tác riêng của từng bạn (động tác dùng chung nằm trong ldd-owl-friend.js).
     var VOICE = {
+        oci: {
+            call: 'Oci', start: ['Mình học một chút nhé!', 'Oci đang đợi em đấy!', 'Cùng ôn từ mới nha!'],
+            going: ['Em đang làm tốt lắm!', 'Oci cổ vũ em đây!', 'Cố thêm chút nữa thôi!'],
+            done: ['Oci tự hào về em!', 'Hoàn thành hôm nay rồi!'],
+            poke: ['Hihi, nhột quá!', 'Oci đây!', 'Chào em!', 'Đập tay nào!'],
+            sleep: 'Zzz… Oci ngủ gật mất…', wake: 'Ơ, em quay lại rồi!', hello: 'Chào em, học cùng Oci nhé!', extra: []
+        },
         owl: {
             call: 'Cú',
             start: ['Mình bắt đầu một việc nhỏ nhé!', 'Học 5 phút thôi cũng được nè!', 'Cú đang đợi em đấy!',
