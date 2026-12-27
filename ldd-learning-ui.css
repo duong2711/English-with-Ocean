@@ -77,7 +77,37 @@
     background: var(--ldd-color-accent-bg) !important;
     border: 1px solid var(--ldd-color-accent-border) !important;
   }
-  #tab-trang-chu .ldd-study-plan { container: plan / inline-size; margin-top: 12px !important }
+  #tab-trang-chu .ldd-study-plan { container: plan / inline-size }
+  /* The shell is a layout container, not a single card enclosing the overview
+     and the plan. Transfer its original frame to the overview only, so the
+     gap between the two siblings exposes the page background in every skin.
+     Keep the loading/overview-only state unchanged. */
+  #tab-trang-chu .ldd-home-side.ldd-today-shell:has(> #ldd-today-tasks > .ldd-study-plan) {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #tab-trang-chu #ldd-today-tasks > .ldd-study-overview:has(+ .ldd-study-plan) {
+    box-sizing: border-box !important;
+    padding: clamp(11px, 1.5vw, 20px) !important;
+    border: 1px solid var(--learning-edge) !important;
+    border-radius: 17px !important;
+    background: var(--ldd-dk-raised, var(--ldd-color-surface)) !important;
+    box-shadow: none !important;
+  }
+  body[data-ldd-web-skin] #tab-trang-chu #ldd-today-tasks > .ldd-study-overview:has(+ .ldd-study-plan) {
+    background: var(--skin-panel, var(--ldd-color-surface)) !important;
+    border-color: var(--skin-line, var(--learning-edge)) !important;
+    box-shadow: var(--skin-shadow, none) !important;
+  }
+  /* Both cards remain direct siblings. This selector deliberately outranks
+     the shared selected-card margin reset (which includes an ID in :is()). */
+  #tab-trang-chu #ldd-today-tasks > .ldd-study-overview + .ldd-study-plan {
+    box-sizing: border-box !important;
+    margin-block-start: var(--study-gap, 12px) !important;
+  }
   #tab-trang-chu .ldd-study-plan h3 { margin-bottom: 12px !important }
   #tab-trang-chu .ldd-today-mission-grid {
     display: grid !important;
