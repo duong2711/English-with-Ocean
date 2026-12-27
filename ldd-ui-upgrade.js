@@ -285,7 +285,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-text-actions-script", "ldd-text-actions.js?v=20261224-exam-selection-lookup-only1&ldd-h=90c1d0c64d");
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
             ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=859b2468ff");
-            ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=198b668257");
+            ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=c33506f6db");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&oci-rev=20261227-oci-actions3&ldd-h=e5812ecf75");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&oci-rev=20261227-oci-direct2&ldd-h=df2b7e9cef");
             ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=c8ec23b797");
@@ -301,7 +301,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureStylesheet("ldd-lucian-home-css", "ldd-lucian-home.css?v=1&ldd-h=97334effa1");
             ensureScript("ldd-lazy-ldd-lucian-home-js-script", "ldd-lucian-home.js?v=1&ldd-h=420e380c6f");
             ensureStylesheet("ldd-lazy-ldd-owl-friend-css-style", "ldd-owl-friend.css?v=20261226-vector1&ldd-h=ae6fd079a0");
-            ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261226-vector1&oci-rev=20261227-oci-mood4&ldd-h=42c5654010");
+            ensureScript("ldd-lazy-ldd-owl-friend-js-script", "ldd-owl-friend.js?v=20261226-vector1&oci-rev=20261227-oci-mood4&ldd-h=1d6c9cc002");
             ensureStylesheet("ldd-lucian-menu-css", "ldd-lucian-menu.css?v=20261218-pill-offset-parent1&ldd-h=6f99e1e7f8");
             ensureStylesheet("ldd-lazy-ldd-effects-control-css-style", "ldd-effects-control.css?v=20261220-account-effects4&ldd-h=6d90e09324");
             ensureScript("ldd-lazy-ldd-lucian-menu-js-script", "ldd-lucian-menu.js?v=20261218-pill-offset-parent1&ldd-h=18d3ec949f");

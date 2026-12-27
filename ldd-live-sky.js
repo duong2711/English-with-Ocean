@@ -31,6 +31,11 @@
     let observer = null;
     let frameId = 0;
     let previousFrame = 0;
+    // Cards that are on screen are tracked so the paint loop can sleep when
+    // nothing is visible. Without IntersectionObserver every card counts as
+    // visible and the original per-frame layout check stays in charge.
+    let visibilityObserver = null;
+    const visibilityRecords = new WeakMap();
     let cachedSolarDay = '';
     let cachedSolar = null;
     let teacherState = false;
@@ -486,6 +491,38 @@
         }
     }
 
+    function onCardVisibility(entries) {
+        const now = Date.now();
+        entries.forEach(entry => {
+            const record = visibilityRecords.get(entry.target);
+            if (!record) return;
+            const wasVisible = record.visible !== false;
+            record.visible = !!entry.isIntersecting;
+            if (!record.visible || wasVisible && record.painted) return;
+            // Paint immediately on return so the card never shows a stale or
+            // blank frame while waiting for the next 75 ms tick.
+            safelyPaintSkyRecord(record, now);
+            wakeLoop();
+        });
+    }
+
+    function watchCardVisibility(card, record) {
+        if (!window.IntersectionObserver) return;
+        if (!visibilityObserver) {
+            visibilityObserver = new IntersectionObserver(onCardVisibility, { rootMargin: '120px 0px' });
+        }
+        visibilityRecords.set(card, record);
+        record.visible = true; // optimistic until the first callback; the first paint is synchronous
+        visibilityObserver.observe(card);
+    }
+
+    function anyCardVisible() {
+        for (const record of cards.values()) {
+            if (record.visible !== false && record.card.isConnected) return true;
+        }
+        return false;
+    }
+
     function ensureCard(card) {
         if (!card) return;
         if (card.dataset.lddLiveSkyReady === '1') {
@@ -494,7 +531,9 @@
                 existing.config = crop;
                 existing.layoutSignature = '';
                 cards.set(card, existing);
+                watchCardVisibility(card, existing);
                 safelyPaintSkyRecord(existing, Date.now());
+                wakeLoop();
             }
             return;
         }
@@ -507,11 +546,13 @@
         record.card = card;
         cards.set(card, record);
         cardRecords.set(card, record);
+        watchCardVisibility(card, record);
 
         // Paint synchronously before replacing the original themed gradient.
         // The first visible frame must never depend on Supabase network latency.
         safelyPaintSkyRecord(record, Date.now());
         syncCropButton(card);
+        wakeLoop();
     }
 
     function syncCropButton(card) {
@@ -534,7 +575,10 @@
 
     function scanCards() {
         for (const card of cards.keys()) {
-            if (!card.isConnected) cards.delete(card);
+            if (!card.isConnected) {
+                cards.delete(card);
+                if (visibilityObserver) visibilityObserver.unobserve(card);
+            }
         }
         const home = document.getElementById('tab-trang-chu');
         if (!home) return;
@@ -693,6 +737,7 @@
         editor.hidden = false;
         document.body.classList.add('ldd-live-sky-editor-open');
         syncEditorControls();
+        wakeLoop();
         const status = editor.querySelector('.ldd-live-sky-save-status');
         status.textContent = '';
         editor.querySelector('.ldd-live-sky-editor-close').focus();
@@ -756,8 +801,13 @@
             observer.observe(home, { childList: true, subtree: true });
         }
         window.addEventListener('storage', scanCards);
-        document.addEventListener('visibilitychange', scanCards);
-        window.setInterval(scanCards, 1800);
+        document.addEventListener('visibilitychange', () => {
+            scanCards();
+            if (!document.hidden) wakeLoop();
+        });
+        // Safety net for changes the observer cannot see; nothing to find
+        // while the tab is in the background, and visibilitychange rescans.
+        window.setInterval(() => { if (!document.hidden) scanCards(); }, 1800);
         startLoop();
 
         loadCropSettings().then(() => {
@@ -766,15 +816,28 @@
         });
     }
 
+    function loopHasWork() {
+        return (editor && !editor.hidden && editorRecord) || anyCardVisible();
+    }
+
+    function wakeLoop() {
+        if (!frameId && !document.hidden) startLoop();
+    }
+
     function startLoop() {
         if (frameId) cancelAnimationFrame(frameId);
         function frame(timestamp) {
-            if (!document.hidden && timestamp - previousFrame >= 75) {
+            frameId = 0;
+            // Sleep instead of spinning when the tab is hidden or no sky card
+            // or editor preview is on screen; wakeLoop() resumes on demand.
+            if (document.hidden || !loopHasWork()) return;
+            if (timestamp - previousFrame >= 75) {
                 previousFrame = timestamp;
                 const now = Date.now();
                 cards.forEach(record => {
+                    if (record.visible === false) return;
                     if (!record.card.isConnected || record.card.getBoundingClientRect().width === 0) return;
-                    safelyPaintSkyRecord(record, now);
+                    record.painted = safelyPaintSkyRecord(record, now);
                 });
                 if (editor && !editor.hidden && editorRecord) {
                     updateRecordLayout(editorRecord, draft || crop);
