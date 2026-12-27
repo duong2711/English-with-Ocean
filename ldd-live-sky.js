@@ -25,6 +25,9 @@
     let editorTarget = null;
     let draft = null;
     let cards = new Map();
+    // Detached cards must not keep their 2200x1000 canvas alive via the active map.
+    // Weak records allow the same DOM node to be reattached without duplicating its scene.
+    const cardRecords = new WeakMap();
     let observer = null;
     let frameId = 0;
     let previousFrame = 0;
@@ -484,7 +487,17 @@
     }
 
     function ensureCard(card) {
-        if (!card || card.dataset.lddLiveSkyReady === '1') return;
+        if (!card) return;
+        if (card.dataset.lddLiveSkyReady === '1') {
+            const existing = cardRecords.get(card);
+            if (existing && !cards.has(card)) {
+                existing.config = crop;
+                existing.layoutSignature = '';
+                cards.set(card, existing);
+                safelyPaintSkyRecord(existing, Date.now());
+            }
+            return;
+        }
         const record = createSceneHost('ldd-live-sky-scene');
         if (!record.context) return;
         card.dataset.lddLiveSkyReady = '1';
@@ -493,6 +506,7 @@
         record.config = crop;
         record.card = card;
         cards.set(card, record);
+        cardRecords.set(card, record);
 
         // Paint synchronously before replacing the original themed gradient.
         // The first visible frame must never depend on Supabase network latency.
@@ -519,6 +533,9 @@
     }
 
     function scanCards() {
+        for (const card of cards.keys()) {
+            if (!card.isConnected) cards.delete(card);
+        }
         const home = document.getElementById('tab-trang-chu');
         if (!home) return;
         const studyCards = home.querySelectorAll('.ldd-study-next, .ldd-study-next-with-companion');
