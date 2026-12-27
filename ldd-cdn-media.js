@@ -9,8 +9,13 @@
   const CDN_BASE = 'https://cdn.lddenglish.page';
   const B2_BUCKET_URL = /https?:\/\/[^/]+\.backblazeb2\.com\/file\/lddenglish(?=\/|[?#]|$)/gi;
 
+  // Cheap literal pre-check: innerHTML/setAttribute/fetch all route through
+  // here and almost never contain a B2 URL, so skip the full URL pattern then.
+  const B2_HOST_HINT = /backblazeb2\.com/i;
+
   function toCdnUrl(value) {
     if (typeof value !== 'string' || !value) return value;
+    if (!B2_HOST_HINT.test(value)) return value;
     return value.replace(B2_BUCKET_URL, CDN_BASE);
   }
 
