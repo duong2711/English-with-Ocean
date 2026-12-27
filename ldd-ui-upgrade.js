@@ -285,12 +285,12 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript("ldd-text-actions-script", "ldd-text-actions.js?v=20261224-exam-selection-lookup-only1&ldd-h=90c1d0c64d");
             ensureScript("ldd-style-flags-script", "ldd-style-flags.js?v=20261220-game-layer3&ldd-h=d4b31ab826");
             ensureScript("ldd-student-grade-script", "ldd-student-grade.js?v=20261124-zalo-teacher-1&ldd-h=859b2468ff");
-            ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=a0b08adf44");
+            ensureScript("ldd-live-sky-script", "ldd-live-sky.js?v=20261221-visible-fallback1&ldd-h=198b668257");
             ensureScript("ldd-mascot-oci-script", "ldd-mascot-oci.js?v=20261213-mascot-compact-bottom8&oci-rev=20261227-oci-actions3&ldd-h=e5812ecf75");
             ensureScript("ldd-companions-script", "ldd-companions.js?v=20261226-soft-vector2&oci-rev=20261227-oci-direct2&ldd-h=df2b7e9cef");
             ensureScript("ldd-reward-shop-script", "ldd-shop.js?v=20261220-effects-equipment-toggle3&auth-theme-ready=20261224-v2&ldd-h=42a0137778");
             ensureScript("ldd-lazy-ldd-zalo-self-link-js-script", "ldd-zalo-self-link.js?v=20261128-no-student-stop1-dk1&ldd-h=e2fa0fc69d");
-            ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=e2d5cfc574");
+            ensureScript("ldd-lazy-ldd-selective-vfx-js-script", "ldd-selective-vfx.js?v=20261129-2&ldd-h=17f2ec7de8");
             ensureScript("ldd-lazy-ldd-home-blue-preview-js-script", "ldd-home-blue-preview.js?v=20261203-week-owl-rightstreak6&ldd-h=784094cbcb");
             ensureScript("ldd-lazy-ldd-logout-reset-js-script", "ldd-logout-reset.js?v=20261224-header-footer-sync1&ldd-h=90b54780c2");
             ensureStylesheet("ldd-skin-universal-css", "ldd-skin-universal.css?v=20261226-theme-system12&ldd-h=9827b8adf3");
