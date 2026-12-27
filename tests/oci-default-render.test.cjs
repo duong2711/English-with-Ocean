@@ -10,3 +10,15 @@ test('chibi actions are distinct bounded poses and return to neutral',()=>{const
 test('progress mood and gaze support every direction without treating missing tasks as zero progress',()=>{const s=read('assets/oci-v5/runtime.js');const {progressMood,gazeTarget,moodActions,GAZE_X,GAZE_Y,ACTIONS}=vm.runInNewContext(s.slice(s.indexOf('const clamp='),s.indexOf('async function mount('))+';({progressMood,gazeTarget,moodActions,GAZE_X,GAZE_Y,ACTIONS})');assert.equal(progressMood(0,8,true),'angry');assert.equal(progressMood(1,8,true),'annoyed');assert.equal(progressMood(2,8,true),'neutral');assert.equal(progressMood(4,8,true),'happy');assert.equal(progressMood(6,8,true),'excited');assert.equal(progressMood(8,8,true),'complete');assert.equal(progressMood(0,0,true),'neutral');assert.equal(progressMood(0,8,false),'neutral');assert.equal(progressMood(1,500,true),'annoyed');const b={left:0,top:0,width:100,height:100};assert.ok(gazeTarget(54,-50,b)[1]<-.95);assert.ok(gazeTarget(54,150,b)[1]>.95);assert.ok(gazeTarget(-50,38,b)[0]<-.95);assert.ok(gazeTarget(150,38,b)[0]>.95);assert.ok(GAZE_Y>GAZE_X&&GAZE_Y>=20);assert.ok(moodActions('angry','head').includes('huff'));assert.ok(moodActions('complete','body').includes('celebrate'));assert.ok(Object.values(ACTIONS).every(a=>a.ms<=1350));assert.match(read('ldd-ui-today.js'),/node.dataset.progressDone/);});
 
 test('welcome anime preserves a complete square frame and reserves a bottom-aligned lane',()=>{const c=read('ldd-mascot-oci.css'),w=read('ldd-mascot-oci.js');const sprite=fs.readFileSync(path.join(__dirname,'..','assets','oci-anime-sprite.webp'));assert.equal(sprite.toString('ascii',12,16),'VP8X');assert.equal(sprite.readUIntLE(24,3)+1,2880);assert.equal(sprite.readUIntLE(27,3)+1,240);assert.match(w,/welcome.append\(body,mascot\)/);assert.match(c,/inset-block-end: 0 !important/);assert.match(c,/block-size: var\(--oci-guide-size\) !important/);assert.match(c,/background-size: 1200% 100% !important/);assert.match(c,/min-block-size: var\(--oci-guide-size\) !important/);assert.match(c,/padding-inline-end: calc\(var\(--oci-guide-size\) \+ var\(--oci-guide-edge\) \+ 8px\) !important/);assert.match(c,/--oci-guide-edge: 16px/);});
+
+test('phones hide the welcome anime and reclaim its layout space without hiding the study companion',()=>{
+ const c=read('ldd-mascot-oci.css');
+ const phone=c.slice(c.lastIndexOf('@media (width < 768px)'));
+ assert.ok(phone.startsWith('@media (width < 768px)'));
+ assert.match(phone, /#ldd-oci-welcome > \.ldd-oci-theme-mascot,[\s\S]*?display: none !important/);
+ assert.match(phone, /animation: none !important/);
+ assert.match(phone, /background-image: none !important/);
+ assert.match(phone, /\.ldd-oci-preview-content \{[\s\S]*?padding-inline-end: 0 !important;[\s\S]*?min-block-size: 0 !important/);
+ assert.match(phone, /\.ldd-oci-controls \{[\s\S]*?padding-inline-end: 0 !important;[\s\S]*?padding-block-end: 0 !important;[\s\S]*?min-block-size: 0 !important/);
+ assert.doesNotMatch(phone,/\.ldd-study-companion|\.ldd-oci-study-rig/);
+});
