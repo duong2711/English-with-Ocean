@@ -20061,6 +20061,13 @@ function toggleCompletion(symbolElement) {
 
     // Keep each roadmap pager only as tall as the currently selected page.
     // Re-measure when the selected page changes, its content expands, or the viewport changes.
+    // The five roadmap tabs ship as inert markup and are built right before the app is
+    // shown (see ldd-tab-mount.js). Their one-time wiring must wait for that markup.
+    function runWhenRoadmapTabReady(tabId, init) {
+        if (window.LDDTabMount && typeof window.LDDTabMount.run === 'function') window.LDDTabMount.run(tabId, init);
+        else init();
+    }
+
     function bindRoadmapPagerAutoHeight(pagerEl, track) {
         if (!pagerEl || !track) return function () {};
 
@@ -20113,7 +20120,7 @@ function toggleCompletion(symbolElement) {
     }
 
     // ===== TAB "MẤT GỐC" — chuyển đổi Lộ trình phiên âm ⇄ Lộ trình ngữ pháp =====
-    (function() {
+    runWhenRoadmapTabReady('tab-mat-goc', function() {
         const track = document.getElementById('roadmap-track');
         const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('roadmap-pager'), track);
         if (!track) return; // Tab chưa render hoặc không tồn tại trên trang này
@@ -20176,35 +20183,50 @@ function toggleCompletion(symbolElement) {
         renderRoadmapPage(0);
 
         // --- Accordion 4 giai đoạn của lộ trình ngữ pháp ---
-        const gstageBlocks = Array.from(document.querySelectorAll('.gstage-block'));
+        // Blocks live in several roadmap tabs that are built at different moments,
+        // so wire whatever exists now and every tab as soon as it is mounted.
+        const wiredGstageBlocks = new WeakSet();
         function setGstageBodyHeight(block, open) {
             const body = block.querySelector('.gstage-body');
             if (!body) return;
             body.style.maxHeight = open ? (body.scrollHeight + 'px') : '0px';
         }
-        gstageBlocks.forEach(block => {
-            const header = block.querySelector('[data-gstage-toggle]');
-            if (!header) return;
-            // Thiết lập trạng thái ban đầu (giai đoạn 1 mở sẵn)
-            setGstageBodyHeight(block, block.classList.contains('open'));
+        function wireGstageBlocks(root) {
+            const blocks = Array.from((root || document).querySelectorAll('.gstage-block'))
+                .filter(block => !wiredGstageBlocks.has(block));
+            blocks.forEach(block => {
+                wiredGstageBlocks.add(block);
+                const header = block.querySelector('[data-gstage-toggle]');
+                if (!header) return;
+                // Thiết lập trạng thái ban đầu (giai đoạn 1 mở sẵn)
+                setGstageBodyHeight(block, block.classList.contains('open'));
 
-            header.addEventListener('click', () => {
-                const isOpen = block.classList.contains('open');
-                block.classList.toggle('open', !isOpen);
-                setGstageBodyHeight(block, !isOpen);
+                header.addEventListener('click', () => {
+                    const isOpen = block.classList.contains('open');
+                    block.classList.toggle('open', !isOpen);
+                    setGstageBodyHeight(block, !isOpen);
+                });
             });
+            // Đảm bảo chiều cao khối đang mở tính đúng sau khi web-font/hình ảnh load xong
+            const refreshOpenBlocks = () => {
+                blocks.forEach(block => {
+                    if (block.classList.contains('open')) setGstageBodyHeight(block, true);
+                });
+            };
+            // The tab can now be built after the window "load" event already fired.
+            if (document.readyState === 'complete') refreshOpenBlocks();
+            else window.addEventListener('load', refreshOpenBlocks);
+        }
+        wireGstageBlocks(document);
+        document.addEventListener('ldd:tab-mounted', event => {
+            const host = event.detail && document.getElementById(event.detail.id);
+            if (host) wireGstageBlocks(host);
         });
-        // Đảm bảo chiều cao khối đang mở tính đúng sau khi web-font/hình ảnh load xong
-        window.addEventListener('load', () => {
-            gstageBlocks.forEach(block => {
-                if (block.classList.contains('open')) setGstageBodyHeight(block, true);
-            });
-        });
-    })();
+    });
     // ===== KẾT THÚC TAB "MẤT GỐC" =====
 
     // ===== TAB "ĐI LÀM" — chuyển đổi Lộ trình chung ⇄ 4 lộ trình kỹ năng riêng =====
-    (function() {
+    runWhenRoadmapTabReady('tab-di-lam', function() {
         const track = document.getElementById('worklife-track');
         const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('worklife-pager'), track);
         if (!track) return; // Tab chưa render hoặc không tồn tại trên trang này
@@ -20264,11 +20286,11 @@ function toggleCompletion(symbolElement) {
         }
 
         renderWorklifePage(0);
-    })();
+    });
     // ===== KẾT THÚC TAB "ĐI LÀM" =====
 
     // ===== TAB "IELTS" — chuyển đổi 4 chặng lộ trình =====
-    (function() {
+    runWhenRoadmapTabReady('tab-ielts', function() {
         const track = document.getElementById('ielts-track');
         const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('ielts-pager'), track);
         if (!track) return; // Tab chưa render hoặc không tồn tại trên trang này
@@ -20328,11 +20350,11 @@ function toggleCompletion(symbolElement) {
         }
 
         renderIeltsPage(0);
-    })();
+    });
     // ===== KẾT THÚC TAB "IELTS" =====
 
     // ===== TAB "THI THCS" — chọn khối lớp (Lớp 6/7/8/9) =====
-    (function() {
+    runWhenRoadmapTabReady('tab-thi-thcs', function() {
         const gradeTabs = Array.from(document.querySelectorAll('.grade-tab-btn'));
         if (!gradeTabs.length) return;
 
@@ -20353,11 +20375,11 @@ function toggleCompletion(symbolElement) {
                 });
             });
         });
-    })();
+    });
     // ===== KẾT THÚC CHỌN KHỐI LỚP =====
 
     // ===== KHỐI LỚP 6 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng ⇄ Lịch 35 tuần =====
-    (function() {
+    runWhenRoadmapTabReady('tab-thi-thcs', function() {
         const track = document.getElementById('g6-track');
         const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g6-pager'), track);
         if (!track) return;
@@ -20417,11 +20439,11 @@ function toggleCompletion(symbolElement) {
         }
 
         renderG6Page(0);
-    })();
+    });
     // ===== KẾT THÚC KHỐI LỚP 6 =====
 
     // ===== KHỐI LỚP 8 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng =====
-    (function() {
+    runWhenRoadmapTabReady('tab-thi-thcs', function() {
         const track = document.getElementById('g8-track');
         const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g8-pager'), track);
         if (!track) return;
@@ -20481,11 +20503,11 @@ function toggleCompletion(symbolElement) {
         }
 
         renderG8Page(0);
-    })();
+    });
     // ===== KẾT THÚC KHỐI LỚP 8 =====
 
     // ===== KHỐI LỚP 7 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng ⇄ Lịch 35 tuần =====
-    (function() {
+    runWhenRoadmapTabReady('tab-thi-thcs', function() {
         const track = document.getElementById('g7-track');
         const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g7-pager'), track);
         if (!track) return;
@@ -20545,11 +20567,11 @@ function toggleCompletion(symbolElement) {
         }
 
         renderG7Page(0);
-    })();
+    });
     // ===== KẾT THÚC KHỐI LỚP 7 =====
 
     // ===== KHỐI LỚP 9 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng ⇄ Lịch 35 tuần =====
-    (function() {
+    runWhenRoadmapTabReady('tab-thi-thcs', function() {
         const track = document.getElementById('g9-track');
         const syncPagerHeight = bindRoadmapPagerAutoHeight(document.getElementById('g9-pager'), track);
         if (!track) return;
@@ -20609,11 +20631,11 @@ function toggleCompletion(symbolElement) {
         }
 
         renderG9Page(0);
-    })();
+    });
     // ===== KẾT THÚC KHỐI LỚP 9 =====
 
     // ===== TAB "THI THPT" — chọn khối lớp (Lớp 10/11/12) =====
-    (function() {
+    runWhenRoadmapTabReady('tab-thi-thpt', function() {
         const gradeTabs = Array.from(document.querySelectorAll('.thpt-grade-tab-btn'));
         if (!gradeTabs.length) return;
 
@@ -20633,7 +20655,7 @@ function toggleCompletion(symbolElement) {
                 });
             });
         });
-    })();
+    });
     // ===== KẾT THÚC CHỌN KHỐI LỚP (THPT) =====
 
     // ===== KHỐI LỚP 10 / 11 / 12 — chuyển đổi Tổng quan ⇄ Phiên âm ⇄ Ngữ pháp ⇄ Từ vựng ⇄ Lịch 35 tuần =====
@@ -20700,7 +20722,7 @@ function toggleCompletion(symbolElement) {
         renderPage(0);
     }
 
-    ['g10', 'g11', 'g12'].forEach(initThptGradePager);
+    runWhenRoadmapTabReady('tab-thi-thpt', function () { ['g10', 'g11', 'g12'].forEach(initThptGradePager); });
     // ===== KẾT THÚC KHỐI LỚP 10 / 11 / 12 =====
 
 // =====================================================================
