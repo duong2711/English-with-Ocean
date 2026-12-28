@@ -1,3 +1,4 @@
+import { grade } from '../server/grade.mjs'
 // Opt-in preview only. The existing application owns authentication and navigation.
 import { createApp, shallowReactive } from 'vue'
 import { allowed } from '../shared/catalog.mjs'
@@ -109,7 +110,7 @@ function sync() {
       el.inert = true
     })
     body.append(box)
-    app = createApp(Notebook, { host })
+    app = createApp(Notebook, { host, grade: async (id: string, answer: string) => grade(id, answer) })
     app.mount(root)
   }
 }

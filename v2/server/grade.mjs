@@ -1,3 +1,4 @@
+import { gradeGrammar } from './grammar.mjs'
 import { exercises } from '../shared/catalog.mjs'
 const key = {
   'phien-am': [1, 'Seat /siːt/ có âm /iː/ dài. Sit /sɪt/ có âm /ɪ/ ngắn.'],
@@ -19,15 +20,11 @@ const key = {
   ielts: [1, 'Growth chỉ sự tăng trưởng. Fluctuation là sự dao động.'],
 }
 export function grade(id, answer) {
-  if (
-    typeof id !== 'string' ||
-    !Object.hasOwn(key, id) ||
-    typeof answer !== 'string' ||
-    answer.length > 160
-  )
+  if (typeof id !== 'string' || id.length > 60 || typeof answer !== 'string' || answer.length > 160)
     return null
   const value = answer.trim().replace(/\s+/g, ' ').replace(/\.$/, '').trim().toLowerCase()
   if (!value) return null
+  if (!Object.hasOwn(key, id)) return gradeGrammar(id, answer)
   const [expected, note] = key[id]
   const [, options] = exercises[id]
   if (options.length && !options.includes(answer)) return null

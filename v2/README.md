@@ -26,3 +26,13 @@ The adapter is experimental. Check it against a signed-in staging session before
 Run `python -m pip install playwright` and `python -m playwright install chromium` for the browser test, or point `CHROMIUM` to a local Chromium executable. Run `python tests/browser.py` after packing. To test the Nuxt version, set `TEST_URL` to a local server such as `http://127.0.0.1:3000`. The host test uses a small synthetic DOM. No student credentials are needed.
 
 The icons and layout are implemented locally. The logo is a resized copy of the existing LDD brand image. Fonts are served from the installed Fontsource packages.
+
+## Study pages
+
+Use the notebook sidebar, bottom dock or a direct fragment such as `#/phien-am`, `#/tu-vung` or `#/ngu-phap`. The dashboard's daily buttons still open the short drills. The three study pages also expose those drills under “Kiểm tra nhanh”. In host mode the corresponding header action opens the existing app tab instead. Existing assignment and progress flows stay with LDD.
+
+- IPA covers all 44 chart entries. Playback uses an English system voice. Recording needs a supported secure context and microphone permission. It stops after ten seconds and is discarded when switching sounds, leaving the page or hiding the document for navigation. The recorder does not upload, transcribe or grade the clip.
+- Vocabulary uses text from the existing root-level grade and topic data files. Run these scripts from a full checkout. The npm lifecycle runs `scripts/curriculum.mjs` before dev, tests, packing and building. Acorn parses literal data without executing it. Generated sets stay out of Git. The Nuxt client imports sets on demand. The downloadable and adapter builds include all sets. Typing practice uses the filtered cards and gives first-try credit only for unaided responses.
+- Eight short grammar lessons provide 24 practice questions. The Nuxt version uses the same grading endpoint as the daily drills. These lessons are independent of the private grammar folders in the current app.
+- Demo marks, the last deck position and saved cards live in local storage. Clear them under settings. The host adapter keeps study marks in memory only. These activities are practice and never award real XP.
+- Run `python tests/study.py` alongside the original browser check. Chromium uses a simulated microphone, including a check for the unsupported-device message. This does not validate physical microphones, operating-system voices or logged-in student sessions.

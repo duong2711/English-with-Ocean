@@ -15,7 +15,9 @@ import {
   Undo2,
 } from 'lucide-vue-next'
 import Sticker from './Sticker.vue'
-import { start, nav, sections, extras, daily, exercises, dayKey, tracks } from '../../shared/catalog.mjs'
+import StudyPage from '../learn/StudyPage.vue'
+import { prefix } from '../learn/study'
+import { nav, sections, extras, daily, exercises, dayKey, tracks } from '../../shared/catalog.mjs'
 import logo from '../assets/logo.webp'
 
 type Result = { correct: boolean; note: string }
@@ -30,7 +32,26 @@ type Host = {
   open: (key: string) => void
   leave: () => void
 }
-const props = defineProps<{ host?: Host; grade?: (id: string, answer: string) => Promise<Result> }>()
+const props = defineProps<{ host?: Host; grade: (id: string, answer: string) => Promise<Result> }>()
+const page = ref('home')
+const studyPages = ['phien-am', 'tu-vung', 'ngu-phap']
+const edition = ref(0)
+function route() {
+  const value = window.location.hash.slice(2)
+  showPage(studyPages.includes(value) ? value : 'home')
+}
+function showPage(id: string) {
+  close()
+  page.value = id
+  if (props.host) props.host.top()
+  else window.scrollTo(0, 0)
+}
+function goToPage(id: string) {
+  if (!props.host && window.location.hash !== '#/' + id) {
+    window.location.hash = '/' + id
+  }
+  showPage(id)
+}
 const dark = ref(false),
   modal = ref<HTMLDialogElement>(),
   panel = ref(''),
@@ -67,7 +88,7 @@ const tasks = computed<Mission[]>(() =>
         ],
         detail: ['Phiên âm', 'Từ vựng', 'Ngữ pháp', 'Kiểm tra'][i],
         done: completed.value.includes(id),
-        run: () => open(id),
+        run: () => open(id, true),
       })),
 )
 const done = computed(() => tasks.value.filter((t) => t.done).length)
@@ -111,11 +132,16 @@ onMounted(() => {
   try {
     dark.value = localStorage.getItem('ldd-v2-dark') === '1'
   } catch {}
+  if (!props.host) {
+    if (window.location.hash.startsWith('#/')) route()
+    window.addEventListener('hashchange', route)
+  }
   refreshDay()
   window.addEventListener('pageshow', refreshDay)
 })
 onBeforeUnmount(() => {
   clearTimeout(timeout)
+  window.removeEventListener('hashchange', route)
   window.removeEventListener('pageshow', refreshDay)
   reset()
 })
@@ -127,6 +153,8 @@ function clearDemo() {
   completed.value = []
   close()
   try {
+    for (const id of ['words', 'position', 'grammar', 'ipa']) localStorage.removeItem(prefix + id)
+    edition.value++
     localStorage.removeItem(cacheKey())
   } catch {}
 }
@@ -149,11 +177,16 @@ function close() {
   reset()
   panel.value = ''
 }
-async function open(id: string) {
-  if (id === 'home') {
-    close()
-    if (props.host) props.host.top()
-    else window.scrollTo(0, 0)
+function complete(id: string) {
+  if (props.host || completed.value.includes(id)) return
+  completed.value.push(id)
+  try {
+    localStorage.setItem(cacheKey(), JSON.stringify(completed.value))
+  } catch {}
+}
+async function open(id: string, quick = false) {
+  if (id === 'home' || (!quick && studyPages.includes(id))) {
+    goToPage(id)
     return
   }
   if (props.host && !['settings', 'lo-trinh', 'menu'].includes(id)) {
@@ -198,12 +231,7 @@ async function submit() {
     if (active !== turn) return
     if (!data) throw Error()
     result.value = data
-    if (data.correct && !completed.value.includes(id)) {
-      completed.value.push(id)
-      try {
-        localStorage.setItem(cacheKey(), JSON.stringify(completed.value))
-      } catch {}
-    }
+    if (data.correct) complete(id)
   } catch {
     if (active === turn) warning.value = 'Chưa chấm được bài. Bạn thử lại nhé.'
   } finally {
@@ -222,7 +250,7 @@ async function submit() {
         <button
           v-for="item in nav"
           :key="item.id"
-          :class="[item.color, { selected: item.id === 'home', cut: item === extras[0] }]"
+          :class="[item.color, { selected: item.id === page, cut: item === extras[0] }]"
           @click="open(item.id)"
         >
           <span class="tile"><Sticker :kind="item.art" /></span>{{ item.title }}
@@ -242,7 +270,18 @@ async function submit() {
         <button v-if="host" class="theme" @click="host.leave"><Undo2 :size="16" />Về bản cũ</button>
       </div>
     </aside>
-    <main>
+    <StudyPage
+      v-if="page !== 'home'"
+      :page="page"
+      :key="page + edition"
+      :host="!!host"
+      :grade="grade"
+      @home="open('home')"
+      @quiz="open(page, true)"
+      @legacy="host?.open(page)"
+      @complete="complete(page)"
+    />
+    <main v-else>
       <section class="welcome paper">
         <div class="swatch"></div>
         <Sticker kind="cat" />
@@ -361,7 +400,7 @@ async function submit() {
       <button
         v-for="item in nav.slice(0, 4)"
         :key="item.id"
-        :class="{ selected: item === start }"
+        :class="{ selected: item.id === page }"
         @click="open(item.id)"
       >
         <Sticker :kind="item.art" />{{ item.title }}
@@ -386,13 +425,13 @@ async function submit() {
         </div>
         <template v-else-if="panel === 'settings'">
           <p v-if="!host">
-            Đây là bản dùng thử. Bài luyện và bảng xếp hạng dùng dữ liệu mẫu. Kết quả chỉ lưu trên trình
-            duyệt này trong ngày.
+            Đây là bản dùng thử. Bài luyện và bảng xếp hạng dùng dữ liệu mẫu. Nhiệm vụ làm mới mỗi ngày.
+            Thẻ đã lưu và dấu luyện tập được giữ trên trình duyệt này.
           </p>
           <div class="list">
             <button @click="toggle">{{ dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối' }}</button>
             <button v-if="host" @click="host.leave">Về bản cũ</button>
-            <button v-else @click="clearDemo">Xóa tiến độ mẫu hôm nay</button>
+            <button v-else @click="clearDemo">Xóa tiến độ và thẻ đã lưu</button>
           </div>
         </template>
         <form v-else-if="exercise" @submit.prevent="submit">
