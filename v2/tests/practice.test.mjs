@@ -83,3 +83,52 @@ test('vocabulary recall requires an answer and ignores case, punctuation at the 
   assert.equal(normalizeRecall(' . '), '')
   assert.notEqual(normalizeRecall('walking'), normalizeRecall('walk'))
 })
+import { reviewReader, previewSource } from '../scripts/ipa-preview.mjs'
+test('IPA maps all 44 distinct LDD video links and legacy keys', () => {
+  const media = JSON.parse(readFileSync('generated/ipa.json', 'utf8'))
+  const chart = readFileSync('../index.html', 'utf8')
+  assert.deepEqual(
+    Object.keys(media),
+    sounds.map((s) => s.ipa),
+  )
+  assert.equal(new Set(Object.values(media).map((v) => v.url)).size, 44)
+  for (const { symbol, url } of Object.values(media)) {
+    const line = chart.split('\n').find((line) => line.includes('data-symbol="' + symbol + '"'))
+    assert(line.includes('data-video-src="' + url + '"'))
+  }
+  assert.equal(media['ɪ'].symbol, 'i')
+  assert.equal(media['ʊ'].symbol, 'u')
+  assert.equal(media['ɡ'].symbol, 'g')
+  const fixture = 'const sb = createClient(); let currentUserId = null;'
+  assert.match(previewSource(fixture, media), /window.lddPreviewReview/)
+  assert.throws(() => previewSource('invalid', media))
+})
+test('preview reads one latest recording per owner and rejects stale feedback', async () => {
+  const calls = []
+  let owner = 'user1'
+  const client = { data: [{ graded: true, is_correct: false, text: '  Sửa âm  ' }] }
+  for (const m of ['from', 'select', 'eq', 'not', 'order', 'limit'])
+    client[m] = (...args) => {
+      calls.push([m, ...args])
+      return client
+    }
+  const read = reviewReader(client, () => owner, ['i:'])
+  await assert.rejects(read('other'))
+  assert.deepEqual(await read('i:'), { state: 'redo', note: 'Sửa âm' })
+  assert.deepEqual(calls, [
+    ['from', 'comments'],
+    ['select', 'graded,is_correct,text'],
+    ['eq', 'user_id', 'user1'],
+    ['eq', 'symbol', 'i:'],
+    ['not', 'audio_url', 'is', null],
+    ['order', 'created_at', { ascending: false }],
+    ['limit', 1],
+  ])
+  client.data[0].graded = false
+  assert.deepEqual(await read('i:'), { state: 'pending', note: '' })
+  const result = read('i:')
+  owner = 'user2'
+  await assert.rejects(result)
+  owner = null
+  await assert.rejects(read('i:'))
+})

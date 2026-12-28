@@ -52,6 +52,12 @@ await writeFile(out + '/bridge.js', bridge.js + '\n/*!' + notice.replaceAll('*/'
 if (process.argv.includes('--host')) {
   const source = await readFile('../index.html', 'utf8')
   if (!source.includes('</body>')) throw Error('Missing closing body')
-  const preview = source.replace('</body>', '<script defer src="v2/dist/bridge.js"></script></body>')
+  const { previewSource } = await import('./ipa-preview.mjs')
+  const js = await readFile('../scriptphonetics.js', 'utf8')
+  const videos = JSON.parse(await readFile('generated/ipa.json', 'utf8'))
+  const host = source.replace(/src="scriptphonetics\.js[^"]*"/, 'src="v2/dist/ipa-host.js"')
+  if (host === source) throw Error('Missing V1 phonetics script')
+  await writeFile(out + '/ipa-host.js', previewSource(js, videos))
+  const preview = host.replace('</body>', '<script defer src="v2/dist/bridge.js"></script></body>')
   await writeFile('../ldd-notebook-preview.html', preview, { flag: 'wx' })
 }

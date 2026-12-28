@@ -634,3 +634,204 @@
     scroll-margin-top: 10px;
   }
 }
+.notebook .study .ipa-layout [data-state='redo'] {
+  --swatch: #ffe0df;
+  --edge: #e89692;
+  --mark: #982e34;
+}
+.notebook .study .ipa-layout [data-state='pending'] {
+  --swatch: #fff0ba;
+  --edge: #deb953;
+  --mark: #805208;
+}
+.notebook .study .ipa-layout [data-state='done'] {
+  --swatch: #dcf4e4;
+  --edge: #8ac9a8;
+  --mark: #146142;
+}
+.notebook .study .sound-grid button[data-state],
+.notebook .study .grade-label {
+  background: var(--swatch);
+  color: var(--mark);
+  border: 1px solid var(--edge);
+}
+.notebook .study .sound-grid [data-state] :is(strong, svg) {
+  color: var(--mark);
+}
+.notebook .study .sound-grid .grade-icon {
+  left: 5px;
+  right: auto;
+}
+.notebook .study .ipa-hint {
+  text-align: center;
+}
+.notebook .study .hint-top {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 20px 0 24px;
+}
+.notebook .study .hint-icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 48% 52% 46% 54%;
+  background: var(--card);
+  color: #26364e;
+  transform: rotate(-6deg);
+  box-shadow: 3px 4px var(--accent);
+}
+.notebook .study .ipa-hint h2 {
+  text-wrap: balance;
+  font:
+    26px/1.24 'Patrick Hand',
+    cursive;
+  letter-spacing: 0;
+  max-width: 290px;
+}
+.notebook
+  .study
+  :is(.ipa-legend, .grade-label, .video-nav, .video-nav a, .review-heading, .review-heading h3) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.notebook .study .ipa-legend {
+  border-top: 1.5px dashed var(--line);
+  padding-top: 19px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.notebook .study .grade-label {
+  border-radius: 18px;
+  padding: 6px 9px;
+  font-weight: 850;
+  font-size: 13px;
+  gap: 5px;
+  white-space: nowrap;
+}
+.notebook .study :is(.ipa-review, .ipa-hint) small {
+  display: block;
+  color: var(--secondary);
+  font-size: 12px;
+  margin-top: 14px;
+}
+.notebook .study .ipa-video {
+  scroll-margin-top: 12px;
+}
+.notebook .study .video-nav {
+  margin: -7px 0 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.notebook .study .video-nav a {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--secondary);
+  text-decoration: none;
+  min-height: 38px;
+}
+.notebook .study .video-nav :is(a, button):hover {
+  text-decoration: underline;
+}
+.notebook .study .video-window {
+  background: #1f1e29;
+  border-radius: 15px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+}
+.notebook .study .video-window iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.notebook .study .ipa-review {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.notebook .study .review-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.notebook .study .review-heading h3 {
+  font-size: 17px;
+}
+.notebook .study .ipa-review p {
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  margin-top: 11px;
+}
+@media (max-width: 980px) {
+  .notebook .study .ipa-hint {
+    grid-row: 1;
+  }
+  .notebook .study .hint-top {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    padding: 6px 0 13px;
+  }
+  .notebook .study .hint-icon {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  .notebook .study .hint-icon svg {
+    width: 26px;
+  }
+  .notebook .study .ipa-hint h2 {
+    font-size: 22px;
+    max-width: 100%;
+    text-align: left;
+  }
+  .notebook .study .ipa-legend {
+    padding-top: 12px;
+  }
+  .notebook .study .ipa-hint small {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 640px) {
+  .notebook .study .ipa-hint h2 {
+    font-size: 20px;
+  }
+  .notebook .study .grade-label {
+    font-size: 11px;
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .notebook .study .grade-label svg {
+    width: 13px;
+  }
+  .notebook .study .ipa-legend {
+    gap: 4px;
+  }
+  .notebook .study .sound-grid button[data-state] {
+    padding: 10px 0 3px;
+  }
+  .notebook .study .ipa-review {
+    padding: 12px;
+  }
+  .notebook .study .video-nav {
+    font-size: 13px;
+  }
+}
+.notebook .study .ipa-hint h2 span {
+  white-space: nowrap;
+}
+.notebook .study .mobile-symbol {
+  display: none;
+}
+@media (min-width: 365px) and (max-width: 980px) {
+  .notebook .study .mobile-symbol {
+    display: inline-block;
+    font-size: 21px;
+    color: var(--ink);
+  }
+}

@@ -67,6 +67,8 @@ with sync_playwright() as p:
       <div class="active" id="tab-trang-chu"><div class="ldd-study-streak-number">8</div>
        <button class="ldd-daily-mission" onclick="this.classList.add('is-done')"><strong>Đọc báo</strong><small>Bài 1</small></button>
       </div>
+      <div class="ipa-chart"><div class="ipa-symbol needs-redo" data-symbol="i:"></div>
+      <div class="ipa-symbol submitted" data-symbol="i"></div></div>
       <button class="main-tab-btn" data-main-target="tab-ngu-phap" onclick="document.querySelector('.active').classList.remove('active')">Ngữ pháp</button>
      </main>
     </body>""")
@@ -75,6 +77,26 @@ with sync_playwright() as p:
     expect(home.locator('h1')).to_contain_text('Lan')
     expect(home.locator('.count b')).to_have_text('8')
     expect(home.locator('.missions')).to_contain_text('Đọc báo')
+    page.route('https://player.vimeo.com/**',lambda route:route.fulfill(content_type='text/html',body='<body></body>'))
+    page.evaluate('''() => {
+      window.lddPreviewReview = (key) => key==='i:' ? new Promise(resolve=>window.late=resolve)
+        : Promise.resolve({state:'done',note:'Rất tốt <b>Lan</b>'})
+    }''')
+    home.locator('.topics').get_by_text('Phiên âm',exact=True).click()
+    expect(home.locator('[data-ipa="iː"]')).to_have_attribute('data-state','redo')
+    expect(home.locator('[data-ipa="ɪ"]')).to_have_attribute('data-state','pending')
+    expect(home.locator('[data-ipa="uː"]')).not_to_have_attribute('data-state','done')
+    page.evaluate("document.querySelector('.submitted').className='ipa-symbol graded-done'")
+    expect(home.locator('[data-ipa="ɪ"]')).to_have_attribute('data-state','done')
+    home.locator('[data-ipa="iː"]').click()
+    expect(home.locator('.ipa-review')).to_contain_text('Đang tải')
+    home.locator('.chart-back').click()
+    home.locator('[data-ipa="ɪ"]').click()
+    page.evaluate("window.late({state:'redo',note:'wrong sound'})")
+    expect(home.locator('.ipa-review')).to_contain_text('Rất tốt <b>Lan</b>')
+    expect(home.locator('.ipa-review b')).to_have_count(0)
+    expect(home.locator('.ipa-review')).not_to_contain_text('Dữ liệu mẫu')
+    home.locator('.page-heading .back').click()
     home.locator('.topics').get_by_text('Ngữ pháp',exact=True).click()
     expect(home.locator('.drill')).to_be_visible()
     home.locator('.quick').click()

@@ -44,3 +44,25 @@ console.log(
   'Total cards',
   summary.reduce((sum, u) => sum + u.count, 0),
 )
+
+// Keep the signed Vimeo links and the *original* symbol keys together. LDD uses
+// "i" for /ɪ/, "i:" for /iː/ and ASCII "g" for /ɡ/. Words alone are ambiguous.
+const { sounds } = await import('../app/learn/sounds.mjs')
+const chart = await readFile(new URL('../../index.html', import.meta.url), 'utf8')
+const videos = {}
+for (const [tag] of chart.matchAll(/<div\s+class="ipa-symbol"[^>]*>/g)) {
+  const symbol = tag.match(/data-symbol="([^"]+)"/)?.[1]
+  const word = tag.match(/data-word="([^"]+)"/)?.[1]
+  const url = tag.match(/data-video-src="([^"]+)"/)?.[1]
+  const ipa = { i: 'ɪ', u: 'ʊ', g: 'ɡ' }[symbol] || symbol?.replace(':', 'ː')
+  if (
+    !ipa ||
+    videos[ipa] ||
+    !sounds.some((s) => s.ipa === ipa && s.word === word) ||
+    !/^https:\/\/player\.vimeo\.com\/video\/\d+\?h=[a-f0-9]+$/.test(url || '')
+  )
+    throw Error('Check IPA data for ' + symbol)
+  videos[ipa] = { symbol, url }
+}
+if (Object.keys(videos).length !== 44) throw Error('Incomplete IPA chart')
+await writeFile(new URL('ipa.json', destination), JSON.stringify(videos))
