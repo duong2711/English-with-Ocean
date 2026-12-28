@@ -165,7 +165,7 @@
 
     function ensurePodcastCompleteBadge(card) {
         if (!card) return;
-        card.classList.add('ldd-podcast-stage1-complete');
+        card.classList.toggle('ldd-podcast-stage1-complete', true);
         let badge = card.querySelector('.ldd-podcast-complete-badge');
         if (!badge) {
             badge = document.createElement('span');
@@ -196,7 +196,7 @@
                 });
             if (done) ensurePodcastCompleteBadge(card);
             else {
-                card.classList.remove('ldd-podcast-stage1-complete');
+                card.classList.toggle('ldd-podcast-stage1-complete', false);
                 const badge = card.querySelector('.ldd-podcast-complete-badge');
                 if (badge) badge.remove();
             }
@@ -413,29 +413,21 @@
             }).observe(podcastProgressText, { childList: true, characterData: true, subtree: true });
         }
 
-        new MutationObserver(function (mutations) {
-            let relevant = false;
-            for (const mutation of mutations) {
-                const target = mutation.target && mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
-                if (!target || !target.closest) continue;
-                if (
-                    target.closest('#podcast-grid') ||
-                    target.closest('#kid-topic-grid') ||
-                    target.closest('#podcast-folder-card') ||
-                    target.closest('#kid-folder-card') ||
-                    target.id === 'podcast-stage2-btn' ||
-                    target.closest('#podcast-stage2-btn')
-                ) {
-                    relevant = true;
-                    break;
+        // The vocabulary tab owns both grids, both folder cards and the
+        // stage switch. Keep listening across replacements of those children.
+        const tab = document.getElementById('tab-tu-vung');
+        const targets = '#podcast-grid, #kid-topic-grid, #podcast-folder-card, #kid-folder-card, #podcast-stage2-btn';
+        new MutationObserver(function (records) {
+            for (const record of records) {
+                if (record.target.closest(targets) || Array.from(record.addedNodes).some(function (node) {
+                    return node.nodeType === 1 && (node.matches(targets) || node.querySelector(targets));
+                })) {
+                    scheduleRender();
+                    return;
                 }
             }
-            if (relevant) scheduleRender();
-        }).observe(document.body, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['class']
+        }).observe(tab || document.body, {
+            childList: true, subtree: true, attributes: true, attributeFilter: ['class']
         });
     }
 

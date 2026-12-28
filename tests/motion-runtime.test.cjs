@@ -102,7 +102,9 @@ test('Motion targets the LDD home dashboard, shop, roadmaps, all skills and admi
 test('newly mounted learning cards animate without hiding existing first-paint content', () => {
   assert.match(runtime, /function bindReveal\(element, isDynamic(, knownRect)?\)/);
   assert.match(runtime, /if \(isDynamic && rect\.top < window\.innerHeight/);
-  assert.match(runtime, /scanTree\(node, true\)/);
+  assert.match(runtime, /node\.isConnected\) added\.add\(node\)/);
+  assert.match(runtime, /if \(added\.has\(parent\)\) return false/);
+  assert.match(runtime, /scanTrees\(roots, true\)/);
   assert.match(runtime, /initial viewport content is left untouched/i);
 });
 

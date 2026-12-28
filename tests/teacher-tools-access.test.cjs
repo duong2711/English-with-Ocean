@@ -19,12 +19,13 @@ test('teacher account-menu proxies remain gated by the verified teacher session'
   assert.match(install, /function hasTeacherSession\(\)/);
   assert.match(install, /email === teacherEmail && payload\.sub === teacherId/);
   assert.match(install, /document\.body\.classList\.toggle\('ldd-teacher-compact-mode',\s*activeTeacher\)/);
-  assert.match(install, /item\.hidden\s*=\s*!document\.body\.classList\.contains\('ldd-teacher-compact-mode'\)/);
+  assert.match(install, /const hidden = !document\.body\.classList\.contains\('ldd-teacher-compact-mode'\)/);
+  assert.match(install, /if \(item\.hidden !== hidden\) item\.hidden = hidden/);
   assert.match(css, /#account-menu \.account-menu-item-teacher\[hidden\][\s\S]*?display:\s*none\s*!important/);
 });
 
 test('student account cannot expose teacher tools through the original page controls', () => {
   const menuTool = install.slice(install.indexOf('function menuTool'), install.indexOf('function organizeTools'));
   assert.match(menuTool, /source\.hidden\s*=\s*true/);
-  assert.match(menuTool, /item\.hidden\s*=\s*!document\.body\.classList\.contains/);
+  assert.match(menuTool, /if \(item && !item\.hidden\) item\.hidden = true/);
 });

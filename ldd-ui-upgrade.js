@@ -124,7 +124,6 @@
         const projectRef = 'ywqbaksmmtvwbojcgsdd';
         const teacherEmail = 'lddbaiu@gmail.com';
         const teacherId = 'b30200bf-9cb9-4d95-93c7-d710545946cd';
-        let stylesheet = null;
         let teacherAssetsRequested = false;
 
         function hasTeacherSession() {
@@ -143,7 +142,7 @@
 
                     const payloadPart = session.access_token.split('.')[1]
                         .replace(/-/g, '+').replace(/_/g, '/');
-                    const payload = JSON.parse(payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '='));
+                    const payload = JSON.parse(atob(payloadPart.padEnd(Math.ceil(payloadPart.length / 4) * 4, '=')));
                     const email = String((session.user && session.user.email) || payload.email || '').toLowerCase();
                     if (email === teacherEmail && payload.sub === teacherId) return true;
                 } catch (_) {
@@ -158,18 +157,18 @@
         function menuTool(id, selector, label, title, iconName) {
             const menu = document.getElementById('account-menu');
             const logout = document.getElementById('logout-btn');
-            if (!menu || !logout) return;
+            if (!menu || !logout || logout.parentNode !== menu) return;
             let item = menu.querySelector('[data-ldd-teacher-tool="' + id + '"]');
             const source = document.querySelector(selector);
             if (source) {
                 // Original admin controls stay hidden on every account type.
                 // Teachers use the authenticated account-menu proxy above; students never see the source controls.
-                source.hidden = true;
-                source.setAttribute('aria-hidden', 'true');
-                source.setAttribute('tabindex', '-1');
+                if (!source.hidden) source.hidden = true;
+                if (source.getAttribute('aria-hidden') !== 'true') source.setAttribute('aria-hidden', 'true');
+                if (source.getAttribute('tabindex') !== '-1') source.setAttribute('tabindex', '-1');
             }
             if (!source) {
-                if (item) item.hidden = true;
+                if (item && !item.hidden) item.hidden = true;
                 return;
             }
             if (!item) {
@@ -186,13 +185,18 @@
                 text.textContent = label;
                 item.append(icon, text);
                 item.addEventListener('click', function () {
+                    if (!hasTeacherSession()) {
+                        sync();
+                        return;
+                    }
                     const target = document.querySelector(selector);
                     menu.classList.remove('open');
                     if (target) target.click();
                 });
                 menu.insertBefore(item, logout);
             }
-            item.hidden = !document.body.classList.contains('ldd-teacher-compact-mode');
+            const hidden = !document.body.classList.contains('ldd-teacher-compact-mode');
+            if (item.hidden !== hidden) item.hidden = hidden;
             const text = item.querySelector(".account-menu-label");
             if (text && text.textContent !== label) text.textContent = label;
             if (item.title !== title) item.title = title;
@@ -200,7 +204,12 @@
 
         function organizeTools() {
             const inside = document.getElementById('inside');
-            if (!document.body || !inside || inside.style.display !== 'block') return;
+            if (!inside || inside.style.display !== 'block') {
+                // A sign-out can hide the learning surface before the menu closes.
+                document.querySelectorAll('#account-menu [data-ldd-teacher-tool]:not([hidden])')
+                    .forEach(function (item) { item.hidden = true; });
+                return;
+            }
             menuTool('create-student-account', '#create-student-account-btn', 'Tạo tài khoản học viên', 'Tạo tài khoản học viên', 'user-plus');
             menuTool('bandwidth-manager', '#bandwidth-manager-btn', 'Hạn mức và băng thông', 'Xem hạn mức và băng thông', 'chart');
             menuTool('pronunciation-report', '.ldd-whisper-admin-launch', 'Báo cáo phát âm', 'Báo cáo phát âm của học viên', 'microphone');
@@ -213,14 +222,8 @@
             // do not couple their availability to #inside's inline display value.
             document.body.classList.toggle('ldd-teacher-compact-mode', activeTeacher);
 
-            if (activeTeacher && !stylesheet) {
-                stylesheet = document.createElement('link');
-                stylesheet.id = 'ldd-teacher-compact-style';
-                stylesheet.rel = 'stylesheet';
-                stylesheet.href = 'ldd-teacher-compact.css?v=20261201-teacher-dock1-dk1&ldd-h=1d9ee28eff';
-                document.head.appendChild(stylesheet);
-            }
-
+            // The menu uses the existing account styles. Resolving a session
+            // must not activate a separate layout that hides profile sections.
             if (activeTeacher && !teacherAssetsRequested) {
                 teacherAssetsRequested = true;
                 // These two tools are account-menu controls, not app features.
@@ -247,8 +250,35 @@
             organizeTools();
         }
 
-        const observer = new MutationObserver(organizeTools);
-        observer.observe(document.body, { childList: true, subtree: true });
+        // The menu and the three launchers are direct body children. A single
+        // delivery also covers a menu rebuild or a change of the login surface.
+        const control = '#account-menu, #inside, #create-student-account-btn, #bandwidth-manager-btn, .ldd-whisper-admin-launch';
+        let watchedMenu, watchedInside;
+        function isControl(node) {
+            return node.nodeType === 1 && node.matches(control);
+        }
+        const observer = new MutationObserver(function (records) {
+            const changed = records.some(function (record) {
+                return record.target !== document.body ||
+                    Array.from(record.addedNodes).some(isControl) ||
+                    Array.from(record.removedNodes).some(isControl);
+            });
+            if (!changed) return;
+            watchControls();
+            sync();
+        });
+        function watchControls() {
+            const menu = document.getElementById('account-menu');
+            const inside = document.getElementById('inside');
+            if (menu === watchedMenu && inside === watchedInside) return;
+            observer.disconnect();
+            watchedMenu = menu;
+            watchedInside = inside;
+            observer.observe(document.body, { childList: true });
+            if (menu) observer.observe(menu, { childList: true });
+            if (inside) observer.observe(inside, { attributes: true, attributeFilter: ['style'] });
+        }
+        watchControls();
         sync();
         window.addEventListener('storage', sync);
         document.addEventListener('visibilitychange', sync);
@@ -261,13 +291,13 @@
         "app": function () {
             ensureScript('ldd-vocab-dedup-script', 'ldd-vocab-dedup.js?v=20261222-hide-unenriched-film-words2&ldd-h=32be2f5196');
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
-            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&oci-rev=20261227-oci-mood4&ldd-h=84a65e8407');
+            ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&oci-rev=20261227-oci-mood4&ldd-h=96201d229c');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
                         // Large vocabulary datasets are deferred until authentication succeeds.
             // Keep them ahead of the first app modules that read their globals.
             ensureScript('ldd-lazy-topics-data-script', 'topics-data.js?ldd-h=f75a1d1f12');
             ensureScript('ldd-lazy-grade6-data-script', 'grade6-data.js?v=20260920-localimg2&ldd-h=f95b6ef073');
-ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=d4bff4ace4');
+ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=be519b9056');
             ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1&ldd-h=b78095957a');
             ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=cb25173d2b");
             ensureStylesheet("ldd-lazy-ldd-selective-vfx-css-style", "ldd-selective-vfx.css?v=20261129-2&ldd-h=a346e3dd9f");
@@ -530,7 +560,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
 
         if (!motionPilotOff) {
             ensureStylesheet('ldd-motion-pilot-style', 'ldd-motion-pilot.css?v=20261215-shop-press-scale-off1&ldd-h=d1cd1ad378');
-            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1&ldd-h=226230ae9a');
+            ensureScript('ldd-motion-runtime-script', 'ldd-motion-runtime.js?v=20261220-effects-preference1&ldd-h=b7577c565c');
         }
 
         ensureStylesheet('ldd-learning-ui-style', 'ldd-learning-ui.css?v=20261227-account-icon-gap1&ldd-h=21510029c5');
@@ -1243,21 +1273,36 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         const container = document.getElementById('ctest-list-container');
         if (!container) return;
 
-        const decorate = function () {
-            container.querySelectorAll('.ctest-test-row').forEach(function (row) {
-                let status = 'neutral';
-                if (row.querySelector('.ctest-status-draft')) status = 'draft';
-                if (row.querySelector('.ctest-status-in-progress')) status = 'progress';
-                if (row.querySelector('.ctest-status-submitted')) status = 'submitted';
+        function decorate(row) {
+            let status = 'neutral';
+            if (row.querySelector('.ctest-status-draft')) status = 'draft';
+            if (row.querySelector('.ctest-status-in-progress')) status = 'progress';
+            if (row.querySelector('.ctest-status-submitted')) status = 'submitted';
+            if ((row.textContent || '').toLowerCase().includes('đang giao bài')) status = 'published';
+            if (row.dataset.lddStatus !== status) row.dataset.lddStatus = status;
+        }
 
-                const text = (row.textContent || '').toLowerCase();
-                if (text.includes('đang giao bài')) status = 'published';
-                row.dataset.lddStatus = status;
+        const selector = '.ctest-test-row';
+        new MutationObserver(function (records) {
+            const dirty = new Set();
+            for (const record of records) {
+                const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+                const row = target && target.closest(selector);
+                if (row) dirty.add(row);
+                for (const node of record.addedNodes) {
+                    if (node.nodeType !== 1 || !container.contains(node)) continue;
+                    if (node.matches(selector)) dirty.add(node);
+                    node.querySelectorAll(selector).forEach(function (item) { dirty.add(item); });
+                }
+            }
+            dirty.forEach(function (row) {
+                if (container.contains(row)) decorate(row);
             });
-        };
-
-        new MutationObserver(decorate).observe(container, { childList: true, subtree: true });
-        decorate();
+        }).observe(container, {
+            childList: true, characterData: true, subtree: true,
+            attributes: true, attributeFilter: ['class']
+        });
+        container.querySelectorAll(selector).forEach(decorate);
     }
 
     function enhanceLearningRoadmaps() {
