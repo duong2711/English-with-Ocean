@@ -41,13 +41,19 @@ test('base app resources are deferred until a verified signed-in view is visible
 
 test('vocabulary topic and school modules initialize after their lazy datasets arrive', () => {
   const auth = read('scriptphonetics.js');
+  const activities = read('ldd-vocabulary-activities.js');
+  const app = groups.slice(groups.indexOf('"app": function'), groups.indexOf('"parent-shells": function'));
+  assert.doesNotMatch(indexHtml, /ldd-vocabulary-activities\.js/);
+  assert.doesNotMatch(auth, /function (?:initializeKidVocabularyTopics|initializeThcsVocabulary)\(/);
+  assert.ok(app.indexOf('ldd-vocabulary-activities.js') > app.indexOf('grade6-data.js'));
+  assert.match(auth, /window\.LDDCreateVocabularyActivities\(/);
 
-  assert.match(auth, /function initializeKidVocabularyTopics\(\)/);
-  assert.match(auth, /window\.LDDInitializeKidVocabularyTopics = initializeKidVocabularyTopics/);
-  assert.match(auth, /function initializeThcsVocabulary\(\)/);
-  assert.match(auth, /window\.LDDInitializeThcsVocabulary = initializeThcsVocabulary/);
+  assert.match(activities, /function initializeKidVocabularyTopics\(\)/);
+  assert.match(activities, /window\.LDDInitializeKidVocabularyTopics = initializeKidVocabularyTopics/);
+  assert.match(activities, /function initializeThcsVocabulary\(\)/);
+  assert.match(activities, /window\.LDDInitializeThcsVocabulary = initializeThcsVocabulary/);
   assert.match(auth, /window\.LDDInitializeVocabularyDataModules = function/);
-  assert.match(auth, /window\.LDDRefreshThcsGradeGrid = function/);
+  assert.match(activities, /window\.LDDRefreshThcsGradeGrid = function/);
 
   assert.match(loader, /if \(name === 'app' \|\| name === 'tu-vung'\)/);
   assert.match(loader, /window\.LDDInitializeVocabularyDataModules\(\)/);

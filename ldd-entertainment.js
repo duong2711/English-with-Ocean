@@ -22,17 +22,15 @@
         }
     }
 
-    // Comic chapters come from the textbook grade files. They are normally loaded by the
-    // Vocabulary area, so a learner arriving from Home or Grammar gets them here on demand
-    // and the view is redrawn once, only if it is still the one on screen.
-    let gradeDataAttempted = false;
+    // The series library and grade picker can open during the same download.
+    // Each view needs its own completion callback. The loader reuses the script
+    // promises by id. Redraw only on progress so a missing file cannot loop.
     function withGradeData(isCurrent, redraw) {
-        const missing = GRADE_LIST.some(g => g !== 6 && gradeUnits(g).length === 0);
-        if (!missing || gradeDataAttempted || !window.LDDLazy?.loadGradeData) return;
-        gradeDataAttempted = true;
+        const missing = GRADE_LIST.filter(g => g !== 6 && !gradeUnits(g).length);
+        if (!missing.length || !window.LDDLazy?.loadGradeData) return;
         window.LDDLazy.loadGradeData().then(function () {
-            if (isCurrent()) redraw();
-        }).catch(function () {});
+            if (isCurrent() && missing.some(g => gradeUnits(g).length)) redraw();
+        }).catch(error => console.warn('[LDD comic grades]', error));
     }
 
     function el(tag, cls, text) {
@@ -1418,7 +1416,8 @@ function showGrades(series, selectedGrade) {
             });
             showGrade(Number(selectedGrade || list[0] || 6));
             const gradesRequest = comicRequest;
-            withGradeData(() => comicRequest === gradesRequest && chapters.isConnected,
+            withGradeData(() => comicRequest === gradesRequest && chapters.isConnected &&
+                !chapters.querySelector('.ldd-ent-chapter-card') && gradeUnits(activeComicGrade).length,
                 () => showGrade(activeComicGrade));
         }
 

@@ -293,11 +293,12 @@
             ensureScript('ldd-pronunciation-fix-script', 'ldd-pronunciation-fix.js?v=20261104-flash-mic4&ldd-h=950efff9bb');
             ensureScript('ldd-home-phonetics-script', 'ldd-ui-home-phonetics.js?v=20261220-study-week-restore1&home-data=20261226-v2&oci-rev=20261227-oci-mood4&ldd-h=96201d229c');
             ensureScript('ldd-student-presence-script', 'ldd-student-site-presence.js?v=20261124-score-audit1&ldd-h=fa7a1a9be8');
-                        // Large vocabulary datasets are deferred until authentication succeeds.
+            // Load the shared activities and their data only after authentication.
             // Keep them ahead of the first app modules that read their globals.
             ensureScript('ldd-lazy-topics-data-script', 'topics-data.js?ldd-h=f75a1d1f12');
             ensureScript('ldd-lazy-grade6-data-script', 'grade6-data.js?v=20260920-localimg2&ldd-h=f95b6ef073');
-ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=be519b9056');
+            ensureScript('ldd-vocabulary-activities-script', 'ldd-vocabulary-activities.js?v=1&ldd-h=735a7d5f83');
+            ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop1&ldd-h=be519b9056');
             ensureScript('ldd-quick-lookup-script', 'ldd-quick-lookup.js?v=20261219-input-responsive1&ldd-h=b78095957a');
             ensureScript("ldd-lazy-ldd-cdn-media-js-script", "ldd-cdn-media.js?v=20261206-b2-cdn1&ldd-h=cb25173d2b");
             ensureStylesheet("ldd-lazy-ldd-selective-vfx-css-style", "ldd-selective-vfx.css?v=20261129-2&ldd-h=a346e3dd9f");
@@ -388,7 +389,7 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2&ldd-h=ee59fff00d');
             ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4&ldd-h=c2944d5b65');
             ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1&ldd-h=98e829414e');
-            ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3&ldd-h=31cf93860e');
+            ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3&ldd-h=de4a6fbac0');
         },
         "kiem-tra": function () {
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1&ldd-h=62ec971e31');
@@ -486,10 +487,18 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                     return result !== false;
                 });
 
-                // scriptphonetics.js is part of the lightweight base shell, so its
-                // data-driven vocabulary modules may have started before these lazy
-                // datasets existed. Retry their initialization after the app data arrives.
+                // Wait for both the activity code and its data. Reuse the same
+                // instances when the remaining grades arrive on vocabulary intent.
                 if (name === 'app' || name === 'tu-vung') {
+                    // A failed activity download can retry on the next app request.
+                    // Already loaded assets are reused by id, including the datasets.
+                    if (name === 'app' && !lazyAssetReady.app) {
+                        const script = document.getElementById('ldd-vocabulary-activities-script');
+                        if (script && typeof window.LDDCreateVocabularyActivities !== 'function') {
+                            script.remove();
+                            lazyAssetDone.app = false;
+                        }
+                    }
                     try {
                         if (typeof window.LDDInitializeVocabularyDataModules === 'function') {
                             window.LDDInitializeVocabularyDataModules();

@@ -2,8 +2,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {stripTypeScriptTypes} = require('node:module');
 const vm = require('node:vm');
-const src = fs.readFileSync('scriptphonetics.js','utf8');
-new vm.Script(src, { filename: 'scriptphonetics.js' }); // Parse the complete application script before behavior tests.
+const src = ['scriptphonetics.js', 'ldd-vocabulary-activities.js'].map(filename => {
+ const code = fs.readFileSync(filename, 'utf8');
+ new vm.Script(code, { filename });
+ return code;
+}).join('\n');
 const helpers = src.slice(src.indexOf('        function thcsEncodeSentenceWav('), src.indexOf('        function thcsStartSentenceSpeaking('));
 const gate = src.slice(src.indexOf('        function thcsSentenceGateWords('),src.indexOf('        // Voice Activity Detection:'));
 const budget = fs.readFileSync('supabase/functions/_shared/request-budget.ts','utf8').replace(/^export /gm,'');
