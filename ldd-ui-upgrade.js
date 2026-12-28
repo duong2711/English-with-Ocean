@@ -629,15 +629,16 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
             appObserver.observe(inside, { attributes: true, attributeFilter: ['style', 'class'] });
         }
 
+        const routesByTab = new Map();
         routes.forEach(function (route) {
             const name = route[0];
             const ids = route[1];
             const before = route[2];
-            const selector = ids.map(function (id) {
-                return '[data-main-target="' + id + '"]';
-            }).join(',');
 
             ids.forEach(function (id) {
+                // A skill tab can require both its own bundle and the roadmap.
+                if (!routesByTab.has(id)) routesByTab.set(id, []);
+                routesByTab.get(id).push(route);
                 const panel = document.getElementById(id);
                 if (!panel) return;
 
@@ -650,16 +651,50 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                 });
                 check();
             });
-
-            const warm = function (event) {
-                if (!appVisible()) return;
-                const trigger = event.target && event.target.closest && event.target.closest(selector);
-                if (trigger) loadRoute(name, before);
-            };
-            document.addEventListener('pointerover', warm, { passive: true });
-            document.addEventListener('pointerdown', warm, { passive: true, capture: true });
-            document.addEventListener('focusin', warm, { passive: true });
         });
+
+        // Only speculative hover waits. One timer covers the whole menu,
+        // including moves between an icon, a label and a badge in one button.
+        const hoverDelayMs = 200;
+        let pendingTrigger = null;
+        let hoverTimer;
+        function triggerFor(node) {
+            return node && node.closest && node.closest('[data-main-target]');
+        }
+        function cancelHover() {
+            if (!pendingTrigger) return;
+            clearTimeout(hoverTimer);
+            pendingTrigger = null;
+        }
+        function warm(trigger) {
+            if (!trigger || !appVisible()) return;
+            const matches = routesByTab.get(trigger.dataset.mainTarget);
+            if (matches) matches.forEach(function (route) { loadRoute(route[0], route[2]); });
+        }
+        function warmNow(event) {
+            cancelHover();
+            warm(triggerFor(event.target));
+        }
+        document.addEventListener('pointerover', function (event) {
+            if (!appVisible() || event.pointerType === 'touch' || event.buttons) return;
+            const trigger = triggerFor(event.target);
+            if (!trigger || trigger === triggerFor(event.relatedTarget)) return;
+            cancelHover();
+            if (!routesByTab.has(trigger.dataset.mainTarget)) return;
+            pendingTrigger = trigger;
+            hoverTimer = setTimeout(function () {
+                pendingTrigger = null;
+                if (!document.hidden && trigger.isConnected && trigger.matches(':hover')) warm(trigger);
+            }, hoverDelayMs);
+        }, { passive: true });
+        document.addEventListener('pointerout', function (event) {
+            if (pendingTrigger && triggerFor(event.relatedTarget) !== pendingTrigger) cancelHover();
+        }, { passive: true });
+        document.addEventListener('pointercancel', cancelHover);
+        document.addEventListener('visibilitychange', cancelHover);
+        window.addEventListener('blur', cancelHover);
+        document.addEventListener('pointerdown', warmNow, { passive: true, capture: true });
+        document.addEventListener('focusin', warmNow, { passive: true });
     }
 
     function ensureStylesheet(id, href) {
