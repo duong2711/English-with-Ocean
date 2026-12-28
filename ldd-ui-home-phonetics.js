@@ -215,36 +215,52 @@
             tests: ['ctest-folder-badge', 'vocab-test-folder-badge']
         };
 
+        const groups = [];
+        function readTotal(group) {
+            let total = 0;
+            group.sources.forEach(function (badge) {
+                if (window.getComputedStyle(badge).display === 'none') return;
+                const raw = String(badge.textContent || '').trim();
+                const n = parseInt(raw.replace(/\D/g, ''), 10);
+                total += Number.isFinite(n) ? n : (raw ? 1 : 0);
+            });
+            return total;
+        }
+
+        function update(dirty) {
+            // Read all computed styles before changing any dashboard card.
+            const totals = dirty.map(readTotal);
+            dirty.forEach(function (group, index) {
+                const out = group.out;
+                const total = totals[index];
+                const label = total > 99 ? '99+' : String(total);
+                if (out.textContent !== label) out.textContent = label;
+                if (out.hidden !== (total <= 0)) out.hidden = total <= 0;
+                const card = out.closest('.ldd-home-action');
+                if (card) card.classList.toggle('has-badge', total > 0);
+            });
+        }
+
+        const observer = new MutationObserver(function (records) {
+            update(groups.filter(function (group) {
+                return group.sources.some(function (badge) {
+                    return records.some(function (record) { return badge.contains(record.target); });
+                });
+            }));
+        });
         Object.keys(configs).forEach(function (key) {
             const out = dashboard.querySelector('[data-home-action-badge="' + key + '"]');
             if (!out) return;
             const sources = configs[key].map(function (id) { return document.getElementById(id); }).filter(Boolean);
-
-            const update = function () {
-                let total = 0;
-                sources.forEach(function (badge) {
-                    if (window.getComputedStyle(badge).display === 'none') return;
-                    const raw = String(badge.textContent || '').trim();
-                    const n = parseInt(raw.replace(/\D/g, ''), 10);
-                    total += Number.isFinite(n) ? n : (raw ? 1 : 0);
-                });
-                out.textContent = total > 99 ? '99+' : String(total);
-                out.hidden = total <= 0;
-                const card = out.closest('.ldd-home-action');
-                if (card) card.classList.toggle('has-badge', total > 0);
-            };
-
+            groups.push({ out, sources });
             sources.forEach(function (badge) {
-                new MutationObserver(update).observe(badge, {
-                    childList: true,
-                    characterData: true,
-                    subtree: true,
-                    attributes: true,
-                    attributeFilter: ['style', 'class']
+                observer.observe(badge, {
+                    childList: true, characterData: true, subtree: true,
+                    attributes: true, attributeFilter: ['style', 'class']
                 });
             });
-            update();
         });
+        update(groups);
     }
 
     function openMainTab(target) {

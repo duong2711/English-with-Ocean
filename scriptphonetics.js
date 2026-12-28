@@ -3929,15 +3929,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const total = ctestUnfinishedCountCache + vocabTestPendingCountCache;
         // [MỚI] Tab CHA ("Kiểm tra") chỉ hiện CHẤM TRÒN (không số) — số cụ thể đã hiện sẵn ở
         // từng thẻ folder con (ctest-folder-badge / vocab-test-folder-badge) rồi, không lặp lại.
-        kiemtraTabBadgeEl.classList.add('tab-badge-dot');
-        kiemtraTabBadgeEl.textContent = '';
+        kiemtraTabBadgeEl.classList.toggle('tab-badge-dot', true);
+        if (kiemtraTabBadgeEl.firstChild) kiemtraTabBadgeEl.textContent = '';
         kiemtraTabBadgeEl.style.display = total > 0 ? 'inline-flex' : 'none';
+    }
+
+    // Keep the existing text node and its observers quiet on identical counts.
+    function setFolderBadgeLabel(badge, label) {
+        if (badge.textContent !== label) badge.textContent = label;
+        if (badge.style.display !== 'inline-flex') badge.style.display = 'inline-flex';
     }
 
     function setCtestBadgeCount(n) {
         ctestUnfinishedCountCache = n;
         if (ctestFolderBadgeEl) {
-            if (n > 0) { ctestFolderBadgeEl.textContent = n > 99 ? '99+' : String(n); ctestFolderBadgeEl.style.display = 'inline-flex'; }
+            if (n > 0) { setFolderBadgeLabel(ctestFolderBadgeEl, n > 99 ? '99+' : String(n)); }
             else { ctestFolderBadgeEl.style.display = 'none'; }
         }
         updateKiemtraTabBadgeTotal();
@@ -3948,7 +3954,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function setVocabTestFolderBadge(hasPending) {
         vocabTestPendingCountCache = hasPending ? 1 : 0;
         if (vocabTestFolderBadgeEl) {
-            if (hasPending) { vocabTestFolderBadgeEl.textContent = '1'; vocabTestFolderBadgeEl.style.display = 'inline-flex'; }
+            if (hasPending) { setFolderBadgeLabel(vocabTestFolderBadgeEl, '1'); }
             else { vocabTestFolderBadgeEl.style.display = 'none'; }
         }
         updateKiemtraTabBadgeTotal();
@@ -5982,14 +5988,14 @@ function toggleCompletion(symbolElement) {
         function setNewsUnreadBadgeCount(n) {
             // Thẻ folder CON ("Tin ngắn") vẫn hiện ĐÚNG SỐ như trước.
             if (newsFolderBadgeEl) {
-                if (n > 0) { newsFolderBadgeEl.textContent = n > 99 ? '99+' : String(n); newsFolderBadgeEl.style.display = 'inline-flex'; }
+                if (n > 0) { setFolderBadgeLabel(newsFolderBadgeEl, n > 99 ? '99+' : String(n)); }
                 else { newsFolderBadgeEl.style.display = 'none'; }
             }
             // [MỚI] Tab CHA ("Từ vựng") chỉ hiện CHẤM TRÒN (không số) khi mục con có badge số —
             // tránh lặp lại đúng con số đã hiện ở thẻ folder con.
             if (newsTabBadgeEl) {
-                newsTabBadgeEl.classList.add('tab-badge-dot');
-                newsTabBadgeEl.textContent = '';
+                newsTabBadgeEl.classList.toggle('tab-badge-dot', true);
+                if (newsTabBadgeEl.firstChild) newsTabBadgeEl.textContent = '';
                 newsTabBadgeEl.style.display = n > 0 ? 'inline-flex' : 'none';
             }
             if (typeof window.updateDropdownGroupBadges === 'function') window.updateDropdownGroupBadges();
@@ -7194,8 +7200,7 @@ function toggleCompletion(symbolElement) {
             if (!myVocabFolderBadgeEl) return;
             const n = myVocabList.filter(v => !isVocabWordPronounced(v.id)).length;
             if (n > 0) {
-                myVocabFolderBadgeEl.textContent = n > 99 ? '99+' : String(n);
-                myVocabFolderBadgeEl.style.display = 'inline-flex';
+                setFolderBadgeLabel(myVocabFolderBadgeEl, n > 99 ? '99+' : String(n));
             } else {
                 myVocabFolderBadgeEl.style.display = 'none';
             }

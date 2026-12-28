@@ -205,7 +205,7 @@
     function bindReveal(element, isDynamic, knownRect) {
         if (isDisabled() || !isElement(element) || revealBound.has(element)) return;
 
-        // knownRect: measured in one batch by scanTree so adding many cards
+        // knownRect: measured in one batch by scanTrees so adding many cards
         // does not alternate style writes and layout reads (layout thrashing).
         const rect = knownRect || element.getBoundingClientRect();
         // Don't hide content already visible, or elements inside a hidden tab.
@@ -252,22 +252,22 @@
         });
     }
 
-    function scanTree(root, isDynamic) {
-        if (isDisabled() || !isElement(root)) return;
-
-        if (root.matches(BUTTON_SELECTOR)) bindPress(root);
-        if (root.matches(HOVER_SELECTOR)) bindHover(root);
-
-        root.querySelectorAll(BUTTON_SELECTOR).forEach(bindPress);
-        root.querySelectorAll(HOVER_SELECTOR).forEach(bindHover);
-        // Read every rectangle first (one layout pass), then write.
+    function scanTrees(roots, isDynamic) {
+        if (isDisabled()) return;
         const reveals = [];
-        if (root.matches(REVEAL_SELECTOR)) reveals.push(root);
-        root.querySelectorAll(REVEAL_SELECTOR).forEach(function (element) { reveals.push(element); });
         const panels = [];
-        if (root.matches(panelSelector)) panels.push(root);
-        root.querySelectorAll(panelSelector).forEach(function (panel) { panels.push(panel); });
+        for (const root of roots) {
+            if (root.matches(BUTTON_SELECTOR)) bindPress(root);
+            if (root.matches(HOVER_SELECTOR)) bindHover(root);
+            root.querySelectorAll(BUTTON_SELECTOR).forEach(bindPress);
+            root.querySelectorAll(HOVER_SELECTOR).forEach(bindHover);
+            if (root.matches(REVEAL_SELECTOR)) reveals.push(root);
+            root.querySelectorAll(REVEAL_SELECTOR).forEach(function (element) { reveals.push(element); });
+            if (root.matches(panelSelector)) panels.push(root);
+            root.querySelectorAll(panelSelector).forEach(function (panel) { panels.push(panel); });
+        }
 
+        // Measure all sibling branches together before the first opacity write.
         const revealRects = reveals.map(function (element) {
             return revealBound.has(element) ? null : element.getBoundingClientRect();
         });
@@ -388,16 +388,27 @@
         }
 
         document.documentElement.dataset.lddMotionRuntime = 'ready';
-        scanTree(document.body);
+        scanTrees([document.body]);
 
         // The site creates many learning cards and controls dynamically.
-        // Observe additions only; do not watch class/style mutations or quiz frames.
+        // Scan only newly attached branches; handle panel state changes separately.
         const observer = new MutationObserver(function (records) {
-            records.forEach(function (record) {
-                record.addedNodes.forEach(function (node) {
-                    if (isElement(node)) scanTree(node, true);
+            const added = new Set();
+            for (const record of records) {
+                if (record.type !== 'childList') continue;
+                for (const node of record.addedNodes) {
+                    if (isElement(node) && node.isConnected) added.add(node);
+                }
+            }
+            if (added.size) {
+                const roots = Array.from(added).filter(function (node) {
+                    for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+                        if (added.has(parent)) return false;
+                    }
+                    return true;
                 });
-            });
+                scanTrees(roots, true);
+            }
             animateChangedPanels(records);
         });
         observer.observe(document.body, {
