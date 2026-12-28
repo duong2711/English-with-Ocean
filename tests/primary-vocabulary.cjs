@@ -5,7 +5,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const ctx = vm.createContext({});
 for (let g = 1; g <= 12; g++) vm.runInContext(fs.readFileSync(path.join(root, `grade${g}-data.js`), 'utf8'), ctx);
-const main = fs.readFileSync(path.join(root, 'scriptphonetics.js'), 'utf8');
+const main = fs.readFileSync(path.join(root, 'ldd-vocabulary-activities.js'), 'utf8');
 const lookup = main.slice(main.indexOf('        function thcsGetGradeUnits('), main.indexOf('        if (!thcsGetGradeUnits(6))'));
 vm.runInContext(lookup, ctx);
 let additions = 0;
