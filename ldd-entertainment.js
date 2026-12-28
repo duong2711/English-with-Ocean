@@ -22,6 +22,19 @@
         }
     }
 
+    // Comic chapters come from the textbook grade files. They are normally loaded by the
+    // Vocabulary area, so a learner arriving from Home or Grammar gets them here on demand
+    // and the view is redrawn once, only if it is still the one on screen.
+    let gradeDataAttempted = false;
+    function withGradeData(isCurrent, redraw) {
+        const missing = GRADE_LIST.some(g => g !== 6 && gradeUnits(g).length === 0);
+        if (!missing || gradeDataAttempted || !window.LDDLazy?.loadGradeData) return;
+        gradeDataAttempted = true;
+        window.LDDLazy.loadGradeData().then(function () {
+            if (isCurrent()) redraw();
+        }).catch(function () {});
+    }
+
     function el(tag, cls, text) {
         const node = document.createElement(tag);
         if (cls) node.className = cls;
@@ -632,6 +645,8 @@
             });
             if (grid.children.length) comicBody.append(grid);
             else comicBody.append(placeholder('Chưa có truyện', 'Bộ truyện sẽ xuất hiện ở đây khi có dữ liệu.'));
+            const libraryRequest = comicRequest;
+            withGradeData(() => comicRequest === libraryRequest && comicBody.isConnected, showSeriesLibrary);
         }
 
         const WIMPY_ROOT = 'https://cdn.lddenglish.page/comics/wimpy-kid-book-1/';
@@ -1402,6 +1417,9 @@ function showGrades(series, selectedGrade) {
                 grades.append(btn);
             });
             showGrade(Number(selectedGrade || list[0] || 6));
+            const gradesRequest = comicRequest;
+            withGradeData(() => comicRequest === gradesRequest && chapters.isConnected,
+                () => showGrade(activeComicGrade));
         }
 
 

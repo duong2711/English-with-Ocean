@@ -133,5 +133,5 @@ test('mobile vocabulary progress uses full card width and numeric folder badges 
   assert.match(vocabCss, /@media \(max-width: 480px\)[\s\S]*?#vocab-folder-grid > #myvocab-folder-card \.ldd-vocab-card-progress\s*\{[^}]*grid-column: 1 \/ -1;[^}]*width: 100%;/);
   assert.match(styleCss, /\.ldd-home-action-badge,\s*\.tab-badge-count:not\(\.tab-badge-dot\),\s*\.ldd-incomplete-number-badge,\s*\.ldd-number-badge\s*\{[^}]*min-width: 22px;[^}]*height: 22px;/);
   assert.doesNotMatch(vocabCss, /\.ldd-incomplete-number-badge/);
-  assert.equal((loader.match(/ldd-ui-vocab-grammar\.css\?v=20261224-mobile-progress-badge-unify1/g) || []).length, 2);
+  assert.equal((loader.match(/ldd-ui-vocab-grammar\.css\?v=20261224-mobile-progress-badge-unify1/g) || []).length, 3);
 });
