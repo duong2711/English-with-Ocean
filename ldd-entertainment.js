@@ -22,6 +22,17 @@
         }
     }
 
+    // The series library and grade picker can open during the same download.
+    // Each view needs its own completion callback. The loader reuses the script
+    // promises by id. Redraw only on progress so a missing file cannot loop.
+    function withGradeData(isCurrent, redraw) {
+        const missing = GRADE_LIST.filter(g => g !== 6 && !gradeUnits(g).length);
+        if (!missing.length || !window.LDDLazy?.loadGradeData) return;
+        window.LDDLazy.loadGradeData().then(function () {
+            if (isCurrent() && missing.some(g => gradeUnits(g).length)) redraw();
+        }).catch(error => console.warn('[LDD comic grades]', error));
+    }
+
     function el(tag, cls, text) {
         const node = document.createElement(tag);
         if (cls) node.className = cls;
@@ -632,6 +643,8 @@
             });
             if (grid.children.length) comicBody.append(grid);
             else comicBody.append(placeholder('Chưa có truyện', 'Bộ truyện sẽ xuất hiện ở đây khi có dữ liệu.'));
+            const libraryRequest = comicRequest;
+            withGradeData(() => comicRequest === libraryRequest && comicBody.isConnected, showSeriesLibrary);
         }
 
         const WIMPY_ROOT = 'https://cdn.lddenglish.page/comics/wimpy-kid-book-1/';
@@ -1402,6 +1415,10 @@ function showGrades(series, selectedGrade) {
                 grades.append(btn);
             });
             showGrade(Number(selectedGrade || list[0] || 6));
+            const gradesRequest = comicRequest;
+            withGradeData(() => comicRequest === gradesRequest && chapters.isConnected &&
+                !chapters.querySelector('.ldd-ent-chapter-card') && gradeUnits(activeComicGrade).length,
+                () => showGrade(activeComicGrade));
         }
 
 

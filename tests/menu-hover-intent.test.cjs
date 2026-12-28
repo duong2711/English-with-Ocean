@@ -77,7 +77,7 @@ test('press, touch, focus and restored panel activation never wait for hover', a
   assert.deepEqual(calls, []);
   pointer(grammar, 'pointerdown', null, 'touch');
   await flush();
-  assert.deepEqual(calls.splice(0), ['tu-vung']);
+  assert.deepEqual(calls.splice(0), ['ngu-phap']);
   writing.focus();
   await flush();
   assert.ok(calls.includes('luyen-viet') && calls.indexOf('roadmap') > calls.indexOf('luyen-viet'));

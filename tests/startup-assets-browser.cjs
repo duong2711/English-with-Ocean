@@ -34,7 +34,8 @@ const sdk = `(() => {
         return {data:{subscription:{unsubscribe(){listeners.delete(cb)}}}};
       }
     },
-    from: () => empty,
+    from: table => table === 'grammar_folders'
+      ? {select: () => ({order: async () => ({data:[{id:1,title:'Lesson 1'}]})})} : empty,
     rpc: async () => ({data:[],error:null})
   };
   window.supabase = { createClient: url => {
@@ -167,8 +168,63 @@ const sdk = `(() => {
     assert.deepEqual(await page.evaluate(() => ['student-a','student-b'].map(id =>
       JSON.parse(localStorage.getItem('ldd_vocab_thcs_location_v1:'+id))?.view)),['unit','grades']);
     assert.equal(activityRequests,5);
+    // Grammar → Comics: switch grades before the series list finishes loading.
+    // A stale list callback must not leave the current grade empty.
+    const grades = [];
+    let delayComics = false;
+    let releaseComics;
+    const comicGate = new Promise(resolve => { releaseComics = resolve; });
+    await page.route('**/grade*-data.js*', async route => {
+      const grade = Number(route.request().url().match(/grade(\d+)-data/)[1]);
+      grades.push(grade);
+      if (delayComics && grade === 7) await comicGate;
+      return route.fallback();
+    });
+    const visit = async name => {
+      await page.evaluate(name => {
+        document.querySelector('.main-tab-btn[data-main-target="tab-'+name+'"]').click();
+        return window.LDDLazy.load(name);
+      },name);
+    };
+    const click = selector => page.locator(selector).first().evaluate(node => node.click());
+    const series = '[data-series-id="dung-duong-school-story"]';
+    // Isolate this cold visit from the saved student route in the prior case.
+    await page.addInitScript(() => {
+      sessionStorage.clear();
+      localStorage.clear();
+      history.replaceState(null, '');
+    });
+    await admit(false);
+    await visit('ngu-phap');
+    await click('.grammar-folder-card');
+    assert.equal(await page.locator('#grammar-panel-title').textContent(),'Lesson 1');
+    assert.deepEqual(grades,[6]);
+    await visit('giai-tri');
+    assert.deepEqual(grades,[6]);
+    delayComics = true;
+    await click('#ldd-ent-comics-entry');
+    await click(series);
+    for (const grade of [7,12,7]) await click('.ldd-ent-grade-btn[data-grade="'+grade+'"]');
+    releaseComics();
+    await page.waitForFunction(() => document.querySelectorAll('.ldd-ent-chapter-card').length === 12);
+    assert.equal(await page.locator('.ldd-ent-grade-btn.is-active').getAttribute('data-grade'),'7');
+    const chapters = page.locator('.ldd-ent-chapter-card');
+    assert.match(await chapters.first().textContent(),/Lớp 7/);
+    const counts = [];
+    for(let grade = 6; grade<=12; grade++){
+      await click('.ldd-ent-grade-btn[data-grade="'+grade+'"]');
+      counts.push(await chapters.count());
+    }
+    assert.deepEqual(counts,[12,12,12,12,10,10,10]);
+    assert.equal(counts.reduce((sum,count)=>sum+count,0),78);
+    await click('#ldd-ent-comics-panel [data-ent-back]');
+    await click('#ldd-ent-comics-entry');
+    assert.match(await page.locator(series).textContent(),/78 chương/);
+    await visit('tu-vung');
+    assert.equal(grades.length,12);
+    assert.equal(new Set(grades).size,12);
     assert.deepEqual(errors,[]);
-    console.log('PASS: signed-out shell, deferred vocabulary, offline retry, practice, focus, restored writing and translation, account switch');
+    console.log('PASS: signed-out shell, deferred vocabulary, offline retry, practice, focus, restored writing and translation, account switch, grammar and delayed comics');
   } finally {
     await browser.close();
   }

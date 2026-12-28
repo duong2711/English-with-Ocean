@@ -356,17 +356,15 @@
         },
         "tu-vung": function () {
             loadConjunctionData();
-            ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8c95f5f7cb");
-            ensureScript("ldd-lazy-grade2-data-js-script", "grade2-data.js?v=20261027-primary-vocab1&ldd-h=a93ef57f25");
-            ensureScript("ldd-lazy-grade3-data-js-script", "grade3-data.js?v=20261027-primary-vocab1&ldd-h=ab87be0971");
-            ensureScript("ldd-lazy-grade4-data-js-script", "grade4-data.js?v=20261027-primary-vocab1&ldd-h=7eced90840");
-            ensureScript("ldd-lazy-grade5-data-js-script", "grade5-data.js?v=20261027-primary-vocab1&ldd-h=d6fa3ccd57");
-            ensureScript("ldd-lazy-grade7-data-js-script", "grade7-data.js?v=20260920-localimg2&ldd-h=0ce2c32b41");
-            ensureScript("ldd-lazy-grade8-data-js-script", "grade8-data.js?v=20260920-localimg2&ldd-h=4fb2259985");
-            ensureScript("ldd-lazy-grade9-data-js-script", "grade9-data.js?v=20260920-localimg2&ldd-h=5f7a835c40");
-            ensureScript("ldd-lazy-grade10-data-js-script", "grade10-data.js?v=20260920-localimg2&ldd-h=e0e9bf49a4");
-            ensureScript("ldd-lazy-grade11-data-js-script", "grade11-data.js?v=20260920-localimg2&ldd-h=29edd4553e");
-            ensureScript("ldd-lazy-grade12-data-js-script", "grade12-data.js?v=20260920-localimg2&ldd-h=8504e1e445");
+            loadGradeData();
+            ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1&ldd-h=7a2bbada86');
+            ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1&ldd-h=0ebee6ae91');
+            ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11&ldd-h=a3b32faea1');
+        },
+        // Grammar content comes from Supabase folders and conjunction data; it never reads the
+        // textbook grade files, so it no longer downloads them (Vocabulary still does).
+        "ngu-phap": function () {
+            loadConjunctionData();
             ensureStylesheet('ldd-vocab-grammar-style', 'ldd-ui-vocab-grammar.css?v=20261224-mobile-progress-badge-unify1&vocab-exit-label=20261222-v1&myvocab-header-divider=20261222-v1&ldd-h=7a2bbada86');
             ensureScript('ldd-vocab-grammar-script', 'ldd-ui-vocab-grammar.js?v=20261221-mobile-responsive-audit1-cards1-stuck4&vocab-exit-label=20261222-v1&ldd-h=0ebee6ae91');
             ensureScript('ldd-thcs-vocab-reset-script', 'ldd-thcs-vocab-reset.js?v=11&ldd-h=a3b32faea1');
@@ -391,7 +389,7 @@
             ensureScript('ldd-word-cloud-game-script', 'ldd-word-cloud-game.js?v=20261220-back-label2&ldd-h=ee59fff00d');
             ensureScript('ldd-vocab-race-script', 'ldd-vocab-race.js?v=20261219-solo-abandon1&panel-width=20261220-v2&setup-ui=20261220-v7&loto-shell=20261220-v1&loto-shell2=20261220-v1&race-shell=20261220-v4&ldd-h=c2944d5b65');
             ensureScript('ldd-vocab-shooter-script', 'ldd-vocab-shooter.js?v=20261219-solo-abandon1&ldd-h=98e829414e');
-            ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3&ldd-h=238374af02');
+            ensureScript('ldd-entertainment-script', 'ldd-entertainment.js?v=20261220-game-open-chrome3&ldd-h=de4a6fbac0');
         },
         "kiem-tra": function () {
             ensureStylesheet('ldd-grade7-book-tests-style', 'ldd-grade7-book-tests.css?v=20261203-theme-contract1-dk1-flags1&ldd-h=62ec971e31');
@@ -520,6 +518,23 @@
         });
         return lazyAssetPromise[name];
     }
+    // Textbook vocabulary for grades 1-5 and 7-12 (grade 6 ships with the app group).
+    // Same script ids as before, so a file is never fetched twice.
+    function loadGradeData() {
+        return Promise.all([
+            ensureScript("ldd-lazy-grade1-data-js-script", "grade1-data.js?v=20261027-primary-vocab1&ldd-h=8c95f5f7cb"),
+            ensureScript("ldd-lazy-grade2-data-js-script", "grade2-data.js?v=20261027-primary-vocab1&ldd-h=a93ef57f25"),
+            ensureScript("ldd-lazy-grade3-data-js-script", "grade3-data.js?v=20261027-primary-vocab1&ldd-h=ab87be0971"),
+            ensureScript("ldd-lazy-grade4-data-js-script", "grade4-data.js?v=20261027-primary-vocab1&ldd-h=7eced90840"),
+            ensureScript("ldd-lazy-grade5-data-js-script", "grade5-data.js?v=20261027-primary-vocab1&ldd-h=d6fa3ccd57"),
+            ensureScript("ldd-lazy-grade7-data-js-script", "grade7-data.js?v=20260920-localimg2&ldd-h=0ce2c32b41"),
+            ensureScript("ldd-lazy-grade8-data-js-script", "grade8-data.js?v=20260920-localimg2&ldd-h=4fb2259985"),
+            ensureScript("ldd-lazy-grade9-data-js-script", "grade9-data.js?v=20260920-localimg2&ldd-h=5f7a835c40"),
+            ensureScript("ldd-lazy-grade10-data-js-script", "grade10-data.js?v=20260920-localimg2&ldd-h=e0e9bf49a4"),
+            ensureScript("ldd-lazy-grade11-data-js-script", "grade11-data.js?v=20260920-localimg2&ldd-h=29edd4553e"),
+            ensureScript("ldd-lazy-grade12-data-js-script", "grade12-data.js?v=20260920-localimg2&ldd-h=8504e1e445")
+        ]);
+    }
     function loadConjunctionData() {
         const id = 'ldd-conjunction-data-script';
         const loaded = ensureScript(id, 'ldd-conjunction-data.js?v=1&ldd-h=94b41c1f30');
@@ -533,6 +548,7 @@
     window.LDDLazy = Object.freeze({
         load: loadLazyAssets,
         loadConjunctionData: loadConjunctionData,
+        loadGradeData: loadGradeData,
         isReady: function (name) { return lazyAssetReady[name] === true; }
     });
 
@@ -595,7 +611,8 @@
             return !!inside && inside.style.display === 'block';
         };
         const routes = [
-            ['tu-vung', ['tab-tu-vung', 'tab-ngu-phap']],
+            ['tu-vung', ['tab-tu-vung']],
+            ['ngu-phap', ['tab-ngu-phap']],
             ['giai-tri', ['tab-giai-tri']],
             ['kiem-tra', ['tab-kiem-tra']],
             ['luyen-nghe', ['tab-luyen-nghe']],

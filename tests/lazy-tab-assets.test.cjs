@@ -59,19 +59,21 @@ test('vocabulary topic and school modules initialize after their lazy datasets a
   assert.match(loader, /window\.LDDInitializeVocabularyDataModules\(\)/);
   assert.match(loader, /window\.LDDRefreshThcsGradeGrid\(\)/);
 
-  const vocabularyGroup = groups.slice(groups.indexOf('"tu-vung": function'), groups.indexOf('"giai-tri": function'));
+  const vocabularyGroup = groups.slice(groups.indexOf('"tu-vung": function'), groups.indexOf('"ngu-phap": function'));
+  assert.match(vocabularyGroup, /loadGradeData\(\)/);
+  const gradeLoader = loader.slice(loader.indexOf('function loadGradeData()'), loader.indexOf('function loadConjunctionData()'));
   for (const grade of [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12]) {
-    assert.ok(vocabularyGroup.includes(`grade${grade}-data.js`), 'Missing lazy vocabulary data for grade ' + grade);
+    assert.ok(gradeLoader.includes(`grade${grade}-data.js`), 'Missing lazy vocabulary data for grade ' + grade);
   }
   assert.ok(groups.includes('topics-data.js'));
   assert.ok(groups.includes('grade6-data.js'));
 });
 
 test('feature bundles are grouped by destination and loaded once on tab intent', () => {
-  for (const name of ['app', 'parent-shells', 'tu-vung', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
+  for (const name of ['app', 'parent-shells', 'tu-vung', 'ngu-phap', 'giai-tri', 'kiem-tra', 'luyen-nghe', 'luyen-doc', 'luyen-viet', 'roadmap', 'teacher']) {
     assert.match(groups, new RegExp(`["']${name}["']: function`));
   }
-  assert.match(groups, /grade1-data\.js/);
+  assert.match(loader, /grade1-data\.js/);
   assert.match(groups, /ldd-vocab-grammar\.js|ldd-ui-vocab-grammar\.js/);
   assert.match(groups, /ldd-vocab-race\.js/);
   assert.match(groups, /ldd-game-lifecycle\.js/);
@@ -85,7 +87,8 @@ test('feature bundles are grouped by destination and loaded once on tab intent',
   assert.match(loader, /const lazyAssetDependencies = \{\};/);
   assert.match(groups, /ldd-skill-roadmap\.js/);
   assert.match(groups, /ldd-facebook-cloud\.js/);
-  assert.match(install, /\['tu-vung', \['tab-tu-vung', 'tab-ngu-phap'\]\]/);
+  assert.match(install, /\['tu-vung', \['tab-tu-vung'\]\]/);
+  assert.match(install, /\['ngu-phap', \['tab-ngu-phap'\]\]/);
   assert.match(install, /\['kiem-tra', \['tab-kiem-tra'\]\]/);
   assert.match(install, /\['luyen-nghe', \['tab-luyen-nghe'\]\]/);
   assert.match(install, /\['roadmap', \['tab-mat-goc'/);
@@ -252,4 +255,20 @@ test('teacher account-menu tools are plain deferred tags that the lazy loader re
   const indexHtml = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
   assert.match(indexHtml, /<script id="ldd-lazy-ldd-device-approval-admin-js-script" src="ldd-device-approval-admin\.js\?[^"]*" defer>/);
   assert.match(indexHtml, /<script id="ldd-lazy-ldd-teacher-accounts-js-script" src="ldd-teacher-accounts\.js\?[^"]*" defer>/);
+});
+
+test('grammar opens without downloading the textbook grade files, comics load them on demand', () => {
+  const grammarGroup = groups.slice(groups.indexOf('"ngu-phap": function'), groups.indexOf('"giai-tri": function'));
+  assert.doesNotMatch(grammarGroup, /grade\d+-data\.js|loadGradeData/);
+  for (const asset of ['ldd-ui-vocab-grammar.js', 'ldd-ui-vocab-grammar.css', 'ldd-thcs-vocab-reset.js']) {
+    assert.ok(grammarGroup.includes(asset), 'Grammar lost ' + asset);
+  }
+  assert.match(grammarGroup, /loadConjunctionData\(\)/);
+  assert.match(loader, /loadGradeData: loadGradeData/);
+  assert.doesNotMatch(groups.slice(groups.indexOf('"giai-tri": function'), groups.indexOf('"kiem-tra": function')), /grade\d+-data\.js/);
+
+  const entertainment = read('ldd-entertainment.js');
+  assert.match(entertainment, /function withGradeData\(isCurrent, redraw\)/);
+  assert.match(entertainment, /window\.LDDLazy\?\.loadGradeData/);
+  assert.equal((entertainment.match(/withGradeData\(/g) || []).length, 3);
 });
