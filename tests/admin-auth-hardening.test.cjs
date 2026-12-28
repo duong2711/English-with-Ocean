@@ -5,7 +5,8 @@ const path = require('node:path');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const source = fs.readFileSync(path.resolve(__dirname, '..', 'scriptphonetics.js'), 'utf8');
+const source = ['scriptphonetics.js', 'ldd-vocabulary-activities.js']
+  .map(file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8')).join('\n');
 
 test('the public client bundle contains no Admin password or password prompt', () => {
   assert.doesNotMatch(source, /\bADMIN_PASSWORD\b/);

@@ -16,11 +16,11 @@ const path=require('node:path');const root=path.resolve(__dirname,'..');
  fail=false;calls=[];await w.testSync();assert.deepEqual(calls.filter(x=>x[0]==='PATCH').map(x=>x[1]),['thcs_story_frame_progress','thcs_unit_progress']);
  const event=events.find(x=>x.type==='ldd:thcs-vocab-reset');assert.equal(event.detail.units[0].unitId,'u1');dom.window.close();
  // Exercise the actual main-module reset function with a stubbed database client.
- const main=fs.readFileSync(path.join(root,'scriptphonetics.js'),'utf8');
+ const main=fs.readFileSync(path.join(root,'ldd-vocabulary-activities.js'),'utf8');
  const fn=main.slice(main.indexOf('        async function thcsSaveProgress('),main.indexOf('        // Unit đầu tiên (index 0)',main.indexOf('        async function thcsSaveProgress(')));
  const clear=main.slice(main.indexOf('        function thcsClearFrameProgress('),main.indexOf('        async function thcsLoadFrameProgress('));
  const calls2=[];let frameFailure=true,refreshes=0;
- const ctx={console:{error(){}},currentUserId:'u',currentUnit:{id:'u1'},currentGradeNum:9,thcsProgressMap:{'9::u1':{...row,flashcard_done:true,translate_done:true}},thcsFrameProgressMap:{'9::u1::1':true,'9::u2::1':true},thcsProgressKey:(g,u)=>g+'::'+u,window:{},document:{dispatchEvent(){}},CustomEvent:class{},thcsInitStory:async()=>{refreshes++;}};
+ const ctx={console:{error(){}},appState:{currentUserId:'u'},currentUnit:{id:'u1'},currentGradeNum:9,thcsProgressMap:{'9::u1':{...row,flashcard_done:true,translate_done:true}},thcsFrameProgressMap:{'9::u1::1':true,'9::u2::1':true},thcsProgressKey:(g,u)=>g+'::'+u,window:{},document:{dispatchEvent(){}},CustomEvent:class{},thcsInitStory:async()=>{refreshes++;}};
  ctx.sb={from:table=>({update:body=>{calls2.push(table);const q={eq:()=>q,then:resolve=>resolve({error:frameFailure?new Error('offline'):null})};return q;},upsert:async()=>{calls2.push(table);return{error:null};}})};
  vm.createContext(ctx);vm.runInContext(clear+fn,ctx);
  const patch={flashcard_done:false,translate_done:false,story_done:false,completed_at:null};

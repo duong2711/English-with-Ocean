@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'scriptphonetics.js'
+      - 'ldd-vocabulary-activities.js'
       - 'tests/azure-sentence.cjs'
       - 'tests/word-retry-rescue.cjs'
       - 'tests/translate-location.cjs'
@@ -12,6 +13,7 @@ on:
   pull_request:
     paths:
       - 'scriptphonetics.js'
+      - 'ldd-vocabulary-activities.js'
       - 'tests/azure-sentence.cjs'
       - 'tests/word-retry-rescue.cjs'
       - 'tests/translate-location.cjs'

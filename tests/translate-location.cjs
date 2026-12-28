@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const src = fs.readFileSync('scriptphonetics.js','utf8');
+const src = fs.readFileSync('ldd-vocabulary-activities.js','utf8');
 const start = src.indexOf('        // Restore the exact vocabulary folder / grade / Unit / activity after reload.');
 const end = src.indexOf('        // ===================================================================',start);
 assert.ok(start >= 0 && end > start, 'Location restore functions should exist');
@@ -19,6 +19,7 @@ const document = {getElementById:id=>{
 const units = [{id:'u7-1',number:1},{id:'u7-2',number:2}];
 const setup = [
  "let currentUserId='user-a', currentGradeNum=7, currentGradeUnits=units;",
+ "const appState={get currentUserId(){return currentUserId;}};",
  "let currentUnit=units[0], trIndex=3, trWords=Array.from({length:8},(_,i)=>({ex:'Sentence '+i}));",
  "let thcsSpeechWaiting=false, thcsTranslateBusy=false, unlocked=true, activeSub='translate';",
  "const thcsFolderCard={click:()=>calls.push('folder')};",
@@ -29,7 +30,7 @@ const setup = [
  "  return {click:()=>{activeSub=sub;calls.push('sub:'+sub);}};",
  " } return {dataset:{sub:activeSub}};",
  "}};",
- "function thcsGetGradeUnits(g){return Number(g)===7?units:null;}",
+ "function thcsGetGradeUnits(g){return Number(g)===7 && !window.gradePending ? units : null;}",
  "function thcsIsUnitUnlocked(g,u,index){return unlocked && index>=0;}",
  "async function renderUnitGrid(){calls.push('render-grid');}",
  "async function openUnit(unit,opts={}){currentUnit=unit;calls.push('open:'+String(opts.restoring));}",
@@ -82,6 +83,22 @@ const control = make(window,document,localStorage,()=>{},calls,units);
  const prev=calls.length;
  await control.restore();
  assert.ok(!calls.slice(prev).some(x=>x.startsWith('open:')),'Do not open a locked Unit');
+ // Do not reopen a previous account's Unit after a slow grade download.
+ let release;
+ window.gradePending=true;
+ window.LDDLazy={load(name){
+  assert.equal(name,'tu-vung');
+  return new Promise(resolve=>{release=resolve;});
+ }};
+ control.set({user:'user-a',unlocked:true});
+ const beforeLoad=calls.length;
+ const pending=control.restore();
+ assert.equal(typeof release,'function');
+ control.set({user:'user-b'});
+ window.gradePending=false;
+ release();
+ await pending;
+ assert.equal(calls.length,beforeLoad,'Discard the stale restore before clicking a folder');
  const sliceBetween=(a,b)=>{
   const start=src.indexOf(a),end=src.indexOf(b,start+a.length);
   assert.ok(start>=0&&end>start);
