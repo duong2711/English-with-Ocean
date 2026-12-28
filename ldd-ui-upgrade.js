@@ -1043,7 +1043,8 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                 img.setAttribute('tabindex', '0');
                 img.setAttribute('aria-label', 'Phóng to ' + (img.alt || 'ảnh giới thiệu'));
             }
-            return { src: img.currentSrc || img.src, alt: img.alt || 'Ảnh giới thiệu' };
+            const preview = img.currentSrc || img.src;
+            return { src: img.dataset.fullSrc || preview, preview, alt: img.alt || 'Ảnh giới thiệu' };
         }).filter(function (item) { return !!item.src; });
         let galleryIndex = 0;
         if (!modal || !openBtn || !closeBtn) return;
@@ -1135,6 +1136,13 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
                 openGallery(parseInt(image.dataset.aboutLightboxIndex || '0', 10));
             });
         }
+        // Keep the local preview usable if the full-size host is unavailable.
+        if (galleryImage) galleryImage.addEventListener('error', function () {
+            const item = galleryItems[galleryIndex];
+            if (item && item.preview !== item.src && galleryImage.getAttribute('src') === item.src) {
+                galleryImage.src = item.preview;
+            }
+        });
         if (galleryClose) galleryClose.addEventListener('click', closeGallery);
         if (galleryLightbox) {
             galleryLightbox.querySelectorAll('[data-gallery-close]').forEach(function (el) {
