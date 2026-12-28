@@ -436,9 +436,19 @@
         return finishingPromise;
     }
 
+    // The five roadmap tabs ship as inert markup (ldd-tab-mount.js) so the login
+    // page stays light; build them as soon as a session exists, before the app shows.
+    function ensureRoadmapTabsMounted() {
+        const mounter = window.LDDTabMount;
+        if (mounter && typeof mounter.mountAll === 'function') {
+            try { mounter.mountAll(); } catch (error) { console.error('[LDD boot] tab mount', error); }
+        }
+    }
+
     async function finishOnce(user, id) {
         const currentRun = id == null ? runId : id;
         if (!isCurrent(currentRun)) return;
+        ensureRoadmapTabsMounted();
 
         // Only bypass preparation when all four groups and this user's theme
         // are confirmed ready, and no intro has started for this run.
@@ -528,6 +538,7 @@
         });
 
         if (resourcesAlreadyReady(user)) {
+            ensureRoadmapTabsMounted();
             introStartedRun = null;
             loginTransitionStartedRun = null;
             introPromise = Promise.resolve(true);
@@ -538,6 +549,8 @@
             return id;
         }
 
+        // Let the intro's first frame start before the one-time tab build.
+        window.setTimeout(ensureRoadmapTabsMounted, 0);
         introStartedRun = id;
         const shouldFlipLoginCard = isLoginCardVisible() && !!get('ldd-login-transition-scrim');
         loginTransitionStartedRun = shouldFlipLoginCard ? id : null;

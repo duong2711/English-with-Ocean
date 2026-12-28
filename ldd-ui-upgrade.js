@@ -541,6 +541,14 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         document.querySelectorAll('[data-ldd-icon]').forEach(function (slot) {
             slot.innerHTML = window.LDDIcon(slot.dataset.lddIcon);
         });
+        // Roadmap tabs are built after this point (ldd-tab-mount.js): fill their icon slots too.
+        document.addEventListener('ldd:tab-mounted', function (event) {
+            const host = event.detail && document.getElementById(event.detail.id);
+            if (!host) return;
+            host.querySelectorAll('[data-ldd-icon]').forEach(function (slot) {
+                slot.innerHTML = window.LDDIcon(slot.dataset.lddIcon);
+            });
+        });
         safeInit(installAccountMenuIcons);
         safeInit(installTeacherCompactMode);
         safeInit(installParentNavigationState);
@@ -792,8 +800,10 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
     function installRoadmapTabAutoScroll() {
         // Includes Mất gốc, Đi làm, IELTS, THCS/THPT class selection and
         // their five-page curriculum switchers.
-        const rails = Array.from(document.querySelectorAll('.roadmap-switcher-tabs'));
-        if (!rails.length) return;
+        // Rails inside the roadmap tabs appear when those tabs are mounted, so the
+        // list grows over time instead of being fixed at install.
+        const rails = [];
+        const knownRails = new WeakSet();
         let scheduled = false;
         let instant = false;
 
@@ -819,12 +829,24 @@ ensureScript('ldd-fast-progress-script', 'ldd-fast-progress.js?v=20261215-noloop
         // Selection can change via tabs, previous/next arrows or pager dots.
         // Observe only tab selection attributes, never lesson/game content.
         const selections = new MutationObserver(function () { schedule(); });
-        rails.forEach(function (rail) {
-            selections.observe(rail, {
-                subtree: true,
-                attributes: true,
-                attributeFilter: ['class']
+        function addRails(root) {
+            root.querySelectorAll('.roadmap-switcher-tabs').forEach(function (rail) {
+                if (knownRails.has(rail)) return;
+                knownRails.add(rail);
+                rails.push(rail);
+                selections.observe(rail, {
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
             });
+        }
+        addRails(document);
+        document.addEventListener('ldd:tab-mounted', function (event) {
+            const host = event.detail && document.getElementById(event.detail.id);
+            if (!host) return;
+            addRails(host);
+            schedule(true);
         });
 
         // A parent curriculum or a different grade may become visible
