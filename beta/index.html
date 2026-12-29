@@ -1,0 +1,93 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>LDD English · V4.0 Beta</title><style>html:has(.portal36[open]){overflow:hidden}
+main.portal36{--ink:#282338;--white:white;--line:#e1dbea;position:fixed;inset:0;max-width:none;max-height:none;margin:0;width:100%;height:100dvh;padding:0;border:0;background-color:#f6f4ed;background-image:radial-gradient(#8d735f25 .8px,transparent 1px);background-size:16px 16px;color:#282338;font:650 16px/1.5 "Nunito Variable","Segoe UI",sans-serif;color-scheme:light;overflow:auto}
+.portal36 *{box-sizing:border-box}
+.portal36 [hidden]{display:none!important}
+.portal36 :is(button,input){font:inherit;color:inherit;border-radius:13px;border:1px solid #dbd6e6;padding:11px 15px;background:#fff}
+.portal36 button{cursor:pointer;font-weight:800;box-shadow:0 3px #ded7eb;transition:background .15s,transform .15s}
+.portal36 button:hover{background:#f4efff;transform:translateY(-1px)}
+.portal36 button:active{transform:translateY(2px)}
+.portal36 :focus-visible{outline:3px solid #a88be9;outline-offset:2px}
+.portal36 .access36{min-height:100%;display:grid;grid-template-columns:1fr 1.08fr;align-content:center;max-width:1010px;padding:32px;margin:auto}
+.portal36 .cover36,.portal36 .form36{background:#fffcf6;border:1px solid #d9ccbb;box-shadow:0 5px #e3d9c9,0 22px 50px #51442914;padding:clamp(25px,4vw,58px)}
+.portal36 .cover36{background:linear-gradient(120deg,#f4e3be,#eddbba);border-radius:26px 0 0 26px;border-right:2px dashed #c9b18b;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative}
+.portal36 .cover36:before{content:'';position:absolute;top:-11px;left:16%;width:86px;height:26px;background:#f3e8d2ea;box-shadow:0 2px 4px #74553638;transform:rotate(-5deg)}
+.portal36 .brand36{display:flex;align-items:center;gap:12px;font-size:15px;letter-spacing:3px;font-weight:950}
+.portal36 .brand36 b{color:#155273;background:white;border-radius:16px;letter-spacing:-2px;font-size:24px;box-shadow:0 3px #dbc6a6;padding:6px 10px}
+.portal36 .brand36 b:first-letter{color:#ee8535}
+.portal36 .hello36 span{font-weight:900;color:#795e38;font-size:12px;letter-spacing:2px}
+.portal36 h2,.portal36 h1,.portal36 p{margin:0 0 10px;line-height:1.4}
+.portal36 h2{font-size:44px;font-weight:950}
+.portal36 .cover36 svg{width:100%;max-width:335px;align-self:center;filter:drop-shadow(0 6px 3px #54391929)}
+.portal36 .form36{border-radius:0 26px 26px 0;border-left:none;display:flex;flex-direction:column;justify-content:center}
+.portal36 .form36 h1{font-size:34px;font-weight:950;margin:0}
+.portal36 .form36 p,.portal36 small{color:#706881}
+.portal36 label{margin:13px 0 6px;font-weight:850;font-size:15px}
+.portal36 .pass36{position:relative}
+.portal36 input{width:100%;min-width:0}
+.portal36 #pass36{padding-right:78px}
+.portal36 .pass36 button{position:absolute;right:4px;top:4px;padding:8px;border:none;box-shadow:none;color:#734ab5;font-size:14px}
+.portal36 .form36 .status36,.portal36 .desk36>p{margin:12px 0;color:#8a4436;font-size:14px}
+.portal36 button.primary36{background:#754bcb;color:white;border-color:#6840bc;box-shadow:0 4px #4f328d}
+.portal36 .or36{margin:16px auto 11px;color:#756d84;font-size:14px}
+.portal36 .guest36{border:0;background:transparent;box-shadow:none;color:#7044b3;font-size:14px;margin-top:10px}
+.portal36 small{text-align:center;font-size:13px}
+.portal36 a{color:#57389c}
+.portal36 .hub36{max-width:1390px;margin:auto;padding:22px}
+.portal36 .bar36{background:#ebdabc;border:1px solid #d4c09f;border-radius:18px;box-shadow:0 3px #daccb3;display:flex;gap:18px;padding:16px;align-items:center;margin-bottom:22px}
+.portal36 .bar36 strong{font-size:22px;flex:1;font-weight:900}
+.portal36 .bar36 button{font-size:14px}
+.portal36 .grid36{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));margin:22px auto}
+.portal36 .grid36 button{text-align:left;padding:23px;border-radius:20px;background:#fffcf7;min-height:150px}
+.portal36 .grid36 button:hover{border-color:#835aca;background:#f8f3ff}
+.portal36 .grid36 i{font-style:normal;display:inline-block;background:#e9e0ff;color:#6642a7;padding:4px 10px;border-radius:9px;font-size:13px}
+.portal36 .grid36 button:nth-child(3n+2) i{background:#d8f3e4;color:#21604a}
+.portal36 .grid36 button:nth-child(3n+3) i{background:#ffebc0;color:#775317}
+.portal36 .grid36 b{display:block;font-weight:900;font-size:21px;margin:10px 0 4px}
+.portal36 .grid36 span{color:#686075;font-size:15px;font-weight:650}
+.portal36 .desk36 iframe{width:100%;height:calc(100dvh - 167px);min-height:420px;border:1px solid #ddd4eb;border-radius:18px;background:white}
+.portal36 .desk36:is([data-room=take],[data-room=result]) iframe,.portal36[data-view=gate] iframe{position:fixed;inset:0;width:100%;height:100dvh;z-index:5;border:0;border-radius:0;min-height:0}
+.portal36 .desk36>p:empty{display:none}
+.notebook .theme.account36{color:#754ac4;background:#ede5ff;margin:3px 0}
+@media(max-width:730px){
+.portal36 .access36{grid-template-columns:100%;padding:17px;max-width:490px}
+.portal36 .cover36{padding:20px;border-radius:22px 22px 0 0;border:1px solid #dec7a1;border-bottom:2px dashed #ccb58f;gap:0}
+.portal36 .cover36 svg{width:106px;position:absolute;right:10px;bottom:5px}
+.portal36 .hello36{display:none}
+.portal36 .form36{padding:24px 20px;border-radius:0 0 22px 22px;border:1px solid #e3d7c2;border-top:none}
+.portal36 .form36 h1{font-size:28px}
+.portal36 .hub36{padding:10px}
+.portal36 .bar36{gap:8px;padding:9px;flex-wrap:wrap}
+.portal36 .bar36 strong{font-size:17px;flex-basis:100%;order:-1}
+.portal36 .bar36 button{font-size:13px;padding:8px 10px}
+.portal36 .bar36 button:last-child{margin-left:auto}
+}
+body{margin:0;font-family:system-ui}#test{height:100dvh;display:flex;flex-direction:column}#test[hidden],main[hidden]{display:none}header{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:#30274b;color:white;font-size:14px}header button{border:0;border-radius:9px;padding:8px 14px;cursor:pointer}iframe{width:100%;flex:1;border:0}</style></head><body><main class="portal36"><div class="access36">
+ <section class="cover36">
+  <div class="brand36"><b>LDD</b> ENGLISH</div>
+  <div class="hello36"><span>LDD ENGLISH · V4.0 BETA</span><h2>Sổ tay thử nghiệm</h2><p>Thử bài học và soạn đề với dữ liệu mẫu. Thay đổi sẽ mất khi tải lại trang.</p></div>
+  <svg viewBox="0 0 370 208" aria-hidden="true">
+   <g transform="rotate(-9 180 115)" stroke-linejoin="round">
+    <path fill="#60449b" stroke="white" stroke-width="7" d="M25 33H341V174H205Q183 196 164 174H25Z"/>
+    <path fill="#e8d3af" stroke="#bca480" stroke-width="2" d="M38 30H330V160H210L184 173L153 160H38Z"/>
+    <path fill="#fffdf4" stroke="#c7b18a" stroke-width="2" d="M44 15Q125 1 184 34Q249 1 324 15V149Q251 135 184 165Q127 135 44 149Z"/>
+    <path stroke="#e9dbc5" stroke-width="5" d="M184 34V165"/>
+    <path stroke="#c8c0e5" stroke-linecap="round" stroke-width="4" d="M66 94L154 101M66 111L136 116M212 61L296 52M212 79L285 71M212 97L298 88M212 115L270 108"/>
+    <text x="69" y="72" font-size="45" font-weight="900" fill="#6a49bd">Aa</text>
+    <path fill="#ef947e" d="M159 148V193L168 185L177 196V157Z"/>
+   </g>
+   <g transform="rotate(24 306 122)"><rect x="295" y="32" width="22" height="126" rx="4" fill="#efad39"/><path fill="#ffe3a9" d="M295 158H317L306 185Z"/><path fill="#332b47" d="M301 174H311L306 185Z"/><rect x="295" y="31" width="22" height="19" rx="5" fill="#ec8886"/><path stroke="#fff" stroke-width="7" d="M294 51H318"/></g>
+  </svg>
+ </section>
+ <form class="form36" method="post">
+  <h1>Đăng nhập</h1><p>Chỉ dành cho tài khoản giảng viên được cấp quyền.</p>
+  <label for="mail36">Email</label><input type="email" id="mail36" autocomplete="username" placeholder="Email đăng nhập" required>
+  <label for="pass36">Mật khẩu</label><div class="pass36"><input required type="password" id="pass36" placeholder="Nhập mật khẩu" autocomplete="current-password"><button type="button" data-act="eye">Hiện</button></div>
+  <p class="status36" role="status"></p>
+  <button class="primary36" type="submit">Đăng nhập</button>
+  <div class="or36">hoặc</div>
+  <button data-act="google" type="button"><b style="color:#326bd6">G</b> Tiếp tục với Google</button>
+
+
+ </form>
+</div>
+</main><section id="test" hidden><header><strong>V4.0 Beta · Dữ liệu thử, không lưu</strong><button id="exit">Đăng xuất</button></header><iframe title="LDD English Beta" sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></section><script src="./supabase.js"></script><script src="./auth.js"></script></body></html>
