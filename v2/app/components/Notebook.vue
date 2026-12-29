@@ -25,6 +25,7 @@ type Mission = { title: string; detail: string; done: boolean; run: () => void }
 type Host = {
   name: string
   top: () => void
+  weekly: () => void
   days: string[]
   streak: string
   ranks: string[][]
@@ -83,9 +84,12 @@ const tasks = computed<Mission[]>(() =>
   props.host
     ? props.host.tasks
     : daily.map((id: string, i: number) => ({
-        title: ['Phân biệt âm /iː/ và /ɪ/', 'Ôn cụm từ tiếng Anh', 'Thì hiện tại đơn', 'Kiểm tra nhanh'][
-          i
-        ],
+        title: [
+          'Phân biệt âm /iː/ và /ɪ/',
+          'Ôn cụm từ tiếng Anh',
+          'Thì hiện tại đơn',
+          'Kiểm tra nhanh',
+        ][i],
         detail: ['Phiên âm', 'Từ vựng', 'Ngữ pháp', 'Kiểm tra'][i],
         done: completed.value.includes(id),
         run: () => open(id, true),
@@ -126,7 +130,10 @@ function refreshDay() {
         completed.value = [...new Set(data.filter((id) => Object.hasOwn(exercises, id)))]
     } catch {}
   }
-  timeout = setTimeout(refreshDay, Math.max(100, date.value.getTime() + 17 * 3600000 - Date.now() + 50))
+  timeout = setTimeout(
+    refreshDay,
+    Math.max(100, date.value.getTime() + 17 * 3600000 - Date.now() + 50),
+  )
 }
 onMounted(() => {
   try {
@@ -153,7 +160,17 @@ function clearDemo() {
   completed.value = []
   close()
   try {
-    for (const id of ['words', 'position', 'grammar', 'ipa']) localStorage.removeItem(prefix + id)
+    for (const id of [
+      'words',
+      'position',
+      'grammar',
+      'ipa',
+      'tested',
+      'results',
+      'scores',
+      'reports',
+    ])
+      localStorage.removeItem(prefix + id)
     edition.value++
     localStorage.removeItem(cacheKey())
   } catch {}
@@ -165,7 +182,8 @@ function toggle() {
   } catch {}
 }
 function reset() {
-  if (panel.value === 'luyen-nghe' && typeof window !== 'undefined') window.speechSynthesis?.cancel()
+  if (panel.value === 'luyen-nghe' && typeof window !== 'undefined')
+    window.speechSynthesis?.cancel()
   turn++
   pending.value = false
   answer.value = ''
@@ -221,7 +239,12 @@ function play() {
   window.speechSynthesis.speak(text)
 }
 async function submit() {
-  if (!answer.value.trim().replace(/\.$/, '').trim() || pending.value || !props.grade || result.value)
+  if (
+    !answer.value.trim().replace(/\.$/, '').trim() ||
+    pending.value ||
+    !props.grade ||
+    result.value
+  )
     return
   const active = turn,
     id = panel.value
@@ -279,6 +302,7 @@ async function submit() {
       @home="open('home')"
       @quiz="open(page, true)"
       @legacy="host?.open(page)"
+      @test="host?.weekly()"
       @complete="complete(page)"
     />
     <main v-else>
@@ -299,7 +323,10 @@ async function submit() {
           <div class="strip">
             <div class="count">
               <svg viewBox="0 0 32 40" width="31" aria-hidden="true">
-                <path fill="#d64420" d="M15 1C19 10 31 15 29 27A14 14 0 1 1 2 22L8 10l4 7Q16 10 15 1" />
+                <path
+                  fill="#d64420"
+                  d="M15 1C19 10 31 15 29 27A14 14 0 1 1 2 22L8 10l4 7Q16 10 15 1"
+                />
                 <path fill="#ffd56a" d="M15 19Q31 36 16 38T15 19" /></svg
               ><b>{{ streak || '–' }}</b> ngày
             </div>
@@ -339,8 +366,7 @@ async function submit() {
           <i class="tape" /><span class="badge">{{
             !host && completed.includes(item.id) ? 'Đã học' : item.badge
           }}</span>
-          <strong>{{ item.title }}</strong
-          ><span class="description">{{ item.desc }}</span>
+          <strong>{{ item.title }}</strong><span class="description">{{ item.desc }}</span>
           <Sticker :kind="item.art" />
         </button>
       </div>
@@ -372,7 +398,9 @@ async function submit() {
           </button>
         </div>
         <p v-if="!tasks.length">Bạn có thể chọn một mục phía trên để luyện thêm.</p>
-        <p v-else-if="done === tasks.length" role="status">Bạn đã hoàn thành các nhiệm vụ hôm nay!</p>
+        <p v-else-if="done === tasks.length" role="status">
+          Bạn đã hoàn thành các nhiệm vụ hôm nay!
+        </p>
       </section>
       <div class="lower">
         <section class="board paper peach">
@@ -383,8 +411,7 @@ async function submit() {
             <small v-if="!host">Dữ liệu mẫu</small>
           </div>
           <div v-for="([student, score], index) in ranks" :key="index" class="rank">
-            <b>{{ index + 1 }}</b
-            >{{ student }}<strong>{{ score }}</strong>
+            <b>{{ index + 1 }}</b>{{ student }}<strong>{{ score }}</strong>
           </div>
           <p v-if="!ranks.length">Chưa có xếp hạng.</p>
         </section>
@@ -425,11 +452,13 @@ async function submit() {
         </div>
         <template v-else-if="panel === 'settings'">
           <p v-if="!host">
-            Đây là bản dùng thử. Bài luyện và bảng xếp hạng dùng dữ liệu mẫu. Nhiệm vụ làm mới mỗi ngày.
-            Thẻ đã lưu và dấu luyện tập được giữ trên trình duyệt này.
+            Đây là bản dùng thử. Bài luyện và bảng xếp hạng dùng dữ liệu mẫu. Nhiệm vụ làm mới mỗi
+            ngày. Thẻ đã lưu và dấu luyện tập được giữ trên trình duyệt này.
           </p>
           <div class="list">
-            <button @click="toggle">{{ dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối' }}</button>
+            <button @click="toggle">
+              {{ dark ? 'Dùng giao diện sáng' : 'Dùng giao diện tối' }}
+            </button>
             <button v-if="host" @click="host.leave">Về bản cũ</button>
             <button v-else @click="clearDemo">Xóa tiến độ và thẻ đã lưu</button>
           </div>
@@ -490,8 +519,8 @@ async function submit() {
           </div></template
         >
         <p v-else>
-          Chọn một thẻ để luyện tập. Trả lời đúng để đánh dấu hoàn thành. Điểm và nhiệm vụ trong bản xem
-          thử không ảnh hưởng đến tài khoản LDD.
+          Chọn một thẻ để luyện tập. Trả lời đúng để đánh dấu hoàn thành. Điểm và nhiệm vụ trong bản
+          xem thử không ảnh hưởng đến tài khoản LDD.
         </p>
       </div>
     </dialog>

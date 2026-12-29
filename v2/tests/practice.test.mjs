@@ -70,7 +70,7 @@ test('generated sets cover every grade and contain only study text', () => {
     for (const unit of units) {
       assert(unit.words.length && unit.title)
       for (const w of unit.words) {
-        assert.deepEqual(Object.keys(w), ['en', 'ipa', 'vi', 'ex', 'tr'])
+        assert.deepEqual(Object.keys(w), ['en', 'ipa', 'vi', 'ex', 'tr', 'sentence', 'key'])
         assert(w.en && w.vi && w.ex && w.ipa)
       }
     }
@@ -131,4 +131,55 @@ test('preview reads one latest recording per owner and rejects stale feedback', 
   await assert.rejects(result)
   owner = null
   await assert.rejects(read('i:'))
+})
+import {
+  cloze,
+  similarity,
+  passedReading,
+  failed,
+  puzzle,
+  pathFor,
+  storyParts,
+} from '../shared/workshop.mjs'
+test('all practice cards yield usable gaps and each textbook has four typed panels per lesson', () => {
+  let cards = 0,
+    panels = 0
+  for (const key of [
+    'a',
+    'b',
+    'c',
+    'topics',
+    ...Array.from({ length: 12 }, (_, i) => 'grade' + (i + 1)),
+  ]) {
+    const units = JSON.parse(readFileSync('generated/' + key + '.json', 'utf8'))
+    for (const unit of units) {
+      assert.equal(unit.frames.length, key.startsWith('grade') ? 4 : 0)
+      for (const frame of unit.frames) {
+        const chunks = storyParts(frame)
+        const gaps = chunks.filter((s) => s.gap != null)
+        assert(gaps.length > 0 && gaps.every((s) => s.value))
+        panels++
+      }
+      for (const w of unit.words) {
+        const { text, answer, before, after } = cloze(w)
+        assert(answer && w.tr && text === before + answer + after)
+        cards++
+      }
+      for (let i = 0; i < unit.words.length; i += 5) {
+        const board = puzzle(unit.words.slice(i, i + 5).map((w) => w.en))
+        board.paths.forEach((path, i) => {
+          assert.deepEqual(pathFor(path[0], path.at(-1), board.n), path)
+          assert.equal(path.map((i) => board.grid[i]).join(''), board.items[i])
+        })
+      }
+    }
+  }
+  assert.equal(panels, 680)
+  assert.equal(cards, 2677)
+})
+test('six errors fail, only scores strictly above 40 pass', () => {
+  assert(!failed(5) && failed(6))
+  assert(!passedReading(40) && passedReading(40.1) && !passedReading(null))
+  assert.equal(similarity('It is my new bag.', 'it is'), 40)
+  assert.equal(similarity('My book.', 'MY BOOK'), 100)
 })

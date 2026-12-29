@@ -4,7 +4,7 @@ import { Check, ArrowRight, Volume2, Lightbulb } from 'lucide-vue-next'
 import { useVoice } from './study'
 import { normalizeRecall } from '../../shared/recall.mjs'
 const props = defineProps<{ cards: { en: string; vi: string }[] }>()
-defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: []; tested: [] }>()
 const { notice, play, stop } = useVoice()
 const index = ref(0),
   input = ref(''),
@@ -30,6 +30,7 @@ function advance() {
   if (!ok.value) return
   stop()
   index.value++
+  if (index.value === props.cards.length) emit('tested')
   hint.value = ok.value = assisted.value = false
   feedback.value = input.value = ''
   nextTick(() => box.value?.focus())
@@ -47,7 +48,7 @@ function listen() {
   <div class="recall page-pad paper detail">
     <i class="tape" />
     <div class="lesson-title">
-      <h2>Gõ từ theo nghĩa</h2>
+      <h2>Kiểm tra nhanh</h2>
       <span v-if="card">Thẻ {{ index + 1 }} / {{ cards.length }}</span>
     </div>
     <form v-if="card" @submit.prevent="check" :key="index">
@@ -70,8 +71,7 @@ function listen() {
       </div>
       <p v-if="notice" role="status">{{ notice }}</p>
       <p v-if="hint && !ok" class="guide">
-        Từ trên thẻ là <strong>{{ card.en }}</strong
-        >. Hãy gõ lại để ghi nhớ.
+        Từ trên thẻ là <strong>{{ card.en }}</strong>. Hãy gõ lại để ghi nhớ.
       </p>
       <p v-if="feedback" role="status" class="feedback" :class="{ correct: ok }">{{ feedback }}</p>
       <button v-if="ok" type="button" class="action" @click="advance">
@@ -83,10 +83,12 @@ function listen() {
     </form>
     <div v-else class="summary" role="status">
       <h3>Hoàn thành {{ cards.length }} thẻ</h3>
-      <p>{{ correct }} / {{ cards.length }} thẻ đúng ngay lần đầu mà không cần nghe hoặc xem gợi ý.</p>
+      <p>
+        {{ correct }} / {{ cards.length }} thẻ đúng ngay lần đầu mà không cần nghe hoặc xem gợi ý.
+      </p>
     </div>
     <button class="action outline" @click="$emit('close')">
-      {{ card ? 'Thoát bài luyện' : 'Quay lại bộ từ' }}
+      {{ card ? 'Thoát bài luyện' : 'Về kho từ' }}
     </button>
   </div>
 </template>

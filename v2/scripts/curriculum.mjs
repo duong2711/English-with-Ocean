@@ -1,3 +1,6 @@
+import { levels } from './level-words.mjs'
+import { fixes } from './examples.mjs'
+import { cloze } from '../shared/workshop.mjs'
 // Extract only plain text. Neither execute the existing site nor embed image URLs.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { parse } from 'acorn'
@@ -26,12 +29,25 @@ for (const id of ['topics', ...Array.from({ length: 12 }, (_, i) => 'grade' + (i
     const words = property(unit, 'words').elements.map((item) => {
       const [en, ipa, vi, ex, tr] = ['en', 'ipa', 'vi', 'ex', 'trVi'].map((k) => field(item, k))
       if (!en || !vi) throw Error('Missing word in ' + id + ' / ' + i)
-      return { en, ipa, vi, ex, tr }
+      const sentence = field(item, 'trAnswer') || ex
+      const key = field(item, 'trKey') || en
+      const word = { en, ipa, vi, ex, tr, sentence, key }
+      if (!cloze(word)) Object.assign(word, fixes.get(key))
+      if (!cloze(word)) throw Error('No gap: ' + key)
+      return word
     })
     return {
       id: field(unit, 'id'),
       title: field(unit, 'title'),
       subtitle: field(unit, 'titleVi'),
+      frames: (property(unit, 'storyFrames')?.elements || []).map((f) => ({
+        content_html: field(f, 'content_html'),
+        image_url: field(f, 'image_url'),
+        keywords: (property(f, 'keywords')?.elements || []).map((k) => ({
+          key: field(k, 'key'),
+          meaningVi: field(k, 'meaningVi'),
+        })),
+      })),
       words,
     }
   })
@@ -39,6 +55,11 @@ for (const id of ['topics', ...Array.from({ length: 12 }, (_, i) => 'grade' + (i
   await writeFile(new URL(id + '.json', destination), JSON.stringify(units))
   summary.push({ id, units: units.length, count })
 }
+for (const [i, id] of ['a', 'b', 'c'].entries())
+  await writeFile(
+    new URL(id + '.json', destination),
+    JSON.stringify(levels.slice(i * 2, i * 2 + 2)),
+  )
 console.table(summary)
 console.log(
   'Total cards',

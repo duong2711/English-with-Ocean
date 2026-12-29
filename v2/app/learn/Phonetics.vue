@@ -17,6 +17,7 @@ import {
 import { useReviews, labels, media } from './ipaReview'
 import { sounds, groups } from './sounds.mjs'
 import { useMarks, useVoice } from './study'
+const emit = defineEmits<{ chapter: [value: boolean] }>()
 const props = defineProps<{ persist: boolean }>()
 const { saved, toggle } = useMarks('ipa', props.persist)
 const { notice, play, stop } = useVoice()
@@ -33,6 +34,7 @@ const { states, pending, note, failed } = useReviews(props.persist, key)
 const status = (sound: Sound) => states.value[media[sound.ipa].symbol]
 const icons = { redo: CircleAlert, pending: Clock3, done: CircleCheck }
 async function choose(sound: Sound) {
+  emit('chapter', false)
   current.value = sound
   await nextTick()
   panel.value?.querySelector('button')?.focus({ preventScroll: true })
@@ -43,6 +45,7 @@ async function back() {
   const ipa = current.value?.ipa
   discard()
   stop()
+  emit('chapter', true)
   current.value = null
   await nextTick()
   const cell = grid.value?.querySelector<HTMLButtonElement>('[data-ipa="' + ipa + '"]')

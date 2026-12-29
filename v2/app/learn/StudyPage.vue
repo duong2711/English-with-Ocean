@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
-import { ArrowLeft, ArrowUpRight, ClipboardCheck } from 'lucide-vue-next'
+import { ref, computed, defineAsyncComponent } from 'vue'
+import { ArrowLeft, ArrowUpRight, Bookmark, ClipboardCheck } from 'lucide-vue-next'
 import Sticker from '../components/Sticker.vue'
 import { sections } from '../../shared/catalog.mjs'
 const Phonetics = defineAsyncComponent(() => import('./Phonetics.vue'))
@@ -11,7 +11,11 @@ const props = defineProps<{
   host: boolean
   grade: (id: string, answer: string) => Promise<{ correct: boolean; note: string }>
 }>()
-defineEmits<{ home: []; quiz: []; legacy: []; complete: [] }>()
+const chapter = ref(true),
+  busy = ref(false),
+  badge = ref(0),
+  vocab = ref<{ showSaved: () => void }>()
+defineEmits<{ test: []; home: []; quiz: []; legacy: []; complete: [] }>()
 const section = computed(() => sections.find((s) => s.id === props.page)!)
 const intro = {
   'phien-am': 'Chọn một âm, nghe từ mẫu rồi tự đọc lại.',
@@ -23,14 +27,24 @@ const intro = {
   <main class="study" :class="section.color">
     <div class="page-heading">
       <button class="back" @click="$emit('home')"><ArrowLeft :size="17" />Trang chủ</button>
-      <button class="quick" v-if="host" @click="$emit('legacy')">
+      <button
+        class="quick saved-link"
+        v-show="!busy"
+        v-if="page === 'tu-vung'"
+        @click="vocab?.showSaved()"
+      >
+        <Bookmark :size="16" />Từ vựng đã lưu<span v-if="badge" class="test-badge">{{
+          badge
+        }}</span>
+      </button>
+      <button class="quick" v-else-if="host" @click="$emit('legacy')">
         Mở {{ section.title }} gốc <ArrowUpRight :size="17" />
       </button>
       <button class="quick" v-else @click="$emit('quiz')">
         <ClipboardCheck :size="17" />Kiểm tra nhanh
       </button>
     </div>
-    <header class="chapter">
+    <header v-if="chapter" class="chapter">
       <i class="tape" />
       <Sticker :kind="section.art" />
       <div>
@@ -39,8 +53,17 @@ const intro = {
       </div>
     </header>
     <Suspense>
-      <Phonetics v-if="page === 'phien-am'" :persist="!host" />
-      <Vocabulary v-else-if="page === 'tu-vung'" :persist="!host" />
+      <Phonetics @chapter="chapter = $event" v-if="page === 'phien-am'" :persist="!host" />
+      <Vocabulary
+        ref="vocab"
+        @busy="busy = $event"
+        @chapter="chapter = $event"
+        @test="$emit('test')"
+        @legacy="$emit('legacy')"
+        @badge="badge = $event"
+        v-else-if="page === 'tu-vung'"
+        :persist="!host"
+      />
       <Grammar v-else :persist="!host" :grade="grade" @complete="$emit('complete')" />
       <template #fallback><p role="status">Đang mở bài…</p></template>
     </Suspense>

@@ -8,7 +8,8 @@ import sheet from '../app/assets/paper.css?inline'
 const body = document.body
 const box = document.createElement('div')
 box.id = 'ldd-notebook-preview'
-box.style.cssText = 'position:fixed;inset:0;z-index:1000000;overflow:auto;overscroll-behavior:contain'
+box.style.cssText =
+  'position:fixed;inset:0;z-index:1000000;overflow:auto;overscroll-behavior:contain'
 box.setAttribute('role', 'region')
 box.setAttribute('aria-label', 'Trang chủ LDD V2')
 const shadow = box.attachShadow({ mode: 'open' })
@@ -56,6 +57,10 @@ function go(el: HTMLElement | null) {
 }
 const host = shallowReactive({
   top: () => box.scrollTo(0, 0),
+  weekly() {
+    go(query('.main-tab-btn[data-main-target="tab-kiem-tra"]'))
+    query('#vocab-test-folder')?.click()
+  },
   name: '',
   days: [] as string[],
   streak: '',
@@ -110,7 +115,10 @@ function sync() {
       el.inert = true
     })
     body.append(box)
-    app = createApp(Notebook, { host, grade: async (id: string, answer: string) => grade(id, answer) })
+    app = createApp(Notebook, {
+      host,
+      grade: async (id: string, answer: string) => grade(id, answer),
+    })
     app.mount(root)
   }
 }

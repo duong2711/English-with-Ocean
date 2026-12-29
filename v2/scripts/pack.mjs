@@ -1,3 +1,4 @@
+import { addWords } from './vocab-preview.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { build } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -57,7 +58,7 @@ if (process.argv.includes('--host')) {
   const videos = JSON.parse(await readFile('generated/ipa.json', 'utf8'))
   const host = source.replace(/src="scriptphonetics\.js[^"]*"/, 'src="v2/dist/ipa-host.js"')
   if (host === source) throw Error('Missing V1 phonetics script')
-  await writeFile(out + '/ipa-host.js', previewSource(js, videos))
+  await writeFile(out + '/ipa-host.js', addWords(previewSource(js, videos)))
   const preview = host.replace('</body>', '<script defer src="v2/dist/bridge.js"></script></body>')
   await writeFile('../ldd-notebook-preview.html', preview, { flag: 'wx' })
 }

@@ -67,6 +67,9 @@ with sync_playwright() as p:
       <div class="active" id="tab-trang-chu"><div class="ldd-study-streak-number">8</div>
        <button class="ldd-daily-mission" onclick="this.classList.add('is-done')"><strong>Đọc báo</strong><small>Bài 1</small></button>
       </div>
+      <span id="vocab-test-folder-badge" style="display:none">1</span>
+      <button class="main-tab-btn" data-main-target="tab-kiem-tra" onclick="document.querySelector('.active').classList.remove('active')">Kiểm tra</button>
+      <button id="vocab-test-folder" onclick="this.textContent='Opened'">Vocab</button>
       <div class="ipa-chart"><div class="ipa-symbol needs-redo" data-symbol="i:"></div>
       <div class="ipa-symbol submitted" data-symbol="i"></div></div>
       <button class="main-tab-btn" data-main-target="tab-ngu-phap" onclick="document.querySelector('.active').classList.remove('active')">Ngữ pháp</button>
@@ -97,6 +100,33 @@ with sync_playwright() as p:
     expect(home.locator('.ipa-review b')).to_have_count(0)
     expect(home.locator('.ipa-review')).not_to_contain_text('Dữ liệu mẫu')
     home.locator('.page-heading .back').click()
+    page.evaluate('''() => { window.lddPreviewWords={
+      list:async()=>[{id:'account/1',en:'jacket',vi:'áo khoác',type:'N',score:85,learned:true}],
+      frames:async(grade,id)=>grade===6&&id==='u1'?[{content_html:'An <b>apple</b>.',keywords:[{key:'apple',meaningVi:'quả táo'}],image_url:'https://example.test/panel.png'}]:[]
+    }}''')
+    home.locator('.topics').get_by_text('Từ vựng',exact=True).click()
+    expect(home.locator('.saved-link')).to_be_visible()
+    expect(home.locator('.test-badge')).to_have_count(0)
+    page.evaluate("document.getElementById('vocab-test-folder-badge').style.display='inline-flex'")
+    expect(home.locator('.test-badge')).to_have_text('1')
+    home.get_by_text('Sách giáo khoa',exact=True).click()
+    home.locator('.recall-start').click()
+    home.get_by_text('Câu chuyện',exact=True).click()
+    expect(home.locator('.comic img')).to_have_count(0)
+    home.locator('.comic input').fill('APPLE')
+    home.get_by_text('Mở khung truyện',exact=True).click()
+    expect(home.get_by_text('Xem kết quả',exact=True)).to_be_visible()
+    home.get_by_text('Xem kết quả',exact=True).click()
+    expect(home.locator('.round-end h2')).to_have_text('Đạt')
+    home.get_by_text('Chọn phần khác',exact=True).click()
+    home.get_by_text('Về bộ từ',exact=True).click()
+    home.locator('.saved-link').click()
+    expect(home.locator('.shelf article')).to_contain_text('áo khoác')
+    expect(home.locator('.shelf article')).to_contain_text('85%')
+    home.locator('.pending-test button').click()
+    expect(page.locator('#vocab-test-folder')).to_have_text('Opened')
+    expect(home).to_have_count(0)
+    page.evaluate("document.getElementById('tab-trang-chu').classList.add('active')")
     home.locator('.topics').get_by_text('Ngữ pháp',exact=True).click()
     expect(home.locator('.drill')).to_be_visible()
     home.locator('.quick').click()
