@@ -33,19 +33,20 @@ export function useVoice() {
     speaking = false
     notice.value = ''
   }
-  function play(text: string) {
+  function play(text: string, rate = 0.85) {
     stop()
     const token = seq
     const fail = () => {
       if (seq === token) {
         speaking = false
-        notice.value = 'Chưa có giọng đọc tiếng Anh. Bạn có thể cài giọng đọc trên thiết bị rồi thử lại.'
+        notice.value =
+          'Chưa có giọng đọc tiếng Anh. Bạn có thể cài giọng đọc trên thiết bị rồi thử lại.'
       }
     }
     try {
       const voice = new SpeechSynthesisUtterance(text)
       voice.lang = 'en-GB'
-      voice.rate = 0.85
+      voice.rate = rate
       voice.onerror = fail
       voice.onend = () => {
         if (seq === token) speaking = false

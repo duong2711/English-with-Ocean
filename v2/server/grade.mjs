@@ -1,3 +1,4 @@
+import { gradeSkill } from './skills.mjs'
 import { gradeGrammar } from './grammar.mjs'
 import { exercises } from '../shared/catalog.mjs'
 const key = {
@@ -24,6 +25,7 @@ export function grade(id, answer) {
     return null
   const value = answer.trim().replace(/\s+/g, ' ').replace(/\.$/, '').trim().toLowerCase()
   if (!value) return null
+  if (id.startsWith('skill-')) return gradeSkill(id, answer)
   if (!Object.hasOwn(key, id)) return gradeGrammar(id, answer)
   const [expected, note] = key[id]
   const [, options] = exercises[id]

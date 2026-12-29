@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { computed, ref, nextTick } from 'vue'
 import {
   Volume2,
   Mic,
@@ -14,6 +14,7 @@ import {
   Clock3,
   CircleCheck,
 } from 'lucide-vue-next'
+import { useRecorder } from './recorder'
 import { useReviews, labels, media } from './ipaReview'
 import { sounds, groups } from './sounds.mjs'
 import { useMarks, useVoice } from './study'
@@ -62,87 +63,7 @@ function replay() {
   stop()
   pauseVideo()
 }
-const recording = ref(false),
-  asking = ref(false),
-  url = ref(''),
-  issue = ref(''),
-  player = ref<HTMLAudioElement>()
-let recorder: MediaRecorder | undefined,
-  timeout: ReturnType<typeof setTimeout>,
-  take = 0
-function release() {
-  clearTimeout(timeout)
-  recorder?.stream.getTracks().forEach((track) => track.stop())
-  recorder = undefined
-  recording.value = asking.value = false
-}
-function discard() {
-  take++
-  release()
-  player.value?.pause()
-  if (url.value) URL.revokeObjectURL(url.value)
-  url.value = issue.value = ''
-}
-function finish() {
-  if (recorder?.state === 'recording') recorder.stop()
-  release()
-}
-async function record() {
-  if (recording.value) {
-    finish()
-    return
-  }
-  if (asking.value) return
-  discard()
-  replay()
-  const id = take
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    issue.value = 'Ghi âm cần trình duyệt hỗ trợ micro và kết nối an toàn.'
-    return
-  }
-  asking.value = true
-  let stream: MediaStream | undefined
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    if (id !== take) {
-      stream.getTracks().forEach((t) => t.stop())
-      return
-    }
-    const mic = new MediaRecorder(stream)
-    recorder = mic
-    const parts: Blob[] = []
-    mic.ondataavailable = (e) => {
-      if (e.data.size && take === id) parts.push(e.data)
-    }
-    mic.onstop = () => {
-      if (take !== id) return
-      release()
-      if (parts.length) url.value = URL.createObjectURL(new Blob(parts, { type: mic.mimeType }))
-      else issue.value = 'Bản ghi trống. Hãy thử lại.'
-    }
-    mic.onerror = () => {
-      if (id === take) {
-        discard()
-        issue.value = 'Ghi âm bị gián đoạn. Hãy thử lại.'
-      }
-    }
-    mic.start()
-    asking.value = false
-    recording.value = true
-    timeout = setTimeout(finish, 10000)
-  } catch {
-    stream?.getTracks().forEach((t) => t.stop())
-    if (id === take) {
-      release()
-      issue.value = 'Chưa dùng được micro. Hãy kiểm tra quyền ghi âm của trình duyệt.'
-    }
-  }
-}
-onMounted(() => window.addEventListener('pagehide', discard))
-onBeforeUnmount(() => {
-  discard()
-  window.removeEventListener('pagehide', discard)
-})
+const { recording, asking, url, issue, player, discard, record } = useRecorder(replay)
 function listen(word: string) {
   pauseVideo()
   player.value?.pause()

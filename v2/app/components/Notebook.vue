@@ -35,7 +35,16 @@ type Host = {
 }
 const props = defineProps<{ host?: Host; grade: (id: string, answer: string) => Promise<Result> }>()
 const page = ref('home')
-const studyPages = ['phien-am', 'tu-vung', 'ngu-phap']
+const studyPages = [
+  'phien-am',
+  'tu-vung',
+  'ngu-phap',
+  'luyen-doc',
+  'luyen-nghe',
+  'luyen-noi',
+  'luyen-viet',
+  'giai-tri',
+]
 const edition = ref(0)
 function route() {
   const value = window.location.hash.slice(2)
@@ -169,6 +178,10 @@ function clearDemo() {
       'results',
       'scores',
       'reports',
+      'skills',
+      'drafts',
+      'media',
+      'film-progress',
     ])
       localStorage.removeItem(prefix + id)
     edition.value++

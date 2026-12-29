@@ -4,7 +4,7 @@ import { Mic, Volume2, Flag, SkipForward, Square, Download } from 'lucide-vue-ne
 import { useVoice, prefix } from './study'
 import { similarity, passedReading } from '../../shared/workshop.mjs'
 const props = defineProps<{ text: string; host: boolean; word?: boolean }>()
-const emit = defineEmits<{ next: [score: number | null]; score: [value: number] }>()
+const emit = defineEmits<{ start: []; next: [score: number | null]; score: [value: number] }>()
 const { play, stop, notice } = useVoice()
 const busy = ref(false),
   recording = ref(false),
@@ -42,6 +42,7 @@ function fail() {
   message.value = 'Chưa chấm được. Kiểm tra micro và kết nối, thử lại hoặc bỏ qua.'
 }
 async function read() {
+  emit('start')
   cancel()
   const id = generation
   busy.value = true

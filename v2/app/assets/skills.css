@@ -1,0 +1,364 @@
+.notebook .skills {
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+.notebook .skills .skill-cards,
+.notebook .skills .media-doors,
+.notebook .skills .memory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.notebook .skills .skill-cards button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 300px;
+  background: var(--paper);
+  box-shadow:
+    var(--shadow),
+    0 5px var(--accent);
+}
+.notebook .skills .stage-head,
+.notebook .skills .stage-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+.notebook .skills .stage-head {
+  font-size: 14px;
+}
+.notebook .skills .stage-head span {
+  padding: 6px 12px;
+  border-radius: 16px;
+  color: var(--label);
+  background: var(--card);
+}
+.notebook .skills .stage-head svg {
+  color: var(--rim);
+}
+.notebook .skills .skill-cards .sticker {
+  width: 120px;
+  max-width: 80%;
+  margin: 4px auto;
+  filter: drop-shadow(0 7px 4px #31213a16);
+  transform: rotate(-4deg);
+}
+.notebook .skills :is(.skill-cards, .media-doors) strong {
+  font: 800 clamp(20px, 2vw, 26px)/1.16 var(--display);
+  letter-spacing: -0.035em;
+}
+.notebook
+  .skills
+  :is(.skill-cards, .media-doors, .reader, .source-card, .detail, .media-lab)
+  small {
+  font-size: 14px;
+  color: var(--secondary);
+  font-weight: 650;
+  line-height: 1.5;
+}
+.notebook .skills .stage-link {
+  margin-top: auto;
+  border-top: 1.5px dashed var(--line);
+  padding: 15px 0 0;
+}
+.notebook .skills .media-doors {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.notebook .skills .media-doors button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  min-height: 156px;
+  gap: 18px;
+  box-shadow:
+    var(--shadow),
+    0 4px var(--accent);
+}
+.notebook .skills .media-doors button > svg:first-child {
+  width: 75px;
+  height: 75px;
+  padding: 16px;
+  color: var(--label);
+  background: var(--card);
+  border-radius: 24px;
+  transform: rotate(-5deg);
+}
+.notebook .skills .media-doors small {
+  display: block;
+  margin-top: 6px;
+}
+.notebook .skills .memory {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.notebook .skills .memory button {
+  justify-content: center;
+  background: var(--pick);
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  min-height: 90px;
+  text-align: center;
+  padding: 8px;
+}
+.notebook .skills .memory button[aria-pressed='true'] {
+  background: var(--white);
+  box-shadow: inset 0 0 0 2px var(--rim);
+}
+.notebook .skills .memory button:disabled {
+  background: #d4f2dd;
+  color: #185539;
+  opacity: 1;
+  border-color: #7bc48c;
+}
+.notebook .skills .passage {
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.72;
+  margin: 16px 0;
+  white-space: pre-line;
+}
+.notebook .skills :is(.reader, .skills-finish) {
+  max-width: 880px;
+  margin: auto;
+}
+.notebook .skills .reader mark {
+  background: var(--pick);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 1px 4px;
+}
+.notebook .skills .reader img {
+  display: block;
+  width: 100%;
+  max-height: 53vh;
+  object-fit: contain;
+  border-radius: 18px;
+}
+.notebook .skills .listen-strip,
+.notebook .skills .dialogue-art {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: center;
+  margin: 18px 0;
+  padding: 15px;
+  min-height: 120px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--label);
+}
+.notebook .skills .listen-strip svg {
+  margin-right: 9px;
+  flex: none;
+}
+.notebook .skills .listen-strip i {
+  background: currentColor;
+  width: 5px;
+  opacity: 0.72;
+  border-radius: 4px;
+}
+.notebook .skills .source-card details {
+  margin: 18px 0 0;
+  border-top: 1.5px dashed var(--line);
+  padding-top: 14px;
+}
+.notebook .skills summary {
+  font-weight: 850;
+  cursor: pointer;
+}
+.notebook .skills .source-card details p {
+  white-space: pre-wrap;
+}
+.notebook .skills .gap-answer,
+.notebook .skills .essay {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--rim);
+  border-radius: 13px;
+  padding: 12px 14px;
+  font-size: 16px;
+  text-align: left;
+}
+.notebook .skills .essay {
+  min-height: 265px;
+  resize: vertical;
+  line-height: 1.65;
+  margin-bottom: 9px;
+}
+.notebook .skills .skill-task .action {
+  margin-top: 15px;
+  width: 100%;
+}
+.notebook .skills .answers label,
+.notebook .skills .self-review label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+.notebook .skills .self-review {
+  border-top: 1.5px dashed var(--line);
+  padding-top: 12px;
+  margin-top: 16px;
+}
+.notebook .skills .self-review label {
+  padding: 5px 0;
+}
+.notebook .skills .review-answer {
+  border-top: 1px dashed var(--line);
+  margin: 18px 0;
+  padding-top: 14px;
+  font-size: 16px;
+}
+.notebook .skills .review-answer p {
+  margin: 8px 0;
+}
+.notebook .skills .review-answer small {
+  color: var(--secondary);
+  line-height: 1.45;
+}
+.notebook .skills .row-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+.notebook .skills .media-inputs {
+  margin-bottom: 18px;
+}
+.notebook .skills .media-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 225px;
+}
+.notebook .skills input[type='file'] {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 13px;
+}
+.notebook .skills input::file-selector-button {
+  background: var(--pick);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 800;
+  color: var(--ink);
+  margin-right: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.notebook .skills .dialogue-art {
+  flex-direction: column;
+  min-height: 190px;
+  margin-top: 0;
+  gap: 12px;
+  background:
+    radial-gradient(var(--accent) 0.85px, transparent 1px) 0 0/14px 14px,
+    var(--card);
+}
+.notebook .skills .dialogue-art strong {
+  font: 800 26px var(--display);
+}
+.notebook .skills .dialogue-art small {
+  color: var(--label);
+}
+.notebook .skills .media-lab :is(audio, video) {
+  display: block;
+  width: 100%;
+  border-radius: 14px;
+  max-height: 52vh;
+}
+.notebook .skills .media-lab video {
+  background: #181823;
+  aspect-ratio: 16/9;
+}
+.notebook .skills .line-list {
+  overflow-y: auto;
+  max-height: 55vh;
+  padding: 2px;
+}
+.notebook .skills .line-list button {
+  width: 100%;
+  font-size: 16px;
+  padding: 14px 12px;
+  line-height: 1.45;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font-weight: 700;
+}
+.notebook .skills .line-list b {
+  font-size: 12px;
+  color: var(--secondary);
+  min-width: 22px;
+}
+.notebook .skills .line-list button[aria-current='true'] {
+  background: var(--pick);
+  border-color: var(--rim);
+}
+.notebook .skills .media-lab .sentence input {
+  width: 155px;
+  margin: 0 5px;
+}
+@media (max-width: 1120px) {
+  .notebook .skills .media-doors button {
+    gap: 12px;
+  }
+  .notebook .skills .media-doors button > svg:first-child {
+    width: 55px;
+    height: 55px;
+    padding: 11px;
+    border-radius: 17px;
+  }
+  .notebook .skills .skill-cards {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .notebook .skills .media-doors,
+  .notebook .skills .skill-cards {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .notebook .skills .media-doors button {
+    min-height: 111px;
+    gap: 10px;
+  }
+  .notebook .skills .skill-cards button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 82px;
+    min-height: 140px;
+    gap: 6px;
+  }
+  .notebook .skills .skill-cards button .sticker {
+    grid-column: 2;
+    grid-row: 1/4;
+    max-width: 100%;
+  }
+  .notebook .skills .stage-link {
+    grid-column: 1/-1;
+    padding-top: 9px;
+  }
+  .notebook .skills .memory {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .notebook .skills .memory button {
+    min-height: 80px;
+    font-size: 13px;
+  }
+  .notebook .skills .stage-head,
+  .notebook .skills .skill-cards small {
+    font-size: 13px;
+  }
+  .notebook .skills .line-list {
+    max-height: 32vh;
+  }
+}

@@ -2,9 +2,11 @@
 import { ref, computed, defineAsyncComponent } from 'vue'
 import { ArrowLeft, ArrowUpRight, Bookmark, ClipboardCheck } from 'lucide-vue-next'
 import Sticker from '../components/Sticker.vue'
-import { sections } from '../../shared/catalog.mjs'
+import { nav } from '../../shared/catalog.mjs'
 const Phonetics = defineAsyncComponent(() => import('./Phonetics.vue'))
 const Vocabulary = defineAsyncComponent(() => import('./Vocabulary.vue'))
+const Skills = defineAsyncComponent(() => import('./Skills.vue'))
+const Entertainment = defineAsyncComponent(() => import('./Entertainment.vue'))
 const Grammar = defineAsyncComponent(() => import('./Grammar.vue'))
 const props = defineProps<{
   page: string
@@ -16,8 +18,13 @@ const chapter = ref(true),
   badge = ref(0),
   vocab = ref<{ showSaved: () => void }>()
 defineEmits<{ test: []; home: []; quiz: []; legacy: []; complete: [] }>()
-const section = computed(() => sections.find((s) => s.id === props.page)!)
-const intro = {
+const section = computed(() => nav.find((s) => s.id === props.page)!)
+const intro: Record<string, string> = {
+  'luyen-nghe': 'Nghe một lượt để nắm ý, nghe lại để tìm chi tiết.',
+  'luyen-doc': 'Đọc đoạn văn, tìm bằng chứng và kiểm tra đáp án.',
+  'luyen-noi': 'Nghe mẫu, tập phản xạ và thử sức với shadowing.',
+  'luyen-viet': 'Từ một câu ngắn đến email và bài luận.',
+  'giai-tri': 'Chọn một trò chơi, bộ truyện hoặc đoạn phim để luyện tiếng Anh.',
   'phien-am': 'Chọn một âm, nghe từ mẫu rồi tự đọc lại.',
   'tu-vung': 'Chọn bộ từ, lật thẻ và lưu những từ cần ôn.',
   'ngu-phap': 'Đọc ví dụ rồi thử dùng cấu trúc trong ba câu ngắn.',
@@ -63,6 +70,21 @@ const intro = {
         @badge="badge = $event"
         v-else-if="page === 'tu-vung'"
         :persist="!host"
+      />
+      <Entertainment
+        v-else-if="page === 'giai-tri'"
+        :host="host"
+        @chapter="chapter = $event"
+        @complete="$emit('complete')"
+        @legacy="$emit('legacy')"
+      />
+      <Skills
+        v-else-if="page.startsWith('luyen-')"
+        :page="page"
+        :grade="grade"
+        :host="host"
+        @chapter="chapter = $event"
+        @complete="$emit('complete')"
       />
       <Grammar v-else :persist="!host" :grade="grade" @complete="$emit('complete')" />
       <template #fallback><p role="status">Đang mở bài…</p></template>
