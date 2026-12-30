@@ -427,6 +427,30 @@ function patch67(app){
  .replace('</style>',style67+'</style>').replace('</body>',()=>'<script>('+watch67.toString()+')()<\/script></body>')
 }
 const style67=`
+body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #app .notebook,
+#app .notebook .stage58:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]){
+ --base66:#131425;--fg66:#fff
+}
+body:is([data-ldd-web-skin="pink-dream"],[data-ldd-web-skin="sky-paradise"],[data-ldd-web-skin="nature-forest"]) #app .notebook,
+#app .notebook .stage58:is([data-ldd-web-skin="pink-dream"],[data-ldd-web-skin="sky-paradise"],[data-ldd-web-skin="nature-forest"]){
+ --base66:#fff;--fg66:#17192b
+}
+#app .notebook .stage58[data-ldd-web-skin]:not([data-ldd-web-skin=""]){--tone66:var(--primary)}
+#app .notebook :is(.wear50,.folio29,.chapter,.welcome.paper):has(>.art50){
+ --panel66:color-mix(in srgb,var(--tone66) 13%,var(--base66));
+ --glass66:color-mix(in srgb,var(--base66) 82%,transparent);
+ --edge66:color-mix(in srgb,var(--tone66) 42%,var(--fg66))
+}
+#app .notebook :is(.wear50,.folio29,.chapter,.welcome.paper)>.art50{background:var(--panel66)!important}
+#app .notebook :is(.wear50,.folio29,.chapter,.welcome.paper)>.art50:after{
+ background:linear-gradient(95deg,color-mix(in srgb,var(--panel66) 81%,transparent),color-mix(in srgb,var(--base66) 34%,transparent))!important
+}
+#app .notebook .welcome.paper:has(>.art50>:not([hidden]))>h1,
+#app .notebook .person58:has(>.art50)>.text50{background:var(--glass66)!important;color:var(--fg66)!important;text-shadow:none!important}
+#app .notebook .welcome.paper:has(>.art50>:not([hidden]))>h1 span{color:inherit!important}
+#app .notebook .account .key42:last-child{color:color-mix(in srgb,#fb4444 62%,var(--fg66))}
+
+
 #app .notebook .quick24{padding:clamp(14px,3vw,28px);box-sizing:border-box}
 #app .notebook .quick24 .quizoptions button{font-weight:800}
 #app .notebook .quick24 .go24{background:#196451;color:white;font-weight:850;padding:12px 18px;border-radius:13px}
