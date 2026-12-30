@@ -427,14 +427,41 @@ function patch67(app){
  .replace('</style>',style67+'</style>').replace('</body>',()=>'<script>('+watch67.toString()+')()<\/script></body>')
 }
 const style67=`
-body:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]) #app .notebook,
-#app .notebook .stage58:is([data-ldd-web-skin="cyber-night"],[data-ldd-web-skin="galaxy-explorer"]){
- --base66:#131425;--fg66:#fff
+body[data-ldd-web-skin="cyber-night"],#app [data-ldd-web-skin="cyber-night"]{--mix69:#3578bf}
+body[data-ldd-web-skin="galaxy-explorer"],#app [data-ldd-web-skin="galaxy-explorer"]{--mix69:#8552ce}
+body[data-ldd-web-skin="pink-dream"],#app [data-ldd-web-skin="pink-dream"]{--mix69:#d5317f}
+body[data-ldd-web-skin="sky-paradise"],#app [data-ldd-web-skin="sky-paradise"]{--mix69:#268fe8}
+body[data-ldd-web-skin="nature-forest"],#app [data-ldd-web-skin="nature-forest"]{--mix69:#2f7d4d}
+body[data-ldd-web-skin]:not([data-ldd-web-skin=""]) #app .notebook,
+#app .notebook :is(.stage58,.swatch58)[data-ldd-web-skin]:not([data-ldd-web-skin=""]){
+ color-scheme:light;
+ --tone66:var(--primary);
+ --bg:color-mix(in srgb,var(--mix69) 10%,white);
+ --surface:color-mix(in srgb,var(--mix69) 3%,white);
+ --surface-2:color-mix(in srgb,var(--mix69) 7%,white);
+ --primary-light:color-mix(in srgb,var(--mix69) 18%,white);
+ --border:color-mix(in srgb,var(--mix69) 27%,white);
+ --border-strong:color-mix(in srgb,var(--mix69) 45%,#dadbe3);
+ --text:color-mix(in srgb,var(--mix69) 26%,#14121c);
+ --text-muted:color-mix(in srgb,var(--mix69) 24%,#494450);
+ --text-light:var(--text-muted);
+ --paper:var(--surface);--white:var(--surface-2);--ink:var(--text);--secondary:var(--text-muted);--line:var(--border-strong);--selected:var(--primary-light)
 }
-body:is([data-ldd-web-skin="pink-dream"],[data-ldd-web-skin="sky-paradise"],[data-ldd-web-skin="nature-forest"]) #app .notebook,
-#app .notebook .stage58:is([data-ldd-web-skin="pink-dream"],[data-ldd-web-skin="sky-paradise"],[data-ldd-web-skin="nature-forest"]){
- --base66:#fff;--fg66:#17192b
+body[data-ldd-web-skin]:not([data-ldd-web-skin=""]) #app .notebook.dark,
+#app .notebook.dark :is(.stage58,.swatch58)[data-ldd-web-skin]:not([data-ldd-web-skin=""]){
+ color-scheme:dark;
+ --bg:color-mix(in srgb,var(--mix69) 13%,#101019);
+ --surface:color-mix(in srgb,var(--mix69) 18%,#1c1b25);
+ --surface-2:color-mix(in srgb,var(--mix69) 22%,#272631);
+ --primary-light:color-mix(in srgb,var(--mix69) 38%,#292834);
+ --border:color-mix(in srgb,var(--mix69) 30%,#666574);
+ --border-strong:color-mix(in srgb,var(--mix69) 38%,#858496);
+ --text:color-mix(in srgb,var(--primary) 6%,white);
+ --text-muted:color-mix(in srgb,var(--primary) 12%,#e2e0ec)
 }
+body[data-ldd-web-skin]:not([data-ldd-web-skin=""]):has(.notebook.dark){color-scheme:dark}
+body[data-ldd-web-skin]:not([data-ldd-web-skin=""]):has(.notebook:not(.dark)){color-scheme:light}
+
 #app .notebook .stage58[data-ldd-web-skin]:not([data-ldd-web-skin=""]){--tone66:var(--primary)}
 #app .notebook :is(.wear50,.folio29,.chapter,.welcome.paper):has(>.art50){
  --panel66:color-mix(in srgb,var(--tone66) 13%,var(--base66));
