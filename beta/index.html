@@ -382,7 +382,7 @@ async function enter(){
  instructor43=!student
  status.textContent='Đang mở sổ tay…'
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(data.unlock_key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const response=await fetch(student?'./student-v21.bin':'./teacher-v21.bin',{cache:'no-store'})
+ const response=await fetch(student?'./student-v22.bin':'./teacher-v22.bin',{cache:'no-store'})
  if(!response.ok)throw Error()
  const bytes=new Uint8Array(await response.arrayBuffer())
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
@@ -432,6 +432,47 @@ window.addEventListener('message',async e=>{
 
  const cols='item_id,slot_key,name,price,asset_url,frame_key,web_skin_key,is_active,description,image_adjustments,animation_key'
  const state=()=>result(client.rpc('shop_get_state'))
+ 
+ if(q.op==='admin'){
+ if(!instructor43||!who44.teacher||shopLock58)throw Error('ADMIN_ONLY')
+ shopLock58=locked=true
+ const d=q.payload
+ if(!['new','price','adjust'].includes(d?.mode))throw Error('INVALID')
+ const add=d.mode==='new',crop=d.mode==='adjust'
+ if(!crop&&(!Number.isInteger(d.price)||d.price<1||d.price>5000))throw Error('INVALID')
+ let id=add?'avatar-custom-'+crypto.randomUUID():q.id
+ let item=add?null:await result(client.from('shop_catalog').select(cols).eq('item_id',id).single())
+ if(crop&&item.slot_key!=='animated_avatar')throw Error('INVALID')
+ if(add&&(typeof d.name!=='string'||d.name.trim().length<2||d.name.length>48||typeof d.description!=='string'||d.description.length>180))throw Error('INVALID')
+ if(!confirm((add?'Thêm avatar “'+d.name+'” với giá '+d.price+' điểm':crop?'Lưu vùng cắt của “'+item.name+'”':'Đổi giá “'+item.name+'” từ '+item.price+' thành '+d.price+' điểm')+' trên cả web gốc và Beta?')){port.postMessage({cancel:true});return}
+ check()
+ let partial=false
+ if(add){
+ let url=d.url
+ if(d.file){
+ const ext=({'image/gif':'gif','image/png':'png','image/apng':'apng','image/webp':'webp'})[d.file.type]
+ if(!ext||!(d.file instanceof Blob))throw Error('UPLOAD')
+ const path=uid+'/shop/'+id+'.'+ext
+ const bucket=client.storage.from('avatars')
+ const upload=await bucket.upload(path,d.file,{contentType:d.file.type,upsert:false})
+ check();if(upload.error)throw Error('UPLOAD')
+ url=bucket.getPublicUrl(path).data.publicUrl
+ }
+ const u=new URL(url)
+ if(!['https://ywqbaksmmtvwbojcgsdd.supabase.co','https://lddenglish.page','https://cdn.lddenglish.page','https://r2test.lddenglish.page','https://pub-4f2e81ee54584cf787000c95180724bd.r2.dev'].includes(u.origin))throw Error('INVALID')
+ await result(client.rpc('shop_admin_add_avatar',{p_item_id:id,p_name:d.name.trim(),p_description:d.description.trim(),p_asset_url:u.href,p_price:d.price}))
+ written=true
+ }
+ if(add||crop){
+ try{await result(client.rpc('shop_admin_manage_item',{p_item_id:id,p_action:'adjust',p_adjustments:d.a}))}
+ catch(err){if(!add)throw err;partial=true}
+ }else await result(client.rpc('shop_admin_update_price',{p_item_id:id,p_price:d.price}))
+ written=true
+ item=await result(client.from('shop_catalog').select(cols).eq('item_id',id).single())
+ port.postMessage({item,state:await state(),partial});return
+ }
+
+
  if(q.op==='list'){
  const rows=[]
  for(;;){
@@ -446,7 +487,7 @@ window.addEventListener('message',async e=>{
  const item=await result(client.from('shop_catalog').select('item_id,slot_key,name,price,is_active').eq('item_id',q.id).single())
  const before=await state()
  if(q.op==='buy'){
- if(!item.is_active||before.inventory.includes(q.id)||item.price!==q.price)throw Error('CHANGED')
+ if(instructor43||!item.is_active||before.inventory.includes(q.id)||item.price!==q.price)throw Error('CHANGED')
  if(before.balance<item.price)throw Error('INSUFFICIENT_POINTS')
  if(!confirm('Mua “'+item.name+'” với '+item.price+' điểm chăm chỉ?\nSố dư sau khi mua dự kiến còn '+(before.balance-item.price)+' điểm.\nGiao dịch này dùng chung số dư với web LDD gốc.')){port.postMessage({cancel:true,state:before});return}
  check()
@@ -455,7 +496,7 @@ window.addEventListener('message',async e=>{
  check()
  await result(client.rpc('shop_purchase_item',{p_item_id:q.id}))
  }else if(q.op==='wear'){
- if(!before.inventory.includes(q.id))throw Error('ITEM_NOT_OWNED')
+ if(!(instructor43&&who44.teacher)&&!before.inventory.includes(q.id))throw Error('ITEM_NOT_OWNED')
  await result(client.rpc('shop_equip_item',{p_item_id:q.id}))
  }else{
  if(before.equipped[item.slot_key]!==q.id)throw Error('CHANGED')
@@ -506,7 +547,7 @@ async function sync47(user){
  else if(['background_skin','companion'].includes(row.slot_key))style[row.slot_key]=item.item_id
  else if(item.asset_url){
  try{const url=new URL(item.asset_url,'https://lddenglish.page/')
- if(['https://r2test.lddenglish.page','https://lddenglish.page','https://cdn.lddenglish.page','https://pub-4f2e81ee54584cf787000c95180724bd.r2.dev'].includes(url.origin))style[row.slot_key]=url.href}catch{}
+ if(['https://ywqbaksmmtvwbojcgsdd.supabase.co','https://r2test.lddenglish.page','https://lddenglish.page','https://cdn.lddenglish.page','https://pub-4f2e81ee54584cf787000c95180724bd.r2.dev'].includes(url.origin))style[row.slot_key]=url.href}catch{}
  }
  }
  return styles
