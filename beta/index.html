@@ -285,6 +285,34 @@ window.addEventListener('message',async e=>{
 })
 
 
+const AVATARS='https://ywqbaksmmtvwbojcgsdd.supabase.co/storage/v1/object/public/avatars/'
+window.addEventListener('message',async e=>{
+ const port=e.ports?.[0]
+ if(!port||panel.hidden||!who44||e.source!==frame.contentWindow||e.origin!=='null'||e.data?.type!=='me50')return
+ const {op,arg}=e.data,stamp=serial,user=who44
+ const ours=url=>String(url||'').startsWith(AVATARS)?String(url):''
+ const check=r=>{if(r.error)throw r.error;return r.data}
+ try{
+  let data
+  if(op==='profile'){
+   const [state,auth]=await Promise.all([client.rpc('shop_get_state'),client.auth.getUser()])
+   const s=check(state),m=check(auth).user.user_metadata||{}
+   data={earned:Number(s.earned_points)||0,spent:Number(s.spent_points)||0,balance:Number(s.balance)||0,name:String(m.display_name||m.full_name||'').slice(0,40),avatar:ours(m.avatar_url)}
+  }else if(op==='board'){
+   const rows=check(await client.from('diligence_scores').select('display_name,diligence_score').eq('excluded',false).order('diligence_score',{ascending:false,nullsFirst:false}).limit(10))
+   data=rows.map(r=>({name:String(r.display_name||'Học viên'),score:Math.floor(Number(r.diligence_score)||0)}))
+  }else if(op==='avatar'&&typeof arg==='string'&&arg.length<400000&&arg.startsWith('data:image/jpeg;base64,')){
+   const bytes=Uint8Array.from(atob(arg.slice(23)),c=>c.charCodeAt(0)),path=user.id+'/beta-'+Date.now()+'.jpg',bucket=client.storage.from('avatars')
+   check(await bucket.upload(path,new Blob([bytes],{type:'image/jpeg'}),{contentType:'image/jpeg'}))
+   if(stamp!==serial||user!==who44)return
+   data=bucket.getPublicUrl(path).data.publicUrl
+   check(await client.auth.updateUser({data:{avatar_url:data}}))
+   const mirror=await client.from('diligence_scores').update({avatar_url:data}).eq('user_id',user.id)
+   if(mirror.error)console.warn('Chưa đồng bộ ảnh lên bảng xếp hạng')
+  }else throw Error()
+  if(stamp===serial&&user===who44)port.postMessage({data})
+ }catch{port.postMessage({error:true})}
+})
 function working(v){busy=v;for(const b of form.querySelectorAll('button'))b.disabled=v}
 async function logout(){
  lock()
@@ -306,7 +334,7 @@ async function enter(){
  instructor43=!student
  status.textContent='Đang mở sổ tay…'
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(data.unlock_key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const response=await fetch(student?'./student-v4.bin':'./teacher-v4.bin',{cache:'no-store'})
+ const response=await fetch(student?'./student-v5.bin':'./teacher-v5.bin',{cache:'no-store'})
  if(!response.ok)throw Error()
  const bytes=new Uint8Array(await response.arrayBuffer())
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
