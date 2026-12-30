@@ -382,7 +382,7 @@ async function enter(){
  instructor43=!student
  status.textContent='Đang mở sổ tay…'
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(data.unlock_key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const response=await fetch(student?'./student-v24.bin':'./teacher-v24.bin',{cache:'no-store'})
+ const response=await fetch(student?'./student-v25.bin':'./teacher-v25.bin',{cache:'no-store'})
  if(!response.ok)throw Error()
  const bytes=new Uint8Array(await response.arrayBuffer())
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
@@ -404,11 +404,77 @@ const words47=read47('words',[]).filter(x=>!x.startsWith('ldd/'))
 saved46[key47('words')]=JSON.stringify([...new Set([...words47,...remote47.cards.map(x=>x.id)])])
 saved46[key47('units22')]=JSON.stringify(units47)
 saved46[key47('remote47')]=JSON.stringify(remote47)
-frame.srcdoc=app.replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
+frame.srcdoc=patch67(app).replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
 
 
 gate.hidden=true;panel.hidden=false
 }
+
+
+
+function patch67(app){
+ const start=app.indexOf(" el.innerHTML='<div class=\"lessonMedia24\""),end=app.indexOf(' el.oninput=',start)
+ if(start<0||end<0)return app
+ app=app.slice(0,start)+String.raw`
+ const files=m.filter(x=>x[0]==='doc'),pair=m.filter(x=>x[0]!=='doc')
+ const visible=practice.value?[]:media==='doc'?[item]:pair
+ el.innerHTML='<div class="lessonMedia24"><section><div class="gfilter">'+(pair.length?btn('media:'+pair[0][0],'Bài giảng',!practice.value&&media!=='doc'?'on':''):'')+files.map(([id,label])=>btn('media:'+id,label,media===id?'on':'')).join('')+btn('media:practice','Luyện tập',practice.value?'on':'')+'</div>'+
+ (practice.value?'':visible.length?'<div class="pair67">'+visible.map(x=>'<div class="gembed '+x[0]+'" data-media67="'+esc(x[2])+'" aria-label="'+esc(x[1])+'"></div>').join('')+'</div>':'<p>Chưa có tài liệu cho chủ điểm này.</p>')+'</section></div>'
+ }
+`+app.slice(end)
+ return app.replace('ldBack=M(null),','ldBack=M(null),topic67=M(""),').replace('ldChapter=(show,back)=>{','ldChapter=(show,back,title)=>{topic67.value=title||"";').replace("current.value=lesson;emit('chapter',false,home)","current.value=lesson;emit('chapter',false,home,lesson.title)").replace('title:o.value?g.value.title:u.value?.currentTitle?.()','title:o.value?g.value.title:topic67.value||u.value?.currentTitle?.()')
+ .replace('h("iframe",{ref_key:"frame",ref:C,src:k.value.url','h("div",{ref_key:"frame",ref:C,"data-media67":k.value.url').replace('pc=["src","title"]','pc=["data-media67","title"]').replace(/C\.value\?*\.contentWindow\?*\.postMessage\(JSON\.stringify\(\{method:"pause"\}\),"https:\/\/player.vimeo.com"\)/g,'parent.postMessage({pause67:true},"*")')
+ .replace('</style>',style67+'</style>').replace('</body>',()=>'<script>('+watch67.toString()+')()<\/script></body>')
+}
+const style67=`
+#app .notebook .quick24{padding:clamp(14px,3vw,28px);box-sizing:border-box}
+#app .notebook .quick24 .quizoptions button{font-weight:800}
+#app .notebook .quick24 .go24{background:#196451;color:white;font-weight:850;padding:12px 18px;border-radius:13px}
+#app .notebook .quick24 .go24:hover{background:#104838}
+#app .notebook .quick24 .folio29{--dash57:var(--edge66);min-height:84px}
+#app .notebook .quick24 .folio29 :is(.copy29,h1,.back){color:var(--fg66)!important;text-shadow:none!important;background:var(--glass66)}
+#app .panel232{container-type:inline-size;min-width:0}
+#app .pair67{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+#app .pair67 .gembed{margin:0;min-width:0;border:1px solid var(--line)}
+#app .video-window>[data-media67]{height:100%;width:100%}
+@container(min-width:720px){#app .pair67:has(>:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}#app .pair67:has(>:nth-child(2)) .gembed{aspect-ratio:auto;height:clamp(320px,40cqw,540px)}}
+`
+function watch67(){
+ let last='',pending=0
+ function sync(){
+ pending=0
+ const media=Array.from(document.querySelectorAll('[data-media67]')).map(el=>{
+ const {x,y,width:w,height:h}=el.getBoundingClientRect()
+ const cx=Math.max(0,Math.min(innerWidth-1,x+w/2)),cy=Math.max(0,Math.min(innerHeight-1,y+h/2))
+ const hidden=!el.contains(document.elementFromPoint(cx,cy))
+ let top=Math.max(0,-y),bottom=Math.max(0,y+h-innerHeight)
+ if(!hidden){for(const edge of [0,innerHeight-1]){let a=document.elementFromPoint(cx,edge);while(a&&a!==el){if(['fixed','sticky'].includes(getComputedStyle(a).position)){let r=a.getBoundingClientRect();if(edge)bottom=Math.max(bottom,y+h-r.top);else top=Math.max(top,r.bottom-y);break}a=a.parentElement}}}
+ return {src:el.dataset.media67,title:el.title||el.getAttribute('aria-label'),x,y,w,h,hidden,top,bottom}
+ })
+ const key=JSON.stringify(media)
+ if(key!==last){last=key;parent.postMessage({media67:media},'*')}
+ }
+ function queue(){if(!pending)pending=requestAnimationFrame(sync)}
+ new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','data-media67']})
+ addEventListener('scroll',queue,true);addEventListener('resize',queue);addEventListener('load',queue,true);setInterval(()=>{if(document.querySelector('[data-media67]'))queue()},300);queue()
+}
+const players67=new Map()
+function clear67(){for(const p of players67.values())p.remove();players67.clear()}
+window.addEventListener('message',e=>{
+ if(e.source!==frame.contentWindow||!who44||panel.hidden||e.origin!=='null')return
+ if(e.data?.pause67)for(const p of players67.values())p.contentWindow.postMessage('{"method":"pause"}','https://player.vimeo.com')
+ const rows=e.data?.media67;if(!Array.isArray(rows)||rows.length>2)return
+ const keep=new Set(),rect=frame.getBoundingClientRect()
+ for(const {src,title,x,y,w,h,hidden,top,bottom} of rows){
+ if(!/^https:\/\/(?:player\.vimeo\.com\/video\/\d+(?:\?[a-z0-9=&_-]+)?|www\.youtube\.com\/embed\/[\w-]{11}|drive\.google\.com\/file\/d\/[\w-]+\/preview|docs\.google\.com\/(?:document|spreadsheets|presentation)\/d\/[\w-]+\/preview)$/.test(src)||![x,y,w,h,top,bottom].every(Number.isFinite))continue
+ keep.add(src);let p=players67.get(src)
+ if(!p){p=document.createElement('iframe');p.title=title;p.referrerPolicy='strict-origin-when-cross-origin';p.allow='fullscreen; encrypted-media; picture-in-picture; autoplay';p.src=src;players67.set(src,p);panel.append(p)}
+ p.style.cssText='position:fixed;z-index:2;border:0;border-radius:14px;left:'+(rect.left+x)+'px;top:'+(rect.top+y)+'px;width:'+w+'px;height:'+h+'px;clip-path:inset('+top+'px 0 '+bottom+'px);visibility:'+(hidden?'hidden':'visible')
+ }
+ for(const [src,p] of players67)if(!keep.has(src)){p.remove();players67.delete(src)}
+})
+if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(panel.hidden)clear67()}).observe(panel,{attributes:true,attributeFilter:['hidden']})
+
 
 
 let shopLock58=false
