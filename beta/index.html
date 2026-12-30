@@ -382,7 +382,7 @@ async function enter(){
  instructor43=!student
  status.textContent='Đang mở sổ tay…'
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(data.unlock_key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const response=await fetch(student?'./student-v18.bin':'./teacher-v18.bin',{cache:'no-store'})
+ const response=await fetch(student?'./student-v19.bin':'./teacher-v19.bin',{cache:'no-store'})
  if(!response.ok)throw Error()
  const bytes=new Uint8Array(await response.arrayBuffer())
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
@@ -420,6 +420,16 @@ window.addEventListener('message',async e=>{
  const check=()=>{if(who44?.id!==uid||serial!==stamp||panel.hidden)throw Error('AUTH_REQUIRED')}
  async function result(req){const r=await req;check();if(r.error)throw Error(r.error.message);return r.data}
  try{
+ 
+ if(q.op==='opacity'){
+ if(!Number.isInteger(q.opacity)||q.opacity<0||q.opacity>100)throw Error('INVALID')
+ check()
+ const r=await result(client.auth.updateUser({data:{beta_background_opacity:q.opacity}}))
+ if(r?.user?.id!==uid||r.user.user_metadata?.beta_background_opacity!==q.opacity)throw Error('SYNC')
+ port.postMessage({opacity:q.opacity});return
+ }
+
+
  const cols='item_id,slot_key,name,price,asset_url,frame_key,web_skin_key,is_active,description,image_adjustments,animation_key'
  const state=()=>result(client.rpc('shop_get_state'))
  if(q.op==='list'){
@@ -504,7 +514,7 @@ async function sync47(user){
 
 
  const p=new Map((progress||[]).map(x=>[String(x.vocab_id),x]))
- return {name:personal?.display_name||user.user_metadata?.full_name,avatar:user.user_metadata?.beta_avatar,
+ return {name:personal?.display_name||user.user_metadata?.full_name,avatar:user.user_metadata?.beta_avatar,opacity60:user.user_metadata?.beta_background_opacity,
  score:personal?.diligence_score??wallet?.earned_points,spent:wallet?.spent_points,balance:wallet?.balance,
  look:{...styles50[uid],photo:user.user_metadata?.avatar_url||personal?.avatar_url||user.user_metadata?.picture,backup:personal?.avatar_url},ranks:rank?.map(x=>[x.display_name||'Học viên',x.diligence_score,{...styles50[x.user_id],photo:x.avatar_url,self:x.user_id===uid}]),units,
  unavailable:!cards||!progress,cards:(cards||[]).map(x=>{
