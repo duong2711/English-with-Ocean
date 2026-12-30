@@ -382,7 +382,7 @@ async function enter(){
  instructor43=!student
  status.textContent='Đang mở sổ tay…'
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(data.unlock_key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const response=await fetch(student?'./student-v20.bin':'./teacher-v20.bin',{cache:'no-store'})
+ const response=await fetch(student?'./student-v21.bin':'./teacher-v21.bin',{cache:'no-store'})
  if(!response.ok)throw Error()
  const bytes=new Uint8Array(await response.arrayBuffer())
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
