@@ -382,7 +382,7 @@ async function enter(){
  instructor43=!student
  status.textContent='Đang mở sổ tay…'
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(data.unlock_key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const response=await fetch(student?'./student-v10.bin':'./teacher-v10.bin',{cache:'no-store'})
+ const response=await fetch(student?'./student-v11.bin':'./teacher-v11.bin',{cache:'no-store'})
  if(!response.ok)throw Error()
  const bytes=new Uint8Array(await response.arrayBuffer())
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
@@ -426,8 +426,8 @@ async function sync47(user){
  safe(()=>pages('user_vocabulary','id,word,meaning,phonetic,example_en,example_vi,source_title,word_type','id')),
  safe(()=>pages('vocab_word_progress','vocab_id,learned,pron_score','vocab_id')),
  safe(()=>pages('thcs_unit_progress','grade,unit_id,flashcard_done,completed','id')),
- safe(async()=> (await client.from('diligence_scores').select('user_id,display_name,diligence_score').eq('excluded',false).order('diligence_score',{ascending:false}).limit(10)).data),
- safe(async()=> (await client.from('diligence_scores').select('display_name,diligence_score').eq('user_id',uid).maybeSingle()).data),
+ safe(async()=> (await client.from('diligence_scores').select('user_id,display_name,avatar_url,diligence_score').eq('excluded',false).order('diligence_score',{ascending:false}).limit(10)).data),
+ safe(async()=> (await client.from('diligence_scores').select('display_name,avatar_url,diligence_score').eq('user_id',uid).maybeSingle()).data),
  safe(async()=> (await client.rpc('shop_get_state')).data)])
  
  const styles50=await safe(async()=>{
@@ -456,7 +456,7 @@ async function sync47(user){
  const p=new Map((progress||[]).map(x=>[String(x.vocab_id),x]))
  return {name:personal?.display_name||user.user_metadata?.full_name,avatar:user.user_metadata?.beta_avatar,
  score:personal?.diligence_score??wallet?.earned_points,spent:wallet?.spent_points,balance:wallet?.balance,
- look:styles50[uid],ranks:rank?.map(x=>[x.display_name||'Học viên',x.diligence_score,styles50[x.user_id]]),units,
+ look:{...styles50[uid],photo:user.user_metadata?.avatar_url||personal?.avatar_url||user.user_metadata?.picture,backup:personal?.avatar_url},ranks:rank?.map(x=>[x.display_name||'Học viên',x.diligence_score,{...styles50[x.user_id],photo:x.avatar_url,self:x.user_id===uid}]),units,
  unavailable:!cards||!progress,cards:(cards||[]).map(x=>{
  const info=p.get(String(x.id))
  return {id:'ldd/'+x.id,en:x.word,vi:x.meaning||'',ipa:x.phonetic||'',pos:x.word_type||'',ex:x.example_en||'',sentence:x.example_en||'',tr:x.example_vi||'',source:x.source_title||'LDD',score:info?.pron_score,learned:!!info?.learned}
