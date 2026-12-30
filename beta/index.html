@@ -382,7 +382,7 @@ async function enter(){
  instructor43=!student
  status.textContent='Đang mở sổ tay…'
  const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(data.unlock_key),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
- const response=await fetch(student?'./student-v8.bin':'./teacher-v8.bin',{cache:'no-store'})
+ const response=await fetch(student?'./student-v9.bin':'./teacher-v9.bin',{cache:'no-store'})
  if(!response.ok)throw Error()
  const bytes=new Uint8Array(await response.arrayBuffer())
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
@@ -426,13 +426,37 @@ async function sync47(user){
  safe(()=>pages('user_vocabulary','id,word,meaning,phonetic,example_en,example_vi,source_title,word_type','id')),
  safe(()=>pages('vocab_word_progress','vocab_id,learned,pron_score','vocab_id')),
  safe(()=>pages('thcs_unit_progress','grade,unit_id,flashcard_done,completed','id')),
- safe(async()=> (await client.from('diligence_scores').select('display_name,diligence_score').eq('excluded',false).order('diligence_score',{ascending:false}).limit(10)).data),
+ safe(async()=> (await client.from('diligence_scores').select('user_id,display_name,diligence_score').eq('excluded',false).order('diligence_score',{ascending:false}).limit(10)).data),
  safe(async()=> (await client.from('diligence_scores').select('display_name,diligence_score').eq('user_id',uid).maybeSingle()).data),
  safe(async()=> (await client.rpc('shop_get_state')).data)])
+ 
+ const styles50=await safe(async()=>{
+ const keys=['nameplate','name_frame','animated_avatar','avatar_decoration']
+ const ids=[...new Set((rank||[]).map(x=>x.user_id).concat(uid))]
+ const equipped=await client.from('student_shop_equipped').select('user_id,item_id,slot_key').in('user_id',ids).in('slot_key',keys)
+ const rows=(equipped.data||[]).filter(x=>x.user_id!==uid||!wallet?.equipped)
+ for(const k of keys)if(wallet?.equipped?.[k])rows.push({user_id:uid,item_id:wallet.equipped[k],slot_key:k})
+ const styles={}
+ if(!rows.length)return styles
+ const {data}=await client.from('shop_catalog').select('item_id,slot_key,asset_url,frame_key').in('item_id',[...new Set(rows.map(x=>x.item_id))])
+ for(const row of rows){
+ const item=data?.find(x=>x.item_id===row.item_id&&x.slot_key===row.slot_key)
+ if(!item)continue
+ const style=styles[row.user_id]??={}
+ if(row.slot_key==='name_frame')style.ring=item.frame_key
+ else if(item.asset_url){
+ try{const url=new URL(item.asset_url,'https://lddenglish.page/')
+ if(['https://lddenglish.page','https://cdn.lddenglish.page','https://pub-4f2e81ee54584cf787000c95180724bd.r2.dev'].includes(url.origin))style[row.slot_key]=url.href}catch{}
+ }
+ }
+ return styles
+ })||{}
+
+
  const p=new Map((progress||[]).map(x=>[String(x.vocab_id),x]))
  return {name:personal?.display_name||user.user_metadata?.full_name,avatar:user.user_metadata?.beta_avatar,
  score:personal?.diligence_score??wallet?.earned_points,spent:wallet?.spent_points,balance:wallet?.balance,
- ranks:rank?.map(x=>[x.display_name||'Học viên',x.diligence_score]),units,
+ look:styles50[uid],ranks:rank?.map(x=>[x.display_name||'Học viên',x.diligence_score,styles50[x.user_id]]),units,
  unavailable:!cards||!progress,cards:(cards||[]).map(x=>{
  const info=p.get(String(x.id))
  return {id:'ldd/'+x.id,en:x.word,vi:x.meaning||'',ipa:x.phonetic||'',pos:x.word_type||'',ex:x.example_en||'',sentence:x.example_en||'',tr:x.example_vi||'',source:x.source_title||'LDD',score:info?.pron_score,learned:!!info?.learned}
