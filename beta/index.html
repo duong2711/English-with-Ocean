@@ -404,7 +404,7 @@ const words47=read47('words',[]).filter(x=>!x.startsWith('ldd/'))
 saved46[key47('words')]=JSON.stringify([...new Set([...words47,...remote47.cards.map(x=>x.id)])])
 saved46[key47('units22')]=JSON.stringify(units47)
 saved46[key47('remote47')]=JSON.stringify(remote47)
-frame.srcdoc=patch67(app).replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
+frame.srcdoc=newsPatch70(patch67(app)).replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
 
 
 gate.hidden=true;panel.hidden=false
@@ -526,6 +526,367 @@ window.addEventListener('message',e=>{
 })
 if(typeof MutationObserver!=="undefined")new MutationObserver(()=>{if(panel.hidden)clear67()}).observe(panel,{attributes:true,attributeFilter:['hidden']})
 
+
+
+function newsPatch70(html){return html.replace("function library43(root,kind,back){",()=>"/* LDD English — canonical news content cleaner.\r\n * The stored article may include editorial metadata for attribution/word lists.\r\n * Only meaningful article paragraphs are ever used for translation practice.\r\n * Safe to call repeatedly: no content changes when already normalized. */\r\n(function(){\r\n  'use strict';\r\n  if(window.LDDNewsContent)return;\r\n\r\n  const FOOTER=/^(?:sources?|references?|further reading|read more|related articles?|external links?|photo(?:graph)?\\s*(?:credits?|by)|image\\s*(?:credits?|source)|picture\\s*(?:credits?|source)|credits?|attribution|subscribe|advertisement|quảng cáo)\\s*[:：]|^(?:ảnh|hình)(?:\\s+[^:：]{0,140})?\\s*[:：]|^(?:©|copyright\\b)/iu;\r\n  const GLOSSARY=/^(?:difficult\\s+words?|hard\\s+words?|vocabulary\\s*(?:list)?|từ\\s+khó)\\s*[:：]/iu;\r\n  const CLUTTER=/^(?:share\\s+this|follow\\s+us|back\\s+to\\s+top|more\\s+news|click\\s+here|watch\\s+the\\s+video|listen\\s+to\\s+the\\s+audio)(?:\\s*[:：.!]|$)/iu;\r\n  const MAX_META=16000;\r\n\r\n  function normalizeText(v){return String(v||'').replace(/\\s+/g,' ').trim();}\r\n  function listWords(text){\r\n    return String(text||'').replace(GLOSSARY,'').replace(/[.;\\s]+$/,'').split(/\\s*;\\s*/)\r\n      .map(piece=>{\r\n        const m=piece.trim().match(/^(.+?)\\s*\\(([^()]+)\\)\\s*\\.?$/);\r\n        return m?{word:normalizeText(m[1]),meaning:normalizeText(m[2])}:null;\r\n      }).filter(x=>x&&x.word&&x.meaning);\r\n  }\r\n  function mergeMeta(base,next){\r\n    if(!next||typeof next!=='object'||Array.isArray(next))return base;\r\n    for(const [k,v] of Object.entries(next)){\r\n      if(v==null||v==='')continue;\r\n      if(k==='difficultWords'){\r\n        if(Array.isArray(v)&&v.length)base.difficultWords=v;\r\n      }else if(!Object.prototype.hasOwnProperty.call(base,k)||!base[k])base[k]=v;\r\n    }\r\n    return base;\r\n  }\r\n  function keepLinks(meta,el,kind){\r\n    const urls=Array.from(el.querySelectorAll('a[href]')).map(a=>a.href).filter(Boolean).slice(0,10);\r\n    if(!urls.length)return;\r\n    if(kind==='source' && !meta.editorialSourceUrls)meta.editorialSourceUrls=urls;\r\n    if(kind==='photo'){\r\n      if(!meta.imageUrl)meta.imageUrl=urls[0];\r\n      const license=urls.find(url=>/creativecommons\\\\.org|publicdomain/iu.test(url));\r\n      if(license&&!meta.imageLicenseUrl)meta.imageLicenseUrl=license;\r\n    }\r\n  }\r\n  function unpack(el){\r\n    try{return JSON.parse(decodeURIComponent(el.getAttribute('data-meta')||''));}\r\n    catch(_){return null;}\r\n  }\r\n  function clean(html){\r\n    const container=document.createElement('div');\r\n    container.innerHTML=String(html||'');\r\n    const meta={};\r\n    container.querySelectorAll('.ldd-news-meta-anchor[data-meta]').forEach(el=>{\r\n      mergeMeta(meta,unpack(el));el.remove();\r\n    });\r\n\r\n    // Remove non-article HTML rather than hiding it with CSS: it must not\r\n    // reach the text-to-sentences pipeline or student word-tap handlers.\r\n    container.querySelectorAll('script,style,iframe,noscript,svg,canvas,form,nav,[data-news-no-translate],.ldd-news-nontranslate-meta').forEach(el=>el.remove());\r\n    const candidates=Array.from(container.querySelectorAll('p,figcaption,details,small,aside,footer,section,div,li,h4,h5,h6'));\r\n    for(const el of candidates){\r\n      if(!container.contains(el))continue;\r\n      if(el.matches('.ldd-news-image-attribution,figcaption,footer,[class*=\"image-credit\"],[class*=\"photo-credit\"],[class*=\"caption\"]')){\r\n        const credit=normalizeText(el.textContent);\r\n        if(credit&&!meta.imageCredit)meta.imageCredit=credit;\r\n        keepLinks(meta,el,'photo');\r\n        el.remove();continue;\r\n      }\r\n      // A wrapper containing genuine paragraphs is not itself a footer.\r\n      if(el.matches('div,aside,section')&&el.querySelector('p,li'))continue;\r\n      const value=normalizeText(el.textContent);\r\n      if(!value)continue;\r\n      if(GLOSSARY.test(value)){\r\n        if(!Array.isArray(meta.difficultWords)||!meta.difficultWords.length)\r\n          meta.difficultWords=listWords(value);\r\n        el.remove();continue;\r\n      }\r\n      const hasMedia=!!el.querySelector('a[href],small');\r\n      if(FOOTER.test(value)||CLUTTER.test(value)){\r\n        if(/^sources?\\s*[:：]/iu.test(value)){\r\n          if(!meta.editorialSources)meta.editorialSources=value.slice(0,1500);\r\n          keepLinks(meta,el,'source');\r\n        }else if(/^\\s*(?:ảnh|hình|image|photo|picture|credit)/iu.test(value)||hasMedia){\r\n          if(!meta.imageCredit)meta.imageCredit=value.slice(0,1500);\r\n          keepLinks(meta,el,'photo');\r\n        }\r\n        el.remove();continue;\r\n      }\r\n      // Standalone \u003csmall> contains editorial credits or side-notes, not the article.\r\n      // Even an unlabelled small-print line must never become a translation sentence.\r\n      const standaloneSmall=el.matches('small') && el.parentElement?.matches('p,div,section') &&\r\n        normalizeText(el.parentElement.textContent)===value;\r\n      if(el.matches('small')&&(standaloneSmall||/wikimedia|commons|creative\\s+commons|cc\\s+by|public\\s+domain|ảnh\\s+minh\\s+họa/iu.test(value))){\r\n        if(!meta.imageCredit)meta.imageCredit=value.slice(0,1500);\r\n        keepLinks(meta,el,'photo');\r\n        const parent=el.parentElement;\r\n        el.remove();\r\n        if(parent&&parent.matches('p')&&!normalizeText(parent.textContent))parent.remove();\r\n      }\r\n    }\r\n    container.querySelectorAll('p,div').forEach(el=>{\r\n      if(!el.querySelector('img,video,figure,br')&&!normalizeText(el.textContent))el.remove();\r\n    });\r\n    if(Object.keys(meta).length){\r\n      const anchor=document.createElement('span');\r\n      anchor.className='ldd-news-meta-anchor';\r\n      anchor.setAttribute('aria-hidden','true');\r\n      anchor.setAttribute('data-meta',encodeURIComponent(JSON.stringify(meta).slice(0,MAX_META)));\r\n      container.appendChild(anchor);\r\n    }\r\n    return container.innerHTML.trim();\r\n  }\r\n  function toPlainText(html){\r\n    const node=document.createElement('div');\r\n    node.innerHTML=clean(html);\r\n    node.querySelectorAll('.ldd-news-meta-anchor,[aria-hidden=\"true\"],[hidden],script,style,figure,figcaption,[data-news-no-translate]').forEach(el=>el.remove());\r\n    // Preserve paragraph boundaries so words from unrelated blocks do not run together.\r\n    node.querySelectorAll('p,div,li,blockquote,h1,h2,h3,br').forEach(el=>{\r\n      if(el.parentNode)el.after(document.createTextNode(' '));\r\n    });\r\n    return normalizeText(node.textContent);\r\n  }\r\n  window.LDDNewsContent={clean,toPlainText,listWords};\r\n})();\r\n\nconst NEWS_ABBREV_RE = /\\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|approx|Inc|Corp|Ltd|Co|No|Sen|Rep|Gov|Gen|Lt|Col|Capt|U\\.S|U\\.K|e\\.g|i\\.e|a\\.m|p\\.m)\\.$/i;\r\n        function splitIntoSentences(text) {\r\n            text = String(text || '').replace(/\\s+/g, ' ').trim();\r\n            if (!text) return [];\r\n\r\n            const sentences = [];\r\n            let start = 0;\r\n\r\n            for (let i = 0; i \u003c text.length; i++) {\r\n                const ch = text[i];\r\n                if (ch !== '.' && ch !== '!' && ch !== '?') continue;\r\n\r\n                // Dấu chấm nằm giữa hai chữ số là dấu thập phân, không phải dấu hết câu.\r\n                // Ví dụ: 1.7 million, 52.5%, version 2.0.\r\n                if (\r\n                    ch === '.' &&\r\n                    i > 0 &&\r\n                    i + 1 \u003c text.length &&\r\n                    /\\d/.test(text[i - 1]) &&\r\n                    /\\d/.test(text[i + 1])\r\n                ) {\r\n                    continue;\r\n                }\r\n\r\n                // Gom các dấu câu liên tiếp như \"...\", \"?!\", \"!!\".\r\n                let punctEnd = i;\r\n                while (\r\n                    punctEnd + 1 \u003c text.length &&\r\n                    (text[punctEnd + 1] === '.' || text[punctEnd + 1] === '!' || text[punctEnd + 1] === '?')\r\n                ) {\r\n                    punctEnd++;\r\n                }\r\n\r\n                // Giữ dấu ngoặc / dấu nháy đóng cùng với câu.\r\n                let end = punctEnd;\r\n                while (end + 1 \u003c text.length && /[\"'”’)\\]]/.test(text[end + 1])) end++;\r\n\r\n                // Chỉ xem là ranh giới câu khi sau dấu câu là khoảng trắng hoặc hết chuỗi.\r\n                const next = text[end + 1];\r\n                if (next && !/\\s/.test(next)) {\r\n                    i = punctEnd;\r\n                    continue;\r\n                }\r\n\r\n                const candidate = text.slice(start, end + 1).trim();\r\n                const lastWord = (candidate.match(/(\\S+)$/) || [])[1] || '';\r\n                if (NEWS_ABBREV_RE.test(lastWord)) {\r\n                    i = punctEnd;\r\n                    continue;\r\n                }\r\n\r\n                if (candidate) sentences.push(candidate);\r\n                start = end + 1;\r\n                while (start \u003c text.length && /\\s/.test(text[start])) start++;\r\n                i = end;\r\n            }\r\n\r\n            const tail = text.slice(start).trim();\r\n            if (tail) sentences.push(tail);\r\n            return sentences.filter(Boolean);\r\n        }\r\n\r\n        // Gọi AI: chấm + nhận xét bản dịch của học viên, kèm đáp án tham khảo +\r\n        // (nếu chưa phải câu cuối) 1 sự thật thú vị dẫn sang câu kế tiếp\r\n        \nfunction parts70(html){return splitIntoSentences(window.LDDNewsContent.toPlainText(html))}\n\nfunction press70(root,back){const credits={\"2\":\"https://commons.wikimedia.org/wiki/File:Tampons%20o.b..jpg\",\"7\":\"https://commons.wikimedia.org/wiki/File:Official_Presidential_Portrait_of_President_Donald_J._Trump_(2025).jpg\",\"20\":\"https://commons.wikimedia.org/wiki/File:View%20of%20Apollo%2017%20lunar%20rock%20sample%20no%2072415%2C0%20(S73-16199).jpg\",\"28\":\"https://commons.wikimedia.org/wiki/File:Gatun%20Lake.jpg\",\"29\":\"https://commons.wikimedia.org/wiki/File:Menkaure-Pyramid.jpg\",\"30\":\"https://commons.wikimedia.org/wiki/File:MadonnaO2171023%20(103%20of%20133)%20(53270771398)%20(cropped).jpg\",\"31\":\"https://commons.wikimedia.org/wiki/File:GOALS.jpg\",\"32\":\"https://commons.wikimedia.org/wiki/File:Girl%20Child%20doing%20her%20exercise%20in%20class.jpg\",\"33\":\"https://commons.wikimedia.org/wiki/File:Hermit_crab_fighting_for_a_new_shell.jpg\",\"34\":\"https://commons.wikimedia.org/wiki/File:2026-03-30-Perth-Mint-04.jpg\",\"35\":\"https://commons.wikimedia.org/wiki/File:Gianni%20Infantino.jpg\",\"36\":\"https://commons.wikimedia.org/wiki/File:ZAAlligatorSnappingTurtle.jpg\",\"37\":\"https://commons.wikimedia.org/wiki/File:2026%20high%20school%20student%20movement%20and%20blockades%20at%20Lyc%C3%A9e%20Louis-le-Grand%20in%20Paris%20%E2%80%94%2005.jpg\",\"38\":\"https://commons.wikimedia.org/wiki/File:World%20wide%20web.jpg\",\"39\":\"https://commons.wikimedia.org/wiki/File:Tree%20of%20Life%2C%20Disney's%20Animal%20Kingdom.jpg\",\"40\":\"https://commons.wikimedia.org/wiki/File:Prinses%20Amalia%20windmolenpark.jpg\",\"41\":\"https://commons.wikimedia.org/wiki/File:Atelier%20de%20broderie%20%C3%A0%20Jodhpur%20(Rajasthan)%20(4).jpg\",\"42\":\"https://commons.wikimedia.org/wiki/File:Brisa%20refrigerator.jpg\",\"43\":\"https://commons.wikimedia.org/wiki/File:Montevideo%20desde%20arriba.jpg\",\"44\":\"https://commons.wikimedia.org/wiki/File:Iceland%20-%202017-02-22%20-%20Fri%C3%B0heimar%20Greenhouse%20-%203661.jpg\",\"45\":\"https://commons.wikimedia.org/wiki/File:RAM-chips.jpg\",\"46\":\"https://commons.wikimedia.org/wiki/File:Dr.%20M%20A%20Muhit%20inspecting%20Special%20Measles-Rubella%20Catch-up%20Vaccination%20Campaign%202026%20at%20T%20and%20T%20playground%20in%20Karail%2C%20Dhaka%2C%202026-10-07.jpg\",\"47\":\"https://commons.wikimedia.org/wiki/File:Nasa_space_elev.jpg\",\"48\":\"https://commons.wikimedia.org/wiki/File:Dandora%201.jpg\",\"49\":\"https://commons.wikimedia.org/wiki/File:Pumpkin%20festival%20-%20Ludwigsburg%202024%20-%2030.jpg\",\"50\":\"https://commons.wikimedia.org/wiki/File:Supreme%20Court%20of%20Kenya.JPG\",\"51\":\"https://commons.wikimedia.org/wiki/File:2020%20Israeli%20legislative%20election%20ballot.jpg\",\"52\":\"https://commons.wikimedia.org/wiki/File:Lexington%20Medical%2C%20Inc.%20Manufacturing%20Robot%20Arm.jpg\",\"56\":\"https://commons.wikimedia.org/wiki/File:Heineken%20Brewery%20in%20Amsterdam.jpg\",\"57\":\"https://commons.wikimedia.org/wiki/File:House%20being%20sold%20by%20no%20less%20than%20five%20real%20estate%20companies.jpg\",\"58\":\"https://commons.wikimedia.org/wiki/File:Cropped%20portrait%20of%20Helen%20Haines%20%E2%80%94%20June%202022.jpg\",\"59\":\"https://commons.wikimedia.org/wiki/File:Children%20playing%20football%2001.jpg\",\"60\":\"https://commons.wikimedia.org/wiki/File:Abramovic2019.jpg\",\"61\":\"https://commons.wikimedia.org/wiki/File:Dam%20across%20river%20Malaprabha.jpg\",\"62\":\"https://commons.wikimedia.org/wiki/File:Horse%20Carriage%20in%20Central%20Park%2C%20New%20York%20City%20-%20panoramio.jpg\",\"63\":\"https://commons.wikimedia.org/wiki/File:Starlink%20antenna%20on%20the%20ground.jpg\",\"64\":\"https://commons.wikimedia.org/wiki/File:Village%20in%20Al-Hasakah.JPG\",\"65\":\"https://commons.wikimedia.org/wiki/File:Concert%20Ticket%20(15713298194).jpg\",\"66\":\"https://commons.wikimedia.org/wiki/File:Durian%20on%20a%20KK%20Street.jpg\",\"67\":\"https://commons.wikimedia.org/wiki/File:Researcher%20uses%20pipettes.jpg\",\"68\":\"https://commons.wikimedia.org/wiki/File:Building%20Parliment%20Lithuania%20Vilnius.jpg\",\"69\":\"https://commons.wikimedia.org/wiki/File:Gibran%20Rakabuming%20Raka%20(1).jpg\",\"70\":\"https://commons.wikimedia.org/wiki/File:Scientist_working_in_laboratory.jpg\",\"71\":\"https://commons.wikimedia.org/wiki/File:Saving%20money.jpg\",\"72\":\"https://commons.wikimedia.org/wiki/File:Michael_Caine_2002.jpg\",\"73\":\"https://commons.wikimedia.org/wiki/File:The_Church_of_St._George_-_Al-Taybeh_15.jpg\",\"74\":\"https://commons.wikimedia.org/wiki/File:Worker_protest_against_Amazon_(31380129667).jpg\",\"75\":\"https://commons.wikimedia.org/wiki/File:Container_ship_on_water.jpg\",\"76\":\"https://commons.wikimedia.org/wiki/File:PSG_Ultras_in_2019.jpg\",\"77\":\"https://commons.wikimedia.org/wiki/File:Prato%2C_stabilimento_di_trattamento_e_riciclo_dei_rifiuti_tessili_plures%2C_06.jpg\",\"78\":\"https://commons.wikimedia.org/wiki/File:Offshore_oil_rig.jpg\",\"79\":\"https://commons.wikimedia.org/wiki/File:Mold_on_a_strawberry.jpg\",\"80\":\"https://commons.wikimedia.org/wiki/File:Business_professional_engages_in_online_shopping_from_home_workspace_while_using_credit_card.jpg\",\"81\":\"https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg\",\"82\":\"https://commons.wikimedia.org/wiki/File:USS%20Nautilus%20SSN-571%20-%200857108.jpg\",\"83\":\"https://commons.wikimedia.org/wiki/File:Narges_Mohammadi_%28cropped%29.jpg\",\"84\":\"https://commons.wikimedia.org/wiki/File:Teenager_using_mobile_phone.jpg\",\"85\":\"https://commons.wikimedia.org/wiki/File:Television%20studio%20HTV.jpg\",\"86\":\"https://commons.wikimedia.org/wiki/File:H.M.S._%E2%80%9CAGAMEMNON%E2%80%9D_laying_cable.jpg\",\"87\":\"https://commons.wikimedia.org/wiki/File:Person%20using%20a%20credit%20card%20to%20make%20an%20online%20purchase%20on%20a%20laptop%20at%20home.jpg\",\"88\":\"https://commons.wikimedia.org/wiki/File:Beograd-Zheleznik%20with%20Montavar%20machinery%20plant%20IMG%200790.jpg\",\"89\":\"https://commons.wikimedia.org/wiki/File:Sarajevo%201914%20riots%20vandalized%20stable.jpg\",\"90\":\"https://commons.wikimedia.org/wiki/File:European_Parliament_Strasbourg_03.jpg\",\"91\":\"https://commons.wikimedia.org/wiki/File:Family_photo_of_the_2019_G20_Osaka_summit.jpg\",\"92\":\"https://commons.wikimedia.org/wiki/File:Atomic%20Bomb%20Dome%20Hiroshima.jpg\",\"93\":\"https://commons.wikimedia.org/wiki/File:Machu-picchu.jpg\",\"94\":\"https://commons.wikimedia.org/wiki/File:First%20Web%20Server.jpg\",\"95\":\"https://commons.wikimedia.org/wiki/File:Recycling_Truck_in_Taichung%2C_Taiwan..jpg\",\"96\":\"https://commons.wikimedia.org/wiki/File:Lachsfarm1.jpg\",\"97\":\"https://commons.wikimedia.org/wiki/File:Concorde%201977.jpg\",\"98\":\"https://commons.wikimedia.org/wiki/File:Ole_Kirk_Christiansen%2C_1957.jpg\",\"99\":\"https://commons.wikimedia.org/wiki/File:Pisa%20-%20Leaning%20Tower.jpg\",\"100\":\"https://commons.wikimedia.org/wiki/File:Landtag%20Magdeburg%20at%20night%202026-12-08%2006.jpg\",\"101\":\"https://commons.wikimedia.org/wiki/File:Derby_(2989160787).jpg\"}\n const esc=x=>ldEsc24(String(x??'')),b=ldButton24,$=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)]\n\n let selection=null,notes=[]\n function words(text){\n return String(text).split(/([A-Za-z]+(?:[’'-][A-Za-z]+)*)/).map(w=>/^[A-Za-z]/.test(w)?'\u003cspan class=\"term70\">'+esc(w)+'\u003c/span>':esc(w)).join('')\n }\n function capture(){\n const s=window.getSelection(),box=$('.story70')\n if(!box||!s?.rangeCount||s.isCollapsed)return\n const range=s.getRangeAt(0)\n if(!box.contains(range.commonAncestorContainer))return\n const r=range.cloneRange();r.selectNodeContents(box);r.setEnd(range.startContainer,range.startOffset)\n const text=range.toString();selection={text,start:r.toString().length}\n $('.pick70').hidden=false\n }\n async function marks(){\n const stamp=token,box=$('.story70')\n try{\n const result=await api('notes',{id:a.id});if(stamp!==token||!box.isConnected)return\n notes=Array.isArray(result)?result:[]\n box.querySelectorAll('mark').forEach(m=>m.replaceWith(...m.childNodes));box.normalize()\n const raw=box.textContent\n notes.forEach((n,i)=>{\n let start=n.start_offset\n if(raw.slice(start,n.end_offset)!==n.selected_text)start=raw.indexOf(n.selected_text)\n if(start\u003c0)return\n const end=start+n.selected_text.length,walker=document.createTreeWalker(box,4),nodes=[]\n let node,offset=0\n while(node=walker.nextNode()){let j=offset+node.length;if(offset\u003cend&&j>start)nodes.push([node,Math.max(0,start-offset),Math.min(node.length,end-offset)]);offset=j}\n for(const [node,l,r] of nodes){const range=document.createRange();range.setStart(node,l);range.setEnd(node,r);const m=document.createElement('mark');m.dataset.mark=i;range.surroundContents(m)}\n })\n $('.notes70').innerHTML='\u003csummary>Ghi chú và highlight ('+notes.length+')\u003c/summary>'+notes.map((x,i)=>'\u003cblockquote>'+esc(x.selected_text)+'\u003cp>'+esc(x.note_text)+'\u003c/p>'+b('goto:'+i,'Vị trí')+(x.kind==='note'?b('change:'+i,'Sửa'):'')+b('erase:'+i,'Xóa')+'\u003c/blockquote>').join('')\n }catch{if(stamp===token)status('Chưa tải được ghi chú.','.status70')}\n }\n async function annotate(op,i){\n const x=notes[i],d={id:a.id}\n if(op==='goto')return $('[data-mark=\"'+i+'\"]')?.scrollIntoView({block:'center'})\n if(op==='erase'){if(!confirm('Xóa dấu đã chọn?'))return;d.remove=x.id}\n else if(op==='change'){d.update=x.id;d.note=prompt('Sửa ghi chú',x.note_text);if(!d.note?.trim())return}\n else{\n if(!selection)return\n Object.assign(d,selection,{kind:op})\n if(op==='note'){d.note=prompt('Ghi chú của bạn');if(!d.note?.trim())return}\n if(op==='highlight'){const old=notes.find(n=>n.kind===op&&n.start_offset===d.start&&n.selected_text===d.text);if(old)d.remove=old.id}\n }\n try{await api('annotation',d);if(a.id!==d.id)return;$('.pick70').hidden=true;window.getSelection()?.removeAllRanges();await marks()}catch{status('Chưa lưu được ghi chú.','.status70')}\n }\n async function translateSelection(){\n if(!selection)return\n const text=selection.text.trim()\n if(!text)return\n if(text.length\u003c=85&&/^[a-zA-Z’' -]+$/.test(text)&&text.split(/\\s+/).length\u003c=6)return define(text,parts.find(s=>s.includes(text))||text)\n const d=$('.dict70');d.innerHTML=b('dismiss','Đóng')+'\u003cblockquote>'+esc(text)+'\u003c/blockquote>\u003cdiv class=\"meaning70\">Đang dịch…\u003c/div>';d.showModal()\n try{const r=await api('translate',{id:a.id,text});status(r.translation,'.meaning70')}catch{status('Chưa dịch được. Thử chọn đoạn ngắn hơn.','.meaning70')}\n }\n document.addEventListener('selectionchange',capture)\n\r\n\n let token=0,rows=[],reads=new Set(),page=0,filter='all',state='all',query='',teacher=false,a,parts=[],history=[],index=0,tab='translate',draft='',choices=[],graded=false,busy=false,lookup,wordToken=0,oldScroll=0,editor=false,saveTimer,dirty=false,editing=false,revision=0,observer\n const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'})\n const api=(op,p={})=>new Promise((resolve,reject)=>{\n const ch=new MessageChannel(),t=setTimeout(()=>{ch.port1.close();reject(Error())},65000)\n ch.port1.onmessage=({data:r})=>{if(r.listening){status('Đang nghe… Hãy đọc từ vừa chọn.','.meaning70 [role]');return}ch.port1.close();clearTimeout(t);r.error?reject(Error()):resolve(r.data)}\n window.parent.postMessage({type:'press70',op,p},'*',[ch.port2])\n })\n const key=()=> 'practice46:news70:'+a.id\n const persist=()=>{if(a?.id&&!teacher)ldWrite(key(),{rev:a.updated_at,draft,choices,graded,index})}\n const status=(s,el='.msg70')=>{if($(el))$(el).textContent=s}\n const top=()=>{window.scrollTo(0,0);root.scrollIntoView?.({block:'start'})}\n const source=r=>/^days in levels/i.test(r.title)?'days':'news'\n const label=r=>source(r)==='days'?'Days in Levels':'News in Levels'\n const name=r=>r.title.replace(/^(?:days|news) in levels\\s*·\\s*/i,'').replace(/\\s*(?:[–-]\\s*|\\()level\\s*1\\)?\\s*$/i,'')\n const date=x=>String(x||'').split('T')[0].split('-').reverse().join('/')\n const quiz=()=>!/\\blevel\\s*1\\b/i.test(a.title)&&a.quiz?.length\n const photo=r=>'\u003cimg class=\"photo70\" data-pic=\"'+Number(r.id)+'\" alt=\"'+esc(name(r))+'\" decoding=\"async\">'\n async function loadPic(el){\n const r=rows.find(x=>x.id===+el.dataset.pic)||a\n if(!r)return\n let packed\n try{packed=await api('photo',{id:r.id})}catch{}\n if(!el.isConnected)return\n let fallback=false;el.onerror=()=>{if(!fallback&&packed?.url&&packed.url!==el.src){fallback=true;el.src=packed.url;return}el.remove()}\n el.src=packed?.original===r.thumb?packed.url:r.thumb\n }\n function images(){\n observer?.disconnect()\n if(!window.IntersectionObserver)return all('[data-pic]').forEach(loadPic)\n observer=new IntersectionObserver(entries=>entries.forEach(x=>{if(x.isIntersecting){observer.unobserve(x.target);loadPic(x.target)}}),{rootMargin:'260px'})\n all('[data-pic]').forEach(x=>observer.observe(x))\n }\n function frame(title,html,detail=false){\n root.innerHTML=bar29(detail?'list':'exit',detail?'Tin tức':'Trang chủ',title,'','',true)+'\u003csection class=\"press70\">'+html+'\u003c/section>'\n images()\n }\n function report(detail){frame('Tin tức','\u003cdiv class=\"sheet70\" role=\"alert\">Không tải được bài báo. '+b(detail?'retry':'reload','Thử lại')+'\u003c/div>',detail)}\n function badge(){\n const n=rows.filter(r=>!reads.has(r.id)).length\n for(let el of document.querySelectorAll('.rail nav button'))if(el.textContent.trim().startsWith('Tin tức')){\n el.querySelector('.unread70')?.remove();if(!teacher&&n)el.insertAdjacentHTML('beforeend','\u003csmall class=\"unread70\">'+n+'\u003c/small>')\n }\n }\n async function list(refresh=false){\n const stamp=++token;wordToken++;editor=false;clearTimeout(saveTimer)\n if(refresh||!rows.length){\n frame('Tin tức','\u003cp role=\"status\">Đang tải danh sách bài báo…\u003c/p>')\n try{const data=await api('list');if(stamp!==token)return;rows=data.rows;teacher=data.teacher;reads=new Set(data.read.map(Number));badge()}catch{return stamp===token&&report(false)}\n }\n if(stamp!==token)return\n frame('Tin tức','\u003cdiv class=\"sheet70 controls70\">\u003cdiv class=\"tools70\">\u003cdiv class=\"pills70\">'+[['all','Tất cả'],['news','News in Levels'],['days','Days in Levels']].map(([k,t])=>b('src:'+k,t,k===filter?'on70':'')).join('')+'\u003c/div>'+ (teacher?b('new','＋ Thêm bài','primary70'):'\u003cselect aria-label=\"Trạng thái đọc\" id=\"state70\">'+[['all','Mọi trạng thái'],['new','Chưa đọc'],['done','Đã đọc']].map(([k,t])=>'\u003coption value=\"'+k+'\" '+(state===k?'selected':'')+'>'+t+'\u003c/option>').join('')+'\u003c/select>')+'\u003c/div>\u003cdiv class=\"tools70\">\u003cinput type=\"search\" aria-label=\"Tìm bài báo\" placeholder=\"Tìm theo tiêu đề…\" value=\"'+esc(query)+'\">\u003cstrong id=\"stat70\">\u003c/strong>\u003c/div>\u003c/div>\u003cdiv class=\"grid70\">\u003c/div>\u003cdiv class=\"pager70\">\u003c/div>')\n cards()\n if(oldScroll)requestAnimationFrame(()=>window.scrollTo(0,oldScroll))\n }\n function cards(){\n const found=rows.filter(r=>(filter==='all'||source(r)===filter)&&(teacher||state==='all'||reads.has(r.id)===(state==='done'))&&r.title.toLowerCase().includes(query.trim().toLowerCase()))\n const pages=Math.max(1,Math.ceil(found.length/9));page=Math.max(0,Math.min(page,pages-1))\n status(found.length+' bài'+(teacher?'':' · '+found.filter(x=>!reads.has(x.id)).length+' chưa đọc'),'#stat70')\n $('.grid70').innerHTML=found.slice(page*9,page*9+9).map(r=>b('article:'+r.id,photo(r)+'\u003cspan class=\"deck70\">\u003cspan class=\"line70\">\u003csmall>'+label(r)+'\u003c/small>\u003ctime>'+date(r.date)+'\u003c/time>\u003c/span>\u003cstrong lang=\"en\">'+esc(name(r))+'\u003c/strong>\u003cspan class=\"line70\">\u003cspan>'+ (teacher?'Biên tập':reads.has(r.id)?'✓ Đã đọc':/\\blevel\\s*1\\b/i.test(r.title)?'Level 1 · Luyện dịch':'Dịch & trắc nghiệm')+'\u003c/span>\u003cspan aria-hidden=\"true\">→\u003c/span>\u003c/span>\u003c/span>','card70'+(reads.has(r.id)?' done70':''))).join('')||'\u003cp>Không tìm thấy bài phù hợp.\u003c/p>'\n $('.pager70').innerHTML=pages>1?(page?b('prev','← Trước'):'')+'\u003cstrong>'+(page+1)+' / '+pages+'\u003c/strong>'+(page+1\u003cpages?b('next','Sau →'):''):''\n images()\n }\n function clean(html){\n const t=document.createElement('template');t.innerHTML=String(html||'')\n t.content.querySelectorAll('script,style,img,iframe,object,svg,form,video,audio,link,meta').forEach(x=>x.remove())\n for(let x of t.content.querySelectorAll('*')){\n if(!/^(P|BR|B|STRONG|DIV|EM|I|UL|OL|LI|BLOCKQUOTE|H[1-6]|SPAN)$/.test(x.tagName)){x.replaceWith(...x.childNodes);continue}\n const meta=x.classList.contains('ldd-news-meta-anchor')&&x.dataset.meta\n for(const k of x.getAttributeNames())x.removeAttribute(k)\n if(meta){x.className='ldd-news-meta-anchor';x.dataset.meta=meta;x.hidden=true}\n }\n return t.innerHTML\n }\n function reading(){\n const wrap=document.createElement('div');wrap.innerHTML=clean(window.LDDNewsContent.clean(a.content))\n let meta={}\n try{meta=JSON.parse(decodeURIComponent(wrap.querySelector('[data-meta]').dataset.meta))}catch{}\n wrap.querySelectorAll('[data-meta]').forEach(x=>x.remove())\n const saved=new Set(remote47.cards.map(c=>c.en?.toLowerCase()))\n const walker=document.createTreeWalker(wrap,4),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode)\n for(const node of nodes){\n const frag=document.createDocumentFragment()\n for(const w of node.data.split(/([A-Za-z]+(?:[’'-][a-zA-Z]+)*)/g)){\n if(!/^[A-Za-z]/.test(w)){frag.append(w);continue}\n const el=document.createElement('span');el.textContent=w;el.className='term70'+(saved.has(w.toLowerCase())?' known70':'');frag.append(el)\n }\n node.replaceWith(frag)\n }\n return '\u003carticle class=\"sheet70 body70\">\u003cdiv class=\"line70\">\u003csmall>'+label(a)+'\u003c/small>\u003ctime>'+date(a.date)+'\u003c/time>\u003c/div>'+photo(a)+(credits[a.id]?'\u003csmall class=\"credit70\">Ảnh minh họa · Wikimedia Commons · '+esc(decodeURIComponent(credits[a.id].split('File:')[1]).replaceAll('_',' '))+'\u003c/small>':'')+(meta.imageCredit&&!([96,76,79,83].includes(a.id))?'\u003cdetails>\u003csummary>Ghi chú nguồn\u003c/summary>\u003csmall class=\"credit70\">'+esc(meta.imageCredit)+'\u003c/small>\u003c/details>':'')+'\u003cdiv class=\"tools70\">'+b('jump','Luyện tập ↓','jump70 primary70')+b('listen','▷ Nghe bài')+b('pause','Dừng')+b('select','Dịch phần đã chọn')+'\u003c/div>\u003cp class=\"hint70\">Chạm vào từ để tra nghĩa và lưu. Chọn nhiều từ để tra cả cụm.\u003c/p>\u003cdiv class=\"pick70\" hidden>'+b('select','Dịch')+b('highlight','Highlight')+b('note','Ghi chú')+'\u003c/div>\u003cdiv class=\"status70\" role=\"status\">\u003c/div>\u003cdiv lang=\"en\" class=\"story70\">'+wrap.innerHTML+'\u003c/div>\u003cdetails class=\"notes70\">\u003c/details>'+(meta.difficultWords?.length?'\u003cdetails>\u003csummary>Từ khó\u003c/summary>'+meta.difficultWords.map(x=>'\u003cp>\u003cb>'+esc(x.word)+'\u003c/b> · '+esc(x.meaning)+'\u003c/p>').join('')+'\u003c/details>':'')+(meta.editorialSources?'\u003cdetails>\u003csummary>Nguồn bài\u003c/summary>'+esc(meta.editorialSources)+'\u003c/details>':'')+'\u003c/article>'\n }\n async function open(id){\n const stamp=++token;wordToken++;stop();top();frame('Tin tức','\u003cp role=\"status\">Đang mở bài…\u003c/p>',true)\n try{\n const data=await api('open',{id});if(stamp!==token)return\n a=data;a.quiz=Array.isArray(a.quiz)?a.quiz:[]\n if(teacher)return edit()\n parts=parts70(a.content);history=[];index=0;graded=false;choices=[];draft='';tab='translate';busy=false\n for(const r of a.scores||[])if(parts[r.sentence_index]===r.source_sentence)history[r.sentence_index]={translation:r.ai_translation,comment:r.ai_comment,mine:r.student_translation,points:r.points}\n while(history[index]&&index\u003cparts.length-1)index++\n const prev=ldRead(key(),{})\n if(prev.rev===a.updated_at){choices=prev.choices||[];graded=!!prev.graded;if(index===prev.index&&!history[index])draft=prev.draft||''}\n frame(name(a),'\u003cdiv class=\"spread70\">'+reading()+'\u003caside class=\"sheet70 train70\">\u003c/aside>\u003c/div>\u003cdialog class=\"dict70\">\u003c/dialog>',true)\n train()\n selection=null;marks();if(!reads.has(id)&&parts.length&&parts.every((_,i)=>history[i]))finish()\n }catch{if(stamp===token){a={id};report(true)}}\n }\n function stop(){window.speechSynthesis?.cancel()}\n function speak(s){stop();if(!window.speechSynthesis)return status('Thiết bị chưa hỗ trợ đọc thành tiếng.');const u=new SpeechSynthesisUtterance(s);u.lang='en-US';u.rate=.9;window.speechSynthesis.speak(u)}\n function feedback(x){return '\u003cdiv class=\"feedback70\">\u003cb>Nhận xét\u003c/b>\u003cp>'+esc(x.comment)+'\u003c/p>\u003cb>Bản dịch tham khảo\u003c/b>\u003cp>'+esc(x.translation)+'\u003c/p>'+(x.points!=null?'\u003csmall>Điểm câu này · '+Number(x.points)+'\u003c/small>':'')+'\u003c/div>'}\n function train(){\n const h=history[index],last=index===parts.length-1\n let html='\u003cdiv class=\"pills70\">'+b('translate','Luyện dịch',tab==='translate'?'on70':'')+(quiz()?b('quiz','Trắc nghiệm',tab==='quiz'?'on70':''):'')+'\u003c/div>'\n if(tab==='quiz'){\n let total=a.quiz.filter((q,i)=>choices[i]===+q.answer).length\n html+=(graded?'\u003ch3>Kết quả · '+total+' / '+a.quiz.length+'\u003c/h3>':'')+a.quiz.map((q,i)=>'\u003cfieldset>\u003clegend>'+(i+1)+'. '+esc(q.q)+'\u003c/legend>'+q.options.map((o,j)=>'\u003clabel class=\"'+(graded?(j===+q.answer?'yes70':choices[i]===j?'no70':''):'')+'\">\u003cinput type=\"radio\" name=\"q'+i+'\" value=\"'+j+'\" '+(choices[i]===j?'checked ':'')+(graded?'disabled':'')+'> '+esc(o)+(graded&&j===+q.answer?' ✓':'')+'\u003c/label>').join('')+'\u003c/fieldset>').join('')+(graded?b('reset','Làm lại'):b('submit','Nộp bài','primary70'))\n }else if(!parts.length)html+='\u003cp>Chưa có câu để dịch.\u003c/p>'\n else html+='\u003cdiv class=\"line70\">\u003cb>Câu '+(index+1)+' / '+parts.length+'\u003c/b>'+b('say','▷ Nghe câu')+'\u003c/div>\u003cprogress value=\"'+history.filter(Boolean).length+'\" max=\"'+parts.length+'\">\u003c/progress>\u003ch3 class=\"sentence70\" lang=\"en\">'+words(parts[index])+'\u003c/h3>\u003ctextarea maxlength=\"4000\" aria-label=\"Bản dịch\" placeholder=\"Nhập bản dịch tiếng Việt…\" '+(h||busy?'readonly':'')+'>'+esc(h?h.mine:draft)+'\u003c/textarea>'+\n (h?feedback(h)+(last?(reads.has(a.id)?'\u003cp class=\"done70\">✓ Đã hoàn thành bài đọc\u003c/p>':b('finish','Lưu hoàn thành','primary70')):'\u003cp>'+esc(h.question)+'\u003c/p>'+b('advance','Câu tiếp theo →','primary70')):busy?'\u003cp>Đang chấm bản dịch…\u003c/p>':b('grade','Chấm bản dịch','primary70')+b('skip','Bỏ qua · 0 điểm'))+\n '\u003cdetails>\u003csummary>Lịch sử dịch ('+history.filter(Boolean).length+')\u003c/summary>'+history.map((v,i)=>v?'\u003ch4>'+words(parts[i])+'\u003c/h4>\u003cp>'+esc(v.mine)+'\u003c/p>'+feedback(v):'').join('')+'\u003c/details>'\n $('.train70').innerHTML=html+'\u003cdiv role=\"status\" class=\"msg70\">\u003c/div>'\n }\n async function finish(){\n const stamp=token\n try{await api('finish',{id:a.id});if(stamp!==token)return;reads.add(a.id);badge();train()}catch{if(stamp===token)status('Chưa đồng bộ được trạng thái đã đọc. Hãy thử lưu lại.')}\n }\n async function grade(skip){\n if(busy||history[index])return\n if(!skip&&!draft.trim())return status('Bạn chưa nhập bản dịch.')\n if(skip&&!confirm('Bỏ qua câu này và ghi nhận 0 điểm?'))return\n const stamp=token,text=skip?'':draft.trim();busy=true;train()\n try{\n const r=await api('grade',{id:a.id,index,text})\n if(stamp!==token)return\n history[index]={...r,mine:text};draft='';busy=false;persist();train()\n if(index===parts.length-1)await finish()\n }catch{if(stamp===token){busy=false;train();status('Chưa chấm được. Bản dịch vẫn được giữ để bạn thử lại.')}}\n }\n\r\n\r\n\n async function define(w,context){\n if(!w||w.length>85||!/^[a-zA-Z’' -]+$/.test(w))return status('Hãy chọn một từ hoặc cụm từ tiếng Anh.')\n const d=$('.dict70'),t=++wordToken\n lookup=null;d.innerHTML='\u003cdiv class=\"line70\">\u003ch2>'+esc(w)+'\u003c/h2>'+b('dismiss','Đóng')+'\u003c/div>\u003cdiv class=\"meaning70\">Đang tra nghĩa…\u003c/div>';d.showModal()\n try{\n const r=await api('word',{id:a.id,word:w,context});if(t!==wordToken)return\n lookup={...r,id:a.id,word:w,title:a.title}\n $('.meaning70').innerHTML=b('speak','▷ Phát âm')+b('mic','Luyện đọc')+' '+esc(r.phonetic)+'\u003ch3>'+esc(r.meaning)+'\u003c/h3>\u003csmall>'+esc(r.wordType)+'\u003c/small>\u003cp>'+esc(r.usage)+'\u003c/p>\u003cblockquote>'+esc(r.exampleEn)+'\u003cbr>'+esc(r.exampleVi)+'\u003c/blockquote>'+b('keep','＋ Lưu từ','primary70')+'\u003cp role=\"status\">\u003c/p>'\n }catch{if(t===wordToken)status('Chưa tra được từ. Hãy đóng và thử lại.','.meaning70')}\n }\n async function keep(btn){\n if(!lookup)return\n let w=lookup;btn.disabled=true\n try{const r=await api('keep',w),id='ldd/'+r.id\n if(!remote47.cards.some(x=>x.id===id))remote47.cards.push({id,en:w.word,vi:w.meaning,ipa:w.phonetic,pos:w.wordType,ex:w.exampleEn,sentence:w.exampleEn,tr:w.exampleVi,source:w.title})\n ldWrite('words',[...new Set([...ldRead('words',[]),id])])\n btn.textContent='✓ Đã lưu'\n all('.term70').filter(x=>x.textContent.toLowerCase()===w.word.toLowerCase()).forEach(x=>x.classList.add('known70'))\n }catch{btn.disabled=false;status('Chưa lưu được từ. Vui lòng thử lại.','.meaning70 [role]')}\n }\n function edit(){\n editor=true;editing=false;dirty=false;revision=0\n frame(a.id?'Biên tập bài báo':'Bài báo mới','\u003cdiv class=\"sheet70 edit70\">\u003cdiv class=\"tools70\">'+b('save','Lưu bài','primary70')+(a.id?b('delete','Xóa bài'):'')+'\u003cspan class=\"msg70\" role=\"status\">\u003c/span>\u003c/div>\u003clabel>Tiêu đề\u003cinput id=\"title70\" value=\"'+esc(a.title)+'\">\u003c/label>\u003clabel>Ngày đăng\u003cinput type=\"date\" id=\"date70\" value=\"'+esc(a.date)+'\">\u003c/label>\u003clabel>Liên kết ảnh HTTPS\u003cinput type=\"url\" id=\"thumb70\" value=\"'+esc(a.thumb)+'\">\u003c/label>\u003cimg class=\"photo70\" id=\"preview70\" alt=\"Xem trước ảnh\">\u003cdiv class=\"tools70\">\u003cb>Nội dung\u003c/b>'+b('bold','In đậm')+'\u003c/div>\u003cdiv class=\"editor70\" contenteditable=\"true\" role=\"textbox\" aria-label=\"Nội dung bài báo\">'+clean(a.content)+'\u003c/div>\u003cdiv id=\"bank70\">\u003ch3>Câu hỏi trắc nghiệm\u003c/h3>\u003cdiv id=\"qs70\">\u003c/div>'+b('addq','＋ Thêm câu hỏi')+'\u003c/div>\u003cp>Học viên dịch từng câu. Bài có Level 1 trong tiêu đề sẽ ẩn phần trắc nghiệm.\u003c/p>\u003c/div>',true)\n $('#preview70').src=a.thumb||'';$('#preview70').hidden=!a.thumb;if(a.id){const pic=$('#preview70');api('photo',{id:a.id}).then(x=>{if(x?.original===a.thumb&&$('#thumb70')?.value===x.original)pic.src=x.url}).catch(()=>{})}\n $('#bank70').hidden=/\\blevel\\s*1\\b/i.test(a.title)\n for(let q of a.quiz)addq(q)\n $('.editor70').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}\n $('.editor70').ondrop=e=>e.preventDefault()\n }\n function addq(q={q:'',options:['','','',''],answer:0}){\n const n=++revision\n $('#qs70').insertAdjacentHTML('beforeend','\u003cfieldset>\u003cinput aria-label=\"Câu hỏi\" placeholder=\"Câu hỏi\" value=\"'+esc(q.q)+'\">'+q.options.map((o,i)=>'\u003clabel>\u003cinput type=\"radio\" name=\"ans'+n+'\" '+(i===+q.answer?'checked':'')+'>\u003cinput placeholder=\"Đáp án '+String.fromCharCode(65+i)+'\" value=\"'+esc(o)+'\">\u003c/label>').join('')+b('delq','Bỏ câu')+'\u003c/fieldset>')\n }\n function changed(){\n dirty=true;revision++;clearTimeout(saveTimer)\n $('#bank70').hidden=/\\blevel\\s*1\\b/i.test($('#title70').value)\n status('Chưa lưu')\n if(a.id)saveTimer=setTimeout(()=>save(),1500)\n }\n async function save(){\n if(editing)return\n const quiz=all('#qs70 fieldset').map(x=>({q:x.firstElementChild.value,options:[...x.querySelectorAll('label input:not([type=radio])')].map(z=>z.value),answer:[...x.querySelectorAll('input[type=radio]')].findIndex(z=>z.checked)}))\n const fields={id:a.id,rev:a.updated_at,title:$('#title70').value.trim(),thumb:$('#thumb70').value.trim(),date:$('#date70').value,content:clean($('.editor70').innerHTML),quiz}\n if(!fields.title||!fields.date||!fields.thumb.startsWith('https://')||!$('.editor70').textContent.trim())return status('Cần tiêu đề, ngày, ảnh HTTPS và nội dung.')\n if(!$('#bank70').hidden&&quiz.some(q=>!q.q.trim()||q.options.some(x=>!x.trim())))return status('Hãy điền đủ câu hỏi và đáp án.')\n if(!$('#preview70').naturalWidth&&fields.thumb!==a.thumb)return status('Ảnh chưa tải được. Kiểm tra liên kết.')\n clearTimeout(saveTimer);editing=true;status('Đang lưu…');const v=revision,t=token\n try{\n let r=await api('save',fields)\n if(t!==token)return\n a={...a,...fields,id:r.id,updated_at:r.updated_at};dirty=v!==revision\n status(dirty?'Chưa lưu':'Đã lưu trên LDD')\n if(dirty)changed()\n if(!rows.some(x=>x.id===r.id)&&!dirty)return open(r.id)\n }catch{if(t===token)status('Chưa lưu được. Kiểm tra kết nối hoặc mở lại nếu bài đã thay đổi.')}finally{editing=false}\n }\n root.onmousedown=e=>{if(e.target.closest('[data-op=\"bold\"]'))e.preventDefault()}\n root.oninput=e=>{\n const el=e.target\n if(editor){if(el.id==='thumb70'){$('#preview70').hidden=false;$('#preview70').src=el.value}changed();return}\n if(el.type==='search'){query=el.value;page=0;cards()}\n if(el.tagName==='TEXTAREA'){draft=el.value;persist()}\n if(el.type==='radio'){choices[+el.name.slice(1)]=+el.value;persist()}\n }\n root.onchange=e=>{if(e.target.id==='state70'){state=e.target.value;page=0;cards()}}\n root.onclick=async e=>{\n const term=e.target.closest('.term70'),btn=e.target.closest('[data-op]')\n const hit=e.target.closest('[data-mark]');if(hit){$('.notes70').open=true;$('.notes70').querySelectorAll('blockquote')[+hit.dataset.mark]?.scrollIntoView({block:'center'});return}if(term&&!String(window.getSelection?.()||'').trim())return define(term.textContent,term.parentNode.textContent)\n if(!btn)return\n const [op,arg]=btn.dataset.op.split(':')\n switch(op){\n case 'exit':return back()\n case 'list':if(editor&&(editing||dirty&&!confirm('Bỏ các thay đổi chưa lưu?')))return;stop();return list(editor)\n case 'reload':return list(true)\n case 'src':filter=arg;page=0;oldScroll=0;return list()\n case 'prev':case 'next':page+=op==='next'?1:-1;cards();return top()\n case 'article':oldScroll=window.scrollY;return open(+arg)\n case 'retry':return open(a.id)\n case 'translate':case 'quiz':tab=op;return train()\n case 'say':return speak(parts[index])\n case 'jump':return $('.train70').scrollIntoView({block:'start'});case 'listen':return speak(parts.join(' '))\n case 'pause':return stop()\n case 'dismiss':return $('.dict70').close()\n case 'speak':return speak(lookup.word)\n case 'keep':return keep(btn)\n case 'select':capture();if(!selection)return status('Chọn từ hoặc câu trong bài báo trước.','.status70');return translateSelection()\ncase 'highlight':case 'note':case 'goto':case 'change':case 'erase':return annotate(op,+arg)\ncase 'mic':{btn.disabled=true;try{let x=await api('pronounce',{id:a.id,word:lookup.word});if(x)status('Điểm phát âm '+x.score+'% · '+(x.transcript||''),'.meaning70 [role]')}catch{status('Chưa chấm được. Kiểm tra quyền micro và thử lại.','.meaning70 [role]')}finally{btn.disabled=false}return}\n case 'grade':case 'skip':return grade(op==='skip')\n case 'finish':return finish()\n case 'advance':index++;draft='';persist();train();return $('.train70').scrollIntoView({block:'nearest'})\n case 'submit':graded=true;persist();train();return $('.train70').scrollIntoView({block:'start'})\n case 'reset':choices=[];graded=false;persist();return train()\n case 'new':if(teacher){a={title:'',date:today(),content:'',thumb:'',quiz:[]};edit();top()}return\n case 'addq':addq();return changed()\n case 'delq':btn.closest('fieldset').remove();return changed()\n case 'bold':document.execCommand('bold');return changed()\n case 'save':return save()\n case 'delete':if(editing)return;clearTimeout(saveTimer);try{if(await api('remove',{id:a.id}))return list(true)}catch{status('Không xóa được bài.')}return\n }\n }\n list()\n return ()=>{document.removeEventListener('selectionchange',capture);token++;wordToken++;clearTimeout(saveTimer);observer?.disconnect();stop();root.onmousedown=root.onclick=root.oninput=root.onchange=null}\n}\n\r\n\nsetTimeout(()=>{\n const el=[...document.querySelectorAll('.rail nav button')].find(x=>x.textContent.trim()==='Tin tức')\n if(!el||account36.value?.teacher||document.querySelector('.press70'))return\n const ch=new MessageChannel()\n ch.port1.onmessage=e=>{\n const d=e.data?.data;if(!d||d.teacher||el.querySelector('.unread70'))return\n const n=d.rows.filter(r=>!d.read.includes(r.id)).length\n if(n)el.insertAdjacentHTML('beforeend','\u003csmall class=\"unread70\">'+n+'\u003c/small>')\n ch.port1.close()\n }\n window.parent.postMessage({type:'press70',op:'list'},'*',[ch.port2])\n},1600)\n\nfunction library43(root,kind,back){if(kind===\"tin-tuc\")return press70(root,back);").replace("</style>",()=>"\n#app .press70{--n70:color-mix(in srgb,var(--tone66,#8062bd) 58%,#261948);--ok70:#167253;container-type:inline-size;text-align:left;color:var(--ink);font-size:16px;line-height:1.55;margin-bottom:32px}\n#app .press70 :is(input,select,textarea,button){font:inherit;color:inherit;max-width:100%;box-sizing:border-box}\n#app .press70 :where(button,select,input:not([type=radio]),textarea,.editor70){border:1px solid var(--line);border-radius:13px;padding:9px 14px;background:var(--white)}\n#app .press70 button{cursor:pointer;font-size:14px;font-weight:800;box-shadow:0 2px var(--line);transition:transform .15s,border-color .15s}\n#app .press70 button:hover{transform:translateY(-2px);border-color:var(--tone66)}\n#app .press70 :focus-visible{outline:3px solid var(--tone66);outline-offset:2px}\n#app .press70 button:is(.primary70,.on70){background:var(--n70);color:white;border-color:transparent}\n#app .press70 :is(.tools70,.line70,.pills70,.pager70){display:flex;align-items:center;gap:10px;flex-wrap:wrap}\n#app .press70 :is(.tools70,.line70){justify-content:space-between}\n#app .press70 .tools70+.tools70{margin-top:16px}\n#app .press70 :is(.sheet70,.card70,.dict70){background:var(--paper);border:1px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:20px;padding:clamp(14px,2.5cqw,26px);min-width:0;box-sizing:border-box;overflow-wrap:anywhere}\n#app .press70 input[type=search]{flex:1 1 240px}\n#app .press70 .grid70{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;margin-top:22px}\n#app .press70 button.card70{display:flex;flex-direction:column;text-align:left;overflow:hidden;padding:0;width:100%;align-items:stretch;gap:0}\n#app .press70 .photo70{display:block;aspect-ratio:16/9;width:100%;object-fit:cover;background:var(--selected);border-radius:0}\n#app .press70 .deck70{display:flex;flex-direction:column;flex:1;padding:16px;gap:10px;justify-content:space-between}\n#app .press70 .deck70 strong{font:800 clamp(18px,2cqw,22px)/1.24 var(--display);margin-bottom:auto}\n#app .press70 .line70{gap:6px}\n#app .press70 :is(time,small,.hint70){font-size:13px;color:var(--secondary);font-weight:650}\n#app .press70 .deck70 .line70:last-child{border-top:1px dashed var(--line);padding-top:10px;margin-top:5px}\n#app .press70 .deck70 .line70:last-child span:last-child{font-size:20px}\n#app .press70 .done70{border-color:#39a57a;background:color-mix(in srgb,#44bc8b 16%,var(--paper));padding:12px;border-radius:12px}\n#app .press70 .card70.done70{padding:0;border-radius:20px}\n#app .press70 .pager70{justify-content:center;margin:26px 0;gap:18px}\n#app .press70 .spread70{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:18px;align-items:start}\n#app .press70 .train70{position:sticky;top:15px;max-height:calc(100dvh - 40px);overflow:auto;scroll-padding:15px}\n#app .press70 .body70 .photo70{margin:12px 0;border-radius:14px;object-fit:contain;aspect-ratio:auto;max-height:285px}\n#app .press70 .body70 .tools70{margin-top:14px;justify-content:start}\n#app .press70 .story70{font-size:18px;line-height:1.85;font-weight:500}\n#app .press70 .term70{cursor:pointer;border-radius:4px}\n#app .press70 .known70{background:color-mix(in srgb,#4bb58c 22%,transparent)}\n#app .press70 .term70:hover{background:var(--n70);color:white}\n#app .press70 .pills70{gap:6px}\n#app .press70 .train70 .pills70{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}\n#app .press70 progress{display:block;width:100%;margin:14px 0;accent-color:var(--ok70);height:10px}\n#app .press70 textarea{display:block;width:100%;min-height:135px;resize:vertical;margin:14px 0}\n#app .press70 .sentence70{font-size:20px;line-height:1.55}\n#app .press70 details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}\n#app .press70 summary{cursor:pointer;font-weight:800}\n#app .press70 :is(fieldset,.feedback70){border:1px solid var(--line);border-radius:14px;margin:18px 0;padding:12px;min-width:0}\n#app .press70 legend{font-weight:800}\n#app .press70 label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:9px;border-radius:10px}\n#app .press70 .train70 :is(label:hover,label:has(:checked)){background:var(--selected)}\n#app .press70 .train70 label.yes70{background:#cef3df;color:#164f37}\n#app .press70 .train70 label.no70{background:#ffdcdb;color:#83121d}\n#app .press70 .dict70{width:min(92vw,450px);max-height:85dvh;color:var(--ink)}\n#app .press70 .dict70::backdrop{background:#0d143480;backdrop-filter:blur(4px)}\n#app .press70 .dict70 h2{font:800 24px var(--display)}\n#app .press70 :is(.feedback70,blockquote){margin:16px 0;background:var(--white);padding:14px;border-left:4px solid var(--tone66)}\n#app .press70 .edit70 input:not([type=radio]){flex:1;min-width:0}\n#app .press70 .editor70{min-height:190px}\n#app .press70 .edit70>.tools70:first-child{position:sticky;top:0;background:var(--paper);padding:10px 0;z-index:2}\n#app .press70 #preview70{max-width:340px;margin:12px auto}\n#app .press70 [hidden]{display:none!important}\n#app .press70 .msg70:not(:empty){font-size:14px;padding:12px 0;font-weight:750}\n#app .press70 .train70 .primary70{margin:0 8px 8px 0}\n#app .unread70{margin-left:auto;background:#a5314e;color:white;padding:2px 7px;border-radius:18px;font-size:12px}\n@container(max-width:740px){#app .press70 .grid70{grid-template-columns:repeat(2,minmax(0,1fr))}#app .press70 .spread70{grid-template-columns:1fr}#app .press70 .train70{position:static;max-height:none;overflow:visible}#app .press70 .jump70{display:inline-block}}\n@container(min-width:741px){#app .press70 .jump70{display:none}}\n@container(max-width:530px){#app .press70 .grid70{grid-template-columns:1fr}#app .press70 .pills70 button{font-size:12px;padding:8px}#app .press70 .controls70{padding:12px}#app .press70 .tools70{gap:7px}}\n\r\n\r\n#app .press70 button.card70.done70{background:color-mix(in srgb,#44bc8b 16%,var(--paper));border-color:#39a57a}\n#app .press70 .credit70{display:block;font-size:12px}\n#app .press70 .train70 button.primary70:hover,#app .press70 button.on70:hover{background:#312750;color:white}\n#app .press70 .story70 strong{font-weight:850}\n#app .press70 .editor70 [hidden]{display:none}\n#app .press70 .body70 .photo70{background:transparent}\n#app .press70 input:not([type=radio]),#app .press70 textarea,#app .press70 select{background:var(--white);border:1px solid var(--line)}\r\n#app .press70 .pick70{position:sticky;top:10px;z-index:4;background:var(--paper);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:flex;gap:6px;flex-wrap:wrap}\n#app .press70 mark{background:#ffdf85;color:#36250e;cursor:pointer}\n#app .press70 .dict70 button,#app .press70 .notes70 button{margin:3px}\n#app .press70 .train70 .term70:hover{background:var(--n70);color:white}\r\n</style>")}
+/* LDD English — canonical news content cleaner.
+ * The stored article may include editorial metadata for attribution/word lists.
+ * Only meaningful article paragraphs are ever used for translation practice.
+ * Safe to call repeatedly: no content changes when already normalized. */
+(function(){
+  'use strict';
+  if(window.LDDNewsContent)return;
+
+  const FOOTER=/^(?:sources?|references?|further reading|read more|related articles?|external links?|photo(?:graph)?\s*(?:credits?|by)|image\s*(?:credits?|source)|picture\s*(?:credits?|source)|credits?|attribution|subscribe|advertisement|quảng cáo)\s*[:：]|^(?:ảnh|hình)(?:\s+[^:：]{0,140})?\s*[:：]|^(?:©|copyright\b)/iu;
+  const GLOSSARY=/^(?:difficult\s+words?|hard\s+words?|vocabulary\s*(?:list)?|từ\s+khó)\s*[:：]/iu;
+  const CLUTTER=/^(?:share\s+this|follow\s+us|back\s+to\s+top|more\s+news|click\s+here|watch\s+the\s+video|listen\s+to\s+the\s+audio)(?:\s*[:：.!]|$)/iu;
+  const MAX_META=16000;
+
+  function normalizeText(v){return String(v||'').replace(/\s+/g,' ').trim();}
+  function listWords(text){
+    return String(text||'').replace(GLOSSARY,'').replace(/[.;\s]+$/,'').split(/\s*;\s*/)
+      .map(piece=>{
+        const m=piece.trim().match(/^(.+?)\s*\(([^()]+)\)\s*\.?$/);
+        return m?{word:normalizeText(m[1]),meaning:normalizeText(m[2])}:null;
+      }).filter(x=>x&&x.word&&x.meaning);
+  }
+  function mergeMeta(base,next){
+    if(!next||typeof next!=='object'||Array.isArray(next))return base;
+    for(const [k,v] of Object.entries(next)){
+      if(v==null||v==='')continue;
+      if(k==='difficultWords'){
+        if(Array.isArray(v)&&v.length)base.difficultWords=v;
+      }else if(!Object.prototype.hasOwnProperty.call(base,k)||!base[k])base[k]=v;
+    }
+    return base;
+  }
+  function keepLinks(meta,el,kind){
+    const urls=Array.from(el.querySelectorAll('a[href]')).map(a=>a.href).filter(Boolean).slice(0,10);
+    if(!urls.length)return;
+    if(kind==='source' && !meta.editorialSourceUrls)meta.editorialSourceUrls=urls;
+    if(kind==='photo'){
+      if(!meta.imageUrl)meta.imageUrl=urls[0];
+      const license=urls.find(url=>/creativecommons\\.org|publicdomain/iu.test(url));
+      if(license&&!meta.imageLicenseUrl)meta.imageLicenseUrl=license;
+    }
+  }
+  function unpack(el){
+    try{return JSON.parse(decodeURIComponent(el.getAttribute('data-meta')||''));}
+    catch(_){return null;}
+  }
+  function clean(html){
+    const container=document.createElement('div');
+    container.innerHTML=String(html||'');
+    const meta={};
+    container.querySelectorAll('.ldd-news-meta-anchor[data-meta]').forEach(el=>{
+      mergeMeta(meta,unpack(el));el.remove();
+    });
+
+    // Remove non-article HTML rather than hiding it with CSS: it must not
+    // reach the text-to-sentences pipeline or student word-tap handlers.
+    container.querySelectorAll('script,style,iframe,noscript,svg,canvas,form,nav,[data-news-no-translate],.ldd-news-nontranslate-meta').forEach(el=>el.remove());
+    const candidates=Array.from(container.querySelectorAll('p,figcaption,details,small,aside,footer,section,div,li,h4,h5,h6'));
+    for(const el of candidates){
+      if(!container.contains(el))continue;
+      if(el.matches('.ldd-news-image-attribution,figcaption,footer,[class*="image-credit"],[class*="photo-credit"],[class*="caption"]')){
+        const credit=normalizeText(el.textContent);
+        if(credit&&!meta.imageCredit)meta.imageCredit=credit;
+        keepLinks(meta,el,'photo');
+        el.remove();continue;
+      }
+      // A wrapper containing genuine paragraphs is not itself a footer.
+      if(el.matches('div,aside,section')&&el.querySelector('p,li'))continue;
+      const value=normalizeText(el.textContent);
+      if(!value)continue;
+      if(GLOSSARY.test(value)){
+        if(!Array.isArray(meta.difficultWords)||!meta.difficultWords.length)
+          meta.difficultWords=listWords(value);
+        el.remove();continue;
+      }
+      const hasMedia=!!el.querySelector('a[href],small');
+      if(FOOTER.test(value)||CLUTTER.test(value)){
+        if(/^sources?\s*[:：]/iu.test(value)){
+          if(!meta.editorialSources)meta.editorialSources=value.slice(0,1500);
+          keepLinks(meta,el,'source');
+        }else if(/^\s*(?:ảnh|hình|image|photo|picture|credit)/iu.test(value)||hasMedia){
+          if(!meta.imageCredit)meta.imageCredit=value.slice(0,1500);
+          keepLinks(meta,el,'photo');
+        }
+        el.remove();continue;
+      }
+      // Standalone <small> contains editorial credits or side-notes, not the article.
+      // Even an unlabelled small-print line must never become a translation sentence.
+      const standaloneSmall=el.matches('small') && el.parentElement?.matches('p,div,section') &&
+        normalizeText(el.parentElement.textContent)===value;
+      if(el.matches('small')&&(standaloneSmall||/wikimedia|commons|creative\s+commons|cc\s+by|public\s+domain|ảnh\s+minh\s+họa/iu.test(value))){
+        if(!meta.imageCredit)meta.imageCredit=value.slice(0,1500);
+        keepLinks(meta,el,'photo');
+        const parent=el.parentElement;
+        el.remove();
+        if(parent&&parent.matches('p')&&!normalizeText(parent.textContent))parent.remove();
+      }
+    }
+    container.querySelectorAll('p,div').forEach(el=>{
+      if(!el.querySelector('img,video,figure,br')&&!normalizeText(el.textContent))el.remove();
+    });
+    if(Object.keys(meta).length){
+      const anchor=document.createElement('span');
+      anchor.className='ldd-news-meta-anchor';
+      anchor.setAttribute('aria-hidden','true');
+      anchor.setAttribute('data-meta',encodeURIComponent(JSON.stringify(meta).slice(0,MAX_META)));
+      container.appendChild(anchor);
+    }
+    return container.innerHTML.trim();
+  }
+  function toPlainText(html){
+    const node=document.createElement('div');
+    node.innerHTML=clean(html);
+    node.querySelectorAll('.ldd-news-meta-anchor,[aria-hidden="true"],[hidden],script,style,figure,figcaption,[data-news-no-translate]').forEach(el=>el.remove());
+    // Preserve paragraph boundaries so words from unrelated blocks do not run together.
+    node.querySelectorAll('p,div,li,blockquote,h1,h2,h3,br').forEach(el=>{
+      if(el.parentNode)el.after(document.createTextNode(' '));
+    });
+    return normalizeText(node.textContent);
+  }
+  window.LDDNewsContent={clean,toPlainText,listWords};
+})();
+
+const NEWS_ABBREV_RE = /\b(Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|approx|Inc|Corp|Ltd|Co|No|Sen|Rep|Gov|Gen|Lt|Col|Capt|U\.S|U\.K|e\.g|i\.e|a\.m|p\.m)\.$/i;
+        function splitIntoSentences(text) {
+            text = String(text || '').replace(/\s+/g, ' ').trim();
+            if (!text) return [];
+
+            const sentences = [];
+            let start = 0;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (ch !== '.' && ch !== '!' && ch !== '?') continue;
+
+                // Dấu chấm nằm giữa hai chữ số là dấu thập phân, không phải dấu hết câu.
+                // Ví dụ: 1.7 million, 52.5%, version 2.0.
+                if (
+                    ch === '.' &&
+                    i > 0 &&
+                    i + 1 < text.length &&
+                    /\d/.test(text[i - 1]) &&
+                    /\d/.test(text[i + 1])
+                ) {
+                    continue;
+                }
+
+                // Gom các dấu câu liên tiếp như "...", "?!", "!!".
+                let punctEnd = i;
+                while (
+                    punctEnd + 1 < text.length &&
+                    (text[punctEnd + 1] === '.' || text[punctEnd + 1] === '!' || text[punctEnd + 1] === '?')
+                ) {
+                    punctEnd++;
+                }
+
+                // Giữ dấu ngoặc / dấu nháy đóng cùng với câu.
+                let end = punctEnd;
+                while (end + 1 < text.length && /["'”’)\]]/.test(text[end + 1])) end++;
+
+                // Chỉ xem là ranh giới câu khi sau dấu câu là khoảng trắng hoặc hết chuỗi.
+                const next = text[end + 1];
+                if (next && !/\s/.test(next)) {
+                    i = punctEnd;
+                    continue;
+                }
+
+                const candidate = text.slice(start, end + 1).trim();
+                const lastWord = (candidate.match(/(\S+)$/) || [])[1] || '';
+                if (NEWS_ABBREV_RE.test(lastWord)) {
+                    i = punctEnd;
+                    continue;
+                }
+
+                if (candidate) sentences.push(candidate);
+                start = end + 1;
+                while (start < text.length && /\s/.test(text[start])) start++;
+                i = end;
+            }
+
+            const tail = text.slice(start).trim();
+            if (tail) sentences.push(tail);
+            return sentences.filter(Boolean);
+        }
+
+        // Gọi AI: chấm + nhận xét bản dịch của học viên, kèm đáp án tham khảo +
+        // (nếu chưa phải câu cuối) 1 sự thật thú vị dẫn sang câu kế tiếp
+        
+function parts70(html){return splitIntoSentences(window.LDDNewsContent.toPlainText(html))}
+
+const map70={"2":9,"7":9,"10":9,"11":9,"12":9,"13":9,"14":8,"15":8,"16":8,"17":8,"18":8,"19":8,"20":9,"21":8,"22":8,"24":8,"25":8,"27":8,"28":10,"29":10,"30":8,"31":8,"32":8,"33":9,"34":8,"35":9,"36":9,"37":7,"38":7,"39":7,"40":7,"41":7,"42":6,"43":6,"44":5,"45":5,"46":5,"47":5,"48":5,"49":5,"50":4,"51":4,"52":10,"56":10,"57":4,"58":4,"59":6,"60":6,"61":6,"62":4,"63":4,"64":6,"65":6,"66":7,"67":6,"68":6,"69":7,"70":7,"71":7,"72":3,"73":3,"74":3,"75":3,"76":3,"77":3,"78":4,"79":4,"80":4,"81":4,"82":2,"83":10,"84":2,"85":2,"86":2,"87":2,"88":3,"89":1,"90":2,"91":2,"92":1,"93":1,"94":1,"95":2,"96":2,"97":1,"98":1,"99":1,"100":3,"101":1};
+
+const photos70=new Map(),pendingPron70=new Map()
+        function isMicRecordingSupported() {
+            return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+        }
+
+        // Ghi âm tối đa maxMs mili-giây (mặc định ~2.6s — đủ cho 1-2 từ tiếng Anh), tự dừng và
+        // trả về { blob, mimeType }. Từ chối (reject) nếu không xin được quyền micro/không có mic.
+        function recordShortClip(maxMs, onReady) {
+            return new Promise((resolve, reject) => {
+                navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+                    try {
+                        let mimeType = '';
+                        if (window.MediaRecorder && MediaRecorder.isTypeSupported) {
+                            if (MediaRecorder.isTypeSupported('audio/webm')) mimeType = 'audio/webm';
+                            else if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
+                        }
+                        const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+                        const chunks = [];
+                        let done = false;
+                        let timer = null;
+                        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+                        rec.onerror = (e) => {
+                            if (done) return;
+                            done = true;
+                            clearTimeout(timer);
+                            stream.getTracks().forEach(t => t.stop());
+                            reject((e && e.error) || new Error('recorder-error'));
+                        };
+                        rec.onstop = () => {
+                            if (done) return;
+                            done = true;
+                            clearTimeout(timer);
+                            stream.getTracks().forEach(t => t.stop());
+                            resolve({ blob: new Blob(chunks, { type: rec.mimeType || mimeType || 'audio/webm' }), mimeType: rec.mimeType || mimeType || 'audio/webm' });
+                        };
+                        rec.onstart = () => {
+                            if (done) return;
+                            if (onReady) onReady();
+                            timer = setTimeout(() => { try { if (rec.state !== 'inactive') rec.stop(); } catch (err) {} }, maxMs || 2600);
+                        };
+                        rec.start();
+                    } catch (err) {
+                        stream.getTracks().forEach(t => t.stop());
+                        reject(err);
+                    }
+                }).catch(reject);
+            });
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const result = String(reader.result || '');
+                    const idx = result.indexOf(',');
+                    resolve(idx >= 0 ? result.slice(idx + 1) : result);
+                };
+                reader.onerror = () => reject(reader.error || new Error('read-error'));
+                reader.readAsDataURL(blob);
+            });
+        }
+window.addEventListener('message',async e=>{
+ const port=e.ports?.[0]
+ if(e.source!==frame.contentWindow||panel.hidden||!who44||e.origin!=='null'||e.data?.type!=='press70'||!port)return
+ const user=who44,stamp=serial,{op,p={}}=e.data,uid=user.id,id=Number(p.id)
+ const ok=async q=>{let {data,error}=await q;if(error)throw error;return data}
+ const article=()=>ok(client.from('news_articles').select('id,title,thumb,content,quiz,date,updated_at').eq('id',id).single())
+ const ai=async body=>{const r=await ok(client.functions.invoke('ai-proxy',{body}));if(!r?.result||r.error)throw Error();return r.result}
+ async function run(){
+ if(op==='list'){
+ let [rows,reads]=await Promise.all([ok(client.from('news_articles').select('id,title,date,thumb').order('date',{ascending:false}).order('id',{ascending:false})),user.teacher?[]:ok(client.from('news_reads').select('article_id').eq('user_id',uid))])
+ return {rows,read:reads.map(x=>x.article_id),teacher:user.teacher}
+ }
+ if(op==='photo'){
+ const file=map70[id];if(!file)return null
+ if(!photos70.has(file))photos70.set(file,fetch('./news70/'+file+'.json').then(r=>r.json()).catch(()=>{photos70.delete(file);return {}}))
+ return (await photos70.get(file))[id]||null
+ }
+ if(user.teacher&&op==='save'){
+ const title=String(p.title||'').trim(),thumb=String(p.thumb||'').trim()
+ if(!title||title.length>300||!/^https:\/\/[^ ]+$/i.test(thumb)||!Array.isArray(p.quiz)||!p.content||p.content.length>100000)throw Error()
+ const temp=document.createElement('template');temp.innerHTML=p.content
+ for(const el of temp.content.querySelectorAll('*')){
+ if(!/^(P|BR|B|STRONG|DIV|EM|I|UL|OL|LI|BLOCKQUOTE|H[1-6]|SPAN)$/.test(el.tagName))throw Error()
+ for(const k of el.getAttributeNames())if(!['class','data-meta','hidden'].includes(k))el.removeAttribute(k)
+ }
+ const fields={title,thumb,content:temp.innerHTML,date:p.date,quiz:p.quiz}
+ const q=id?client.from('news_articles').update({...fields,updated_by:user.email,updated_at:new Date().toISOString()}).eq('id',id).filter('updated_at',p.rev?'eq':'is',p.rev||'null'):client.from('news_articles').insert({...fields,created_by:user.email})
+ return ok(q.select('id,updated_at').single())
+ }
+ if(!Number.isSafeInteger(id)||id<1)throw Error()
+ if(user.teacher&&op==='remove'){
+ const a=await article();if(!confirm('Xóa bài “'+a.title+'” trên cả LDD gốc và Beta? Thao tác này có thể xóa kết quả liên quan.'))return false
+ await ok(client.from('news_articles').delete().eq('id',id).select('id').single());return true
+ }
+ if(op==='open'){
+ const [a,scores]=await Promise.all([article(),user.teacher?[]:ok(client.from('news_translation_scores').select('sentence_index,source_sentence,student_translation,points,ai_comment,ai_translation').eq('user_id',uid).eq('article_id',id).order('sentence_index'))])
+ return {...a,scores}
+ }
+
+ const ann=()=>client.from('student_test_annotations'),scope=q=>q.eq('user_id',uid).eq('test_key','news:'+id).eq('root_id','news-article-text')
+ if(op==='notes')return ok(scope(ann().select('id,kind,selected_text,start_offset,end_offset,note_text')).order('start_offset'))
+ if(op==='annotation'){
+ if(p.remove)return ok(scope(ann().delete()).eq('id',p.remove).select('id').single())
+ if(p.update)return ok(scope(ann().update({note_text:p.note})).eq('id',p.update).select('id').single())
+ if(!['note','highlight'].includes(p.kind)||!p.text||p.text.length>5000||!Number.isInteger(p.start)||p.start<0)throw Error()
+ return ok(ann().insert({user_id:uid,test_key:'news:'+id,root_id:'news-article-text',selected_text:p.text,start_offset:p.start,end_offset:p.start+p.text.length,note_text:p.note||null,kind:p.kind}).select('id').single())
+ }
+ if(op==='translate'){
+ if(!p.text||p.text.length>5000)throw Error()
+ return ai({prompt:'Dịch đoạn tiếng Anh sau sang tiếng Việt tự nhiên. Trả JSON chỉ có trường translation. Đoạn văn: '+JSON.stringify(p.text)})
+ }
+ if(op==='pronounce'){
+ const word=String(p.word).trim().slice(0,85)
+ if(!/^[a-zA-Z’' -]+$/.test(word)||!confirm('Luyện đọc “'+word+'” bằng micro? Bản ghi ngắn được gửi đến LDD để chấm phát âm.'))return null
+ if(!isMicRecordingSupported())throw Error()
+ const clip=await recordShortClip(Math.min(8500,2600+1050*(word.split(/\s+/).length-1)),()=>port.postMessage({listening:true}))
+ if(stamp!==serial)throw Error()
+ const result=await ok(client.functions.invoke('cloudflare-pronounce-score',{body:{word,audio:await blobToBase64(clip.blob),mimeType:clip.mimeType}}))
+ if(!Number.isFinite(+result.score))throw Error()
+ const score=Math.min(100,Math.max(0,Math.round(+result.score)))
+ if(stamp!==serial)throw Error()
+ pendingPron70.set(uid+'|'+word,score)
+ const vocab=await ok(client.from('user_vocabulary').select('id').eq('user_id',uid).eq('word_norm',word.toLowerCase()).limit(1))
+ if(vocab.length)await savePron70(word,vocab[0].id)
+ return {score,transcript:result.transcript}
+ }
+ async function savePron70(word,vid){
+ const k=uid+'|'+word,score=pendingPron70.get(k);if(score==null||stamp!==serial)return
+ pendingPron70.delete(k)
+ const db=()=>client.from('vocab_word_progress')
+ const v=await ok(db().select('pron_first_checked,pron_passed_count,pron_tier_required,pron_bonus_points,correct_streak,learned').eq('user_id',uid).eq('vocab_id',vid).maybeSingle())
+ const tier=v?.pron_tier_required||(score<50?3:score<75?2:1),count=Math.min(tier,(v?.pron_passed_count||0)+(score>=60?1:0))
+ const data={user_id:uid,vocab_id:vid,pron_first_checked:true,pron_score:score,pron_passed_count:count,pron_tier_required:tier,pron_bonus_points:v?.pron_first_checked?v.pron_bonus_points:(score<50?0:score<75?1:2),learned:!!v?.learned||v?.correct_streak>=3&&count>=tier,updated_at:new Date().toISOString()}
+ if(v)await ok(db().update(data).eq('user_id',uid).eq('vocab_id',vid))
+ else await ok(db().insert({...data,attempts:0,correct_streak:0}))
+ }
+
+
+ if(op==='word'){
+ const word=String(p.word).trim().slice(0,85),sentence=String(p.context).slice(0,500)
+ if(!/^[a-zA-Z’' -]+$/.test(word))throw Error()
+ const result=await ai({prompt:'Bạn là từ điển Anh-Việt. Tra từ hoặc cụm từ '+JSON.stringify(word)+' theo ngữ cảnh '+JSON.stringify(sentence)+'. Trả JSON gồm phonetic (IPA), meaning (nghĩa tiếng Việt), wordType (loại từ), usage (hướng dẫn ngắn tiếng Việt), exampleEn, exampleVi.'})
+ if(!result.meaning)throw Error()
+ await client.from('user_word_lookup_history').upsert({user_id:uid,word,word_norm:word.toLowerCase(),last_looked_up_at:new Date().toISOString()},{onConflict:'user_id,word_norm'})
+ return result
+ }
+ if(op==='keep'){
+ const word=p.word.trim(),word_norm=word.toLowerCase()
+ if(!word||word.length>85||!p.meaning)throw Error()
+ const exists=await ok(client.from('user_vocabulary').select('id').eq('user_id',uid).eq('word_norm',word_norm).eq('meaning',p.meaning).limit(1))
+ if(exists.length)return exists[0]
+ const added=await ok(client.from('user_vocabulary').insert({user_id:uid,word,word_norm,meaning:p.meaning,word_type:p.wordType,usage_note:p.usage,example_en:p.exampleEn,example_vi:p.exampleVi,phonetic:p.phonetic,source_title:p.title}).select('id').single());await savePron70(word,added.id);return added
+ }
+ if(user.teacher)throw Error()
+ if(op==='grade'&&Number.isInteger(p.index)&&p.index>=0&&typeof p.text==='string'&&p.text.length<=4000)return ai({task:'grade_news_translation',article_id:id,sentence_index:p.index,translation:p.text.trim()})
+ if(op==='finish'){
+ const a=await article(),sentences=parts70(a.content),scores=await ok(client.from('news_translation_scores').select('sentence_index').eq('user_id',uid).eq('article_id',id))
+ if(!sentences.length||!sentences.every((_,i)=>scores.some(s=>s.sentence_index===i)))throw Error()
+ const pair={user_id:uid,article_id:id},now=new Date().toISOString()
+ for(const [table,col] of [['news_completions','completed_at'],['news_reads','read_at']])await ok(client.from(table).upsert({...pair,[col]:now},{onConflict:'user_id,article_id'}))
+ return true
+ }
+ throw Error()
+ }
+ try{const data=await run();if(user===who44&&stamp===serial)port.postMessage({data})}catch{port.postMessage({error:true})}finally{port.close()}
+})
 
 
 let shopLock58=false
