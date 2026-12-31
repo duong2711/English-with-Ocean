@@ -232,9 +232,18 @@ window.addEventListener('message',e=>{
  if(btn)btn.click();else closeGame81()
  }
  if(d?.type!=='rect82')return
+ function clip86(d,b){
+ const {x,y,width:w,height:h,mobile,menu}=d
+ const t=Math.max(0,(mobile?60:0)-y),bottom=Math.min(h,b.height-y-(mobile?64:0))
+ const base='inset('+t+'px 0 '+Math.max(0,h-bottom)+'px 0)'
+ if(!Array.isArray(menu)||menu.length!==4||!menu.every(Number.isFinite))return base
+ const l=Math.max(0,menu[0]-x-3),r=Math.min(w,menu[2]-x+3),a=Math.max(t,menu[1]-y-3),z=Math.min(bottom,menu[3]-y+3)
+ if(r<=l||z<=a)return base
+ return 'path(evenodd, "M0 '+t+' H'+w+' V'+bottom+' H0 Z M'+l+' '+a+' H'+r+' V'+z+' H'+l+' Z")'
+}
  const b=frame.getBoundingClientRect(),{x,y,width,height,hidden,mobile}=d
  if(![x,y,width,height].every(Number.isFinite))return
- Object.assign(wrap.style,{visibility:hidden?'hidden':'visible',top:b.top+y+'px',left:b.left+x+'px',width:width+'px',height:height+'px',clipPath:'inset('+Math.max(0,(mobile?60:0)-y)+'px 0 '+Math.max(0,y+height-b.height+(mobile?72:0))+'px 0)'})
+ Object.assign(wrap.style,{visibility:hidden?'hidden':'visible',top:b.top+y+'px',left:b.left+x+'px',width:width+'px',height:height+'px',clipPath:clip86(d,b)})
 })
 
 let game81=null
@@ -263,7 +272,7 @@ window.addEventListener('message',async e=>{
  f.style.cssText='position:absolute;inset:0;visibility:hidden;width:100%;height:100%;border:0'
  wrap.append(status,f);panel.append(wrap)
  try{
- const res=await fetch('./games-v3.bin')
+ const res=await fetch('./games-v4.bin')
  if(!res.ok)throw Error()
  const html=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()
  if(game81!==holder)return
@@ -1528,7 +1537,8 @@ function mount82(el,mode,back){
  function listen(e){if(e.source===parent&&e.data==='closed82')back()}
  function layout(){
  const {x,y,width,height}=el.getBoundingClientRect(),n=document.elementFromPoint(x+width/2,Math.min(innerHeight-80,Math.max(80,y+height/2)))
- const msg={type:'rect82',x,y,width,height,hidden:!!n&&!el.contains(n),mobile:!!document.querySelector('.rail')&&getComputedStyle(document.querySelector('.rail')).position==='fixed'&&document.querySelector('.rail').offsetHeight<150}
+ const pop=document.getElementById('courseOptions'),bounds=pop?.getBoundingClientRect()
+ const msg={type:'rect82',x,y,width,height,menu:bounds?[bounds.left,bounds.top,bounds.right,bounds.bottom]:null,hidden:!!n&&!el.contains(n)&&!pop?.contains(n),mobile:!!document.querySelector('.rail')&&getComputedStyle(document.querySelector('.rail')).position==='fixed'&&document.querySelector('.rail').offsetHeight<150}
  let now=JSON.stringify(msg);if(now!==prev){parent.postMessage(msg,'*');prev=now}
  raf=requestAnimationFrame(layout)
  }
