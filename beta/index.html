@@ -272,7 +272,7 @@ window.addEventListener('message',async e=>{
  f.style.cssText='position:absolute;inset:0;visibility:hidden;width:100%;height:100%;border:0'
  wrap.append(status,f);panel.append(wrap)
  try{
- const res=await fetch('./games-v4.bin')
+ const res=await fetch('./games-v5.bin')
  if(!res.ok)throw Error()
  const html=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()
  if(game81!==holder)return
