@@ -263,7 +263,7 @@ window.addEventListener('message',async e=>{
  f.style.cssText='position:absolute;inset:0;visibility:hidden;width:100%;height:100%;border:0'
  wrap.append(status,f);panel.append(wrap)
  try{
- const res=await fetch('./games-v1.bin')
+ const res=await fetch('./games-v2.bin')
  if(!res.ok)throw Error()
  const html=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()
  if(game81!==holder)return
@@ -1542,7 +1542,36 @@ sub('</style>', '.game82{height:clamp(440px,calc(100dvh - 214px),940px);width:10
 return s
 }
 
-function ui72(s){try{s=patch82(patch78(s))}catch(error){console.warn("Beta layout",error)}
+function patch83(s){
+const rep=(x,y)=>{if(!s.includes(x))throw Error(x);s=s.replace(x,()=>y)}
+rep("if(W>=3){o.value=W;return}",`if(W>=3){o.value=W;a("chapter",false,()=>parent.postMessage({type:"leave82"},"*"),k[W]);return}if(W<0&&s.value===0)a("chapter",false,()=>Y(-1),"Trò chơi");`)
+rep('a("chapter",W===-1,()=>Y(-1))','a("chapter",W===-1,()=>Y(-1),W===0?"Trò chơi":"")')
+rep('e.page==="giai-tri"?"Các mục giải trí"', 'e.page==="giai-tri"?(topic67.value&&topic67.value!=="Trò chơi"?"Các mục trò chơi":"Các mục giải trí")')
+rep('e.page==="ngu-phap"?$("v-if",!0):e.page==="tu-vung"&&u.value?.isSaved','(e.page==="ngu-phap"||e.page==="giai-tri")?$("v-if",!0):e.page==="tu-vung"&&u.value?.isSaved')
+
+rep('el.scrollIntoView({block:\'nearest\'})','window.scrollTo({top:0,behavior:"instant"})')
+rep('mobile:!!document.querySelector(\'.rail\')&&getComputedStyle(document.querySelector(\'.rail\')).position===\'fixed\'&&document.querySelector(\'.rail\').offsetHeight<150','mobile:!!document.querySelector(".dock")?.offsetHeight')
+rep("const offset=Math.min(inside,Math.max(0,distance-page))",`const offset=Math.min(inside,Math.max(0,distance-page))
+ const inner83=/auto|scroll/.test(getComputedStyle(el).overflowY)
+ if(inner83&&inside>0){
+ const reserve=Math.ceil(el.clientHeight+offset)
+ if(el.reserve83!==reserve){el.reserve83=reserve;el.style.setProperty('--reserve83',reserve+'px')}
+ }else if(el.reserve83){el.reserve83=0;el.style.removeProperty('--reserve83')}`)
+rep('const p=Math.min(1,(page+inside)/distance)','const p=page+inside>=distance-1?1:(page+inside)/distance')
+rep("img.style.cssText=p?",`if(p!==1||img.width83!==width||img.p83!==1)img.style.cssText=p?`)
+rep("+(fit-start)*p)+'px;':''",`+(fit-start)*p)+'px;':''
+ img.width83=width;img.p83=p`)
+rep('</style>',`.notebook .study:has(.game82) .lesson-title.work-heading{display:none!important}.study:has(.game82) .page-heading .back{display:flex!important}#app .press70 .body70:has(img.photo70){position:relative;overflow-anchor:none}
+#app .press70 .body70:has(img.photo70)::after{content:'';position:absolute;pointer-events:none;width:1px;top:0;left:0;height:var(--reserve83,0px)}
+.notebook .study:has(.game82)>.page-heading.folio29{display:flex!important;margin-bottom:14px!important}
+.notebook .study:has(.game82) .game82{margin:0!important;min-width:0;max-width:100%;height:max(440px,calc(100dvh - 158px))}
+.notebook .study:has(.game82) .copy29 h1{white-space:normal;line-height:1.2}
+@media(max-width:760px){.notebook .study:has(.game82) .game82{height:max(400px,calc(100dvh - 266px))}.notebook .study:has(.game82) .copy29 h1{font-size:clamp(16px,4.5vw,22px)}}
+</style>`)
+return s
+}
+
+function ui72(s){try{s=patch83(patch82(patch78(s)))}catch(error){console.warn("Beta layout",error)}
  const i=s.indexOf('h("div",{class:"account menu52"}'),j=s.indexOf('(c(!0),m(Q,null,be([...ldNav.slice(1)',i)
  if(i>=0&&j>i)s=s.slice(0,i)+s.slice(j)
  return s.replace('h("nav",nf,','h("button",{...styleProps50("mobile72 id42 wear50",mine50),type:"button","aria-label":"Mở cài đặt tài khoản",onClick:()=>ge("settings")},[art50(mine50),profilePic47(),h("span",{class:"text50"},[R(y(account36.value?.name||H.value),1),h("small",null,account36.value?.teacher?"Giảng viên":"Học viên")])]),h("nav",nf,')
