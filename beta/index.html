@@ -1546,7 +1546,12 @@ function mount82(el,mode,back){
  el.end82=()=>{themeObserver.disconnect();cancelAnimationFrame(raf);removeEventListener('message',listen);parent.postMessage({type:'stop82'},'*')}
  addEventListener('message',listen);el.scrollIntoView({block:'nearest'});launchGame81(mode);layout()
 }
-sub('class:"back chart-back",','class:"back chart-back",onVnodeMounted:({el})=>{const head=el.closest(".study").querySelector(".page-heading");if(head){head.prepend(el);head.classList.add("chart82")}},onVnodeBeforeUnmount:({el})=>{el.parentElement?.classList.remove("chart82");el.remove()},')
+const begin89=s.indexOf('h("button",{class:"back chart-back"'),end89=s.indexOf('h("div",kc,[',begin89)
+if(begin89<0||end89<begin89||end89-begin89>600)throw Error('IPA')
+s=s.slice(0,begin89)+s.slice(end89)
+sub('E(Chapter58),h("button",{class:"back",onClick:()=>{if(route27&&','E(Chapter58),h("button",{class:e.page==="phien-am"&&!o.value?"back chart-back":"back",onClick:()=>{if(route27&&')
+sub('x.value?.querySelector("button")?.focus({preventScroll:!0})','x.value?.closest(".study")?.querySelector(".page-heading .back")?.focus({preventScroll:!0})')
+
 sub("room.style.visibility='hidden';room.title", "room.allow='fullscreen';room.style.visibility='hidden';room.title")
 sub("if(!d.view)return;room.style.visibility","if(typeof d.full82==='boolean'){room.classList.toggle('full82',d.full82);return}if(!d.view)return;room.style.visibility")
 sub('</style>', '.game82{height:clamp(440px,calc(100dvh - 214px),940px);width:100%;overflow:hidden;border-radius:18px}.notebook .study header.chart82{display:flex!important}.chart82>.back:not(.chart-back){display:none!important}.study .ipa-video .video-nav{grid-template-columns:minmax(0,1fr)!important}.study .ipa-video .video-nav .ipa-review{grid-column:1/-1!important;width:100%}html body .notebook .exam80 iframe.full82,html body iframe.full82{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:2147483646!important;background:var(--paper)}body:has(.full82) :is(.rail,.dock,.page-heading){display:none!important} body:has(.full82){overflow:hidden}</style>')
