@@ -263,7 +263,7 @@ window.addEventListener('message',async e=>{
  f.style.cssText='position:absolute;inset:0;visibility:hidden;width:100%;height:100%;border:0'
  wrap.append(status,f);panel.append(wrap)
  try{
- const res=await fetch('./games-v2.bin')
+ const res=await fetch('./games-v3.bin')
  if(!res.ok)throw Error()
  const html=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()
  if(game81!==holder)return
@@ -1571,7 +1571,33 @@ rep('</style>',`.notebook .study:has(.game82) .lesson-title.work-heading{display
 return s
 }
 
-function ui72(s){try{s=patch83(patch82(patch78(s)))}catch(error){console.warn("Beta layout",error)}
+function patch84(s){
+ const sub=(x,y)=>{if(!s.includes(x))throw Error(x);s=s.replace(x,()=>y)}
+ sub("const reset=()=>{kind='';locked=null;side=0}",`const reset=()=>{kind='';locked=null;side=0}
+ let touch84=null
+ function direction84(up){
+ if(!up){el.expand84=false;return}
+ if(el.small84&&page()+inside()<=161)el.expand84=true
+ }
+ on('touchstart',e=>{touch84=e.touches.length===1?e.touches[0].clientY:null;el.expand84=false})
+ on('touchmove',e=>{if(touch84!==null&&Math.abs(e.touches[0]?.clientY-touch84)>3){direction84(e.touches[0].clientY>touch84);touch84=null}})
+ on('keydown',e=>{if(['Home','PageUp','ArrowUp','PageDown','ArrowDown','End'].includes(e.key))direction84(['Home','PageUp','ArrowUp'].includes(e.key))})
+ on('pointerdown',e=>{if(e.pointerType==='mouse'&&e.target===el)el.expand84=true})`)
+ sub("dir=direction;last=now","direction84(direction<0&&!locked);dir=direction;last=now")
+ sub("const p=page+inside>=distance-1?1:(page+inside)/distance",`const pos84=page+inside
+ if(pos84>=distance-1){el.small84=true;el.expand84=false}
+ else if(el.expand84)el.small84=false
+ const p=el.small84?1:Math.min(1,pos84/distance)
+ if(p===1&&img.p83===1&&img.viewport84===innerWidth){
+ if(el.intro84!==offset){el.style.setProperty('--intro74',offset+'px');el.intro84=offset}
+ }else{ img.viewport84=innerWidth;el.intro84=offset`)
+ sub("const size=width+(target-width)*p","const size=p===1?target:width+(target-width)*p")
+ sub("const el=$('.body70');reader72=window.scrollY;install77(el)","const el=$('.body70');el.small84=false;el.expand84=false;reader72=window.scrollY;install77(el)")
+ sub('img.width83=width;img.p83=p','img.width83=width;img.p83=p}')
+ return s
+}
+
+function ui72(s){try{s=patch84(patch83(patch82(patch78(s))))}catch(error){console.warn("Beta layout",error)}
  const i=s.indexOf('h("div",{class:"account menu52"}'),j=s.indexOf('(c(!0),m(Q,null,be([...ldNav.slice(1)',i)
  if(i>=0&&j>i)s=s.slice(0,i)+s.slice(j)
  return s.replace('h("nav",nf,','h("button",{...styleProps50("mobile72 id42 wear50",mine50),type:"button","aria-label":"Mở cài đặt tài khoản",onClick:()=>ge("settings")},[art50(mine50),profilePic47(),h("span",{class:"text50"},[R(y(account36.value?.name||H.value),1),h("small",null,account36.value?.teacher?"Giảng viên":"Học viên")])]),h("nav",nf,')
