@@ -257,7 +257,7 @@ function closeGame81(notify=true){
 }
 window.addEventListener('message',async e=>{
  if(!game81||e.source!==game81.f.contentWindow)return
- if(e.data==='closeGame81')return closeGame81()
+ if(typeof e.data?.live88==='boolean')frame.contentWindow.postMessage({live88:e.data.live88},'*');if(e.data==='closeGame81')return closeGame81()
  if(e.data==='readyGame81'){game81.f.style.visibility='visible';const doc=game81.f.contentDocument,st=doc.createElement('style');st.textContent='html:not(.ldd-game-live) body #tab-giai-tri :is(#shooter-back,#ldd-cloud-back,#loto-back-btn,#vocab-race-back-btn){display:none!important}html:not(.ldd-game-live) body.ldd-authenticated{background:var(--paper81)!important}';doc.head.append(st);game81.status.remove();game81.f.focus()}
  if(e.data==='errorGame81')game81.status.firstChild.textContent='Không mở được trò chơi. '
 })
@@ -272,7 +272,7 @@ window.addEventListener('message',async e=>{
  f.style.cssText='position:absolute;inset:0;visibility:hidden;width:100%;height:100%;border:0'
  wrap.append(status,f);panel.append(wrap)
  try{
- const res=await fetch('./games-v5.bin')
+ const res=await fetch('./games-v6.bin')
  if(!res.ok)throw Error()
  const html=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()
  if(game81!==holder)return
@@ -1534,10 +1534,11 @@ function mount82(el,mode,back){
  let prev='',raf
  const themeObserver=new MutationObserver(()=>launchGame81(mode))
  themeObserver.observe(document.querySelector('.notebook'),{attributes:true,attributeFilter:['class','style']})
- function listen(e){if(e.source===parent&&e.data==='closed82')back()}
+ function listen(e){if(e.source!==parent)return;if(e.data==='closed82')back();if(typeof e.data?.live88==='boolean'){el.classList.toggle('live88',e.data.live88);window.scrollTo({top:0,behavior:'instant'})}}
  function layout(){
  const {x,y,width,height}=el.getBoundingClientRect(),n=document.elementFromPoint(x+width/2,Math.min(innerHeight-80,Math.max(80,y+height/2)))
  const pop=document.getElementById('courseOptions'),bounds=pop?.getBoundingClientRect()
+ if(el.classList.contains('live88')){let h=Math.max(285,innerHeight-y-(document.querySelector('.dock')?.offsetHeight||0)-8);if(el.h88!==h){el.h88=h;el.style.setProperty('height',h+'px','important')}}else if(el.h88){el.style.removeProperty('height');el.h88=0}
  const msg={type:'rect82',x,y,width,height,menu:bounds?[bounds.left,bounds.top,bounds.right,bounds.bottom]:null,hidden:!!n&&!el.contains(n)&&!pop?.contains(n),mobile:!!document.querySelector('.rail')&&getComputedStyle(document.querySelector('.rail')).position==='fixed'&&document.querySelector('.rail').offsetHeight<150}
  let now=JSON.stringify(msg);if(now!==prev){parent.postMessage(msg,'*');prev=now}
  raf=requestAnimationFrame(layout)
