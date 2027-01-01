@@ -279,7 +279,7 @@ window.addEventListener('message',async e=>{
  f.style.cssText='position:absolute;inset:0;visibility:hidden;width:100%;height:100%;border:0'
  wrap.append(status,f);panel.append(wrap)
  try{
- const res=await fetch('./games-v7.bin')
+ const res=await fetch('./games-v8.bin')
  if(!res.ok)throw Error()
  const html=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).text()
  if(game81!==holder)return
@@ -489,7 +489,7 @@ const words47=read47('words',[]).filter(x=>!x.startsWith('ldd/'))
 saved46[key47('words')]=JSON.stringify([...new Set([...words47,...remote47.cards.map(x=>x.id)])])
 saved46[key47('units22')]=JSON.stringify(units47)
 saved46[key47('remote47')]=JSON.stringify(remote47)
-frame.srcdoc=patch91(ui72(patch71(newsPatch70(patch67(app))))).replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
+frame.srcdoc=patch92(patch91(ui72(patch71(newsPatch70(patch67(app)))))).replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
 
 
 gate.hidden=true;panel.hidden=false
@@ -1421,11 +1421,33 @@ window.addEventListener('message',async e=>{
  if(op==='generate'&&p.pages.length!==1)throw Error()
  return ai({task:op==='audit'?'get_wimpy_quiz_batch_status':'generate_wimpy_translation_quiz_batch',page_names:p.pages})
  }
- if(op==='podlist'){
- const [rows,passed]=await Promise.all([ok(content().select(keys).order('id')),user.teacher?[]:ok(done().select('podcast_id').eq('user_id',uid))])
- return {teacher:user.teacher,rows,passed:passed.map(r=>r.podcast_id)}
+  if(op==='badges92'){
+ if(user.teacher)return {}
+ const [assigned,submitted]=await Promise.all([ok(client.from('custom_tests').select('id').eq('status','published').contains('student_emails',[user.email])),ok(client.from('custom_test_submissions').select('test_id,status').eq('student_email',user.email))])
+ const done=new Set(submitted.filter(t=>['submitted','graded'].includes(t.status)).map(t=>String(t.test_id)))
+ return {pending:assigned.filter(t=>!done.has(String(t.id))).length,total:assigned.length}
  }
- if(op==='addpod'&&user.teacher)return ok(content().insert({title:'Podcast mới',audio_url:'',segments:[],created_by:user.email}).select(keys).single())
+ if(op==='podlist'||op==='podcount92'){
+ const [rows,passed]=await Promise.all([ok(content().select(keys).order('id')),user.teacher?[]:ok(done().select('podcast_id').eq('user_id',uid))])
+ const second=new Map(),finished=[]
+ if(!user.teacher&&passed.length){
+ for(let i=0;;i+=500){
+ const data=await ok(fills().select('podcast_id,segment_index,blank_index').eq('user_id',uid).eq('stage',2).order('podcast_id').order('segment_index').order('blank_index').range(i,i+499))
+ for(const x of data){let k=String(x.podcast_id);if(!second.has(k))second.set(k,new Set());second.get(k).add(x.segment_index+':'+x.blank_index)}
+ if(data.length<500)break
+ }
+ for(const r of rows){
+ if(!passed.some(p=>String(p.podcast_id)===String(r.id)))continue
+ const actual=second.get(String(r.id));if(!actual)continue
+ const keys=required71(r);if(keys.length&&keys.every(k=>actual.has(k)))finished.push(+r.id)
+ }
+ }
+ const pending=rows.filter(p=>p.segments?.length&&!finished.includes(+p.id)).length
+ if(op==='podcount92')return {pending}
+ return {teacher:user.teacher,rows,passed:passed.map(r=>r.podcast_id),finished,pending}
+ }
+
+if(op==='addpod'&&user.teacher)return ok(content().insert({title:'Podcast mới',audio_url:'',segments:[],created_by:user.email}).select(keys).single())
  if(op==='phrase'&&typeof p.prompt==='string'&&p.prompt.length<=30000&&/tiếng Anh/i.test(p.prompt))return ai({prompt:p.prompt})
  if(op==='wpage'&&/^p\d{3}-\d+\.webp$/.test(p.page)){
  const [tx,words]=await Promise.all([bookFile71('translations'),bookFile71('word-positions')])
@@ -1626,6 +1648,29 @@ function patch84(s){
  sub("const el=$('.body70');reader72=window.scrollY;install77(el)","const el=$('.body70');el.small84=false;el.expand84=false;reader72=window.scrollY;install77(el)")
  sub('img.width83=width;img.p83=p','img.width83=width;img.p83=p}')
  return s
+}
+
+function patch92(s){
+function sub(a,b){if(!s.includes(a))throw Error(a.slice(0,60));s=s.replace(a,()=>b)}
+sub('function request71(',"const hints92={\n'phien-am':'Xem video, nghe mẫu và chỉ gửi bản ghi chưa được đánh giá không tính điểm.',\n'tu-vung':'Lưu thẻ, mở nghĩa và đọc lướt không tính điểm. Phải hoàn tất cả bộ luyện tập. Gõ câu bắt buộc nhưng không tính lỗi.',\n'ngu-phap':'Xem bài giảng, sơ đồ hoặc đổi bộ câu hỏi không cộng điểm.',\n'kiem-tra':'Mở đề, ghi chú, tô sáng và xem đáp án không tính điểm. Bài tự luận cần được chấm.',\n'podcasts':'Nghe lại, dịch từ và xem lời thoại không tính điểm. Hoàn tất cả hai giai đoạn để được đánh dấu.',\n'tin-tuc':'Mở bài, cuộn trang, tra từ, tô sáng và xem bản dịch không tính điểm.',\n'giai-tri':'Tạo phòng, thắng trận hoặc chỉ bấm số Lô tô không tính điểm.',\n'lo-trinh':'Mở lộ trình không tính điểm. Mỗi bài chỉ ghi nhận một lần dù mở từ nhiều nơi.',\n'luyen-nghe':'Chỉ nghe lại không tính điểm.','luyen-doc':'Đọc lướt hoặc tra nghĩa không tính điểm.','luyen-noi':'Chỉ gửi tệp ghi âm chưa tính điểm.','luyen-viet':'Bản nháp chưa được chấm không tính điểm.'}\nlet private92=null,mode92='',tick92\nfunction label92(key,n,title){\n for(const e of document.querySelectorAll('.rail nav [data-lock91=\"'+key+'\"],.dock [data-lock91=\"'+key+'\"]')){\n let b=e.querySelector('.count92')\n if(!n){b?.remove();continue}\n if(!b){b=document.createElement('small');b.className='count92 unread70';e.append(b)}\n b.title=title;b.setAttribute('aria-label',n+' '+title);if(b.textContent!==String(n))b.textContent=n\n }\n}\nfunction tests92(){\n if(account36.value?.teacher)return\n let pending=papers25.filter(t=>!ldRead('paper25-'+t.id,null)?.done)\n label92('kiem-tra',pending.length+(private92?.pending||0),'đề chưa nộp'+(private92?'':' trong thư viện'))\n for(const e of document.querySelectorAll('.tests25 [data-op^=\"exam:\"]')){\n const k=+e.dataset.op.split(':')[1],list=papers25.filter(t=>k===1?t.kind==='school':k===3?t.kind!=='school':false)\n const left=k===4?private92?.pending:list.filter(t=>!ldRead('paper25-'+t.id,null)?.done).length\n if(!(k===4?private92?.total:list.length))continue\n let m=e.querySelector('.meta92')\n if(!m){m=document.createElement('small');m.className='meta92';e.querySelector('strong')?.after(m)}\n e.classList.toggle('done92',!left);m.textContent=left?left+' đề chưa nộp':'✓ Đã hoàn thành'\n }\n}\nasync function refresh92(){\n if(account36.value?.teacher)return\n tests92()\n request71('badges92').then(x=>{private92=x;tests92()}).catch(()=>{})\n request71('podcount92').then(x=>label92('podcasts',x.pending,'tập chưa hoàn thành')).catch(()=>{})\n}\nfunction page92(id){\n mode92=id;clearTimeout(tick92)\n tick92=setTimeout(()=>{\n document.querySelectorAll('.info92').forEach(x=>x.remove())\n if(!hints92[id]||account36.value?.teacher)return\n const el=document.querySelector('.study .page-heading,.study .chapter')\n if(el){const details=document.createElement('details');details.className='info92';details.innerHTML='\u003csummary>Hoạt động không tính điểm\u003c/summary>\u003cp>'+hints92[id]+'\u003c/p>';el.after(details)}\n tests92()\n },220)\n}\nsetTimeout(refresh92,2200)\nwindow.addEventListener('focus',()=>{if(mode92==='kiem-tra'||mode92==='podcasts')refresh92()})\n\r\n"+'\nfunction request71(')
+sub('</style>',"#app .notebook .info92{margin:0 0 14px;color:var(--ink);font-size:14px;line-height:1.5}\n#app .notebook .info92 summary{cursor:pointer;font-weight:800;width:fit-content}\n#app .notebook .info92 p{margin:6px 0}\n#app .notebook .count92{background:#a02b50!important;color:white!important;min-width:23px;text-align:center;flex-shrink:0}\n#app .notebook .meta92{display:block;font-weight:800}\n#app .notebook :is(.done92,.done70,.finished71,.finished,.completed,.done46,.gdone,.unit22.status2){background:#daf5e6!important;color:#114736!important;border-color:#48a178!important}\n#app .notebook.dark :is(.done92,.done70,.finished71,.finished,.completed,.done46,.gdone,.unit22.status2){background:#123e32!important;color:#edfff4!important;border-color:#55be90!important}\n#app .notebook :is(.done92,.done70,.finished71,.gdone,.unit22.status2) :is(strong,small,h3,.ldd-podcast-art-footer,.line70){background:transparent!important;color:inherit!important}\n#app .notebook button:is(.finished,.completed):not(:has(.meta92))::after{content:'✓ Đã hoàn thành';display:inline-block;font-size:13px;font-weight:800;color:inherit}\n\r\n"+'</style>')
+sub('function s(W){if(!study91.enter(W)){W="home";study91.enter(W)}','$NAV$'.replace('$NAV$', 'function s(W){if(!study91.enter(W)){W="home";study91.enter(W)}page92(W);'))
+const i=s.indexOf('h("p",Uv,y(e.host?'),j=s.indexOf('"),1)',i)
+if(i<0||j-i>230||j<i)throw Error('foot')
+s=s.slice(0,i)+'null'+s.slice(j+5)
+sub('let passed=new Set(),active=true','let finished92=new Set(),passed=new Set(),active=true')
+sub("passed:ids}=await api('podlist');","passed:ids,finished,pending}=await api('podlist');finished92=new Set(finished);if(!isTeacher)label92('podcasts',pending,'tập chưa hoàn thành');")
+sub('const done=passed.has(+card.dataset.id)','const done=finished92.has(+card.dataset.id)')
+sub("textContent=passed.has(p.id)?'✓ Xong giai đoạn 1'", "textContent=finished92.has(+p.id)?'✓ Đã hoàn thành':passed.has(p.id)?'✓ Xong giai đoạn 1'")
+sub("card.classList.toggle('finished71',passed.has(p.id))","card.classList.toggle('finished71',finished92.has(+p.id))")
+sub("async function renderPodcastGrid() {","async function renderPodcastGrid() {if(!isTeacher&&PODCASTS.length){try{const d=await api('podlist');finished92=new Set(d.finished);label92('podcasts',d.pending,'tập chưa hoàn thành')}catch{}}")
+sub("function card(action,icon,name,note,i=0){","function card(action,icon,name,note,i=0){const done92=action.startsWith('paper:')&&ldRead('paper25-'+papers25[+action.split(':')[1]]?.id,null)?.done;if(done92)note='✓ Đã hoàn thành · '+note;")
+sub("'card25 color'+i%5)","'card25 color'+i%5+(done92?' done92':''))")
+sub("+'<section class=\"box24 tests25\">'+html+'</section>';window.scrollTo(0,0)","+'<section class=\"box24 tests25\">'+html+'</section>';tests92();if(cat===-1)request71('badges92').then(d=>{private92=d;tests92()}).catch(()=>{});window.scrollTo(0,0)")
+sub("reads.has(r.id)?'✓ Đã đọc'","reads.has(r.id)?'✓ Đã hoàn thành phần đọc'")
+sub("(st===2?'✓ ':st===1?'● ':'')+tags[st]","st===2?'✓ Đã hoàn thành':(st===1?'● ':'')+tags[st]")
+sub("last!=null?'Lần gần nhất · '","last!=null?'✓ Đã hoàn thành · '")
+return s.replace('Bài luyện tự lưu trên máy.','Bài luyện tự lưu theo tài khoản.')
 }
 
 function patch91(s){
