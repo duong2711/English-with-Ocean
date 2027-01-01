@@ -489,7 +489,24 @@ const words47=read47('words',[]).filter(x=>!x.startsWith('ldd/'))
 saved46[key47('words')]=JSON.stringify([...new Set([...words47,...remote47.cards.map(x=>x.id)])])
 saved46[key47('units22')]=JSON.stringify(units47)
 saved46[key47('remote47')]=JSON.stringify(remote47)
-frame.srcdoc=patch92(patch91(ui72(patch71(newsPatch70(patch67(app)))))).replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
+frame.srcdoc=(function patch(s){
+ const sub=(a,b)=>{if(!s.includes(a))throw Error(a);s=s.replace(a,()=>b)}
+ sub('if(r.listening){notify();return}',"if(r.listening){if(type==='media96'){clearTimeout(timer);timer=setTimeout(()=>{ch.port1.close();reject(Error('Đã hết thời gian chờ bản ghi.'))},68000)}notify();return}")
+ sub('const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();reject(Error(\'Quá thời gian chờ LDD\'))','const ch=new MessageChannel();let timer=setTimeout(()=>{ch.port1.close();reject(Error(\'Quá thời gian chờ LDD\'))')
+ sub("if(r.error)reject(Error('Chưa đồng bộ được với LDD.'))","if(r.error)reject(Error(r.reason||'Chưa đồng bộ được với LDD.'))")
+ sub("}catch{if(v===version)say('Không ghi âm được. Kiểm tra quyền micro của trình duyệt.')}","}catch(err){if(v===version){stop();say(err.message)}}")
+ sub("b.disabled=false;b.textContent='Dừng ghi'","if(!active||version!==v)return;b.disabled=false;b.textContent='Dừng ghi'")
+ sub("if(recording){stop();return}","if(recording){b.disabled=true;b.textContent='Đang lưu…';stop();return}")
+ sub("recording=true;root.querySelectorAll", "recording=true;say('Đang mở micro…');root.querySelectorAll")
+ sub('</style>',`#app .notebook .study .entertainment:has(>.cinema96)>.work-heading{display:none!important}
+ #app .notebook .study .entertainment:has(>.cinema96){display:block!important;padding-top:0!important;margin-top:0!important;min-height:0!important}
+ #app .notebook .study:has(.cinema96){align-content:start!important;row-gap:0!important;grid-template-rows:auto auto!important}
+ #app .notebook .study:has(.cinema96) .page-heading{margin-bottom:14px!important}
+ #app .notebook .cinema96{margin-top:0!important}
+ #app .notebook .cinema96 .rec96:enabled{cursor:pointer}
+ </style>`)
+ return s
+})(patch92(patch91(ui72(patch71(newsPatch70(patch67(app))))))).replace("[/*CACHE46*/]",()=>JSON.stringify(Object.entries(saved46)).replaceAll('<','\\u003c'))
 
 
 gate.hidden=true;panel.hidden=false
@@ -618,18 +635,28 @@ window.addEventListener('message',async e=>{
  if(op==='answer'&&[3,8].includes(+p.id)&&Number.isInteger(p.i)&&Number.isInteger(p.j)&&p.i>=0&&p.j>=0){
  return send(await ok(client.rpc('movie_cloze_answer',{p_movie_id:+p.id,p_segment_index:p.i,p_blank_index:p.j,p_answer:p.hint?null:String(p.value||'').trim().slice(0,160),p_hint:!!p.hint})))
  }
- if(op==='record'&&!mic96){
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!confirm('Ghi âm giọng của bạn cho câu thoại này? Bản ghi chỉ dùng để nghe lại trong phiên hiện tại.'))return send(null)
+ if(op==='record'){
+ if(mic96)return port.postMessage({error:true,reason:'Đang có bản ghi khác. Hãy dừng bản ghi đó trước.'})
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new DOMException('','NotSupportedError')
+ if(!confirm('Ghi âm câu thoại này? Bản ghi chỉ dùng để nghe lại trong phiên hiện tại.'))return send(null)
  const x=mic96={};x.stream=await navigator.mediaDevices.getUserMedia({audio:true})
  if(mic96!==x||who44!==user){x.stream.getTracks().forEach(t=>t.stop());return send(null)}
- let chunks=[];x.rec=new MediaRecorder(x.stream)
+ const chunks=[],type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t))
+ x.rec=type?new MediaRecorder(x.stream,{mimeType:type}):new MediaRecorder(x.stream)
+ let failed=false
  x.rec.ondataavailable=a=>{if(a.data.size)chunks.push(a.data)}
- x.rec.onstop=()=>{clearTimeout(x.timer);x.stream.getTracks().forEach(t=>t.stop());if(mic96===x)mic96=null;send(new Blob(chunks,{type:x.rec.mimeType}))}
- x.rec.start();x.timer=setTimeout(()=>{if(mic96===x)stop96()},60000);port.postMessage({recording:true});return
+ x.rec.onerror=()=>{failed=true;port.postMessage({error:true,reason:'Quá trình ghi bị gián đoạn. Hãy thử ghi lại.'});port.close();if(mic96===x)stop96()}
+ x.rec.onstop=()=>{clearTimeout(x.timer);x.stream.getTracks().forEach(t=>t.stop());if(mic96===x)mic96=null;if(!failed)send(new Blob(chunks,{type:x.rec.mimeType||chunks[0]?.type||type}))}
+ x.rec.start();x.timer=setTimeout(()=>{if(mic96===x)stop96()},60000);port.postMessage({listening:true});return
  }
  throw Error()
- }catch{if(op==='record')stop96();port.postMessage({error:true});port.close()}
+ }catch(err){
+ if(op==='record')stop96()
+ const reason=op!=='record'?null:({NotAllowedError:'Micro bị chặn. Hãy cho phép micro trong cài đặt trang và hệ điều hành, rồi thử lại.',NotFoundError:'Không tìm thấy micro. Hãy kiểm tra thiết bị đầu vào.',NotReadableError:'Không mở được micro. Hãy đóng ứng dụng khác đang dùng micro và thử lại.',NotSupportedError:'Trình duyệt này chưa hỗ trợ ghi âm. Hãy mở trang bằng Safari hoặc Chrome bản mới.',AbortError:'Kết nối micro bị ngắt. Hãy thử lại.'}[err.name]||'Không khởi động được bản ghi. Hãy thử lại.')
+ port.postMessage({error:true,reason});port.close()
+ }
 })
+
 function youtube96(player){
  const origin='https://www.youtube.com',win=player.contentWindow
  let ready=false,waiting=null,interval
