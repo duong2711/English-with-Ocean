@@ -1588,6 +1588,7 @@ window.addEventListener('message',async e=>{
  if(op==='generate'&&p.pages.length!==1)throw Error()
  return ai({task:op==='audit'?'get_wimpy_quiz_batch_status':'generate_wimpy_translation_quiz_batch',page_names:p.pages})
  }
+  if(op==='school109')return rpc('ldd_book109',{paper:p.id,responses:p.answers})
   if(op==='today108')return ok(client.rpc('ldd_today108'))
   if(op==='preview92')return ok(client.rpc('ldd_preview92'))
  if(op==='badges92'){
@@ -1962,6 +1963,12 @@ function patch102(s){
  sub("if(!p.dub&&data.some(s=>s.text.includes('{'))","if(item.legacyCount102)b.append(el('small','','Đã làm '+item.legacyCount102+' ô ở bản trước'));if(!p.dub&&data.some(s=>s.text.includes('{'))")
  sub("if(d.vocab||quickBadge24","if(d.vocab||quickBadge24")
  sub("1 bài đang sẵn sàng',false,()=>exam(0)","1 bài đang sẵn sàng',false,()=>d.vocab?open102('kiem-tra'):exam(0)")
+ if(s.includes("if(a==='finish'){state.done=true;")&&s.includes('Đã lưu bài trong phiên này.')){
+ sub("if(a==='finish'){state.done=true;","if(a==='finish'){\n if(kind==='school' && /^mlh7-unit[0-9]+-test$/.test(test.id)){\n   if(state.done || state.sending109)return\n   const exam=test,session=state,answers={}\n   for(const part of exam.parts){\n     const roman=part.title.split('.')[0].trim()\n     part.items.forEach((q,i)=>{\n       const value=session.a[q.n]\n       if(q.options&&typeof value==='string'&&/^[0-9]$/.test(value))answers[roman+'-'+(i+1)]=String.fromCharCode(97+Number(value))\n     })\n   }\n   session.sending109=true\n   const submit=root.querySelector('[data-op=\"finish\"]')\n   if(submit){submit.disabled=true;submit.textContent='Đang chấm…'}\n   request71('school109',{id:exam.id,answers}).then(result=>{\n     if(session!==state||exam!==test)return\n     delete session.sending109\n     session.done=true\n     session.pos=0\n     session.score=result.correct\n     session.objective109=result.total\n     session.reward109=result.earned\n     save()\n     if(root.querySelector('.confirm25'))paper()\n   }).catch(()=>{\n     delete session.sending109\n     if(submit){submit.disabled=false;submit.textContent='Thử nộp lại'}\n     if(session===state)alert('Chưa chấm được bài. Hãy nộp lại để lưu điểm.')\n   })\n   return\n }\n state.done=true;")
+ sub("kind==='school'?'Đã lưu bài trong phiên này.'","kind==='school'?(state.objective109?'Trắc nghiệm · '+state.score+' / '+state.objective109+' · +'+state.reward109+' điểm chăm chỉ':'Đã lưu bài luyện.')")
+ sub("Lưu bài luyện trong phiên?", "Nộp bài để chấm các câu có đáp án?")
+ sub("?'Lưu bài luyện':","?'Nộp bài':")
+ }
  return s
 }
 
