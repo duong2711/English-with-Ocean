@@ -2618,12 +2618,12 @@ function patch113(s){
  }
  const grade=`async function local100(lesson){
  if(!blob||sending.value||!lesson)return
- const n=version;sending.value=true;issue.value='Đang chấm trên máy…'
+ const n=version;sending.value=true;issue.value='HuBERT đang chấm bản ghi…'
  try{
    const result=await api100('hubert113',{text:lesson.word+' '+lesson.other,symbol:lesson.ipa,blob})
    if(n===version)issue.value=result?'HuBERT · '+result.score+'% khớp âm mẫu\\n'+result.details.join('\\n')+'\\n'+result.transcript:'Đã hủy chấm.'
- }catch(e){if(n===version)issue.value=e.message}
- finally{sending.value=false}
+ }catch(e){if(n===version)issue.value=e.message||'Chưa chấm được. Hãy thu lại hai từ mẫu.'}
+ finally{sending.value=false;requestAnimationFrame(()=>{if(n===version)document.querySelector('.report113')?.scrollIntoView({block:'nearest'})})}
  }
  `
  edit('async function submit(symbol){',grade.replace('local100(lesson)','local100(lesson,key)').replace('symbol:lesson.ipa','key,symbol:lesson.ipa')+'async function submit(symbol){')
@@ -2632,11 +2632,11 @@ function patch113(s){
  apply(/(\w+)\((\w+)\)&&!ipa100.value.staff\?\((\w+)\(\),(\w+)\("button",\{class:"action",disabled:(\w+)\(sending100\),onClick:\(\)=>send100\((\w+).value\)\},/,(all,v,url,open,tag,unwrap,symbol)=>{
    const focus=s.slice(s.indexOf('=recorder100('),s.indexOf('=recorder100(')+4400).match(/\[(\w+).value.word,\1.value.other\]/)[1]
    const empty=s.slice(s.indexOf(all),s.indexOf(all)+270).match(/:([\w$]+)\("v-if",!0\)/)[1]
-   return v+'('+url+')?('+open+'(),'+tag+'("button",{class:"action grade113",disabled:'+unwrap+'(sending100),onClick:()=>grade113('+focus+'.value,'+symbol+'.value)},"Chấm thử với HuBERT",8)):'+empty+'("v-if",!0),'+all
+   return v+'('+url+')?('+open+'(),'+tag+'("button",{key:"local113",class:"action grade113",disabled:'+unwrap+'(sending100),onClick:()=>grade113('+focus+'.value,'+symbol+'.value)},"Chấm thử với HuBERT",8,["disabled","onClick"])):'+empty+'("v-if",!0),'+all
  })
  edit('Đọc hai từ mẫu trong tối đa 10 giây. Nghe lại rồi gửi giảng viên chấm.', 'Đọc lần lượt hai từ mẫu trong 10 giây. Bạn có thể nghe lại, chấm thử trên máy hoặc gửi giảng viên.')
- edit('?"Đang gửi…":"Gửi giảng viên",17','?"Vui lòng chờ…":"Gửi giảng viên",17')
- edit('v(j)?(c(),m("p",Rc,y(v(j)),1))','v(j)?(c(),m("p",{class:"report113",role:"status"},y(v(j)),1))')
+ edit('?"Đang gửi…":"Gửi giảng viên",9,["disabled","onClick"]','?"Vui lòng chờ…":"Gửi giảng viên",9,["disabled","onClick"]')
+ edit('v(j)?(c(),m("p",Rc,y(v(j)),1))','v(j)?(c(),m("p",{key:"feedback113",class:"report113",role:"status","aria-live":"polite"},y(v(j)),1))')
  edit("if(r.listening){if(type===","if(r.listening){if(type==='press70'){clearTimeout(timer);timer=setTimeout(()=>{ch.port1.close();reject(Error('Hết thời gian chờ HuBERT.'))},360000)}if(type===")
  edit('},70000)\n ch.port1.onmessage=',"},op==='hubert113'||op==='pronounce'?360000:70000)\n ch.port1.onmessage=")
  edit('id:0,quick98:true,read99:true},\'press70\',()=>{if(K===C)',"id:0,quick98:true,read99:true,local113:true},'press70',()=>{if(K===C)")
@@ -2783,13 +2783,15 @@ function patch111(s){
  edit('u.value.gaps.forEach((C,f)=>{je(s.value[f]',"u.value.gaps.forEach((C,f)=>{t.mark111?.answer(a.value.slice(0,r.value).reduce((v,w)=>v+w.gaps.length,0)+f,s.value[f]);je(s.value[f]")
  edit('function select(){\n  unit=banks[set]', 'let type111;function select(){\n  type111=practice111(set,props.lesson,4);unit=banks[set]')
  edit('if(norm(trial)!==norm(step.en)){', 'if(step.stage===2)type111?.answer(progress.i,trial);if(norm(trial)!==norm(step.en)){')
- edit('function card(item,grid){',`function badge111(item,box){
+ edit('function list(){\n clear()\n p.nav96(',`function badge111(item,box){
   const filled=new Set(item.lines111||[]).size
   const done=filled===item.script.length
   if(done)box.classList.add('done92')
   box.append(el('small',done?'complete100':'meta100',done?'✓ Đã lồng':filled+' / '+item.script.length+' câu đã lồng'))
  }
- function card(item,grid){`)
+ function list(){
+ clear()
+ p.nav96(`)
  edit('const data=p.dub?item.script:item.segments,last=data.at(-1)', 'const data=p.dub?item.script:item.segments,last=data.at(-1)')
  edit('if(item.legacyCount102)b.append', 'if(p.dub)badge111(item,b);if(item.legacyCount102)b.append')
  edit('clear();lesson=item','clear();lesson=item')
@@ -2824,7 +2826,7 @@ function patch100(s){
  sub('h("div",lc,[(c(!0),m(Q,null,be(v(Ur)','ipa100.value.staff?(c(),m("button",{class:"grade100",onClick:grade100},[R("Chấm phiên âm"),h("b",{class:"pill100"},y(count100.value),1)])):$("v-if",!0),h("div",lc,[(c(!0),m(Q,null,be(v(Ur)')
  sub('player:F,discard:ne,record:le}=gl(K)','player:F,discard:ne,record:le,submit:send100,sending:sending100}=recorder100(K)')
  sub('Bản ghi chỉ ở trên máy và sẽ xóa khi đổi âm hoặc rời trang.','Nghe lại rồi gửi giảng viên chấm.')
- sub('v(j)?(c(),m("p",Rc','v(Y)&&!ipa100.value.staff?(c(),m("button",{class:"action",disabled:v(sending100),onClick:()=>send100(N.value)},v(sending100)?"Đang gửi…":"Gửi giảng viên",17)):$("v-if",!0),v(j)?(c(),m("p",Rc')
+ sub('v(j)?(c(),m("p",Rc','v(Y)&&!ipa100.value.staff?(c(),m("button",{class:"action",disabled:v(sending100),onClick:()=>send100(N.value)},v(sending100)?"Đang gửi…":"Gửi giảng viên",9,["disabled","onClick"])):$("v-if",!0),v(j)?(c(),m("p",Rc')
  sub('v(a).includes(me.ipa)?(c(),we(v(Wn)','I(me)==="done"?(c(),we(v(Wn)')
  sub('v(a).includes(me.ipa)?"Đã luyện"','I(me)==="done"?"Đã luyện"')
  let a=s.indexOf('h("button",{class:"action outline","aria-pressed":v(a).includes(d.value.ipa)'),b=s.indexOf('8,Fc)',a)
