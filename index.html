@@ -2137,6 +2137,8 @@ function voiceLab113(){
          if(!lex.has(word))lex.set(word,[])
          lex.get(word).push(value)
        }
+       lex.set('duy',[['Z','W','IY'],['Y','W','IY'],['D','W','IY'],['D','UW','IY']])
+       lex.set('schoolbag',[['S','K','UW','L','B','AE','G']])
        lex.set('a',[['AH'],['EY']])
        lex.set('live',[['L','IH','V'],['L','AY','V']])
        net=await ort.InferenceSession.create(new Uint8Array(model),{executionProviders:['wasm'],intraOpNumThreads:1})
@@ -2299,11 +2301,12 @@ function patch113(s){
  edit('v(j)?(c(),m("p",Rc,y(v(j)),1))','v(j)?(c(),m("p",{class:"report113",role:"status"},y(v(j)),1))')
  edit("if(r.listening){if(type===","if(r.listening){if(type==='press70'){clearTimeout(timer);timer=setTimeout(()=>{ch.port1.close();reject(Error('Hết thời gian chờ HuBERT.'))},360000)}if(type===")
  edit('},70000)\n ch.port1.onmessage=',"},op==='hubert113'||op==='pronounce'?360000:70000)\n ch.port1.onmessage=")
- edit('id:0,quick98:true,read99:true},\'press70\',()=>{if(K===C)',"id:0,quick98:true,read99:true,local113:!!t.word},'press70',()=>{if(K===C)")
+ edit('id:0,quick98:true,read99:true},\'press70\',()=>{if(K===C)',"id:0,quick98:true,read99:true,local113:true},'press70',()=>{if(K===C)")
  edit('},35e3);try{if(window.parent!==window){const z99','},36e4);try{if(window.parent!==window){const z99')
  edit('if(z99)L(z99.score,z99.transcript);else B()', 'if(z99)L(z99.score,z99.transcript);else B()')
+ edit('"Nghe được “"+y(g.value)+"”"','"HuBERT · "+y(g.value)')
  const note='HuBERT chấm thử trên thiết bị. Điểm thể hiện mức khớp âm, có thể khác nhận xét của giảng viên.'
- apply(/(\w+)\.host\?"Bản ghi được gửi đến dịch vụ phát âm của LDD\.":"Bản ghi được gửi đến dịch vụ phát âm của LDD\."/,(_,arg)=>arg+'.word?'+JSON.stringify(note)+':"Bản ghi được gửi đến dịch vụ phát âm của LDD."')
+ apply(/(\w+)\.host\?"Bản ghi được gửi đến dịch vụ phát âm của LDD\.":"Bản ghi được gửi đến dịch vụ phát âm của LDD\."/,(_,arg)=>JSON.stringify(note))
  edit("label.textContent=word+' · '+score.score+'%'","label.textContent=word+' · HuBERT '+score.score+'% · '+score.transcript")
  edit("label.textContent=word+' · Chưa chấm được'", "label.textContent=word+' · '+reason108.message")
  edit("status('Chưa chấm được. Kiểm tra quyền micro và thử lại.','.meaning70 [role]')","status(reason108.message,'.meaning70 [role]')")
@@ -2312,7 +2315,7 @@ function patch113(s){
  edit("if(valid()&&z)msg(z.score+'% · '+z.transcript)", "if(valid()&&z)msg('HuBERT · '+z.score+'% · '+z.transcript)")
  edit("status('Điểm phát âm '+x.score","status('HuBERT · '+x.score")
  edit("if(r)status(r.score+'% · '+r.transcript,", "if(r)status('HuBERT · '+r.score+'% · '+r.transcript,")
- edit('Đọc từ":"Đọc cả câu"', 'Đọc từ · HuBERT":"Đọc cả câu"')
+ edit('Đọc từ":"Đọc cả câu"', 'Đọc từ · HuBERT":"Đọc cả câu · HuBERT"')
  edit('Đang chờ micro…','Đang chờ micro…')
  edit('</style>',`#app .report113{white-space:pre-line;background:var(--paper,#fffbf3);color:var(--ink);border-inline-start:4px solid var(--accent,#8865ca);padding:12px 16px;font-weight:750;line-height:1.65;border-radius:10px;overflow-wrap:anywhere}
  #app .grade113{margin:10px 10px 6px 0}
