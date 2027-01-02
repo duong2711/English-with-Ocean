@@ -1128,7 +1128,6 @@ window.addEventListener('message',async e=>{
  if(!isMicRecordingSupported())throw Error('Trình duyệt chưa hỗ trợ micro.')
  const capture=async()=>{
  if(stamp!==serial||who44!==user||panel.hidden)return null
- if(!confirm('Đọc “'+word+'” bằng micro? '+(local?'HuBERT chấm trên máy.':'Bản ghi ngắn được gửi đến LDD để chấm.')))return null
  const clip=await recordShortClip(Math.min(p.read99?20000:8500,2600+1050*(word.split(/\s+/).length-1)),()=>port.postMessage({listening:true}))
  if(stamp!==serial)throw Error()
  return clip
