@@ -702,7 +702,7 @@ const newer=list.filter(x=>x.version98)
  if(op==='record'){
  if(mic96)return port.postMessage({error:true,reason:'Đang có bản ghi khác. Hãy dừng bản ghi đó trước.'})
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new DOMException('','NotSupportedError')
- if(!confirm(p.ipa100?'Ghi âm trong tối đa 10 giây? Bạn có thể nghe lại trước khi gửi.':'Ghi âm câu thoại này? Bản ghi chỉ dùng để nghe lại trong phiên hiện tại.'))return send(null)
+ if(!confirm(p.ipa100?'Ghi âm trong tối đa 10 giây? Bạn có thể nghe lại trước khi gửi.':'Ghi âm câu thoại này? Khi thu để nhận điểm, âm thanh từng câu được gửi đến Cloudflare Whisper để kiểm tra lời thoại. LDD chỉ lưu kết quả và mã nhận diện bản thu. Đồng ý ghi và chấm câu này?'))return send(null)
  const x=mic96={};x.stream=await navigator.mediaDevices.getUserMedia({audio:true})
  if(mic96!==x||who44!==user){x.stream.getTracks().forEach(t=>t.stop());return send(null)}
  if(p.dub108&&!user.teacher&&!p.ipa100){
@@ -722,7 +722,16 @@ const newer=list.filter(x=>x.version98)
  if(!x.ticket111)return send(result)
  if(result.size<=500||performance.now()-x.began108<p.limit108-90)return send({clip111:result,short111:true})
  if(who44!==user)return
- Promise.resolve(client.rpc('ldd_dub111',{op:'finish',film:p.dub108,cue:p.line108,token:x.ticket111})).then(({data,error})=>send({clip111:result,progress111:data,unsynced111:!!error})).catch(()=>send({clip111:result,unsynced111:true}))
+ ;(async()=>{
+ try{
+   const pcm=await pcm99(result)
+   if(!pcm||who44!==user)return send({clip111:result,unsynced111:true})
+   const {data,error}=await client.functions.invoke('dub-verify112',{body:{film:p.dub108,cue:p.line108,token:x.ticket111,pcm},signal:AbortSignal.timeout(46000)})
+   if(who44!==user)return
+   if(error||!data)return send({clip111:result,unsynced111:true})
+   send({clip111:result,decision112:data,progress111:data.code==='ok'?data.progress:null})
+ }catch{send({clip111:result,unsynced111:true})}
+ })()
  }}
  x.began108=performance.now();x.rec.start();x.timer=setTimeout(()=>{if(mic96===x)stop96()},p.ipa100?10000:Math.min(600000,Math.max(100,Number(p.limit108)||60000)));port.postMessage({listening:true});return
  }
@@ -1999,8 +2008,68 @@ function patch102(s){
  sub("Lưu bài luyện trong phiên?", "Nộp bài để chấm các câu có đáp án?")
  sub("?'Lưu bài luyện':","?'Nộp bài':")
  }
- return patch111(s)
+ return patch112(patch111(s))
 }
+function patch112(s){
+ function change(from,to){
+   if(s.split(from).length!==2)throw Error(from.slice(0,63))
+   s=s.replace(from,()=>to)
+ }
+ function span(start,end,replacement){
+   const i=s.indexOf(start),j=s.indexOf(end,i)
+   if(i<0||j<0)throw Error(start)
+   change(s.slice(i,j),replacement)
+ }
+ change("function badge111(item,box){",`function lineResult112(i,message,passed){
+   const status=lines[i]?.row.querySelector('.voice112')
+   if(!status)return
+   status.textContent=message
+   status.style.background=passed?'#daf5e6':'#ffebd5'
+   status.style.color=passed?'#14513a':'#7e360d'
+   status.hidden=false
+ }
+ function badge111(item,box){`)
+ change("if(p.dub){text.textContent=s.text;audio(row,item.id+':'+i)}",`if(p.dub){
+   text.textContent=s.text
+   const ok112=item.lines111?.includes(i)
+   const note=el('div','voice112',ok112?'✓ Đã đọc đạt':'')
+   note.setAttribute('role','status')
+   note.style.cssText='border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.45;font-weight:750;white-space:normal;overflow-wrap:anywhere;background:#daf5e6;color:#14513a'
+   note.hidden=!ok112
+   row.append(note)
+   audio(row,item.id+':'+i)
+ }`)
+ change("if(p.dub&&video)actions.append(button('Xuất video',()=>render108()));",`if(p.dub&&video){
+   actions.append(button('Xuất video',()=>render108()))
+   const rule=el('small','','Thu đủ từng câu. Đọc đúng ít nhất 80% theo thứ tự, câu 1–3 từ cần đúng hết. Khi tất cả câu đạt, bạn nhận 50 điểm một lần cho video này.')
+   rule.style.cssText='flex:1 0 100%;font-size:14px;line-height:1.5;color:inherit'
+   actions.append(rule)
+ }`)
+ change("if(blob?.progress111){","if(blob?.progress111 && blob?.decision112?.code==='ok'){")
+ span("if(blob.progress111?.earned)say(","}catch(err){if(v===version){stop();say(err.message)}",`const assessment=blob.decision112
+ const messages={
+   quiet:'Chưa nghe rõ giọng nói. Hãy đến gần micro và đọc lại.',
+   wrong:'Chưa khớp câu thoại. Hãy nghe mẫu và đọc lại theo đúng thứ tự.',
+   repeat:'Đoạn âm thanh này đã dùng cho câu khác. Hãy tự thu lại.',
+   limit:'Đã chạm giới hạn chấm giọng. Hãy thử lại sau.',
+   retry:'Chưa chấm được. Bạn vẫn có thể nghe lại bản thu và thử lại.',
+   duration:'Bản thu chưa khớp thời lượng câu. Hãy ghi lại.'
+ }
+ if(assessment?.code==='ok'&&blob.progress111){
+    const label='✓ Đạt · Khớp '+assessment.score+'%'
+    lineResult112(i,label,true)
+    say(blob.progress111.earned?'✓ Đã lồng · +50 điểm chăm chỉ':label+' · '+lesson.lines111.length+'/'+lines.length+' câu đạt')
+ }else if(blob.short111||assessment||blob.unsynced111){
+    const reason=messages[blob.short111?'duration':assessment?.code]||messages.retry
+    const feedback=assessment?.heard?' Nghe được “'+assessment.heard+'” · Khớp '+assessment.score+'%.':''
+    lineResult112(i,reason+feedback,false)
+    say(reason)
+ }else say('Đã thu để nghe lại.')
+ `)
+ change('50 điểm khi ghi đủ tất cả câu của video lần đầu.', '50 điểm khi tất cả câu trong một video được chấm đạt lần đầu. Im lặng, sai lời hoặc ghi thiếu thời gian được 0 điểm.')
+ return s
+}
+
 const helpers111="function practice111(bank,lesson,mode){\n const unit_key=bank+'/'+lesson.id\n let ticket,queue,seen=new Set()\n function start(){\n   seen=new Set()\n   ticket=request71('practice111',{unit_key,exercise:mode}).catch(()=>null)\n   queue=Promise.resolve()\n }\n start()\n function answer(question,response){\n   if(question\u003c0||seen.has(question))return\n   seen.add(question)\n   const attempt=ticket\n   queue=queue.then(async()=>{\n     const session=await attempt\n     if(!session?.ticket)throw Error()\n     const data=await request71('practice111',{unit_key,exercise:mode,session_key:session.ticket,question,response:String(response??'')})\n     if(data.earned)notice111('+1 điểm chăm chỉ')\n   }).catch(()=>notice111('Chưa lưu được điểm. Hãy kiểm tra kết nối.'))\n }\n return {answer,start}\n}\nlet toast111,delay111\nfunction notice111(message){\n if(!toast111){toast111=document.createElement('div');toast111.className='toast91';toast111.setAttribute('role','status')}\n document.body.append(toast111)\n toast111.textContent=message\n clearTimeout(delay111)\n delay111=setTimeout(()=>toast111.remove(),1700)\n}\nasync function listen111(button,player,id,play=true){\n if(button.disabled)return\n button.disabled=true\n button.textContent='Đang tải…'\n try{\n   const blob=await api100('listen111',{id})\n   if(!button.isConnected)return\n   if(!blob?.size)throw Error()\n   if(player.src.startsWith('blob:'))URL.revokeObjectURL(player.src)\n   player.src=URL.createObjectURL(blob)\n   button.hidden=true\n   player.hidden=false\n   const watch=new MutationObserver(()=>{\n     if(player.isConnected)return\n     watch.disconnect()\n     URL.revokeObjectURL(player.src)\n   })\n   watch.observe(document.body,{subtree:true,childList:true})\n   player.onerror=()=>{\n     button.hidden=false\n     button.textContent='Tải lại bản ghi'\n     player.hidden=true\n     watch.disconnect()\n     URL.revokeObjectURL(player.src)\n   }\n   if(play)await player.play().catch(()=>{})\n }catch{button.textContent='Thử tải lại bản ghi'}\n finally{button.disabled=false}\n}\n"
 function patch111(s){
  function edit(a,b){
