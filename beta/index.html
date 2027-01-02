@@ -315,7 +315,7 @@ window.addEventListener('message',async e=>{
 })
 
 
-function lock(){localVoice113.close();stop96();closeGame81();flush91(state91);state91=null;cancel46();adminBox46.close?.();who44=null;close44();instructor43=false;serial++;frame.removeAttribute('srcdoc');panel.hidden=true;gate.hidden=false;form.reset();pwd.type='password';$('[data-act=eye]').textContent='Hiện'}
+function lock(){reader117.close();localVoice113.close();stop96();closeGame81();flush91(state91);state91=null;cancel46();adminBox46.close?.();who44=null;close44();instructor43=false;serial++;frame.removeAttribute('srcdoc');panel.hidden=true;gate.hidden=false;form.reset();pwd.type='password';$('[data-act=eye]').textContent='Hiện'}
 let instructor43=false
 const CSS80="\nhtml:not(.ready80) body{visibility:hidden}\nhtml,html body.ldd-authenticated{background:transparent!important;color:var(--ink80)!important;font:500 16px/1.55 var(--face80)!important;margin:0!important;padding:0!important;min-height:0!important}\nhtml body #inside,html body #inside #tab-kiem-tra,html body #inside #ctest-panel{width:100%!important;max-width:none!important;min-height:0!important;margin:0!important;padding:0!important;border:none!important;box-shadow:none!important;background:transparent!important;color:inherit!important}\n#inside #ctest-panel :is(.grammar-back-btn,.grammar-panel-header h3,#ctest-take-title,#ctest-result-title,#ctest-list-view>.grammar-panel-header){display:none!important}\n#inside #ctest-panel .grammar-panel-header,#inside #ctest-panel .ctest-take-header{padding:0!important;background:none!important;box-shadow:none!important;border:0!important;justify-content:flex-end;margin:0 0 12px}\n#inside #ctest-panel :is(.ctest-list-container,.ctest-student-group-tests,.grammar-admin-bar,.ctest-editor-field,.ctest-question-list){background:none!important;color:inherit!important;border:0!important;padding:0}\n#inside #ctest-panel :is(.ctest-student-group,.ctest-test-row,.ctest-take-section,.ctest-result-section,.ctest-qcard,.ctest-section-card,.ctest-take-option-label,.ctest-take-passage,.ctest-result-score,.ctest-student-group-summary,.ctest-take-qblock,.all44,.ldd-exam-toolbar,.ldd-exam-sheet,.ldd-exam-paper),body #picker44,body #tools44{\n background:var(--card80)!important;color:var(--ink80)!important;border:1px solid var(--line80)!important;border-radius:15px!important;box-shadow:none!important}\n#inside #ctest-panel :is(.ctest-test-row,.ctest-student-group){margin:0 0 13px;overflow:hidden;padding:0!important}\n#inside #ctest-panel .ctest-test-row{box-shadow:0 3px var(--line80)!important}\n#inside #ctest-panel .ctest-test-row-main{display:flex;align-items:center;gap:14px;padding:18px;background:transparent!important;cursor:pointer;flex-wrap:wrap}\n#inside #ctest-panel .ctest-test-row-main>div:first-child{flex:1 1 185px;min-width:0}\n#inside #ctest-panel .ctest-test-row-main:after{content:'›';font-size:24px;color:var(--ink80)}\n#inside #ctest-panel .ctest-test-row-main:before{content:'';flex:none;width:38px;height:42px;border-radius:9px;background:linear-gradient(var(--ink80),var(--ink80)) 50% 34%/48% 2px no-repeat,linear-gradient(var(--ink80),var(--ink80)) 50% 50%/48% 2px no-repeat,linear-gradient(var(--ink80),var(--ink80)) 37% 66%/30% 2px no-repeat,var(--soft80)}\n#inside #ctest-panel .ctest-student-group-summary{padding:13px;cursor:pointer}\n#inside #ctest-panel .ctest-student-group-tests{padding:14px 12px 2px}\n#inside #ctest-panel :is(.ctest-test-title,.ctest-take-section-title,.ctest-take-qprompt,.ctest-section-header-row,.ctest-qcard-header,.news-quiz-edit-label,h3,h4,summary){color:var(--ink80)!important;font-weight:850;overflow-wrap:anywhere}\n#inside #ctest-panel .ctest-test-title{font-size:18px}\n#inside #ctest-panel :is(.ctest-test-meta,.ctest-loading-msg,.ctest-empty-msg,.ctest-student-group-counts){color:var(--muted80)!important;font-size:14px}\n#inside #ctest-panel :is(button,input,textarea,select,[contenteditable=true]),body #picker44 :is(button,input),body #tools44 button{font-family:inherit!important;background:var(--card80)!important;color:var(--ink80)!important;border:1px solid var(--line80)!important;border-radius:10px!important;accent-color:var(--tone80)}\n#inside #ctest-panel button,body #picker44 button{font-weight:800;padding:9px 13px;cursor:pointer}\n#inside #ctest-panel :is(.ctest-status-badge,.ctest-student-status-list,.grammar-admin-btn-primary,.purple44,#ctest-submit-btn,.ctest-take-timer),#inside #ctest-panel :is(.ctest-test-row-main,.ctest-student-group-summary,button:not(:disabled)):hover{background:var(--soft80)!important;color:var(--ink80)!important;border-color:var(--tone80)!important}\n#inside #ctest-panel .ctest-status-badge{font-size:14px;border-radius:10px;padding:6px 10px}\n#inside #ctest-panel button:disabled{opacity:.55}\n#inside #ctest-panel :is(.ldd-exam-grid button.answered,.ctest-take-option-label:has(:checked)){background:var(--soft80)!important;border-color:var(--tone80)!important}\n.night80 #inside #ctest-panel :is(.ctest-take-section,.ctest-result-section,.ctest-section-card,.ctest-result-score,.ctest-take-timer,.ctest-editor-field,.ldd-exam-toolbar,.ldd-exam-sheet) :is(p,div,span,label,li,strong,h4,small,td,th):not([class*=correct],[class*=wrong],[class*=highlight],[class*=annotation],mark *){color:var(--ink80)!important}\n.night80 #inside #ctest-panel :is(.ctest-take-section,.ctest-result-section,.ctest-section-card,.ctest-editor-field) :is(div,p,td,th,span):not([class*=correct],[class*=wrong],[class*=highlight],[class*=annotation],[class*=badge],mark *){background-color:transparent!important}\n#inside #ctest-panel :is(.ctest-result-section,.ctest-take-section){padding:clamp(10px,2vw,20px)}\n#inside #ctest-panel :is(button,.ctest-test-row-main,summary):focus-visible{outline:2px solid var(--tone80);outline-offset:-3px}\n@media(max-width:520px){#inside #ctest-panel .ctest-test-row-main{gap:8px;padding:12px}#inside #ctest-panel .ctest-test-row-main:before{display:none}#inside #ctest-panel .ctest-test-row-main>div:first-child{flex-basis:100%}#inside .ctest-test-row-main:after{margin-left:auto}}\n\r\n\nhtml.ready80,html.ready80 body.ldd-authenticated,html.ready80 #inside{--text:var(--ink80);--bg:var(--paper80);--text-muted:var(--muted80);--border:var(--line80);--surface:var(--card80);--surface-2:var(--paper80);--primary:var(--tone80);--primary-light:var(--soft80)}\nhtml.ready80 body.ldd-authenticated,html.ready80{background:var(--paper80)!important}\n#inside #ctest-panel .ldd-exam-open.ldd-exam-mounted{background:var(--paper80)!important;gap:8px}\n#inside #ctest-panel :is(.ldd-exam-lookup-hint,.ldd-teacher-inline-status,.ctest-take-notes,.ctest-preview-banner,.ctest-take-instructions){color:var(--muted80)!important;background:var(--paper80)!important;line-height:1.6}\n#inside #ctest-panel .ldd-teacher-inline-status{padding:12px 15px;border-left:4px solid var(--tone80);background:var(--soft80)!important;color:var(--ink80)!important}\n#inside #ctest-panel .ctest-editor-field{margin-bottom:16px}\n#inside #ctest-panel :is(.ctest-editor-field label,.ctest-take-option-label,.ctest-take-qprompt,.ctest-section-title-input,.ctest-take-section-title){font-size:16px}\n#inside #ctest-panel :is(.ctest-editor-field>input,.ctest-student-group-filter,#ctest-title-input,#ctest-students-input){padding:10px 12px;font-size:16px;width:100%;max-width:100%;margin:6px 0}\n#inside #ctest-panel #ctest-duration-input{max-width:185px}\n#inside #ctest-panel #ctest-delete-btn{color:light-dark(#96353c,#ffb4bb)!important;border-color:currentColor!important}\n#inside #ctest-panel :is(.ctest-result-item-wrong,.ctest-wrong){color:light-dark(#8a2830,#ffb0b4)!important;background:transparent!important}\n#inside #ctest-panel .ctest-result-correct-tag{color:light-dark(#115c44,#90e9c7)!important;background:transparent!important}\n#inside #ctest-panel :is(.ctest-take-option-label,.ctest-take-qprompt){overflow-wrap:anywhere}\n#inside #ctest-panel :is(.ctest-test-row-main,.ctest-student-group-summary){transition:background-color .15s}\n#inside #ctest-panel .ctest-test-row-main:before{border:1px solid var(--line80)}\n#inside #ctest-panel :is(.ctest-result-score,.ctest-test-title,.ctest-status-badge){font-family:var(--face80)}\nhtml.ready80 #inside #ctest-panel .ldd-exam-grid button:focus-visible,html.ready80 body #inside #ctest-panel .ldd-exam-grid button[aria-current=true]{outline:2px solid var(--tone80);outline-offset:-3px}\nhtml.ready80 body #inside #ctest-panel .ctest-take-option-label:has(:checked){background:var(--soft80)!important;border-color:var(--tone80)!important}\n\nhtml.ready80 #inside #ctest-panel .ldd-exam-grid button.is-answered{background:light-dark(#cff3e4,#164e44)!important;color:light-dark(#114332,#ecfff6)!important;border-color:#40aa88!important}\nhtml.ready80 #inside #ctest-panel .ldd-exam-grid button.is-answered:after{content:\" ✓\";font-size:11px}\nhtml.ready80 #inside #ctest-panel .ctest-take-option-label:has(input:checked){outline:2px solid var(--tone80);outline-offset:-2px}\n#inside #ctest-panel .ldd-exam-lookup-hint{background:none!important;color:var(--ink80)!important}\n#inside #ctest-panel .ctest-student-status-list{padding:10px}\n#inside #ctest-panel .ctest-student-status-list span{color:inherit}\n#inside #ctest-panel .ldd-exam-paper{scrollbar-color:var(--line80) transparent;scrollbar-width:thin}html body #inside #ctest-panel #ctest-take-view:not(.ctest-preview-active) .ldd-exam-paper > #ctest-submit-btn:not([hidden]){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;margin-inline:auto!important}\n",ROOM80="(()=>{\n const $=s=>document.querySelector(s)\n const post=data=>parent.postMessage({room80:true,...data},'*')\n let last='',scheduled=false\n function sync(){\n scheduled=false\n const view=['list','editor','take','result'].find(k=>$('#ctest-'+k+'-view').style.display!=='none')||'list'\n const title=({list:'Bài kiểm tra riêng',editor:'Soạn bài kiểm tra',take:$('#ctest-take-title')?.textContent||'Làm bài',result:$('#ctest-result-title')?.textContent||'Kết quả bài làm'})[view]\n const preview=!!$('.ctest-preview-active')\n const height=Math.ceil($('#inside').getBoundingClientRect().height)\n const state={view,title,preview,height,modal:!!$('dialog[open]')}\n if(JSON.stringify(state)!==last){last=JSON.stringify(state);post(state)}\n }\n function queue(){if(!scheduled){scheduled=true;requestAnimationFrame(sync)}}\n const box=$('#inside')\n new ResizeObserver(queue).observe(box)\n new MutationObserver(queue).observe(document.body,{subtree:true,attributes:true,attributeFilter:['style','class','open'],childList:true})\n addEventListener('message',e=>{\n if(e.source!==parent||!e.data?.beta80)return\n const {palette,back}=e.data\n if(palette){\n const el=document.documentElement\n el.style.colorScheme=palette.dark?'dark':'light'\n for(const k of ['ink','paper','card','muted','line','tone','soft','face'])el.style.setProperty('--'+k+'80',palette[k])\n el.classList.toggle('night80',palette.dark)\n el.classList.add('ready80')\n }\n if(back&&['list','take','editor','result'].includes(back))$('#ctest-'+back+'-back-btn')?.click()\n })\n post({ready:true});sync()\n})()\r\n";
 let who44=null,exam44=null
@@ -2048,6 +2048,13 @@ function watchMic116(rec,stream,finish,withButton=true){
 }
 function voiceLab113(){
  const assets={
+   ...{
+  kokoro:['https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx','fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478'],
+  phon:['https://cdn.jsdelivr.net/npm/phonemizer@1.2.1/dist/phonemizer.js','193481f474f7c1ea81df3195d18b45df8ef7254dbdccb3f193d60215c4897bec'],
+  tokenizer:['https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/tokenizer.json','77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34'],
+  us:['https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin','d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b'],
+  gb:['https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_emma.bin','669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73']
+ },
    model:['https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx/resolve/f3bb2cd6e990ec859a9a2f7bb5e29d083893dd41/hubert_phoneme_int8.onnx','87d0debefeef6ebbc2b5e5bcdafeeebf171714c424abe517c66cedac198eba06'],
    dict:['https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict','81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22'],
    runtime:['https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js','65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d'],
@@ -2205,14 +2212,14 @@ function voiceLab113(){
      else{
        const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal})
        if(!r.ok)throw Error('load')
-       if(name==='model'&&r.body){
-         const bytes=new Uint8Array(121921968),reader=r.body.getReader()
+       if((name==='model'||name==='kokoro')&&r.body){
+         const bytes=new Uint8Array(name==='kokoro'?92361116:121921968),reader=r.body.getReader()
          let n=0
          for(;;){
            const {done,value}=await reader.read()
            if(done)break
            bytes.set(value,n);n+=value.length
-           show('Đang tải HuBERT · '+Math.floor(n/1e6)+' / 122 MB',n/bytes.length)
+           show((name==='kokoro'?'Đang tải Kokoro · ':'Đang tải HuBERT · ')+Math.floor(n/1e6)+' / '+Math.ceil(bytes.length/1e6)+' MB',n/bytes.length)
          }
          if(n!==bytes.length)throw Error('load')
          buffer=bytes.buffer
@@ -2310,9 +2317,237 @@ function voiceLab113(){
    try{await init((message,n)=>{d.querySelector('p').textContent=message;d.querySelector('progress').value=n})}
    finally{d.close();d.remove();running=false;idle=setTimeout(close,240000)}
  }
- return {grade,close,prepare}
+ return {grade,close,prepare,fetch113}
 }
 const localVoice113=voiceLab113()
+function engine117(){
+ function generate(){
+   let session,vocab,phonemize,voices={}
+   async function start({runtime,module,wasm,phon,tokenizer,kokoro}){
+     const uri=bytes=>URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}))
+     const shim=new TextDecoder().decode(module).replaceAll('import.meta.url',JSON.stringify(self.location.origin+'/ort-wasm-simd-threaded.mjs'))
+     const lib=uri(runtime),mod=uri(shim),helper=uri(phon)
+     try{
+       importScripts(lib)
+       self.ort.env.wasm.numThreads=1
+       self.ort.env.wasm.wasmPaths={mjs:mod}
+       self.ort.env.wasm.wasmBinary=wasm
+       phonemize=(await import(helper)).phonemize
+       vocab=JSON.parse(new TextDecoder().decode(tokenizer)).model.vocab
+       session=await ort.InferenceSession.create(new Uint8Array(kokoro),{executionProviders:['wasm'],intraOpNumThreads:1})
+     }finally{[lib,mod,helper].forEach(url=>URL.revokeObjectURL(url))}
+   }
+   async function read({text,accent,voice,speed}){
+     if(voice)voices[accent]=new Float32Array(voice)
+     const parts=text.replace(/[’‘]/g,"'").replace(/\bMr\./gi,'Mister').replace(/\bDr\./gi,'Doctor').replace(/\bMrs\./gi,'Misses').split(/([;:,.!?…—"()]+)/)
+     let ipa=''
+     for(const part of parts){
+       if(!part.trim()||/^[;:,.!?…—"()]+$/.test(part)){ipa+=part;continue}
+       ipa+=(await phonemize(part,accent==='gb'?'en':'en-us')).join(' ')
+     }
+     ipa=ipa.trim().replace(/ʲ/g,'j').replace(/r/g,'ɹ').replace(/x/g,'k').replace(/ɬ/g,'l').replace(/ z(?=[;:,.!?… ]|$)/g,'z')
+     const ids=Array.from(ipa,c=>vocab[c]).filter(i=>Number.isInteger(i))
+     if(!ids.length||ids.length>509)throw Error('length')
+     const offset=256*ids.length
+     const inputs={
+       input_ids:new ort.Tensor('int64',BigInt64Array.from([0,...ids,0],BigInt),[1,ids.length+2]),
+       style:new ort.Tensor('float32',voices[accent].slice(offset,offset+256),[1,256]),
+       speed:new ort.Tensor('float32',Float32Array.of(speed),[1])
+     }
+     let result
+     try{
+       result=await session.run(inputs)
+       const pcm=result.waveform.data.slice()
+       if(!pcm.length||!Number.isFinite(pcm[0]))throw Error('empty')
+       postMessage({pcm},[pcm.buffer])
+     }finally{for(const v of [...Object.values(inputs),...Object.values(result||{})])v.dispose()}
+   }
+   self.onmessage=async({data:p})=>{
+     try{
+       if(p.setup){await start(p.setup);postMessage({ready:true})}
+       else await read(p)
+     }catch(e){postMessage({error:String(e.message).slice(0,144)})}
+   }
+ }
+ let worker,chain=Promise.resolve(),idle,pending,active
+ const loaded=new Set()
+ function release(){
+   worker?.terminate();worker=null;loaded.clear()
+   if(pending)pending({error:'closed'})
+ }
+ function ask(msg,transfer){
+   return new Promise((resolve,reject)=>{
+     const timer=setTimeout(()=>{release()},90000)
+     pending=r=>{clearTimeout(timer);pending=null;r.error?reject(Error(r.error)):resolve(r)}
+     worker.onmessage=e=>pending?.(e.data)
+     worker.onerror=()=>pending?.({error:'worker'})
+     worker.postMessage(msg,transfer)
+   })
+ }
+ async function render(job){
+   const {port,text,accent,speed}=job
+   const show=(label,n)=>{if(active===job)port.postMessage({label,n})}
+   const fetchPart=name=>localVoice113.fetch113(name,show,job.abort.signal)
+   clearTimeout(idle)
+   try{
+     if(!worker){
+       show('Đang tải Kokoro · khoảng 94 MB cho giọng đọc',0)
+       const setup={}
+       for(const name of ['runtime','module','wasm','phon','tokenizer','kokoro'])setup[name]=await fetchPart(name)
+       if(active!==job)return
+       show('Đang mở Kokoro…',1)
+       const url=URL.createObjectURL(new Blob(['('+generate.toString()+')()'],{type:'text/javascript'}))
+       try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+       await ask({setup},Object.values(setup))
+     }
+     if(active!==job)return
+     const voice=loaded.has(accent)?null:await fetchPart(accent)
+     if(active!==job)return
+     const {pcm}=await ask({text,accent,speed,voice},voice?[voice]:[])
+     loaded.add(accent)
+     if(active===job)port.postMessage({pcm},[pcm.buffer])
+   }catch(e){
+     if(e.name!=='AbortError')release()
+     if(active===job)port.postMessage({error:true})
+   }finally{
+     port.close()
+     if(active===job)active=null
+     idle=setTimeout(release,180000)
+   }
+ }
+ function cancel(){
+   active?.abort.abort();active?.port.close();active=null
+ }
+ function enqueue(port,p){
+   cancel()
+   if(p.stop||typeof p.text!=='string'||p.text.length>240){port.close();return}
+   const job=active={port,text:p.text,accent:p.accent==='gb'?'gb':'us',speed:Math.min(1.4,Math.max(.55,+p.speed||1)),abort:new AbortController()}
+   chain=chain.then(()=>active===job?render(job):port.close())
+ }
+ return {enqueue,close(){cancel();clearTimeout(idle);release()}}
+}
+
+
+const reader117=engine117()
+window.addEventListener('message',e=>{
+ if(!e.data?.kokoro117||!e.ports[0]||e.source!==frame.contentWindow||e.origin!=='null'||!who44||panel.hidden)return
+ reader117.enqueue(e.ports[0],e.data)
+})
+function patchReader117(html){
+ const mapped=html.replaceAll(/\bspeechSynthesis\b/g,'lddReader117').replaceAll(/\bSpeechSynthesisUtterance\b/g,'LddLine117')
+ return mapped.replace('<script>',()=>'<script>('+install117.toString()+')();\n')
+}
+function install117(){
+ let context,playing,openPort,epoch=0,active,notice,slowTimer
+ const queue=[],saved=new Map()
+ function show(label){
+   clearTimeout(slowTimer)
+   if(!notice){
+     notice=document.createElement('div')
+     notice.setAttribute('role','status')
+     notice.style.cssText='position:fixed;z-index:2147483646;inset:auto auto max(78px,9vh) 50%;transform:translateX(-50%);max-width:85vw;width:max-content;border-radius:14px;padding:11px 16px;background:var(--paper,#fff);color:var(--ink,#262133);border:1px solid currentColor;box-shadow:0 4px 20px #0002;pointer-events:none;font:700 15px/1.4 system-ui'
+   }
+   if(label){notice.textContent=label;(document.fullscreenElement||document.body).append(notice)}
+   else notice.remove()
+ }
+ function unlock(){
+   try{
+     if(!context||context.state==='closed')context=new AudioContext()
+     if(context.state!=='running')context.resume().catch(()=>{})
+     const blank=context.createBufferSource()
+     blank.buffer=context.createBuffer(1,1,24000)
+     blank.connect(context.destination);blank.start()
+   }catch{}
+ }
+ function cancel(){
+   epoch++;queue.length=0;active=null
+   if(openPort){openPort.close();openPort=null}
+   if(playing){playing.onended=null;playing.stop();playing.disconnect();playing=null}
+   const channel=new MessageChannel()
+   parent.postMessage({kokoro117:true,stop:true},'*',[channel.port2]);channel.port1.close()
+   show('')
+ }
+ function chunk(text){
+   const out=[]
+   for(let p of text.replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+(?=[A-Z])/)){
+     while(p.length>112){
+       const cut=Math.max(1,p.lastIndexOf(' ',112))
+       const end=cut===1?112:cut
+       out.push(p.slice(0,end));p=p.slice(end).trim()
+     }
+     if(p)out.push(p)
+   }
+   return out
+ }
+ async function part(text,utter,id){
+   const accent=/^en[-_]GB/i.test(utter.lang)?'gb':'us',speed=utter.rate||1
+   const key=JSON.stringify([accent,speed,text])
+   let audio=saved.get(key)
+   if(!audio){
+     const ch=new MessageChannel()
+     openPort=ch.port1
+     const pcm=await new Promise((resolve,reject)=>{
+       ch.port1.onmessage=({data:d})=>{
+         if(id!==epoch)return
+         if(d.label){show(d.label);return}
+         ch.port1.close();openPort=null
+         if(d.error||!d.pcm)reject(Error('Kokoro'))
+         else resolve(d.pcm)
+       }
+       parent.postMessage({kokoro117:true,text,accent,speed},'*',[ch.port2])
+     })
+     if(id!==epoch)return
+     audio=context.createBuffer(1,pcm.length,24000)
+     audio.copyToChannel(pcm,0)
+     saved.set(key,audio)
+     if(saved.size>24)saved.delete(saved.keys().next().value)
+   }
+   if(id!==epoch)return
+   if(context.state!=='running')await Promise.race([context.resume(),new Promise(r=>setTimeout(r,800))])
+   if(id!==epoch)return
+   if(context.state!=='running')throw Error('resume')
+   show('')
+   await new Promise(resolve=>{
+     const source=playing=context.createBufferSource(),gain=context.createGain()
+     source.buffer=audio
+     gain.gain.value=utter.volume??1
+     source.connect(gain).connect(context.destination)
+     source.onended=()=>{source.disconnect();gain.disconnect();if(playing===source)playing=null;resolve()}
+     source.start()
+   })
+ }
+ async function next(){
+   if(active||!queue.length)return
+   const u=active=queue.shift(),id=epoch
+   let failed=false
+   try{
+     if(!context)throw Error('context')
+     for(const t of chunk(u.text)){
+       if(id!==epoch)return
+       slowTimer=setTimeout(()=>show('Kokoro đang tạo giọng đọc…'),650)
+       await part(t,u,id)
+     }
+   }catch(e){
+     failed=true
+     if(id===epoch){
+       show(e.message==='resume'?'Bấm nghe lại để bật âm thanh.':'Chưa phát được Kokoro. Hãy kiểm tra mạng và bấm nghe lại.')
+       slowTimer=setTimeout(()=>show(''),5000)
+     }
+   }
+   if(id!==epoch)return
+   active=null
+   if(failed)u.onerror?.({error:'synthesis-failed'})
+   else u.onend?.()
+   next()
+ }
+ window.lddReader117={cancel,getVoices:()=>[],speak(u){unlock();queue.push(u);next()}}
+ window.LddLine117=class{
+   constructor(text){this.text=String(text??'');this.rate=1;this.volume=1;this.lang='en-US'}
+ }
+ window.addEventListener('pagehide',cancel)
+}
+
+
 
 function patch113(s){
  function edit(a,b){
@@ -2391,7 +2626,7 @@ function patch102(s){
  sub("Lưu bài luyện trong phiên?", "Nộp bài để chấm các câu có đáp án?")
  sub("?'Lưu bài luyện':","?'Nộp bài':")
  }
- s=patch113(patch112(patch111(s)))
+ s=patchReader117(patch113(patch112(patch111(s))))
  return s.replace("dub108:lesson.id,line108:i,limit108:", "dub108:lesson.id,line108:i,script116:lines[i].row.querySelector('p').textContent,limit108:")
  .replace("const feedback=assessment?.heard?", "const feedback=assessment?.score!=null?' HuBERT · Khớp âm '+assessment.score+'%.':assessment?.heard?")
  .replace("op==='hubert113'||op==='pronounce'?360000:70000","op==='record'?960000:op==='hubert113'||op==='pronounce'?360000:70000")
