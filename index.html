@@ -1129,7 +1129,7 @@ window.addEventListener('message',async e=>{
  }
  if(op==='pronounce'){
  const word=String(p.word||'').trim().slice(0,p.read99?500:100)
- if(!(p.read99?/[a-z]/i:/^[a-zA-Z’' -]+$/).test(word))throw Error('Từ không hợp lệ.')
+ if(!/[a-z]/i.test(word.normalize('NFKD')))throw Object.assign(Error('word'),{reason113:'Hãy chọn từ tiếng Anh cần đọc.'})
  const local=true
  if(!isMicRecordingSupported())throw Error('Trình duyệt chưa hỗ trợ micro.')
  const capture=async()=>{
@@ -2067,7 +2067,39 @@ function voiceLab113(){
    const ipa='ɑː æ ʌ ɔː aʊ aɪ b tʃ d ð e ɜː eɪ f ɡ h ɪ iː dʒ k l m n ŋ əʊ ɔɪ p r s ʃ t θ ʊ uː v w j z ʒ'.split(' ')
    const phones=ids=>ids.map(i=>ipa[i]).join(' ')
    const focus={'ɒ':'AA AO','ɑː':'AA','ɔː':'AO','ə':'AH','ɪə':'IH IY','eə':'EH','ʊə':'UH UW AO','g':'G'}
-   function spelling(x){return x.toLowerCase().replace(/[’‘]/g,"'").match(/[a-z]+(?:'[a-z]+)*/g)||[]}
+   function spelling(x){
+     const digits=['zero','one','two','three','four','five','six','seven','eight','nine']
+     return x.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d')
+       .toLowerCase().replace(/[’‘]/g,"'").replace(/\b3d\b/g,'three d').replace(/\bwi[- ]fi\b/g,'wifi')
+       .replace(/\d/g,n=>' '+digits[n]+' ').match(/[a-z]+(?:'[a-z]+)*/g)||[]
+   }
+   let toIpa
+   async function addMissing(check,helper){
+     const missing=[...new Set(spelling(check).filter(w=>!lex.has(w)))]
+     if(!missing.length)return true
+     if(!toIpa){
+       if(!helper)return false
+       const src=URL.createObjectURL(new Blob([helper],{type:'text/javascript'}))
+       try{toIpa=(await import(src)).phonemize}finally{URL.revokeObjectURL(src)}
+     }
+     const extra={ɑ:'AA',ɒ:'AA',ɐ:'AH',ə:'AH',ɚ:'ER',ɜ:'ER',i:'IY',u:'UW',e:'EH',ɛ:'EH',ɹ:'R',g:'G',ɾ:'T',oʊ:'OW',a:'AA',ɔ:'AO',ʔ:'T',ᵻ:'IH',ɪɹ:'IH R',o:'OW'}
+     const table={...Object.fromEntries(ipa.map((v,i)=>[v,alphabet[i]])),...extra}
+     const symbols=Object.keys(table).sort((a,b)=>b.length-a.length)
+     for(const w of missing){
+       const phones=(await toIpa(w,'en-us')).join(' ').replace(/[ˌˈ\s\u200d]/g,'')
+       const seq=[]
+       for(let i=0;i<phones.length;){
+         const token=symbols.find(x=>phones.startsWith(x,i))
+         if(!token){if(phones[i]==='ː'){i++;continue}return false}
+         seq.push(...table[token].split(' '));i+=token.length
+       }
+       if(!seq.length||seq.length>150)return false
+       lex.set(w,[seq])
+     }
+     return true
+   }
+
+
    function variants(word){
      if(!lex.has(word))return []
      return lex.get(word).map(line=>line.map(z=>alphabet.indexOf(z)))
@@ -2133,7 +2165,7 @@ function voiceLab113(){
        for(let j=i;j<Math.min(i+320,pcm.length);j++)e+=(pcm[j]-avg)**2
        if(e/320>Math.max(.000005,top*top*.00006)){if(first<0)first=i;last=i+320;active++}
      }
-     if(active<6||first<0)throw Error('quiet')
+     if(active<4||first<0)throw Error('quiet')
      const x=pcm.subarray(Math.max(0,first-2400),Math.min(pcm.length,last+2400))
      if(x.length>320000)throw Error('long')
      for(const v of x)power+=(v-avg)**2
@@ -2177,6 +2209,25 @@ function voiceLab113(){
          if(!lex.has(word))lex.set(word,[])
          lex.get(word).push(value)
        }
+       // Course words missing from CMUdict, including UK spellings and names.
+       const course118={
+        skilful:'S K IH L F AH L',ecotourism:'IY K OW T UH R IH Z AH M',liveable:'L IH V AH B AH L',
+        crowdfunding:'K R AW D F AH N D IH NG',cyberbullying:'S AY B ER B UH L IY IH NG',globalisation:'G L OW B AH L AY Z EY SH AH N|G L OW B AH L AH Z EY SH AH N',
+        analyse:'AE N AH L AY Z',chatbot:'CH AE T B AA T',personalised:'P ER S AH N AH L AY Z D',zebu:'Z IY B UW',
+        maths:'M AE TH S',pe:'P IY IY',sharpener:'SH AA R P AH N ER|SH AA P N AH',funfair:'F AH N F EH R',
+        bai:'B AY',hoan:'HH W AA N',kiem:'K IY EH M',suoi:'S UW OY',toothache:'T UW TH EY K',noi:'N OY',
+        huong:'HH UW AH NG',phong:'F AO NG',nha:'N Y AA',quoc:'K W AA K',suncream:'S AH N K R IY M',
+        chapped:'CH AE P T',hyperloop:'HH AY P ER L UW P',teleporter:'T EH L IH P AO R T ER',haka:'HH AA K AH',
+        diy:'D IY AY W AY',dogsled:'D AO G S L EH D',shopaholic:'SH AA P AH HH AA L IH K',webcam:'W EH B K AE M',
+        emoji:'IH M OW JH IY',holography:'HH AH L AA G R AH F IY',snorkelling:'S N AO R K AH L IH NG',
+        memorise:'M EH M ER AY Z',homestay:'HH OW M S T EY',smartwatch:'S M AA R T W AA CH',
+        chalkboard:'CH AO K B AO R D',whiteboard:'W AY T B AO R D',whiteout:'W AY T AW T',
+        barcode:'B AA R K OW D',stomachache:'S T AH M AH K EY K',wifi:'W AY F AY',wi:'W AY'
+       }
+       for(const [term,raw] of Object.entries(course118)){
+         if(!lex.has(term)||term==='pe')lex.set(term,raw.split('|').map(v=>v.split(' ')))
+       }
+
        lex.set('duy',[['Z','W','IY'],['Y','W','IY'],['D','W','IY'],['D','UW','IY']])
        lex.set('schoolbag',[['S','K','UW','L','B','AE','G']])
        lex.set('a',[['AH'],['EY']])
@@ -2187,7 +2238,7 @@ function voiceLab113(){
    onmessage=async({data:p})=>{
      try{
        if(p.setup){await setup(p.setup);postMessage({ready:true});return}
-       if(p.check){postMessage({known:spelling(p.check).every(w=>lex.has(w))});return}
+       if(p.check){postMessage({known:await addMissing(p.check,p.helper)});return}
        postMessage(assess(p.text,p.symbol,await predict(p.pcm)))
      }catch(e){postMessage({issue:e.message==='quiet'||e.message==='long'||e.message==='word'?e.message:'device'})}
    }
@@ -2279,7 +2330,12 @@ function voiceLab113(){
        show('Đang chuẩn bị HuBERT…',0)
        await init(show)
      }
-     if(!(await ask({check:phrase})).known)throw Error('word')
+     if(!(await ask({check:phrase})).known){
+       if(!dialog.open)dialog.showModal()
+       show('Đang bổ sung phiên âm cho HuBERT…',0)
+       const helper=await fetch113('phon',show,signal)
+       if(!(await ask({check:phrase,helper},[helper])).known)throw Error('word')
+     }
      if(!blob){
        dialog.close()
        if(signal.aborted)throw Error('cancel')
@@ -2295,7 +2351,8 @@ function voiceLab113(){
      return await ask({text:phrase,symbol,pcm},[pcm.buffer])
    }catch(err){
      if(err.message==='cancel')return null
-     const reason113=info[err.message]||info.load
+     const mic={NotAllowedError:'Micro đang bị chặn. Hãy cấp quyền micro cho trang rồi thử lại.',NotFoundError:'Không tìm thấy micro trên thiết bị.',NotReadableError:'Micro đang bận. Hãy đóng ứng dụng đang dùng micro và thử lại.',EncodingError:'Không mở được bản thu. Hãy bấm ghi âm và đọc lại.'}
+     const reason113=mic[err.name]||info[err.message]||info.load
      throw Object.assign(Error(reason113),{reason113})
    }finally{
      dialog.close();dialog.remove();running=false
@@ -2627,6 +2684,9 @@ function patch102(s){
  sub("?'Lưu bài luyện':","?'Nộp bài':")
  }
  s=patchReader117(patch113(patch112(patch111(s))))
+ s=s.replace(/catch{(?=[^{}]{0,110}reason108[.]message)/g,'catch(reason108){')
+ .replace('catch'+'{K===C&&Z()}}const z=', 'catch(error118){if(K===C){Z();if(error118.message)d.value=error118.message}}}const z=')
+ .replace("catch"+"{status.textContent='Chưa chấm được. Kiểm tra micro và thử lại.'}","catch(reason118){status.textContent=reason118.message}")
  return s.replace("dub108:lesson.id,line108:i,limit108:", "dub108:lesson.id,line108:i,script116:lines[i].row.querySelector('p').textContent,limit108:")
  .replace("const feedback=assessment?.heard?", "const feedback=assessment?.score!=null?' HuBERT · Khớp âm '+assessment.score+'%.':assessment?.heard?")
  .replace("op==='hubert113'||op==='pronounce'?360000:70000","op==='record'?960000:op==='hubert113'||op==='pronounce'?360000:70000")
