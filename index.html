@@ -709,7 +709,8 @@ const newer=list.filter(x=>x.version98)
  if(op==='record'){
  if(mic96)return port.postMessage({error:true,reason:'Đang có bản ghi khác. Hãy dừng bản ghi đó trước.'})
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new DOMException('','NotSupportedError')
- if(!confirm(p.ipa100?'Ghi âm trong tối đa 10 giây? Bạn có thể nghe lại trước khi gửi.':'Ghi âm câu thoại này? Khi thu để nhận điểm, âm thanh từng câu được gửi đến Cloudflare Whisper để kiểm tra lời thoại. LDD chỉ lưu kết quả và mã nhận diện bản thu. Đồng ý ghi và chấm câu này?'))return send(null)
+ await localVoice113.prepare()
+ if(who44!==user||panel.hidden||mic96)return send(null)
  const x=mic96={};x.stream=await navigator.mediaDevices.getUserMedia({audio:true})
  if(mic96!==x||who44!==user){x.stream.getTracks().forEach(t=>t.stop());return send(null)}
  if(p.dub108&&!user.teacher&&!p.ipa100){
@@ -727,20 +728,24 @@ const newer=list.filter(x=>x.version98)
  x.rec.onstop=()=>{clearTimeout(x.timer);x.stream.getTracks().forEach(t=>t.stop());if(mic96===x)mic96=null;if(!failed){
  const result=new Blob(chunks,{type:x.rec.mimeType||chunks[0]?.type||type})
  if(!x.ticket111)return send(result)
- if(result.size<=500||performance.now()-x.began108<p.limit108-90)return send({clip111:result,short111:true})
+ if(result.size<=500)return send({clip111:result,short111:true})
  if(who44!==user)return
  ;(async()=>{
  try{
+   const assessment=await localVoice113.grade(result,p.script116)
+   if(!assessment||who44!==user)return send({clip111:result,unsynced111:true})
+   const wait=p.limit108-(performance.now()-x.began108)
+   if(wait>0&&wait<=600000)await new Promise(resolve=>setTimeout(resolve,wait))
    const pcm=await pcm99(result)
    if(!pcm||who44!==user)return send({clip111:result,unsynced111:true})
-   const {data,error}=await client.functions.invoke('dub-verify112',{body:{film:p.dub108,cue:p.line108,token:x.ticket111,pcm},signal:AbortSignal.timeout(46000)})
+   const {data,error}=await client.functions.invoke('dub-verify112',{body:{film:p.dub108,cue:p.line108,token:x.ticket111,pcm,phones116:assessment.heard},signal:AbortSignal.timeout(46000)})
    if(who44!==user)return
    if(error||!data)return send({clip111:result,unsynced111:true})
    send({clip111:result,decision112:data,progress111:data.code==='ok'?data.progress:null})
  }catch{send({clip111:result,unsynced111:true})}
  })()
  }}
- x.began108=performance.now();x.rec.start();x.timer=setTimeout(()=>{if(mic96===x)stop96()},p.ipa100?10000:Math.min(600000,Math.max(100,Number(p.limit108)||60000)));port.postMessage({listening:true});return
+ x.began108=performance.now();x.rec.start();watchMic116(x.rec,x.stream,()=>{if(mic96===x)stop96()},false);x.timer=setTimeout(()=>{if(mic96===x)stop96()},p.ipa100?10000:Math.min(600000,Math.max(100,Number(p.limit108)||60000)));port.postMessage({listening:true});return
  }
  throw Error()
  }catch(err){
@@ -1046,6 +1051,7 @@ const photos70=new Map(),pendingPron70=new Map()
                         };
                         rec.onstart = () => {
                             if (done) return;
+                            watchMic116(rec,stream,()=>rec.stop())
                             if (onReady) onReady();
                             timer = setTimeout(() => { try { if (rec.state !== 'inactive') rec.stop(); } catch (err) {} }, maxMs || 2600);
                         };
@@ -1124,7 +1130,7 @@ window.addEventListener('message',async e=>{
  if(op==='pronounce'){
  const word=String(p.word||'').trim().slice(0,p.read99?500:100)
  if(!(p.read99?/[a-z]/i:/^[a-zA-Z’' -]+$/).test(word))throw Error('Từ không hợp lệ.')
- const local=p.local113===true||!p.read99
+ const local=true
  if(!isMicRecordingSupported())throw Error('Trình duyệt chưa hỗ trợ micro.')
  const capture=async()=>{
  if(stamp!==serial||who44!==user||panel.hidden)return null
@@ -1137,10 +1143,6 @@ window.addEventListener('message',async e=>{
   const grade=await localVoice113.grade(null,word,'',async()=>(await capture())?.blob)
   if(!grade||stamp!==serial)return null
   result={score:grade.score,transcript:grade.transcript,heard:grade.heard,expected:grade.expected}
- }else{
-  const clip=await capture()
-  if(!clip)return null
-  result=await ok(client.functions.invoke('beta-pronounce99',{body:{word,mode:p.read99&&word.includes(' ')?'sentence':undefined,pcm99:await pcm99(clip.blob),audio:await blobToBase64(clip.blob),mimeType:clip.mimeType}}))
  }
  if(!Number.isFinite(+result.score))throw Error()
  const score=Math.min(100,Math.max(0,Math.round(+result.score)))
@@ -2013,6 +2015,37 @@ window.addEventListener('message',async e=>{
 
 
 // Only the parent runs the model. Audio samples never go into fetch or Cache Storage.
+
+function watchMic116(rec,stream,finish,withButton=true){
+ const ctx=new AudioContext(),meter=ctx.createAnalyser()
+ meter.fftSize=1024
+ const src=ctx.createMediaStreamSource(stream)
+ src.connect(meter)
+ ctx.resume().catch(()=>{})
+ const samples=new Float32Array(meter.fftSize)
+ const btn=document.createElement('button')
+ btn.type='button'
+ btn.textContent='■ Dừng ghi âm'
+ btn.style.cssText='position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#9d1741;color:white;border:2px solid white;box-shadow:0 3px 15px #0005;font:bold 17px system-ui;z-index:2147483647;border-radius:24px;padding:12px 20px;white-space:nowrap'
+ if(withButton)(document.fullscreenElement||document.body).append(btn)
+ let last=performance.now(),speech=0,done=false
+ const release=()=>{
+   if(done)return
+   done=true;clearInterval(interval);btn.remove();src.disconnect();ctx.close().catch(()=>{})
+ }
+ function stop(){release();if(rec.state==='recording')finish()}
+ btn.onclick=stop
+ const interval=setInterval(()=>{
+   if(rec.state==='inactive')return release()
+   meter.getFloatTimeDomainData(samples)
+   let energy=0
+   for(const n of samples)energy+=n*n
+   if(energy/samples.length>.000075){speech++;last=performance.now()}
+   if(performance.now()-last>(speech>=3?1400:4600))stop()
+ },60)
+ rec.addEventListener('stop',release,{once:true})
+ rec.addEventListener('error',release,{once:true})
+}
 function voiceLab113(){
  const assets={
    model:['https://huggingface.co/ron-jo/hubert-base-phoneme-en-onnx/resolve/f3bb2cd6e990ec859a9a2f7bb5e29d083893dd41/hubert_phoneme_int8.onnx','87d0debefeef6ebbc2b5e5bcdafeeebf171714c424abe517c66cedac198eba06'],
@@ -2235,8 +2268,6 @@ function voiceLab113(){
    dialog.querySelector('button').onclick=()=>close()
    try{
      if(!loaded){
-       const present=await window.caches?.open('ldd-hubert-113').then(c=>c.match(new URL('/__ldd_voice_cache/'+assets.model[1],location.origin).href)).catch(()=>false)
-       if(!present&&!confirm('Tải HuBERT và từ điển (khoảng 137 MB) để chấm ngay trên thiết bị này? Trình duyệt sẽ lưu lại nếu đủ chỗ. Giọng đọc chỉ được gửi cho giảng viên khi bạn chọn gửi.'))throw Error('cancel')
        dialog.showModal()
        show('Đang chuẩn bị HuBERT…',0)
        await init(show)
@@ -2264,7 +2295,22 @@ function voiceLab113(){
      idle=setTimeout(close,240000)
    }
  }
- return {grade,close}
+ async function prepare(){
+   if(loaded)return
+   if(running)throw Error('Đang chấm bản thu khác.')
+   running=true;clearTimeout(idle)
+   controller=new AbortController()
+   const d=document.createElement('dialog')
+   d.id='speech113'
+   d.innerHTML='<strong>HuBERT · Đang chuẩn bị micro</strong><p role="status"></p><progress max="1"></progress><button type="button">Hủy</button>'
+   document.body.append(d)
+   d.oncancel=close
+   d.querySelector('button').onclick=close
+   d.showModal()
+   try{await init((message,n)=>{d.querySelector('p').textContent=message;d.querySelector('progress').value=n})}
+   finally{d.close();d.remove();running=false;idle=setTimeout(close,240000)}
+ }
+ return {grade,close,prepare}
 }
 const localVoice113=voiceLab113()
 
@@ -2345,7 +2391,12 @@ function patch102(s){
  sub("Lưu bài luyện trong phiên?", "Nộp bài để chấm các câu có đáp án?")
  sub("?'Lưu bài luyện':","?'Nộp bài':")
  }
- return patch113(patch112(patch111(s)))
+ s=patch113(patch112(patch111(s)))
+ return s.replace("dub108:lesson.id,line108:i,limit108:", "dub108:lesson.id,line108:i,script116:lines[i].row.querySelector('p').textContent,limit108:")
+ .replace("const feedback=assessment?.heard?", "const feedback=assessment?.score!=null?' HuBERT · Khớp âm '+assessment.score+'%.':assessment?.heard?")
+ .replace("op==='hubert113'||op==='pronounce'?360000:70000","op==='record'?960000:op==='hubert113'||op==='pronounce'?360000:70000")
+ .replaceAll("Bản ghi được gửi đến dịch vụ phát âm của LDD.","HuBERT chấm trên thiết bị.")
+ .replaceAll("Đang mở micro…","Đang chuẩn bị HuBERT và micro…")
 }
 function patch112(s){
  function change(from,to){
